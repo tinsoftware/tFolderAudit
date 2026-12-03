@@ -1,0 +1,462 @@
+{ tFolderAudit – xuất ma trận phân quyền ra Excel (.xlsx) có màu, cùng bố cục "bảng" như báo cáo HTML.
+  Sheet: Ma trận (dải tiêu đề theo level tô màu, ô tô màu level nguồn, đậm gạch chân = trực tiếp, số chú thích nhóm
+  dạng chỉ số trên, cố định tiêu đề, bộ lọc, in A3 ngang vừa trang) · Chú giải · Chi tiết (*) · Dữ liệu (dạng dọc để pivot). }
+unit tfa_permxlsx;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, tfa_perm;
+
+procedure WritePermXlsx(M: TPermMatrix; const FileName: string);
+
+implementation
+
+uses
+  Math, StrUtils, tfa_xlsx, tfa_fmt, tfa_brand;
+
+const
+  FIXED = 5;   // #, tài khoản, họ tên, phòng ban, ghi chú
+  FOLDER_W = 11;
+  C_TEXT = '#0F172A';
+  C_MUTED = '#64748B';
+  C_HEAD = '#F1F5F9';
+  C_EMPTY = '#F8FAFC';
+
+function LevelLabel(L: Integer): string;
+begin
+  if L = 0 then
+    Result := 'Level 0 – kế thừa từ phía trên thư mục gốc'
+  else if L = 1 then
+    Result := 'Level 1 – thư mục gốc'
+  else
+    Result := 'Level ' + IntToStr(L);
+end;
+
+function AncestorAt(M: TPermMatrix; Idx, L: Integer): Integer;
+begin
+  Result := Idx;
+  while (Result >= 0) and (M.Folders[Result].Level > L) do
+    Result := M.Folders[Result].Parent;
+  if (Result >= 0) and (M.Folders[Result].Level <> L) then
+    Result := -1;
+end;
+
+function KindName(K: TPermRowKind): string;
+begin
+  case K of
+    rkImplicit: Result := 'nhóm chung';
+    rkGroup: Result := 'nhóm';
+    rkOrphan: Result := 'SID mồ côi';
+  else
+    Result := 'người dùng';
+  end;
+end;
+
+function NoteGroups(M: TPermMatrix; const Notes: string): string;
+var
+  g: Integer;
+begin
+  Result := '';
+  for g := 0 to High(M.Groups) do
+    if (M.Groups[g].Note > 0) and (Pos(',' + IntToStr(M.Groups[g].Note) + ',', ',' + Notes + ',') > 0) then
+      Result := Result + IfThen(Result <> '', ', ') + M.Groups[g].Info.Account;
+end;
+
+function IsOdd(const Code: string): Boolean;
+begin
+  Result := Pos('*', Code) + Pos('✕', Code) > 0;
+end;
+
+procedure WritePermXlsx(M: TPermMatrix; const FileName: string);
+var
+  bk: TXlsxBook;
+  sh: TXlsxSheet;
+  st: TXlsxStyle;
+  sTitle, sMeta, sHead, sHeadL, sCell, sCellL, sNum, sMuted, sEmpty, sInc, sNote, sBold, sWarn: Integer;
+  sBand, sLevel, sCellLv: array[0..MAX_LEVEL_COLORS - 1] of Integer;
+  sImp, sImpL, sOrp: Integer;
+  i, L, c, c2, a, r, row, top, hdr, last, lines, nStar, k: Integer;
+  anyHidden: Boolean;
+  s: string;
+  cell: TPermCell;
+  maxLines: array of Integer;
+
+  function Mk(const Fill: string; Bold: Boolean; const HAl: string; Border: Boolean; const VAl: string = 'center';
+    Wrap: Boolean = False; const FColor: string = ''; Size: Integer = 0; Italic: Boolean = False): Integer;
+  begin
+    st := XStyle(Fill, Bold, HAl, Border);
+    st.VAlign := VAl;
+    st.Wrap := Wrap;
+    st.FontColor := FColor;
+    st.Size := Size;
+    st.Italic := Italic;
+    Result := bk.AddStyle(st);
+  end;
+
+begin
+  bk := TXlsxBook.Create;
+  try
+    bk.Creator := AppName + ' ' + AppVersion;
+    bk.Title := M.Opt.Title;
+    sTitle := Mk('', True, 'left', False, 'center', False, C_TEXT, 14);
+    sMeta := Mk('', False, 'left', False, 'center', False, C_MUTED, 9);
+    sHead := Mk(C_HEAD, True, 'center', True, 'center', True, C_TEXT);
+    sHeadL := Mk(C_HEAD, True, 'left', True, 'bottom', True, C_TEXT);
+    sCell := Mk('', False, 'center', True);
+    sCellL := Mk('', False, 'left', True);
+    sNum := Mk('', False, 'right', True, 'center', False, C_MUTED);
+    sMuted := Mk('', False, 'left', False, 'top', True, C_MUTED, 9);
+    sEmpty := Mk(C_EMPTY, False, 'center', True);
+    sInc := Mk(C_EMPTY, False, 'left', True, 'top', True, C_MUTED, 8);
+    sNote := Mk('', False, 'left', True, 'center', False, C_MUTED, 9);
+    sBold := Mk('', True, 'left', False, 'center', False, C_TEXT, 11);
+    sWarn := Mk('', False, 'left', True, 'center', True, '#DC2626');
+    sImp := Mk(C_EMPTY, False, 'right', True, 'center', False, C_MUTED, 0, True);
+    sImpL := Mk(C_EMPTY, False, 'left', True, 'center', False, '', 0, True);
+    sOrp := Mk('', False, 'left', True, 'center', False, '#DC2626');
+    for i := 0 to MAX_LEVEL_COLORS - 1 do
+    begin
+      sBand[i] := Mk(M.Colors[i], True, 'center', True, 'center', True, C_TEXT);
+      sLevel[i] := Mk(M.Colors[i], False, 'left', True, 'center', False, C_TEXT);
+      sCellLv[i] := Mk(M.Colors[i], False, 'center', True, 'center', False, '#334155');
+    end;
+
+    nStar := 0;
+    for r := 0 to High(M.Rows) do
+      for c := 0 to High(M.Folders) do
+        if IsOdd(M.Rows[r].Cells[c].Code) then
+          Inc(nStar);
+    anyHidden := False;
+    for c := 0 to High(M.Folders) do
+      if M.Folders[c].HiddenCount > 0 then
+        anyHidden := True;
+    last := FIXED + Length(M.Folders) - 1;
+
+    // ================= Ma trận =================
+    sh := bk.AddSheet('Ma trận');
+    sh.Text(0, 0, M.Opt.Title, sTitle);
+    sh.RowHeight(0, 22);
+    sh.Text(1, 0, 'Thư mục: ' + M.Root + '   ·   Máy: ' + M.Machine + '   ·   Thời điểm: ' + FmtDate(M.StartTime) +
+      '   ·   Tài khoản chạy: ' + M.UserName + '   ·   Active Directory: ' +
+      IfThen(not M.Opt.UseLdap, 'không tra', IfThen(M.LdapUsed > 0, IntToStr(M.LdapUsed) + ' truy vấn chỉ đọc', 'không dùng')) +
+      '   ·   ' + IntToStr(Length(M.Folders)) + ' thư mục, ' + IntToStr(Length(M.Rows)) + ' tài khoản', sMeta);
+    // chú giải nhanh: màu level + mã
+    sh.Text(2, 0, 'Màu ô = level nơi quyền được đặt · R chỉ đọc · RW đọc & ghi · * khác chuẩn (sheet Chi tiết) · ✕ bị từ chối · ' +
+      'chữ đậm gạch chân = phân quyền trực tiếp · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ chặn kế thừa', sMeta);
+    for i := 0 to Min(M.MaxLevel, MAX_LEVEL_COLORS - 1) do
+      if FIXED + i <= Max(last, FIXED + 9) then
+        sh.Text(3, FIXED + i, 'Level ' + IntToStr(i), sLevel[i]);
+    sh.Text(3, FIXED - 1, 'Màu level:', Mk('', False, 'right', False, 'center', False, C_MUTED, 9));
+
+    top := 5;
+    hdr := top + M.MaxLevel + Ord(anyHidden);   // hàng tiêu đề cột
+    // khối cột cố định
+    sh.Rich(top, 0, XlsxRun('Cột = thư mục · hàng = tài khoản', False, False, False, 9, C_MUTED) + XlsxRun(#10'Người dùng', True), sHeadL);
+    for L := top to hdr - 1 do
+      for c := 0 to FIXED - 1 do
+        if (L <> top) or (c <> 0) then
+          sh.Text(L, c, '', sHeadL);
+    sh.Merge(top, 0, hdr - 1, FIXED - 1);
+
+    SetLength(maxLines, M.MaxLevel + 1);
+    for L := 1 to M.MaxLevel do
+    begin
+      maxLines[L] := 1;
+      c := 0;
+      while c <= High(M.Folders) do
+      begin
+        a := AncestorAt(M, c, L);
+        c2 := c + 1;
+        while (c2 <= High(M.Folders)) and (AncestorAt(M, c2, L) = a) do
+          Inc(c2);
+        row := top + L - 1;
+        if a < 0 then
+        begin
+          for k := c to c2 - 1 do
+            sh.Text(row, FIXED + k, '', sEmpty);
+        end
+        else
+        begin
+          s := M.Folders[a].Name;
+          if M.Folders[a].Protected then
+            s := s + ' ⛔';
+          if M.Folders[a].Err <> 0 then
+            s := s + ' (!)';
+          sh.Text(row, FIXED + c, s, sBand[Min(L, MAX_LEVEL_COLORS - 1)]);
+          for k := c + 1 to c2 - 1 do
+            sh.Text(row, FIXED + k, '', sBand[Min(L, MAX_LEVEL_COLORS - 1)]);
+          sh.Merge(row, FIXED + c, row, FIXED + c2 - 1);
+          lines := (Length(UTF8Decode(s)) div Max(1, (c2 - c) * (FOLDER_W - 1))) + 1;
+          if lines > maxLines[L] then
+            maxLines[L] := lines;
+        end;
+        c := c2;
+      end;
+      sh.RowHeight(top + L - 1, Min(15 * maxLines[L], 75));
+    end;
+    if anyHidden then
+    begin
+      row := top + M.MaxLevel;
+      lines := 1;
+      for c := 0 to High(M.Folders) do
+        if M.Folders[c].HiddenCount > 0 then
+        begin
+          s := 'Bao gồm: ' + M.Folders[c].HiddenKids;
+          sh.Text(row, FIXED + c, s, sInc);
+          lines := Max(lines, Length(UTF8Decode(s)) div (FOLDER_W + 2) + 1);
+        end
+        else
+          sh.Text(row, FIXED + c, '', sInc);
+      sh.RowHeight(row, Min(11 * lines + 2, 90));
+    end;
+    sh.Text(hdr, 0, '#', sHead);
+    sh.Text(hdr, 1, 'Tài khoản', sHead);
+    sh.Text(hdr, 2, 'Họ tên', sHead);
+    sh.Text(hdr, 3, 'Phòng ban', sHead);
+    sh.Text(hdr, 4, 'Ghi chú', sHead);
+    for c := 0 to High(M.Folders) do
+      sh.Text(hdr, FIXED + c, 'L' + IntToStr(M.Folders[c].Level), sHead);
+
+    for r := 0 to High(M.Rows) do
+    begin
+      row := hdr + 1 + r;
+      if M.Rows[r].Kind = rkImplicit then
+      begin
+        sh.Num(row, 0, r + 1, sImp);
+        sh.Text(row, 1, M.Rows[r].Info.Account, sImpL);
+        sh.Text(row, 2, M.RowName(M.Rows[r]), sImpL);
+        sh.Text(row, 3, M.Rows[r].Info.Dept, sImpL);
+        sh.Text(row, 4, M.Rows[r].Note, sImpL);
+      end
+      else
+      begin
+        sh.Num(row, 0, r + 1, sNum);
+        sh.Text(row, 1, IfThen(M.Rows[r].Info.Account <> '', M.Rows[r].Info.Account, M.Rows[r].Sid),
+          IfThen(M.Rows[r].Kind = rkOrphan, sOrp, sCellL));
+        sh.Text(row, 2, M.RowName(M.Rows[r]), sCellL);
+        sh.Text(row, 3, M.Rows[r].Info.Dept, sCellL);
+        sh.Text(row, 4, M.Rows[r].Note, sNote);
+      end;
+      for c := 0 to High(M.Folders) do
+      begin
+        cell := M.Rows[r].Cells[c];
+        if cell.Code = '' then
+        begin
+          sh.Text(row, FIXED + c, '', IfThen(M.Rows[r].Kind = rkImplicit, sEmpty, sCell));
+          Continue;
+        end;
+        if cell.Level >= 0 then
+          k := sCellLv[Min(cell.Level, MAX_LEVEL_COLORS - 1)]
+        else
+          k := sCell;
+        if cell.Direct or (cell.Notes <> '') then
+          sh.Rich(row, FIXED + c, XlsxRun(cell.Code, cell.Direct, cell.Direct, False, 10, IfThen(cell.Direct, C_TEXT, '#334155')) +
+            IfThen(cell.Notes <> '', XlsxRun(cell.Notes, False, False, True, 9, '#334155')), k)
+        else
+          sh.Text(row, FIXED + c, cell.Code, k);
+      end;
+    end;
+    sh.ColWidth(0, 5);
+    sh.ColWidth(1, 22);
+    sh.ColWidth(2, 24);
+    sh.ColWidth(3, 18);
+    sh.ColWidth(4, 22);
+    for c := 0 to High(M.Folders) do
+      sh.ColWidth(FIXED + c, FOLDER_W);
+    sh.Freeze(hdr + 1, FIXED);
+    if Length(M.Rows) > 0 then
+      sh.AutoFilter(hdr, 0, hdr + Length(M.Rows), last);
+    sh.PrintSetup(True, top, hdr);
+
+    // ================= Chú giải =================
+    sh := bk.AddSheet('Chú giải');
+    sh.ColWidth(0, 10);
+    sh.ColWidth(1, 70);
+    sh.ColWidth(2, 14);
+    sh.Text(0, 0, 'Chú giải', sTitle);
+    sh.RowHeight(0, 22);
+    row := 2;
+    sh.Text(row, 0, 'Màu level', sBold);
+    Inc(row);
+    for i := 0 to Min(M.MaxLevel, MAX_LEVEL_COLORS - 1) do
+    begin
+      sh.Text(row, 0, 'L' + IntToStr(i), sCellLv[i]);
+      sh.Text(row, 1, LevelLabel(i), sCellL);
+      Inc(row);
+    end;
+    sh.Text(row, 1, 'Màu ô = level của thư mục nơi quyền được đặt (level nguồn).', sMuted);
+    Inc(row, 2);
+    sh.Text(row, 0, 'Mã quyền', sBold);
+    Inc(row);
+    sh.Text(row, 0, 'R', sCell);
+    sh.Text(row, 1, 'chỉ đọc (Đọc, Đọc & chạy)', sCellL);
+    Inc(row);
+    sh.Text(row, 0, 'RW', sCell);
+    sh.Text(row, 1, 'đọc & ghi (Sửa, Toàn quyền)', sCellL);
+    Inc(row);
+    sh.Text(row, 0, '*', sCell);
+    sh.Text(row, 1, 'khác quyền chuẩn (quyền đặc biệt, Deny một phần, không áp dụng cho file…) – xem sheet Chi tiết', sCellL);
+    Inc(row);
+    sh.Text(row, 0, '✕', sCell);
+    sh.Text(row, 1, 'bị từ chối (Deny)', sCellL);
+    Inc(row);
+    sh.Rich(row, 0, XlsxRun('RW', True, True), sCell);
+    sh.Text(row, 1, 'chữ đậm gạch chân = phân quyền trực tiếp tại thư mục', sCellL);
+    Inc(row);
+    sh.Text(row, 0, '⛔', sCell);
+    sh.Text(row, 1, 'chặn kế thừa (không nhận quyền từ thư mục cha)', sCellL);
+    Inc(row);
+    sh.Text(row, 1, 'Quyền hiệu lực = gộp quyền của tài khoản và các nhóm chứa nó, trừ quyền bị từ chối. Nhóm chung ' +
+      '(Everyone, Authenticated Users, Users, Domain Users) để riêng ở các hàng đầu. Ẩn tài khoản quản trị / hệ thống' +
+      IfThen(M.Opt.ShowAdmins, ' – đang hiện', '') + '.', sMuted);
+    sh.RowHeight(row, 40);
+    Inc(row, 2);
+    k := 0;
+    for i := 0 to High(M.Groups) do
+      if M.Groups[i].Note > 0 then
+        Inc(k);
+    if k > 0 then
+    begin
+      sh.Text(row, 0, 'Chú thích nhóm (số nhỏ trong ô)', sBold);
+      Inc(row);
+      sh.Text(row, 0, 'Số', sHead);
+      sh.Text(row, 1, 'Nhóm', sHead);
+      sh.Text(row, 2, 'Thành viên', sHead);
+      Inc(row);
+      for i := 0 to High(M.Groups) do
+        if M.Groups[i].Note > 0 then
+        begin
+          sh.Num(row, 0, M.Groups[i].Note, sCell);
+          sh.Text(row, 1, M.Groups[i].Info.Account + IfThen(M.Groups[i].Info.Display <> '', ' – ' + M.Groups[i].Info.Display), sCellL);
+          sh.Num(row, 2, M.Groups[i].MemberCount, sNum);
+          Inc(row);
+        end;
+    end;
+    Inc(row);
+    sh.Text(row, 0, 'Tạo bởi ' + AppName + ' ' + AppVersion + ' lúc ' + FmtDate(Now) + ' – chỉ đọc, không thay đổi quyền · ' +
+      Developer, sMeta);
+
+    // ================= Chi tiết (*) =================
+    if (nStar > 0) or (M.ErrCount > 0) then
+    begin
+      sh := bk.AddSheet('Chi tiết');
+      sh.Text(0, 0, 'Chi tiết quyền khác chuẩn (*) và bị từ chối (✕)', sTitle);
+      sh.RowHeight(0, 22);
+      row := 2;
+      sh.Text(row, 0, 'Tài khoản', sHead);
+      sh.Text(row, 1, 'Họ tên', sHead);
+      sh.Text(row, 2, 'Thư mục', sHead);
+      sh.Text(row, 3, 'Mã', sHead);
+      sh.Text(row, 4, 'Chi tiết', sHead);
+      sh.Text(row, 5, 'Level nguồn', sHead);
+      k := row;
+      for r := 0 to High(M.Rows) do
+        for c := 0 to High(M.Folders) do
+        begin
+          cell := M.Rows[r].Cells[c];
+          if not IsOdd(cell.Code) then
+            Continue;
+          Inc(row);
+          sh.Text(row, 0, M.Rows[r].Info.Account, sCellL);
+          sh.Text(row, 1, M.RowName(M.Rows[r]), sCellL);
+          sh.Text(row, 2, M.Folders[c].Path, sCellL);
+          sh.Text(row, 3, cell.Code, sCell);
+          sh.Text(row, 4, cell.Detail, sCellL);
+          if cell.Level >= 0 then
+            sh.Num(row, 5, cell.Level, sCellLv[Min(cell.Level, MAX_LEVEL_COLORS - 1)])
+          else
+            sh.Text(row, 5, '', sCell);
+        end;
+      if row > k then
+      begin
+        sh.AutoFilter(k, 0, row, 5);
+        sh.Freeze(k + 1, 0);
+      end;
+      if M.ErrCount > 0 then
+      begin
+        Inc(row, 2);
+        sh.Text(row, 0, 'Không đọc được danh sách quyền – chạy với quyền quản trị để đọc được nhiều hơn', sBold);
+        for i := 0 to High(M.Folders) do
+          if M.Folders[i].Err <> 0 then
+          begin
+            Inc(row);
+            sh.Text(row, 2, M.Folders[i].Path, sWarn);
+            sh.Text(row, 4, 'mã lỗi ' + IntToStr(M.Folders[i].Err), sWarn);
+          end;
+      end;
+      sh.ColWidth(0, 22);
+      sh.ColWidth(1, 24);
+      sh.ColWidth(2, 50);
+      sh.ColWidth(3, 7);
+      sh.ColWidth(4, 60);
+      sh.ColWidth(5, 12);
+      sh.PrintSetup(True, 2, 2);
+    end;
+
+    // ================= Dữ liệu (dạng dọc) =================
+    sh := bk.AddSheet('Dữ liệu');
+    sh.Text(0, 0, 'Thư mục', sHead);
+    sh.Text(0, 1, 'Level', sHead);
+    sh.Text(0, 2, 'Tài khoản', sHead);
+    sh.Text(0, 3, 'Họ tên', sHead);
+    sh.Text(0, 4, 'Phòng ban', sHead);
+    sh.Text(0, 5, 'Loại', sHead);
+    sh.Text(0, 6, 'Mã quyền', sHead);
+    sh.Text(0, 7, 'Chi tiết', sHead);
+    sh.Text(0, 8, 'Level nguồn', sHead);
+    sh.Text(0, 9, 'Trực tiếp', sHead);
+    sh.Text(0, 10, 'Qua nhóm', sHead);
+    sh.Text(0, 11, 'Ghi chú', sHead);
+    row := 0;
+    for r := 0 to High(M.Rows) do
+      for c := 0 to High(M.Folders) do
+      begin
+        cell := M.Rows[r].Cells[c];
+        if cell.Code = '' then
+          Continue;
+        Inc(row);
+        sh.Text(row, 0, M.Folders[c].Path, sCellL);
+        sh.Num(row, 1, M.Folders[c].Level, sCell);
+        sh.Text(row, 2, M.Rows[r].Info.Account, sCellL);
+        sh.Text(row, 3, M.RowName(M.Rows[r]), sCellL);
+        sh.Text(row, 4, M.Rows[r].Info.Dept, sCellL);
+        sh.Text(row, 5, KindName(M.Rows[r].Kind), sCellL);
+        if cell.Level >= 0 then
+          sh.Text(row, 6, cell.Code, sCellLv[Min(cell.Level, MAX_LEVEL_COLORS - 1)])
+        else
+          sh.Text(row, 6, cell.Code, sCell);
+        sh.Text(row, 7, cell.Detail, sCellL);
+        if cell.Level >= 0 then
+          sh.Num(row, 8, cell.Level, sCell)
+        else
+          sh.Text(row, 8, '', sCell);
+        sh.Text(row, 9, IfThen(cell.Direct, 'có', ''), sCell);
+        sh.Text(row, 10, NoteGroups(M, cell.Notes), sCellL);
+        sh.Text(row, 11, M.Rows[r].Note, sCellL);
+      end;
+    sh.ColWidth(0, 50);
+    sh.ColWidth(1, 7);
+    sh.ColWidth(2, 22);
+    sh.ColWidth(3, 24);
+    sh.ColWidth(4, 18);
+    sh.ColWidth(5, 12);
+    sh.ColWidth(6, 10);
+    sh.ColWidth(7, 40);
+    sh.ColWidth(8, 12);
+    sh.ColWidth(9, 10);
+    sh.ColWidth(10, 30);
+    sh.ColWidth(11, 24);
+    sh.Freeze(1, 0);
+    sh.AutoFilter(0, 0, Max(row, 1), 11);
+    sh.PrintSetup(True, 0, 0);
+
+    bk.SaveToFile(FileName);
+  finally
+    bk.Free;
+  end;
+end;
+
+end.

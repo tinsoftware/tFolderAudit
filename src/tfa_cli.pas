@@ -3,7 +3,7 @@
   tFolderAudit.exe --scan "D:\Data" [--profile "Chi tiết cho IT"] [--html "D:\BaoCao\{name}_{date}.html"]
                    [--pdf "...pdf"] [--csv "...csv"] [--threads 8] [--exclude "node_modules;.git"]
                    [--units "Kế toán;Kinh doanh\*;Dự án\*"]
-  tFolderAudit.exe --perm "D:\Data" --html "...html" [--csv "...csv"] [--depth 3] [--depth-at "Phong A=4"]
+  tFolderAudit.exe --perm "D:\Data" --html "...html" [--xlsx "...xlsx"] [--csv "...csv"] [--depth 3] [--depth-at "Phong A=4"]
                    [--usermap "users.csv"] [--colors "1=#FCA5A5;2=#93C5FD"] [--show-admins]
 
   Mẫu trong tên file: {name} tên thư mục · {date} yyyy-mm-dd · {time} hhnn · {host} tên máy.
@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_snapshot;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_snapshot;
 
 var
   HasConsole: Boolean = False;
@@ -108,15 +108,16 @@ function RunPerm(const Path: string): Integer;
 var
   opt: TPermOptions;
   m: TPermMatrix;
-  outHtml, outCsv, v, root: string;
+  outHtml, outCsv, outXlsx, v, root: string;
   sayer: TCliSay;
 begin
   Result := 0;
   ArgValue('--html', outHtml);
   ArgValue('--csv', outCsv);
-  if (outHtml = '') and (outCsv = '') then
+  ArgValue('--xlsx', outXlsx);
+  if (outHtml = '') and (outCsv = '') and (outXlsx = '') then
   begin
-    Say('Lỗi: cần ít nhất một trong --html, --csv');
+    Say('Lỗi: cần ít nhất một trong --html, --xlsx, --csv');
     Exit(2);
   end;
   opt := DefaultPermOptions;
@@ -167,6 +168,13 @@ begin
         WritePermCsv(m, outCsv);
         Say('CSV:  ' + outCsv);
       end;
+      if outXlsx <> '' then
+      begin
+        outXlsx := ExpandOutName(outXlsx, root);
+        ForceDirectories(ExtractFileDir(ExpandFileName(outXlsx)));
+        WritePermXlsx(m, outXlsx);
+        Say('Excel: ' + outXlsx);
+      end;
     except
       on E: Exception do
       begin
@@ -206,7 +214,8 @@ begin
   Say('  --list-profiles     liệt kê hồ sơ báo cáo');
   Say('');
   Say('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):');
-  Say('  tFolderAudit.exe --perm <thư mục> --html <file> [--csv <file>] [tuỳ chọn]');
+  Say('  tFolderAudit.exe --perm <thư mục> --html <file> [--xlsx <file>] [--csv <file>] [tuỳ chọn]');
+  Say('  --xlsx <file>       Excel có màu: ma trận, chú giải, chi tiết, dữ liệu dạng dọc (lọc / pivot)');
   Say('  --depth <n>         số level hiển thị, thư mục gốc = level 1 (mặc định 3)');
   Say('  --depth-at <ds>     độ sâu riêng từng nhánh, VD "Ke toan=4;Du an\2026=5"');
   Say('  --usermap <file>    CSV tài khoản;họ tên;phòng ban – thay tên hiển thị trên báo cáo');

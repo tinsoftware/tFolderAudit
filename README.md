@@ -4,6 +4,17 @@ Công cụ **portable** cho IT hệ thống (Windows 7 / Server 2008 R2 trở l�
 viết bằng **Lazarus / Free Pascal** – một file exe, không cần cài, không cần .NET / runtime.
 Phát triển bởi **tinsoftware** · https://tinsoftware.net · tinsoftware89@gmail.com
 
+## Tải về & chạy
+
+1. Mở https://github.com/tinsoftware/tFolderAudit/actions → bấm lần chạy mới nhất có dấu ✓ xanh.
+2. Kéo xuống mục **Artifacts** → tải **tFolderAudit-win64** (cần đăng nhập GitHub; giữ 90 ngày).
+3. Giải nén vào một thư mục bất kỳ (VD `D:\Tools\tFolderAudit` hoặc USB) → chạy **`tFolderAudit.exe`**. Không cần cài.
+   Windows SmartScreen có thể hỏi vì file chưa ký số: *More info* → *Run anyway*.
+4. Trên máy chủ / Server Core / Task Scheduler dùng **`tFolderAudit-cli.exe`** (xem *Dòng lệnh*).
+
+Kiểm tra phân quyền: chạy trên **máy trong domain** bằng tài khoản có quyền đọc thư mục (Run as administrator để đọc được
+cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\maychu\share`, không bắt buộc chạy trên máy chủ file / máy AD.
+
 > Gọi tắt khi trao đổi với AI: **tfa**. Giao diện, báo cáo, commit luôn ghi tên thật **tFolderAudit**.
 
 ## Giai đoạn 1 – Kiểm kê dung lượng (đã làm)
@@ -44,9 +55,11 @@ Phát triển bởi **tinsoftware** · https://tinsoftware.net · tinsoftware89@
   Ẩn tài khoản quản trị / hệ thống (bật lại bằng `--show-admins`). SID mồ côi, tài khoản đã khoá được ghi chú.
 - **Ánh xạ họ tên**: lấy displayName / department từ AD, hoặc file CSV `tài khoản;họ tên;phòng ban` (ưu tiên CSV).
 - **Thẻ Phân quyền** trong giao diện: lưới ma trận tô màu level, chọn độ sâu / nhánh riêng, CSV họ tên, đổi màu, xem chi tiết ô.
+- **Xuất Excel (.xlsx) có màu**: sheet *Ma trận* (giống bảng HTML, cố định tiêu đề, bộ lọc theo cột, in A3 ngang vừa trang),
+  *Chú giải*, *Chi tiết* (ô `*` / ✕, lỗi đọc quyền), *Dữ liệu* dạng dọc để lọc / PivotTable.
 - Xuất HTML (bố cục "bảng" như mẫu Excel – bố cục là trình cắm, sẽ thêm kiểu khác) và CSV dạng dọc để lọc / pivot.
 
-Sắp tới: Excel có màu, PDF, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra phân quyền.
+Sắp tới: PDF, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra phân quyền.
 
 ### Chạy trên Active Directory có ảnh hưởng hệ thống không?
 
@@ -70,10 +83,10 @@ tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo
 tFolderAudit-cli.exe --scan D:\ --html "D:\BaoCao\{host}_{name}_{date}.html" --csv "D:\BaoCao\{name}.csv" --exclude "node_modules;.git"
 tFolderAudit-cli.exe --scan "\\fs01\Data" --units "Ke toan;Kinh doanh\*;Du an\2026\*" --pdf "D:\BaoCao\{name}_phongban.pdf" --csv "D:\BaoCao\{name}.csv"
 tFolderAudit-cli.exe --list-profiles
-tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --usermap users.csv --html "D:\BaoCao\phanquyen_{name}_{date}.html" --csv "D:\BaoCao\phanquyen.csv"
+tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --usermap users.csv --html "D:\BaoCao\phanquyen_{name}_{date}.html" --xlsx "D:\BaoCao\phanquyen_{name}_{date}.xlsx" --csv "D:\BaoCao\phanquyen.csv"
 ```
 
-Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--no-ldap` `--title` `--html` `--csv`.
+Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--no-ldap` `--title` `--html` `--xlsx` `--csv`.
 
 Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
 Có đơn vị báo cáo và `--csv` thì ghi thêm `<tên>_units.csv`.
@@ -124,6 +137,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_acl.pas` | Đọc quyền (chỉ đọc): DACL, tên tài khoản, thành viên nhóm cục bộ, LDAP Active Directory; POSIX trên Linux / macOS |
 | `src/tfa_perm.pas` | Ma trận phân quyền: level nguồn, quyền hiệu lực, mã R / RW / `*`, ánh xạ họ tên, CSV |
 | `src/tfa_permhtml.pas` | Xuất HTML ma trận – bố cục đăng ký được (hiện có: `bang`) |
+| `src/tfa_xlsx.pas`, `src/tfa_permxlsx.pas` | Ghi .xlsx tối giản (không thư viện ngoài) · xuất ma trận ra Excel |
 | `src/tfa_permpanel.pas` | Thẻ Phân quyền (lưới ma trận, luồng nền) |
 | `src/tfa_snapshot.pas` | Lịch sử quét (`history\*.tfs`), so sánh giữa các lần quét |
 

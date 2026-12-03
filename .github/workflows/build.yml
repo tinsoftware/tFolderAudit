@@ -90,13 +90,24 @@ jobs:
           icacls "out/PQ/Chung" /grant "tfa_ttb:(OI)(CI)R" /grant "tfa_nva:(OI)(CI)M" /deny "tfa_nva:(OI)(CI)(DE)"
           icacls "out/PQ/Riêng" /inheritance:d /grant "tfa_ttb:(CI)F"
           icacls "out/PQ" /T /C | Select-Object -First 40
-          ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 4 --html "out/perm_{name}.html" --csv out/perm.csv --show-admins
+          ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 4 --html "out/perm_{name}.html" --xlsx "out/perm_{name}.xlsx" --csv out/perm.csv --show-admins
           if ($LASTEXITCODE -ne 0) { throw "--perm mã thoát $LASTEXITCODE" }
           $csv = Get-Content out/perm.csv -Encoding utf8
           $csv | Select-Object -First 60
           if (-not ($csv -match 'tfa_nva')) { throw 'Ma trận thiếu tfa_nva (mở nhóm cục bộ)' }
           if (-not ($csv -match 'Quý 1.*tfa_ttb.*RW')) { throw 'Thiếu quyền kế thừa RW ở Quý 1' }
           if (-not ($csv -match 'Chung;2;[^;]*tfa_nva;.*RW\*')) { throw 'Thiếu RW* (Deny một phần) ở Chung' }
+          # Excel: giải nén kiểm tra cấu trúc + nội dung
+          Copy-Item out/perm_PQ.xlsx out/perm_xlsx.zip
+          Expand-Archive out/perm_xlsx.zip out/perm_xlsx -Force
+          foreach ($f in '[Content_Types].xml', 'xl/workbook.xml', 'xl/styles.xml', 'xl/worksheets/sheet1.xml', 'xl/worksheets/sheet4.xml') {
+            if (-not (Test-Path -LiteralPath "out/perm_xlsx/$f")) { throw "xlsx thiếu $f" }
+          }
+          [xml](Get-Content -LiteralPath out/perm_xlsx/xl/worksheets/sheet1.xml -Raw -Encoding utf8) | Out-Null
+          [xml](Get-Content -LiteralPath out/perm_xlsx/xl/styles.xml -Raw -Encoding utf8) | Out-Null
+          $x = Get-Content -LiteralPath out/perm_xlsx/xl/worksheets/sheet1.xml -Raw -Encoding utf8
+          if ($x -notmatch 'tfa_nva' -or $x -notmatch 'Quý 1' -or $x -notmatch 'superscript|RW\*') { throw 'Sheet Ma trận thiếu nội dung' }
+          Remove-Item out/perm_xlsx, out/perm_xlsx.zip -Recurse -Force
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # sai tham số → mã 2

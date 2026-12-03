@@ -78,7 +78,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLType, tfa_permhtml, tfa_acl, tfa_sys, tfa_fmt, tfa_scan;
+  Math, StrUtils, LCLType, tfa_permhtml, tfa_permxlsx, tfa_acl, tfa_sys, tfa_fmt, tfa_scan;
 
 const
   FIXEDCOLS = 3;
@@ -942,8 +942,9 @@ begin
   dlg := TSaveDialog.Create(Self);
   try
     dlg.Title := 'Xuất ma trận phân quyền';
-    dlg.Filter := 'HTML – bảng ma trận (*.html)|*.html|CSV – dạng dọc để lọc, pivot (*.csv)|*.csv';
-    dlg.DefaultExt := 'html';
+    dlg.Filter := 'Excel – bảng ma trận có màu (*.xlsx)|*.xlsx|HTML – bảng ma trận (*.html)|*.html|' +
+      'CSV – dạng dọc để lọc, pivot (*.csv)|*.csv';
+    dlg.DefaultExt := 'xlsx';
     dlg.FileName := 'tFolderAudit_phanquyen_' + SafeFileName(ExtractFileName(ExcludeTrailingPathDelimiter(FMatrix.Root))) +
       '_' + FormatDateTime('yyyy-mm-dd', Now);
     if FSettings.ExportDir <> '' then
@@ -951,17 +952,20 @@ begin
     dlg.Options := dlg.Options + [ofOverwritePrompt];
     if not dlg.Execute then
       Exit;
-    fn := dlg.FileName;
-    if dlg.FilterIndex = 2 then
-      fn := ChangeFileExt(fn, '.csv')
+    case dlg.FilterIndex of
+      2: fn := ChangeFileExt(dlg.FileName, '.html');
+      3: fn := ChangeFileExt(dlg.FileName, '.csv');
     else
-      fn := ChangeFileExt(fn, '.html');
+      fn := ChangeFileExt(dlg.FileName, '.xlsx');
+    end;
     FSettings.ExportDir := ExtractFileDir(fn);
     try
-      if dlg.FilterIndex = 2 then
-        WritePermCsv(FMatrix, fn)
+      case dlg.FilterIndex of
+        2: WritePermHtml(FMatrix, fn);
+        3: WritePermCsv(FMatrix, fn);
       else
-        WritePermHtml(FMatrix, fn);
+        WritePermXlsx(FMatrix, fn);
+      end;
       LblDetail.Caption := 'Đã xuất: ' + fn;
       ShellOpen(fn);
     except
