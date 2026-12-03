@@ -828,7 +828,7 @@ begin
   begin
     Heading(_('Phạm vi báo cáo'));
     Para(Format(_('Báo cáo chỉ gồm %d đơn vị đã ánh xạ: %s, %s file (%s dữ liệu đã quét).'),
-      [R.ScopeCount, FmtSize(R.TotalSize), FmtInt(R.TotalFiles), FmtPct(IfThen(R.ScanSize > 0, R.TotalSize * 100.0 / R.ScanSize, 100), 0)]), CText);
+      [R.ScopeCount, FmtSize(R.TotalSize), FmtInt(R.TotalFiles), FmtPct(R.ScopePct, 0)]), CText);
     if (R.OutSize > 0) or (R.OutFiles > 0) then
       Para(Format(_('Ngoài phạm vi báo cáo: %s, %s file – không phân tích trong báo cáo này.'),
         [FmtSize(R.OutSize), FmtInt(R.OutFiles)]), CMuted);

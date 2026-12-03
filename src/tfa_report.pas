@@ -149,6 +149,8 @@ type
     function RelPath(const Path: string): string;
     { đường dẫn nằm trong phạm vi báo cáo (luôn True khi phạm vi = toàn bộ) }
     function InScope(const Path: string): Boolean;
+    { phạm vi chiếm bao nhiêu % dữ liệu đã quét }
+    function ScopePct: Double;
     { tên hiển thị của đúng thư mục đơn vị ('' nếu không phải đơn vị) }
     function ScopeTitle(const Path: string): string;
   end;
@@ -746,6 +748,14 @@ end;
 function UnderPath(const Path, Base: string): Boolean;
 begin
   Result := SameText(Path, Base) or SameText(Copy(Path, 1, Length(Base) + 1), IncludeTrailingPathDelimiter(Base));
+end;
+
+function TReport.ScopePct: Double;
+begin
+  if ScanSize > 0 then
+    Result := TotalSize * 100.0 / ScanSize
+  else
+    Result := 100;
 end;
 
 function TReport.InScope(const Path: string): Boolean;
