@@ -237,6 +237,8 @@ begin
     h.Add('<div class="meta"><span>Thư mục: <b>' + HtmlEsc(M.Root) + '</b></span><span>Máy: <b>' + HtmlEsc(M.Machine) +
       '</b></span><span>Thời điểm: <b>' + FmtDate(M.StartTime) + '</b></span><span>Thời gian đọc: <b>' +
       FmtDuration(M.ElapsedMs) + '</b></span><span>Tài khoản chạy: <b>' + HtmlEsc(M.UserName) + '</b></span>' +
+      '<span>Active Directory: <b>' + IfThen(not M.Opt.UseLdap, 'không tra', IfThen(M.LdapUsed > 0,
+      IntToStr(M.LdapUsed) + ' truy vấn chỉ đọc', 'không dùng')) + '</b></span>' +
       '<span>Độ sâu: <b>' + IntToStr(M.Opt.Depth) + ' level</b>' + IfThen(M.Opt.DepthAt <> '', ' (có nhánh riêng)') +
       '</span></div>');
 

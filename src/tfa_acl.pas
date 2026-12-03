@@ -94,6 +94,14 @@ function IsImplicitAllUsersSid(const Sid: string): Boolean;
 function ServerOfPath(const Path: string): string;
 function LdapAvailable: Boolean;
 
+var
+  { False = không tra Active Directory (chỉ LookupAccountSid + nhóm cục bộ) – tuỳ chọn "Không tra AD" / --no-ldap }
+  AclUseLdap: Boolean = True;
+  { giới hạn để không tạo tải lớn lên máy chủ AD }
+  AclLdapTimeoutSec: Integer = 15;
+  AclLdapSizeLimit: Integer = 5000;
+  AclLdapQueries: Integer = 0;     // đếm số truy vấn LDAP (ghi vào báo cáo)
+
 implementation
 
 {$IFDEF WINDOWS}
@@ -359,6 +367,12 @@ function ldap_value_freeW(vals: PPWideChar): ULONG; cdecl; external 'wldap32' na
 function ldap_value_free_len(vals: PPBerVal): ULONG; cdecl; external 'wldap32' name 'ldap_value_free_len';
 function ldap_msgfree(res: PLDAPMessage): ULONG; cdecl; external 'wldap32' name 'ldap_msgfree';
 function ldap_unbind(ld: PLDAP): ULONG; cdecl; external 'wldap32' name 'ldap_unbind';
+type
+  TLdapTimeval = record
+    tv_sec, tv_usec: LongInt;
+  end;
+  PLdapTimeval = ^TLdapTimeval;
+function ldap_connect(ld: PLDAP; timeout: PLdapTimeval): ULONG; cdecl; external 'wldap32' name 'ldap_connect';
 
 const
   LDAP_PORT = 389;
@@ -367,6 +381,12 @@ const
   LDAP_AUTH_NEGOTIATE = $486;
   LDAP_OPT_REFERRALS = $08;
   LDAP_OPT_SIZELIMIT = $03;
+  LDAP_OPT_TIMELIMIT = $04;
+  LDAP_OPT_PROTOCOL_VERSION = $11;
+  LDAP_OPT_SIGN = $95;
+  LDAP_OPT_ENCRYPT = $96;
+  LDAP_SIZELIMIT_EXCEEDED = $04;
+  LDAP_TIMELIMIT_EXCEEDED = $03;
 
 var
   GLd: PLDAP = nil;
@@ -391,19 +411,39 @@ function LdapConnect: Boolean;
 var
   res, e: PLDAPMessage;
   attrs: array[0..1] of PWideChar;
-  off, lim: ULONG;
+  off, lim, ver: ULONG;
+  tv: TLdapTimeval;
 begin
+  if not AclUseLdap then
+    Exit(False);
   if GLdTried then
     Exit(GLd <> nil);
   GLdTried := True;
   try
+    { CHỈ ĐỌC: kết nối bằng chính tài khoản Windows đang chạy (Kerberos / Negotiate – không dùng, không lưu mật khẩu),
+      bật ký số + mã hoá phiên LDAP, giới hạn thời gian & số kết quả để không gây tải lên máy chủ AD.
+      Chương trình không gọi bất kỳ hàm ghi nào (ldap_modify / ldap_add / ldap_delete). }
     GLd := ldap_initW(nil, LDAP_PORT);   // máy chủ AD mặc định của domain đang đăng nhập
     if GLd = nil then
       Exit(False);
+    ver := 3;
+    ldap_set_optionW(GLd, LDAP_OPT_PROTOCOL_VERSION, @ver);
     off := 0;
     ldap_set_optionW(GLd, LDAP_OPT_REFERRALS, @off);
-    lim := 5000;
+    lim := AclLdapSizeLimit;
     ldap_set_optionW(GLd, LDAP_OPT_SIZELIMIT, @lim);
+    lim := AclLdapTimeoutSec;
+    ldap_set_optionW(GLd, LDAP_OPT_TIMELIMIT, @lim);
+    ldap_set_optionW(GLd, LDAP_OPT_SIGN, Pointer(1));
+    ldap_set_optionW(GLd, LDAP_OPT_ENCRYPT, Pointer(1));
+    tv.tv_sec := AclLdapTimeoutSec;
+    tv.tv_usec := 0;
+    if ldap_connect(GLd, @tv) <> 0 then
+    begin
+      ldap_unbind(GLd);
+      GLd := nil;
+      Exit(False);
+    end;
     if ldap_bind_sW(GLd, nil, nil, LDAP_AUTH_NEGOTIATE) <> 0 then
     begin
       ldap_unbind(GLd);
@@ -495,7 +535,9 @@ begin
   attrs[5] := 'objectClass';
   attrs[6] := nil;
   res := nil;
-  if ldap_search_sW(GLd, PWideChar(GBaseDN), LDAP_SCOPE_SUBTREE, PWideChar(f), @attrs[0], 0, res) = 0 then
+  Inc(AclLdapQueries);
+  if ldap_search_sW(GLd, PWideChar(GBaseDN), LDAP_SCOPE_SUBTREE, PWideChar(f), @attrs[0], 0, res) in
+    [0, LDAP_SIZELIMIT_EXCEEDED, LDAP_TIMELIMIT_EXCEEDED] then
   begin
     e := ldap_first_entry(GLd, res);
     if e <> nil then
@@ -544,7 +586,9 @@ begin
   attrs[4] := 'userAccountControl';
   attrs[5] := nil;
   res := nil;
-  if ldap_search_sW(GLd, PWideChar(GBaseDN), LDAP_SCOPE_SUBTREE, PWideChar(f), @attrs[0], 0, res) = 0 then
+  Inc(AclLdapQueries);
+  if ldap_search_sW(GLd, PWideChar(GBaseDN), LDAP_SCOPE_SUBTREE, PWideChar(f), @attrs[0], 0, res) in
+    [0, LDAP_SIZELIMIT_EXCEEDED, LDAP_TIMELIMIT_EXCEEDED] then
   begin
     n := 0;
     e := ldap_first_entry(GLd, res);

@@ -43,6 +43,7 @@ type
     Excludes: string;        // thư mục bỏ qua (tên), ngăn cách ";"
     Layout: string;          // bố cục: 'bang' (mặc định – bảng ma trận như mẫu Excel)
     Title: string;
+    UseLdap: Boolean;        // tra Active Directory (họ tên, phòng ban, nhóm lồng nhau) – chỉ đọc
   end;
 
   TPermFolder = record
@@ -122,6 +123,7 @@ begin
   Result.Excludes := '$RECYCLE.BIN;System Volume Information';
   Result.Layout := 'bang';
   Result.Title := 'Ma trận phân quyền thư mục';
+  Result.UseLdap := True;
 end;
 
 destructor TPermMatrix.Destroy;
@@ -501,8 +503,6 @@ begin
     Exit;
   Seen.Add(GSid);
   mem := GroupMembers(GSid, GInfo, Server, all);
-  if all and IsDomainSid(GSid) then
-    Inc(M.LdapUsed);
   for i := 0 to High(mem) do
   begin
     if mem[i].Sid = '' then
@@ -868,6 +868,8 @@ var
   t0: QWord;
 begin
   t0 := GetTickCount64;
+  AclUseLdap := Opt.UseLdap;
+  AclLdapQueries := 0;
   Result := TPermMatrix.Create;
   Result.Opt := Opt;
   if Result.Opt.Depth < 1 then
@@ -927,6 +929,7 @@ begin
     b.Free;
   end;
   Result.ElapsedMs := GetTickCount64 - t0;
+  Result.LdapUsed := AclLdapQueries;
 end;
 
 { CSV dạng dọc (mỗi dòng = 1 người × 1 thư mục có quyền) – dễ lọc / pivot trong Excel }

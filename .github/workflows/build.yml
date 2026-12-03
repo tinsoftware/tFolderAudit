@@ -93,9 +93,10 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           New-Item -ItemType Directory -Force shots | Out-Null
-          foreach ($d in 'tree', 'units', 'files', 'types', 'ages', 'export', 'profiles', 'about') {
+          foreach ($d in 'tree', 'units', 'files', 'types', 'ages', 'perm', 'export', 'profiles', 'about') {
             $env:TFA_DEMO = $d
-            $p = Start-Process ./bin/tFolderAudit.exe -ArgumentList 'C:\Windows\System32' -PassThru
+            $root = if ($d -eq 'perm') { (Resolve-Path out/PQ).Path } else { 'C:\Windows\System32' }
+            $p = Start-Process ./bin/tFolderAudit.exe -ArgumentList "`"$root`"" -PassThru
             Start-Sleep -Seconds 12
             $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
             $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height

@@ -132,6 +132,7 @@ begin
   if ArgValue('--title', v) and (v <> '') then
     opt.Title := v;
   opt.ShowAdmins := HasFlag('--show-admins');
+  opt.UseLdap := not HasFlag('--no-ldap');
   if (opt.UserMap <> '') and not FileExists(opt.UserMap) then
   begin
     Say('Lỗi: không có file ' + opt.UserMap);
@@ -208,6 +209,7 @@ begin
   Say('  --usermap <file>    CSV tài khoản;họ tên;phòng ban – thay tên hiển thị trên báo cáo');
   Say('  --colors <ds>       màu level, VD "1=#FCA5A5;2=#93C5FD;3=#86EFAC"');
   Say('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…');
+  Say('  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)');
   Say('  --title <chữ>       tiêu đề báo cáo');
   Say('');
   Say('Mẫu tên file: {name} {date} {time} {host}');

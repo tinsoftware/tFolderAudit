@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -60,6 +60,7 @@ type
     Usage: TTfaUsageBar;
     Pages: TPageControl;
     TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsPerm: TTabSheet;
+    PermPanel: TPermPanel;
     UnitsBar: TPanel;
     CbUnitProf: TComboBox;
     LblUnits: TLabel;
@@ -165,6 +166,8 @@ type
     procedure FormShowHandler(Sender: TObject);
     procedure DemoStep;
     procedure DemoTimer(Sender: TObject);
+    function PermRoot: string;
+    procedure PathTextChanged(Sender: TObject);
     procedure FormKeyDownHandler(Sender: TObject; var Key: Word; Shift: TShiftState);
   public
     constructor Create(TheOwner: TComponent); override;
@@ -396,6 +399,7 @@ begin
   CbPath.Items.Assign(FSettings.Recent);
   CbPath.Text := FSettings.LastPath;
   CbPath.OnKeyDown := @CbPathKeyDown;
+  CbPath.OnChange := @PathTextChanged;
   CbPath.Hint := 'Gõ hoặc dán đường dẫn (VD D:\Data, \\maychu\share) rồi Enter';
   CbPath.ShowHint := True;
 
@@ -674,32 +678,10 @@ begin
   LvDenied.OnGetImageIndex := @ListGetImage;
   LvDenied.OnCompareNodes := @ListCompare;
 
-  // thẻ phân quyền (giai đoạn 2)
-  pnl := TPanel.Create(Self);
-  pnl.Parent := TsPerm;
-  pnl.Align := alClient;
-  pnl.BevelOuter := bvNone;
-  pnl.Color := clWhite;
-  lbl := TLabel.Create(Self);
-  lbl.Parent := pnl;
-  lbl.Font.Name := UIFontHead;
-  lbl.Font.Style := [fsBold];
-  lbl.Font.Size := 12;
-  lbl.Font.Color := ClrInk;
-  lbl.Caption := 'Kiểm toán phân quyền – giai đoạn 2';
-  lbl.SetBounds(S(24), S(24), S(600), S(26));
-  lbl := TLabel.Create(Self);
-  lbl.Parent := pnl;
-  lbl.WordWrap := True;
-  lbl.AutoSize := False;
-  lbl.Font.Color := ClrText;
-  lbl.Caption :=
-    '• Ma trận quyền NTFS: hàng là thư mục, cột là User / Group, chọn độ sâu.' + LineEnding +
-    '• Quyền dịch sang tiếng Việt: Toàn quyền, Sửa, Đọc & chạy, Chỉ đọc, Từ chối; kế thừa hay gán trực tiếp.' + LineEnding +
-    '• Mặc định chỉ hiện ngoại lệ: tắt kế thừa, khác thư mục cha, Everyone có quyền Sửa, SID mồ côi.' + LineEnding +
-    '• Tra theo người dùng và quyền thực tế qua nhóm lồng nhau (Active Directory); quyền Share + NTFS.' + LineEnding +
-    '• Chỉ đọc – không sửa quyền. Báo cáo HTML / PDF / CSV theo cùng bộ hồ sơ.';
-  lbl.SetBounds(S(24), S(60), S(760), S(140));
+  // thẻ phân quyền (giai đoạn 2) – unit riêng tfa_permpanel
+  PermPanel := TPermPanel.CreatePanel(Self, FSettings, @PermRoot);
+  PermPanel.Parent := TsPerm;
+  PermPanel.Align := alClient;
 
   Pages.ActivePage := TsTree;
 
@@ -875,6 +857,8 @@ begin
     FSettings.WinHeight := Height;
   end;
   FSettings.LastPath := CbPath.Text;
+  if PermPanel <> nil then
+    PermPanel.StopAndWait;
   FSettings.Save;
   CanClose := True;
 end;
@@ -1040,10 +1024,25 @@ begin
   else if d = 'types' then Pages.ActivePage := TsTypes
   else if d = 'ages' then Pages.ActivePage := TsAges
   else if d = 'denied' then Pages.ActivePage := TsDenied
-  else if d = 'perm' then Pages.ActivePage := TsPerm
+  else if d = 'perm' then
+  begin
+    Pages.ActivePage := TsPerm;
+    PermPanel.Run;
+  end
   else if d = 'export' then BtnExportClick(nil)
   else if d = 'profiles' then BtnProfilesClick(nil)
   else if d = 'about' then BtnAboutClick(nil);
+end;
+
+function TMainForm.PermRoot: string;
+begin
+  Result := Trim(CbPath.Text);
+end;
+
+procedure TMainForm.PathTextChanged(Sender: TObject);
+begin
+  if PermPanel <> nil then
+    PermPanel.RootChanged;
 end;
 
 procedure TMainForm.FillResults;

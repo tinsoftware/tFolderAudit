@@ -86,6 +86,10 @@ type
     FmtHtml, FmtPdf, FmtCsv, OpenAfter: Boolean;
     WinLeft, WinTop, WinWidth, WinHeight: Integer;
     WinMax: Boolean;
+    // thẻ Phân quyền
+    PermDepth: Integer;
+    PermDepthAt, PermUserMap, PermColors: string;
+    PermLdap, PermAdmins: Boolean;
     constructor Create;
     destructor Destroy; override;
     procedure Load;
@@ -517,6 +521,8 @@ begin
   WinHeight := 760;
   WinLeft := -1;
   WinTop := -1;
+  PermDepth := 3;
+  PermLdap := True;
 end;
 
 destructor TAppSettings.Destroy;
@@ -549,6 +555,12 @@ begin
     WinWidth := ini.ReadInteger('window', 'Width', WinWidth);
     WinHeight := ini.ReadInteger('window', 'Height', WinHeight);
     WinMax := ini.ReadBool('window', 'Max', WinMax);
+    PermDepth := ini.ReadInteger('perm', 'Depth', PermDepth);
+    PermDepthAt := ini.ReadString('perm', 'DepthAt', PermDepthAt);
+    PermUserMap := ini.ReadString('perm', 'UserMap', PermUserMap);
+    PermColors := ini.ReadString('perm', 'Colors', PermColors);
+    PermLdap := ini.ReadBool('perm', 'Ldap', PermLdap);
+    PermAdmins := ini.ReadBool('perm', 'ShowAdmins', PermAdmins);
     Recent.Clear;
     n := ini.ReadInteger('recent', 'Count', 0);
     for i := 0 to n - 1 do
@@ -586,6 +598,12 @@ begin
       ini.WriteInteger('window', 'Width', WinWidth);
       ini.WriteInteger('window', 'Height', WinHeight);
       ini.WriteBool('window', 'Max', WinMax);
+      ini.WriteInteger('perm', 'Depth', PermDepth);
+      ini.WriteString('perm', 'DepthAt', PermDepthAt);
+      ini.WriteString('perm', 'UserMap', PermUserMap);
+      ini.WriteString('perm', 'Colors', PermColors);
+      ini.WriteBool('perm', 'Ldap', PermLdap);
+      ini.WriteBool('perm', 'ShowAdmins', PermAdmins);
       ini.EraseSection('recent');
       ini.WriteInteger('recent', 'Count', Recent.Count);
       for i := 0 to Recent.Count - 1 do
