@@ -105,6 +105,18 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   *Chú giải*, *Rủi ro*, *Thay đổi*, *Chi tiết* (ô `*` / ✕, lỗi đọc quyền), *Dữ liệu* dạng dọc để lọc / PivotTable.
 - Xuất HTML (bố cục "bảng" như mẫu Excel – bố cục là trình cắm, sẽ thêm kiểu khác) và CSV dạng dọc để lọc / pivot.
 
+### Phạm vi báo cáo & đơn vị báo cáo
+
+- **Đơn vị báo cáo** (bảng ánh xạ trong hồ sơ báo cáo): thư mục → **tên hiển thị** → nhóm – cách gom & gọi tên dữ liệu.
+- **Phạm vi báo cáo** (hồ sơ báo cáo, dòng lệnh `--scope all|units`):
+  - *Toàn bộ thư mục đã quét* – như bản quét, có thể thêm dòng "Phần còn lại" để bảng đơn vị cộng đủ 100%.
+  - *Chỉ các đơn vị đã ánh xạ* – mọi mục (tóm tắt, cây thư mục, thư mục / file lớn, loại / tuổi file, nhận xét, so sánh,
+    dung lượng & phân quyền) chỉ tính trên thư mục các đơn vị; đường dẫn ghi theo tên hiển thị (`Phòng Kế toán › Hợp đồng`);
+    mục **Phạm vi báo cáo** ghi rõ số đơn vị và **dòng đối chiếu** *"Ngoài phạm vi báo cáo: … – không phân tích"* (chuẩn kiểm toán:
+    nêu rõ phạm vi & phần loại trừ); bảng đơn vị → thư mục thật ẩn khi bật *Ẩn chi tiết kỹ thuật*.
+  - Mặc định: *Theo phòng ban*, *Tóm tắt cho lãnh đạo* = chỉ các đơn vị; *Chi tiết cho IT*, *Dọn dẹp & lưu trữ* = toàn bộ.
+  - Chỉ áp cho báo cáo xuất ra – màn hình sau khi quét vẫn hiện đầy đủ.
+
 ### Báo cáo kết hợp dung lượng × phân quyền
 
 Hồ sơ báo cáo › mục **Dung lượng & phân quyền** (độ sâu 2–6) hoặc dòng lệnh `--with-perm`: báo cáo dung lượng (HTML / PDF)

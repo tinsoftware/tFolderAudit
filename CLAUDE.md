@@ -35,7 +35,10 @@
   ngoài phạm vi kiểm tra (`SkipDirs` / `SkipUsers`, luôn ghi vào báo cáo).
   Hồ sơ phân quyền (`tfa_permprof`, `perm_profiles.ini`) ghi nhớ cả cách xem; cách xem = lớp riêng trên ma trận đầy đủ
   (`tfa_permview`: sắp xếp / đổi vị trí / tạm ẩn – không đụng ảnh chụp quyền), hộp thoại tuỳ chỉnh xuất (`tfa_permexport`),
-  báo cáo kết hợp dung lượng × phân quyền (`tfa_combo`, hồ sơ báo cáo `SecPerm`, `--with-perm`). Lập lại chỉ vì đổi cách xem → không lưu ảnh chụp.
+  báo cáo kết hợp dung lượng × phân quyền (`tfa_combo`, hồ sơ báo cáo `SecPerm`, `--with-perm`).
+- **Phạm vi báo cáo ≠ đơn vị báo cáo**: `UnitScope` (hồ sơ báo cáo, `--scope units`) = báo cáo chỉ tính trên thư mục các đơn vị
+  (gốc ảo `MakeScopeRoot` trong `tfa_report`, `TReport.RelPath` đổi đường dẫn sang tên hiển thị, `OutSize/OutFiles` = dòng đối chiếu
+  "Ngoài phạm vi"); luôn ghi rõ phạm vi trên báo cáo. Lập lại chỉ vì đổi cách xem → không lưu ảnh chụp.
   AD: chỉ API đọc, LDAP ký & mã hoá, giới hạn thời gian / số kết quả, tắt được (`--no-ldap`) – giữ nguyên nguyên tắc này.
 - Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 

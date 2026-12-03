@@ -281,6 +281,8 @@ begin
   Say(_('                      có --csv thì ghi thêm <tên>_units.csv'));
   Say(_('  --with-perm         thêm mục "Dung lượng & phân quyền" (đọc quyền – chỉ đọc; mặc định theo hồ sơ)'));
   Say(_('  --perm-depth <n>    số level đọc quyền cho mục đó (mặc định 2) · --perm-profile <tên> hồ sơ phân quyền'));
+  Say(_('  --scope <x>         phạm vi báo cáo: all (toàn bộ thư mục đã quét) · units (chỉ các đơn vị đã ánh xạ –'));
+  Say(_('                      mọi mục tính trên thư mục đơn vị, đường dẫn ghi theo tên hiển thị); mặc định theo hồ sơ'));
   Say(_('  --units-gross       đơn vị nằm trong đơn vị khác: KHÔNG trừ dung lượng đơn vị con khỏi đơn vị cha'));
   Say(_('                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một đơn vị; --units-net)'));
   Say(_('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none'));
@@ -423,6 +425,8 @@ begin
     if ArgValue('--perm-depth', v) then
       p.PermDepth := StrToIntDef(v, p.PermDepth);
     ArgValue('--perm-profile', p.PermProfile);
+    if ArgValue('--scope', v) then
+      p.UnitScope := SameText(Trim(v), 'units');
     if HasFlag('--units-gross') then
       p.UnitsNet := False
     else if HasFlag('--units-net') then

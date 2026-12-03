@@ -407,6 +407,33 @@ begin
     R.CmpSize := snap.Size;
     R.CmpFiles := snap.Files;
     R.CmpDirs := snap.Dirs;
+    if R.ScopeOn then
+    begin
+      // phạm vi = các đơn vị: lần trước cũng chỉ tính các đơn vị ngoài cùng
+      R.CmpSize := 0;
+      R.CmpFiles := 0;
+      R.CmpDirs := -1;    // ảnh chụp không lưu số thư mục từng nhánh
+      for i := 0 to High(R.Units) do
+        with R.Units[i] do
+          if not (IsRest or Missing or Nested) and (Dir <> nil) then
+          begin
+            k := snap.DirNames.IndexOf(Name);
+            if k >= 0 then
+            begin
+              n := PtrInt(snap.DirNames.Objects[k]);
+              Inc(R.CmpSize, snap.DirSize[n]);
+              if R.CmpFiles >= 0 then
+                Inc(R.CmpFiles, snap.DirFiles[n]);
+            end
+            else
+            begin
+              R.CmpFiles := -1;
+              k := snap.UnitNames.IndexOf(Name);
+              if k >= 0 then
+                Inc(R.CmpSize, snap.UnitSize[k]);
+            end;
+          end;
+    end;
     UnitDeltas(R.Units, snap);
     if Length(R.UnitGroups) > 0 then
       R.UnitGroups := ComputeUnitGroups(R.Units, R.TotalSize);
@@ -439,7 +466,19 @@ begin
         AddRow(snap.DirNames[i], IncludeTrailingPathDelimiter(Root.FullPath) + snap.DirNames[i],
           snap.DirSize[PtrInt(snap.DirNames.Objects[i])], 0, csRemoved);
     // chỉ giữ thay đổi đáng kể, lớn nhất trước
-    minDelta := Max(Int64(1024) * 1024, Max(R.TotalSize, snap.Size) div 1000);
+    if R.ScopeOn then
+    begin
+      n := 0;
+      for i := 0 to High(rows) do
+        if R.InScope(rows[i].Path) then
+        begin
+          rows[n] := rows[i];
+          rows[n].Name := R.RelPath(rows[i].Path);
+          Inc(n);
+        end;
+      SetLength(rows, n);
+    end;
+    minDelta := Max(Int64(1024) * 1024, Max(R.TotalSize, R.CmpSize) div 1000);
     n := 0;
     for i := 0 to High(rows) do
       if Abs(rows[i].After - rows[i].Before) >= minDelta then

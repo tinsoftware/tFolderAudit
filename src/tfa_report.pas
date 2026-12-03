@@ -136,11 +136,21 @@ type
     CmpRows: TCompareRowArray;
     OldCount, OldSize: Int64;
     Combo: TComboData;      // kết hợp dung lượng × phân quyền (P.SecPerm)
+    // phạm vi báo cáo = chỉ các đơn vị đã ánh xạ (P.UnitScope): mọi số liệu tính trên thư mục của các đơn vị
+    ScopeOn: Boolean;
+    ScopeCount: Integer;                 // số đơn vị cấp ngoài cùng (không lồng) tạo nên phạm vi
+    ScanSize, ScanFiles, ScanDirs: Int64; // toàn bộ thư mục đã quét (để đối chiếu)
+    OutSize, OutFiles: Int64;            // ngoài phạm vi báo cáo
+    ScopePaths, ScopeTitles: TStringList; // đường dẫn đầy đủ của đơn vị → tên hiển thị (dài trước)
     constructor Create;
     destructor Destroy; override;
     function DriveUsedPct: Double;
-    { đường dẫn tương đối so với thư mục gốc: .\a\b }
+    { đường dẫn hiển thị: .\a\b; khi phạm vi = đơn vị: "Tên đơn vị › a › b" }
     function RelPath(const Path: string): string;
+    { đường dẫn nằm trong phạm vi báo cáo (luôn True khi phạm vi = toàn bộ) }
+    function InScope(const Path: string): Boolean;
+    { tên hiển thị của đúng thư mục đơn vị ('' nếu không phải đơn vị) }
+    function ScopeTitle(const Path: string): string;
   end;
 
 const
@@ -711,6 +721,8 @@ begin
   P := TReportProfile.Create;
   Denied := TStringList.Create;
   Advice := TStringList.Create;
+  ScopePaths := TStringList.Create;
+  ScopeTitles := TStringList.Create;
 end;
 
 destructor TReport.Destroy;
@@ -718,6 +730,8 @@ begin
   P.Free;
   Denied.Free;
   Advice.Free;
+  ScopePaths.Free;
+  ScopeTitles.Free;
   inherited Destroy;
 end;
 
@@ -729,10 +743,46 @@ begin
     Result := 0;
 end;
 
+function UnderPath(const Path, Base: string): Boolean;
+begin
+  Result := SameText(Path, Base) or SameText(Copy(Path, 1, Length(Base) + 1), IncludeTrailingPathDelimiter(Base));
+end;
+
+function TReport.InScope(const Path: string): Boolean;
+var
+  i: Integer;
+begin
+  if not ScopeOn then
+    Exit(True);
+  for i := 0 to ScopePaths.Count - 1 do
+    if UnderPath(Path, ScopePaths[i]) then
+      Exit(True);
+  Result := False;
+end;
+
+function TReport.ScopeTitle(const Path: string): string;
+var
+  i: Integer;
+begin
+  Result := '';
+  for i := 0 to ScopePaths.Count - 1 do
+    if SameText(ExcludeTrailingPathDelimiter(Path), ScopePaths[i]) then
+      Exit(ScopeTitles[i]);
+end;
+
 function TReport.RelPath(const Path: string): string;
 var
   base: string;
+  i: Integer;
 begin
+  if ScopeOn then
+    for i := 0 to ScopePaths.Count - 1 do   // dài trước → đơn vị lồng bên trong được ưu tiên
+      if UnderPath(Path, ScopePaths[i]) then
+      begin
+        Result := ScopeTitles[i] + StringReplace(Copy(ExcludeTrailingPathDelimiter(Path), Length(ScopePaths[i]) + 1, MaxInt),
+          PathDelim, ' › ', [rfReplaceAll]);
+        Exit;
+      end;
   base := IncludeTrailingPathDelimiter(RootPath);
   if SameText(Path, RootPath) or SameText(IncludeTrailingPathDelimiter(Path), base) then
     Result := '.' + PathDelim
@@ -1405,6 +1455,65 @@ begin
 end;
 
 { kết hợp dung lượng × phân quyền: đọc quyền (chỉ đọc) theo hồ sơ phân quyền, ghép với cây dung lượng & đơn vị }
+{ phạm vi = đơn vị: chỉ giữ thư mục thuộc các đơn vị, level tính lại từ thư mục đơn vị, tên theo tên hiển thị,
+  số liệu phơi nhiễm / rủi ro tính lại trên phần còn giữ }
+procedure ScopeCombo(R: TReport);
+var
+  c: TComboData;
+  i, n, k, base: Integer;
+  t, best: string;
+begin
+  c := R.Combo;
+  n := 0;
+  c.ExpBroadW := 0;
+  c.ExpBroadR := 0;
+  c.ExpDirect := 0;
+  c.ExpProtected := 0;
+  c.RisksHigh := 0;
+  c.RisksTotal := 0;
+  for i := 0 to High(c.Rows) do
+  begin
+    if (c.Rows[i].Rel = '') or not R.InScope(c.Rows[i].Path) then
+      Continue;
+    // thư mục đơn vị ngoài cùng chứa dòng này → level tương đối
+    best := '';
+    for k := 0 to R.ScopePaths.Count - 1 do
+      if UnderPath(c.Rows[i].Path, R.ScopePaths[k]) and ((best = '') or (Length(R.ScopePaths[k]) < Length(best))) then
+        best := R.ScopePaths[k];
+    base := 0;
+    for k := 1 to Length(best) do
+      if best[k] = PathDelim then
+        Inc(base);
+    for k := 1 to Length(ExcludeTrailingPathDelimiter(R.RootPath)) do
+      if R.RootPath[k] = PathDelim then
+        Dec(base);
+    c.Rows[n] := c.Rows[i];
+    with c.Rows[n] do
+    begin
+      Level := Max(1, Level - base);
+      t := R.ScopeTitle(Path);
+      if t <> '' then
+        Name := t;
+      if BroadW then
+        Inc(c.ExpBroadW, Own);
+      if BroadR then
+        Inc(c.ExpBroadR, Own);
+      if Direct > 0 then
+        Inc(c.ExpDirect, Own);
+      if Protected then
+        Inc(c.ExpProtected, Size);
+      if Found and (Size > 0) and (R.TotalSize > 0) then
+        Pct := Size * 100.0 / R.TotalSize;
+      Inc(c.RisksHigh, RiskHigh);
+      Inc(c.RisksTotal, RiskAll);
+    end;
+    Inc(n);
+  end;
+  SetLength(c.Rows, n);
+  c.Total := R.TotalSize;
+  R.Combo := c;
+end;
+
 procedure ComputeComboFor(R: TReport; Root: TDirNode; Prof: TReportProfile);
 var
   opt: TPermOptions;
@@ -1443,21 +1552,95 @@ begin
         end;
         Inc(k);
       end;
+    if R.ScopeOn and R.Combo.Has then
+      ScopeCombo(R);
   finally
     rels.Free;
     titles.Free;
   end;
 end;
 
+{ nút gốc ảo của phạm vi báo cáo: con = thư mục các đơn vị ngoài cùng (dùng chung, không sở hữu) }
+function MakeScopeRoot(Root: TDirNode; R: TReport): TDirNode;
+var
+  i, j, n: Integer;
+  d: TDirNode;
+  t: string;
+  dup: Boolean;
+begin
+  Result := TDirNode.Create(Root.FullPath, nil);
+  Result.MTime := Root.MTime;
+  n := 0;
+  for i := 0 to High(R.Units) do
+    with R.Units[i] do
+    begin
+      if IsRest or Missing or (Dir = nil) then
+        Continue;
+      // tên hiển thị cho mọi đơn vị (kể cả lồng nhau) – dùng ở đường dẫn
+      R.ScopePaths.Add(ExcludeTrailingPathDelimiter(Dir.FullPath));
+      R.ScopeTitles.Add(UnitLabel(R.Units[i]));
+      if Nested or (Dir = Root) then
+        Continue;
+      dup := False;
+      for j := 0 to n - 1 do
+        if Result.Dirs[j] = Dir then
+          dup := True;
+      if dup then
+        Continue;
+      if n = Length(Result.Dirs) then
+        SetLength(Result.Dirs, n * 2 + 4);
+      Result.Dirs[n] := Dir;
+      Inc(n);
+    end;
+  Result.DirCount := n;
+  SetLength(Result.Dirs, n);
+  for i := 0 to n - 1 do
+  begin
+    d := Result.Dirs[i];
+    Inc(Result.TotalSize, d.TotalSize);
+    Inc(Result.TotalAlloc, d.TotalAlloc);
+    Inc(Result.TotalFiles, d.TotalFiles);
+    Inc(Result.TotalDirs, d.TotalDirs + 1);
+    Inc(Result.DeniedCount, d.DeniedCount);
+    if d.NewestMTime > Result.NewestMTime then
+      Result.NewestMTime := d.NewestMTime;
+  end;
+  // đường dẫn dài trước: đơn vị lồng bên trong được nhận trước đơn vị cha
+  for i := 1 to R.ScopePaths.Count - 1 do
+  begin
+    j := i;
+    while (j > 0) and (Length(R.ScopePaths[j - 1]) < Length(R.ScopePaths[j])) do
+    begin
+      t := R.ScopePaths[j - 1];
+      R.ScopePaths[j - 1] := R.ScopePaths[j];
+      R.ScopePaths[j] := t;
+      t := R.ScopeTitles[j - 1];
+      R.ScopeTitles[j - 1] := R.ScopeTitles[j];
+      R.ScopeTitles[j] := t;
+      Dec(j);
+    end;
+  end;
+end;
+
+procedure FreeScopeRoot(var X: TDirNode);
+begin
+  if X = nil then
+    Exit;
+  X.DirCount := 0;    // con thuộc cây thật – không giải phóng
+  X.Dirs := nil;
+  FreeAndNil(X);
+end;
+
 function BuildReport(Root: TDirNode; Prof: TReportProfile; const AInfo: TScanInfo): TReport;
 var
   refs: TFileRefArray;
   tops: TDirNodeArray;
-  i: Integer;
+  i, j: Integer;
   r: TReport;
-  biggest: TDirNode;
+  biggest, src, sr: TDirNode;
   catTmp: TStatRowArray;
   oc: TOldCtx;
+  s, t: string;
 begin
   r := TReport.Create;
   Result := r;
@@ -1468,110 +1651,170 @@ begin
   r.Machine := MachineName;
   r.UserName := CurrentUserName;
   r.OSName := OSDescription;
-  r.TotalSize := Root.TotalSize;
-  r.TotalAlloc := Root.TotalAlloc;
-  r.TotalFiles := Root.TotalFiles;
-  r.TotalDirs := Root.TotalDirs;
-  r.DeniedCount := Root.DeniedCount;
+  r.ScanSize := Root.TotalSize;
+  r.ScanFiles := Root.TotalFiles;
+  r.ScanDirs := Root.TotalDirs;
   r.DriveRoot := PathRoot(r.RootPath);
   r.HasDrive := GetDiskSpace(r.RootPath, r.DriveTotal, r.DriveFree);
-
-  AddTreeRows(r, Root, 0, Max(0, Prof.TreeDepth), Root.TotalSize);
-
-  tops := CollectTopDirs(Root, Max(Prof.TopDirs, 1));
-  SetLength(r.TopDirs, Length(tops));
-  for i := 0 to High(tops) do
-  begin
-    r.TopDirs[i].Depth := tops[i].Depth;
-    r.TopDirs[i].Name := tops[i].Name;
-    r.TopDirs[i].Path := tops[i].FullPath;
-    r.TopDirs[i].Size := tops[i].OwnSize;
-    r.TopDirs[i].Alloc := tops[i].OwnAlloc;
-    r.TopDirs[i].Files := tops[i].OwnFiles;
-    r.TopDirs[i].Dirs := tops[i].DirCount;
-    r.TopDirs[i].MTime := tops[i].NewestMTime;
-    r.TopDirs[i].PctParent := 0;
-    if Root.TotalSize > 0 then
-      r.TopDirs[i].PctRoot := tops[i].OwnSize * 100.0 / Root.TotalSize
-    else
-      r.TopDirs[i].PctRoot := 0;
-    r.TopDirs[i].Denied := False;
-  end;
-
-  refs := CollectTopFiles(Root, Max(Prof.TopFiles, 1));
-  SetLength(r.TopFiles, Length(refs));
-  for i := 0 to High(refs) do
-  begin
-    r.TopFiles[i].Name := refs[i].Dir.Files[refs[i].Idx].Name;
-    r.TopFiles[i].Dir := refs[i].Dir.FullPath;
-    r.TopFiles[i].Size := refs[i].Dir.Files[refs[i].Idx].Size;
-    r.TopFiles[i].Alloc := refs[i].Dir.Files[refs[i].Idx].Alloc;
-    r.TopFiles[i].MTime := refs[i].Dir.Files[refs[i].Idx].MTime;
-  end;
-
-  r.Types := ComputeTypes(Root, catTmp);
-  r.Cats := catTmp;
-  r.Ages := ComputeAges(Root, r.Generated);
-  CollectDenied(Root, r.Denied, 500);
-
-  // file cũ hơn N năm
   oc.Cutoff := r.Generated - Max(1, Prof.OldYears) * 365.25;
-  oc.Count := 0;
-  oc.Size := 0;
-  WalkDirs(Root, @VisitOld, @oc);
-  r.OldCount := oc.Count;
-  r.OldSize := oc.Size;
 
-  if Prof.SecUnits and (Trim(Prof.Units) <> '') then
+  // đơn vị báo cáo – tính trước vì phạm vi báo cáo có thể là "chỉ các đơn vị"
+  if (Prof.SecUnits or Prof.UnitScope) and (Trim(Prof.Units) <> '') then
+    r.Units := ComputeUnits(Root, Prof.Units, Prof.UnitsRest and not Prof.UnitScope, oc.Cutoff, Prof.UnitsNet);
+  sr := nil;
+  src := Root;
+  if Prof.UnitScope and (Length(r.Units) > 0) then
   begin
-    r.Units := ComputeUnits(Root, Prof.Units, Prof.UnitsRest, oc.Cutoff, Prof.UnitsNet);
-    r.UnitGroups := ComputeUnitGroups(r.Units, Root.TotalSize);
+    sr := MakeScopeRoot(Root, r);
+    if sr.DirCount > 0 then
+    begin
+      src := sr;
+      r.ScopeOn := True;
+      r.ScopeCount := sr.DirCount;
+      r.OutSize := Max(0, Root.TotalSize - sr.TotalSize);
+      r.OutFiles := Max(0, Root.TotalFiles - sr.TotalFiles);
+      // % của từng đơn vị tính trên phạm vi báo cáo
+      for i := 0 to High(r.Units) do
+        if sr.TotalSize > 0 then
+          r.Units[i].Pct := r.Units[i].Size * 100.0 / sr.TotalSize
+        else
+          r.Units[i].Pct := 0;
+    end
+    else
+    begin
+      FreeScopeRoot(sr);
+      r.ScopePaths.Clear;
+      r.ScopeTitles.Clear;
+    end;
   end;
-  if Prof.SecCross then
-    ComputeCross(Root, r.Units, r.Generated, 8, r.CrossCats, r.CrossAges);
-  if Prof.SecPerm then
-    ComputeComboFor(r, Root, Prof);
+  try
+    r.TotalSize := src.TotalSize;
+    r.TotalAlloc := src.TotalAlloc;
+    r.TotalFiles := src.TotalFiles;
+    r.TotalDirs := src.TotalDirs;
+    r.DeniedCount := src.DeniedCount;
+    if Length(r.Units) > 0 then
+      r.UnitGroups := ComputeUnitGroups(r.Units, src.TotalSize);
 
-  // ---- nhận xét & khuyến nghị ----
-  if AInfo.Partial then
-    r.Advice.AddObject(_('Quét bị dừng giữa chừng – số liệu trong báo cáo chưa đầy đủ.'), ADVICE_WARN);
-  if r.HasDrive and (r.DriveTotal > 0) then
-  begin
-    if r.DriveUsedPct >= Prof.WarnUsedPct then
-      r.Advice.AddObject(Format(_('Ổ %s đã dùng %s dung lượng (ngưỡng cảnh báo %d%%), chỉ còn trống %s – cần dọn dẹp hoặc mở rộng.'),
-        [r.DriveRoot, FmtPct(r.DriveUsedPct, 0), Prof.WarnUsedPct, FmtSize(r.DriveFree)]), ADVICE_WARN)
-    else
-      r.Advice.Add(Format(_('Ổ %s đã dùng %s, còn trống %s – trong ngưỡng an toàn (dưới %d%%).'),
-        [r.DriveRoot, FmtPct(r.DriveUsedPct, 0), FmtSize(r.DriveFree), Prof.WarnUsedPct]));
-  end;
-  biggest := nil;
-  for i := 0 to Root.DirCount - 1 do
-    if (biggest = nil) or (Root.Dirs[i].TotalSize > biggest.TotalSize) then
-      biggest := Root.Dirs[i];
-  if (biggest <> nil) and (Root.TotalSize > 0) and (biggest.TotalSize * 100.0 / Root.TotalSize >= 25) then
-    r.Advice.Add(Format(_('Thư mục "%s" chiếm %s tổng dung lượng (%s) – nên xem kỹ nhánh này trước.'),
-      [biggest.Name, FmtPct(biggest.TotalSize * 100.0 / Root.TotalSize, 0), FmtSize(biggest.TotalSize)]));
-  if (Length(r.Cats) > 0) and (r.Cats[0].Pct >= 40) then
-    r.Advice.Add(Format(_('Nhóm "%s" chiếm %s dung lượng (%s, %s file).'),
-      [r.Cats[0].Caption, FmtPct(r.Cats[0].Pct, 0), FmtSize(r.Cats[0].Size), FmtInt(r.Cats[0].Count)]));
-  if (r.OldSize > 0) and (Root.TotalSize > 0) then
-    r.Advice.Add(Format(_('%s file (%s, %s) không thay đổi hơn %d năm – cân nhắc chuyển sang kho lưu trữ.'),
-      [FmtInt(r.OldCount), FmtSize(r.OldSize), FmtPct(r.OldSize * 100.0 / Root.TotalSize, 0), Max(1, Prof.OldYears)]));
-  for i := 0 to High(r.Cats) do
-    if (r.Cats[i].Key = _('Tạm & nhật ký')) and (r.Cats[i].Size >= 1024 * 1024 * 1024) then
-      r.Advice.Add(Format(_('File tạm & nhật ký chiếm %s (%s file) – thường dọn được.'),
-        [FmtSize(r.Cats[i].Size), FmtInt(r.Cats[i].Count)]));
-  if (r.TotalSize - r.TotalAlloc) > Max(Int64(1024) * 1024 * 1024, r.TotalSize div 10) then
-    r.Advice.Add(Format(_('Dung lượng trên đĩa ít hơn dung lượng thật %s (file nén NTFS, file chỉ lưu trên mạng như OneDrive, hoặc sparse).'),
-      [FmtSize(r.TotalSize - r.TotalAlloc)]));
-  if r.DeniedCount > 0 then
-  begin
-    if AInfo.Elevated then
-      r.Advice.AddObject(Format(_('%s thư mục không đọc được dù đã chạy quyền Admin – kiểm tra phân quyền hoặc kết nối mạng.'),
-        [FmtInt(r.DeniedCount)]), ADVICE_WARN)
-    else
-      r.Advice.AddObject(Format(_('%s thư mục không đọc được – chạy lại với quyền quản trị (Admin) để có số liệu đầy đủ.'),
-        [FmtInt(r.DeniedCount)]), ADVICE_WARN);
+    AddTreeRows(r, src, 0, Max(0, Prof.TreeDepth), src.TotalSize);
+    if r.ScopeOn then
+      for i := 0 to High(r.Tree) do
+        with r.Tree[i] do
+          if Depth = 0 then
+            Name := Format(_('Phạm vi báo cáo (%d đơn vị)'), [r.ScopeCount])
+          else
+          begin
+            t := r.ScopeTitle(Path);
+            if t <> '' then
+              Name := t;
+            if Depth = 1 then
+              PctParent := PctRoot;
+          end;
+
+    tops := CollectTopDirs(src, Max(Prof.TopDirs, 1));
+    SetLength(r.TopDirs, Length(tops));
+    for i := 0 to High(tops) do
+    begin
+      r.TopDirs[i].Depth := tops[i].Depth;
+      r.TopDirs[i].Name := tops[i].Name;
+      r.TopDirs[i].Path := tops[i].FullPath;
+      r.TopDirs[i].Size := tops[i].OwnSize;
+      r.TopDirs[i].Alloc := tops[i].OwnAlloc;
+      r.TopDirs[i].Files := tops[i].OwnFiles;
+      r.TopDirs[i].Dirs := tops[i].DirCount;
+      r.TopDirs[i].MTime := tops[i].NewestMTime;
+      r.TopDirs[i].PctParent := 0;
+      if src.TotalSize > 0 then
+        r.TopDirs[i].PctRoot := tops[i].OwnSize * 100.0 / src.TotalSize
+      else
+        r.TopDirs[i].PctRoot := 0;
+      r.TopDirs[i].Denied := False;
+    end;
+
+    refs := CollectTopFiles(src, Max(Prof.TopFiles, 1));
+    SetLength(r.TopFiles, Length(refs));
+    for i := 0 to High(refs) do
+    begin
+      r.TopFiles[i].Name := refs[i].Dir.Files[refs[i].Idx].Name;
+      r.TopFiles[i].Dir := refs[i].Dir.FullPath;
+      r.TopFiles[i].Size := refs[i].Dir.Files[refs[i].Idx].Size;
+      r.TopFiles[i].Alloc := refs[i].Dir.Files[refs[i].Idx].Alloc;
+      r.TopFiles[i].MTime := refs[i].Dir.Files[refs[i].Idx].MTime;
+    end;
+
+    r.Types := ComputeTypes(src, catTmp);
+    r.Cats := catTmp;
+    r.Ages := ComputeAges(src, r.Generated);
+    CollectDenied(src, r.Denied, 500);
+    if r.ScopeOn then
+      for i := 0 to r.Denied.Count - 1 do
+      begin
+        s := r.Denied[i];
+        j := Pos(#9, s);
+        if j > 0 then
+          r.Denied[i] := r.RelPath(Copy(s, 1, j - 1)) + Copy(s, j, MaxInt);
+      end;
+
+    // file cũ hơn N năm
+    oc.Count := 0;
+    oc.Size := 0;
+    WalkDirs(src, @VisitOld, @oc);
+    r.OldCount := oc.Count;
+    r.OldSize := oc.Size;
+
+    if Prof.SecCross then
+      ComputeCross(src, r.Units, r.Generated, 8, r.CrossCats, r.CrossAges);
+    if Prof.SecPerm then
+      ComputeComboFor(r, Root, Prof);
+
+    // ---- nhận xét & khuyến nghị ----
+    if AInfo.Partial then
+      r.Advice.AddObject(_('Quét bị dừng giữa chừng – số liệu trong báo cáo chưa đầy đủ.'), ADVICE_WARN);
+    if r.HasDrive and (r.DriveTotal > 0) then
+    begin
+      if r.DriveUsedPct >= Prof.WarnUsedPct then
+        r.Advice.AddObject(Format(_('Ổ %s đã dùng %s dung lượng (ngưỡng cảnh báo %d%%), chỉ còn trống %s – cần dọn dẹp hoặc mở rộng.'),
+          [r.DriveRoot, FmtPct(r.DriveUsedPct, 0), Prof.WarnUsedPct, FmtSize(r.DriveFree)]), ADVICE_WARN)
+      else
+        r.Advice.Add(Format(_('Ổ %s đã dùng %s, còn trống %s – trong ngưỡng an toàn (dưới %d%%).'),
+          [r.DriveRoot, FmtPct(r.DriveUsedPct, 0), FmtSize(r.DriveFree), Prof.WarnUsedPct]));
+    end;
+    biggest := nil;
+    for i := 0 to src.DirCount - 1 do
+      if (biggest = nil) or (src.Dirs[i].TotalSize > biggest.TotalSize) then
+        biggest := src.Dirs[i];
+    if (biggest <> nil) and (src.TotalSize > 0) and (biggest.TotalSize * 100.0 / src.TotalSize >= 25) then
+    begin
+      t := biggest.Name;
+      if r.ScopeOn then
+        t := r.RelPath(biggest.FullPath);
+      r.Advice.Add(Format(_('Thư mục "%s" chiếm %s tổng dung lượng (%s) – nên xem kỹ nhánh này trước.'),
+        [t, FmtPct(biggest.TotalSize * 100.0 / src.TotalSize, 0), FmtSize(biggest.TotalSize)]));
+    end;
+    if (Length(r.Cats) > 0) and (r.Cats[0].Pct >= 40) then
+      r.Advice.Add(Format(_('Nhóm "%s" chiếm %s dung lượng (%s, %s file).'),
+        [r.Cats[0].Caption, FmtPct(r.Cats[0].Pct, 0), FmtSize(r.Cats[0].Size), FmtInt(r.Cats[0].Count)]));
+    if (r.OldSize > 0) and (src.TotalSize > 0) then
+      r.Advice.Add(Format(_('%s file (%s, %s) không thay đổi hơn %d năm – cân nhắc chuyển sang kho lưu trữ.'),
+        [FmtInt(r.OldCount), FmtSize(r.OldSize), FmtPct(r.OldSize * 100.0 / src.TotalSize, 0), Max(1, Prof.OldYears)]));
+    for i := 0 to High(r.Cats) do
+      if (r.Cats[i].Key = _('Tạm & nhật ký')) and (r.Cats[i].Size >= 1024 * 1024 * 1024) then
+        r.Advice.Add(Format(_('File tạm & nhật ký chiếm %s (%s file) – thường dọn được.'),
+          [FmtSize(r.Cats[i].Size), FmtInt(r.Cats[i].Count)]));
+    if (r.TotalSize - r.TotalAlloc) > Max(Int64(1024) * 1024 * 1024, r.TotalSize div 10) then
+      r.Advice.Add(Format(_('Dung lượng trên đĩa ít hơn dung lượng thật %s (file nén NTFS, file chỉ lưu trên mạng như OneDrive, hoặc sparse).'),
+        [FmtSize(r.TotalSize - r.TotalAlloc)]));
+    if r.DeniedCount > 0 then
+    begin
+      if AInfo.Elevated then
+        r.Advice.AddObject(Format(_('%s thư mục không đọc được dù đã chạy quyền Admin – kiểm tra phân quyền hoặc kết nối mạng.'),
+          [FmtInt(r.DeniedCount)]), ADVICE_WARN)
+      else
+        r.Advice.AddObject(Format(_('%s thư mục không đọc được – chạy lại với quyền quản trị (Admin) để có số liệu đầy đủ.'),
+          [FmtInt(r.DeniedCount)]), ADVICE_WARN);
+    end;
+  finally
+    FreeScopeRoot(sr);
   end;
 end;
 

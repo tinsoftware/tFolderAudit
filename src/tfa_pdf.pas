@@ -776,7 +776,7 @@ begin
     Para(_('Kính gửi: ') + HeadExpand(hd.Recipient, R.RootPath, T0), CText);
   meta := _('Ngày báo cáo: ') + HeadDate(hd, R.RootPath, T0) + IfThen(hd.Author <> '', _(' · Người lập: ') + hd.Author);
   Para(meta, CText);
-  meta := _('Thư mục: ') + R.RootPath;
+  meta := _('Thư mục: ') + R.RootPath + IfThen(R.ScopeOn, _(' · Phạm vi: ') + Format(_('%d đơn vị'), [R.ScopeCount]));
   Para(meta, CText);
   if not hd.HideTech then
   begin
@@ -823,6 +823,36 @@ begin
     Y := Y + 20;
   end;
 
+  // ---- phạm vi báo cáo (chỉ các đơn vị) + dòng đối chiếu ----
+  if R.ScopeOn then
+  begin
+    Heading(_('Phạm vi báo cáo'));
+    Para(Format(_('Báo cáo chỉ gồm %d đơn vị đã ánh xạ: %s, %s file (%s dữ liệu đã quét).'),
+      [R.ScopeCount, FmtSize(R.TotalSize), FmtInt(R.TotalFiles), FmtPct(IfThen(R.ScanSize > 0, R.TotalSize * 100.0 / R.ScanSize, 100), 0)]), CText);
+    if (R.OutSize > 0) or (R.OutFiles > 0) then
+      Para(Format(_('Ngoài phạm vi báo cáo: %s, %s file – không phân tích trong báo cáo này.'),
+        [FmtSize(R.OutSize), FmtInt(R.OutFiles)]), CMuted);
+    if not hd.HideTech then
+    begin
+      CurTableTitle := _('Phạm vi báo cáo');
+      cols := MkCols([_('Đơn vị'), _('Thư mục'), _('Dung lượng')], [34, 50, 16], [False, False, True], CW);
+      Ensure(14);
+      TableHead(cols);
+      n := 0;
+      for i := 0 to High(R.Units) do
+        with R.Units[i] do
+          if not IsRest then
+          begin
+            if Missing then
+              TableRow(cols, [UnitLabel(R.Units[i]), Name + _(' (không tìm thấy)'), '–'], Odd(n), -1, 0, 0, CDanger)
+            else
+              TableRow(cols, [UnitLabel(R.Units[i]), '.' + PathDelim + Name, FmtSize(Size)], Odd(n));
+            Inc(n);
+          end;
+      CurCols := nil;
+    end;
+  end;
+
   // ---- ổ đĩa ----
   if R.P.SecDrive and R.HasDrive and (R.DriveTotal > 0) then
   begin
@@ -839,7 +869,8 @@ begin
     Box(ML, Y, (CW - 18) * EnsureRange(used, 0, 100) / 100, 4, col, 2);
     TxtR(PW - MR, Y - 0.8, FmtPct(used, 0), fkHeadBold, 11, col);
     Y := Y + 7;
-    Para(Format(_('Dung lượng ổ %s · Đã dùng %s · Còn trống %s · Thư mục này chiếm %s dung lượng ổ'),
+    Para(Format(IfThen(R.ScopeOn, _('Dung lượng ổ %s · Đã dùng %s · Còn trống %s · Phạm vi báo cáo chiếm %s dung lượng ổ'),
+      _('Dung lượng ổ %s · Đã dùng %s · Còn trống %s · Thư mục này chiếm %s dung lượng ổ')),
       [FmtSize(R.DriveTotal), FmtSize(R.DriveTotal - R.DriveFree), FmtSize(R.DriveFree),
       FmtPct(R.TotalAlloc * 100.0 / R.DriveTotal, 1)]), CMuted);
   end;
@@ -862,9 +893,13 @@ begin
   if R.P.SecCompare and R.CmpHas then
   begin
     Heading(_('So sánh với lần quét trước'));
-    Para(Format(_('Lần trước %s: %s, nay %s (%s) · file: trước %s, nay %s · thư mục: trước %s, nay %s'),
-      [FmtDate(R.CmpTime), FmtSize(R.CmpSize), FmtSize(R.TotalSize), FmtSizeDelta(R.TotalSize - R.CmpSize),
-      FmtInt(R.CmpFiles), FmtInt(R.TotalFiles), FmtInt(R.CmpDirs), FmtInt(R.TotalDirs)]), CText);
+    s := Format(_('Lần trước %s: %s, nay %s (%s)'), [FmtDate(R.CmpTime), FmtSize(R.CmpSize), FmtSize(R.TotalSize),
+      FmtSizeDelta(R.TotalSize - R.CmpSize)]);
+    if R.CmpFiles >= 0 then
+      s := s + Format(_(' · file: trước %s, nay %s'), [FmtInt(R.CmpFiles), FmtInt(R.TotalFiles)]);
+    if R.CmpDirs >= 0 then
+      s := s + Format(_(' · thư mục: trước %s, nay %s'), [FmtInt(R.CmpDirs), FmtInt(R.TotalDirs)]);
+    Para(s, CText);
     if Length(R.CmpRows) > 0 then
     begin
       CurTableTitle := _('So sánh với lần quét trước');

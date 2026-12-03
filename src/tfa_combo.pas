@@ -28,7 +28,7 @@ type
     Broad: string;             // nhóm chung có quyền, VD "Everyone R · Domain Users RW"
     BroadR, BroadW: Boolean;
     Protected: Boolean;
-    RiskHigh, RiskMed: Integer;
+    RiskHigh, RiskMed, RiskAll: Integer;
     Err: LongWord;
   end;
 
@@ -214,10 +214,13 @@ begin
         end;
         for k := 0 to High(m.Risks) do
           if SameText(m.Risks[k].Folder, Rel) or ((Rel = '') and SameText(m.Risks[k].Folder, m.FolderLabel(f))) then
+          begin
+            Inc(RiskAll);
             case m.Risks[k].Level of
               rlHigh: Inc(RiskHigh);
               rlMedium: Inc(RiskMed);
             end;
+          end;
       end;
     // dung lượng riêng: trừ thư mục con có trong bảng
     for f := 0 to High(m.Folders) do

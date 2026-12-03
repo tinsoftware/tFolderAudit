@@ -179,6 +179,14 @@ jobs:
           foreach ($k in 'Dung lượng &amp; phân quyền', 'Nhóm chung (Everyone…) GHI được', 'Người ghi được', 'Nguyen Van A') {
             if ($t -notmatch [regex]::Escape($k)) { throw "Báo cáo kết hợp thiếu: $k" }
           }
+          # phạm vi báo cáo = chỉ các đơn vị đã ánh xạ: có mục Phạm vi + dòng đối chiếu, không có "Phần còn lại"
+          ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán = Phòng Kế toán" --scope units --html out/scope.html --pdf out/scope.pdf --no-history
+          if ($LASTEXITCODE -ne 0) { throw "--scope units mã thoát $LASTEXITCODE" }
+          $t = Get-Content out/scope.html -Raw -Encoding utf8
+          foreach ($k in '<h2>Phạm vi báo cáo</h2>', 'Phạm vi: <b>1 đơn vị', 'Phòng Kế toán') {
+            if ($t -notmatch [regex]::Escape($k)) { throw "Phạm vi báo cáo thiếu: $k" }
+          }
+          if ($t -match 'Phần còn lại') { throw 'Phạm vi = đơn vị mà vẫn có dòng Phần còn lại' }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit

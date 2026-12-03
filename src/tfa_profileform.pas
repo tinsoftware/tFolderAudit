@@ -40,7 +40,7 @@ type
       ChkAlloc, ChkLandscape: TCheckBox;
     SpDepth, SpTopDirs, SpTopFiles, SpTopTypes, SpOld, SpWarn: TSpinEdit;
     FsMinPct: TFloatSpinEdit;
-    CbSep: TComboBox;
+    CbSep, CbScope: TComboBox;
     function Lbl(const Cap: string; X, Y: Integer; Bold: Boolean = False; AParent: TWinControl = nil): TLabel;
     function Ed(X, Y, W: Integer): TEdit;
     function Chk(const Cap: string; X, Y: Integer): TCheckBox;
@@ -48,6 +48,7 @@ type
     procedure RowAddClick(Sender: TObject);
     procedure RowDelClick(Sender: TObject);
     procedure PickClick(Sender: TObject);
+    procedure ScopeChange(Sender: TObject);
     procedure GridButtonClick(Sender: TObject; aCol, aRow: Integer);
     procedure GridValidate(Sender: TObject; aCol, aRow: Integer; const OldValue: string; var NewValue: string);
     procedure SetUnitPath(ARow: Integer; const NewPath: string);
@@ -319,6 +320,19 @@ begin
   ChkUnitsNet.Hint := _('Bật: mỗi byte chỉ tính cho một đơn vị – tổng các dòng = 100%. Tắt: đơn vị cha tính cả thư mục như Properties của Windows.');
   ChkUnitsNet.ShowHint := True;
   Inc(y, S(30));
+  Lbl(_('Phạm vi báo cáo'), x0, y + S(3), True);
+  CbScope := TComboBox.Create(Self);
+  CbScope.Parent := Self;
+  CbScope.Style := csDropDownList;
+  CbScope.Items.Add(_('Toàn bộ thư mục đã quét'));
+  CbScope.Items.Add(_('Chỉ các đơn vị đã ánh xạ'));
+  CbScope.SetBounds(x0 + S(150), y, S(260), S(26));
+  CbScope.Hint := _('Chỉ các đơn vị: mọi mục của báo cáo (tóm tắt, cây thư mục, file lớn, loại / tuổi file, nhận xét…) chỉ tính') +
+    LineEnding + _('trên thư mục của các đơn vị, đường dẫn ghi theo tên hiển thị; phần ngoài phạm vi chỉ ghi một dòng đối chiếu.') +
+    LineEnding + _('Màn hình sau khi quét vẫn hiện đầy đủ.');
+  CbScope.ShowHint := True;
+  CbScope.OnChange := @ScopeChange;
+  Inc(y, S(32));
   ChkCross := Chk(_('Phân tích nhiều chiều (× loại file, × tuổi file)'), x0, y);
   ChkCross.Hint := _('Bảng chéo: đơn vị (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file');
   ChkCross.ShowHint := True;
@@ -465,6 +479,12 @@ begin
   end;
 end;
 
+procedure TProfileForm.ScopeChange(Sender: TObject);
+begin
+  // phạm vi = chỉ các đơn vị: phần ngoài đơn vị chỉ ghi một dòng đối chiếu, không có dòng "Phần còn lại"
+  ChkUnitsRest.Enabled := CbScope.ItemIndex = 0;
+end;
+
 procedure TProfileForm.PickClick(Sender: TObject);
 var
   sl: TStringList;
@@ -541,6 +561,8 @@ begin
     ChkUnits.Checked := p.SecUnits;
     ChkUnitsRest.Checked := p.UnitsRest;
     ChkUnitsNet.Checked := p.UnitsNet;
+    CbScope.ItemIndex := Ord(p.UnitScope);
+    ScopeChange(nil);
     ChkCross.Checked := p.SecCross;
     ChkPerm.Checked := p.SecPerm;
     SpPermDepth.Value := p.PermDepth;   // ô số tự giới hạn 2..6
@@ -609,6 +631,7 @@ begin
   p.SecUnits := ChkUnits.Checked;
   p.UnitsRest := ChkUnitsRest.Checked;
   p.UnitsNet := ChkUnitsNet.Checked;
+  p.UnitScope := CbScope.ItemIndex = 1;
   p.SecCross := ChkCross.Checked;
   p.SecPerm := ChkPerm.Checked;
   p.PermDepth := SpPermDepth.Value;

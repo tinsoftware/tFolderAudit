@@ -382,7 +382,8 @@ begin
 
     A(HeadHtmlTop(hd, R.RootPath, R.Info.ScanEnd));
     s := '<div class="meta">' + HeadHtmlMeta(hd, R.RootPath, R.Info.ScanEnd) +
-      _('<span>Thư mục: <b>') + HtmlEsc(R.RootPath) + '</b></span>';
+      _('<span>Thư mục: <b>') + HtmlEsc(R.RootPath) + '</b></span>' +
+      IfThen(R.ScopeOn, _('<span>Phạm vi: <b>') + Format(_('%d đơn vị'), [R.ScopeCount]) + '</b></span>');
     if not hd.HideTech then
     begin
       s := s + _('<span>Máy: <b>') + HtmlEsc(R.Machine) + '</b> (' + HtmlEsc(R.OSName) + ')</span>' +
@@ -412,6 +413,29 @@ begin
       A('</div>');
     end;
 
+    // ---- phạm vi báo cáo (chỉ các đơn vị) + dòng đối chiếu ----
+    if R.ScopeOn then
+    begin
+      A(_('<section class="card"><h2>Phạm vi báo cáo</h2>') + '<p style="margin:0 0 6px">' +
+        HtmlEsc(Format(_('Báo cáo chỉ gồm %d đơn vị đã ánh xạ: %s, %s file (%s dữ liệu đã quét).'),
+        [R.ScopeCount, FmtSize(R.TotalSize), FmtInt(R.TotalFiles), FmtPct(IfThen(R.ScanSize > 0, R.TotalSize * 100.0 / R.ScanSize, 100), 0)])) + '</p>');
+      if (R.OutSize > 0) or (R.OutFiles > 0) then
+        A('<p style="margin:0 0 6px;color:#64748B">' + HtmlEsc(Format(_('Ngoài phạm vi báo cáo: %s, %s file – không phân tích trong báo cáo này.'),
+          [FmtSize(R.OutSize), FmtInt(R.OutFiles)])) + '</p>');
+      if not hd.HideTech then
+      begin
+        A('<div class="tw"><table><thead><tr>' + Th(_('Đơn vị')) + Th(_('Thư mục')) + Th(_('Dung lượng'), True) + '</tr></thead><tbody>');
+        for i := 0 to High(R.Units) do
+          with R.Units[i] do
+            if not IsRest then
+              A('<tr><td class="u">' + HtmlEsc(UnitLabel(R.Units[i])) + '</td><td class="p">' +
+                IfThen(Missing, '<span class="dn">' + HtmlEsc(Name) + _(' (không tìm thấy)') + '</span>', HtmlEsc('.' + PathDelim + Name)) +
+                '</td><td class="n">' + IfThen(Missing, '–', FmtSize(Size)) + '</td></tr>');
+        A('</tbody></table></div>');
+      end;
+      A('</section>');
+    end;
+
     // ---- ổ đĩa ----
     if R.P.SecDrive and R.HasDrive and (R.DriveTotal > 0) then
     begin
@@ -426,7 +450,8 @@ begin
         '<b>' + FmtPct(used, 0) + '</b></div><div class="meta" style="margin:8px 0 0">' +
         _('<span>Dung lượng ổ: <b>') + FmtSize(R.DriveTotal) + _('</b></span><span>Đã dùng: <b>') +
         FmtSize(R.DriveTotal - R.DriveFree) + _('</b></span><span>Còn trống: <b>') + FmtSize(R.DriveFree) +
-        _('</b></span><span>Thư mục này: <b>') + FmtPct(R.TotalAlloc * 100.0 / R.DriveTotal, 1) + _('</b> dung lượng ổ</span></div></section>'));
+        IfThen(R.ScopeOn, _('</b></span><span>Phạm vi báo cáo: <b>'), _('</b></span><span>Thư mục này: <b>')) +
+        FmtPct(R.TotalAlloc * 100.0 / R.DriveTotal, 1) + _('</b> dung lượng ổ</span></div></section>'));
     end;
 
     // ---- nhận xét ----
@@ -447,8 +472,8 @@ begin
       A(_('<section class="card"><h2>So sánh với lần quét trước</h2><div class="meta" style="margin:0 0 10px">') +
         _('<span>Lần trước: <b>') + FmtDate(R.CmpTime) + _('</b></span><span>Dung lượng: <b>') + FmtSize(R.CmpSize) + ' → ' +
         FmtSize(R.TotalSize) + '</b> (' + DeltaHtml(R.TotalSize - R.CmpSize) + PctChange(R.CmpSize, R.TotalSize) +
-        _(')</span><span>Số file: <b>') + FmtInt(R.CmpFiles) + ' → ' + FmtInt(R.TotalFiles) + _('</b></span><span>Thư mục: <b>') +
-        FmtInt(R.CmpDirs) + ' → ' + FmtInt(R.TotalDirs) + '</b></span></div>');
+        ')</span>' + IfThen(R.CmpFiles >= 0, _('<span>Số file: <b>') + FmtInt(R.CmpFiles) + ' → ' + FmtInt(R.TotalFiles) + '</b></span>') +
+        IfThen(R.CmpDirs >= 0, _('<span>Thư mục: <b>') + FmtInt(R.CmpDirs) + ' → ' + FmtInt(R.TotalDirs) + '</b></span>') + '</div>');
       if Length(R.CmpRows) > 0 then
       begin
         A('<div class="tw"><table><thead><tr>' + Th(_('Thư mục (tới cấp 3)')) + Th(_('Trước'), True) + Th(_('Nay'), True) +

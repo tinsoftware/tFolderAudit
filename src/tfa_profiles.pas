@@ -35,6 +35,7 @@ type
     Units: string;          // thư mục làm đơn vị, tương đối so với gốc, ngăn cách ";" – "*" = mọi thư mục con, VD: A\*;B;C
     UnitsRest: Boolean;     // thêm dòng "Phần còn lại" (dữ liệu không thuộc đơn vị nào)
     UnitsNet: Boolean;      // đơn vị nằm trong đơn vị khác: trừ dung lượng đơn vị con khỏi đơn vị cha
+    UnitScope: Boolean;     // phạm vi báo cáo = chỉ các đơn vị đã ánh xạ (False = toàn bộ thư mục đã quét)
     SecCross: Boolean;      // phân tích nhiều chiều: đơn vị × loại file, đơn vị × tuổi file
     SecCompare: Boolean;    // so sánh với lần quét trước (lịch sử lưu trên máy)
     SecPerm: Boolean;       // kết hợp dung lượng × phân quyền (đọc quyền tới PermDepth level – chỉ đọc)
@@ -214,6 +215,7 @@ begin
   Units := '*';
   UnitsRest := True;
   UnitsNet := True;
+  UnitScope := False;
   SecPerm := False;
   PermDepth := 2;
   PermProfile := '';
@@ -261,6 +263,7 @@ begin
   Units := Src.Units;
   UnitsRest := Src.UnitsRest;
   UnitsNet := Src.UnitsNet;
+  UnitScope := Src.UnitScope;
   SecPerm := Src.SecPerm;
   PermDepth := Src.PermDepth;
   PermProfile := Src.PermProfile;
@@ -310,6 +313,11 @@ begin
   Units := Ini.ReadString(Sec, 'Units', Units);
   UnitsRest := Ini.ReadBool(Sec, 'UnitsRest', UnitsRest);
   UnitsNet := Ini.ReadBool(Sec, 'UnitsNet', UnitsNet);
+  // hồ sơ mặc định đã lưu từ bản trước (chưa có khoá): "Theo phòng ban" / "Tóm tắt cho lãnh đạo" → chỉ các đơn vị
+  if not Ini.ValueExists(Sec, 'UnitScope') and (SameText(Name, _('Theo phòng ban')) or SameText(Name, 'Theo phòng ban') or {noi18n}
+    SameText(Name, _('Tóm tắt cho lãnh đạo')) or SameText(Name, 'Tóm tắt cho lãnh đạo')) then {noi18n}
+    UnitScope := True;
+  UnitScope := Ini.ReadBool(Sec, 'UnitScope', UnitScope);
   SecPerm := Ini.ReadBool(Sec, 'SecPerm', SecPerm);
   PermDepth := Ini.ReadInteger(Sec, 'PermDepth', PermDepth);
   PermProfile := Ini.ReadString(Sec, 'PermProfile', PermProfile);
@@ -361,6 +369,7 @@ begin
   Ini.WriteString(Sec, 'Units', Units);
   Ini.WriteBool(Sec, 'UnitsRest', UnitsRest);
   Ini.WriteBool(Sec, 'UnitsNet', UnitsNet);
+  Ini.WriteBool(Sec, 'UnitScope', UnitScope);
   Ini.WriteBool(Sec, 'SecPerm', SecPerm);
   Ini.WriteInteger(Sec, 'PermDepth', PermDepth);
   Ini.WriteString(Sec, 'PermProfile', PermProfile);
@@ -488,6 +497,7 @@ begin
   p.SecDenied := False;
   p.TopTypes := 8;
   p.ShowAlloc := False;
+  p.UnitScope := True;   // lãnh đạo: chỉ các đơn vị (mặc định * = mọi thư mục cấp 1)
   Add(p);
 
   p := TReportProfile.Create;
@@ -509,6 +519,7 @@ begin
   p.SecUnits := True;
   p.SecCross := True;
   p.Units := '*';
+  p.UnitScope := True;
   p.SecTree := False;
   p.SecTopDirs := False;
   p.SecTopFiles := True;
