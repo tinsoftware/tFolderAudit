@@ -184,7 +184,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick;
+  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform;
 
 const
   // ảnh trong cây
@@ -1056,6 +1056,7 @@ procedure TMainForm.DemoTimer(Sender: TObject);
 var
   d, r: string;
   sl: TStringList;
+  hd: TReportHead;
 begin
   TTimer(Sender).Enabled := False;
   d := LowerCase(GetEnvironmentVariable('TFA_DEMO'));
@@ -1072,6 +1073,17 @@ begin
   else if d = 'export' then BtnExportClick(nil)
   else if d = 'profiles' then BtnProfilesClick(nil)
   else if d = 'about' then BtnAboutClick(nil)
+  else if d = 'head' then
+  begin
+    hd := FSettings.PermHead;
+    hd.Subtitle := 'Kỳ báo cáo: Quý {quarter}/{year}';
+    hd.DocNo := 'PQ-{year}-01/CNTT';
+    hd.Classif := 'Nội bộ';
+    hd.Recipient := 'Ban Giám đốc';
+    hd.DateFmt := 2;
+    hd.Footer := 'Tài liệu nội bộ – không phát tán';
+    EditReportHead(Self, hd, PermRoot);
+  end
   else if d = 'folderpick' then
   begin
     sl := TStringList.Create;

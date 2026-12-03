@@ -17,7 +17,7 @@ unit tfa_perm;
 interface
 
 uses
-  Classes, SysUtils, tfa_acl;
+  Classes, SysUtils, tfa_acl, tfa_rephead;
 
 const
   MAX_LEVEL_COLORS = 10;
@@ -42,9 +42,8 @@ type
     Colors: string;          // màu level tuỳ chỉnh: "1=#FCA5A5;2=#93C5FD"
     Excludes: string;        // thư mục bỏ qua (tên), ngăn cách ";"
     Layout: string;          // bố cục: 'bang' (mặc định – bảng ma trận như mẫu Excel)
-    Title: string;
     UseLdap: Boolean;        // tra Active Directory (họ tên, phòng ban, nhóm lồng nhau) – chỉ đọc
-    Clean: Boolean;          // báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit
+    Head: TReportHead;       // tiêu đề, phụ đề, số hiệu, ngày, kính gửi, chân trang, báo cáo sạch…
   end;
 
   TPermFolder = record
@@ -160,7 +159,8 @@ begin
   Result.Colors := '';
   Result.Excludes := '$RECYCLE.BIN;System Volume Information';
   Result.Layout := 'bang';
-  Result.Title := 'Ma trận phân quyền thư mục';
+  Result.Head := DefaultReportHead;
+  Result.Head.Title := 'Ma trận phân quyền thư mục';
   Result.UseLdap := True;
 end;
 

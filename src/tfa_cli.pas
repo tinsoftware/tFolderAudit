@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead;
 
 var
   HasConsole: Boolean = False;
@@ -104,6 +104,29 @@ begin
   Say(S);
 end;
 
+{ thông tin đầu / cuối báo cáo từ tham số (giữ nguyên giá trị cũ nếu không có tham số) }
+procedure ApplyHeadArgs(var H: TReportHead);
+var
+  v: string;
+begin
+  if ArgValue('--title', v) and (v <> '') then
+    H.Title := v;
+  ArgValue('--subtitle', H.Subtitle);
+  ArgValue('--doc-no', H.DocNo);
+  ArgValue('--report-date', H.DocDate);
+  if ArgValue('--date-style', v) then
+    H.DateFmt := StrToIntDef(v, H.DateFmt) mod 3;
+  ArgValue('--to', H.Recipient);
+  ArgValue('--classif', H.Classif);
+  ArgValue('--org', H.Org);
+  ArgValue('--author', H.Author);
+  ArgValue('--footer', H.Footer);
+  if HasFlag('--hide-tech') then
+    H.HideTech := True;
+  if HasFlag('--clean') then
+    H.Clean := True;
+end;
+
 function RunPerm(const Path: string): Integer;
 var
   opt: TPermOptions;
@@ -130,10 +153,8 @@ begin
     opt.Excludes := v;
   if ArgValue('--layout', v) then
     opt.Layout := v;
-  if ArgValue('--title', v) and (v <> '') then
-    opt.Title := v;
+  ApplyHeadArgs(opt.Head);
   opt.ShowAdmins := HasFlag('--show-admins');
-  opt.Clean := HasFlag('--clean');
   opt.UseLdap := not HasFlag('--no-ldap');
   if (opt.UserMap <> '') and not FileExists(opt.UserMap) then
   begin
@@ -225,7 +246,6 @@ begin
   Say('                      có --csv thì ghi thêm <tên>_units.csv');
   Say('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none');
   Say('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)');
-  Say('  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit (giữ logo & tên đơn vị)');
   Say('  --list-profiles     liệt kê hồ sơ báo cáo');
   Say('');
   Say('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):');
@@ -237,10 +257,19 @@ begin
   Say('  --colors <ds>       màu level, VD "1=#FCA5A5;2=#93C5FD;3=#86EFAC"');
   Say('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…');
   Say('  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)');
-  Say('  --title <chữ>       tiêu đề báo cáo');
-  Say('  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit');
   Say('  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none');
   Say('  --no-history        không lưu ảnh chụp quyền lần này');
+  Say('');
+  Say('Thông tin báo cáo (cả --scan và --perm; --scan mặc định lấy theo hồ sơ):');
+  Say('  --title <chữ>       tiêu đề · --subtitle <chữ> phụ đề / kỳ báo cáo');
+  Say('  --doc-no <chữ>      số hiệu, VD "BC-{year}-01/CNTT"');
+  Say('  --report-date <chữ> ngày báo cáo tự nhập (mặc định: ngày quét)');
+  Say('  --date-style <n>    kiểu ngày: 0 dd/mm/yyyy hh:nn · 1 dd/mm/yyyy · 2 Ngày dd tháng mm năm yyyy');
+  Say('  --to <chữ>          kính gửi · --classif <chữ> mức độ mật (Nội bộ, Mật…)');
+  Say('  --org <chữ>         đơn vị · --author <chữ> người lập · --footer <chữ> chân trang');
+  Say('  --hide-tech         ẩn thông tin kỹ thuật (máy, tài khoản chạy, thời gian quét)');
+  Say('  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit (giữ logo & tên đơn vị)');
+  Say('  Mẫu trong các ô chữ: {name} {date} {day} {month} {quarter} {year} {host}');
   Say('');
   Say('Mẫu tên file: {name} {date} {time} {host}');
   Say('VD: tFolderAudit.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"');
@@ -255,6 +284,7 @@ var
   job: TScanJob;
   profiles: TProfileList;
   p: TReportProfile;
+  hd: TReportHead;
   rep: TReport;
   info: TScanInfo;
   root: TDirNode;
@@ -325,8 +355,20 @@ begin
       p.SecUnits := Trim(units) <> '';
       p.Units := units;
     end;
-    if HasFlag('--clean') then
-      p.Clean := True;
+    hd := p.Head;
+    ApplyHeadArgs(hd);
+    p.Title := hd.Title;
+    p.Subtitle := hd.Subtitle;
+    p.DocNo := hd.DocNo;
+    p.DocDate := hd.DocDate;
+    p.DateFmt := hd.DateFmt;
+    p.Recipient := hd.Recipient;
+    p.Classif := hd.Classif;
+    p.Org := hd.Org;
+    p.Author := hd.Author;
+    p.Footer := hd.Footer;
+    p.HideTech := hd.HideTech;
+    p.Clean := hd.Clean;
     opt := DefaultScanOptions;
     if ArgValue('--threads', v) then
       opt.Threads := StrToIntDef(v, 0);

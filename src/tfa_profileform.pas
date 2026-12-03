@@ -8,7 +8,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls, Spin, Grids,
-  tfa_profiles;
+  tfa_profiles, tfa_rephead;
 
 { trả về tên hồ sơ đang chọn khi đóng }
 function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Current: string; const Root: string = ''): string;
@@ -16,7 +16,7 @@ function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Cur
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_report, tfa_folderpick;
+  tfa_brand, tfa_ui, tfa_report, tfa_folderpick, tfa_headform;
 
 type
   { TProfileForm }
@@ -32,7 +32,8 @@ type
     MmNotes: TMemo;
     ChkUnits, ChkUnitsRest, ChkCross, ChkCompare, ChkClean: TCheckBox;
     GrUnits: TStringGrid;
-    BtnRowAdd, BtnRowDel, BtnPick: TTfaButton;
+    BtnRowAdd, BtnRowDel, BtnPick, BtnHead: TTfaButton;
+    FHead: TReportHead;   // phụ đề, số hiệu, ngày, kính gửi… của hồ sơ đang sửa
     FRoot: string;
     ChkDrive, ChkSummary, ChkAdvice, ChkTree, ChkTopDirs, ChkTopFiles, ChkTypes, ChkAge, ChkDenied,
       ChkAlloc, ChkLandscape: TCheckBox;
@@ -60,6 +61,7 @@ type
     procedure SaveClick(Sender: TObject);
     procedure CancelClick(Sender: TObject);
     procedure LogoClick(Sender: TObject);
+    procedure HeadClick(Sender: TObject);
     procedure NameChange(Sender: TObject);
     function UniqueName(const Base: string): string;
   public
@@ -174,7 +176,15 @@ begin
   EdName.OnChange := @NameChange;
   Inc(y, S(32));
   Lbl('Tiêu đề', x0, y + S(4));
-  EdTitle := Ed(x1, y, S(470));
+  EdTitle := Ed(x1, y, S(316));
+  BtnHead := TTfaButton.Create(Self);
+  BtnHead.Parent := Self;
+  BtnHead.Icon := 'pencil';
+  BtnHead.Caption := 'Số hiệu, ngày…';
+  BtnHead.Hint := 'Phụ đề / kỳ báo cáo, số hiệu, ngày báo cáo, kính gửi, mức độ mật, chân trang, ẩn thông tin kỹ thuật';
+  BtnHead.ShowHint := True;
+  BtnHead.SetBounds(x1 + S(324), y - S(2), S(146), S(30));
+  BtnHead.OnClick := @HeadClick;
   Inc(y, S(32));
   Lbl('Đơn vị', x0, y + S(4));
   EdOrg := Ed(x1, y, S(220));
@@ -520,6 +530,7 @@ begin
     ChkCross.Checked := p.SecCross;
     ChkCompare.Checked := p.SecCompare;
     ChkClean.Checked := p.Clean;
+    FHead := p.Head;
     map := ParseUnitSpec(p.Units);
     GrUnits.RowCount := Length(map) + 2;   // luôn có 1 dòng trống cuối để nhập
     for k := 0 to GrUnits.RowCount - 2 do
@@ -584,6 +595,14 @@ begin
   p.SecCross := ChkCross.Checked;
   p.SecCompare := ChkCompare.Checked;
   p.Clean := ChkClean.Checked;
+  p.Subtitle := FHead.Subtitle;
+  p.DocNo := FHead.DocNo;
+  p.DocDate := FHead.DocDate;
+  p.DateFmt := FHead.DateFmt;
+  p.Recipient := FHead.Recipient;
+  p.Classif := FHead.Classif;
+  p.Footer := FHead.Footer;
+  p.HideTech := FHead.HideTech;
   map := nil;
   for k := 1 to GrUnits.RowCount - 1 do
     if Trim(GrUnits.Cells[0, k]) <> '' then
@@ -695,6 +714,24 @@ begin
   FillList;
   LbList.ItemIndex := FCur;
   LoadCur;
+end;
+
+procedure TProfileForm.HeadClick(Sender: TObject);
+var
+  h: TReportHead;
+begin
+  h := FHead;
+  h.Title := EdTitle.Text;
+  h.Org := EdOrg.Text;
+  h.Author := EdAuthor.Text;
+  h.Clean := ChkClean.Checked;
+  if not EditReportHead(Self, h, FRoot) then
+    Exit;
+  FHead := h;
+  EdTitle.Text := h.Title;
+  EdOrg.Text := h.Org;
+  EdAuthor.Text := h.Author;
+  ChkClean.Checked := h.Clean;
 end;
 
 procedure TProfileForm.LogoClick(Sender: TObject);

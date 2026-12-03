@@ -143,6 +143,17 @@ jobs:
             if ($t -match 'tinsoftware|Tạo bởi|name="generator"') { throw "Báo cáo sạch còn thương hiệu: $f" }
             if ($t -notmatch 'Lập lúc') { throw "Báo cáo sạch thiếu dòng Lập lúc: $f" }
           }
+          # thông tin báo cáo tuỳ chỉnh: số hiệu, phụ đề, kính gửi, mức độ mật, mẫu {year}
+          ./bin/tFolderAudit-cli.exe --scan "C:\Windows\Fonts" --html out/thongtin.html --pdf out/thongtin.pdf --no-history --hide-tech `
+            --title "Báo cáo dung lượng năm {year}" --subtitle "Kỳ báo cáo: Quý {quarter}/{year}" --doc-no "BC-{year}-01" `
+            --to "Ban Giám đốc" --classif "Nội bộ" --date-style 2 --footer "Tài liệu nội bộ"
+          if ($LASTEXITCODE -ne 0) { throw "--doc-no mã thoát $LASTEXITCODE" }
+          $t = Get-Content out/thongtin.html -Raw -Encoding utf8
+          $yr = (Get-Date).Year
+          foreach ($k in "Báo cáo dung lượng năm $yr", "BC-$yr-01", 'Kính gửi', 'Ban Giám đốc', 'class="cls"', "năm $yr", 'Tài liệu nội bộ') {
+            if ($t -notmatch [regex]::Escape($k)) { throw "Thiếu thông tin báo cáo: $k" }
+          }
+          if ($t -match 'Thời điểm quét') { throw '--hide-tech vẫn còn thông tin kỹ thuật' }
           Copy-Item out/perm_sach.xlsx out/perm_sach.zip
           Expand-Archive out/perm_sach.zip out/perm_sach -Force
           if (Select-String -Path out/perm_sach/xl/worksheets/*.xml, out/perm_sach/docProps/*.xml -Pattern 'tinsoftware|Tạo bởi' -Quiet) { throw 'Excel sạch còn thương hiệu' }

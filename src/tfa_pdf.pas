@@ -14,7 +14,7 @@ procedure WritePdfReport(R: TReport; const FileName: string);
 implementation
 
 uses
-  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets;
+  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead;
 
 type
   TFontKind = (fkBody, fkBold, fkHead, fkHeadBold);
@@ -117,7 +117,7 @@ begin
   R := AR;
   Pages := TList.Create;
   Doc := TPDFDocument.Create(nil);
-  Doc.Infos.Title := R.P.Title + ' – ' + R.RootPath;
+  Doc.Infos.Title := HeadExpand(R.P.Title, R.RootPath, R.Info.ScanEnd) + ' – ' + R.RootPath;
   if R.P.Author <> '' then
     Doc.Infos.Author := R.P.Author
   else
@@ -217,7 +217,10 @@ begin
       Txt(ML, Y, 't', fkHeadBold, 9, CRed);
       Txt(ML + TW('t', fkHeadBold, 9), Y, AppNameRest, fkHeadBold, 9, CBlue);
     end;
-    TxtR(PW - MR, Y, Fit(R.RootPath, fkBody, 8, CW - 40), fkBody, 8, CMuted);
+    if Trim(R.P.Classif) <> '' then
+      TxtR(PW - MR, Y, Trim(R.P.Classif), fkBold, 8, $DC2626)
+    else
+      TxtR(PW - MR, Y, Fit(R.RootPath, fkBody, 8, CW - 40), fkBody, 8, CMuted);
     HLine(ML, PW - MR, Y + 5, CLine);
     Y := Y + 8;
     if Length(CurCols) > 0 then
@@ -477,11 +480,15 @@ begin
     Page := TPDFPage(Pages[i]);
     HLine(ML, PW - MR, PH - 11, CLine);
     x := ML;
+    s := HeadFooterText(R.P.Head, R.RootPath, R.Info.ScanEnd);
     if R.P.Clean then
-      Txt(x, PH - 9.5, 'Lập lúc ' + FmtDate(R.Generated) + IfThen(R.P.Org <> '', ' · ' + R.P.Org), fkBody, 7.5, CMuted)
+      Txt(x, PH - 9.5, Fit(IfThen(s <> '', s, 'Lập lúc ' + FmtDate(R.Generated) + IfThen(R.P.Org <> '', ' · ' + R.P.Org)),
+        fkBody, 7.5, CW - 25), fkBody, 7.5, CMuted)
     else
     begin
-      s := 'Tạo bởi ' + AppName + ' ' + AppVersion + ' · ' + FmtDate(R.Generated) + ' · ';
+      if s <> '' then
+        s := Fit(s, fkBody, 7.5, CW - 110) + ' · ';
+      s := s + 'Tạo bởi ' + AppName + ' ' + AppVersion + ' · ' + FmtDate(R.Generated) + ' · ';
       Txt(x, PH - 9.5, s, fkBody, 7.5, CMuted);
       x := x + TW(s, fkBody, 7.5);
       Txt(x, PH - 9.5, 'tin', fkBold, 7.5, CRed);
@@ -499,6 +506,8 @@ var
   cols: TCols;
   col: LongWord;
   s, meta: string;
+  hd: TReportHead;
+  T0: TDateTime;
   kpis: array of array[0..1] of string;
 
   procedure AddKpi(const V, L: string);
@@ -674,24 +683,45 @@ begin
   end;
 
   // ---- tiêu đề & thông tin ----
-  Txt(ML, Y, Fit(R.P.Title, fkHeadBold, 17, CW), fkHeadBold, 17, CInk);
+  hd := R.P.Head;
+  T0 := R.Info.ScanEnd;
+  // số hiệu (trái) · mức độ mật (phải)
+  if (Trim(hd.DocNo) <> '') or (Trim(hd.Classif) <> '') then
+  begin
+    if Trim(hd.DocNo) <> '' then
+      Txt(ML, Y, 'Số: ' + Fit(HeadExpand(hd.DocNo, R.RootPath, T0), fkBold, 9, CW - 50), fkBold, 9, CText);
+    if Trim(hd.Classif) <> '' then
+      TxtR(PW - MR, Y, Trim(hd.Classif), fkBold, 10, $DC2626);
+    Y := Y + 7;
+  end;
+  Txt(ML, Y, Fit(HeadExpand(hd.Title, R.RootPath, T0), fkHeadBold, 17, CW), fkHeadBold, 17, CInk);
   Y := Y + 9;
+  if Trim(hd.Subtitle) <> '' then
+  begin
+    Txt(ML, Y, Fit(HeadExpand(hd.Subtitle, R.RootPath, T0), fkBold, 11, CW), fkBold, 11, CText);
+    Y := Y + 7;
+  end;
+  if Trim(hd.Recipient) <> '' then
+    Para('Kính gửi: ' + HeadExpand(hd.Recipient, R.RootPath, T0), CText);
+  meta := 'Ngày báo cáo: ' + HeadDate(hd, R.RootPath, T0) + IfThen(hd.Author <> '', ' · Người lập: ' + hd.Author);
+  Para(meta, CText);
   meta := 'Thư mục: ' + R.RootPath;
   Para(meta, CText);
-  meta := 'Máy: ' + R.Machine + ' (' + R.OSName + ') · Thời điểm quét: ' + FmtDate(R.Info.ScanEnd) +
-    ' · Thời gian quét: ' + FmtDuration(R.Info.ScanMs);
-  if R.Info.Elevated then
-    meta := meta + ' · Quyền Admin'
-  else
-    meta := meta + ' · Quyền thường';
-  Para(meta, CMuted);
-  if R.P.Author <> '' then
-    meta := 'Người lập: ' + R.P.Author + ' · Hồ sơ: ' + R.P.Name
-  else if R.UserName <> '' then
-    meta := 'Tài khoản: ' + R.UserName + ' · Hồ sơ: ' + R.P.Name
-  else
-    meta := 'Hồ sơ: ' + R.P.Name;
-  Para(meta, CMuted);
+  if not hd.HideTech then
+  begin
+    meta := 'Máy: ' + R.Machine + ' (' + R.OSName + ') · Thời điểm quét: ' + FmtDate(R.Info.ScanEnd) +
+      ' · Thời gian quét: ' + FmtDuration(R.Info.ScanMs);
+    if R.Info.Elevated then
+      meta := meta + ' · Quyền Admin'
+    else
+      meta := meta + ' · Quyền thường';
+    Para(meta, CMuted);
+    if R.UserName <> '' then
+      meta := 'Tài khoản chạy: ' + R.UserName + ' · Hồ sơ: ' + R.P.Name
+    else
+      meta := 'Hồ sơ: ' + R.P.Name;
+    Para(meta, CMuted);
+  end;
   Y := Y + 2;
 
   // ---- KPI ----

@@ -15,7 +15,7 @@ procedure WritePermXlsx(M: TPermMatrix; const FileName: string);
 implementation
 
 uses
-  Math, StrUtils, tfa_xlsx, tfa_fmt, tfa_brand, tfa_permrisk, tfa_permsnap;
+  Math, StrUtils, tfa_xlsx, tfa_fmt, tfa_brand, tfa_permrisk, tfa_permsnap, tfa_rephead;
 
 const
   FIXED = 5;   // #, tài khoản, họ tên, phòng ban, ghi chú
@@ -83,6 +83,7 @@ var
   i, L, c, c2, a, r, row, top, hdr, last, lines, nStar, k: Integer;
   anyHidden: Boolean;
   s: string;
+  hd: TReportHead;
   cell: TPermCell;
   maxLines: array of Integer;
 
@@ -101,9 +102,12 @@ var
 begin
   bk := TXlsxBook.Create;
   try
-    if not M.Opt.Clean then
+    if not M.Opt.Head.Clean then
       bk.Creator := AppName + ' ' + AppVersion;
-    bk.Title := M.Opt.Title;
+    hd := M.Opt.Head;
+    bk.Title := HeadExpand(hd.Title, M.Root, M.StartTime);
+    if hd.Author <> '' then
+      bk.Creator := hd.Author;
     sTitle := Mk('', True, 'left', False, 'center', False, C_TEXT, 14);
     sMeta := Mk('', False, 'left', False, 'center', False, C_MUTED, 9);
     sHead := Mk(C_HEAD, True, 'center', True, 'center', True, C_TEXT);
@@ -155,12 +159,23 @@ begin
 
     // ================= Ma trận =================
     sh := bk.AddSheet('Ma trận');
-    sh.Text(0, 0, M.Opt.Title, sTitle);
+    s := HeadExpand(hd.Title, M.Root, M.StartTime);
+    if Trim(hd.Subtitle) <> '' then
+      s := s + ' – ' + HeadExpand(hd.Subtitle, M.Root, M.StartTime);
+    if Trim(hd.Classif) <> '' then
+      s := s + '   [' + Trim(hd.Classif) + ']';
+    sh.Text(0, 0, s, sTitle);
     sh.RowHeight(0, 22);
-    sh.Text(1, 0, 'Thư mục: ' + M.Root + '   ·   Máy: ' + M.Machine + '   ·   Thời điểm: ' + FmtDate(M.StartTime) +
+    s := IfThen(Trim(hd.DocNo) <> '', 'Số: ' + HeadExpand(hd.DocNo, M.Root, M.StartTime) + '   ·   ') +
+      'Ngày báo cáo: ' + HeadDate(hd, M.Root, M.StartTime) +
+      IfThen(Trim(hd.Recipient) <> '', '   ·   Kính gửi: ' + HeadExpand(hd.Recipient, M.Root, M.StartTime)) +
+      IfThen(hd.Org <> '', '   ·   Đơn vị: ' + hd.Org) + IfThen(hd.Author <> '', '   ·   Người lập: ' + hd.Author) +
+      '   ·   Thư mục: ' + M.Root;
+    if not hd.HideTech then
+      s := s + '   ·   Máy: ' + M.Machine + '   ·   Thời điểm: ' + FmtDate(M.StartTime) +
       '   ·   Tài khoản chạy: ' + M.UserName + '   ·   Active Directory: ' +
-      IfThen(not M.Opt.UseLdap, 'không tra', IfThen(M.LdapUsed > 0, IntToStr(M.LdapUsed) + ' truy vấn chỉ đọc', 'không dùng')) +
-      '   ·   ' + IntToStr(Length(M.Folders)) + ' thư mục, ' + IntToStr(Length(M.Rows)) + ' tài khoản', sMeta);
+      IfThen(not M.Opt.UseLdap, 'không tra', IfThen(M.LdapUsed > 0, IntToStr(M.LdapUsed) + ' truy vấn chỉ đọc', 'không dùng'));
+    sh.Text(1, 0, s + '   ·   ' + IntToStr(Length(M.Folders)) + ' thư mục, ' + IntToStr(Length(M.Rows)) + ' tài khoản', sMeta);
     // chú giải nhanh: màu level + mã
     sh.Text(2, 0, 'Màu ô = level nơi quyền được đặt · R chỉ đọc · RW đọc & ghi · * khác chuẩn (sheet Chi tiết) · ✕ bị từ chối · ' +
       'chữ đậm gạch chân = phân quyền trực tiếp · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ chặn kế thừa' +
@@ -355,8 +370,17 @@ begin
         end;
     end;
     Inc(row);
-    if M.Opt.Clean then
-      sh.Text(row, 0, 'Lập lúc ' + FmtDate(Now), sMeta)
+    s := HeadFooterText(hd, M.Root, M.StartTime);
+    if s <> '' then
+    begin
+      sh.Text(row, 0, s, sMeta);
+      Inc(row);
+    end;
+    if hd.Clean then
+    begin
+      if s = '' then
+        sh.Text(row, 0, 'Lập lúc ' + FmtDate(Now), sMeta);
+    end
     else
       sh.Text(row, 0, 'Tạo bởi ' + AppName + ' ' + AppVersion + ' lúc ' + FmtDate(Now) + ' – chỉ đọc, không thay đổi quyền · ' +
         Developer, sMeta);

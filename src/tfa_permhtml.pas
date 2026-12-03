@@ -27,7 +27,7 @@ procedure WritePermHtml(M: TPermMatrix; const FileName: string);
 implementation
 
 uses
-  Math, StrUtils, tfa_fmt, tfa_brand, tfa_html, tfa_acl, tfa_permrisk, tfa_permsnap;
+  Math, StrUtils, tfa_fmt, tfa_brand, tfa_html, tfa_acl, tfa_permrisk, tfa_permsnap, tfa_rephead;
 
 const
   PermCss =
@@ -234,22 +234,28 @@ begin
   try
     h.Add('<!doctype html>');
     h.Add('<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
-    if not M.Opt.Clean then
+    if not M.Opt.Head.Clean then
       h.Add('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
-    h.Add('<title>' + HtmlEsc(M.Opt.Title) + ' – ' + HtmlEsc(M.Root) + '</title>');
+    h.Add('<title>' + HtmlEsc(HeadExpand(M.Opt.Head.Title, M.Root, M.StartTime)) + ' – ' + HtmlEsc(M.Root) + '</title>');
     h.Add('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
     h.Add('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
     h.Add('<style>' + ReportCss + PermCss + '</style></head><body><div class="page">');
-    if not M.Opt.Clean then
+    if not M.Opt.Head.Clean then
       h.Add('<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
-      '</span></div><div class="tg">' + AppTagline + '</div></div></header>');
-    h.Add('<h1>' + HtmlEsc(M.Opt.Title) + '</h1>');
-    h.Add('<div class="meta"><span>Thư mục: <b>' + HtmlEsc(M.Root) + '</b></span><span>Máy: <b>' + HtmlEsc(M.Machine) +
+      '</span></div><div class="tg">' + AppTagline + '</div></div></header>')
+    else if M.Opt.Head.Org <> '' then
+      h.Add('<header class="hd cl"><div class="org">' + HtmlEsc(M.Opt.Head.Org) + '</div></header>');
+    h.Add(HeadHtmlTop(M.Opt.Head, M.Root, M.StartTime));
+    s := '<div class="meta">' + HeadHtmlMeta(M.Opt.Head, M.Root, M.StartTime) +
+      IfThen(M.Opt.Head.Org <> '', '<span>Đơn vị: <b>' + HtmlEsc(M.Opt.Head.Org) + '</b></span>') +
+      '<span>Thư mục: <b>' + HtmlEsc(M.Root) + '</b></span>';
+    if not M.Opt.Head.HideTech then
+      s := s + '<span>Máy: <b>' + HtmlEsc(M.Machine) +
       '</b></span><span>Thời điểm: <b>' + FmtDate(M.StartTime) + '</b></span><span>Thời gian đọc: <b>' +
       FmtDuration(M.ElapsedMs) + '</b></span><span>Tài khoản chạy: <b>' + HtmlEsc(M.UserName) + '</b></span>' +
       '<span>Active Directory: <b>' + IfThen(not M.Opt.UseLdap, 'không tra', IfThen(M.LdapUsed > 0,
-      IntToStr(M.LdapUsed) + ' truy vấn chỉ đọc', 'không dùng')) + '</b></span>' +
-      '<span>Độ sâu: <b>' + IntToStr(M.Opt.Depth) + ' level</b>' + IfThen(M.Opt.DepthAt <> '', ' (có nhánh riêng)') +
+      IntToStr(M.LdapUsed) + ' truy vấn chỉ đọc', 'không dùng')) + '</b></span>';
+    h.Add(s + '<span>Độ sâu: <b>' + IntToStr(M.Opt.Depth) + ' level</b>' + IfThen(M.Opt.DepthAt <> '', ' (có nhánh riêng)') +
       '</span></div>');
 
     nStar := 0;
@@ -369,10 +375,13 @@ begin
       h.Add('</ul><p style="color:#64748B;font-size:12px">Chạy với quyền quản trị (Run as administrator) để đọc được nhiều hơn.</p></section>');
     end;
 
-    if M.Opt.Clean then
-      h.Add('<footer class="ft">Lập lúc ' + FmtDate(Now) + '</footer>')
+    s := HeadFooterText(M.Opt.Head, M.Root, M.StartTime);
+    if M.Opt.Head.Clean then
+      h.Add('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s), 'Lập lúc ' + FmtDate(Now) +
+        IfThen(M.Opt.Head.Author <> '', ' · ' + HtmlEsc(M.Opt.Head.Author)) +
+        IfThen(M.Opt.Head.Org <> '', ' · ' + HtmlEsc(M.Opt.Head.Org))) + '</footer>')
     else
-      h.Add('<footer class="ft">Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(Now) +
+      h.Add('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s) + '<br>') + 'Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(Now) +
         ' – chỉ đọc, không thay đổi quyền · Nhà phát triển <a class="tin" href="' + DeveloperUrl +
         '"><b>tin</b><span>software</span></a><br>' + HtmlEsc(PrivacyNote) + '</footer>');
     h.Add('</div></body></html>');

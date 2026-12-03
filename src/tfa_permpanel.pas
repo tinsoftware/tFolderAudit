@@ -39,7 +39,7 @@ type
     FOldThread: TPermThread;   // luồng đã xong, giải phóng ở lần chạy sau (không tự giải phóng trong OnTerminate)
     FColors: string;
     Bar1, Bar2, ViewBar, DetailBar: TPanel;
-    BtnVMatrix, BtnVRisk, BtnVChg: TTfaButton;
+    BtnVMatrix, BtnVRisk, BtnVChg, BtnHead: TTfaButton;
     LvList: TListView;
     FView: Integer;          // 0 ma trận · 1 ngoại lệ & rủi ro · 2 thay đổi
     SpDepth: TSpinEdit;
@@ -65,6 +65,7 @@ type
     procedure SetView(V: Integer);
     procedure ViewClick(Sender: TObject);
     procedure LayoutViewBar(Sender: TObject);
+    procedure HeadClick(Sender: TObject);
     procedure FillList;
     procedure ListDrawItem(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean);
     procedure UpdateSwatches;
@@ -87,7 +88,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLType, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan;
+  Math, StrUtils, LCLType, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform;
 
 const
   FIXEDCOLS = 3;
@@ -355,9 +356,16 @@ begin
   ChkClean := TCheckBox.Create(Self);
   ChkClean.Parent := ViewBar;
   ChkClean.Caption := 'Báo cáo sạch';
-  ChkClean.Checked := FSettings.PermClean;
+  ChkClean.Checked := FSettings.PermHead.Clean;
   ChkClean.Hint := 'File xuất không ghi tên, logo, chân trang tFolderAudit';
   ChkClean.ShowHint := True;
+  BtnHead := TTfaButton.Create(Self);
+  BtnHead.Parent := ViewBar;
+  BtnHead.Icon := 'pencil';
+  BtnHead.Caption := 'Thông tin báo cáo…';
+  BtnHead.Hint := 'Tiêu đề, phụ đề, số hiệu, ngày báo cáo, kính gửi, mức độ mật, đơn vị, người lập, chân trang';
+  BtnHead.ShowHint := True;
+  BtnHead.OnClick := @HeadClick;
 
   LvList := TListView.Create(Self);
   LvList.Parent := Self;
@@ -514,7 +522,11 @@ begin
     b.SetBounds(x, S(5), b.Width, S(30));
     Inc(x, b.Width + S(6));
   end;
-  ChkClean.SetBounds(Max(x + S(10), ViewBar.ClientWidth - S(150)), S(10), S(140), S(20));
+  BtnHead.Height := S(30);
+  BtnHead.FitWidth;
+  x := Max(x + S(10), ViewBar.ClientWidth - S(150) - BtnHead.Width - S(10));
+  BtnHead.SetBounds(x, S(5), BtnHead.Width, S(30));
+  ChkClean.SetBounds(x + BtnHead.Width + S(12), S(10), S(140), S(20));
 end;
 
 procedure TPermPanel.ViewClick(Sender: TObject);
@@ -729,7 +741,21 @@ begin
   FSettings.PermColors := FColors;
   FSettings.PermLdap := ChkLdap.Checked;
   FSettings.PermAdmins := ChkAdmins.Checked;
-  FSettings.PermClean := ChkClean.Checked;
+  FSettings.PermHead.Clean := ChkClean.Checked;
+end;
+
+procedure TPermPanel.HeadClick(Sender: TObject);
+var
+  h: TReportHead;
+begin
+  h := FSettings.PermHead;
+  h.Clean := ChkClean.Checked;
+  if not EditReportHead(Self, h, IfThen(FMatrix <> nil, FMatrix.Root, '')) then
+    Exit;
+  FSettings.PermHead := h;
+  ChkClean.Checked := h.Clean;
+  if FMatrix <> nil then
+    FMatrix.Opt.Head := h;
 end;
 
 function TPermPanel.CurrentOptions: TPermOptions;
@@ -742,7 +768,8 @@ begin
   Result.Colors := FColors;
   Result.UseLdap := ChkLdap.Checked;
   Result.ShowAdmins := ChkAdmins.Checked;
-  Result.Clean := ChkClean.Checked;
+  Result.Head := FSettings.PermHead;
+  Result.Head.Clean := ChkClean.Checked;
 end;
 
 procedure TPermPanel.RunClick(Sender: TObject);
@@ -1166,8 +1193,8 @@ begin
       fn := ChangeFileExt(dlg.FileName, '.xlsx');
     end;
     FSettings.ExportDir := ExtractFileDir(fn);
-    FSettings.PermClean := ChkClean.Checked;
-    FMatrix.Opt.Clean := ChkClean.Checked;
+    FSettings.PermHead.Clean := ChkClean.Checked;
+    FMatrix.Opt.Head := FSettings.PermHead;
     try
       case dlg.FilterIndex of
         2: WritePermHtml(FMatrix, fn);

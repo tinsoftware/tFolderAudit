@@ -8,7 +8,7 @@ unit tfa_profiles;
 interface
 
 uses
-  Classes, SysUtils, IniFiles;
+  Classes, SysUtils, IniFiles, tfa_rephead;
 
 type
 
@@ -37,6 +37,10 @@ type
     SecCross: Boolean;      // phân tích nhiều chiều: đơn vị × loại file, đơn vị × tuổi file
     SecCompare: Boolean;    // so sánh với lần quét trước (lịch sử lưu trên máy)
     Clean: Boolean;         // báo cáo sạch: không ghi tên / logo / chân trang tFolderAudit
+    // thông tin đầu / cuối báo cáo (xem tfa_rephead)
+    Subtitle, DocNo, DocDate, Recipient, Classif, Footer: string;
+    DateFmt: Integer;
+    HideTech: Boolean;
     TreeDepth: Integer;
     TreeMinPct: Double;     // bỏ thư mục nhỏ hơn x% tổng
     TopDirs: Integer;
@@ -51,6 +55,7 @@ type
     procedure Assign(Src: TReportProfile);
     procedure LoadFromIni(Ini: TCustomIniFile; const Sec: string);
     procedure SaveToIni(Ini: TCustomIniFile; const Sec: string);
+    function Head: TReportHead;
   end;
 
   { TProfileList }
@@ -92,7 +97,8 @@ type
     // thẻ Phân quyền
     PermDepth: Integer;
     PermDepthAt, PermUserMap, PermColors: string;
-    PermLdap, PermAdmins, PermClean: Boolean;
+    PermLdap, PermAdmins: Boolean;
+    PermHead: TReportHead;  // thông tin đầu / cuối báo cáo phân quyền (gồm Báo cáo sạch)
     UiZoom: Integer;        // cỡ chữ & giao diện (%), mặc định 110
     History: Boolean;       // lưu lịch sử quét trên máy để so sánh giữa các lần quét
     constructor Create;
@@ -235,6 +241,14 @@ begin
   SecCross := Src.SecCross;
   SecCompare := Src.SecCompare;
   Clean := Src.Clean;
+  Subtitle := Src.Subtitle;
+  DocNo := Src.DocNo;
+  DocDate := Src.DocDate;
+  Recipient := Src.Recipient;
+  Classif := Src.Classif;
+  Footer := Src.Footer;
+  DateFmt := Src.DateFmt;
+  HideTech := Src.HideTech;
   Units := Src.Units;
   UnitsRest := Src.UnitsRest;
   TreeDepth := Src.TreeDepth;
@@ -272,6 +286,14 @@ begin
   SecCross := Ini.ReadBool(Sec, 'SecCross', SecCross or SecUnits);   // hồ sơ cũ có đơn vị → bật sẵn
   SecCompare := Ini.ReadBool(Sec, 'SecCompare', SecCompare);
   Clean := Ini.ReadBool(Sec, 'Clean', Clean);
+  Subtitle := Ini.ReadString(Sec, 'Subtitle', '');
+  DocNo := Ini.ReadString(Sec, 'DocNo', '');
+  DocDate := Ini.ReadString(Sec, 'DocDate', '');
+  Recipient := Ini.ReadString(Sec, 'Recipient', '');
+  Classif := Ini.ReadString(Sec, 'Classif', '');
+  Footer := Ini.ReadString(Sec, 'Footer', '');
+  DateFmt := Ini.ReadInteger(Sec, 'DateFmt', 0);
+  HideTech := Ini.ReadBool(Sec, 'HideTech', False);
   Units := Ini.ReadString(Sec, 'Units', Units);
   UnitsRest := Ini.ReadBool(Sec, 'UnitsRest', UnitsRest);
   TreeDepth := Ini.ReadInteger(Sec, 'TreeDepth', TreeDepth);
@@ -311,6 +333,14 @@ begin
   Ini.WriteBool(Sec, 'SecCross', SecCross);
   Ini.WriteBool(Sec, 'SecCompare', SecCompare);
   Ini.WriteBool(Sec, 'Clean', Clean);
+  Ini.WriteString(Sec, 'Subtitle', Subtitle);
+  Ini.WriteString(Sec, 'DocNo', DocNo);
+  Ini.WriteString(Sec, 'DocDate', DocDate);
+  Ini.WriteString(Sec, 'Recipient', Recipient);
+  Ini.WriteString(Sec, 'Classif', Classif);
+  Ini.WriteString(Sec, 'Footer', Footer);
+  Ini.WriteInteger(Sec, 'DateFmt', DateFmt);
+  Ini.WriteBool(Sec, 'HideTech', HideTech);
   Ini.WriteString(Sec, 'Units', Units);
   Ini.WriteBool(Sec, 'UnitsRest', UnitsRest);
   Ini.WriteInteger(Sec, 'TreeDepth', TreeDepth);
@@ -326,6 +356,23 @@ begin
     Ini.WriteString(Sec, 'CsvSep', 'tab')
   else
     Ini.WriteString(Sec, 'CsvSep', CsvSep);
+end;
+
+function TReportProfile.Head: TReportHead;
+begin
+  Result := DefaultReportHead;
+  Result.Title := Title;
+  Result.Subtitle := Subtitle;
+  Result.DocNo := DocNo;
+  Result.DocDate := DocDate;
+  Result.DateFmt := DateFmt;
+  Result.Recipient := Recipient;
+  Result.Classif := Classif;
+  Result.Org := Org;
+  Result.Author := Author;
+  Result.Footer := Footer;
+  Result.HideTech := HideTech;
+  Result.Clean := Clean;
 end;
 
 function DefaultProfile: TReportProfile;
@@ -541,6 +588,8 @@ begin
   WinTop := -1;
   PermDepth := 3;
   PermLdap := True;
+  PermHead := DefaultReportHead;
+  PermHead.Title := 'Ma trận phân quyền thư mục';
   History := True;
   UiZoom := 110;
 end;
@@ -585,7 +634,21 @@ begin
     PermColors := ini.ReadString('perm', 'Colors', PermColors);
     PermLdap := ini.ReadBool('perm', 'Ldap', PermLdap);
     PermAdmins := ini.ReadBool('perm', 'ShowAdmins', PermAdmins);
-    PermClean := ini.ReadBool('perm', 'Clean', PermClean);
+    with PermHead do
+    begin
+      Clean := ini.ReadBool('perm', 'Clean', Clean);
+      Title := ini.ReadString('perm', 'Title', Title);
+      Subtitle := ini.ReadString('perm', 'Subtitle', '');
+      DocNo := ini.ReadString('perm', 'DocNo', '');
+      DocDate := ini.ReadString('perm', 'DocDate', '');
+      Recipient := ini.ReadString('perm', 'Recipient', '');
+      Classif := ini.ReadString('perm', 'Classif', '');
+      Org := ini.ReadString('perm', 'Org', '');
+      Author := ini.ReadString('perm', 'Author', '');
+      Footer := ini.ReadString('perm', 'Footer', '');
+      DateFmt := ini.ReadInteger('perm', 'DateFmt', 0);
+      HideTech := ini.ReadBool('perm', 'HideTech', False);
+    end;
     Recent.Clear;
     n := ini.ReadInteger('recent', 'Count', 0);
     for i := 0 to n - 1 do
@@ -631,7 +694,21 @@ begin
       ini.WriteString('perm', 'Colors', PermColors);
       ini.WriteBool('perm', 'Ldap', PermLdap);
       ini.WriteBool('perm', 'ShowAdmins', PermAdmins);
-      ini.WriteBool('perm', 'Clean', PermClean);
+      with PermHead do
+      begin
+        ini.WriteBool('perm', 'Clean', Clean);
+        ini.WriteString('perm', 'Title', Title);
+        ini.WriteString('perm', 'Subtitle', Subtitle);
+        ini.WriteString('perm', 'DocNo', DocNo);
+        ini.WriteString('perm', 'DocDate', DocDate);
+        ini.WriteString('perm', 'Recipient', Recipient);
+        ini.WriteString('perm', 'Classif', Classif);
+        ini.WriteString('perm', 'Org', Org);
+        ini.WriteString('perm', 'Author', Author);
+        ini.WriteString('perm', 'Footer', Footer);
+        ini.WriteInteger('perm', 'DateFmt', DateFmt);
+        ini.WriteBool('perm', 'HideTech', HideTech);
+      end;
       ini.EraseSection('recent');
       ini.WriteInteger('recent', 'Count', Recent.Count);
       for i := 0 to Recent.Count - 1 do

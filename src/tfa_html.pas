@@ -16,7 +16,7 @@ function ReportCss: string;
 implementation
 
 uses
-  Math, StrUtils, base64, tfa_fmt, tfa_brand;
+  Math, StrUtils, base64, tfa_fmt, tfa_brand, tfa_rephead;
 
 const
   Palette: array[0..11] of string = ('#2563EB', '#F59E0B', '#10B981', '#EF4444', '#8B5CF6', '#06B6D4',
@@ -133,7 +133,7 @@ const
 
 function ReportCss: string;
 begin
-  Result := Css;
+  Result := Css + HeadCss;
 end;
 
 procedure WriteHtmlReport(R: TReport; const FileName: string);
@@ -141,6 +141,7 @@ var
   h: TStringList;
   i, j: Integer;
   s, logo, col: string;
+  hd: TReportHead;
   used: Double;
 
   procedure A(const S: string);
@@ -286,10 +287,11 @@ begin
     A('<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
     if not R.P.Clean then
       A('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
-    A('<title>' + HtmlEsc(R.P.Title) + ' – ' + HtmlEsc(R.RootPath) + '</title>');
+    hd := R.P.Head;
+    A('<title>' + HtmlEsc(HeadExpand(R.P.Title, R.RootPath, R.Info.ScanEnd)) + ' – ' + HtmlEsc(R.RootPath) + '</title>');
     A('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
     A('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
-    A('<style>' + Css + '</style></head><body><div class="page">');
+    A('<style>' + ReportCss + '</style></head><body><div class="page">');
 
     // ---- đầu trang ----
     logo := ImageDataUri(R.P.LogoFile);
@@ -308,20 +310,23 @@ begin
     if (not R.P.Clean) or (logo <> '') or (R.P.Org <> '') then
       A(s + '</header>');
 
-    A('<h1>' + HtmlEsc(R.P.Title) + '</h1>');
-    s := '<div class="meta"><span>Thư mục: <b>' + HtmlEsc(R.RootPath) + '</b></span>' +
-      '<span>Máy: <b>' + HtmlEsc(R.Machine) + '</b> (' + HtmlEsc(R.OSName) + ')</span>' +
-      '<span>Thời điểm quét: <b>' + FmtDate(R.Info.ScanEnd) + '</b></span>' +
-      '<span>Thời gian quét: <b>' + FmtDuration(R.Info.ScanMs) + '</b></span>';
-    if R.P.Author <> '' then
-      s := s + '<span>Người lập: <b>' + HtmlEsc(R.P.Author) + '</b></span>'
-    else if R.UserName <> '' then
-      s := s + '<span>Tài khoản: <b>' + HtmlEsc(R.UserName) + '</b></span>';
-    if R.Info.Elevated then
-      s := s + '<span>Quyền: <b>Admin</b></span>'
-    else
-      s := s + '<span>Quyền: <b>thường</b></span>';
-    A(s + '<span>Hồ sơ: <b>' + HtmlEsc(R.P.Name) + '</b></span></div>');
+    A(HeadHtmlTop(hd, R.RootPath, R.Info.ScanEnd));
+    s := '<div class="meta">' + HeadHtmlMeta(hd, R.RootPath, R.Info.ScanEnd) +
+      '<span>Thư mục: <b>' + HtmlEsc(R.RootPath) + '</b></span>';
+    if not hd.HideTech then
+    begin
+      s := s + '<span>Máy: <b>' + HtmlEsc(R.Machine) + '</b> (' + HtmlEsc(R.OSName) + ')</span>' +
+        '<span>Thời điểm quét: <b>' + FmtDate(R.Info.ScanEnd) + '</b></span>' +
+        '<span>Thời gian quét: <b>' + FmtDuration(R.Info.ScanMs) + '</b></span>';
+      if R.UserName <> '' then
+        s := s + '<span>Tài khoản chạy: <b>' + HtmlEsc(R.UserName) + '</b></span>';
+      if R.Info.Elevated then
+        s := s + '<span>Quyền: <b>Admin</b></span>'
+      else
+        s := s + '<span>Quyền: <b>thường</b></span>';
+      s := s + '<span>Hồ sơ: <b>' + HtmlEsc(R.P.Name) + '</b></span>';
+    end;
+    A(s + '</div>');
 
     // ---- tóm tắt ----
     if R.P.SecSummary then
@@ -527,11 +532,12 @@ begin
       A('<section class="card"><h2>Ghi chú</h2><p>' + StringReplace(HtmlEsc(R.P.Notes), LineEnding, '<br>', [rfReplaceAll]) +
         '</p></section>');
 
+    s := HeadFooterText(hd, R.RootPath, R.Info.ScanEnd);
     if R.P.Clean then
-      A('<footer class="ft">Lập lúc ' + FmtDate(R.Generated) + IfThen(R.P.Author <> '', ' · ' + HtmlEsc(R.P.Author)) +
-        IfThen(R.P.Org <> '', ' · ' + HtmlEsc(R.P.Org)) + '</footer>')
+      A('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s), 'Lập lúc ' + FmtDate(R.Generated) +
+        IfThen(R.P.Author <> '', ' · ' + HtmlEsc(R.P.Author)) + IfThen(R.P.Org <> '', ' · ' + HtmlEsc(R.P.Org))) + '</footer>')
     else
-      A('<footer class="ft">Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(R.Generated) +
+      A('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s) + '<br>') + 'Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(R.Generated) +
         ' · Nhà phát triển <a class="tin" href="' + DeveloperUrl + '"><b>tin</b><span>software</span></a><br>' +
         HtmlEsc(PrivacyNote) + '</footer>');
     A('</div></body></html>');

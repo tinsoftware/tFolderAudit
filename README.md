@@ -43,6 +43,13 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   thẻ Đơn vị báo cáo có cột *So với lần trước*, báo cáo có phần tăng / giảm, thư mục mới / mất. Tắt lưu: `--no-history`.
 - **Báo cáo theo bộ hồ sơ tuỳ chỉnh** (*Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo):
   chọn phần báo cáo, số cấp cây, top N, ngưỡng file cũ, ngưỡng cảnh báo ổ đầy, tên đơn vị, người lập, logo, khổ PDF.
+- **Thông tin báo cáo** (hồ sơ báo cáo › *Số hiệu, ngày…*; thẻ Phân quyền › *Thông tin báo cáo…*; dòng lệnh `--subtitle`,
+  `--doc-no`, `--report-date`, `--date-style`, `--to`, `--classif`, `--org`, `--author`, `--footer`, `--hide-tech`) –
+  tiêu đề, phụ đề / kỳ báo cáo, số hiệu, ngày báo cáo (tự nhập hoặc theo ngày quét, 3 kiểu: `03/12/2026 07:36`,
+  `03/12/2026`, `Ngày 03 tháng 12 năm 2026`), kính gửi, mức độ mật (Nội bộ / Hạn chế / Mật – ghi ở đầu mỗi trang PDF),
+  đơn vị, người lập, chân trang; tuỳ chọn ẩn thông tin kỹ thuật (máy, tài khoản chạy, thời gian quét).
+  Mẫu trong các ô chữ: `{name}` tên thư mục, `{date}`, `{day}`, `{month}`, `{quarter}`, `{year}`, `{host}` –
+  VD tiêu đề "Báo cáo dung lượng tháng {month}/{year}", số hiệu "BC-{year}-01/CNTT" tự đổi theo lần quét.
 - **Báo cáo sạch** (hồ sơ báo cáo › *Báo cáo sạch*; thẻ Phân quyền › ô *Báo cáo sạch*; dòng lệnh `--clean`) –
   file xuất không ghi tên, logo, khẩu hiệu, chân trang, metadata của tFolderAudit; vẫn giữ logo & tên đơn vị của bạn,
   chân trang chỉ còn "Lập lúc …". Dùng khi nộp báo cáo cho lãnh đạo / khách hàng như tài liệu của đơn vị.
@@ -143,6 +150,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_model.pas` | Cây thư mục, tổng cộng, xoá / quét lại nhánh |
 | `src/tfa_report.pas` | Số liệu báo cáo, nhận xét & khuyến nghị, CSV |
 | `src/tfa_html.pas`, `src/tfa_pdf.pas` | Báo cáo HTML / PDF |
+| `src/tfa_rephead.pas`, `src/tfa_headform.pas` | Thông tin đầu / cuối báo cáo (số hiệu, ngày, kính gửi…) & hộp thoại |
 | `src/tfa_profiles.pas` | Hồ sơ báo cáo, cài đặt, chế độ portable |
 | `src/tfa_main.pas` | Cửa sổ chính |
 | `src/tfa_shellmenu.pas` | Menu chuột phải (mục riêng + menu Windows qua `IContextMenu`) |
