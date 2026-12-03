@@ -1,0 +1,325 @@
+{ tFolderAudit – xuất ma trận phân quyền ra HTML.
+  Bố cục là "trình cắm": mỗi bố cục là một thủ tục đăng ký trong PermLayouts. Hiện có:
+    bang – bảng ma trận như mẫu Excel: hàng = người dùng, cột = thư mục, dải tiêu đề theo level (tô màu level),
+           ô tô màu theo level nguồn của quyền, chữ đậm gạch chân = phân quyền trực tiếp tại thư mục đó.
+  Bố cục mới (VD theo phòng ban, theo thư mục dạng danh sách) chỉ cần thêm thủ tục + dòng đăng ký. }
+unit tfa_permhtml;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, tfa_perm;
+
+type
+  TPermLayoutProc = procedure(M: TPermMatrix; H: TStrings);
+  TPermLayoutInfo = record
+    Key, Name: string;
+    Proc: TPermLayoutProc;
+  end;
+
+function PermLayoutCount: Integer;
+function PermLayout(I: Integer): TPermLayoutInfo;
+function FindPermLayout(const Key: string): Integer;
+procedure WritePermHtml(M: TPermMatrix; const FileName: string);
+
+implementation
+
+uses
+  Math, StrUtils, tfa_fmt, tfa_brand, tfa_html, tfa_acl;
+
+const
+  PermCss =
+    '.page{max-width:none}.pm{border-collapse:separate;border-spacing:0;font-size:12px;width:auto}' +
+    '.pm th,.pm td{border-right:1px solid #CBD5E1;border-bottom:1px solid #CBD5E1;padding:3px 6px;text-transform:none;letter-spacing:0}' +
+    '.pm thead th{color:#0F172A;font:600 11px/1.25 "Chakra Petch","Exo 2",sans-serif;text-align:center;vertical-align:bottom}' +
+    '.pm thead th.lv{font-weight:700}.pm thead th.e{background:#F8FAFC}.pm thead th.inc{font:400 10px/1.25 "Exo 2",sans-serif;color:#64748B;vertical-align:top;max-width:120px}' +
+    '.pm thead th.prot{box-shadow:inset 0 -3px 0 #0F172A}' +
+    '.pm .fx{position:sticky;left:0;z-index:2;background:#fff}.pm thead .fx{z-index:3}' +
+    '.pm td.c{text-align:center;font:400 12px "Chakra Petch","Exo 2",sans-serif;color:#475569;min-width:34px;white-space:nowrap}' +
+    '.pm td.c b{font-weight:700;color:#0F172A;text-decoration:underline;text-underline-offset:2px}.pm td.c sup{font:400 9px "Exo 2",sans-serif;color:#334155}' +
+    '.pm td.u{white-space:nowrap}.pm td.nt{font-size:11px;color:#64748B;max-width:220px}' +
+    '.pm tr.imp td{background:#F8FAFC;font-style:italic}.pm tr.orp td.u{color:#DC2626}' +
+    '.pm tr:hover td{outline:1px solid #94A3B8}' +
+    '.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;align-items:center}.lg i{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid #94A3B8}' +
+    '.code{font:700 12px "Chakra Petch",sans-serif;display:inline-block;min-width:30px;text-align:center;background:#F1F5F9;border-radius:4px;padding:0 4px;margin-right:4px}' +
+    '@media print{@page{size:A3 landscape;margin:8mm}.pm{font-size:9px}.pm .fx{position:static}}';
+
+var
+  Layouts: array of TPermLayoutInfo;
+
+procedure RegisterLayout(const Key, Name: string; Proc: TPermLayoutProc);
+var
+  n: Integer;
+begin
+  n := Length(Layouts);
+  SetLength(Layouts, n + 1);
+  Layouts[n].Key := Key;
+  Layouts[n].Name := Name;
+  Layouts[n].Proc := Proc;
+end;
+
+function PermLayoutCount: Integer;
+begin
+  Result := Length(Layouts);
+end;
+
+function PermLayout(I: Integer): TPermLayoutInfo;
+begin
+  Result := Layouts[I];
+end;
+
+function FindPermLayout(const Key: string): Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to High(Layouts) do
+    if SameText(Layouts[i].Key, Key) then
+      Exit(i);
+  Result := -1;
+end;
+
+function LevelLabel(L: Integer): string;
+begin
+  if L = 0 then
+    Result := 'Level 0 – kế thừa từ phía trên thư mục gốc'
+  else if L = 1 then
+    Result := 'Level 1 – thư mục gốc'
+  else
+    Result := 'Level ' + IntToStr(L);
+end;
+
+{ tổ tiên của thư mục Idx ở level L (-1 nếu thư mục nông hơn L) }
+function AncestorAt(M: TPermMatrix; Idx, L: Integer): Integer;
+begin
+  Result := Idx;
+  while (Result >= 0) and (M.Folders[Result].Level > L) do
+    Result := M.Folders[Result].Parent;
+  if (Result >= 0) and (M.Folders[Result].Level <> L) then
+    Result := -1;
+end;
+
+procedure LayoutBang(M: TPermMatrix; H: TStrings);
+const
+  FIXED = 5;   // #, tài khoản, họ tên, phòng ban, ghi chú
+var
+  L, c, c2, span, a, r, i: Integer;
+  s, cls, st, tip: string;
+  cell: TPermCell;
+  anyHidden: Boolean;
+begin
+  anyHidden := False;
+  for c := 0 to High(M.Folders) do
+    if M.Folders[c].HiddenCount > 0 then
+      anyHidden := True;
+  H.Add('<section class="card"><h2>Ma trận phân quyền</h2><div class="tw"><table class="pm"><thead>');
+  // dải tiêu đề theo level: mỗi thư mục trải ngang qua các cột con cháu
+  for L := 1 to M.MaxLevel do
+  begin
+    s := '<tr>';
+    if L = 1 then
+      s := s + '<th class="fx" rowspan="' + IntToStr(M.MaxLevel + Ord(anyHidden)) + '" colspan="' + IntToStr(FIXED) +
+        '" style="text-align:left;vertical-align:bottom">' +
+        '<div style="font-weight:400;color:#64748B">Cột = thư mục · hàng = tài khoản</div>Người dùng</th>';
+    c := 0;
+    while c <= High(M.Folders) do
+    begin
+      a := AncestorAt(M, c, L);
+      c2 := c + 1;
+      while (c2 <= High(M.Folders)) and (AncestorAt(M, c2, L) = a) do
+        Inc(c2);
+      span := c2 - c;
+      if a < 0 then
+        s := s + '<th class="e"' + IfThen(span > 1, ' colspan="' + IntToStr(span) + '"') + '></th>'
+      else
+      begin
+        cls := 'lv';
+        if M.Folders[a].Protected then
+          cls := cls + ' prot';
+        tip := M.Folders[a].Path;
+        if M.Folders[a].Protected then
+          tip := tip + ' – chặn kế thừa';
+        if M.Folders[a].Err <> 0 then
+          tip := tip + ' – không đọc được danh sách quyền';
+        s := s + '<th class="' + cls + '"' + IfThen(span > 1, ' colspan="' + IntToStr(span) + '"') +
+          ' style="background:' + M.LevelColor(L) + '" title="' + HtmlEsc(tip) + '">' + HtmlEsc(M.Folders[a].Name) +
+          IfThen(M.Folders[a].Protected, ' <span title="chặn kế thừa">⛔</span>') +
+          IfThen(M.Folders[a].Err <> 0, ' <span class="dn">!</span>') + '</th>';
+      end;
+      c := c2;
+    end;
+    H.Add(s + '</tr>');
+  end;
+  // dòng "Bao gồm": thư mục con không hiển thị (vượt độ sâu đã chọn)
+  s := '<tr>';
+  for c := 0 to High(M.Folders) do
+    if M.Folders[c].HiddenCount > 0 then
+      s := s + '<th class="inc" title="' + IntToStr(M.Folders[c].HiddenCount) + ' thư mục con">Bao gồm: ' +
+        HtmlEsc(M.Folders[c].HiddenKids) + '</th>'
+    else
+      s := s + '<th class="inc"></th>';
+  if anyHidden then
+    H.Add(s + '</tr>');
+  H.Add('<tr><th class="fx">#</th><th>Tài khoản</th><th>Họ tên</th><th>Phòng ban</th><th>Ghi chú</th>' +
+    DupeString('<th class="e"></th>', Length(M.Folders)) + '</tr></thead><tbody>');
+  for r := 0 to High(M.Rows) do
+  begin
+    case M.Rows[r].Kind of
+      rkImplicit: cls := ' class="imp"';
+      rkOrphan: cls := ' class="orp"';
+    else
+      cls := '';
+    end;
+    s := '<tr' + cls + '><td class="fx n">' + IntToStr(r + 1) + '</td><td class="u">' +
+      HtmlEsc(IfThen(M.Rows[r].Info.Account <> '', M.Rows[r].Info.Account, M.Rows[r].Sid)) + '</td><td class="u">' +
+      HtmlEsc(M.RowName(M.Rows[r])) + '</td><td class="u">' + HtmlEsc(M.Rows[r].Info.Dept) + '</td><td class="nt">' +
+      HtmlEsc(M.Rows[r].Note) + '</td>';
+    for c := 0 to High(M.Folders) do
+    begin
+      cell := M.Rows[r].Cells[c];
+      if cell.Code = '' then
+      begin
+        s := s + '<td class="c"></td>';
+        Continue;
+      end;
+      st := '';
+      if cell.Level >= 0 then
+        st := ' style="background:' + M.LevelColor(cell.Level) + '"';
+      tip := M.Folders[c].Rel;
+      if tip = '' then
+        tip := M.Folders[c].Name;
+      tip := tip + ': ' + cell.Detail;
+      if cell.Level >= 0 then
+        tip := tip + ' · ' + LevelLabel(cell.Level);
+      if cell.Direct then
+        tip := tip + ' · phân quyền trực tiếp';
+      s := s + '<td class="c"' + st + ' title="' + HtmlEsc(tip) + '">' +
+        IfThen(cell.Direct, '<b>' + HtmlEsc(cell.Code) + '</b>', HtmlEsc(cell.Code)) +
+        IfThen(cell.Notes <> '', '<sup>' + cell.Notes + '</sup>') + '</td>';
+    end;
+    H.Add(s + '</tr>');
+  end;
+  H.Add('</tbody></table></div></section>');
+
+  // ---- chú thích nhóm ----
+  s := '';
+  for i := 0 to High(M.Groups) do
+    if M.Groups[i].Note > 0 then
+      s := s + '<li><b>(' + IntToStr(M.Groups[i].Note) + ')</b> qua nhóm <b>' + HtmlEsc(M.Groups[i].Info.Account) +
+        '</b>' + IfThen(M.Groups[i].Info.Display <> '', ' – ' + HtmlEsc(M.Groups[i].Info.Display)) + ' · ' +
+        IntToStr(M.Groups[i].MemberCount) + ' thành viên</li>';
+  if s <> '' then
+    H.Add('<section class="card"><h2>Chú thích nhóm</h2><p style="margin:0 0 8px;color:#64748B;font-size:13px">' +
+      'Số nhỏ trong ô = người dùng có quyền đó vì là thành viên nhóm (đã tự mở nhóm, kể cả nhóm lồng nhau).</p>' +
+      '<ol style="list-style:none;padding:0;margin:0;columns:2 320px">' + s + '</ol></section>');
+end;
+
+procedure WritePermHtml(M: TPermMatrix; const FileName: string);
+var
+  h: TStringList;
+  s: string;
+  i, r, c, k, nStar: Integer;
+  cell: TPermCell;
+begin
+  h := TStringList.Create;
+  try
+    h.Add('<!doctype html>');
+    h.Add('<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
+    h.Add('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
+    h.Add('<title>' + HtmlEsc(M.Opt.Title) + ' – ' + HtmlEsc(M.Root) + '</title>');
+    h.Add('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
+    h.Add('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
+    h.Add('<style>' + ReportCss + PermCss + '</style></head><body><div class="page">');
+    h.Add('<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
+      '</span></div><div class="tg">' + AppTagline + '</div></div></header>');
+    h.Add('<h1>' + HtmlEsc(M.Opt.Title) + '</h1>');
+    h.Add('<div class="meta"><span>Thư mục: <b>' + HtmlEsc(M.Root) + '</b></span><span>Máy: <b>' + HtmlEsc(M.Machine) +
+      '</b></span><span>Thời điểm: <b>' + FmtDate(M.StartTime) + '</b></span><span>Thời gian đọc: <b>' +
+      FmtDuration(M.ElapsedMs) + '</b></span><span>Tài khoản chạy: <b>' + HtmlEsc(M.UserName) + '</b></span>' +
+      '<span>Độ sâu: <b>' + IntToStr(M.Opt.Depth) + ' level</b>' + IfThen(M.Opt.DepthAt <> '', ' (có nhánh riêng)') +
+      '</span></div>');
+
+    nStar := 0;
+    for r := 0 to High(M.Rows) do
+      for c := 0 to High(M.Folders) do
+        if Pos('*', M.Rows[r].Cells[c].Code) + Pos('✕', M.Rows[r].Cells[c].Code) > 0 then
+          Inc(nStar);
+    k := 0;
+    for i := 0 to High(M.Folders) do
+      if M.Folders[i].Protected then
+        Inc(k);
+    h.Add('<div class="kpis"><div class="kpi"><div class="v">' + FmtInt(Length(M.Folders)) +
+      '</div><div class="l">Thư mục</div></div><div class="kpi"><div class="v">' + FmtInt(Length(M.Rows)) +
+      '</div><div class="l">Tài khoản (hàng)</div></div><div class="kpi"><div class="v">' + FmtInt(k) +
+      '</div><div class="l">Thư mục chặn kế thừa</div></div><div class="kpi"><div class="v' + IfThen(nStar > 0, ' dn') + '">' +
+      FmtInt(nStar) + '</div><div class="l">Ô quyền khác chuẩn (*)</div></div>' +
+      IfThen(M.ErrCount > 0, '<div class="kpi"><div class="v dn">' + FmtInt(M.ErrCount) +
+      '</div><div class="l">Không đọc được quyền</div></div>') + '</div>');
+
+    // ---- chú giải ----
+    s := '<section class="card"><h2>Chú giải</h2><div class="lg">';
+    for i := 0 to Min(M.MaxLevel, MAX_LEVEL_COLORS - 1) do
+      s := s + '<span><i style="background:' + M.LevelColor(i) + '"></i>' + LevelLabel(i) + '</span>';
+    s := s + '</div><div class="lg" style="margin-top:10px">' +
+      '<span><span class="code">R</span>chỉ đọc (Đọc, Đọc &amp; chạy)</span>' +
+      '<span><span class="code">RW</span>đọc &amp; ghi (Sửa, Toàn quyền)</span>' +
+      '<span><span class="code">*</span>khác quyền chuẩn – xem bảng chi tiết</span>' +
+      '<span><span class="code">✕</span>bị từ chối (Deny)</span>' +
+      '<span><span class="code"><b style="text-decoration:underline">RW</b></span>chữ đậm gạch chân = phân quyền trực tiếp tại thư mục</span>' +
+      '<span>⛔ chặn kế thừa (không nhận quyền từ thư mục cha)</span></div>' +
+      '<p style="margin:10px 0 0;color:#64748B;font-size:12px">Màu ô = level của thư mục nơi quyền được đặt (level nguồn). ' +
+      'Quyền hiệu lực = gộp quyền của tài khoản và các nhóm chứa nó, trừ quyền bị từ chối; nhóm chung (Everyone, ' +
+      'Authenticated Users, Users, Domain Users) để riêng ở các hàng đầu. Ẩn tài khoản quản trị / hệ thống' +
+      IfThen(M.Opt.ShowAdmins, ' – đang hiện', '') + '.</p></section>';
+    h.Add(s);
+
+    k := FindPermLayout(M.Opt.Layout);
+    if k < 0 then
+      k := 0;
+    Layouts[k].Proc(M, h);
+
+    // ---- chi tiết ô * ----
+    if nStar > 0 then
+    begin
+      h.Add('<section class="card"><h2>Chi tiết quyền khác chuẩn (*)</h2><div class="tw"><table><thead><tr>' +
+        '<th>Tài khoản</th><th>Họ tên</th><th>Thư mục</th><th>Mã</th><th>Chi tiết</th><th class="n">Level nguồn</th></tr></thead><tbody>');
+      for r := 0 to High(M.Rows) do
+        for c := 0 to High(M.Folders) do
+        begin
+          cell := M.Rows[r].Cells[c];
+          if Pos('*', cell.Code) + Pos('✕', cell.Code) = 0 then
+            Continue;
+          h.Add('<tr><td>' + HtmlEsc(M.Rows[r].Info.Account) + '</td><td>' + HtmlEsc(M.RowName(M.Rows[r])) +
+            '</td><td class="p">' + HtmlEsc(M.Folders[c].Path) + '</td><td><span class="code">' + HtmlEsc(cell.Code) +
+            '</span></td><td>' + HtmlEsc(cell.Detail) + '</td><td class="n">' +
+            IfThen(cell.Level >= 0, IntToStr(cell.Level)) + '</td></tr>');
+        end;
+      h.Add('</tbody></table></div></section>');
+    end;
+
+    // ---- lỗi đọc quyền ----
+    if M.ErrCount > 0 then
+    begin
+      h.Add('<section class="card"><h2>Không đọc được danh sách quyền</h2><ul class="adv">');
+      for i := 0 to High(M.Folders) do
+        if M.Folders[i].Err <> 0 then
+          h.Add('<li class="w">' + HtmlEsc(M.Folders[i].Path) + ' – mã lỗi ' + IntToStr(M.Folders[i].Err) + '</li>');
+      h.Add('</ul><p style="color:#64748B;font-size:12px">Chạy với quyền quản trị (Run as administrator) để đọc được nhiều hơn.</p></section>');
+    end;
+
+    h.Add('<footer class="ft">Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(Now) +
+      ' – chỉ đọc, không thay đổi quyền · Nhà phát triển <a class="tin" href="' + DeveloperUrl +
+      '"><b>tin</b><span>software</span></a><br>' + HtmlEsc(PrivacyNote) + '</footer>');
+    h.Add('</div></body></html>');
+    h.WriteBOM := False;
+    h.SaveToFile(FileName);
+  finally
+    h.Free;
+  end;
+end;
+
+initialization
+  RegisterLayout('bang', 'Bảng ma trận (như mẫu Excel)', @LayoutBang);
+
+end.

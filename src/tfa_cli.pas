@@ -3,6 +3,8 @@
   tFolderAudit.exe --scan "D:\Data" [--profile "Chi tiết cho IT"] [--html "D:\BaoCao\{name}_{date}.html"]
                    [--pdf "...pdf"] [--csv "...csv"] [--threads 8] [--exclude "node_modules;.git"]
                    [--units "Kế toán;Kinh doanh\*;Dự án\*"]
+  tFolderAudit.exe --perm "D:\Data" --html "...html" [--csv "...csv"] [--depth 3] [--depth-at "Phong A=4"]
+                   [--usermap "users.csv"] [--colors "1=#FCA5A5;2=#93C5FD"] [--show-admins]
 
   Mẫu trong tên file: {name} tên thư mục · {date} yyyy-mm-dd · {time} hhnn · {host} tên máy.
   Mã thoát: 0 = xong · 1 = lỗi khi quét / ghi báo cáo · 2 = sai tham số. *)
@@ -20,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml;
 
 var
   HasConsole: Boolean = False;
@@ -75,7 +77,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -90,6 +92,93 @@ begin
   Result := StringReplace(Result, '{date}', FormatDateTime('yyyy-mm-dd', Now), [rfReplaceAll, rfIgnoreCase]);
   Result := StringReplace(Result, '{time}', FormatDateTime('hhnn', Now), [rfReplaceAll, rfIgnoreCase]);
   Result := StringReplace(Result, '{host}', SafeFileName(MachineName), [rfReplaceAll, rfIgnoreCase]);
+end;
+
+type
+  TCliSay = class
+    procedure Msg(const S: string);
+  end;
+
+procedure TCliSay.Msg(const S: string);
+begin
+  Say(S);
+end;
+
+function RunPerm(const Path: string): Integer;
+var
+  opt: TPermOptions;
+  m: TPermMatrix;
+  outHtml, outCsv, v, root: string;
+  sayer: TCliSay;
+begin
+  Result := 0;
+  ArgValue('--html', outHtml);
+  ArgValue('--csv', outCsv);
+  if (outHtml = '') and (outCsv = '') then
+  begin
+    Say('Lỗi: cần ít nhất một trong --html, --csv');
+    Exit(2);
+  end;
+  opt := DefaultPermOptions;
+  if ArgValue('--depth', v) then
+    opt.Depth := StrToIntDef(v, opt.Depth);
+  ArgValue('--depth-at', opt.DepthAt);
+  ArgValue('--usermap', opt.UserMap);
+  ArgValue('--colors', opt.Colors);
+  if ArgValue('--exclude', v) then
+    opt.Excludes := v;
+  if ArgValue('--layout', v) then
+    opt.Layout := v;
+  if ArgValue('--title', v) and (v <> '') then
+    opt.Title := v;
+  opt.ShowAdmins := HasFlag('--show-admins');
+  if (opt.UserMap <> '') and not FileExists(opt.UserMap) then
+  begin
+    Say('Lỗi: không có file ' + opt.UserMap);
+    Exit(2);
+  end;
+  root := NormalizeScanPath(Path);
+  if not DirectoryExists(root) then
+  begin
+    Say('Lỗi: không có thư mục ' + root);
+    Exit(1);
+  end;
+  if IsElevated then
+    EnableBackupPrivilege;
+  Say('Ma trận phân quyền: ' + root + ' (độ sâu ' + IntToStr(opt.Depth) + ')');
+  sayer := TCliSay.Create;
+  m := nil;
+  try
+    try
+      m := BuildPermMatrix(root, opt, @sayer.Msg);
+      Say(Format('Xong: %d thư mục · %d tài khoản · %s', [Length(m.Folders), Length(m.Rows), FmtDuration(m.ElapsedMs)]));
+      if outHtml <> '' then
+      begin
+        outHtml := ExpandOutName(outHtml, root);
+        ForceDirectories(ExtractFileDir(ExpandFileName(outHtml)));
+        WritePermHtml(m, outHtml);
+        Say('HTML: ' + outHtml);
+      end;
+      if outCsv <> '' then
+      begin
+        outCsv := ExpandOutName(outCsv, root);
+        ForceDirectories(ExtractFileDir(ExpandFileName(outCsv)));
+        WritePermCsv(m, outCsv);
+        Say('CSV:  ' + outCsv);
+      end;
+    except
+      on E: Exception do
+      begin
+        Say('Lỗi: ' + E.Message);
+        if HasConsole and (GetEnvironmentVariable('TFA_DEBUG') <> '') then
+          DumpExceptionBackTrace(Output);
+        Result := 1;
+      end;
+    end;
+  finally
+    m.Free;
+    sayer.Free;
+  end;
 end;
 
 procedure Usage;
@@ -111,6 +200,15 @@ begin
   Say('                      * = mọi thư mục con. VD "Ke toan;Kinh doanh\*;Du an\2026\*"');
   Say('                      có --csv thì ghi thêm <tên>_units.csv');
   Say('  --list-profiles     liệt kê hồ sơ báo cáo');
+  Say('');
+  Say('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):');
+  Say('  tFolderAudit.exe --perm <thư mục> --html <file> [--csv <file>] [tuỳ chọn]');
+  Say('  --depth <n>         số level hiển thị, thư mục gốc = level 1 (mặc định 3)');
+  Say('  --depth-at <ds>     độ sâu riêng từng nhánh, VD "Ke toan=4;Du an\2026=5"');
+  Say('  --usermap <file>    CSV tài khoản;họ tên;phòng ban – thay tên hiển thị trên báo cáo');
+  Say('  --colors <ds>       màu level, VD "1=#FCA5A5;2=#93C5FD;3=#86EFAC"');
+  Say('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…');
+  Say('  --title <chữ>       tiêu đề báo cáo');
   Say('');
   Say('Mẫu tên file: {name} {date} {time} {host}');
   Say('VD: tFolderAudit.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"');
@@ -163,6 +261,8 @@ begin
         Say('  ' + profiles[i].Name);
       Exit(0);
     end;
+    if ArgValue('--perm', path) and not HasFlag('--help') then
+      Exit(RunPerm(path));
     if not ArgValue('--scan', path) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') then
     begin
       Usage;

@@ -11,6 +11,7 @@ uses
 
 procedure WriteHtmlReport(R: TReport; const FileName: string);
 function ChartColor(I: Integer): string;
+function ReportCss: string;
 
 implementation
 
@@ -124,6 +125,11 @@ const
     '.ft .tin{white-space:nowrap;font-weight:700;text-decoration:none}.ft .tin b{color:var(--t)}.ft .tin span{color:var(--b)}' +
     '@media(max-width:640px){.two{grid-template-columns:1fr}.hd{flex-wrap:wrap}.hd .org{margin-left:0;text-align:left}td.w{display:none}}' +
     '@media print{body{background:#fff}.page{padding:0;max-width:none}.card,.kpi{border-color:#CBD5E1}a{color:inherit}}';
+
+function ReportCss: string;
+begin
+  Result := Css;
+end;
 
 procedure WriteHtmlReport(R: TReport; const FileName: string);
 var

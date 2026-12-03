@@ -62,6 +62,27 @@ jobs:
           # bản giao diện cũng chạy được chế độ dòng lệnh
           $p = Start-Process ./bin/tFolderAudit.exe -ArgumentList '--scan', 'C:\Windows\Fonts', '--html', 'out/gui-cli.html' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "GUI --scan mã thoát $($p.ExitCode)" }
+          # ma trận phân quyền (NTFS thật): người dùng + nhóm cục bộ, quyền đặt bằng icacls
+          $pw = ConvertTo-SecureString 'Tfa!Test2026x' -AsPlainText -Force
+          New-LocalUser -Name tfa_nva -FullName 'Nguyen Van A' -Password $pw | Out-Null
+          New-LocalUser -Name tfa_ttb -FullName 'Tran Thi B' -Password $pw | Out-Null
+          New-LocalGroup -Name tfa_KeToan | Out-Null
+          Add-LocalGroupMember -Group tfa_KeToan -Member tfa_nva, tfa_ttb
+          New-Item -ItemType Directory -Force "out/PQ/Kế toán/2026/Quý 1", "out/PQ/Chung", "out/PQ/Riêng" | Out-Null
+          icacls "out/PQ/Kế toán" /grant "tfa_KeToan:(OI)(CI)M"
+          icacls "out/PQ/Kế toán/2026" /grant "tfa_nva:(OI)(CI)RX"
+          icacls "out/PQ/Chung" /grant "tfa_ttb:(OI)(CI)R" /grant "tfa_nva:(OI)(CI)M" /deny "tfa_nva:(OI)(CI)(DE)"
+          icacls "out/PQ/Riêng" /inheritance:d /grant "tfa_ttb:(CI)F"
+          icacls "out/PQ" /T /C | Select-Object -First 40
+          ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 4 --html "out/perm_{name}.html" --csv out/perm.csv --show-admins
+          if ($LASTEXITCODE -ne 0) { throw "--perm mã thoát $LASTEXITCODE" }
+          $csv = Get-Content out/perm.csv -Encoding utf8
+          $csv | Select-Object -First 60
+          if (-not ($csv -match 'tfa_nva')) { throw 'Ma trận thiếu tfa_nva (mở nhóm cục bộ)' }
+          if (-not ($csv -match 'Quý 1.*tfa_ttb.*RW')) { throw 'Thiếu quyền kế thừa RW ở Quý 1' }
+          if (-not ($csv -match 'Chung;2;[^;]*tfa_nva;.*RW\*')) { throw 'Thiếu RW* (Deny một phần) ở Chung' }
+          ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
+          if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # sai tham số → mã 2
           ./bin/tFolderAudit-cli.exe --scan C:\ ; if ($LASTEXITCODE -ne 2) { throw 'Thiếu --html/--pdf phải trả mã 2' }
           $global:LASTEXITCODE = 0

@@ -1,0 +1,981 @@
+{ tFolderAudit – giai đoạn 2: ma trận phân quyền (người dùng × thư mục). CHỈ ĐỌC.
+
+  Thuật ngữ (theo Microsoft):
+    ACL / DACL = danh sách quyền · ACE = mục quyền · Explicit = phân quyền trực tiếp · Inherited = kế thừa
+    Protected = chặn kế thừa · Effective access = quyền hiệu lực.
+  Level: thư mục gốc báo cáo = level 1, thư mục con = level 2… Level 0 = kế thừa từ phía trên thư mục gốc.
+  "Level nguồn" của một quyền = level của thư mục nơi quyền đó được đặt trực tiếp (tô màu ô theo level này).
+
+  Mã quyền (gom nhóm cho người đọc báo cáo):
+    RW = đọc & ghi (Sửa – Modify trở lên) · R = chỉ đọc (Đọc / Đọc & chạy)
+    dấu * = khác quyền chuẩn (quyền đặc biệt, bị từ chối một phần, không áp dụng cho file / thư mục con…) – xem chi tiết
+    ✕ = bị từ chối (Deny) toàn bộ. }
+unit tfa_perm;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, tfa_acl;
+
+const
+  MAX_LEVEL_COLORS = 10;
+  DefaultLevelColors: array[0..MAX_LEVEL_COLORS - 1] of string = (
+    '#E5E7EB',   // 0 – phía trên thư mục gốc
+    '#FCA5A5',   // 1 – thư mục gốc (đỏ)
+    '#93C5FD',   // 2 (xanh dương)
+    '#86EFAC',   // 3 (xanh lá)
+    '#FDE68A',   // 4 (vàng)
+    '#C4B5FD',   // 5 (tím)
+    '#FDBA74',   // 6 (cam)
+    '#F9A8D4',   // 7 (hồng)
+    '#5EEAD4',   // 8 (ngọc)
+    '#CBD5E1');  // 9+
+
+type
+  TPermOptions = record
+    Depth: Integer;          // số level hiển thị (1 = chỉ thư mục gốc)
+    DepthAt: string;         // độ sâu riêng từng nhánh: "Phong A=3;Du an\2026=4"
+    ShowAdmins: Boolean;     // hiện SYSTEM, Administrators, CREATOR OWNER…
+    UserMap: string;         // file CSV: tài khoản;họ tên;phòng ban
+    Colors: string;          // màu level tuỳ chỉnh: "1=#FCA5A5;2=#93C5FD"
+    Excludes: string;        // thư mục bỏ qua (tên), ngăn cách ";"
+    Layout: string;          // bố cục: 'bang' (mặc định – bảng ma trận như mẫu Excel)
+    Title: string;
+  end;
+
+  TPermFolder = record
+    Path, Rel, Name: string;
+    Level, Parent: Integer;
+    Protected: Boolean;
+    Err: LongWord;
+    Owner: string;
+    Entries: TAclEntryArray;
+    Src: array of Integer;   // level nguồn của từng mục quyền
+    HiddenKids: string;      // tên thư mục con không hiển thị (vượt độ sâu)
+    HiddenCount: Integer;
+  end;
+
+  TPermRowKind = (rkUser, rkImplicit, rkGroup, rkOrphan);
+
+  TPermCell = record
+    Code: string;            // '', 'R', 'RW', 'R*', 'RW*', '*', '✕'
+    Detail: string;
+    Level: Integer;          // level nguồn (-1 = không có quyền)
+    Direct: Boolean;         // phân quyền trực tiếp tại thư mục này
+    Notes: string;           // số chú thích nhóm "1,3"
+  end;
+
+  TPermRow = record
+    Sid: string;
+    Info: TPrincipalInfo;
+    Kind: TPermRowKind;
+    Note: string;
+    Groups: TStringList;     // SID nhóm (trong ACE) mà người dùng là thành viên
+    Cells: array of TPermCell;
+  end;
+
+  TPermGroup = record
+    Sid: string;
+    Info: TPrincipalInfo;
+    MemberCount: Integer;
+    Note: Integer;           // số chú thích
+  end;
+
+  TPermMatrix = class
+  public
+    Opt: TPermOptions;
+    Root, Machine, UserName: string;
+    StartTime: TDateTime;
+    ElapsedMs: Int64;
+    Folders: array of TPermFolder;
+    Rows: array of TPermRow;
+    Groups: array of TPermGroup;
+    Colors: array[0..MAX_LEVEL_COLORS - 1] of string;
+    MaxLevel, ErrCount, ExpandedGroups, LdapUsed: Integer;
+    destructor Destroy; override;
+    function LevelColor(L: Integer): string;
+    function GroupNote(const Sid: string): Integer;
+    function RowName(const R: TPermRow): string;
+  end;
+
+  TPermProgress = procedure(const Msg: string) of object;
+
+function DefaultPermOptions: TPermOptions;
+function BuildPermMatrix(const Root: string; const Opt: TPermOptions; Progress: TPermProgress = nil): TPermMatrix;
+function MaskName(Mask: LongWord): string;
+procedure WritePermCsv(M: TPermMatrix; const FileName: string; Sep: Char = ';');
+
+implementation
+
+uses
+  Math, StrUtils, tfa_sys, tfa_fmt;
+
+function DefaultPermOptions: TPermOptions;
+begin
+  Result.Depth := 3;
+  Result.DepthAt := '';
+  Result.ShowAdmins := False;
+  Result.UserMap := '';
+  Result.Colors := '';
+  Result.Excludes := '$RECYCLE.BIN;System Volume Information';
+  Result.Layout := 'bang';
+  Result.Title := 'Ma trận phân quyền thư mục';
+end;
+
+destructor TPermMatrix.Destroy;
+var
+  i: Integer;
+begin
+  for i := 0 to High(Rows) do
+    Rows[i].Groups.Free;
+  inherited Destroy;
+end;
+
+function TPermMatrix.LevelColor(L: Integer): string;
+begin
+  Result := Colors[EnsureRange(L, 0, MAX_LEVEL_COLORS - 1)];
+end;
+
+function TPermMatrix.GroupNote(const Sid: string): Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to High(Groups) do
+    if Groups[i].Sid = Sid then
+      Exit(Groups[i].Note);
+  Result := 0;
+end;
+
+function TPermMatrix.RowName(const R: TPermRow): string;
+begin
+  if R.Info.Display <> '' then
+    Result := R.Info.Display
+  else if R.Info.Name <> '' then
+    Result := R.Info.Name
+  else
+    Result := R.Sid;
+end;
+
+function IsDomainSid(const Sid: string): Boolean;
+begin
+  Result := Copy(Sid, 1, 9) = 'S-1-5-21-';
+end;
+
+{ ---------- quyền ---------- }
+
+function Has(Mask, Bits: LongWord): Boolean; inline;
+begin
+  Result := (Mask and Bits) = Bits;
+end;
+
+function MaskName(Mask: LongWord): string;
+begin
+  if Mask = 0 then
+    Result := 'không có quyền'
+  else if Has(Mask, MASK_FULL) then
+    Result := 'Toàn quyền'
+  else if Has(Mask, MASK_MODIFY) then
+    Result := 'Sửa'
+  else if Has(Mask, MASK_READEXEC) then
+  begin
+    if (Mask and MASK_ANYWRITE) <> 0 then
+      Result := 'Đọc & chạy + ghi một phần'
+    else
+      Result := 'Đọc & chạy';
+  end
+  else if Has(Mask, MASK_READ) then
+  begin
+    if Has(Mask, MASK_WRITE) then
+      Result := 'Đọc + Ghi (không xoá)'
+    else if (Mask and MASK_ANYWRITE) <> 0 then
+      Result := 'Đọc + ghi một phần'
+    else
+      Result := 'Đọc';
+  end
+  else if Has(Mask, MASK_WRITE) then
+    Result := 'Ghi (không đọc)'
+  else if Has(Mask, FILE_READ_DATA_ or FILE_EXECUTE_ or FILE_READ_ATTRIBUTES_) then
+    Result := 'Xem danh sách thư mục'
+  else
+    Result := 'Đặc biệt';
+  if (Mask <> 0) and not (Has(Mask, MASK_FULL) or Has(Mask, MASK_MODIFY) or Has(Mask, MASK_READEXEC) or
+    (Mask = MASK_READ)) then
+    Result := Result + ' (0x' + IntToHex(Mask, 6) + ')';
+end;
+
+{ 2 = có quyền ghi, 1 = có quyền đọc, 0 = khác }
+function Rank(Mask: LongWord): Integer;
+begin
+  if (Mask and MASK_ANYWRITE) <> 0 then
+    Result := 2
+  else if (Mask and (FILE_READ_DATA_ or FILE_EXECUTE_)) <> 0 then
+    Result := 1
+  else
+    Result := 0;
+end;
+
+function AppliesHere(const E: TAclEntry): Boolean; inline;
+begin
+  Result := (E.Flags and ACE_INHERIT_ONLY) = 0;
+end;
+
+{ ---------- duyệt thư mục ---------- }
+
+function SplitList(const S: string): TStringList;
+begin
+  Result := TStringList.Create;
+  Result.StrictDelimiter := True;
+  Result.Delimiter := ';';
+  Result.DelimitedText := StringReplace(S, #13#10, ';', [rfReplaceAll]);
+end;
+
+function NormRel(const S: string): string;
+begin
+  Result := Trim(S);
+  Result := StringReplace(Result, '/', PathDelim, [rfReplaceAll]);
+  Result := StringReplace(Result, '\', PathDelim, [rfReplaceAll]);
+  while (Result <> '') and (Result[Length(Result)] = PathDelim) do
+    Delete(Result, Length(Result), 1);
+  while (Result <> '') and (Result[1] = PathDelim) do
+    Delete(Result, 1, 1);
+end;
+
+type
+  TBuilder = class
+    M: TPermMatrix;
+    DepthAt: TStringList;    // name=value, rel → độ sâu
+    Excl: TStringList;
+    Server: string;
+    Progress: TPermProgress;
+    LastTick: QWord;
+    // bộ nhớ tạm tên tài khoản
+    PSids: TStringList;
+    PInfos: array of TPrincipalInfo;
+    constructor Create;
+    destructor Destroy; override;
+    function DepthFor(Idx: Integer): Integer;
+    procedure Walk;
+    function Resolve(const Sid: string): TPrincipalInfo;
+    procedure ComputeSources;
+    function RowIndex(const Sid: string): Integer;
+    function AddRow(const Sid: string; const Info: TPrincipalInfo; Kind: TPermRowKind): Integer;
+    procedure ExpandGroup(const GSid: string; const GInfo: TPrincipalInfo; Depth: Integer; Users: TStrings;
+      Seen: TStrings);
+    procedure BuildRows;
+    procedure ApplyUserMap;
+    procedure SortRows;
+    procedure ComputeCells;
+    procedure Say(const S: string);
+  end;
+
+constructor TBuilder.Create;
+begin
+  DepthAt := TStringList.Create;
+  Excl := TStringList.Create;
+  Excl.CaseSensitive := False;
+  PSids := TStringList.Create;
+  PSids.Sorted := True;
+  PSids.Duplicates := dupIgnore;
+end;
+
+destructor TBuilder.Destroy;
+begin
+  DepthAt.Free;
+  Excl.Free;
+  PSids.Free;
+  inherited Destroy;
+end;
+
+procedure TBuilder.Say(const S: string);
+begin
+  if Assigned(Progress) then
+    Progress(S);
+end;
+
+function TBuilder.DepthFor(Idx: Integer): Integer;
+var
+  i, k: Integer;
+begin
+  i := Idx;
+  while i >= 0 do
+  begin
+    k := DepthAt.IndexOfName(LowerCase(M.Folders[i].Rel));
+    if k >= 0 then
+      Exit(StrToIntDef(DepthAt.ValueFromIndex[k], M.Opt.Depth));
+    i := M.Folders[i].Parent;
+  end;
+  Result := M.Opt.Depth;
+end;
+
+procedure MarkSameAsParent(var F: TPermFolder; const P: TPermFolder);
+var
+  i, j: Integer;
+begin
+  for i := 0 to High(F.Entries) do
+    for j := 0 to High(P.Entries) do
+      if (F.Entries[i].Sid = P.Entries[j].Sid) and (F.Entries[i].Allow = P.Entries[j].Allow) and
+        (F.Entries[i].Mask = P.Entries[j].Mask) then
+      begin
+        F.Entries[i].Flags := F.Entries[i].Flags or ACE_INHERITED;
+        Break;
+      end;
+end;
+
+procedure TBuilder.Walk;
+
+  function AddFolder(const Path, Rel, Name: string; Level, Parent: Integer): Integer;
+  begin
+    Result := Length(M.Folders);
+    SetLength(M.Folders, Result + 1);
+    M.Folders[Result].Path := Path;
+    M.Folders[Result].Rel := Rel;
+    M.Folders[Result].Name := Name;
+    M.Folders[Result].Level := Level;
+    M.Folders[Result].Parent := Parent;
+    M.Folders[Result].HiddenKids := '';
+    M.Folders[Result].HiddenCount := 0;
+    if not ReadAcl(Path, M.Folders[Result].Entries, M.Folders[Result].Owner, M.Folders[Result].Protected,
+      M.Folders[Result].Err) then
+      Inc(M.ErrCount);
+    {$IFNDEF WINDOWS}
+    // POSIX không có kế thừa: quyền giống hệt thư mục cha coi như kế thừa (để báo cáo đọc giống Windows)
+    if Parent >= 0 then
+      MarkSameAsParent(M.Folders[Result], M.Folders[Parent]);
+    {$ENDIF}
+    M.MaxLevel := Max(M.MaxLevel, Level);
+    if GetTickCount64 - LastTick > 2000 then
+    begin
+      LastTick := GetTickCount64;
+      Say(Format('  %d thư mục…', [Length(M.Folders)]));
+    end;
+  end;
+
+  procedure Visit(Idx: Integer);
+  var
+    sr: TSearchRec;
+    kids: TStringList;
+    i, lim, c: Integer;
+    base, rel: string;
+  begin
+    lim := DepthFor(Idx);
+    kids := TStringList.Create;
+    try
+      base := IncludeTrailingPathDelimiter(M.Folders[Idx].Path);
+      if FindFirst(base + '*', faAnyFile or faDirectory, sr) = 0 then
+      try
+        repeat
+          if ((sr.Attr and faDirectory) <> 0) and (sr.Name <> '.') and (sr.Name <> '..') and
+            ((sr.Attr and faSymLink) = 0) and (Excl.IndexOf(sr.Name) < 0) then
+            kids.Add(sr.Name);
+        until FindNext(sr) <> 0;
+      finally
+        FindClose(sr);
+      end;
+      kids.Sort;
+      if M.Folders[Idx].Level >= lim then
+      begin
+        M.Folders[Idx].HiddenCount := kids.Count;
+        for i := 0 to Min(kids.Count, 6) - 1 do
+          M.Folders[Idx].HiddenKids := M.Folders[Idx].HiddenKids + IfThen(i > 0, ', ') + kids[i];
+        if kids.Count > 6 then
+          M.Folders[Idx].HiddenKids := M.Folders[Idx].HiddenKids + '…';
+        Exit;
+      end;
+      for i := 0 to kids.Count - 1 do
+      begin
+        if M.Folders[Idx].Rel = '' then
+          rel := kids[i]
+        else
+          rel := M.Folders[Idx].Rel + PathDelim + kids[i];
+        c := AddFolder(base + kids[i], rel, kids[i], M.Folders[Idx].Level + 1, Idx);
+        Visit(c);
+      end;
+    finally
+      kids.Free;
+    end;
+  end;
+
+var
+  nm: string;
+begin
+  nm := ExtractFileName(ExcludeTrailingPathDelimiter(M.Root));
+  if nm = '' then
+    nm := M.Root;
+  AddFolder(ExcludeTrailingPathDelimiter(M.Root), '', nm, 1, -1);
+  if (Length(M.Root) <= 3) and (Pos(':', M.Root) > 0) then
+    M.Folders[0].Path := IncludeTrailingPathDelimiter(M.Root);   // ổ đĩa "D:\"
+  Visit(0);
+end;
+
+function TBuilder.Resolve(const Sid: string): TPrincipalInfo;
+var
+  k: Integer;
+begin
+  k := PSids.IndexOf(Sid);
+  if k >= 0 then
+    Exit(PInfos[PtrInt(PSids.Objects[k])]);
+  Result := ResolveSid(Sid, Server);
+  k := Length(PInfos);
+  SetLength(PInfos, k + 1);
+  PInfos[k] := Result;
+  PSids.AddObject(Sid, TObject(PtrInt(k)));
+end;
+
+{ level nguồn: mục quyền trực tiếp = level thư mục; kế thừa = level nguồn của mục tương ứng ở thư mục cha
+  (cùng SID, cùng Allow/Deny); thư mục gốc kế thừa = 0 (phía trên gốc). }
+procedure TBuilder.ComputeSources;
+var
+  i, j, k, p, best: Integer;
+  f: ^TPermFolder;
+begin
+  for i := 0 to High(M.Folders) do
+  begin
+    f := @M.Folders[i];
+    SetLength(f^.Src, Length(f^.Entries));
+    for j := 0 to High(f^.Entries) do
+    begin
+      if (f^.Entries[j].Flags and ACE_INHERITED) = 0 then
+      begin
+        f^.Src[j] := f^.Level;
+        Continue;
+      end;
+      p := f^.Parent;
+      if p < 0 then
+      begin
+        f^.Src[j] := 0;
+        Continue;
+      end;
+      best := -1;
+      for k := 0 to High(M.Folders[p].Entries) do
+        if (M.Folders[p].Entries[k].Sid = f^.Entries[j].Sid) and
+          (M.Folders[p].Entries[k].Allow = f^.Entries[j].Allow) and
+          ((M.Folders[p].Entries[k].Flags and ACE_CONTAINER_INHERIT) <> 0) then
+        begin
+          if (best < 0) or (M.Folders[p].Src[k] < best) then
+            best := M.Folders[p].Src[k];
+        end;
+      if best < 0 then
+        best := M.Folders[p].Level;   // không khớp được (VD CREATOR OWNER): coi như từ thư mục cha
+      f^.Src[j] := best;
+    end;
+  end;
+end;
+
+function TBuilder.RowIndex(const Sid: string): Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to High(M.Rows) do
+    if M.Rows[i].Sid = Sid then
+      Exit(i);
+  Result := -1;
+end;
+
+function TBuilder.AddRow(const Sid: string; const Info: TPrincipalInfo; Kind: TPermRowKind): Integer;
+begin
+  Result := RowIndex(Sid);
+  if Result >= 0 then
+    Exit;
+  Result := Length(M.Rows);
+  SetLength(M.Rows, Result + 1);
+  M.Rows[Result].Sid := Sid;
+  M.Rows[Result].Info := Info;
+  M.Rows[Result].Kind := Kind;
+  M.Rows[Result].Note := '';
+  M.Rows[Result].Groups := TStringList.Create;
+  M.Rows[Result].Groups.Sorted := True;
+  M.Rows[Result].Groups.Duplicates := dupIgnore;
+end;
+
+{ Mở nhóm thành danh sách người dùng (Users: Sid → Objects = chỉ số PInfos) }
+procedure TBuilder.ExpandGroup(const GSid: string; const GInfo: TPrincipalInfo; Depth: Integer; Users: TStrings;
+  Seen: TStrings);
+var
+  mem: TMemberArray;
+  all: Boolean;
+  i, k: Integer;
+begin
+  if (Depth > 6) or (Seen.IndexOf(GSid) >= 0) then
+    Exit;
+  Seen.Add(GSid);
+  mem := GroupMembers(GSid, GInfo, Server, all);
+  if all and IsDomainSid(GSid) then
+    Inc(M.LdapUsed);
+  for i := 0 to High(mem) do
+  begin
+    if mem[i].Sid = '' then
+      Continue;
+    // ghi vào bộ nhớ tạm (thông tin từ LDAP đầy đủ hơn LookupAccountSid)
+    if PSids.IndexOf(mem[i].Sid) < 0 then
+    begin
+      k := Length(PInfos);
+      SetLength(PInfos, k + 1);
+      PInfos[k] := mem[i].Info;
+      PSids.AddObject(mem[i].Sid, TObject(PtrInt(k)));
+    end;
+    case mem[i].Info.Kind of
+      pkUser, pkComputer, pkUnknown:
+        if Users.IndexOf(mem[i].Sid) < 0 then
+          Users.Add(mem[i].Sid);
+      pkGroup:
+        if not all then
+          ExpandGroup(mem[i].Sid, Resolve(mem[i].Sid), Depth + 1, Users, Seen);
+    end;
+  end;
+end;
+
+procedure TBuilder.BuildRows;
+var
+  sids: TStringList;
+  users, seen: TStringList;
+  i, j, r, g: Integer;
+  info, ui: TPrincipalInfo;
+begin
+  sids := TStringList.Create;
+  sids.Sorted := True;
+  sids.Duplicates := dupIgnore;
+  users := TStringList.Create;
+  seen := TStringList.Create;
+  try
+    for i := 0 to High(M.Folders) do
+      for j := 0 to High(M.Folders[i].Entries) do
+        sids.Add(M.Folders[i].Entries[j].Sid);
+    Say(Format('  %d tài khoản / nhóm trong danh sách quyền', [sids.Count]));
+    for i := 0 to sids.Count - 1 do
+    begin
+      if (not M.Opt.ShowAdmins) and IsAdminLikeSid(sids[i]) then
+        Continue;
+      info := Resolve(sids[i]);
+      if IsImplicitAllUsersSid(sids[i]) or (info.Kind = pkWellKnown) then
+      begin
+        r := AddRow(sids[i], info, rkImplicit);
+        M.Rows[r].Note := 'áp dụng cho mọi tài khoản đăng nhập – không tính vào từng người';
+        Continue;
+      end;
+      if not info.Resolved then
+      begin
+        r := AddRow(sids[i], info, rkOrphan);
+        M.Rows[r].Note := 'SID mồ côi (tài khoản / nhóm đã xoá) – nên gỡ khỏi danh sách quyền';
+        Continue;
+      end;
+      if info.Kind = pkGroup then
+      begin
+        users.Clear;
+        seen.Clear;
+        ExpandGroup(sids[i], info, 0, users, seen);
+        g := Length(M.Groups);
+        SetLength(M.Groups, g + 1);
+        M.Groups[g].Sid := sids[i];
+        M.Groups[g].Info := info;
+        M.Groups[g].MemberCount := users.Count;
+        M.Groups[g].Note := 0;
+        Inc(M.ExpandedGroups);
+        if users.Count = 0 then
+        begin
+          r := AddRow(sids[i], info, rkGroup);
+          M.Rows[r].Note := 'nhóm – không đọc được thành viên hoặc nhóm rỗng';
+          Continue;
+        end;
+        for j := 0 to users.Count - 1 do
+        begin
+          if (not M.Opt.ShowAdmins) and IsAdminLikeSid(users[j]) then
+            Continue;
+          ui := Resolve(users[j]);
+          r := AddRow(users[j], ui, rkUser);
+          M.Rows[r].Groups.Add(sids[i]);
+        end;
+        Continue;
+      end;
+      r := AddRow(sids[i], info, rkUser);
+      if info.Kind = pkComputer then
+        M.Rows[r].Note := 'tài khoản máy tính';
+    end;
+    for i := 0 to High(M.Rows) do
+      if (M.Rows[i].Kind = rkUser) and M.Rows[i].Info.Disabled then
+        M.Rows[i].Note := Trim(M.Rows[i].Note + ' đã khoá (disabled) – vẫn còn quyền');
+  finally
+    sids.Free;
+    users.Free;
+    seen.Free;
+  end;
+end;
+
+{ CSV: tài khoản;họ tên;phòng ban (dấu ; hoặc , – dòng đầu là tiêu đề thì bỏ qua) }
+procedure TBuilder.ApplyUserMap;
+var
+  L: TStringList;
+  i, k: Integer;
+  ln, sep, acc, short: string;
+  a: TStringArray;
+  map: TStringList;
+begin
+  if (M.Opt.UserMap = '') or not FileExists(M.Opt.UserMap) then
+    Exit;
+  L := TStringList.Create;
+  map := TStringList.Create;
+  try
+    L.LoadFromFile(M.Opt.UserMap);
+    map.CaseSensitive := False;
+    for i := 0 to L.Count - 1 do
+    begin
+      ln := L[i];
+      if (i = 0) and (Copy(ln, 1, 3) = #$EF#$BB#$BF) then
+        Delete(ln, 1, 3);
+      if Trim(ln) = '' then
+        Continue;
+      if Pos(';', ln) > 0 then sep := ';' else sep := ',';
+      a := ln.Split([sep[1]], '"');
+      if Length(a) < 2 then
+        Continue;
+      acc := Trim(AnsiDequotedStr(Trim(a[0]), '"'));
+      if (i = 0) and (AnsiContainsText(acc, 'account') or AnsiContainsText(acc, 'tài khoản') or
+        AnsiContainsText(acc, 'user')) then
+        Continue;
+      map.Add(acc + '=' + Trim(AnsiDequotedStr(Trim(a[1]), '"')) + #9 +
+        IfThen(Length(a) > 2, Trim(AnsiDequotedStr(Trim(a[2]), '"')), ''));
+    end;
+    for i := 0 to High(M.Rows) do
+    begin
+      k := map.IndexOfName(M.Rows[i].Info.Account);
+      if k < 0 then
+        k := map.IndexOfName(M.Rows[i].Info.Name);
+      if k < 0 then
+      begin
+        short := M.Rows[i].Info.Account;
+        if Pos('\', short) > 0 then
+          short := Copy(short, Pos('\', short) + 1, MaxInt);
+        k := map.IndexOfName(short);
+      end;
+      if k < 0 then
+        k := map.IndexOfName(M.Rows[i].Sid);
+      if k >= 0 then
+      begin
+        ln := map.ValueFromIndex[k];
+        if Copy(ln, 1, Pos(#9, ln) - 1) <> '' then
+          M.Rows[i].Info.Display := Copy(ln, 1, Pos(#9, ln) - 1);
+        if Copy(ln, Pos(#9, ln) + 1, MaxInt) <> '' then
+          M.Rows[i].Info.Dept := Copy(ln, Pos(#9, ln) + 1, MaxInt);
+      end;
+    end;
+  finally
+    L.Free;
+    map.Free;
+  end;
+end;
+
+procedure TBuilder.SortRows;
+
+  function Key(const R: TPermRow): string;
+  begin
+    // nhóm chung (Everyone…) lên đầu, rồi theo phòng ban, họ tên
+    Result := IntToStr(Ord(R.Kind <> rkImplicit)) + '|' + LowerCase(R.Info.Dept) + '|' + LowerCase(M.RowName(R));
+  end;
+
+var
+  i, j: Integer;
+  t: TPermRow;
+begin
+  for i := 1 to High(M.Rows) do
+  begin
+    t := M.Rows[i];
+    j := i - 1;
+    while (j >= 0) and (Key(M.Rows[j]) > Key(t)) do
+    begin
+      M.Rows[j + 1] := M.Rows[j];
+      Dec(j);
+    end;
+    M.Rows[j + 1] := t;
+  end;
+end;
+
+procedure TBuilder.ComputeCells;
+var
+  r, f, j, n, bestRank, bestLevel, rk: Integer;
+  allow, deny, eff: LongWord;
+  e: TAclEntry;
+  mine, direct, noFiles, noDirs: Boolean;
+  notes, via, code, det: string;
+  std: Boolean;
+  usedGroups: TStringList;
+begin
+  usedGroups := TStringList.Create;
+  usedGroups.Sorted := True;
+  usedGroups.Duplicates := dupIgnore;
+  try
+    for r := 0 to High(M.Rows) do
+    begin
+      SetLength(M.Rows[r].Cells, Length(M.Folders));
+      for f := 0 to High(M.Folders) do
+      begin
+        allow := 0;
+        deny := 0;
+        bestRank := -1;
+        bestLevel := MaxInt;
+        notes := '';
+        via := '';
+        noFiles := False;
+        noDirs := False;
+        // lượt 1: gộp mặt nạ quyền
+        for j := 0 to High(M.Folders[f].Entries) do
+        begin
+          e := M.Folders[f].Entries[j];
+          if not AppliesHere(e) then
+            Continue;
+          mine := (e.Sid = M.Rows[r].Sid) or (M.Rows[r].Groups.IndexOf(e.Sid) >= 0);
+          if not mine then
+            Continue;
+          if e.Allow then
+            allow := allow or e.Mask
+          else
+            deny := deny or e.Mask;
+        end;
+        eff := allow and not deny;
+        // lượt 2: mục quyền quyết định (bậc cao nhất) → level nguồn, nhóm trung gian, phạm vi áp dụng
+        if eff <> 0 then
+        begin
+          for j := 0 to High(M.Folders[f].Entries) do
+          begin
+            e := M.Folders[f].Entries[j];
+            if (not AppliesHere(e)) or (not e.Allow) then
+              Continue;
+            if not ((e.Sid = M.Rows[r].Sid) or (M.Rows[r].Groups.IndexOf(e.Sid) >= 0)) then
+              Continue;
+            rk := Rank(e.Mask and not deny);
+            if rk > bestRank then
+            begin
+              bestRank := rk;
+              bestLevel := M.Folders[f].Src[j];
+            end
+            else if (rk = bestRank) and (M.Folders[f].Src[j] < bestLevel) then
+              bestLevel := M.Folders[f].Src[j];
+          end;
+          for j := 0 to High(M.Folders[f].Entries) do
+          begin
+            e := M.Folders[f].Entries[j];
+            if (not AppliesHere(e)) or (not e.Allow) or (e.Sid = M.Rows[r].Sid) or
+              (M.Rows[r].Groups.IndexOf(e.Sid) < 0) then
+              Continue;
+            if Rank(e.Mask and not deny) = bestRank then
+            begin
+              usedGroups.Add(e.Sid);
+              if Pos(e.Sid + ',', via + ',') = 0 then
+                via := via + IfThen(via <> '', ',') + e.Sid;
+            end;
+            if Rank(e.Mask and not deny) = bestRank then
+            begin
+              if (e.Flags and ACE_OBJECT_INHERIT) = 0 then noFiles := True;
+              if (e.Flags and ACE_CONTAINER_INHERIT) = 0 then noDirs := True;
+            end;
+          end;
+          for j := 0 to High(M.Folders[f].Entries) do
+          begin
+            e := M.Folders[f].Entries[j];
+            if AppliesHere(e) and e.Allow and (e.Sid = M.Rows[r].Sid) and (Rank(e.Mask and not deny) = bestRank) then
+            begin
+              if (e.Flags and ACE_OBJECT_INHERIT) = 0 then noFiles := True;
+              if (e.Flags and ACE_CONTAINER_INHERIT) = 0 then noDirs := True;
+            end;
+          end;
+        end;
+        direct := (eff <> 0) and (bestLevel = M.Folders[f].Level);
+        // mã quyền
+        std := True;
+        if Has(eff, MASK_MODIFY) then
+          code := 'RW'
+        else if (eff and MASK_ANYWRITE) <> 0 then
+        begin
+          code := 'RW';
+          std := False;
+        end
+        else if Has(eff, MASK_READ) then
+          code := 'R'
+        else if (eff and (FILE_READ_DATA_ or FILE_EXECUTE_)) <> 0 then
+        begin
+          code := 'R';
+          std := False;
+        end
+        else if eff <> 0 then
+        begin
+          code := '';
+          std := False;
+        end
+        else if (deny <> 0) and (allow <> 0) then
+          code := '✕'
+        else
+          code := '';
+        det := '';
+        if eff <> 0 then
+        begin
+          det := MaskName(eff);
+          if (deny and allow) <> 0 then
+          begin
+            std := False;
+            det := det + '; bị từ chối một phần: ' + MaskName(deny and allow);
+          end;
+          if noFiles and noDirs then
+            det := det + '; chỉ áp dụng cho chính thư mục này'
+          else if noFiles then
+            det := det + '; không áp dụng cho file'
+          else if noDirs then
+            det := det + '; không áp dụng cho thư mục con';
+          if (noFiles or noDirs) and (M.Folders[f].Level < M.MaxLevel) then
+            std := False;
+        end
+        else if code = '✕' then
+          det := 'bị từ chối (Deny): ' + MaskName(deny);
+        if not std then
+          code := code + '*';
+        M.Rows[r].Cells[f].Code := code;
+        M.Rows[r].Cells[f].Detail := det;
+        if eff <> 0 then
+          M.Rows[r].Cells[f].Level := bestLevel
+        else
+          M.Rows[r].Cells[f].Level := -1;
+        M.Rows[r].Cells[f].Direct := direct;
+        M.Rows[r].Cells[f].Notes := via;   // tạm lưu SID nhóm, đổi sang số chú thích bên dưới
+      end;
+    end;
+    // đánh số chú thích theo thứ tự tên nhóm
+    n := 0;
+    for j := 0 to High(M.Groups) do
+      if usedGroups.IndexOf(M.Groups[j].Sid) >= 0 then
+      begin
+        Inc(n);
+        M.Groups[j].Note := n;
+      end;
+    for r := 0 to High(M.Rows) do
+      for f := 0 to High(M.Folders) do
+        if M.Rows[r].Cells[f].Notes <> '' then
+        begin
+          notes := '';
+          for via in M.Rows[r].Cells[f].Notes.Split([',']) do
+            if M.GroupNote(via) > 0 then
+              notes := notes + IfThen(notes <> '', ',') + IntToStr(M.GroupNote(via));
+          M.Rows[r].Cells[f].Notes := notes;
+        end;
+  finally
+    usedGroups.Free;
+  end;
+end;
+
+function BuildPermMatrix(const Root: string; const Opt: TPermOptions; Progress: TPermProgress): TPermMatrix;
+var
+  b: TBuilder;
+  L: TStringList;
+  i, k, lv: Integer;
+  t0: QWord;
+begin
+  t0 := GetTickCount64;
+  Result := TPermMatrix.Create;
+  Result.Opt := Opt;
+  if Result.Opt.Depth < 1 then
+    Result.Opt.Depth := 1;
+  Result.Root := Root;
+  Result.Machine := MachineName;
+  Result.UserName := CurrentUserName;
+  Result.StartTime := Now;
+  for i := 0 to MAX_LEVEL_COLORS - 1 do
+    Result.Colors[i] := DefaultLevelColors[i];
+  L := SplitList(Opt.Colors);
+  try
+    for i := 0 to L.Count - 1 do
+    begin
+      k := Pos('=', L[i]);
+      lv := StrToIntDef(Trim(Copy(L[i], 1, k - 1)), -1);
+      if (k > 0) and (lv >= 0) and (lv < MAX_LEVEL_COLORS) and (Copy(Trim(Copy(L[i], k + 1, MaxInt)), 1, 1) = '#') then
+        Result.Colors[lv] := Trim(Copy(L[i], k + 1, MaxInt));
+    end;
+  finally
+    L.Free;
+  end;
+  b := TBuilder.Create;
+  try
+    b.M := Result;
+    b.Progress := Progress;
+    b.Server := ServerOfPath(Root);
+    L := SplitList(Opt.DepthAt);
+    try
+      for i := 0 to L.Count - 1 do
+      begin
+        k := LastDelimiter('=', L[i]);
+        if k > 0 then
+          b.DepthAt.Add(LowerCase(NormRel(Copy(L[i], 1, k - 1))) + '=' + Trim(Copy(L[i], k + 1, MaxInt)));
+      end;
+    finally
+      L.Free;
+    end;
+    L := SplitList(Opt.Excludes);
+    try
+      for i := 0 to L.Count - 1 do
+        if Trim(L[i]) <> '' then
+          b.Excl.Add(Trim(L[i]));
+    finally
+      L.Free;
+    end;
+    b.Say('Đọc danh sách quyền…');
+    b.Walk;
+    b.ComputeSources;
+    b.Say(Format('  %d thư mục, %d không đọc được quyền', [Length(Result.Folders), Result.ErrCount]));
+    b.Say('Giải tên tài khoản & thành viên nhóm…');
+    b.BuildRows;
+    b.ApplyUserMap;
+    b.SortRows;
+    b.ComputeCells;
+  finally
+    b.Free;
+  end;
+  Result.ElapsedMs := GetTickCount64 - t0;
+end;
+
+{ CSV dạng dọc (mỗi dòng = 1 người × 1 thư mục có quyền) – dễ lọc / pivot trong Excel }
+procedure WritePermCsv(M: TPermMatrix; const FileName: string; Sep: Char);
+var
+  L: TStringList;
+  r, f, g: Integer;
+  c: TPermCell;
+  fs: TFileStream;
+  s: string;
+
+  function Q(const S: string): string;
+  begin
+    Result := CsvField(S, Sep);
+  end;
+
+begin
+  L := TStringList.Create;
+  try
+    L.Add(Q('Thư mục') + Sep + Q('Level') + Sep + Q('Tài khoản') + Sep + Q('Họ tên') + Sep + Q('Phòng ban') + Sep +
+      Q('Loại') + Sep + Q('Mã quyền') + Sep + Q('Chi tiết') + Sep + Q('Level nguồn') + Sep + Q('Trực tiếp') + Sep +
+      Q('Qua nhóm') + Sep + Q('Ghi chú'));
+    for r := 0 to High(M.Rows) do
+      for f := 0 to High(M.Folders) do
+      begin
+        c := M.Rows[r].Cells[f];
+        if c.Code = '' then
+          Continue;
+        s := '';
+        for g := 0 to High(M.Groups) do
+          if (M.Groups[g].Note > 0) and (Pos(',' + IntToStr(M.Groups[g].Note) + ',', ',' + c.Notes + ',') > 0) then
+            s := s + IfThen(s <> '', ', ') + M.Groups[g].Info.Account;
+        L.Add(Q(M.Folders[f].Path) + Sep + IntToStr(M.Folders[f].Level) + Sep + Q(M.Rows[r].Info.Account) + Sep +
+          Q(M.RowName(M.Rows[r])) + Sep + Q(M.Rows[r].Info.Dept) + Sep +
+          Q(IfThen(M.Rows[r].Kind = rkImplicit, 'nhóm chung', IfThen(M.Rows[r].Kind = rkGroup, 'nhóm',
+          IfThen(M.Rows[r].Kind = rkOrphan, 'SID mồ côi', 'người dùng')))) + Sep +
+          Q(c.Code) + Sep + Q(c.Detail) + Sep + IfThen(c.Level >= 0, IntToStr(c.Level), '') + Sep +
+          IfThen(c.Direct, 'có', '') + Sep + Q(s) + Sep + Q(M.Rows[r].Note));
+      end;
+    fs := TFileStream.Create(FileName, fmCreate);
+    try
+      s := #$EF#$BB#$BF + L.Text;
+      fs.WriteBuffer(s[1], Length(s));
+    finally
+      fs.Free;
+    end;
+  finally
+    L.Free;
+  end;
+end;
+
+end.
