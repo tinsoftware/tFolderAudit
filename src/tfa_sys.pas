@@ -44,6 +44,8 @@ function ExeDir: string;
 { Tham số dòng lệnh dạng UTF-8 (Windows: đọc Unicode – ParamStr của FPC đổi chữ có dấu thành "?") }
 function ArgCount: Integer;
 function ArgStr(I: Integer): string;
+{ Đường dẫn tuyệt đối (giải ".", "..", đường dẫn tương đối) – Windows dùng GetFullPathNameW, giữ chữ có dấu }
+function FullPathUtf8(const P: string): string;
 
 implementation
 
@@ -577,5 +579,30 @@ begin
   else
     Result := '';
 end;
+
+function FullPathUtf8(const P: string): string;
+{$IFDEF WINDOWS}
+var
+  w, r: UnicodeString;
+  n: DWORD;
+  fp: PWideChar;
+begin
+  Result := P;
+  if P = '' then
+    Exit;
+  w := UTF8Decode(P);
+  SetLength(r, 32768);
+  n := GetFullPathNameW(PWideChar(w), Length(r), PWideChar(r), fp);
+  if (n > 0) and (n < DWORD(Length(r))) then
+  begin
+    SetLength(r, n);
+    Result := UTF8Encode(r);
+  end;
+end;
+{$ELSE}
+begin
+  Result := ExpandFileName(P);
+end;
+{$ENDIF}
 
 end.

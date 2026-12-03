@@ -104,10 +104,14 @@ begin
   {$IFDEF WINDOWS}
   Result := StringReplace(Result, '/', '\', [rfReplaceAll]);
   if (Length(Result) = 2) and (Result[2] = ':') then
-    Result := Result + '\';
+    Result := Result + '\'
+  else if (Result <> '') and (Copy(Result, 1, 2) <> '\\') then
+    Result := FullPathUtf8(Result);  // đường dẫn tương đối / có "..": \\?\ chỉ nhận đường dẫn tuyệt đối
   if (Length(Result) > 3) then
     Result := ExcludeTrailingPathDelimiter(Result);
   {$ELSE}
+  if Result <> '' then
+    Result := FullPathUtf8(Result);
   if (Length(Result) > 1) then
     Result := ExcludeTrailingPathDelimiter(Result);
   {$ENDIF}
