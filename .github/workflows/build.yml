@@ -9,6 +9,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Tạo GitHub Release với thẻ (VD v1.0.0) – để trống nếu chỉ build'
+        required: false
+        default: ''
 
 permissions:
   contents: write   # tạo GitHub Release khi đẩy thẻ v*
@@ -190,21 +195,22 @@ jobs:
           Copy-Item assets/fonts/OFL-*.txt pkg/
           Compress-Archive -Path pkg/* -DestinationPath tFolderAudit-win64.zip -Force
 
-      # thẻ v1.2.3 → GitHub Release; link tải cố định:
+      # thẻ v1.2.3 (hoặc Run workflow › nhập thẻ) → GitHub Release; link tải cố định:
       # https://github.com/tinsoftware/tFolderAudit/releases/latest/download/tFolderAudit-win64.zip
       - name: GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = '${{ github.ref_name }}'
+          $tag = '${{ inputs.release }}'
+          if (-not $tag) { $tag = '${{ github.ref_name }}' }
           $notes = @"
           tFolderAudit $tag – bản Windows 64-bit portable, không cần cài đặt.
 
           Tải tFolderAudit-win64.zip, giải nén, chạy tFolderAudit.exe (giao diện) hoặc tFolderAudit-cli.exe (dòng lệnh).
           Chỉ đọc: không sửa, xoá file và không thay đổi quyền.
           "@
-          gh release create $tag tFolderAudit-win64.zip --title "tFolderAudit $tag" --notes $notes --latest
+          gh release create $tag tFolderAudit-win64.zip --title "tFolderAudit $tag" --notes $notes --latest --target $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { gh release upload $tag tFolderAudit-win64.zip --clobber }
 
       - uses: actions/upload-artifact@v4

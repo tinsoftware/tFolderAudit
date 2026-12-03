@@ -134,8 +134,9 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 - Build chéo Windows từ Linux: `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi` (cần FPC RTL / packages cho win64).
 - GitHub Actions `.github/workflows/build.yml` build trên Windows thật, chạy thử dòng lệnh, chụp ảnh giao diện,
   tải `tFolderAudit-win64.zip` ở mục Artifacts.
-- **Phát hành**: đổi `AppVersion` trong `src/tfa_brand.pas`, rồi `git tag v1.2.3 && git push origin v1.2.3` →
-  Actions build và tạo GitHub Release kèm `tFolderAudit-win64.zip` (link `releases/latest/download/…` luôn trỏ bản mới nhất).
+- **Phát hành**: đổi `AppVersion` trong `src/tfa_brand.pas`, rồi tab **Actions** › *tFolderAudit* › **Run workflow** › nhập
+  thẻ (VD `v1.2.3`) – hoặc `git tag v1.2.3 && git push origin v1.2.3` → Actions build, chạy thử và tạo GitHub Release kèm
+  `tFolderAudit-win64.zip` (link `releases/latest/download/…` luôn trỏ bản mới nhất).
 - Tài nguyên (biểu tượng Lucide, logo, phông) đóng gói sẵn trong `assets/tfa_assets.res`; dựng lại bằng
   `scripts/build-assets.sh` (cần python3 + cairosvg + pillow, npm, lazres).
 - Ảnh giao diện tự động: biến môi trường `TFA_DEMO=units|files|types|ages|denied|perm|export|profiles|about` – quét xong tự mở thẻ / hộp thoại.
