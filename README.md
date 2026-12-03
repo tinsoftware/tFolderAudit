@@ -20,12 +20,17 @@ Phát triển bởi **tinsoftware** · https://tinsoftware.net · tinsoftware89@
 - **Đơn vị báo cáo** (phòng ban, dự án…): chọn thư mục ở bất kỳ cấp nào làm "khoá" của báo cáo – VD thư mục gốc có
   `A` (`A1`, `A2`, `A3`), `B`, `C` thì khai `A\*;B;C` → báo cáo 5 đơn vị A1, A2, A3, B, C (+ dòng *Phần còn lại* để tổng = 100%).
   Chuột phải thư mục › *Đặt làm đơn vị báo cáo* / *Đặt các thư mục con làm đơn vị*; xem trước ở thẻ **Đơn vị báo cáo**.
+  Hồ sơ báo cáo có **lưới ánh xạ** *Thư mục → Tên hiển thị → Nhóm* (VD `Ke toan` → *Phòng Kế toán* → *Khối Văn phòng*);
+  các đơn vị cùng nhóm được gom thêm một bảng. Dòng lệnh: `Ke toan = Phòng Kế toán | Khối Văn phòng;Kinh doanh\*`.
+- **Phân tích nhiều chiều**: bảng chéo đơn vị (hoặc thư mục cấp 1) × nhóm loại file và × tuổi file, tô màu theo mức.
+- **So sánh giữa các lần quét**: mỗi lần quét xong lưu một bản tóm tắt nhỏ (`history\`, giữ 60 lần / thư mục) →
+  thẻ Đơn vị báo cáo có cột *So với lần trước*, báo cáo có phần tăng / giảm, thư mục mới / mất. Tắt lưu: `--no-history`.
 - **Báo cáo theo bộ hồ sơ tuỳ chỉnh** (*Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo):
   chọn phần báo cáo, số cấp cây, top N, ngưỡng file cũ, ngưỡng cảnh báo ổ đầy, tên đơn vị, người lập, logo, khổ PDF.
 - **Xuất HTML / PDF / CSV** – PDF tạo trực tiếp (nhúng phông Chakra Petch + Exo 2 đủ dấu tiếng Việt),
   không cần trình duyệt hay máy in ảo.
 
-## Giai đoạn 2 – Phân quyền (đang làm – đã có ma trận qua dòng lệnh)
+## Giai đoạn 2 – Phân quyền (đang làm – đã có thẻ Phân quyền & dòng lệnh)
 
 **Ma trận phân quyền** người dùng × thư mục (chỉ đọc – không bao giờ sửa quyền), kế hoạch ở `docs/gd2-phan-quyen.md`:
 
@@ -38,9 +43,20 @@ Phát triển bởi **tinsoftware** · https://tinsoftware.net · tinsoftware89@
   ô có quyền qua nhóm hiện số chú thích. Everyone / Authenticated Users / Users / Domain Users để riêng ở hàng đầu.
   Ẩn tài khoản quản trị / hệ thống (bật lại bằng `--show-admins`). SID mồ côi, tài khoản đã khoá được ghi chú.
 - **Ánh xạ họ tên**: lấy displayName / department từ AD, hoặc file CSV `tài khoản;họ tên;phòng ban` (ưu tiên CSV).
+- **Thẻ Phân quyền** trong giao diện: lưới ma trận tô màu level, chọn độ sâu / nhánh riêng, CSV họ tên, đổi màu, xem chi tiết ô.
 - Xuất HTML (bố cục "bảng" như mẫu Excel – bố cục là trình cắm, sẽ thêm kiểu khác) và CSV dạng dọc để lọc / pivot.
 
-Sắp tới: thẻ Phân quyền trong giao diện, Excel có màu, PDF, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra.
+Sắp tới: Excel có màu, PDF, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra phân quyền.
+
+### Chạy trên Active Directory có ảnh hưởng hệ thống không?
+
+- **Chỉ đọc**: chỉ gọi API đọc (`GetNamedSecurityInfo`, `LookupAccountSid`, `NetLocalGroupGetMembers`, LDAP *search*) –
+  không có lệnh nào sửa quyền, sửa AD hay ghi lên máy chủ. Dùng quyền Windows của người đang chạy, không lưu mật khẩu.
+- LDAP **ký & mã hoá** (Kerberos/Negotiate), giới hạn 15 giây và 5.000 kết quả mỗi truy vấn, đếm số truy vấn ghi trên báo cáo.
+- Lưu ý: quét thư mục lớn đọc nhiều ACL (tải đọc lên máy chủ file); hệ thống giám sát (VD Microsoft Defender for Identity,
+  SIEM) có thể cảnh báo việc **liệt kê nhóm / thành viên** – nên báo trước bộ phận an ninh. Chạy thử trên thư mục nhỏ / ngoài giờ trước.
+- Tắt tra AD: bỏ chọn *Tra Active Directory* (giao diện) hoặc `--no-ldap` – khi đó chỉ mở nhóm cục bộ.
+
 
 ## Phím tắt
 
@@ -57,9 +73,9 @@ tFolderAudit-cli.exe --list-profiles
 tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --usermap users.csv --html "D:\BaoCao\phanquyen_{name}_{date}.html" --csv "D:\BaoCao\phanquyen.csv"
 ```
 
-Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--title` `--html` `--csv`.
+Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--no-ldap` `--title` `--html` `--csv`.
 
-Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
+Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
 Có đơn vị báo cáo và `--csv` thì ghi thêm `<tên>_units.csv`.
 Mẫu tên file `{name}` `{date}` `{time}` `{host}`. Mã thoát: 0 xong · 1 lỗi · 2 sai tham số.
 `tFolderAudit.exe --scan …` (bản giao diện) cũng chạy được, nhưng trong CMD phải dùng `start /wait` mới chờ xong –
@@ -108,5 +124,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_acl.pas` | Đọc quyền (chỉ đọc): DACL, tên tài khoản, thành viên nhóm cục bộ, LDAP Active Directory; POSIX trên Linux / macOS |
 | `src/tfa_perm.pas` | Ma trận phân quyền: level nguồn, quyền hiệu lực, mã R / RW / `*`, ánh xạ họ tên, CSV |
 | `src/tfa_permhtml.pas` | Xuất HTML ma trận – bố cục đăng ký được (hiện có: `bang`) |
+| `src/tfa_permpanel.pas` | Thẻ Phân quyền (lưới ma trận, luồng nền) |
+| `src/tfa_snapshot.pas` | Lịch sử quét (`history\*.tfs`), so sánh giữa các lần quét |
 
 Phông Chakra Petch, Exo 2 – SIL Open Font License (`assets/fonts/OFL-*.txt`) · biểu tượng Lucide – ISC.

@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -61,6 +61,7 @@ type
     Pages: TPageControl;
     TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsPerm: TTabSheet;
     PermPanel: TPermPanel;
+    FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
     UnitsBar: TPanel;
     CbUnitProf: TComboBox;
     LblUnits: TLabel;
@@ -610,6 +611,8 @@ begin
   AddCol(LvUnits, 'Thư mục con', 92, True);
   AddCol(LvUnits, 'File cũ', 110, True);
   AddCol(LvUnits, 'Sửa gần nhất', 128, True);
+  AddCol(LvUnits, 'Nhóm', 130, False);
+  AddCol(LvUnits, 'So với lần trước', 120, True);
   LvUnits.Header.SortColumn := 1;
   LvUnits.OnInitNode := @ListInitNode;
   LvUnits.OnGetText := @ListGetText;
@@ -984,12 +987,18 @@ begin
   FRoot := FJob.DetachRoot;
   FreeAndNil(FJob);
   SetBusy(False);
+  FPrevSnap := '';
+  if FSettings.History then
+    FPrevSnap := FindPrevSnapshot(FRoot.FullPath, FInfo.ScanEnd);
   if (dfError in FRoot.Flags) and (FRoot.DirCount = 0) and (FRoot.FileCount = 0) then
   begin
     LblStatus.Caption := 'Không đọc được ' + FRoot.FullPath + ' – ' + ErrorText(FRoot.ErrorCode);
     MessageDlg(AppName, 'Không đọc được ' + FRoot.FullPath + LineEnding + ErrorText(FRoot.ErrorCode), mtError, [mbOK], 0);
   end;
   FillResults;
+  // lưu lần quét này vào lịch sử (trên máy) để lần sau so sánh
+  if FSettings.History and not FInfo.Partial and (FRoot.TotalFiles + FRoot.TotalDirs > 0) then
+    SaveSnapshot(FRoot, FUnits, FInfo.ScanEnd);
   DemoStep;
   if FInfo.Partial then
     LblStatus.Caption := Format('Đã dừng sau %s – số liệu chưa đầy đủ.', [FmtDuration(FInfo.ScanMs)])
@@ -1512,9 +1521,11 @@ begin
           if IsRest then
             CellText := 'Phần còn lại (không thuộc đơn vị nào)'
           else if Missing then
-            CellText := Name + '  (không tìm thấy)'
+            CellText := UnitLabel(FUnits[i]) + '  (không tìm thấy ' + Name + ')'
           else if Denied > 0 then
-            CellText := Name + Format('  (%s thư mục không đọc được)', [FmtInt(Denied)])
+            CellText := UnitLabel(FUnits[i]) + Format('  (%s thư mục không đọc được)', [FmtInt(Denied)])
+          else if Title <> '' then
+            CellText := Title + '   ·   ' + Name
           else
             CellText := Name;
         1: if not Missing then CellText := FmtSize(Size);
@@ -1523,6 +1534,8 @@ begin
         4: if not Missing then CellText := FmtInt(Dirs);
         5: if OldSize > 0 then CellText := FmtSize(OldSize);
         6: CellText := FmtDate(MTime);
+        7: CellText := Group;
+        8: if HasDelta then CellText := FmtSizeDelta(Delta) else if (FPrevSnap <> '') and not Missing then CellText := 'mới';
       end;
   end
   else if Sender = LvDenied then
@@ -1600,12 +1613,14 @@ begin
       Exit;
     end;
     case Column of
-      0: Result := UTF8CompareText(FUnits[a].Name, FUnits[b].Name);
+      0: Result := UTF8CompareText(UnitLabel(FUnits[a]), UnitLabel(FUnits[b]));
       1, 2: Result := CmpI64(FUnits[a].Size, FUnits[b].Size);
       3: Result := CmpI64(FUnits[a].Files, FUnits[b].Files);
       4: Result := CmpI64(FUnits[a].Dirs, FUnits[b].Dirs);
       5: Result := CmpI64(FUnits[a].OldSize, FUnits[b].OldSize);
       6: Result := CmpDbl(FUnits[a].MTime, FUnits[b].MTime);
+      7: Result := UTF8CompareText(FUnits[a].Group, FUnits[b].Group);
+      8: Result := CmpI64(FUnits[a].Delta, FUnits[b].Delta);
     end;
   end
   else if Sender = LvDenied then
@@ -2215,6 +2230,9 @@ end;
 procedure TMainForm.RefreshUnits;
 var
   p: TReportProfile;
+  map: TUnitMapArray;
+  k: Integer;
+  t, u: string;
 begin
   LvUnits.Clear;
   FUnits := nil;
@@ -2224,15 +2242,30 @@ begin
   if Trim(p.Units) = '' then
     LblUnits.Caption := 'Hồ sơ này chưa có đơn vị báo cáo – bấm "Sửa đơn vị…" hoặc chuột phải thư mục › Đặt làm đơn vị báo cáo.'
   else
-    LblUnits.Caption := 'Đơn vị: ' + StringReplace(StringReplace(';' + p.Units + ';', ';*;', ';* (mọi thư mục cấp 1);',
-      []), ';', '  ·  ', [rfReplaceAll]).Trim([' ', #$C2, #$B7]) +
-      IfThen(p.SecUnits, '', '   (chưa bật trong báo cáo)');
+  begin
+    map := ParseUnitSpec(p.Units);
+    t := '';
+    for k := 0 to High(map) do
+    begin
+      if map[k].Path = '*' then
+        u := '* (mọi thư mục cấp 1)'
+      else if map[k].Title <> '' then
+        u := map[k].Title
+      else
+        u := map[k].Path;
+      if map[k].Group <> '' then
+        u := u + ' [' + map[k].Group + ']';
+      t := t + IfThen(t <> '', '  ·  ') + u;
+    end;
+    LblUnits.Caption := 'Đơn vị: ' + t + IfThen(p.SecUnits, '', '   (chưa bật trong báo cáo)');
+  end;
   if (FRoot = nil) or (Trim(p.Units) = '') then
   begin
     TsUnits.Caption := 'Đơn vị báo cáo';
     Exit;
   end;
   FUnits := ComputeUnits(FRoot, p.Units, p.UnitsRest, Now - Max(1, p.OldYears) * 365.25);
+  ApplyUnitDeltas(FUnits, FPrevSnap);
   LvUnits.RootNodeCount := Length(FUnits);
   TsUnits.Caption := Format('Đơn vị báo cáo (%d)', [Length(FUnits)]);
 end;

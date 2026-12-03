@@ -12,6 +12,8 @@ var
   VNFmt: TFormatSettings;
 
 function FmtSize(Bytes: Int64): string;
+{ thay đổi dung lượng có dấu: +1,2 GB / −300 MB / 0 B }
+function FmtSizeDelta(D: Int64): string;
 function FmtInt(N: Int64): string;
 function FmtPct(P: Double; Decimals: Integer = 1): string;
 function FmtDate(D: TDateTime): string;
@@ -44,6 +46,16 @@ begin
   else
     Result := FormatFloat('#,##0.00', v, VNFmt);
   Result := Result + ' ' + Units[i];
+end;
+
+function FmtSizeDelta(D: Int64): string;
+begin
+  if D > 0 then
+    Result := '+' + FmtSize(D)
+  else if D < 0 then
+    Result := '−' + FmtSize(-D)
+  else
+    Result := '0 B';
 end;
 
 function FmtInt(N: Int64): string;

@@ -15,7 +15,7 @@ procedure ShowExportDialog(AOwner: TComponent; Root: TDirNode; const Info: TScan
 implementation
 
 uses
-  tfa_brand, tfa_fmt, tfa_ui, tfa_sys, tfa_html, tfa_pdf, tfa_cli, tfa_profileform;
+  tfa_brand, tfa_fmt, tfa_ui, tfa_sys, tfa_html, tfa_pdf, tfa_cli, tfa_profileform, tfa_snapshot;
 
 type
   { TExportForm }
@@ -281,6 +281,8 @@ begin
   Screen.Cursor := crHourGlass;
   try
     rep := BuildReport(FRoot, p, info);
+    if p.SecCompare then
+      AttachCompare(rep, FRoot, FindPrevSnapshot(FRoot.FullPath, info.ScanEnd));
     try
       try
         if ChkHtml.Checked then

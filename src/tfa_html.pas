@@ -16,7 +16,7 @@ function ReportCss: string;
 implementation
 
 uses
-  Math, base64, tfa_fmt, tfa_brand;
+  Math, StrUtils, base64, tfa_fmt, tfa_brand;
 
 const
   Palette: array[0..11] of string = ('#2563EB', '#F59E0B', '#10B981', '#EF4444', '#8B5CF6', '#06B6D4',
@@ -117,6 +117,10 @@ const
     'td{border-bottom:1px solid var(--ln);padding:6px 8px;vertical-align:middle}tr:nth-child(even) td{background:#FAFBFD}' +
     'td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}td.p{word-break:break-all}' +
     'td.w{width:22%}.dn{color:#DC2626}.ind{display:inline-block}' +
+    '.up{color:#B45309;font-weight:600}.down{color:#15803D;font-weight:600}.mu{color:#94A3B8}' +
+    '.sub{font-size:11px;color:#64748B;font-weight:400}.note{margin:-6px 0 10px;color:#64748B;font-size:12px}' +
+    '.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:8px;background:#DBEAFE;color:#1E40AF}.tag.dn{background:#FEE2E2;color:#B91C1C}' +
+    'td.u{min-width:170px}.xt td.n{min-width:78px}.xt tr.tot td{border-top:2px solid var(--ln);background:#F8FAFC}' +
     '.adv{margin:0;padding-left:18px}.adv li{margin:4px 0}.adv li.w{color:#B45309;font-weight:600}' +
     '.two{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:center}.donut{width:200px;height:200px;transform:rotate(-90deg)}' +
     '.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}' +
@@ -149,6 +153,129 @@ var
       Result := '<th class="n">' + Cap + '</th>'
     else
       Result := '<th>' + Cap + '</th>';
+  end;
+
+  function DeltaHtml(D: Int64): string;
+  begin
+    if D > 0 then
+      Result := '<span class="up">' + FmtSizeDelta(D) + '</span>'
+    else if D < 0 then
+      Result := '<span class="down">' + FmtSizeDelta(D) + '</span>'
+    else
+      Result := '<span class="mu">0 B</span>';
+  end;
+
+  function PctChange(Before, After: Int64): string;
+  begin
+    if Before > 0 then
+      Result := ', ' + IfThen(After >= Before, '+', '−') + FmtPct(Abs(After - Before) * 100.0 / Before)
+    else
+      Result := '';
+  end;
+
+  procedure UnitsTable(const U: TUnitRowArray; const Title: string; IsGroup: Boolean);
+  var
+    k: Integer;
+    hasGrp, hasDelta: Boolean;
+    t: string;
+  begin
+    hasGrp := False;
+    hasDelta := False;
+    for k := 0 to High(U) do
+    begin
+      if (U[k].Group <> '') and not IsGroup then
+        hasGrp := True;
+      if U[k].HasDelta then
+        hasDelta := True;
+    end;
+    A('<section class="card"><h2>' + HtmlEsc(Title) + '</h2><div class="tw"><table><thead><tr>' + Th('#', True) +
+      Th(IfThen(IsGroup, 'Nhóm', 'Đơn vị')) + IfThen(hasGrp, Th('Nhóm')) + Th('Dung lượng', True));
+    if R.P.ShowAlloc then
+      A(Th('Trên đĩa', True));
+    if hasDelta then
+      A(Th('So với lần trước', True));
+    A(Th('% tổng', True) + '<th class="w"></th>' + Th('File', True) + Th('Thư mục', True) +
+      Th('File cũ hơn ' + IntToStr(Max(1, R.P.OldYears)) + ' năm', True) + Th('Sửa gần nhất', True) + '</tr></thead><tbody>');
+    for k := 0 to High(U) do
+      with U[k] do
+      begin
+        if IsRest and not IsGroup then
+          t := '<tr><td class="n"></td><td class="u"><i>Phần còn lại (không thuộc đơn vị nào)</i></td>'
+        else if IsRest then
+          t := '<tr><td class="n"></td><td class="u"><i>Phần còn lại</i></td>'
+        else if Missing then
+          t := '<tr><td class="n">' + IntToStr(k + 1) + '</td><td class="u"><span class="dn">' + HtmlEsc(UnitLabel(U[k])) +
+            ' (không tìm thấy ' + HtmlEsc(Name) + ')</span></td>'
+        else
+        begin
+          t := '<tr><td class="n">' + IntToStr(k + 1) + '</td><td class="u"><b>' + HtmlEsc(UnitLabel(U[k])) + '</b>';
+          if IsGroup then
+            t := t + '<div class="sub">' + HtmlEsc(Name) + '</div>'
+          else if Title <> '' then
+            t := t + '<div class="sub">' + HtmlEsc(Name) + '</div>';
+          if Nested and not IsGroup then
+            t := t + '<div class="sub">nằm trong đơn vị khác – không cộng trùng khi gom nhóm</div>';
+          if Denied > 0 then
+            t := t + ' <span class="dn">(' + FmtInt(Denied) + ' thư mục không đọc được)</span>';
+          t := t + '</td>';
+        end;
+        if hasGrp then
+          t := t + '<td>' + HtmlEsc(Group) + '</td>';
+        t := t + '<td class="n">' + FmtSize(Size) + '</td>';
+        if R.P.ShowAlloc then
+          t := t + '<td class="n">' + FmtSize(Alloc) + '</td>';
+        if hasDelta then
+          t := t + '<td class="n">' + IfThen(HasDelta, DeltaHtml(Delta), '<span class="mu">mới</span>') + '</td>';
+        t := t + '<td class="n">' + FmtPct(Pct) + '</td><td class="w">';
+        if IsRest then
+          t := t + Bar(Pct, '#94A3B8')
+        else
+          t := t + Bar(Pct, ChartColor(k));
+        t := t + '</td><td class="n">' + FmtInt(Files) + '</td><td class="n">' + FmtInt(Dirs) + '</td><td class="n">';
+        if (OldSize > 0) and (Size > 0) then
+          t := t + FmtSize(OldSize) + ' (' + FmtPct(OldSize * 100.0 / Size, 0) + ')';
+        t := t + '</td><td class="n">' + FmtDateOnly(MTime) + '</td></tr>';
+        A(t);
+      end;
+    A('</tbody></table></div></section>');
+  end;
+
+  { bảng chéo: ô tô đậm nhạt theo tỷ trọng trong hàng (bản đồ nhiệt) }
+  procedure CrossTable(const X: TCrossTab);
+  var
+    r, c: Integer;
+    t: string;
+    p: Double;
+  begin
+    if (Length(X.Rows) = 0) or (X.Total = 0) then
+      Exit;
+    t := '<section class="card"><h2>' + HtmlEsc(X.Title) + '</h2><p class="note">Ô càng đậm = chiếm tỷ trọng càng lớn ' +
+      'trong dung lượng của hàng đó.</p><div class="tw"><table class="xt"><thead><tr>' + Th(HtmlEsc(X.RowHead));
+    for c := 0 to High(X.Cols) do
+      t := t + Th(HtmlEsc(X.Cols[c]), True);
+    A(t + Th('Tổng', True) + '</tr></thead><tbody>');
+    for r := 0 to High(X.Rows) do
+    begin
+      t := '<tr><td class="p"><b>' + HtmlEsc(X.Rows[r]) + '</b></td>';
+      for c := 0 to High(X.Cols) do
+      begin
+        if X.RowTotals[r] > 0 then
+          p := X.Vals[r][c] / X.RowTotals[r]
+        else
+          p := 0;
+        if X.Vals[r][c] = 0 then
+          t := t + '<td class="n mu">–</td>'
+        else
+          t := t + '<td class="n" style="background:rgba(37,99,235,' + F2(0.06 + p * 0.6) + ')' +
+            IfThen(p > 0.55, ';color:#fff', '') + '" title="' + FmtPct(p * 100) + ' của hàng">' + FmtSize(X.Vals[r][c]) + '</td>';
+      end;
+      A(t + '<td class="n"><b>' + FmtSize(X.RowTotals[r]) + '</b></td></tr>');
+    end;
+    t := '<tr class="tot"><td><b>Tổng</b></td>';
+    for c := 0 to High(X.Cols) do
+      t := t + '<td class="n"><b>' + FmtSize(X.ColTotals[c]) + '</b><div class="sub">' +
+        FmtPct(X.ColTotals[c] * 100.0 / X.Total, 0) + '</div></td>';
+    A(t + '<td class="n"><b>' + FmtSize(X.Total) + '</b></td></tr></tbody></table></div></section>');
   end;
 
 begin
@@ -233,45 +360,48 @@ begin
       A('</ul></section>');
     end;
 
-    // ---- theo đơn vị báo cáo (phòng ban…) ----
-    if R.P.SecUnits and (Length(R.Units) > 0) then
+    // ---- so sánh với lần quét trước ----
+    if R.P.SecCompare and R.CmpHas then
     begin
-      A('<section class="card"><h2>Theo đơn vị báo cáo (' + IntToStr(Length(R.Units)) +
-        ')</h2><div class="tw"><table><thead><tr>' + Th('#', True) + Th('Đơn vị') + Th('Dung lượng', True));
-      if R.P.ShowAlloc then
-        A(Th('Trên đĩa', True));
-      A(Th('% tổng', True) + '<th class="w"></th>' + Th('File', True) + Th('Thư mục', True) +
-        Th('File cũ hơn ' + IntToStr(Max(1, R.P.OldYears)) + ' năm', True) + Th('Sửa gần nhất', True) + '</tr></thead><tbody>');
-      for i := 0 to High(R.Units) do
-        with R.Units[i] do
-        begin
-          if IsRest then
-            s := '<tr><td class="n"></td><td class="p"><i>Phần còn lại (không thuộc đơn vị nào)</i></td>'
-          else if Missing then
-            s := '<tr><td class="n">' + IntToStr(i + 1) + '</td><td class="p"><span class="dn">' + HtmlEsc(Name) +
-              ' (không tìm thấy)</span></td>'
-          else
+      A('<section class="card"><h2>So sánh với lần quét trước</h2><div class="meta" style="margin:0 0 10px">' +
+        '<span>Lần trước: <b>' + FmtDate(R.CmpTime) + '</b></span><span>Dung lượng: <b>' + FmtSize(R.CmpSize) + ' → ' +
+        FmtSize(R.TotalSize) + '</b> (' + DeltaHtml(R.TotalSize - R.CmpSize) + PctChange(R.CmpSize, R.TotalSize) +
+        ')</span><span>File: <b>' + FmtInt(R.CmpFiles) + ' → ' + FmtInt(R.TotalFiles) + '</b></span><span>Thư mục: <b>' +
+        FmtInt(R.CmpDirs) + ' → ' + FmtInt(R.TotalDirs) + '</b></span></div>');
+      if Length(R.CmpRows) > 0 then
+      begin
+        A('<div class="tw"><table><thead><tr>' + Th('Thư mục (tới cấp 3)') + Th('Trước', True) + Th('Nay', True) +
+          Th('Thay đổi', True) + Th('', False) + '</tr></thead><tbody>');
+        for i := 0 to High(R.CmpRows) do
+          with R.CmpRows[i] do
           begin
-            s := '<tr><td class="n">' + IntToStr(i + 1) + '</td><td class="p"><b>' + HtmlEsc(Name) + '</b>';
-            if Denied > 0 then
-              s := s + ' <span class="dn">(' + FmtInt(Denied) + ' thư mục không đọc được)</span>';
-            s := s + '</td>';
+            case Status of
+              csNew: col := '<span class="tag">mới</span>';
+              csRemoved: col := '<span class="tag dn">đã xoá</span>';
+            else
+              col := '';
+            end;
+            A('<tr><td class="p">' + HtmlEsc(Name) + '</td><td class="n">' + FmtSize(Before) + '</td><td class="n">' +
+              FmtSize(After) + '</td><td class="n">' + DeltaHtml(After - Before) + '</td><td>' + col + '</td></tr>');
           end;
-          s := s + '<td class="n">' + FmtSize(Size) + '</td>';
-          if R.P.ShowAlloc then
-            s := s + '<td class="n">' + FmtSize(Alloc) + '</td>';
-          s := s + '<td class="n">' + FmtPct(Pct) + '</td><td class="w">';
-          if IsRest then
-            s := s + Bar(Pct, '#94A3B8')
-          else
-            s := s + Bar(Pct, ChartColor(i));
-          s := s + '</td><td class="n">' + FmtInt(Files) + '</td><td class="n">' + FmtInt(Dirs) + '</td><td class="n">';
-          if (OldSize > 0) and (Size > 0) then
-            s := s + FmtSize(OldSize) + ' (' + FmtPct(OldSize * 100.0 / Size, 0) + ')';
-          s := s + '</td><td class="n">' + FmtDateOnly(MTime) + '</td></tr>';
-          A(s);
-        end;
-      A('</tbody></table></div></section>');
+        A('</tbody></table></div>');
+      end
+      else
+        A('<p style="margin:0;color:#64748B">Không có thư mục nào thay đổi đáng kể.</p>');
+      A('</section>');
+    end;
+
+    // ---- theo đơn vị báo cáo (phòng ban…) ----
+    if R.P.SecUnits and (Length(R.UnitGroups) > 0) then
+      UnitsTable(R.UnitGroups, 'Theo nhóm đơn vị (' + IntToStr(Length(R.UnitGroups)) + ')', True);
+    if R.P.SecUnits and (Length(R.Units) > 0) then
+      UnitsTable(R.Units, 'Theo đơn vị báo cáo (' + IntToStr(Length(R.Units)) + ')', False);
+
+    // ---- phân tích nhiều chiều ----
+    if R.P.SecCross then
+    begin
+      CrossTable(R.CrossCats);
+      CrossTable(R.CrossAges);
     end;
 
     // ---- cây thư mục ----

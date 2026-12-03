@@ -34,6 +34,8 @@ type
     SecUnits: Boolean;      // theo đơn vị báo cáo (phòng ban…)
     Units: string;          // thư mục làm đơn vị, tương đối so với gốc, ngăn cách ";" – "*" = mọi thư mục con, VD: A\*;B;C
     UnitsRest: Boolean;     // thêm dòng "Phần còn lại" (dữ liệu không thuộc đơn vị nào)
+    SecCross: Boolean;      // phân tích nhiều chiều: đơn vị × loại file, đơn vị × tuổi file
+    SecCompare: Boolean;    // so sánh với lần quét trước (lịch sử lưu trên máy)
     TreeDepth: Integer;
     TreeMinPct: Double;     // bỏ thư mục nhỏ hơn x% tổng
     TopDirs: Integer;
@@ -90,6 +92,7 @@ type
     PermDepth: Integer;
     PermDepthAt, PermUserMap, PermColors: string;
     PermLdap, PermAdmins: Boolean;
+    History: Boolean;       // lưu lịch sử quét trên máy để so sánh giữa các lần quét
     constructor Create;
     destructor Destroy; override;
     procedure Load;
@@ -192,6 +195,8 @@ begin
   SecAge := True;
   SecDenied := True;
   SecUnits := False;
+  SecCross := False;
+  SecCompare := True;
   Units := '*';
   UnitsRest := True;
   TreeDepth := 3;
@@ -224,6 +229,8 @@ begin
   SecAge := Src.SecAge;
   SecDenied := Src.SecDenied;
   SecUnits := Src.SecUnits;
+  SecCross := Src.SecCross;
+  SecCompare := Src.SecCompare;
   Units := Src.Units;
   UnitsRest := Src.UnitsRest;
   TreeDepth := Src.TreeDepth;
@@ -258,6 +265,8 @@ begin
   SecAge := Ini.ReadBool(Sec, 'SecAge', SecAge);
   SecDenied := Ini.ReadBool(Sec, 'SecDenied', SecDenied);
   SecUnits := Ini.ReadBool(Sec, 'SecUnits', SecUnits);
+  SecCross := Ini.ReadBool(Sec, 'SecCross', SecCross or SecUnits);   // hồ sơ cũ có đơn vị → bật sẵn
+  SecCompare := Ini.ReadBool(Sec, 'SecCompare', SecCompare);
   Units := Ini.ReadString(Sec, 'Units', Units);
   UnitsRest := Ini.ReadBool(Sec, 'UnitsRest', UnitsRest);
   TreeDepth := Ini.ReadInteger(Sec, 'TreeDepth', TreeDepth);
@@ -294,6 +303,8 @@ begin
   Ini.WriteBool(Sec, 'SecAge', SecAge);
   Ini.WriteBool(Sec, 'SecDenied', SecDenied);
   Ini.WriteBool(Sec, 'SecUnits', SecUnits);
+  Ini.WriteBool(Sec, 'SecCross', SecCross);
+  Ini.WriteBool(Sec, 'SecCompare', SecCompare);
   Ini.WriteString(Sec, 'Units', Units);
   Ini.WriteBool(Sec, 'UnitsRest', UnitsRest);
   Ini.WriteInteger(Sec, 'TreeDepth', TreeDepth);
@@ -419,6 +430,7 @@ begin
   p.Name := 'Theo phòng ban';
   p.Title := 'Báo cáo dung lượng theo phòng ban / đơn vị';
   p.SecUnits := True;
+  p.SecCross := True;
   p.Units := '*';
   p.SecTree := False;
   p.SecTopDirs := False;
@@ -523,6 +535,7 @@ begin
   WinTop := -1;
   PermDepth := 3;
   PermLdap := True;
+  History := True;
 end;
 
 destructor TAppSettings.Destroy;
@@ -555,6 +568,7 @@ begin
     WinWidth := ini.ReadInteger('window', 'Width', WinWidth);
     WinHeight := ini.ReadInteger('window', 'Height', WinHeight);
     WinMax := ini.ReadBool('window', 'Max', WinMax);
+    History := ini.ReadBool('app', 'History', History);
     PermDepth := ini.ReadInteger('perm', 'Depth', PermDepth);
     PermDepthAt := ini.ReadString('perm', 'DepthAt', PermDepthAt);
     PermUserMap := ini.ReadString('perm', 'UserMap', PermUserMap);
@@ -598,6 +612,7 @@ begin
       ini.WriteInteger('window', 'Width', WinWidth);
       ini.WriteInteger('window', 'Height', WinHeight);
       ini.WriteBool('window', 'Max', WinMax);
+      ini.WriteBool('app', 'History', History);
       ini.WriteInteger('perm', 'Depth', PermDepth);
       ini.WriteString('perm', 'DepthAt', PermDepthAt);
       ini.WriteString('perm', 'UserMap', PermUserMap);

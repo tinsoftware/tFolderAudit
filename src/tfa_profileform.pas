@@ -7,7 +7,7 @@ unit tfa_profileform;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls, Spin,
+  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls, Spin, Grids,
   tfa_profiles;
 
 { trả về tên hồ sơ đang chọn khi đóng }
@@ -30,8 +30,9 @@ type
     BtnNew, BtnDup, BtnDel, BtnSave, BtnCancel, BtnLogo: TTfaButton;
     EdName, EdTitle, EdOrg, EdAuthor, EdLogo: TEdit;
     MmNotes: TMemo;
-    ChkUnits, ChkUnitsRest: TCheckBox;
-    MmUnits: TMemo;
+    ChkUnits, ChkUnitsRest, ChkCross, ChkCompare: TCheckBox;
+    GrUnits: TStringGrid;
+    BtnRowAdd, BtnRowDel: TTfaButton;
     ChkDrive, ChkSummary, ChkAdvice, ChkTree, ChkTopDirs, ChkTopFiles, ChkTypes, ChkAge, ChkDenied,
       ChkAlloc, ChkLandscape: TCheckBox;
     SpDepth, SpTopDirs, SpTopFiles, SpTopTypes, SpOld, SpWarn: TSpinEdit;
@@ -41,6 +42,8 @@ type
     function Ed(X, Y, W: Integer): TEdit;
     function Chk(const Cap: string; X, Y: Integer): TCheckBox;
     function Sp(X, Y, AMin, AMax: Integer): TSpinEdit;
+    procedure RowAddClick(Sender: TObject);
+    procedure RowDelClick(Sender: TObject);
     procedure FillList;
     procedure LoadCur;
     procedure StoreCur;
@@ -124,7 +127,8 @@ begin
   Font.Size := 9;
   Color := clWhite;
   ClientWidth := S(920);
-  ClientHeight := S(740);
+  ClientHeight := S(790);
+  AutoScroll := True;   // màn hình thấp vẫn cuộn được tới nút Lưu
 
   // cột trái: danh sách
   Lbl('Bộ hồ sơ', S(16), S(14), True);
@@ -238,23 +242,57 @@ begin
   ChkAlloc := Chk('Thêm cột "Trên đĩa"', x2, y);
   Inc(y, S(28));
   ChkLandscape := Chk('PDF khổ ngang (A4 ngang)', x2, y);
+  ChkCompare := Chk('So sánh với lần quét trước', x0, y);
+  ChkCompare.Hint := 'Mỗi lần quét xong, tFolderAudit lưu một bản tóm tắt trên máy này để lần sau so sánh tăng / giảm.';
+  ChkCompare.ShowHint := True;
 
   // đơn vị báo cáo
   Inc(y, S(40));
   Lbl('Đơn vị báo cáo (phòng ban…)', x0, y, True);
   ChkUnits := Chk('Thêm phần "Theo đơn vị báo cáo"', x2, y - S(2));
   Inc(y, S(24));
-  Lbl('Mỗi dòng một thư mục, tính từ thư mục được quét. * = mọi thư mục con.', x0, y).Font.Color := ClrMuted;
-  Inc(y, S(20));
-  Lbl('VD:  Kế toán   ·   Kinh doanh\*   (từng nhóm KD1, KD2…)   ·   Dự án\2026\*   ·   *  (mọi thư mục cấp 1)', x0, y).Font.Color := ClrMuted;
-  Inc(y, S(24));
-  MmUnits := TMemo.Create(Self);
-  MmUnits.Parent := Self;
-  MmUnits.ScrollBars := ssAutoVertical;
-  MmUnits.SetBounds(x0, y, S(300), S(92));
-  ChkUnitsRest := Chk('Thêm dòng "Phần còn lại"', x2, y);
-  Lbl('(dữ liệu không thuộc đơn vị nào – để tổng các dòng = 100%)', x2, y + S(24)).Font.Color := ClrMuted;
+  Lbl('Bảng ánh xạ: thư mục (tính từ thư mục được quét, * = mọi thư mục con) → tên hiển thị trên báo cáo → nhóm.', x0, y).Font.Color := ClrMuted;
+  Inc(y, S(18));
+  Lbl('Tên và nhóm không bắt buộc. Các đơn vị cùng nhóm được gom thêm một bảng (VD Khối Văn phòng).', x0, y).Font.Color := ClrMuted;
+  Inc(y, S(22));
+  GrUnits := TStringGrid.Create(Self);
+  GrUnits.Parent := Self;
+  GrUnits.ColCount := 3;
+  GrUnits.RowCount := 2;
+  GrUnits.FixedCols := 0;
+  GrUnits.FixedRows := 1;
+  GrUnits.Options := GrUnits.Options + [goEditing, goTabs, goAlwaysShowEditor, goColSizing] - [goRangeSelect];
+  GrUnits.DefaultRowHeight := S(24);
+  GrUnits.Cells[0, 0] := 'Thư mục (VD Kế toán, Kinh doanh\*)';
+  GrUnits.Cells[1, 0] := 'Tên hiển thị';
+  GrUnits.Cells[2, 0] := 'Nhóm';
+  GrUnits.SetBounds(x0, y, ClientWidth - x0 - S(16), S(116));
+  GrUnits.ColWidths[0] := S(270);
+  GrUnits.ColWidths[1] := S(200);
+  GrUnits.ColWidths[2] := GrUnits.ClientWidth - S(474);
+  Inc(y, S(122));
+  BtnRowAdd := TTfaButton.Create(Self);
+  BtnRowAdd.Parent := Self;
+  BtnRowAdd.Icon := 'plus';
+  BtnRowAdd.Caption := 'Thêm dòng';
+  BtnRowAdd.SetBounds(x0, y, S(120), S(28));
+  BtnRowAdd.OnClick := @RowAddClick;
+  BtnRowDel := TTfaButton.Create(Self);
+  BtnRowDel.Parent := Self;
+  BtnRowDel.Icon := 'x';
+  BtnRowDel.Caption := 'Xoá dòng';
+  BtnRowDel.SetBounds(x0 + S(128), y, S(110), S(28));
+  BtnRowDel.OnClick := @RowDelClick;
+  ChkUnitsRest := Chk('Thêm dòng "Phần còn lại"', x0 + S(252), y + S(4));
+  ChkUnitsRest.Hint := 'Dữ liệu không thuộc đơn vị nào – để tổng các dòng = 100%';
+  ChkUnitsRest.ShowHint := True;
+  Inc(y, S(36));
+  ChkCross := Chk('Phân tích nhiều chiều (× loại file, × tuổi file)', x0, y);
+  ChkCross.Hint := 'Bảng chéo: đơn vị (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file';
+  ChkCross.ShowHint := True;
 
+  Inc(y, S(40));
+  if ClientHeight < y + S(60) then ClientHeight := y + S(60);
   BtnCancel := TTfaButton.Create(Self);
   BtnCancel.Parent := Self;
   BtnCancel.Caption := 'Huỷ';
@@ -305,9 +343,33 @@ begin
     LbList.ItemIndex := k;
 end;
 
+procedure TProfileForm.RowAddClick(Sender: TObject);
+begin
+  GrUnits.RowCount := GrUnits.RowCount + 1;
+  GrUnits.Row := GrUnits.RowCount - 1;
+  GrUnits.Col := 0;
+  GrUnits.SetFocus;
+end;
+
+procedure TProfileForm.RowDelClick(Sender: TObject);
+begin
+  if GrUnits.Row < 1 then
+    Exit;
+  if GrUnits.RowCount > 2 then
+    GrUnits.DeleteRow(GrUnits.Row)
+  else
+  begin
+    GrUnits.Cells[0, 1] := '';
+    GrUnits.Cells[1, 1] := '';
+    GrUnits.Cells[2, 1] := '';
+  end;
+end;
+
 procedure TProfileForm.LoadCur;
 var
   p: TReportProfile;
+  map: TUnitMapArray;
+  k: Integer;
 begin
   if (FCur < 0) or (FCur >= FWork.Count) then
     Exit;
@@ -331,7 +393,22 @@ begin
     ChkDenied.Checked := p.SecDenied;
     ChkUnits.Checked := p.SecUnits;
     ChkUnitsRest.Checked := p.UnitsRest;
-    MmUnits.Text := StringReplace(p.Units, ';', LineEnding, [rfReplaceAll]);
+    ChkCross.Checked := p.SecCross;
+    ChkCompare.Checked := p.SecCompare;
+    map := ParseUnitSpec(p.Units);
+    GrUnits.RowCount := Length(map) + 2;   // luôn có 1 dòng trống cuối để nhập
+    for k := 0 to GrUnits.RowCount - 2 do
+    begin
+      GrUnits.Cells[0, k + 1] := '';
+      GrUnits.Cells[1, k + 1] := '';
+      GrUnits.Cells[2, k + 1] := '';
+    end;
+    for k := 0 to High(map) do
+    begin
+      GrUnits.Cells[0, k + 1] := map[k].Path;
+      GrUnits.Cells[1, k + 1] := map[k].Title;
+      GrUnits.Cells[2, k + 1] := map[k].Group;
+    end;
     ChkAlloc.Checked := p.ShowAlloc;
     ChkLandscape.Checked := p.Landscape;
     SpDepth.Value := p.TreeDepth;
@@ -355,7 +432,8 @@ end;
 procedure TProfileForm.StoreCur;
 var
   p: TReportProfile;
-  sl: TStringList;
+  map: TUnitMapArray;
+  k: Integer;
 begin
   if (FCur < 0) or (FCur >= FWork.Count) then
     Exit;
@@ -378,14 +456,21 @@ begin
   p.SecDenied := ChkDenied.Checked;
   p.SecUnits := ChkUnits.Checked;
   p.UnitsRest := ChkUnitsRest.Checked;
-  sl := SplitUnitSpec(MmUnits.Text);
-  try
-    sl.Delimiter := ';';
-    sl.StrictDelimiter := True;
-    p.Units := sl.DelimitedText;
-  finally
-    sl.Free;
-  end;
+  p.SecCross := ChkCross.Checked;
+  p.SecCompare := ChkCompare.Checked;
+  map := nil;
+  for k := 1 to GrUnits.RowCount - 1 do
+    if Trim(GrUnits.Cells[0, k]) <> '' then
+    begin
+      SetLength(map, Length(map) + 1);
+      // bỏ ký tự phân cách của cú pháp khỏi tên / nhóm
+      map[High(map)].Path := Trim(GrUnits.Cells[0, k]);
+      map[High(map)].Title := StringReplace(StringReplace(StringReplace(Trim(GrUnits.Cells[1, k]), ';', ',', [rfReplaceAll]),
+        '|', '/', [rfReplaceAll]), '=', '-', [rfReplaceAll]);
+      map[High(map)].Group := StringReplace(StringReplace(Trim(GrUnits.Cells[2, k]), ';', ',', [rfReplaceAll]),
+        '|', '/', [rfReplaceAll]);
+    end;
+  p.Units := BuildUnitSpec(map);
   p.ShowAlloc := ChkAlloc.Checked;
   p.Landscape := ChkLandscape.Checked;
   p.TreeDepth := SpDepth.Value;

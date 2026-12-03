@@ -59,6 +59,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Mã thoát $LASTEXITCODE" }
           if (-not (Test-Path "out/Thư mục thử_units.csv")) { throw 'Thiếu CSV đơn vị (đường dẫn có dấu)' }
           if (-not (Select-String -Path "out/Thư mục thử_units.csv" -Pattern 'Phòng Kế toán' -Encoding utf8)) { throw 'CSV không có đơn vị' }
+          # ánh xạ tên & nhóm, so sánh giữa 2 lần quét, phân tích nhiều chiều
+          New-Item -ItemType Directory -Force "out/SS/Ke toan", "out/SS/Nhan su" | Out-Null
+          Set-Content "out/SS/Ke toan/a.txt" ('x' * 3000000)
+          $um = 'Ke toan = Phòng Kế toán | Khối Văn phòng;Nhan su = Phòng Nhân sự | Khối Văn phòng'
+          ./bin/tFolderAudit-cli.exe --scan out/SS --units $um --csv out/ss1.csv
+          if ($LASTEXITCODE -ne 0) { throw "Lần quét 1 mã thoát $LASTEXITCODE" }
+          Set-Content "out/SS/Ke toan/b.txt" ('y' * 4000000)
+          Start-Sleep -Seconds 2
+          $o = ./bin/tFolderAudit-cli.exe --scan out/SS --units $um --csv out/ss2.csv --html out/ss2.html --profile "Theo phòng ban" | Out-String
+          if ($LASTEXITCODE -ne 0) { throw "Lần quét 2 mã thoát $LASTEXITCODE" }
+          Write-Host $o
+          if ($o -notmatch 'So với') { throw 'Thiếu dòng so sánh lần trước' }
+          $u = Get-Content out/ss2_units.csv -Encoding utf8 | Out-String
+          if ($u -notmatch 'Khối Văn phòng' -or $u -notmatch 'So với lần trước') { throw 'CSV đơn vị thiếu nhóm / cột so sánh' }
+          $h = Get-Content out/ss2.html -Encoding utf8 | Out-String
+          if ($h -notmatch 'Khối Văn phòng') { throw 'HTML thiếu bảng nhóm đơn vị' }
           # bản giao diện cũng chạy được chế độ dòng lệnh
           $p = Start-Process ./bin/tFolderAudit.exe -ArgumentList '--scan', 'C:\Windows\Fonts', '--html', 'out/gui-cli.html' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "GUI --scan mã thoát $($p.ExitCode)" }

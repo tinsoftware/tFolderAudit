@@ -24,12 +24,14 @@
   Lazarus / Free Pascal, một file exe, không runtime.
 - **GĐ1 – Dung lượng** (đã làm): quét đa luồng (SeBackupPrivilege khi chạy Admin), cây kiểu TreeSize, xoá (Thùng rác /
   vĩnh viễn), menu chuột phải riêng + menu Explorer thật (`IContextMenu`), **đơn vị báo cáo** (thư mục làm "khoá" của báo cáo,
-  VD từng phòng ban: `Kế toán;Kinh doanh\*;Dự án\2026\*`), bộ hồ sơ báo cáo, xuất HTML / PDF / CSV, bản dòng lệnh.
-- **GĐ2 – Phân quyền** (kế hoạch, chờ duyệt): **`docs/gd2-phan-quyen.md`** – ma trận người dùng / nhóm × thư mục theo Level,
+  VD từng phòng ban: `Kế toán = Phòng Kế toán | Khối Văn phòng;Kinh doanh\*` – lưới ánh xạ thư mục → tên → nhóm trong hồ sơ),
+  phân tích nhiều chiều (đơn vị × loại / tuổi file), so sánh giữa các lần quét (`tfa_snapshot.pas`, `history\*.tfs`), bộ hồ sơ báo cáo, xuất HTML / PDF / CSV, bản dòng lệnh.
+- **GĐ2 – Phân quyền** (đang làm – đã có ma trận: thẻ Phân quyền + `--perm`): **`docs/gd2-phan-quyen.md`** – ma trận người dùng / nhóm × thư mục theo Level,
   ô tô màu theo *nguồn cấp quyền* (level nơi quyền được đặt), bảng ánh xạ người dùng (tài khoản → họ tên), bảng kiểu quyền
   tuỳ chỉnh (R / RW chỉ là ví dụ), phạm vi xem theo từng nhánh, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra.
   **Chỉ đọc – không sửa quyền.** Ảnh / dữ liệu thật của người dùng (tên nhân viên) không đưa vào repo.
-- Đề xuất sau: tìm file trùng (hash), thư mục rỗng, so sánh 2 lần quét (tăng trưởng), lịch quét + gửi báo cáo, i18n EN.
+  AD: chỉ API đọc, LDAP ký & mã hoá, giới hạn thời gian / số kết quả, tắt được (`--no-ldap`) – giữ nguyên nguyên tắc này.
+- Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo, i18n EN.
 
 ## Quy ước mã
 

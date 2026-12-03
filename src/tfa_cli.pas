@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_snapshot;
 
 var
   HasConsole: Boolean = False;
@@ -199,7 +199,10 @@ begin
   Say('  --exclude <mẫu>     bỏ qua thư mục, VD "node_modules;.git;$RECYCLE.BIN"');
   Say('  --units <danh sách> đơn vị báo cáo (phòng ban…), thư mục tương đối so với gốc, ngăn cách ";"');
   Say('                      * = mọi thư mục con. VD "Ke toan;Kinh doanh\*;Du an\2026\*"');
+  Say('                      đặt tên & nhóm: "Ke toan = Phòng Kế toán | Khối Văn phòng"');
   Say('                      có --csv thì ghi thêm <tên>_units.csv');
+  Say('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none');
+  Say('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)');
   Say('  --list-profiles     liệt kê hồ sơ báo cáo');
   Say('');
   Say('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):');
@@ -331,6 +334,18 @@ begin
       Say(Format('Xong: %s · %s file · %s thư mục · %s', [FmtSize(root.TotalSize), FmtInt(root.TotalFiles),
         FmtInt(root.TotalDirs), FmtDuration(info.ScanMs)]));
       rep := BuildReport(root, p, info);
+      // so sánh với lần quét trước (lịch sử lưu trên máy), rồi lưu lần quét này
+      if not ArgValue('--compare', v) then
+        v := 'last';
+      if p.SecCompare and not SameText(v, 'none') then
+      begin
+        if SameText(v, 'last') then
+          v := FindPrevSnapshot(root.FullPath, info.ScanEnd);
+        if (v <> '') and AttachCompare(rep, root, v) then
+          Say('So với ' + FmtDate(rep.CmpTime) + ': ' + FmtSizeDelta(rep.TotalSize - rep.CmpSize));
+      end;
+      if not HasFlag('--no-history') and not info.Partial then
+        SaveSnapshot(root, rep.Units, info.ScanEnd);
       try
         try
           if outHtml <> '' then

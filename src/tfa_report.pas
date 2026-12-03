@@ -56,8 +56,37 @@ type
     MTime: TDateTime;
     Missing: Boolean;   // khai báo nhưng không có thư mục này
     IsRest: Boolean;    // dòng "Phần còn lại"
+    Title: string;      // tên hiển thị (bảng ánh xạ) – rỗng thì dùng Name
+    Group: string;      // nhóm (khối, phòng ban…) – gom báo cáo theo nhóm
+    Nested: Boolean;    // nằm trong một đơn vị khác (không cộng trùng khi gom nhóm)
+    Delta: Int64;       // thay đổi dung lượng so với lần quét trước
+    HasDelta: Boolean;
   end;
   TUnitRowArray = array of TUnitRow;
+
+  { một dòng bảng ánh xạ đơn vị: thư mục (được dùng * ?) → tên hiển thị, nhóm }
+  TUnitMapEntry = record
+    Path, Title, Group: string;
+  end;
+  TUnitMapArray = array of TUnitMapEntry;
+
+  { bảng chéo (phân tích nhiều chiều): hàng = đơn vị / thư mục, cột = loại file hoặc nhóm tuổi; giá trị = dung lượng }
+  TCrossTab = record
+    Title, RowHead: string;
+    Cols, Rows: array of string;
+    Vals: array of array of Int64;
+    RowTotals, ColTotals: array of Int64;
+    Total: Int64;
+  end;
+
+  { so sánh với lần quét trước }
+  TCmpStatus = (csChanged, csNew, csRemoved);
+  TCompareRow = record
+    Name, Path: string;
+    Before, After: Int64;
+    Status: TCmpStatus;
+  end;
+  TCompareRowArray = array of TCompareRow;
 
   TScanInfo = record
     Path: string;
@@ -89,6 +118,14 @@ type
     Denied: TStringList;
     Advice: TStringList;
     Units: TUnitRowArray;
+    UnitGroups: TUnitRowArray;
+    CrossCats, CrossAges: TCrossTab;
+    // so sánh với lần quét trước (điền bởi tfa_snapshot.AttachCompare)
+    CmpHas: Boolean;
+    CmpTime: TDateTime;
+    CmpFile: string;
+    CmpSize, CmpFiles, CmpDirs: Int64;
+    CmpRows: TCompareRowArray;
     OldCount, OldSize: Int64;
     constructor Create;
     destructor Destroy; override;
@@ -112,15 +149,24 @@ function ErrorText(Code: LongWord): string;
   được dùng * ? – VD "Kế toán;Kinh doanh\*;Dự án\2026\*". "*" = mọi thư mục cấp 1.
   Thư mục nằm trong đơn vị khác vẫn được liệt kê nhưng không tính trùng vào "Phần còn lại". }
 function SplitUnitSpec(const Spec: string): TStringList;
+{ Bảng ánh xạ: mỗi mục "thư mục = Tên hiển thị | Nhóm" (tên & nhóm không bắt buộc) }
+function ParseUnitSpec(const Spec: string): TUnitMapArray;
+function BuildUnitSpec(const Map: TUnitMapArray): string;
+function UnitLabel(const U: TUnitRow): string;
+{ gom các đơn vị cùng nhóm (không cộng trùng đơn vị lồng nhau); rỗng nếu không đơn vị nào có nhóm }
+function ComputeUnitGroups(const U: TUnitRowArray; RootSize: Int64): TUnitRowArray;
 function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldCutoff: TDateTime): TUnitRowArray;
 procedure WriteUnitsCsv(const U: TUnitRowArray; const FileName: string; Sep: Char);
 function BuildReport(Root: TDirNode; Prof: TReportProfile; const AInfo: TScanInfo): TReport;
+{ phân tích nhiều chiều: hàng = đơn vị (nếu có) hoặc thư mục cấp 1 }
+procedure ComputeCross(Root: TDirNode; const Units: TUnitRowArray; RefDate: TDateTime; MaxCols: Integer;
+  out Cats, Ages: TCrossTab);
 procedure WriteCsv(Root: TDirNode; const FileName: string; Sep: Char);
 
 implementation
 
 uses
-  tfa_fmt, tfa_sys, tfa_scan;
+  StrUtils, tfa_fmt, tfa_sys, tfa_scan;
 
 { ---------- loại file ---------- }
 
@@ -677,27 +723,168 @@ end;
 
 { ---------- đơn vị báo cáo ---------- }
 
+function CleanUnitPath(const P: string): string;
+begin
+  Result := Trim(StringReplace(P, '/', '\', [rfReplaceAll]));
+  while (Result <> '') and (Result[1] in ['\', '.']) and not ((Length(Result) > 1) and (Result[1] = '.') and (Result[2] = '.')) do
+    Delete(Result, 1, 1);
+  while (Result <> '') and (Result[Length(Result)] = '\') do
+    SetLength(Result, Length(Result) - 1);
+end;
+
+function ParseUnitSpec(const Spec: string): TUnitMapArray;
+var
+  s, t, path, title, grp: string;
+  k, i, n: Integer;
+  dup: Boolean;
+begin
+  Result := nil;
+  n := 0;
+  s := StringReplace(Spec, #13, '', [rfReplaceAll]);
+  s := StringReplace(s, #10, ';', [rfReplaceAll]);
+  for t in s.Split([';']) do
+  begin
+    path := Trim(t);
+    title := '';
+    grp := '';
+    k := Pos('|', path);
+    if k > 0 then
+    begin
+      grp := Trim(Copy(path, k + 1, MaxInt));
+      path := Copy(path, 1, k - 1);
+    end;
+    k := Pos('=', path);
+    if k > 0 then
+    begin
+      title := Trim(Copy(path, k + 1, MaxInt));
+      path := Copy(path, 1, k - 1);
+    end;
+    path := CleanUnitPath(path);
+    if path = '' then
+      Continue;
+    dup := False;
+    for i := 0 to n - 1 do
+      if SameText(Result[i].Path, path) then
+        dup := True;
+    if dup then
+      Continue;
+    SetLength(Result, n + 1);
+    Result[n].Path := path;
+    Result[n].Title := title;
+    Result[n].Group := grp;
+    Inc(n);
+  end;
+end;
+
+function BuildUnitSpec(const Map: TUnitMapArray): string;
+var
+  i: Integer;
+  e: string;
+begin
+  Result := '';
+  for i := 0 to High(Map) do
+  begin
+    e := CleanUnitPath(Map[i].Path);
+    if e = '' then
+      Continue;
+    if Trim(Map[i].Title) <> '' then
+      e := e + ' = ' + Trim(Map[i].Title);
+    if Trim(Map[i].Group) <> '' then
+      e := e + ' | ' + Trim(Map[i].Group);
+    if Result <> '' then
+      Result := Result + ';';
+    Result := Result + e;
+  end;
+end;
+
 function SplitUnitSpec(const Spec: string): TStringList;
 var
-  s, t: string;
+  m: TUnitMapArray;
   i: Integer;
 begin
   Result := TStringList.Create;
-  s := StringReplace(Spec, #13, '', [rfReplaceAll]);
-  s := StringReplace(s, #10, ';', [rfReplaceAll]);
-  s := StringReplace(s, '/', '\', [rfReplaceAll]);
-  for t in s.Split([';']) do
+  m := ParseUnitSpec(Spec);
+  for i := 0 to High(m) do
+    Result.Add(m[i].Path);
+end;
+
+function UnitLabel(const U: TUnitRow): string;
+begin
+  if U.IsRest then
+    Result := 'Phần còn lại'
+  else if U.Title <> '' then
+    Result := U.Title
+  else
+    Result := U.Name;
+end;
+
+function ComputeUnitGroups(const U: TUnitRowArray; RootSize: Int64): TUnitRowArray;
+var
+  i, j, n: Integer;
+  any: Boolean;
+  g: string;
+  tmp: TUnitRow;
+begin
+  Result := nil;
+  any := False;
+  for i := 0 to High(U) do
+    if U[i].Group <> '' then
+      any := True;
+  if not any then
+    Exit;
+  n := 0;
+  for i := 0 to High(U) do
   begin
-    s := Trim(t);
-    while (s <> '') and (s[1] in ['\', '.']) and not ((Length(s) > 1) and (s[1] = '.') and (s[2] = '.')) do
-      Delete(s, 1, 1);
-    while (s <> '') and (s[Length(s)] = '\') do
-      SetLength(s, Length(s) - 1);
-    if s = '' then
+    if U[i].Missing or U[i].Nested then
       Continue;
-    i := Result.IndexOf(s);
-    if i < 0 then
-      Result.Add(s);
+    if U[i].IsRest then
+      g := 'Phần còn lại'
+    else if U[i].Group <> '' then
+      g := U[i].Group
+    else
+      g := '(chưa xếp nhóm)';
+    j := 0;
+    while (j < n) and (Result[j].Title <> g) do
+      Inc(j);
+    if j = n then
+    begin
+      SetLength(Result, n + 1);
+      FillChar(Result[n], SizeOf(TUnitRow), 0);
+      Result[n].Title := g;
+      Result[n].Group := g;
+      Result[n].IsRest := U[i].IsRest;
+      Result[n].HasDelta := True;
+      Inc(n);
+    end;
+    Inc(Result[j].Size, U[i].Size);
+    Inc(Result[j].Alloc, U[i].Alloc);
+    Inc(Result[j].Files, U[i].Files);
+    Inc(Result[j].Dirs, U[i].Dirs);
+    Inc(Result[j].OldSize, U[i].OldSize);
+    Inc(Result[j].OldCount, U[i].OldCount);
+    Inc(Result[j].Denied, U[i].Denied);
+    Inc(Result[j].Delta, U[i].Delta);
+    Result[j].HasDelta := Result[j].HasDelta and U[i].HasDelta;
+    if U[i].MTime > Result[j].MTime then
+      Result[j].MTime := U[i].MTime;
+    Inc(Result[j].Dirs, 0);
+    Result[j].Name := Result[j].Name + IfThen(Result[j].Name <> '', ', ') + UnitLabel(U[i]);
+  end;
+  for i := 0 to n - 1 do
+    if RootSize > 0 then
+      Result[i].Pct := Result[i].Size * 100.0 / RootSize;
+  // lớn → nhỏ, "Phần còn lại" cuối
+  for i := 1 to n - 1 do
+  begin
+    tmp := Result[i];
+    j := i - 1;
+    while (j >= 0) and ((Result[j].IsRest and not tmp.IsRest) or
+      ((Result[j].IsRest = tmp.IsRest) and (Result[j].Size < tmp.Size))) do
+    begin
+      Result[j + 1] := Result[j];
+      Dec(j);
+    end;
+    Result[j + 1] := tmp;
   end;
 end;
 
@@ -730,7 +917,9 @@ end;
 function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldCutoff: TDateTime): TUnitRowArray;
 var
   pats: TStringList;
+  map: TUnitMapArray;
   found: TDirNodeArray;
+  foundEntry: array of Integer;
   cur, nxt: TDirNodeArray;
   segs: TStringArray;
   i, j, k, n, si: Integer;
@@ -770,6 +959,8 @@ begin
   found := nil;
   missing := TStringList.Create;
   pats := SplitUnitSpec(Spec);
+  map := ParseUnitSpec(Spec);
+  foundEntry := nil;
   try
     for i := 0 to pats.Count - 1 do
     begin
@@ -791,12 +982,14 @@ begin
           Break;
       end;
       if (Length(cur) = 0) and not HasWild(pats[i]) then
-        missing.Add(pats[i]);
+        missing.AddObject(pats[i], TObject(PtrInt(i)));
       for j := 0 to High(cur) do
         if not InFound(cur[j]) then
         begin
           SetLength(found, Length(found) + 1);
           found[High(found)] := cur[j];
+          SetLength(foundEntry, Length(found));
+          foundEntry[High(found)] := i;
         end;
     end;
 
@@ -811,6 +1004,9 @@ begin
       d := found[i];
       FillChar(Result[i], SizeOf(TUnitRow), 0);
       Result[i].Name := RelOf(d);
+      if not HasWild(map[foundEntry[i]].Path) then
+        Result[i].Title := map[foundEntry[i]].Title;
+      Result[i].Group := map[foundEntry[i]].Group;
       Result[i].Path := d.FullPath;
       Result[i].Dir := d;
       Result[i].Size := d.TotalSize;
@@ -837,6 +1033,7 @@ begin
           isTop := False;
         d := d.Parent;
       end;
+      Result[i].Nested := not isTop;
       if isTop then
       begin
         Dec(restSize, Result[i].Size);
@@ -862,6 +1059,8 @@ begin
       SetLength(Result, Length(Result) + 1);
       FillChar(Result[High(Result)], SizeOf(TUnitRow), 0);
       Result[High(Result)].Name := missing[i];
+      Result[High(Result)].Title := map[PtrInt(missing.Objects[i])].Title;
+      Result[High(Result)].Group := map[PtrInt(missing.Objects[i])].Group;
       Result[High(Result)].Path := IncludeTrailingPathDelimiter(Root.FullPath) + missing[i];
       Result[High(Result)].Missing := True;
     end;
@@ -903,9 +1102,9 @@ begin
   f := TFileStream.Create(FileName, fmCreate);
   try
     W(#$EF#$BB#$BF);
-    W('Đơn vị' + Sep + 'Đường dẫn' + Sep + 'Dung lượng (byte)' + Sep + 'Trên đĩa (byte)' + Sep + 'Dung lượng' + Sep +
+    W('Đơn vị' + Sep + 'Tên hiển thị' + Sep + 'Nhóm' + Sep + 'Đường dẫn' + Sep + 'Dung lượng (byte)' + Sep + 'Trên đĩa (byte)' + Sep + 'Dung lượng' + Sep +
       '% tổng' + Sep + 'Số file' + Sep + 'Số thư mục' + Sep + 'Sửa gần nhất' + Sep + 'File cũ (byte)' + Sep +
-      'Thư mục không đọc được' + Sep + 'Ghi chú' + #13#10);
+      'Thư mục không đọc được' + Sep + 'Ghi chú' + Sep + 'So với lần trước (byte)' + #13#10);
     for i := 0 to High(U) do
     begin
       nm := U[i].Name;
@@ -917,14 +1116,182 @@ begin
       end;
       if U[i].Missing then
         note := 'Không tìm thấy thư mục';
-      line := CsvField(nm, Sep) + Sep + CsvField(U[i].Path, Sep) + Sep + IntToStr(U[i].Size) + Sep +
+      line := CsvField(nm, Sep) + Sep + CsvField(IfThen(U[i].IsRest, '', U[i].Title), Sep) + Sep +
+        CsvField(U[i].Group, Sep) + Sep + CsvField(U[i].Path, Sep) + Sep + IntToStr(U[i].Size) + Sep +
         IntToStr(U[i].Alloc) + Sep + CsvField(FmtSize(U[i].Size), Sep) + Sep + CsvField(FmtPct(U[i].Pct, 2), Sep) + Sep +
         IntToStr(U[i].Files) + Sep + IntToStr(U[i].Dirs) + Sep + FmtDate(U[i].MTime) + Sep + IntToStr(U[i].OldSize) + Sep +
-        IntToStr(U[i].Denied) + Sep + CsvField(note, Sep);
+        IntToStr(U[i].Denied) + Sep + CsvField(note, Sep) + Sep + IfThen(U[i].HasDelta, IntToStr(U[i].Delta), '');
       W(line + #13#10);
     end;
   finally
     f.Free;
+  end;
+end;
+
+type
+  TCrossCtx = record
+    Ref: TDateTime;
+    Cat, Age: array[0..High(CatDefs) + 1] of Int64;
+  end;
+  PCrossCtx = ^TCrossCtx;
+
+function CatIndex(const Ext: string): Integer;
+var
+  e: string;
+  i: Integer;
+begin
+  e := ' ' + LowerCase(Ext) + ' ';
+  if e <> '  ' then
+    for i := 0 to High(CatDefs) do
+      if Pos(e, CatDefs[i].Exts) > 0 then
+        Exit(i);
+  Result := High(CatDefs) + 1;   // Khác
+end;
+
+procedure VisitCross(Node: TDirNode; Data: Pointer);
+var
+  i: Integer;
+begin
+  with PCrossCtx(Data)^ do
+    for i := 0 to Node.FileCount - 1 do
+      if not Node.Files[i].Deleted then
+      begin
+        Inc(Cat[CatIndex(ExtOf(Node.Files[i].Name))], Node.Files[i].Size);
+        if Node.Files[i].MTime > 1 then
+          Inc(Age[AgeBucket(Ref - Node.Files[i].MTime)], Node.Files[i].Size);
+      end;
+end;
+
+procedure ComputeCross(Root: TDirNode; const Units: TUnitRowArray; RefDate: TDateTime; MaxCols: Integer;
+  out Cats, Ages: TCrossTab);
+var
+  dirs: TDirNodeArray;
+  names: array of string;
+  i, j, k, n, nc: Integer;
+  ctx: TCrossCtx;
+  catVals: array of array[0..High(CatDefs) + 1] of Int64;
+  ageVals: array of array[0..5] of Int64;
+  tot: array[0..High(CatDefs) + 1] of Int64;
+  order: array[0..High(CatDefs) + 1] of Integer;
+  useUnits: Boolean;
+  t: Integer;
+begin
+  Cats := Default(TCrossTab);
+  Ages := Default(TCrossTab);
+  dirs := nil;
+  names := nil;
+  useUnits := False;
+  for i := 0 to High(Units) do
+    if (Units[i].Dir <> nil) and not Units[i].Missing and not Units[i].Nested and not Units[i].IsRest then
+    begin
+      SetLength(dirs, Length(dirs) + 1);
+      dirs[High(dirs)] := Units[i].Dir;
+      SetLength(names, Length(dirs));
+      names[High(names)] := UnitLabel(Units[i]);
+      useUnits := True;
+    end;
+  if not useUnits then
+  begin
+    for i := 0 to Root.DirCount - 1 do
+    begin
+      SetLength(dirs, Length(dirs) + 1);
+      dirs[High(dirs)] := Root.Dirs[i];
+    end;
+    SortDirsBySize(dirs);
+    if Length(dirs) > 20 then
+      SetLength(dirs, 20);
+    SetLength(names, Length(dirs));
+    for i := 0 to High(dirs) do
+      names[i] := dirs[i].Name;
+  end;
+  n := Length(dirs);
+  if n = 0 then
+    Exit;
+  SetLength(catVals, n);
+  SetLength(ageVals, n);
+  FillChar(tot, SizeOf(tot), 0);
+  for i := 0 to n - 1 do
+  begin
+    FillChar(ctx, SizeOf(ctx), 0);
+    ctx.Ref := RefDate;
+    WalkDirs(dirs[i], @VisitCross, @ctx);
+    for k := 0 to High(CatDefs) + 1 do
+    begin
+      catVals[i][k] := ctx.Cat[k];
+      Inc(tot[k], ctx.Cat[k]);
+    end;
+    for k := 0 to 5 do
+      ageVals[i][k] := ctx.Age[k];
+  end;
+  // cột loại file: các nhóm lớn nhất, phần còn lại gộp vào "Khác"
+  for k := 0 to High(order) do
+    order[k] := k;
+  for k := 1 to High(order) do
+  begin
+    t := order[k];
+    j := k - 1;
+    while (j >= 0) and (tot[order[j]] < tot[t]) do
+    begin
+      order[j + 1] := order[j];
+      Dec(j);
+    end;
+    order[j + 1] := t;
+  end;
+  nc := 0;
+  for k := 0 to High(order) do
+    if (tot[order[k]] > 0) and (order[k] <= High(CatDefs)) and (nc < Max(2, MaxCols) - 1) then
+      Inc(nc);
+  Cats.Title := 'Dung lượng theo ' + IfThen(useUnits, 'đơn vị', 'thư mục') + ' × loại file';
+  Cats.RowHead := IfThen(useUnits, 'Đơn vị', 'Thư mục');
+  SetLength(Cats.Cols, nc + 1);
+  j := 0;
+  for k := 0 to High(order) do
+    if (tot[order[k]] > 0) and (order[k] <= High(CatDefs)) and (j < nc) then
+    begin
+      Cats.Cols[j] := CatDefs[order[k]].Name;
+      Inc(j);
+    end;
+  Cats.Cols[nc] := 'Khác';
+  SetLength(Cats.Rows, n);
+  SetLength(Cats.Vals, n, nc + 1);
+  SetLength(Cats.RowTotals, n);
+  SetLength(Cats.ColTotals, nc + 1);
+  for i := 0 to n - 1 do
+  begin
+    Cats.Rows[i] := names[i];
+    for k := 0 to High(CatDefs) + 1 do
+    begin
+      t := nc;   // mặc định gộp vào "Khác"
+      if k <= High(CatDefs) then
+        for j := 0 to nc - 1 do
+          if Cats.Cols[j] = CatDefs[k].Name then
+            t := j;
+      Inc(Cats.Vals[i][t], catVals[i][k]);
+      Inc(Cats.RowTotals[i], catVals[i][k]);
+      Inc(Cats.ColTotals[t], catVals[i][k]);
+      Inc(Cats.Total, catVals[i][k]);
+    end;
+  end;
+  // tuổi file
+  Ages.Title := 'Dung lượng theo ' + IfThen(useUnits, 'đơn vị', 'thư mục') + ' × tuổi file (lần sửa cuối)';
+  Ages.RowHead := Cats.RowHead;
+  SetLength(Ages.Cols, 6);
+  for k := 0 to 5 do
+    Ages.Cols[k] := AgeCaptions[k];
+  SetLength(Ages.Rows, n);
+  SetLength(Ages.Vals, n, 6);
+  SetLength(Ages.RowTotals, n);
+  SetLength(Ages.ColTotals, 6);
+  for i := 0 to n - 1 do
+  begin
+    Ages.Rows[i] := names[i];
+    for k := 0 to 5 do
+    begin
+      Ages.Vals[i][k] := ageVals[i][k];
+      Inc(Ages.RowTotals[i], ageVals[i][k]);
+      Inc(Ages.ColTotals[k], ageVals[i][k]);
+      Inc(Ages.Total, ageVals[i][k]);
+    end;
   end;
 end;
 
@@ -1002,7 +1369,12 @@ begin
   r.OldSize := oc.Size;
 
   if Prof.SecUnits and (Trim(Prof.Units) <> '') then
+  begin
     r.Units := ComputeUnits(Root, Prof.Units, Prof.UnitsRest, oc.Cutoff);
+    r.UnitGroups := ComputeUnitGroups(r.Units, Root.TotalSize);
+  end;
+  if Prof.SecCross then
+    ComputeCross(Root, r.Units, r.Generated, 8, r.CrossCats, r.CrossAges);
 
   // ---- nhận xét & khuyến nghị ----
   if AInfo.Partial then

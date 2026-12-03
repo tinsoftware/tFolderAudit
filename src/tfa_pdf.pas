@@ -14,7 +14,7 @@ procedure WritePdfReport(R: TReport; const FileName: string);
 implementation
 
 uses
-  Math, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets;
+  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets;
 
 type
   TFontKind = (fkBody, fkBold, fkHead, fkHeadBold);
@@ -490,6 +490,116 @@ var
     kpis[High(kpis)][1] := L;
   end;
 
+
+  function BarC(Rest: Boolean; K: Integer): LongWord;
+  begin
+    if Rest then Result := $94A3B8 else Result := PdfPalette[K mod Length(PdfPalette)];
+  end;
+
+  function TextC(Miss: Boolean): LongWord;
+  begin
+    if Miss then Result := CDanger else Result := CText;
+  end;
+
+  procedure PdfUnits(const U: TUnitRowArray; const Title: string; IsGroup: Boolean);
+  var
+    k: Integer;
+    hasDelta: Boolean;
+    nm: string;
+  begin
+    hasDelta := False;
+    for k := 0 to High(U) do
+      if U[k].HasDelta then
+        hasDelta := True;
+    Ensure(34);
+    Heading(Title);
+    CurTableTitle := Title;
+    if hasDelta then
+      cols := MkCols(['#', IfThen(IsGroup, 'Nhóm', 'Đơn vị'), 'Dung lượng', 'Lần trước', '% tổng', '', 'File', 'File cũ'],
+        [5, 33, 12, 12, 8, 11, 9, 10], [True, False, True, True, True, False, True, True], CW)
+    else
+      cols := MkCols(['#', IfThen(IsGroup, 'Nhóm', 'Đơn vị'), 'Dung lượng', '% tổng', '', 'File', 'File cũ', 'Sửa gần nhất'],
+        [5, 34, 12, 8, 12, 9, 10, 12], [True, False, True, True, False, True, True, True], CW);
+    Ensure(14);
+    TableHead(cols);
+    for k := 0 to High(U) do
+      with U[k] do
+      begin
+        if IsRest and not IsGroup then
+          nm := 'Phần còn lại (không thuộc đơn vị nào)'
+        else if Missing then
+          nm := UnitLabel(U[k]) + ' (không tìm thấy)'
+        else
+        begin
+          nm := UnitLabel(U[k]);
+          if (not IsGroup) and (Group <> '') then
+            nm := nm + ' · ' + Group;
+          if Denied > 0 then
+            nm := nm + Format(' (%s thư mục không đọc được)', [FmtInt(Denied)]);
+        end;
+        if hasDelta then
+          TableRow(cols, [IfThen(IsRest, '', IntToStr(k + 1)), nm, FmtSize(Size),
+            IfThen(HasDelta, FmtSizeDelta(Delta), 'mới'), FmtPct(Pct), '', FmtInt(Files), FmtSize(OldSize)], Odd(k), 5, Pct,
+            BarC(IsRest, k), TextC(Missing))
+        else
+          TableRow(cols, [IfThen(IsRest, '', IntToStr(k + 1)), nm, FmtSize(Size), FmtPct(Pct), '', FmtInt(Files),
+            FmtSize(OldSize), FmtDateOnly(MTime)], Odd(k), 4, Pct,
+            BarC(IsRest, k), TextC(Missing));
+      end;
+    CurCols := nil;
+  end;
+
+  procedure PdfCross(const X: TCrossTab);
+  var
+    r, c: Integer;
+    caps: array of string;
+    ws: array of Double;
+    rights: array of Boolean;
+    vals: array of string;
+  begin
+    if (Length(X.Rows) = 0) or (X.Total = 0) then
+      Exit;
+    Ensure(34);
+    Heading(X.Title);
+    CurTableTitle := X.Title;
+    SetLength(caps, Length(X.Cols) + 2);
+    SetLength(ws, Length(caps));
+    SetLength(rights, Length(caps));
+    caps[0] := X.RowHead;
+    ws[0] := 22;
+    rights[0] := False;
+    for c := 0 to High(X.Cols) do
+    begin
+      caps[c + 1] := X.Cols[c];
+      ws[c + 1] := 66 / Length(X.Cols);
+      rights[c + 1] := True;
+    end;
+    caps[High(caps)] := 'Tổng';
+    ws[High(ws)] := 12;
+    rights[High(rights)] := True;
+    cols := MkCols(caps, ws, rights, CW);
+    Ensure(14);
+    TableHead(cols);
+    SetLength(vals, Length(caps));
+    for r := 0 to High(X.Rows) do
+    begin
+      vals[0] := X.Rows[r];
+      for c := 0 to High(X.Cols) do
+        if X.Vals[r][c] = 0 then
+          vals[c + 1] := '–'
+        else
+          vals[c + 1] := FmtSize(X.Vals[r][c]);
+      vals[High(vals)] := FmtSize(X.RowTotals[r]);
+      TableRow(cols, vals, Odd(r));
+    end;
+    vals[0] := 'Tổng';
+    for c := 0 to High(X.Cols) do
+      vals[c + 1] := FmtSize(X.ColTotals[c]);
+    vals[High(vals)] := FmtSize(X.Total);
+    TableRow(cols, vals, True, -1, 0, 0, CInk);
+    CurCols := nil;
+  end;
+
 begin
   NewPage;
   // ---- băng thương hiệu ----
@@ -602,34 +712,49 @@ begin
     end;
   end;
 
-  // ---- theo đơn vị báo cáo ----
-  if R.P.SecUnits and (Length(R.Units) > 0) then
+  // ---- so sánh với lần quét trước ----
+  if R.P.SecCompare and R.CmpHas then
   begin
-    Heading(Format('Theo đơn vị báo cáo (%d)', [Length(R.Units)]));
-    CurTableTitle := 'Theo đơn vị báo cáo';
-    cols := MkCols(['#', 'Đơn vị', 'Dung lượng', '% tổng', '', 'File', 'File cũ', 'Sửa gần nhất'],
-      [5, 34, 12, 8, 12, 9, 10, 12], [True, False, True, True, False, True, True, True], CW);
-    Ensure(14);
-    TableHead(cols);
-    for i := 0 to High(R.Units) do
-      with R.Units[i] do
-      begin
-        if IsRest then
-          s := 'Phần còn lại (không thuộc đơn vị nào)'
-        else if Missing then
-          s := Name + ' (không tìm thấy)'
-        else if Denied > 0 then
-          s := Name + Format(' (%s thư mục không đọc được)', [FmtInt(Denied)])
-        else
-          s := Name;
-        if IsRest then
-          TableRow(cols, ['', s, FmtSize(Size), FmtPct(Pct), '', FmtInt(Files), FmtSize(OldSize), FmtDateOnly(MTime)],
-            Odd(i), 4, Pct, $94A3B8, $64748B)
-        else
-          TableRow(cols, [IntToStr(i + 1), s, FmtSize(Size), FmtPct(Pct), '', FmtInt(Files), FmtSize(OldSize),
-            FmtDateOnly(MTime)], Odd(i), 4, Pct, PdfPalette[i mod Length(PdfPalette)], RowClr(Missing, 1));
-      end;
-    CurCols := nil;
+    Heading('So sánh với lần quét trước');
+    Para(Format('Lần trước %s: %s, nay %s (%s) · file: trước %s, nay %s · thư mục: trước %s, nay %s',
+      [FmtDate(R.CmpTime), FmtSize(R.CmpSize), FmtSize(R.TotalSize), FmtSizeDelta(R.TotalSize - R.CmpSize),
+      FmtInt(R.CmpFiles), FmtInt(R.TotalFiles), FmtInt(R.CmpDirs), FmtInt(R.TotalDirs)]), CText);
+    if Length(R.CmpRows) > 0 then
+    begin
+      CurTableTitle := 'So sánh với lần quét trước';
+      cols := MkCols(['Thư mục (tới cấp 3)', 'Trước', 'Nay', 'Thay đổi', ''], [50, 14, 14, 14, 8],
+        [False, True, True, True, False], CW);
+      Ensure(14);
+      TableHead(cols);
+      for i := 0 to High(R.CmpRows) do
+        with R.CmpRows[i] do
+        begin
+          case Status of
+            csNew: s := 'mới';
+            csRemoved: s := 'đã xoá';
+          else
+            s := '';
+          end;
+          if After >= Before then
+            TableRow(cols, [Name, FmtSize(Before), FmtSize(After), FmtSizeDelta(After - Before), s], Odd(i), -1, 0, 0, CWarn)
+          else
+            TableRow(cols, [Name, FmtSize(Before), FmtSize(After), FmtSizeDelta(After - Before), s], Odd(i), -1, 0, 0, CGreen);
+        end;
+      CurCols := nil;
+    end;
+  end;
+
+  // ---- theo nhóm đơn vị & đơn vị báo cáo ----
+  if R.P.SecUnits and (Length(R.UnitGroups) > 0) then
+    PdfUnits(R.UnitGroups, Format('Theo nhóm đơn vị (%d)', [Length(R.UnitGroups)]), True);
+  if R.P.SecUnits and (Length(R.Units) > 0) then
+    PdfUnits(R.Units, Format('Theo đơn vị báo cáo (%d)', [Length(R.Units)]), False);
+
+  // ---- phân tích nhiều chiều ----
+  if R.P.SecCross then
+  begin
+    PdfCross(R.CrossCats);
+    PdfCross(R.CrossAges);
   end;
 
   // ---- cây thư mục ----
