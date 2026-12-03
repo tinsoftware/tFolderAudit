@@ -430,10 +430,13 @@ var
   i: Integer;
 begin
   i := IndexOf(AName);
-  if i < 0 then
-    Result := nil
-  else
-    Result := Items[i];
+  if i >= 0 then
+    Exit(Items[i]);
+  // hồ sơ mặc định tạo ở ngôn ngữ khác: "Tóm tắt cho lãnh đạo" ↔ "Executive summary"
+  for i := 0 to FItems.Count - 1 do
+    if SameText(_(Items[i].Name), AName) or SameText(Items[i].Name, _(AName)) then
+      Exit(Items[i]);
+  Result := nil;
 end;
 
 function TProfileList.Add(P: TReportProfile): Integer;

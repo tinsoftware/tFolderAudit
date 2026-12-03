@@ -71,7 +71,7 @@ function HeadExpand(const S, RootPath: string; T: TDateTime): string;
   end;
 
 begin
-  Result := S;
+  Result := _(S);   // chữ mặc định tạo ở ngôn ngữ khác (VD tiêu đề hồ sơ mặc định) → theo ngôn ngữ hiện tại
   if Pos('{', Result) = 0 then
     Exit;
   R('{name}', RootName(RootPath));

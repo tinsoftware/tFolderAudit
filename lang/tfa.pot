@@ -1514,7 +1514,7 @@ msgstr ""
 msgid "Ghi chú"
 msgstr ""
 
-#: src/tfa_perm.pas:175 src/tfa_profiles.pas:593
+#: src/tfa_perm.pas:175 src/tfa_profiles.pas:596
 msgid "Ma trận phân quyền thư mục"
 msgstr ""
 
@@ -2904,27 +2904,27 @@ msgstr ""
 msgid "Báo cáo dung lượng thư mục"
 msgstr ""
 
-#: src/tfa_profiles.pas:458
+#: src/tfa_profiles.pas:461
 msgid "Tóm tắt cho lãnh đạo"
 msgstr ""
 
-#: src/tfa_profiles.pas:459
+#: src/tfa_profiles.pas:462
 msgid "Báo cáo tóm tắt dung lượng lưu trữ"
 msgstr ""
 
-#: src/tfa_profiles.pas:471
+#: src/tfa_profiles.pas:474
 msgid "Dọn dẹp & lưu trữ"
 msgstr ""
 
-#: src/tfa_profiles.pas:472
+#: src/tfa_profiles.pas:475
 msgid "Báo cáo dữ liệu cần dọn dẹp, lưu trữ"
 msgstr ""
 
-#: src/tfa_profiles.pas:484
+#: src/tfa_profiles.pas:487
 msgid "Theo phòng ban"
 msgstr ""
 
-#: src/tfa_profiles.pas:485
+#: src/tfa_profiles.pas:488
 msgid "Báo cáo dung lượng theo phòng ban / đơn vị"
 msgstr ""
 

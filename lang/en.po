@@ -1514,7 +1514,7 @@ msgstr "Inaccessible folders"
 msgid "Ghi chú"
 msgstr "Notes"
 
-#: src/tfa_perm.pas:175 src/tfa_profiles.pas:593
+#: src/tfa_perm.pas:175 src/tfa_profiles.pas:596
 msgid "Ma trận phân quyền thư mục"
 msgstr "Folder permission matrix"
 
@@ -2906,27 +2906,27 @@ msgstr "Detailed for IT"
 msgid "Báo cáo dung lượng thư mục"
 msgstr "Folder storage report"
 
-#: src/tfa_profiles.pas:458
+#: src/tfa_profiles.pas:461
 msgid "Tóm tắt cho lãnh đạo"
 msgstr "Executive summary"
 
-#: src/tfa_profiles.pas:459
+#: src/tfa_profiles.pas:462
 msgid "Báo cáo tóm tắt dung lượng lưu trữ"
 msgstr "Storage summary report"
 
-#: src/tfa_profiles.pas:471
+#: src/tfa_profiles.pas:474
 msgid "Dọn dẹp & lưu trữ"
 msgstr "Cleanup & archiving"
 
-#: src/tfa_profiles.pas:472
+#: src/tfa_profiles.pas:475
 msgid "Báo cáo dữ liệu cần dọn dẹp, lưu trữ"
 msgstr "Data cleanup & archiving report"
 
-#: src/tfa_profiles.pas:484
+#: src/tfa_profiles.pas:487
 msgid "Theo phòng ban"
 msgstr "By department"
 
-#: src/tfa_profiles.pas:485
+#: src/tfa_profiles.pas:488
 msgid "Báo cáo dung lượng theo phòng ban / đơn vị"
 msgstr "Storage report by department / unit"
 
