@@ -433,6 +433,9 @@ def build():
 
 
 def main():
+    for st in (sys.stdout, sys.stderr):   # console Windows (cp1252) không in được tiếng Việt
+        if hasattr(st, 'reconfigure'):
+            st.reconfigure(encoding='utf-8', errors='replace')
     args = sys.argv[1:]
     if '--wrap' in args:
         do_wrap()
