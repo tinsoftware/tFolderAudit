@@ -1,0 +1,616 @@
+{ tFolderAudit – hồ sơ báo cáo (profile) & cài đặt ứng dụng.
+  Chế độ portable: nếu thư mục chứa tFolderAudit.exe ghi được (và không nằm trong Program Files)
+  thì cài đặt + hồ sơ lưu ngay cạnh exe; ngược lại lưu ở %APPDATA%\tinsoftware\tFolderAudit. }
+unit tfa_profiles;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, IniFiles;
+
+type
+
+  { TReportProfile }
+
+  TReportProfile = class
+  public
+    Name: string;
+    Title: string;          // tiêu đề báo cáo
+    Org: string;            // đơn vị / công ty
+    Author: string;         // người lập
+    LogoFile: string;       // logo đơn vị (PNG / JPG) – tuỳ chọn
+    Notes: string;          // ghi chú in ở cuối báo cáo
+    SecDrive: Boolean;      // tổng quan ổ đĩa
+    SecSummary: Boolean;    // tóm tắt
+    SecAdvice: Boolean;     // nhận xét & khuyến nghị
+    SecTree: Boolean;       // cây thư mục
+    SecTopDirs: Boolean;    // thư mục chứa nhiều dữ liệu nhất
+    SecTopFiles: Boolean;   // file lớn nhất
+    SecTypes: Boolean;      // theo loại file
+    SecAge: Boolean;        // theo tuổi file
+    SecDenied: Boolean;     // thư mục không đọc được
+    SecUnits: Boolean;      // theo đơn vị báo cáo (phòng ban…)
+    Units: string;          // thư mục làm đơn vị, tương đối so với gốc, ngăn cách ";" – "*" = mọi thư mục con, VD: A\*;B;C
+    UnitsRest: Boolean;     // thêm dòng "Phần còn lại" (dữ liệu không thuộc đơn vị nào)
+    TreeDepth: Integer;
+    TreeMinPct: Double;     // bỏ thư mục nhỏ hơn x% tổng
+    TopDirs: Integer;
+    TopFiles: Integer;
+    TopTypes: Integer;
+    OldYears: Integer;      // file cũ hơn N năm → gợi ý lưu trữ
+    WarnUsedPct: Integer;   // cảnh báo ổ đĩa dùng trên x%
+    ShowAlloc: Boolean;     // thêm cột "Trên đĩa"
+    Landscape: Boolean;     // PDF khổ ngang
+    CsvSep: Char;
+    constructor Create;
+    procedure Assign(Src: TReportProfile);
+    procedure LoadFromIni(Ini: TCustomIniFile; const Sec: string);
+    procedure SaveToIni(Ini: TCustomIniFile; const Sec: string);
+  end;
+
+  { TProfileList }
+
+  TProfileList = class
+  private
+    FItems: TList;
+    function GetItem(I: Integer): TReportProfile;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    procedure Clear;
+    function Count: Integer;
+    function Find(const AName: string): TReportProfile;
+    function IndexOf(const AName: string): Integer;
+    function Add(P: TReportProfile): Integer;
+    procedure Delete(I: Integer);
+    procedure LoadAll;
+    procedure SaveAll;
+    procedure AddDefaults;
+    property Items[I: Integer]: TReportProfile read GetItem; default;
+  end;
+
+  { TAppSettings }
+
+  TAppSettings = class
+  public
+    LastPath: string;
+    Recent: TStringList;
+    ShowFiles: Boolean;
+    ShellMenu: Boolean;     // hiện menu chuột phải của Windows
+    Threads: Integer;
+    Excludes: string;
+    LastProfile: string;
+    ExportDir: string;
+    FmtHtml, FmtPdf, FmtCsv, OpenAfter: Boolean;
+    WinLeft, WinTop, WinWidth, WinHeight: Integer;
+    WinMax: Boolean;
+    constructor Create;
+    destructor Destroy; override;
+    procedure Load;
+    procedure Save;
+    procedure AddRecent(const P: string);
+  end;
+
+function ConfigDir: string;
+function IsPortable: Boolean;
+function DefaultProfile: TReportProfile;
+
+implementation
+
+uses
+  tfa_fmt;
+
+var
+  GConfigDir: string = '';
+  GPortable: Boolean = False;
+
+function DirWritable(const Dir: string): Boolean;
+var
+  f: string;
+  h: THandle;
+begin
+  Result := False;
+  f := IncludeTrailingPathDelimiter(Dir) + '.tfa_write_test';
+  try
+    h := FileCreate(f);
+    if h <> THandle(-1) then
+    begin
+      FileClose(h);
+      DeleteFile(f);
+      Result := True;
+    end;
+  except
+    Result := False;
+  end;
+end;
+
+procedure ResolveConfigDir;
+var
+  exe, pf, pf86, app: string;
+begin
+  exe := ExtractFilePath(ParamStr(0));
+  pf := LowerCase(GetEnvironmentVariable('ProgramFiles'));
+  pf86 := LowerCase(GetEnvironmentVariable('ProgramFiles(x86)'));
+  GPortable := DirWritable(exe) and
+    not ((pf <> '') and (Pos(pf, LowerCase(exe)) = 1)) and
+    not ((pf86 <> '') and (Pos(pf86, LowerCase(exe)) = 1));
+  if GPortable then
+    GConfigDir := exe
+  else
+  begin
+    {$IFDEF WINDOWS}
+    app := GetEnvironmentVariable('APPDATA');
+    if app = '' then
+      app := GetUserDir;
+    GConfigDir := IncludeTrailingPathDelimiter(app) + 'tinsoftware' + PathDelim + 'tFolderAudit' + PathDelim;
+    {$ELSE}
+    GConfigDir := IncludeTrailingPathDelimiter(GetUserDir) + '.config' + PathDelim + 'tFolderAudit' + PathDelim;
+    {$ENDIF}
+    ForceDirectories(GConfigDir);
+  end;
+end;
+
+function ConfigDir: string;
+begin
+  if GConfigDir = '' then
+    ResolveConfigDir;
+  Result := IncludeTrailingPathDelimiter(GConfigDir);
+end;
+
+function IsPortable: Boolean;
+begin
+  if GConfigDir = '' then
+    ResolveConfigDir;
+  Result := GPortable;
+end;
+
+function ProfilesDir: string;
+begin
+  Result := ConfigDir + 'profiles' + PathDelim;
+end;
+
+{ TReportProfile }
+
+constructor TReportProfile.Create;
+begin
+  inherited Create;
+  Name := 'Chi tiết cho IT';
+  Title := 'Báo cáo dung lượng thư mục';
+  SecDrive := True;
+  SecSummary := True;
+  SecAdvice := True;
+  SecTree := True;
+  SecTopDirs := True;
+  SecTopFiles := True;
+  SecTypes := True;
+  SecAge := True;
+  SecDenied := True;
+  SecUnits := False;
+  Units := '*';
+  UnitsRest := True;
+  TreeDepth := 3;
+  TreeMinPct := 1;
+  TopDirs := 20;
+  TopFiles := 50;
+  TopTypes := 15;
+  OldYears := 2;
+  WarnUsedPct := 85;
+  ShowAlloc := True;
+  Landscape := False;
+  CsvSep := ';';
+end;
+
+procedure TReportProfile.Assign(Src: TReportProfile);
+begin
+  Name := Src.Name;
+  Title := Src.Title;
+  Org := Src.Org;
+  Author := Src.Author;
+  LogoFile := Src.LogoFile;
+  Notes := Src.Notes;
+  SecDrive := Src.SecDrive;
+  SecSummary := Src.SecSummary;
+  SecAdvice := Src.SecAdvice;
+  SecTree := Src.SecTree;
+  SecTopDirs := Src.SecTopDirs;
+  SecTopFiles := Src.SecTopFiles;
+  SecTypes := Src.SecTypes;
+  SecAge := Src.SecAge;
+  SecDenied := Src.SecDenied;
+  SecUnits := Src.SecUnits;
+  Units := Src.Units;
+  UnitsRest := Src.UnitsRest;
+  TreeDepth := Src.TreeDepth;
+  TreeMinPct := Src.TreeMinPct;
+  TopDirs := Src.TopDirs;
+  TopFiles := Src.TopFiles;
+  TopTypes := Src.TopTypes;
+  OldYears := Src.OldYears;
+  WarnUsedPct := Src.WarnUsedPct;
+  ShowAlloc := Src.ShowAlloc;
+  Landscape := Src.Landscape;
+  CsvSep := Src.CsvSep;
+end;
+
+procedure TReportProfile.LoadFromIni(Ini: TCustomIniFile; const Sec: string);
+var
+  s: string;
+begin
+  Name := Ini.ReadString(Sec, 'Name', Name);
+  Title := Ini.ReadString(Sec, 'Title', Title);
+  Org := Ini.ReadString(Sec, 'Org', Org);
+  Author := Ini.ReadString(Sec, 'Author', Author);
+  LogoFile := Ini.ReadString(Sec, 'LogoFile', LogoFile);
+  Notes := StringReplace(Ini.ReadString(Sec, 'Notes', ''), '\n', LineEnding, [rfReplaceAll]);
+  SecDrive := Ini.ReadBool(Sec, 'SecDrive', SecDrive);
+  SecSummary := Ini.ReadBool(Sec, 'SecSummary', SecSummary);
+  SecAdvice := Ini.ReadBool(Sec, 'SecAdvice', SecAdvice);
+  SecTree := Ini.ReadBool(Sec, 'SecTree', SecTree);
+  SecTopDirs := Ini.ReadBool(Sec, 'SecTopDirs', SecTopDirs);
+  SecTopFiles := Ini.ReadBool(Sec, 'SecTopFiles', SecTopFiles);
+  SecTypes := Ini.ReadBool(Sec, 'SecTypes', SecTypes);
+  SecAge := Ini.ReadBool(Sec, 'SecAge', SecAge);
+  SecDenied := Ini.ReadBool(Sec, 'SecDenied', SecDenied);
+  SecUnits := Ini.ReadBool(Sec, 'SecUnits', SecUnits);
+  Units := Ini.ReadString(Sec, 'Units', Units);
+  UnitsRest := Ini.ReadBool(Sec, 'UnitsRest', UnitsRest);
+  TreeDepth := Ini.ReadInteger(Sec, 'TreeDepth', TreeDepth);
+  TreeMinPct := StrToFloatDef(Ini.ReadString(Sec, 'TreeMinPct', ''), TreeMinPct, VNFmt);
+  TopDirs := Ini.ReadInteger(Sec, 'TopDirs', TopDirs);
+  TopFiles := Ini.ReadInteger(Sec, 'TopFiles', TopFiles);
+  TopTypes := Ini.ReadInteger(Sec, 'TopTypes', TopTypes);
+  OldYears := Ini.ReadInteger(Sec, 'OldYears', OldYears);
+  WarnUsedPct := Ini.ReadInteger(Sec, 'WarnUsedPct', WarnUsedPct);
+  ShowAlloc := Ini.ReadBool(Sec, 'ShowAlloc', ShowAlloc);
+  Landscape := Ini.ReadBool(Sec, 'Landscape', Landscape);
+  s := Ini.ReadString(Sec, 'CsvSep', CsvSep);
+  if s = 'tab' then
+    CsvSep := #9
+  else if s <> '' then
+    CsvSep := s[1];
+end;
+
+procedure TReportProfile.SaveToIni(Ini: TCustomIniFile; const Sec: string);
+begin
+  Ini.WriteString(Sec, 'Name', Name);
+  Ini.WriteString(Sec, 'Title', Title);
+  Ini.WriteString(Sec, 'Org', Org);
+  Ini.WriteString(Sec, 'Author', Author);
+  Ini.WriteString(Sec, 'LogoFile', LogoFile);
+  Ini.WriteString(Sec, 'Notes', StringReplace(StringReplace(Notes, #13#10, '\n', [rfReplaceAll]), #10, '\n', [rfReplaceAll]));
+  Ini.WriteBool(Sec, 'SecDrive', SecDrive);
+  Ini.WriteBool(Sec, 'SecSummary', SecSummary);
+  Ini.WriteBool(Sec, 'SecAdvice', SecAdvice);
+  Ini.WriteBool(Sec, 'SecTree', SecTree);
+  Ini.WriteBool(Sec, 'SecTopDirs', SecTopDirs);
+  Ini.WriteBool(Sec, 'SecTopFiles', SecTopFiles);
+  Ini.WriteBool(Sec, 'SecTypes', SecTypes);
+  Ini.WriteBool(Sec, 'SecAge', SecAge);
+  Ini.WriteBool(Sec, 'SecDenied', SecDenied);
+  Ini.WriteBool(Sec, 'SecUnits', SecUnits);
+  Ini.WriteString(Sec, 'Units', Units);
+  Ini.WriteBool(Sec, 'UnitsRest', UnitsRest);
+  Ini.WriteInteger(Sec, 'TreeDepth', TreeDepth);
+  Ini.WriteString(Sec, 'TreeMinPct', FormatFloat('0.##', TreeMinPct, VNFmt));
+  Ini.WriteInteger(Sec, 'TopDirs', TopDirs);
+  Ini.WriteInteger(Sec, 'TopFiles', TopFiles);
+  Ini.WriteInteger(Sec, 'TopTypes', TopTypes);
+  Ini.WriteInteger(Sec, 'OldYears', OldYears);
+  Ini.WriteInteger(Sec, 'WarnUsedPct', WarnUsedPct);
+  Ini.WriteBool(Sec, 'ShowAlloc', ShowAlloc);
+  Ini.WriteBool(Sec, 'Landscape', Landscape);
+  if CsvSep = #9 then
+    Ini.WriteString(Sec, 'CsvSep', 'tab')
+  else
+    Ini.WriteString(Sec, 'CsvSep', CsvSep);
+end;
+
+function DefaultProfile: TReportProfile;
+begin
+  Result := TReportProfile.Create;
+end;
+
+{ TProfileList }
+
+constructor TProfileList.Create;
+begin
+  inherited Create;
+  FItems := TList.Create;
+end;
+
+destructor TProfileList.Destroy;
+begin
+  Clear;
+  FItems.Free;
+  inherited Destroy;
+end;
+
+procedure TProfileList.Clear;
+var
+  i: Integer;
+begin
+  for i := 0 to FItems.Count - 1 do
+    TReportProfile(FItems[i]).Free;
+  FItems.Clear;
+end;
+
+function TProfileList.GetItem(I: Integer): TReportProfile;
+begin
+  Result := TReportProfile(FItems[I]);
+end;
+
+function TProfileList.Count: Integer;
+begin
+  Result := FItems.Count;
+end;
+
+function TProfileList.IndexOf(const AName: string): Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to FItems.Count - 1 do
+    if SameText(Items[i].Name, AName) then
+      Exit(i);
+  Result := -1;
+end;
+
+function TProfileList.Find(const AName: string): TReportProfile;
+var
+  i: Integer;
+begin
+  i := IndexOf(AName);
+  if i < 0 then
+    Result := nil
+  else
+    Result := Items[i];
+end;
+
+function TProfileList.Add(P: TReportProfile): Integer;
+begin
+  Result := FItems.Add(P);
+end;
+
+procedure TProfileList.Delete(I: Integer);
+begin
+  Items[I].Free;
+  FItems.Delete(I);
+end;
+
+procedure TProfileList.AddDefaults;
+var
+  p: TReportProfile;
+begin
+  p := TReportProfile.Create;   // Chi tiết cho IT: đủ mục
+  Add(p);
+
+  p := TReportProfile.Create;
+  p.Name := 'Tóm tắt cho lãnh đạo';
+  p.Title := 'Báo cáo tóm tắt dung lượng lưu trữ';
+  p.SecTree := True;
+  p.TreeDepth := 1;
+  p.TreeMinPct := 2;
+  p.SecTopDirs := False;
+  p.SecTopFiles := False;
+  p.SecDenied := False;
+  p.TopTypes := 8;
+  p.ShowAlloc := False;
+  Add(p);
+
+  p := TReportProfile.Create;
+  p.Name := 'Dọn dẹp & lưu trữ';
+  p.Title := 'Báo cáo dữ liệu cần dọn dẹp, lưu trữ';
+  p.SecDrive := True;
+  p.SecTree := False;
+  p.SecTopDirs := True;
+  p.TopDirs := 30;
+  p.SecTopFiles := True;
+  p.TopFiles := 100;
+  p.SecDenied := False;
+  p.OldYears := 2;
+  Add(p);
+
+  p := TReportProfile.Create;
+  p.Name := 'Theo phòng ban';
+  p.Title := 'Báo cáo dung lượng theo phòng ban / đơn vị';
+  p.SecUnits := True;
+  p.Units := '*';
+  p.SecTree := False;
+  p.SecTopDirs := False;
+  p.SecTopFiles := True;
+  p.TopFiles := 20;
+  p.SecTypes := True;
+  p.TopTypes := 8;
+  p.SecDenied := False;
+  p.ShowAlloc := False;
+  Add(p);
+end;
+
+procedure TProfileList.LoadAll;
+var
+  sr: TSearchRec;
+  ini: TMemIniFile;
+  p: TReportProfile;
+  dir: string;
+begin
+  Clear;
+  dir := ProfilesDir;
+  if FindFirst(dir + '*.ini', faAnyFile, sr) = 0 then
+  begin
+    repeat
+      ini := TMemIniFile.Create(dir + sr.Name);
+      try
+        p := TReportProfile.Create;
+        p.LoadFromIni(ini, 'profile');
+        if Find(p.Name) = nil then
+          Add(p)
+        else
+          p.Free;
+      finally
+        ini.Free;
+      end;
+    until FindNext(sr) <> 0;
+    FindClose(sr);
+  end;
+  if Count = 0 then
+  begin
+    AddDefaults;
+    SaveAll;
+  end;
+end;
+
+procedure TProfileList.SaveAll;
+var
+  i: Integer;
+  ini: TMemIniFile;
+  dir: string;
+  sr: TSearchRec;
+  keep: TStringList;
+  fn: string;
+begin
+  dir := ProfilesDir;
+  ForceDirectories(dir);
+  keep := TStringList.Create;
+  try
+    for i := 0 to Count - 1 do
+    begin
+      fn := SafeFileName(Items[i].Name) + '.ini';
+      keep.Add(LowerCase(fn));
+      ini := TMemIniFile.Create(dir + fn);
+      try
+        ini.Clear;
+        Items[i].SaveToIni(ini, 'profile');
+        ini.UpdateFile;
+      finally
+        ini.Free;
+      end;
+    end;
+    // xoá file hồ sơ đã bị xoá khỏi danh sách
+    if FindFirst(dir + '*.ini', faAnyFile, sr) = 0 then
+    begin
+      repeat
+        if keep.IndexOf(LowerCase(sr.Name)) < 0 then
+          DeleteFile(dir + sr.Name);
+      until FindNext(sr) <> 0;
+      FindClose(sr);
+    end;
+  finally
+    keep.Free;
+  end;
+end;
+
+{ TAppSettings }
+
+constructor TAppSettings.Create;
+begin
+  inherited Create;
+  Recent := TStringList.Create;
+  ShowFiles := True;
+  ShellMenu := True;
+  Threads := 0;
+  FmtHtml := True;
+  FmtPdf := True;
+  FmtCsv := False;
+  OpenAfter := True;
+  WinWidth := 1180;
+  WinHeight := 760;
+  WinLeft := -1;
+  WinTop := -1;
+end;
+
+destructor TAppSettings.Destroy;
+begin
+  Recent.Free;
+  inherited Destroy;
+end;
+
+procedure TAppSettings.Load;
+var
+  ini: TMemIniFile;
+  i, n: Integer;
+  s: string;
+begin
+  ini := TMemIniFile.Create(ConfigDir + 'tFolderAudit.ini');
+  try
+    LastPath := ini.ReadString('app', 'LastPath', '');
+    ShowFiles := ini.ReadBool('app', 'ShowFiles', ShowFiles);
+    ShellMenu := ini.ReadBool('app', 'ShellMenu', ShellMenu);
+    Threads := ini.ReadInteger('scan', 'Threads', Threads);
+    Excludes := ini.ReadString('scan', 'Excludes', Excludes);
+    LastProfile := ini.ReadString('report', 'LastProfile', '');
+    ExportDir := ini.ReadString('report', 'ExportDir', '');
+    FmtHtml := ini.ReadBool('report', 'Html', FmtHtml);
+    FmtPdf := ini.ReadBool('report', 'Pdf', FmtPdf);
+    FmtCsv := ini.ReadBool('report', 'Csv', FmtCsv);
+    OpenAfter := ini.ReadBool('report', 'OpenAfter', OpenAfter);
+    WinLeft := ini.ReadInteger('window', 'Left', WinLeft);
+    WinTop := ini.ReadInteger('window', 'Top', WinTop);
+    WinWidth := ini.ReadInteger('window', 'Width', WinWidth);
+    WinHeight := ini.ReadInteger('window', 'Height', WinHeight);
+    WinMax := ini.ReadBool('window', 'Max', WinMax);
+    Recent.Clear;
+    n := ini.ReadInteger('recent', 'Count', 0);
+    for i := 0 to n - 1 do
+    begin
+      s := ini.ReadString('recent', 'P' + IntToStr(i), '');
+      if s <> '' then
+        Recent.Add(s);
+    end;
+  finally
+    ini.Free;
+  end;
+end;
+
+procedure TAppSettings.Save;
+var
+  ini: TMemIniFile;
+  i: Integer;
+begin
+  try
+    ini := TMemIniFile.Create(ConfigDir + 'tFolderAudit.ini');
+    try
+      ini.WriteString('app', 'LastPath', LastPath);
+      ini.WriteBool('app', 'ShowFiles', ShowFiles);
+      ini.WriteBool('app', 'ShellMenu', ShellMenu);
+      ini.WriteInteger('scan', 'Threads', Threads);
+      ini.WriteString('scan', 'Excludes', Excludes);
+      ini.WriteString('report', 'LastProfile', LastProfile);
+      ini.WriteString('report', 'ExportDir', ExportDir);
+      ini.WriteBool('report', 'Html', FmtHtml);
+      ini.WriteBool('report', 'Pdf', FmtPdf);
+      ini.WriteBool('report', 'Csv', FmtCsv);
+      ini.WriteBool('report', 'OpenAfter', OpenAfter);
+      ini.WriteInteger('window', 'Left', WinLeft);
+      ini.WriteInteger('window', 'Top', WinTop);
+      ini.WriteInteger('window', 'Width', WinWidth);
+      ini.WriteInteger('window', 'Height', WinHeight);
+      ini.WriteBool('window', 'Max', WinMax);
+      ini.EraseSection('recent');
+      ini.WriteInteger('recent', 'Count', Recent.Count);
+      for i := 0 to Recent.Count - 1 do
+        ini.WriteString('recent', 'P' + IntToStr(i), Recent[i]);
+      ini.UpdateFile;
+    finally
+      ini.Free;
+    end;
+  except
+    // thư mục chỉ đọc – bỏ qua
+  end;
+end;
+
+procedure TAppSettings.AddRecent(const P: string);
+var
+  i: Integer;
+begin
+  if P = '' then
+    Exit;
+  i := Recent.IndexOf(P);
+  if i >= 0 then
+    Recent.Delete(i);
+  Recent.Insert(0, P);
+  while Recent.Count > 12 do
+    Recent.Delete(Recent.Count - 1);
+end;
+
+end.

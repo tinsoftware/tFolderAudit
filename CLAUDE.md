@@ -1,0 +1,48 @@
+# tFolderAudit – quy ước khi phát triển
+
+> Gọi tắt khi trao đổi với AI: **tfa**. Giao diện, báo cáo, commit, tài liệu luôn ghi tên thật **tFolderAudit**.
+> Thương hiệu & quy tắc chung hệ sinh thái tinsoftware: skill **TS-SKILL** (`.claude/skills/ts-skill/SKILL.md`, bản gốc ở repo
+> `tinsoftware/tVietCalendar` – sửa bên đó trước rồi chép sang), tóm tắt `docs/BRAND.md`, `docs/DESIGN.md`.
+
+## Ghi nhớ – vai trò của Claude (người dùng dặn)
+
+- Ý tưởng người dùng đưa ra là **góc nhìn cá nhân**. Claude phải **tư vấn** để làm cho hợp lý và chuẩn: thuật ngữ đúng chuẩn
+  ngành IT / quản trị hệ thống nhưng **thân thiện với người dùng**, bố cục & quy trình như các tool chuyên nghiệp (TreeSize,
+  WizTree, SolarWinds Permissions Analyzer, Netwrix…), đề xuất cách tốt hơn khi thấy ý tưởng chưa ổn – không làm máy móc.
+- Mục tiêu **ra thị trường quốc tế**: mọi chữ trên giao diện / báo cáo phải dịch được (chuẩn bị i18n – tiếng Việt + tiếng Anh
+  trước), thuật ngữ tiếng Anh theo chuẩn Microsoft / NTFS (VD: *Report units*, *Allocated size*, *Effective permissions*,
+  *Inheritance*, *Owner*), định dạng số / ngày theo ngôn ngữ, tên file báo cáo không dấu khi cần, không cứng múi giờ.
+- Kết hợp các skill thương hiệu tinsoftware để có **bản sắc riêng**: chữ **t** đỏ `#F87171` (nền sáng) / vàng `#FDE047`
+  (nền tối) + phần còn lại xanh `#3d9bff`; phông Chakra Petch (tiêu đề, số) + Exo 2 (nội dung); biểu tượng Lucide;
+  nút chính viết HOA; nhà phát triển "tinsoftware" (https://tinsoftware.net · tinsoftware89@gmail.com).
+- Tên miền ngắn `F.tinsoftware.net` mới là **đề xuất** (chưa dùng).
+
+## Sản phẩm
+
+- Tool desktop **portable** cho IT hệ thống: Windows 7 / Server 2008 R2 trở lên (kể cả Server Core qua dòng lệnh), Mac sau.
+  Lazarus / Free Pascal, một file exe, không runtime.
+- **GĐ1 – Dung lượng** (đã làm): quét đa luồng (SeBackupPrivilege khi chạy Admin), cây kiểu TreeSize, xoá (Thùng rác /
+  vĩnh viễn), menu chuột phải riêng + menu Explorer thật (`IContextMenu`), **đơn vị báo cáo** (thư mục làm "khoá" của báo cáo,
+  VD từng phòng ban: `Kế toán;Kinh doanh\*;Dự án\2026\*`), bộ hồ sơ báo cáo, xuất HTML / PDF / CSV, bản dòng lệnh.
+- **GĐ2 – Phân quyền** (chưa làm): ma trận quyền NTFS, chỉ hiện ngoại lệ, quyền thực tế qua nhóm lồng nhau (Active Directory),
+  Share + NTFS. **Chỉ đọc – không sửa quyền.** Báo cáo dùng chung hồ sơ & đơn vị báo cáo.
+- Đề xuất sau: tìm file trùng (hash), thư mục rỗng, so sánh 2 lần quét (tăng trưởng), lịch quét + gửi báo cáo, i18n EN.
+
+## Quy ước mã
+
+- Giao diện dựng bằng code (không .lfm); DPI: `S()`; màu / phông / biểu tượng: `src/tfa_ui.pas`, hằng thương hiệu `src/tfa_brand.pas`.
+- Biểu tượng Lucide đóng gói sẵn trong `assets/tfa_assets.res` – **dùng biểu tượng mới phải thêm tên vào `ICONS`
+  trong `scripts/gen_assets.py` rồi chạy `scripts/build-assets.sh`** (commit cả `.res`).
+- Lõi (quét, báo cáo, HTML/PDF/CSV, CLI) không phụ thuộc LCL để bản `tFolderAudit-cli.exe` gọn và chạy Server Core.
+- TLabel hiển thị đường dẫn / chữ có `&` → `ShowAccelChar := False`; caption có `&` viết `&&`.
+- Unit dùng `Windows` ở phần implementation thì gọi `Types.Rect`, `Graphics.TBitmap` (tránh trùng tên).
+- Thêm mục vào hồ sơ báo cáo: sửa `TReportProfile` (Create / Assign / Load / Save), trình sửa `tfa_profileform.pas`,
+  HTML + PDF + (CSV nếu có), tuỳ chọn CLI.
+
+## Kiểm tra
+
+- Linux: `lazbuild --ws=gtk2 tfa.lpi`; chạy thử giao diện `xvfb-run` + `TFA_DEMO=units|files|types|ages|export|profiles|about`
+  (quét xong tự mở thẻ / hộp thoại để chụp ảnh).
+- Windows (build chéo): `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi`; bản dòng lệnh
+  `fpc -Twin64 -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr`.
+- CI `.github/workflows/build.yml`: build trên Windows thật, chạy thử dòng lệnh, chụp ảnh giao diện, đóng gói zip portable.

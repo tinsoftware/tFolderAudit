@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- tFolderAudit: lục giác nhận diện tinsoftware (vàng → xanh) + thư mục đỏ có biểu đồ dung lượng -->
+  <defs>
+    <linearGradient id="g" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FDE047"/>
+      <stop offset="0.5" stop-color="#9FC3D0"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <path d="M128 14 L226.7 71 L226.7 185 L128 242 L29.3 185 L29.3 71 Z" fill="none" stroke="url(#g)" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M66 92 a8 8 0 0 1 8-8 h34 l12 13 h62 a8 8 0 0 1 8 8 v72 a8 8 0 0 1 -8 8 h-108 a8 8 0 0 1 -8-8 Z" fill="#F87171"/>
+  <rect x="88" y="138" width="16" height="32" rx="3" fill="#fff"/>
+  <rect x="120" y="118" width="16" height="52" rx="3" fill="#fff"/>
+  <rect x="152" y="128" width="16" height="42" rx="3" fill="#FDE047"/>
+</svg>

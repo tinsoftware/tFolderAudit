@@ -1,0 +1,2453 @@
+{ tFolderAudit – cửa sổ chính: quét ổ đĩa / thư mục, cây dung lượng (giống TreeSize), sắp xếp, xoá,
+  menu chuột phải (mục riêng + menu Windows), top file, theo loại, theo tuổi, thư mục không đọc được. }
+unit tfa_main;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
+  Clipbrd, Types, LazUTF8, laz.VirtualTrees,
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu;
+
+type
+  TNodeKind = (nkDir, nkFile);
+
+  TNodeData = record
+    Kind: TNodeKind;
+    Dir: TDirNode;
+    Idx: Integer;       // chỉ số file trong Dir.Files; với danh sách: chỉ số dòng
+  end;
+  PNodeData = ^TNodeData;
+
+  TSelItem = record
+    Kind: TNodeKind;
+    Dir: TDirNode;
+    Idx: Integer;
+    Path: string;
+  end;
+  TSelItems = array of TSelItem;
+
+  { TMainForm }
+
+  TMainForm = class(TForm)
+  private
+    FSettings: TAppSettings;
+    FProfiles: TProfileList;
+    FRoot: TDirNode;
+    FJob: TScanJob;
+    FRescanJob: TScanJob;
+    FRescanTarget: TDirNode;
+    FInfo: TScanInfo;
+    FTopRefs: TFileRefArray;
+    FTypes, FCats, FAges: TStatRowArray;
+    FDenied: TStringList;
+    FPendingCheck: TStringList;
+    FCheckRounds: Integer;
+    FAutoScanPath: string;
+    FMenuSource: TBaseVirtualTree;
+    FMenuItems: TSelItems;
+    FShown: Boolean;
+    Header: TTfaHeader;
+    BtnAdmin, BtnProfiles, BtnExport, BtnAbout: TTfaButton;
+    Tool: TPanel;
+    LblPath: TLabel;
+    CbPath: TComboBox;
+    BtnDrives, BtnBrowse, BtnScan, BtnStop: TTfaButton;
+    InfoBar: TPanel;
+    LblSum, LblSum2: TLabel;
+    Usage: TTfaUsageBar;
+    Pages: TPageControl;
+    TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsPerm: TTabSheet;
+    UnitsBar: TPanel;
+    CbUnitProf: TComboBox;
+    LblUnits: TLabel;
+    BtnUnitEdit: TTfaButton;
+    LvUnits: TLazVirtualStringTree;
+    FUnits: TUnitRowArray;
+    TreeBar: TPanel;
+    ChkFiles, ChkShell: TCheckBox;
+    LblHint: TLabel;
+    Tree, LvFiles, LvTypes, LvAges, LvDenied: TLazVirtualStringTree;
+    StatusBar: TPanel;
+    LblStatus: TLabel;
+    Prog: TProgressBar;
+    Timer, CheckTimer: TTimer;
+    TreeImages, TabImages: TImageList;
+    DrivesMenu: TPopupMenu;
+    procedure BuildUI;
+    function NewTree(AParent: TWinControl; Hierarchical: Boolean): TLazVirtualStringTree;
+    procedure AddCol(T: TLazVirtualStringTree; const Cap: string; W: Integer; Right: Boolean);
+    procedure LayoutHeader(Sender: TObject);
+    procedure LayoutTool(Sender: TObject);
+    procedure LayoutInfo(Sender: TObject);
+    procedure LayoutStatus(Sender: TObject);
+    procedure UpdateAdminButton;
+    // quét
+    procedure StartScan(const APath: string);
+    procedure StopScan;
+    procedure TimerTick(Sender: TObject);
+    procedure ScanFinished;
+    procedure ClearResults;
+    procedure FillResults;
+    procedure RefreshDerived;
+    procedure ClearLists;
+    procedure UpdateSummary;
+    procedure UpdateDrive(const APath: string);
+    procedure SetBusy(B: Boolean);
+    // cây
+    procedure TreeInitNode(Sender: TBaseVirtualTree; ParentNode, Node: PVirtualNode;
+      var InitialStates: TVirtualNodeInitStates);
+    procedure TreeInitChildren(Sender: TBaseVirtualTree; Node: PVirtualNode; var ChildCount: Cardinal);
+    procedure TreeGetText(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex;
+      TextType: TVSTTextType; var CellText: String);
+    procedure TreeGetImage(Sender: TBaseVirtualTree; Node: PVirtualNode; Kind: TVTImageKind;
+      Column: TColumnIndex; var Ghosted: Boolean; var ImageIndex: Integer);
+    procedure TreeCompare(Sender: TBaseVirtualTree; Node1, Node2: PVirtualNode; Column: TColumnIndex;
+      var Result: Integer);
+    procedure TreeBeforeCellPaint(Sender: TBaseVirtualTree; TargetCanvas: TCanvas; Node: PVirtualNode;
+      Column: TColumnIndex; CellPaintMode: TVTCellPaintMode; CellRect: TRect; var ContentRect: TRect);
+    procedure TreePaintText(Sender: TBaseVirtualTree; const TargetCanvas: TCanvas; Node: PVirtualNode;
+      Column: TColumnIndex; TextType: TVSTTextType);
+    procedure TreeGetHint(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex;
+      var LineBreakStyle: TVTTooltipLineBreakStyle; var HintText: String);
+    procedure AnyHeaderClick(Sender: TVTHeader; HitInfo: TVTHeaderHitInfo);
+    procedure AnyMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure AnyKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure AnyDblClick(Sender: TObject);
+    // danh sách
+    procedure ListInitNode(Sender: TBaseVirtualTree; ParentNode, Node: PVirtualNode;
+      var InitialStates: TVirtualNodeInitStates);
+    procedure ListGetText(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex;
+      TextType: TVSTTextType; var CellText: String);
+    procedure ListGetImage(Sender: TBaseVirtualTree; Node: PVirtualNode; Kind: TVTImageKind;
+      Column: TColumnIndex; var Ghosted: Boolean; var ImageIndex: Integer);
+    procedure ListCompare(Sender: TBaseVirtualTree; Node1, Node2: PVirtualNode; Column: TColumnIndex;
+      var Result: Integer);
+    procedure ListBeforeCellPaint(Sender: TBaseVirtualTree; TargetCanvas: TCanvas; Node: PVirtualNode;
+      Column: TColumnIndex; CellPaintMode: TVTCellPaintMode; CellRect: TRect; var ContentRect: TRect);
+    // lệnh
+    function GatherSelection(Src: TBaseVirtualTree; Focus: PVirtualNode): TSelItems;
+    procedure ShowContextMenu(Src: TBaseVirtualTree; const ScreenPt: TPoint);
+    procedure MenuPicked(Id: Integer);
+    procedure RunCommand(Id: Integer; const Items: TSelItems);
+    procedure DeleteItems(const Items: TSelItems; Permanent: Boolean);
+    procedure RemoveMissing(Paths: TStrings);
+    procedure RemoveTreeNodesFor(Kind: TNodeKind; D: TDirNode; Idx: Integer);
+    function FindByPath(const P: string; out D: TDirNode; out Idx: Integer): Boolean;
+    function FindVNode(D: TDirNode): PVirtualNode;
+    procedure RescanBranch(D: TDirNode);
+    procedure RescanFinished;
+    procedure CheckTimerTick(Sender: TObject);
+    procedure ReportFor(D: TDirNode);
+    function UnitProfile: TReportProfile;
+    procedure FillUnitProfiles;
+    procedure RefreshUnits;
+    procedure UnitProfChange(Sender: TObject);
+    procedure UnitEditClick(Sender: TObject);
+    procedure AddUnit(D: TDirNode; Children: Boolean);
+    procedure LayoutUnitsBar(Sender: TObject);
+    // nút
+    procedure BtnScanClick(Sender: TObject);
+    procedure BtnStopClick(Sender: TObject);
+    procedure BtnBrowseClick(Sender: TObject);
+    procedure BtnDrivesClick(Sender: TObject);
+    procedure DriveItemClick(Sender: TObject);
+    procedure BtnAdminClick(Sender: TObject);
+    procedure BtnProfilesClick(Sender: TObject);
+    procedure BtnExportClick(Sender: TObject);
+    procedure BtnAboutClick(Sender: TObject);
+    procedure ChkFilesChange(Sender: TObject);
+    procedure ChkShellChange(Sender: TObject);
+    procedure CbPathKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure FormShowHandler(Sender: TObject);
+    procedure DemoStep;
+    procedure DemoTimer(Sender: TObject);
+    procedure FormKeyDownHandler(Sender: TObject; var Key: Word; Shift: TShiftState);
+  public
+    constructor Create(TheOwner: TComponent); override;
+    destructor Destroy; override;
+  end;
+
+var
+  MainForm: TMainForm;
+
+implementation
+
+uses
+  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform;
+
+const
+  // ảnh trong cây
+  imFolder = 0;
+  imFile = 1;
+  imDrive = 2;
+  imDenied = 3;
+  imLink = 4;
+  // lệnh menu
+  cmOpen = 1;
+  cmReveal = 2;
+  cmCopyPath = 3;
+  cmScanHere = 4;
+  cmRescan = 5;
+  cmReport = 6;
+  cmCmd = 7;
+  cmPowerShell = 8;
+  cmRecycle = 9;
+  cmDelete = 10;
+  cmProps = 11;
+  cmExpandAll = 12;
+  cmUnitAdd = 13;
+  cmUnitChildren = 14;
+
+{ TMainForm }
+
+constructor TMainForm.Create(TheOwner: TComponent);
+var
+  i: Integer;
+begin
+  inherited CreateNew(TheOwner, 1);
+  FSettings := TAppSettings.Create;
+  FSettings.Load;
+  FProfiles := TProfileList.Create;
+  FProfiles.LoadAll;
+  FDenied := TStringList.Create;
+  FPendingCheck := TStringList.Create;
+  if IsElevated then
+    EnableBackupPrivilege;
+  BuildUI;
+  // tham số dòng lệnh: tFolderAudit.exe "D:\Thư mục" → quét luôn
+  for i := 1 to ParamCount do
+    if (Copy(ParamStr(i), 1, 1) <> '-') {$IFDEF WINDOWS}and (Copy(ParamStr(i), 1, 1) <> '/'){$ENDIF} then
+    begin
+      FAutoScanPath := ParamStr(i);
+      Break;
+    end;
+end;
+
+destructor TMainForm.Destroy;
+begin
+  Timer.Enabled := False;
+  CheckTimer.Enabled := False;
+  FreeAndNil(FJob);
+  FreeAndNil(FRescanJob);
+  ClearLists;
+  Tree.Clear;
+  FreeAndNil(FRoot);
+  FDenied.Free;
+  FPendingCheck.Free;
+  FProfiles.Free;
+  FSettings.Free;
+  inherited Destroy;
+end;
+
+procedure TMainForm.AddCol(T: TLazVirtualStringTree; const Cap: string; W: Integer; Right: Boolean);
+begin
+  with T.Header.Columns.Add do
+  begin
+    Text := Cap;
+    Width := S(W);
+    MinWidth := S(40);
+    if Right then
+      Alignment := taRightJustify;
+    Options := Options + [coAllowClick, coResizable];
+  end;
+end;
+
+function TMainForm.NewTree(AParent: TWinControl; Hierarchical: Boolean): TLazVirtualStringTree;
+begin
+  Result := TLazVirtualStringTree.Create(Self);
+  Result.Parent := AParent;
+  Result.Align := alClient;
+  Result.BorderStyle := bsNone;
+  Result.NodeDataSize := SizeOf(TNodeData);
+  Result.DefaultNodeHeight := S(24);
+  Result.Header.Height := S(28);
+  Result.Header.Options := [hoVisible, hoColumnResize, hoHotTrack, hoShowSortGlyphs, hoDblClickResize, hoShowHint];
+  Result.Header.Font.Name := UIFontHead;
+  Result.Header.Font.Style := [fsBold];
+  Result.Header.ParentFont := False;
+  Result.Font.Name := UIFontBody;
+  Result.Font.Size := 9;
+  Result.TreeOptions.PaintOptions := [toShowButtons, toShowRoot, toThemeAware, toUseBlendedImages, toHotTrack,
+    toUseExplorerTheme, toHideFocusRect];
+  if not Hierarchical then
+    Result.TreeOptions.PaintOptions := Result.TreeOptions.PaintOptions - [toShowButtons, toShowRoot];
+  Result.TreeOptions.SelectionOptions := [toFullRowSelect, toMultiSelect, toRightClickSelect];
+  Result.TreeOptions.MiscOptions := [toFullRepaintOnResize, toToggleOnDblClick, toWheelPanning, toInitOnSave];
+  Result.TreeOptions.AutoOptions := [toAutoSort, toAutoScrollOnExpand, toAutoDeleteMovedNodes, toAutoChangeScale];
+  Result.Header.SortDirection := sdDescending;
+  Result.HintMode := hmTooltip;
+  Result.ShowHint := True;
+  Result.Indent := S(16);
+  Result.OnHeaderClick := @AnyHeaderClick;
+  Result.OnMouseUp := @AnyMouseUp;
+  Result.OnKeyDown := @AnyKeyDown;
+  Result.OnDblClick := @AnyDblClick;
+end;
+
+procedure TMainForm.BuildUI;
+var
+  lbl: TLabel;
+  pnl: TPanel;
+begin
+  Caption := AppName + ' ' + AppVersion + ' – ' + AppTagline;
+  Font.Name := UIFontBody;
+  Font.Size := 9;
+  Color := ClrBg;
+  Position := poScreenCenter;
+  Width := S(FSettings.WinWidth);
+  Height := S(FSettings.WinHeight);
+  if (FSettings.WinLeft >= 0) and (FSettings.WinTop >= 0) then
+  begin
+    Position := poDesigned;
+    Left := FSettings.WinLeft;
+    Top := FSettings.WinTop;
+    Width := FSettings.WinWidth;
+    Height := FSettings.WinHeight;
+  end;
+  if FSettings.WinMax then
+    WindowState := wsMaximized;
+  Constraints.MinWidth := S(760);
+  Constraints.MinHeight := S(480);
+  KeyPreview := True;
+  OnCloseQuery := @FormCloseQuery;
+  OnShow := @FormShowHandler;
+  OnKeyDown := @FormKeyDownHandler;
+
+  TreeImages := MakeImageList(Self, S(16));
+  AddIconToList(TreeImages, 'folder', 'G');        // 0
+  AddIconToList(TreeImages, 'file', 'M');          // 1
+  AddIconToList(TreeImages, 'hard-drive', 'D');    // 2
+  AddIconToList(TreeImages, 'folder-lock', 'R');   // 3
+  AddIconToList(TreeImages, 'folder-symlink', 'M');// 4
+  TabImages := MakeImageList(Self, S(16));
+  AddIconToList(TabImages, 'folder-tree', 'D');    // 0
+  AddIconToList(TabImages, 'files', 'D');          // 1
+  AddIconToList(TabImages, 'chart-pie', 'D');      // 2
+  AddIconToList(TabImages, 'calendar-clock', 'D'); // 3
+  AddIconToList(TabImages, 'triangle-alert', 'D'); // 4
+  AddIconToList(TabImages, 'shield-check', 'D');   // 5
+  AddIconToList(TabImages, 'building-2', 'D');     // 6
+
+  // ---------- thanh đầu ----------
+  Header := TTfaHeader.Create(Self);
+  Header.Parent := Self;
+  Header.Align := alTop;
+  Header.Height := S(60);
+  Header.OnResize := @LayoutHeader;
+
+  BtnAbout := TTfaButton.Create(Self);
+  BtnAbout.Parent := Header;
+  BtnAbout.Kind := bkGhost;
+  BtnAbout.Icon := 'info';
+  BtnAbout.IconOnly := True;
+  BtnAbout.Hint := 'Giới thiệu, phím tắt, quyền riêng tư';
+  BtnAbout.ShowHint := True;
+  BtnAbout.OnClick := @BtnAboutClick;
+
+  BtnExport := TTfaButton.Create(Self);
+  BtnExport.Parent := Header;
+  BtnExport.Kind := bkPrimary;
+  BtnExport.Upper := True;
+  BtnExport.Icon := 'file-down';
+  BtnExport.Caption := 'Xuất báo cáo';
+  BtnExport.Hint := 'Xuất báo cáo HTML / PDF / CSV theo hồ sơ (Ctrl+E)';
+  BtnExport.ShowHint := True;
+  BtnExport.OnClick := @BtnExportClick;
+
+  BtnProfiles := TTfaButton.Create(Self);
+  BtnProfiles.Parent := Header;
+  BtnProfiles.Kind := bkGhost;
+  BtnProfiles.Icon := 'settings-2';
+  BtnProfiles.Caption := 'Hồ sơ báo cáo';
+  BtnProfiles.Hint := 'Tạo / sửa bộ hồ sơ báo cáo tuỳ chỉnh';
+  BtnProfiles.ShowHint := True;
+  BtnProfiles.OnClick := @BtnProfilesClick;
+
+  BtnAdmin := TTfaButton.Create(Self);
+  BtnAdmin.Parent := Header;
+  BtnAdmin.ShowHint := True;
+  BtnAdmin.OnClick := @BtnAdminClick;
+  UpdateAdminButton;
+
+  // ---------- thanh công cụ ----------
+  Tool := TPanel.Create(Self);
+  Tool.Parent := Self;
+  Tool.Align := alTop;
+  Tool.Top := Header.Height;
+  Tool.Height := S(56);
+  Tool.BevelOuter := bvNone;
+  Tool.Color := clWhite;
+  Tool.OnResize := @LayoutTool;
+
+  LblPath := TLabel.Create(Self);
+  LblPath.Parent := Tool;
+  LblPath.Caption := 'Ổ đĩa / thư mục';
+  LblPath.Font.Name := UIFontHead;
+  LblPath.Font.Style := [fsBold];
+  LblPath.Font.Color := ClrText;
+
+  CbPath := TComboBox.Create(Self);
+  CbPath.Parent := Tool;
+  CbPath.Style := csDropDown;
+  CbPath.Items.Assign(FSettings.Recent);
+  CbPath.Text := FSettings.LastPath;
+  CbPath.OnKeyDown := @CbPathKeyDown;
+  CbPath.Hint := 'Gõ hoặc dán đường dẫn (VD D:\Data, \\maychu\share) rồi Enter';
+  CbPath.ShowHint := True;
+
+  BtnDrives := TTfaButton.Create(Self);
+  BtnDrives.Parent := Tool;
+  BtnDrives.Icon := 'hard-drive';
+  BtnDrives.Caption := 'Ổ đĩa';
+  BtnDrives.Hint := 'Chọn nhanh ổ đĩa trên máy';
+  BtnDrives.ShowHint := True;
+  BtnDrives.OnClick := @BtnDrivesClick;
+
+  BtnBrowse := TTfaButton.Create(Self);
+  BtnBrowse.Parent := Tool;
+  BtnBrowse.Icon := 'folder-open';
+  BtnBrowse.Caption := 'Chọn thư mục…';
+  BtnBrowse.OnClick := @BtnBrowseClick;
+
+  BtnScan := TTfaButton.Create(Self);
+  BtnScan.Parent := Tool;
+  BtnScan.Kind := bkPrimary;
+  BtnScan.Upper := True;
+  BtnScan.Icon := 'play';
+  BtnScan.Caption := 'Quét';
+  BtnScan.Hint := 'Quét dung lượng (F5)';
+  BtnScan.ShowHint := True;
+  BtnScan.OnClick := @BtnScanClick;
+
+  BtnStop := TTfaButton.Create(Self);
+  BtnStop.Parent := Tool;
+  BtnStop.Icon := 'square';
+  BtnStop.Caption := 'Dừng';
+  BtnStop.Enabled := False;
+  BtnStop.OnClick := @BtnStopClick;
+
+  DrivesMenu := TPopupMenu.Create(Self);
+
+  // ---------- thanh tóm tắt ----------
+  InfoBar := TPanel.Create(Self);
+  InfoBar.Parent := Self;
+  InfoBar.Align := alTop;
+  InfoBar.Top := Tool.Top + Tool.Height;
+  InfoBar.Height := S(50);
+  InfoBar.BevelOuter := bvNone;
+  InfoBar.Color := ClrBg;
+  InfoBar.OnResize := @LayoutInfo;
+
+  LblSum := TLabel.Create(Self);
+  LblSum.Parent := InfoBar;
+  LblSum.Font.Name := UIFontHead;
+  LblSum.Font.Style := [fsBold];
+  LblSum.Font.Size := 11;
+  LblSum.Font.Color := ClrInk;
+  LblSum.Caption := 'Chưa quét';
+
+  LblSum2 := TLabel.Create(Self);
+  LblSum2.ShowAccelChar := False;
+  LblSum2.Parent := InfoBar;
+  LblSum2.Font.Color := ClrMuted;
+  LblSum2.Caption := 'Chọn ổ đĩa hoặc thư mục rồi bấm QUÉT.';
+
+  Usage := TTfaUsageBar.Create(Self);
+  Usage.Parent := InfoBar;
+  Usage.Color := ClrBg;
+
+  // ---------- thanh trạng thái ----------
+  StatusBar := TPanel.Create(Self);
+  StatusBar.Parent := Self;
+  StatusBar.Align := alBottom;
+  StatusBar.Height := S(28);
+  StatusBar.BevelOuter := bvNone;
+  StatusBar.Color := HexToColor('#E2E8F0');
+  StatusBar.OnResize := @LayoutStatus;
+
+  LblStatus := TLabel.Create(Self);
+  LblStatus.ShowAccelChar := False;
+  LblStatus.Parent := StatusBar;
+  LblStatus.Font.Color := ClrText;
+  LblStatus.Caption := 'Sẵn sàng';
+
+  Prog := TProgressBar.Create(Self);
+  Prog.Parent := StatusBar;
+  Prog.Style := pbstMarquee;
+  Prog.Visible := False;
+
+  // ---------- các thẻ ----------
+  Pages := TPageControl.Create(Self);
+  Pages.Parent := Self;
+  Pages.Align := alClient;
+  Pages.Images := TabImages;
+  Pages.BorderSpacing.Around := S(8);
+  Pages.BorderSpacing.Top := 0;
+
+  TsTree := Pages.AddTabSheet;
+  TsTree.Caption := 'Cây thư mục';
+  TsTree.ImageIndex := 0;
+  TsUnits := Pages.AddTabSheet;
+  TsUnits.Caption := 'Đơn vị báo cáo';
+  TsUnits.ImageIndex := 6;
+  TsFiles := Pages.AddTabSheet;
+  TsFiles.Caption := 'File lớn nhất';
+  TsFiles.ImageIndex := 1;
+  TsTypes := Pages.AddTabSheet;
+  TsTypes.Caption := 'Theo loại file';
+  TsTypes.ImageIndex := 2;
+  TsAges := Pages.AddTabSheet;
+  TsAges.Caption := 'Theo tuổi file';
+  TsAges.ImageIndex := 3;
+  TsDenied := Pages.AddTabSheet;
+  TsDenied.Caption := 'Không đọc được';
+  TsDenied.ImageIndex := 4;
+  TsPerm := Pages.AddTabSheet;
+  TsPerm.Caption := 'Phân quyền';
+  TsPerm.ImageIndex := 5;
+
+  // thẻ cây
+  TreeBar := TPanel.Create(Self);
+  TreeBar.Parent := TsTree;
+  TreeBar.Align := alTop;
+  TreeBar.Height := S(30);
+  TreeBar.BevelOuter := bvNone;
+  TreeBar.Color := clWhite;
+
+  ChkFiles := TCheckBox.Create(Self);
+  ChkFiles.Parent := TreeBar;
+  ChkFiles.Caption := 'Hiện file trong cây';
+  ChkFiles.Checked := FSettings.ShowFiles;
+  ChkFiles.SetBounds(S(8), S(6), S(160), S(20));
+  ChkFiles.OnChange := @ChkFilesChange;
+
+  ChkShell := TCheckBox.Create(Self);
+  ChkShell.Parent := TreeBar;
+  ChkShell.Caption := 'Menu chuột phải của Windows';
+  ChkShell.Checked := FSettings.ShellMenu;
+  ChkShell.SetBounds(S(176), S(6), S(220), S(20));
+  ChkShell.OnChange := @ChkShellChange;
+  {$IFNDEF WINDOWS}
+  ChkShell.Visible := False;
+  {$ENDIF}
+
+  LblHint := TLabel.Create(Self);
+  LblHint.ShowAccelChar := False;
+  LblHint.Parent := TreeBar;
+  LblHint.Font.Color := ClrMuted;
+  LblHint.Caption := 'Chuột phải: công cụ + menu Windows · Shift+chuột phải: thêm lệnh · Del: xoá vào Thùng rác · F5: quét lại';
+  LblHint.SetBounds(S(404), S(8), S(700), S(18));
+
+  Tree := NewTree(TsTree, True);
+  Tree.Images := TreeImages;
+  AddCol(Tree, 'Tên', 340, False);
+  AddCol(Tree, 'Dung lượng', 100, True);
+  AddCol(Tree, 'Trên đĩa', 96, True);
+  AddCol(Tree, '% thư mục cha', 150, True);
+  AddCol(Tree, 'Số file', 84, True);
+  AddCol(Tree, 'Thư mục con', 92, True);
+  AddCol(Tree, 'Sửa gần nhất', 128, True);
+  Tree.Header.MainColumn := 0;
+  Tree.Header.AutoSizeIndex := 0;
+  Tree.Header.Options := Tree.Header.Options + [hoAutoResize];
+  Tree.Header.SortColumn := 1;
+  Tree.OnInitNode := @TreeInitNode;
+  Tree.OnInitChildren := @TreeInitChildren;
+  Tree.OnGetText := @TreeGetText;
+  Tree.OnGetImageIndex := @TreeGetImage;
+  Tree.OnCompareNodes := @TreeCompare;
+  Tree.OnBeforeCellPaint := @TreeBeforeCellPaint;
+  Tree.OnPaintText := @TreePaintText;
+  Tree.OnGetHint := @TreeGetHint;
+
+  // thẻ đơn vị báo cáo (phòng ban…)
+  UnitsBar := TPanel.Create(Self);
+  UnitsBar.Parent := TsUnits;
+  UnitsBar.Align := alTop;
+  UnitsBar.Height := S(40);
+  UnitsBar.BevelOuter := bvNone;
+  UnitsBar.Color := clWhite;
+  UnitsBar.OnResize := @LayoutUnitsBar;
+  lbl := TLabel.Create(Self);
+  lbl.Parent := UnitsBar;
+  lbl.Caption := 'Hồ sơ';
+  lbl.Font.Name := UIFontHead;
+  lbl.Font.Style := [fsBold];
+  lbl.SetBounds(S(8), S(12), S(50), S(18));
+  CbUnitProf := TComboBox.Create(Self);
+  CbUnitProf.Parent := UnitsBar;
+  CbUnitProf.Style := csDropDownList;
+  CbUnitProf.SetBounds(S(60), S(7), S(220), S(26));
+  CbUnitProf.OnChange := @UnitProfChange;
+  BtnUnitEdit := TTfaButton.Create(Self);
+  BtnUnitEdit.Parent := UnitsBar;
+  BtnUnitEdit.Icon := 'pencil';
+  BtnUnitEdit.Caption := 'Sửa đơn vị…';
+  BtnUnitEdit.SetBounds(S(290), S(5), S(130), S(30));
+  BtnUnitEdit.OnClick := @UnitEditClick;
+  LblUnits := TLabel.Create(Self);
+  LblUnits.ShowAccelChar := False;
+  LblUnits.Parent := UnitsBar;
+  LblUnits.Font.Color := ClrMuted;
+  LblUnits.AutoSize := False;
+  LblUnits.SetBounds(S(432), S(12), S(600), S(18));
+
+  LvUnits := NewTree(TsUnits, False);
+  LvUnits.Tag := 5;
+  LvUnits.Images := TreeImages;
+  AddCol(LvUnits, 'Đơn vị', 300, False);
+  AddCol(LvUnits, 'Dung lượng', 100, True);
+  AddCol(LvUnits, '% tổng', 170, True);
+  AddCol(LvUnits, 'Số file', 90, True);
+  AddCol(LvUnits, 'Thư mục con', 92, True);
+  AddCol(LvUnits, 'File cũ', 110, True);
+  AddCol(LvUnits, 'Sửa gần nhất', 128, True);
+  LvUnits.Header.SortColumn := 1;
+  LvUnits.OnInitNode := @ListInitNode;
+  LvUnits.OnGetText := @ListGetText;
+  LvUnits.OnGetImageIndex := @ListGetImage;
+  LvUnits.OnCompareNodes := @ListCompare;
+  LvUnits.OnBeforeCellPaint := @ListBeforeCellPaint;
+  LvUnits.OnGetHint := @TreeGetHint;
+  FillUnitProfiles;
+
+  // thẻ file lớn nhất
+  LvFiles := NewTree(TsFiles, False);
+  LvFiles.Tag := 1;
+  LvFiles.Images := TreeImages;
+  AddCol(LvFiles, 'Tên file', 300, False);
+  AddCol(LvFiles, 'Dung lượng', 100, True);
+  AddCol(LvFiles, 'Trên đĩa', 96, True);
+  AddCol(LvFiles, 'Sửa lần cuối', 128, True);
+  AddCol(LvFiles, 'Thư mục', 420, False);
+  LvFiles.Header.SortColumn := 1;
+  LvFiles.OnInitNode := @ListInitNode;
+  LvFiles.OnGetText := @ListGetText;
+  LvFiles.OnGetImageIndex := @ListGetImage;
+  LvFiles.OnCompareNodes := @ListCompare;
+  LvFiles.OnGetHint := @TreeGetHint;
+
+  // thẻ loại file
+  LvTypes := NewTree(TsTypes, False);
+  LvTypes.Tag := 2;
+  AddCol(LvTypes, 'Đuôi file', 140, False);
+  AddCol(LvTypes, 'Nhóm', 150, False);
+  AddCol(LvTypes, 'Số file', 100, True);
+  AddCol(LvTypes, 'Dung lượng', 110, True);
+  AddCol(LvTypes, 'Tỷ trọng', 260, True);
+  LvTypes.Header.SortColumn := 3;
+  LvTypes.TreeOptions.SelectionOptions := [toFullRowSelect];
+  LvTypes.OnInitNode := @ListInitNode;
+  LvTypes.OnGetText := @ListGetText;
+  LvTypes.OnCompareNodes := @ListCompare;
+  LvTypes.OnBeforeCellPaint := @ListBeforeCellPaint;
+
+  // thẻ tuổi file
+  LvAges := NewTree(TsAges, False);
+  LvAges.Tag := 3;
+  AddCol(LvAges, 'Lần sửa cuối', 180, False);
+  AddCol(LvAges, 'Số file', 100, True);
+  AddCol(LvAges, 'Dung lượng', 110, True);
+  AddCol(LvAges, 'Tỷ trọng', 320, True);
+  LvAges.Header.SortColumn := -1;
+  LvAges.TreeOptions.SelectionOptions := [toFullRowSelect];
+  LvAges.TreeOptions.AutoOptions := LvAges.TreeOptions.AutoOptions - [toAutoSort];
+  LvAges.OnInitNode := @ListInitNode;
+  LvAges.OnGetText := @ListGetText;
+  LvAges.OnCompareNodes := @ListCompare;
+  LvAges.OnBeforeCellPaint := @ListBeforeCellPaint;
+
+  // thẻ không đọc được
+  LvDenied := NewTree(TsDenied, False);
+  LvDenied.Tag := 4;
+  LvDenied.Images := TreeImages;
+  AddCol(LvDenied, 'Thư mục', 600, False);
+  AddCol(LvDenied, 'Lý do', 260, False);
+  LvDenied.Header.SortColumn := 0;
+  LvDenied.Header.SortDirection := sdAscending;
+  LvDenied.OnInitNode := @ListInitNode;
+  LvDenied.OnGetText := @ListGetText;
+  LvDenied.OnGetImageIndex := @ListGetImage;
+  LvDenied.OnCompareNodes := @ListCompare;
+
+  // thẻ phân quyền (giai đoạn 2)
+  pnl := TPanel.Create(Self);
+  pnl.Parent := TsPerm;
+  pnl.Align := alClient;
+  pnl.BevelOuter := bvNone;
+  pnl.Color := clWhite;
+  lbl := TLabel.Create(Self);
+  lbl.Parent := pnl;
+  lbl.Font.Name := UIFontHead;
+  lbl.Font.Style := [fsBold];
+  lbl.Font.Size := 12;
+  lbl.Font.Color := ClrInk;
+  lbl.Caption := 'Kiểm toán phân quyền – giai đoạn 2';
+  lbl.SetBounds(S(24), S(24), S(600), S(26));
+  lbl := TLabel.Create(Self);
+  lbl.Parent := pnl;
+  lbl.WordWrap := True;
+  lbl.AutoSize := False;
+  lbl.Font.Color := ClrText;
+  lbl.Caption :=
+    '• Ma trận quyền NTFS: hàng là thư mục, cột là User / Group, chọn độ sâu.' + LineEnding +
+    '• Quyền dịch sang tiếng Việt: Toàn quyền, Sửa, Đọc & chạy, Chỉ đọc, Từ chối; kế thừa hay gán trực tiếp.' + LineEnding +
+    '• Mặc định chỉ hiện ngoại lệ: tắt kế thừa, khác thư mục cha, Everyone có quyền Sửa, SID mồ côi.' + LineEnding +
+    '• Tra theo người dùng và quyền thực tế qua nhóm lồng nhau (Active Directory); quyền Share + NTFS.' + LineEnding +
+    '• Chỉ đọc – không sửa quyền. Báo cáo HTML / PDF / CSV theo cùng bộ hồ sơ.';
+  lbl.SetBounds(S(24), S(60), S(760), S(140));
+
+  Pages.ActivePage := TsTree;
+
+  Timer := TTimer.Create(Self);
+  Timer.Interval := 150;
+  Timer.Enabled := False;
+  Timer.OnTimer := @TimerTick;
+  CheckTimer := TTimer.Create(Self);
+  CheckTimer.Interval := 1200;
+  CheckTimer.Enabled := False;
+  CheckTimer.OnTimer := @CheckTimerTick;
+
+  UpdateDrive(CbPath.Text);
+end;
+
+procedure TMainForm.UpdateAdminButton;
+begin
+  if IsElevated then
+  begin
+    BtnAdmin.Kind := bkOk;
+    BtnAdmin.Icon := 'shield-check';
+    BtnAdmin.Caption := 'Quyền Admin';
+    BtnAdmin.Hint := 'Đang chạy quyền Admin (đã bật SeBackupPrivilege – đọc được thư mục bị chặn quyền)';
+    BtnAdmin.Cursor := crDefault;
+  end
+  else
+  begin
+    BtnAdmin.Kind := bkWarn;
+    BtnAdmin.Icon := 'shield-alert';
+    BtnAdmin.Caption := 'Chạy quyền Admin';
+    BtnAdmin.Hint := 'Mở lại với quyền Admin để đọc cả thư mục hệ thống / bị chặn quyền';
+  end;
+  {$IFNDEF WINDOWS}
+  BtnAdmin.Visible := IsElevated;
+  {$ENDIF}
+end;
+
+procedure TMainForm.LayoutHeader(Sender: TObject);
+var
+  x, h, y: Integer;
+begin
+  h := S(34);
+  y := (Header.Height - h) div 2;
+  x := Header.Width - S(14);
+  BtnAbout.Height := h;
+  BtnAbout.FitWidth;
+  Dec(x, BtnAbout.Width);
+  BtnAbout.SetBounds(x, y, BtnAbout.Width, h);
+  BtnExport.Height := h;
+  BtnExport.FitWidth;
+  Dec(x, BtnExport.Width + S(8));
+  BtnExport.SetBounds(x, y, BtnExport.Width, h);
+  BtnProfiles.Height := h;
+  BtnProfiles.FitWidth;
+  Dec(x, BtnProfiles.Width + S(8));
+  BtnProfiles.SetBounds(x, y, BtnProfiles.Width, h);
+  BtnAdmin.Height := h;
+  BtnAdmin.FitWidth;
+  Dec(x, BtnAdmin.Width + S(8));
+  BtnAdmin.SetBounds(x, y, BtnAdmin.Width, h);
+  // màn hình hẹp: ẩn chữ, chỉ giữ biểu tượng
+  BtnProfiles.Visible := x > S(320);
+end;
+
+procedure TMainForm.LayoutTool(Sender: TObject);
+var
+  x, h, y, rx: Integer;
+begin
+  h := S(34);
+  y := (Tool.Height - h) div 2;
+  x := S(14);
+  LblPath.SetBounds(x, y + (h - LblPath.Height) div 2, LblPath.Canvas.TextWidth(LblPath.Caption) + S(4), LblPath.Height);
+  x := x + LblPath.Width + S(10);
+  rx := Tool.Width - S(14);
+  BtnStop.Height := h;
+  BtnStop.FitWidth;
+  Dec(rx, BtnStop.Width);
+  BtnStop.SetBounds(rx, y, BtnStop.Width, h);
+  BtnScan.Height := h;
+  BtnScan.FitWidth;
+  BtnScan.Width := Max(BtnScan.Width, S(110));
+  Dec(rx, BtnScan.Width + S(8));
+  BtnScan.SetBounds(rx, y, BtnScan.Width, h);
+  BtnBrowse.Height := h;
+  BtnBrowse.FitWidth;
+  Dec(rx, BtnBrowse.Width + S(8));
+  BtnBrowse.SetBounds(rx, y, BtnBrowse.Width, h);
+  BtnDrives.Height := h;
+  BtnDrives.FitWidth;
+  Dec(rx, BtnDrives.Width + S(8));
+  BtnDrives.SetBounds(rx, y, BtnDrives.Width, h);
+  CbPath.SetBounds(x, y + (h - CbPath.Height) div 2, Max(S(120), rx - x - S(10)), CbPath.Height);
+end;
+
+procedure TMainForm.LayoutInfo(Sender: TObject);
+var
+  uw: Integer;
+begin
+  uw := Min(S(420), InfoBar.Width div 2);
+  Usage.SetBounds(InfoBar.Width - uw - S(22), S(7), uw, S(36));
+  LblSum.SetBounds(S(22), S(6), InfoBar.Width - uw - S(60), LblSum.Height);
+  LblSum2.SetBounds(S(22), S(28), InfoBar.Width - uw - S(60), LblSum2.Height);
+end;
+
+procedure TMainForm.LayoutStatus(Sender: TObject);
+begin
+  Prog.SetBounds(StatusBar.Width - S(190), S(7), S(176), S(14));
+  LblStatus.SetBounds(S(14), (StatusBar.Height - LblStatus.Height) div 2, StatusBar.Width - S(220), LblStatus.Height);
+end;
+
+procedure TMainForm.FormShowHandler(Sender: TObject);
+begin
+  if FShown then
+    Exit;
+  FShown := True;
+  LayoutHeader(nil);
+  LayoutTool(nil);
+  LayoutInfo(nil);
+  LayoutStatus(nil);
+  if FAutoScanPath <> '' then
+  begin
+    CbPath.Text := FAutoScanPath;
+    StartScan(FAutoScanPath);
+  end;
+end;
+
+procedure TMainForm.FormKeyDownHandler(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  items: TSelItems;
+begin
+  if (Key = VK_F5) and (Shift = []) then
+  begin
+    Key := 0;
+    if (FJob <> nil) or (FRescanJob <> nil) then
+      Exit;
+    // đang ở cây và chọn một thư mục con → quét lại nhánh đó; ngược lại quét lại cả gốc
+    if (ActiveControl = Tree) and (FRoot <> nil) then
+    begin
+      items := GatherSelection(Tree, Tree.FocusedNode);
+      if (Length(items) = 1) and (items[0].Kind = nkDir) then
+      begin
+        RescanBranch(items[0].Dir);
+        Exit;
+      end;
+    end;
+    StartScan(CbPath.Text);
+  end
+  else if (Key = VK_E) and (Shift = [ssCtrl]) then
+  begin
+    Key := 0;
+    if BtnExport.Enabled then
+      BtnExportClick(nil);
+  end
+  else if (Key = VK_ESCAPE) and ((FJob <> nil) or (FRescanJob <> nil)) then
+  begin
+    Key := 0;
+    StopScan;
+  end;
+end;
+
+procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  if FJob <> nil then
+    FJob.Cancel;
+  if FRescanJob <> nil then
+    FRescanJob.Cancel;
+  FSettings.WinMax := WindowState = wsMaximized;
+  if WindowState = wsNormal then
+  begin
+    FSettings.WinLeft := Left;
+    FSettings.WinTop := Top;
+    FSettings.WinWidth := Width;
+    FSettings.WinHeight := Height;
+  end;
+  FSettings.LastPath := CbPath.Text;
+  FSettings.Save;
+  CanClose := True;
+end;
+
+{ ---------------- quét ---------------- }
+
+procedure TMainForm.SetBusy(B: Boolean);
+begin
+  BtnScan.Enabled := not B;
+  BtnStop.Enabled := B;
+  BtnExport.Enabled := not B;
+  BtnBrowse.Enabled := not B;
+  BtnDrives.Enabled := not B;
+  Prog.Visible := B;
+  if B then
+    Screen.Cursor := crAppStart
+  else
+    Screen.Cursor := crDefault;
+end;
+
+procedure TMainForm.ClearLists;
+begin
+  LvFiles.Clear;
+  LvTypes.Clear;
+  LvAges.Clear;
+  LvDenied.Clear;
+  LvUnits.Clear;
+  FTopRefs := nil;
+  FUnits := nil;
+end;
+
+procedure TMainForm.ClearResults;
+begin
+  ClearLists;
+  Tree.Clear;
+  FreeAndNil(FRoot);
+  FTypes := nil;
+  FCats := nil;
+  FAges := nil;
+  FDenied.Clear;
+end;
+
+procedure TMainForm.StartScan(const APath: string);
+var
+  p: string;
+  opt: TScanOptions;
+begin
+  if (FJob <> nil) or (FRescanJob <> nil) then
+    Exit;
+  p := NormalizeScanPath(APath);
+  if p = '' then
+  begin
+    MessageDlg(AppName, 'Hãy nhập hoặc chọn ổ đĩa / thư mục cần quét.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  if not DirectoryExists(p) then
+  begin
+    MessageDlg(AppName, 'Không tìm thấy hoặc không mở được:' + LineEnding + p, mtWarning, [mbOK], 0);
+    Exit;
+  end;
+  CbPath.Text := p;
+  FSettings.AddRecent(p);
+  FSettings.LastPath := p;
+  CbPath.Items.Assign(FSettings.Recent);
+  CbPath.Text := p;
+  ClearResults;
+  UpdateDrive(p);
+  LblSum.Caption := 'Đang quét…';
+  LblSum2.Caption := p;
+  opt := DefaultScanOptions;
+  opt.Threads := FSettings.Threads;
+  opt.Excludes := FSettings.Excludes;
+  FJob := TScanJob.Create(p, opt);
+  FJob.Start;
+  SetBusy(True);
+  Timer.Enabled := True;
+end;
+
+procedure TMainForm.StopScan;
+begin
+  if FJob <> nil then
+    FJob.Cancel;
+  if FRescanJob <> nil then
+    FRescanJob.Cancel;
+  LblStatus.Caption := 'Đang dừng…';
+end;
+
+procedure TMainForm.TimerTick(Sender: TObject);
+var
+  j: TScanJob;
+begin
+  j := FJob;
+  if j = nil then
+    j := FRescanJob;
+  if j = nil then
+  begin
+    Timer.Enabled := False;
+    Exit;
+  end;
+  if j.Done then
+  begin
+    Timer.Enabled := False;
+    if j = FJob then
+      ScanFinished
+    else
+      RescanFinished;
+    Exit;
+  end;
+  LblStatus.Caption := Format('Đang quét: %s file · %s thư mục · %s · %s – %s',
+    [FmtInt(j.FilesScanned), FmtInt(j.DirsScanned), FmtSize(j.BytesScanned), FmtDuration(j.ElapsedMs),
+    j.CurrentPath]);
+  if j = FJob then
+    LblSum.Caption := 'Đang quét… ' + FmtSize(j.BytesScanned);
+end;
+
+procedure TMainForm.ScanFinished;
+begin
+  FInfo.Path := FJob.Path;
+  FInfo.ScanMs := FJob.ElapsedMs;
+  FInfo.Partial := FJob.Cancelled;
+  FInfo.Elevated := IsElevated;
+  FInfo.ScanEnd := Now;
+  FRoot := FJob.DetachRoot;
+  FreeAndNil(FJob);
+  SetBusy(False);
+  if (dfError in FRoot.Flags) and (FRoot.DirCount = 0) and (FRoot.FileCount = 0) then
+  begin
+    LblStatus.Caption := 'Không đọc được ' + FRoot.FullPath + ' – ' + ErrorText(FRoot.ErrorCode);
+    MessageDlg(AppName, 'Không đọc được ' + FRoot.FullPath + LineEnding + ErrorText(FRoot.ErrorCode), mtError, [mbOK], 0);
+  end;
+  FillResults;
+  DemoStep;
+  if FInfo.Partial then
+    LblStatus.Caption := Format('Đã dừng sau %s – số liệu chưa đầy đủ.', [FmtDuration(FInfo.ScanMs)])
+  else
+    LblStatus.Caption := Format('Hoàn tất quét trong %s · %s · %s file · %s thư mục · %s thư mục không đọc được',
+      [FmtDuration(FInfo.ScanMs), FmtSize(FRoot.TotalSize), FmtInt(FRoot.TotalFiles), FmtInt(FRoot.TotalDirs),
+      FmtInt(FRoot.DeniedCount)]);
+end;
+
+{ Chụp ảnh tự động (CI / tài liệu): biến môi trường TFA_DEMO = units | files | types | ages | denied | perm |
+  export | profiles | about – sau khi quét xong mở thẻ / hộp thoại tương ứng. }
+procedure TMainForm.DemoStep;
+var
+  t: TTimer;
+begin
+  if GetEnvironmentVariable('TFA_DEMO') = '' then
+    Exit;
+  t := TTimer.Create(Self);
+  t.Interval := 400;
+  t.OnTimer := @DemoTimer;
+  t.Enabled := True;
+end;
+
+procedure TMainForm.DemoTimer(Sender: TObject);
+var
+  d: string;
+begin
+  TTimer(Sender).Enabled := False;
+  d := LowerCase(GetEnvironmentVariable('TFA_DEMO'));
+  if d = 'units' then Pages.ActivePage := TsUnits
+  else if d = 'files' then Pages.ActivePage := TsFiles
+  else if d = 'types' then Pages.ActivePage := TsTypes
+  else if d = 'ages' then Pages.ActivePage := TsAges
+  else if d = 'denied' then Pages.ActivePage := TsDenied
+  else if d = 'perm' then Pages.ActivePage := TsPerm
+  else if d = 'export' then BtnExportClick(nil)
+  else if d = 'profiles' then BtnProfilesClick(nil)
+  else if d = 'about' then BtnAboutClick(nil);
+end;
+
+procedure TMainForm.FillResults;
+begin
+  Tree.BeginUpdate;
+  try
+    Tree.Clear;
+    if FRoot <> nil then
+      Tree.RootNodeCount := 1;
+  finally
+    Tree.EndUpdate;
+  end;
+  RefreshDerived;
+  UpdateSummary;
+end;
+
+procedure TMainForm.RefreshDerived;
+begin
+  ClearLists;
+  FDenied.Clear;
+  if FRoot = nil then
+    Exit;
+  FTopRefs := CollectTopFiles(FRoot, 1000);
+  FTypes := ComputeTypes(FRoot, FCats);
+  FAges := ComputeAges(FRoot, Now);
+  CollectDenied(FRoot, FDenied, 100000);
+  LvFiles.RootNodeCount := Length(FTopRefs);
+  LvTypes.RootNodeCount := Length(FTypes);
+  LvAges.RootNodeCount := Length(FAges);
+  LvDenied.RootNodeCount := FDenied.Count;
+  TsFiles.Caption := Format('File lớn nhất (%s)', [FmtInt(Length(FTopRefs))]);
+  TsDenied.Caption := Format('Không đọc được (%s)', [FmtInt(FDenied.Count)]);
+  RefreshUnits;
+end;
+
+procedure TMainForm.UpdateSummary;
+var
+  s: string;
+begin
+  if FRoot = nil then
+    Exit;
+  LblSum.Caption := Format('%s  ·  %s file  ·  %s thư mục', [FmtSize(FRoot.TotalSize), FmtInt(FRoot.TotalFiles),
+    FmtInt(FRoot.TotalDirs)]);
+  s := 'Trên đĩa ' + FmtSize(FRoot.TotalAlloc) + ' · quét ' + FmtDuration(FInfo.ScanMs) + ' lúc ' +
+    FormatDateTime('hh:nn dd/mm/yyyy', FInfo.ScanEnd);
+  if FRoot.DeniedCount > 0 then
+    s := s + ' · ' + FmtInt(FRoot.DeniedCount) + ' thư mục không đọc được';
+  if FInfo.Partial then
+    s := s + ' · ĐÃ DỪNG GIỮA CHỪNG';
+  LblSum2.Caption := s;
+end;
+
+procedure TMainForm.UpdateDrive(const APath: string);
+var
+  t, f: Int64;
+  p: string;
+begin
+  p := NormalizeScanPath(APath);
+  if (p <> '') and GetDiskSpace(p, t, f) and (t > 0) then
+    Usage.SetData((t - f) * 100.0 / t, Format('Ổ %s · đã dùng %s / %s · còn trống %s',
+      [PathRoot(p), FmtSize(t - f), FmtSize(t), FmtSize(f)]), 85)
+  else
+    Usage.ClearData('');
+end;
+
+{ ---------------- cây ---------------- }
+
+procedure TMainForm.TreeInitNode(Sender: TBaseVirtualTree; ParentNode, Node: PVirtualNode;
+  var InitialStates: TVirtualNodeInitStates);
+var
+  d, pd: PNodeData;
+  i: Integer;
+begin
+  d := Sender.GetNodeData(Node);
+  if ParentNode = nil then
+  begin
+    d^.Kind := nkDir;
+    d^.Dir := FRoot;
+    d^.Idx := -1;
+    Include(InitialStates, ivsExpanded);
+  end
+  else
+  begin
+    pd := Sender.GetNodeData(ParentNode);
+    i := Node^.Index;
+    if i < pd^.Dir.DirCount then
+    begin
+      d^.Kind := nkDir;
+      d^.Dir := pd^.Dir.Dirs[i];
+      d^.Idx := -1;
+    end
+    else
+    begin
+      d^.Kind := nkFile;
+      d^.Dir := pd^.Dir;
+      d^.Idx := pd^.Dir.LiveFileIndex(i - pd^.Dir.DirCount);
+    end;
+  end;
+  if (d^.Kind = nkDir) and ((d^.Dir.DirCount > 0) or (ChkFiles.Checked and (d^.Dir.LiveFileCount > 0))) then
+    Include(InitialStates, ivsHasChildren);
+end;
+
+procedure TMainForm.TreeInitChildren(Sender: TBaseVirtualTree; Node: PVirtualNode; var ChildCount: Cardinal);
+var
+  d: PNodeData;
+begin
+  d := Sender.GetNodeData(Node);
+  ChildCount := d^.Dir.DirCount;
+  if ChkFiles.Checked then
+    Inc(ChildCount, d^.Dir.LiveFileCount);
+end;
+
+function NodePct(d: PNodeData): Double;
+var
+  parentTotal: Int64;
+begin
+  if d^.Kind = nkFile then
+  begin
+    parentTotal := d^.Dir.TotalSize;
+    if parentTotal > 0 then
+      Result := d^.Dir.Files[d^.Idx].Size * 100.0 / parentTotal
+    else
+      Result := 0;
+  end
+  else if d^.Dir.Parent = nil then
+    Result := 100
+  else if d^.Dir.Parent.TotalSize > 0 then
+    Result := d^.Dir.TotalSize * 100.0 / d^.Dir.Parent.TotalSize
+  else
+    Result := 0;
+end;
+
+procedure TMainForm.TreeGetText(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex;
+  TextType: TVSTTextType; var CellText: String);
+var
+  d: PNodeData;
+begin
+  d := Sender.GetNodeData(Node);
+  CellText := '';
+  if (d = nil) or (d^.Dir = nil) then
+    Exit;
+  if d^.Kind = nkFile then
+  begin
+    if (d^.Idx < 0) or (d^.Idx >= d^.Dir.FileCount) then
+      Exit;
+    with d^.Dir.Files[d^.Idx] do
+      case Column of
+        0: CellText := Name;
+        1: CellText := FmtSize(Size);
+        2: CellText := FmtSize(Alloc);
+        3: CellText := FmtPct(NodePct(d));
+        6: CellText := FmtDate(MTime);
+      end;
+  end
+  else
+    with d^.Dir do
+      case Column of
+        0:
+          begin
+            if Parent = nil then
+              CellText := FullPath
+            else
+              CellText := Name;
+            if dfDenied in Flags then
+              CellText := CellText + '  (không có quyền)'
+            else if dfReparse in Flags then
+              CellText := CellText + '  (liên kết – bỏ qua)'
+            else if dfError in Flags then
+              CellText := CellText + '  (' + ErrorText(ErrorCode) + ')';
+          end;
+        1: CellText := FmtSize(TotalSize);
+        2: CellText := FmtSize(TotalAlloc);
+        3: CellText := FmtPct(NodePct(d));
+        4: CellText := FmtInt(TotalFiles);
+        5: CellText := FmtInt(TotalDirs);
+        6: CellText := FmtDate(NewestMTime);
+      end;
+end;
+
+procedure TMainForm.TreeGetImage(Sender: TBaseVirtualTree; Node: PVirtualNode; Kind: TVTImageKind;
+  Column: TColumnIndex; var Ghosted: Boolean; var ImageIndex: Integer);
+var
+  d: PNodeData;
+begin
+  if (Column <> 0) or not (Kind in [ikNormal, ikSelected]) then
+    Exit;
+  d := Sender.GetNodeData(Node);
+  if (d = nil) or (d^.Dir = nil) then
+    Exit;
+  if d^.Kind = nkFile then
+    ImageIndex := imFile
+  else if d^.Dir.Parent = nil then
+    ImageIndex := imDrive
+  else if (dfDenied in d^.Dir.Flags) or (dfError in d^.Dir.Flags) then
+    ImageIndex := imDenied
+  else if dfReparse in d^.Dir.Flags then
+    ImageIndex := imLink
+  else
+    ImageIndex := imFolder;
+end;
+
+function CmpI64(A, B: Int64): Integer; inline;
+begin
+  if A < B then Result := -1
+  else if A > B then Result := 1
+  else Result := 0;
+end;
+
+function CmpDbl(A, B: Double): Integer; inline;
+begin
+  if A < B then Result := -1
+  else if A > B then Result := 1
+  else Result := 0;
+end;
+
+procedure TMainForm.TreeCompare(Sender: TBaseVirtualTree; Node1, Node2: PVirtualNode; Column: TColumnIndex;
+  var Result: Integer);
+var
+  a, b: PNodeData;
+
+  function Sz(d: PNodeData): Int64;
+  begin
+    if d^.Kind = nkFile then Result := d^.Dir.Files[d^.Idx].Size else Result := d^.Dir.TotalSize;
+  end;
+
+  function Al(d: PNodeData): Int64;
+  begin
+    if d^.Kind = nkFile then Result := d^.Dir.Files[d^.Idx].Alloc else Result := d^.Dir.TotalAlloc;
+  end;
+
+  function Nm(d: PNodeData): string;
+  begin
+    if d^.Kind = nkFile then Result := d^.Dir.Files[d^.Idx].Name else Result := d^.Dir.Name;
+  end;
+
+  function Dt(d: PNodeData): TDateTime;
+  begin
+    if d^.Kind = nkFile then Result := d^.Dir.Files[d^.Idx].MTime else Result := d^.Dir.NewestMTime;
+  end;
+
+  function Fc(d: PNodeData): Int64;
+  begin
+    if d^.Kind = nkFile then Result := 0 else Result := d^.Dir.TotalFiles;
+  end;
+
+  function Dc(d: PNodeData): Int64;
+  begin
+    if d^.Kind = nkFile then Result := 0 else Result := d^.Dir.TotalDirs;
+  end;
+
+begin
+  a := Sender.GetNodeData(Node1);
+  b := Sender.GetNodeData(Node2);
+  case Column of
+    0:
+      begin
+        Result := Ord(a^.Kind) - Ord(b^.Kind); // thư mục trước file
+        if Result = 0 then
+          Result := UTF8CompareText(Nm(a), Nm(b));
+      end;
+    2: Result := CmpI64(Al(a), Al(b));
+    3, 1: Result := CmpI64(Sz(a), Sz(b));
+    4: Result := CmpI64(Fc(a), Fc(b));
+    5: Result := CmpI64(Dc(a), Dc(b));
+    6: Result := CmpDbl(Dt(a), Dt(b));
+  else
+    Result := 0;
+  end;
+end;
+
+procedure DrawBar(Cv: TCanvas; const CellRect: TRect; Pct: Double; Col: TColor; TextRoom: Integer);
+var
+  r: TRect;
+  w: Integer;
+begin
+  r := CellRect;
+  InflateRect(r, -S(6), 0);
+  r.Right := r.Right - TextRoom;
+  if r.Right - r.Left < S(16) then
+    Exit;
+  r.Top := (CellRect.Top + CellRect.Bottom) div 2 - S(4);
+  r.Bottom := r.Top + S(8);
+  Cv.Pen.Color := HexToColor('#E2E8F0');
+  Cv.Brush.Color := HexToColor('#E2E8F0');
+  Cv.RoundRect(r.Left, r.Top, r.Right, r.Bottom, S(6), S(6));
+  w := Round((r.Right - r.Left) * EnsureRange(Pct, 0, 100) / 100);
+  if w > 0 then
+  begin
+    Cv.Pen.Color := Col;
+    Cv.Brush.Color := Col;
+    Cv.RoundRect(r.Left, r.Top, r.Left + Max(w, S(3)), r.Bottom, S(6), S(6));
+  end;
+end;
+
+procedure TMainForm.TreeBeforeCellPaint(Sender: TBaseVirtualTree; TargetCanvas: TCanvas; Node: PVirtualNode;
+  Column: TColumnIndex; CellPaintMode: TVTCellPaintMode; CellRect: TRect; var ContentRect: TRect);
+var
+  d: PNodeData;
+  col: TColor;
+begin
+  if (Column <> 3) or (CellPaintMode <> cpmPaint) then
+    Exit;
+  d := Sender.GetNodeData(Node);
+  if (d = nil) or (d^.Dir = nil) then
+    Exit;
+  if d^.Kind = nkFile then
+    col := HexToColor('#94A3B8')
+  else
+    case Sender.GetNodeLevel(Node) mod 4 of
+      0: col := HexToColor('#2563EB');
+      1: col := HexToColor('#F59E0B');
+      2: col := HexToColor('#10B981');
+    else
+      col := HexToColor('#8B5CF6');
+    end;
+  DrawBar(TargetCanvas, CellRect, NodePct(d), col, S(58));
+end;
+
+procedure TMainForm.TreePaintText(Sender: TBaseVirtualTree; const TargetCanvas: TCanvas; Node: PVirtualNode;
+  Column: TColumnIndex; TextType: TVSTTextType);
+var
+  d: PNodeData;
+begin
+  d := Sender.GetNodeData(Node);
+  if (d = nil) or (d^.Dir = nil) then
+    Exit;
+  if Sender.Selected[Node] and Sender.Focused then
+    Exit;
+  if d^.Kind = nkFile then
+    TargetCanvas.Font.Color := HexToColor('#475569')
+  else if (dfDenied in d^.Dir.Flags) or (dfError in d^.Dir.Flags) then
+    TargetCanvas.Font.Color := ClrDanger
+  else
+    TargetCanvas.Font.Color := ClrInk;
+  if (d^.Kind = nkDir) and (d^.Dir.Parent = nil) then
+    TargetCanvas.Font.Style := [fsBold];
+end;
+
+procedure TMainForm.TreeGetHint(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex;
+  var LineBreakStyle: TVTTooltipLineBreakStyle; var HintText: String);
+var
+  d: PNodeData;
+begin
+  d := Sender.GetNodeData(Node);
+  HintText := '';
+  if (d = nil) or (d^.Dir = nil) then
+    Exit;
+  if Sender = Tree then
+  begin
+    if d^.Kind = nkFile then
+      HintText := d^.Dir.FilePath(d^.Idx)
+    else
+      HintText := d^.Dir.FullPath;
+  end
+  else if Sender = LvFiles then
+    HintText := FTopRefs[d^.Idx].Dir.FilePath(FTopRefs[d^.Idx].Idx)
+  else if (Sender = LvUnits) and (d^.Idx < Length(FUnits)) then
+    HintText := FUnits[d^.Idx].Path;
+end;
+
+procedure TMainForm.AnyHeaderClick(Sender: TVTHeader; HitInfo: TVTHeaderHitInfo);
+var
+  t: TLazVirtualStringTree;
+begin
+  if (HitInfo.Button <> mbLeft) or (HitInfo.Column < 0) then
+    Exit;
+  t := TLazVirtualStringTree(Sender.Treeview);
+  if t.Header.SortColumn = HitInfo.Column then
+  begin
+    if t.Header.SortDirection = sdAscending then
+      t.Header.SortDirection := sdDescending
+    else
+      t.Header.SortDirection := sdAscending;
+  end
+  else
+  begin
+    t.Header.SortColumn := HitInfo.Column;
+    // cột chữ: A→Z; cột số: lớn → nhỏ
+    if ((t = Tree) and (HitInfo.Column = 0)) or ((t = LvFiles) and (HitInfo.Column in [0, 4])) or
+      ((t = LvTypes) and (HitInfo.Column in [0, 1])) or (t = LvDenied) or ((t = LvAges) and (HitInfo.Column = 0)) then
+      t.Header.SortDirection := sdAscending
+    else
+      t.Header.SortDirection := sdDescending;
+  end;
+  if not (toAutoSort in t.TreeOptions.AutoOptions) then
+    t.SortTree(t.Header.SortColumn, t.Header.SortDirection);
+end;
+
+{ ---------------- danh sách ---------------- }
+
+procedure TMainForm.ListInitNode(Sender: TBaseVirtualTree; ParentNode, Node: PVirtualNode;
+  var InitialStates: TVirtualNodeInitStates);
+var
+  d: PNodeData;
+begin
+  d := Sender.GetNodeData(Node);
+  d^.Idx := Node^.Index;
+  d^.Kind := nkFile;
+  d^.Dir := nil;
+  if (Sender = LvFiles) and (d^.Idx < Length(FTopRefs)) then
+    d^.Dir := FTopRefs[d^.Idx].Dir
+  else if (Sender = LvDenied) and (d^.Idx < FDenied.Count) then
+  begin
+    d^.Kind := nkDir;
+    d^.Dir := TDirNode(FDenied.Objects[d^.Idx]);
+  end
+  else if (Sender = LvUnits) and (d^.Idx < Length(FUnits)) then
+  begin
+    d^.Kind := nkDir;
+    d^.Dir := FUnits[d^.Idx].Dir;   // nil: dòng "Phần còn lại" / không tìm thấy
+  end;
+end;
+
+procedure TMainForm.ListGetText(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex;
+  TextType: TVSTTextType; var CellText: String);
+var
+  d: PNodeData;
+  i, k: Integer;
+  s: string;
+begin
+  d := Sender.GetNodeData(Node);
+  i := d^.Idx;
+  CellText := '';
+  if Sender = LvFiles then
+  begin
+    if i >= Length(FTopRefs) then
+      Exit;
+    with FTopRefs[i].Dir.Files[FTopRefs[i].Idx] do
+      case Column of
+        0: CellText := Name;
+        1: CellText := FmtSize(Size);
+        2: CellText := FmtSize(Alloc);
+        3: CellText := FmtDate(MTime);
+        4: CellText := FTopRefs[i].Dir.FullPath;
+      end;
+  end
+  else if Sender = LvTypes then
+  begin
+    if i >= Length(FTypes) then
+      Exit;
+    case Column of
+      0: CellText := FTypes[i].Caption;
+      1: CellText := FTypes[i].Category;
+      2: CellText := FmtInt(FTypes[i].Count);
+      3: CellText := FmtSize(FTypes[i].Size);
+      4: CellText := FmtPct(FTypes[i].Pct);
+    end;
+  end
+  else if Sender = LvAges then
+  begin
+    if i >= Length(FAges) then
+      Exit;
+    case Column of
+      0: CellText := FAges[i].Caption;
+      1: CellText := FmtInt(FAges[i].Count);
+      2: CellText := FmtSize(FAges[i].Size);
+      3: CellText := FmtPct(FAges[i].Pct);
+    end;
+  end
+  else if Sender = LvUnits then
+  begin
+    if i >= Length(FUnits) then
+      Exit;
+    with FUnits[i] do
+      case Column of
+        0:
+          if IsRest then
+            CellText := 'Phần còn lại (không thuộc đơn vị nào)'
+          else if Missing then
+            CellText := Name + '  (không tìm thấy)'
+          else if Denied > 0 then
+            CellText := Name + Format('  (%s thư mục không đọc được)', [FmtInt(Denied)])
+          else
+            CellText := Name;
+        1: if not Missing then CellText := FmtSize(Size);
+        2: if not Missing then CellText := FmtPct(Pct);
+        3: if not Missing then CellText := FmtInt(Files);
+        4: if not Missing then CellText := FmtInt(Dirs);
+        5: if OldSize > 0 then CellText := FmtSize(OldSize);
+        6: CellText := FmtDate(MTime);
+      end;
+  end
+  else if Sender = LvDenied then
+  begin
+    if i >= FDenied.Count then
+      Exit;
+    s := FDenied[i];
+    k := Pos(#9, s);
+    if Column = 0 then
+      CellText := Copy(s, 1, k - 1)
+    else
+      CellText := Copy(s, k + 1, MaxInt);
+  end;
+end;
+
+procedure TMainForm.ListGetImage(Sender: TBaseVirtualTree; Node: PVirtualNode; Kind: TVTImageKind;
+  Column: TColumnIndex; var Ghosted: Boolean; var ImageIndex: Integer);
+begin
+  if (Column <> 0) or not (Kind in [ikNormal, ikSelected]) then
+    Exit;
+  if Sender = LvFiles then
+    ImageIndex := imFile
+  else if Sender = LvDenied then
+    ImageIndex := imDenied
+  else if (Sender = LvUnits) and (PNodeData(Sender.GetNodeData(Node))^.Idx < Length(FUnits)) then
+    with FUnits[PNodeData(Sender.GetNodeData(Node))^.Idx] do
+      if Missing or (Denied > 0) then
+        ImageIndex := imDenied
+      else
+        ImageIndex := imFolder;
+end;
+
+procedure TMainForm.ListCompare(Sender: TBaseVirtualTree; Node1, Node2: PVirtualNode; Column: TColumnIndex;
+  var Result: Integer);
+var
+  a, b: Integer;
+  fa, fb: PFileItem;
+begin
+  a := PNodeData(Sender.GetNodeData(Node1))^.Idx;
+  b := PNodeData(Sender.GetNodeData(Node2))^.Idx;
+  Result := 0;
+  if Sender = LvFiles then
+  begin
+    fa := @FTopRefs[a].Dir.Files[FTopRefs[a].Idx];
+    fb := @FTopRefs[b].Dir.Files[FTopRefs[b].Idx];
+    case Column of
+      0: Result := UTF8CompareText(fa^.Name, fb^.Name);
+      1: Result := CmpI64(fa^.Size, fb^.Size);
+      2: Result := CmpI64(fa^.Alloc, fb^.Alloc);
+      3: Result := CmpDbl(fa^.MTime, fb^.MTime);
+      4: Result := UTF8CompareText(FTopRefs[a].Dir.FullPath, FTopRefs[b].Dir.FullPath);
+    end;
+  end
+  else if Sender = LvTypes then
+    case Column of
+      0: Result := CompareText(FTypes[a].Key, FTypes[b].Key);
+      1: Result := UTF8CompareText(FTypes[a].Category, FTypes[b].Category);
+      2: Result := CmpI64(FTypes[a].Count, FTypes[b].Count);
+      3, 4: Result := CmpI64(FTypes[a].Size, FTypes[b].Size);
+    end
+  else if Sender = LvAges then
+    case Column of
+      0: Result := a - b;
+      1: Result := CmpI64(FAges[a].Count, FAges[b].Count);
+      2, 3: Result := CmpI64(FAges[a].Size, FAges[b].Size);
+    end
+  else if Sender = LvUnits then
+  begin
+    // "Phần còn lại" luôn ở cuối
+    if FUnits[a].IsRest <> FUnits[b].IsRest then
+    begin
+      if FUnits[a].IsRest then Result := 1 else Result := -1;
+      if TLazVirtualStringTree(Sender).Header.SortDirection = sdDescending then
+        Result := -Result;
+      Exit;
+    end;
+    case Column of
+      0: Result := UTF8CompareText(FUnits[a].Name, FUnits[b].Name);
+      1, 2: Result := CmpI64(FUnits[a].Size, FUnits[b].Size);
+      3: Result := CmpI64(FUnits[a].Files, FUnits[b].Files);
+      4: Result := CmpI64(FUnits[a].Dirs, FUnits[b].Dirs);
+      5: Result := CmpI64(FUnits[a].OldSize, FUnits[b].OldSize);
+      6: Result := CmpDbl(FUnits[a].MTime, FUnits[b].MTime);
+    end;
+  end
+  else if Sender = LvDenied then
+    Result := UTF8CompareText(FDenied[a], FDenied[b]);
+end;
+
+procedure TMainForm.ListBeforeCellPaint(Sender: TBaseVirtualTree; TargetCanvas: TCanvas; Node: PVirtualNode;
+  Column: TColumnIndex; CellPaintMode: TVTCellPaintMode; CellRect: TRect; var ContentRect: TRect);
+var
+  i: Integer;
+begin
+  if CellPaintMode <> cpmPaint then
+    Exit;
+  i := PNodeData(Sender.GetNodeData(Node))^.Idx;
+  if (Sender = LvUnits) and (Column = 2) and (i < Length(FUnits)) then
+  begin
+    if FUnits[i].IsRest then
+      DrawBar(TargetCanvas, CellRect, FUnits[i].Pct, HexToColor('#94A3B8'), S(58))
+    else if not FUnits[i].Missing then
+      DrawBar(TargetCanvas, CellRect, FUnits[i].Pct, ClrPrimary, S(58));
+  end
+  else if (Sender = LvTypes) and (Column = 4) and (i < Length(FTypes)) then
+    DrawBar(TargetCanvas, CellRect, FTypes[i].Pct, ClrPrimary, S(58))
+  else if (Sender = LvAges) and (Column = 3) and (i < Length(FAges)) then
+  begin
+    if i >= 4 then
+      DrawBar(TargetCanvas, CellRect, FAges[i].Pct, ClrWarn, S(58))
+    else
+      DrawBar(TargetCanvas, CellRect, FAges[i].Pct, HexToColor('#10B981'), S(58));
+  end;
+end;
+
+{ ---------------- chọn & menu ---------------- }
+
+function TMainForm.GatherSelection(Src: TBaseVirtualTree; Focus: PVirtualNode): TSelItems;
+var
+  nodes: TNodeArray;
+  i, n: Integer;
+  d: PNodeData;
+begin
+  Result := nil;
+  if (Src <> Tree) and (Src <> LvFiles) and (Src <> LvDenied) and (Src <> LvUnits) then
+    Exit;
+  nodes := Src.GetSortedSelection(True);
+  if (Length(nodes) = 0) and (Focus <> nil) then
+  begin
+    SetLength(nodes, 1);
+    nodes[0] := Focus;
+  end;
+  n := 0;
+  SetLength(Result, Length(nodes));
+  for i := 0 to High(nodes) do
+  begin
+    d := Src.GetNodeData(nodes[i]);
+    if (d = nil) or (d^.Dir = nil) then
+      Continue;
+    if Src = LvFiles then
+    begin
+      Result[n].Kind := nkFile;
+      Result[n].Dir := FTopRefs[d^.Idx].Dir;
+      Result[n].Idx := FTopRefs[d^.Idx].Idx;
+    end
+    else
+    begin
+      Result[n].Kind := d^.Kind;
+      Result[n].Dir := d^.Dir;
+      Result[n].Idx := d^.Idx;
+    end;
+    if Result[n].Kind = nkFile then
+      Result[n].Path := Result[n].Dir.FilePath(Result[n].Idx)
+    else
+      Result[n].Path := Result[n].Dir.FullPath;
+    Inc(n);
+  end;
+  SetLength(Result, n);
+end;
+
+procedure TMainForm.ShowContextMenu(Src: TBaseVirtualTree; const ScreenPt: TPoint);
+var
+  items: TSelItems;
+  spec: TMenuSpecArray;
+  paths: TStringList;
+  i: Integer;
+  oneDir, hasRoot, anyFile: Boolean;
+  r: TShellMenuResult;
+begin
+  items := GatherSelection(Src, Src.FocusedNode);
+  if Length(items) = 0 then
+    Exit;
+  oneDir := (Length(items) = 1) and (items[0].Kind = nkDir);
+  hasRoot := False;
+  anyFile := False;
+  for i := 0 to High(items) do
+  begin
+    if (items[i].Kind = nkDir) and (items[i].Dir.Parent = nil) then
+      hasRoot := True;
+    if items[i].Kind = nkFile then
+      anyFile := True;
+  end;
+  spec := nil;
+  if Length(items) = 1 then
+  begin
+    if oneDir then
+      AddSpec(spec, cmOpen, 'Mở thư mục', 'folder-open', 'D', True, True)
+    else
+      AddSpec(spec, cmOpen, 'Mở file', 'external-link', 'D', True, True);
+    AddSpec(spec, cmReveal, 'Hiện trong Explorer', 'folder-search');
+  end;
+  AddSpec(spec, cmCopyPath, 'Sao chép đường dẫn', 'copy');
+  AddSep(spec);
+  if oneDir then
+  begin
+    AddSpec(spec, cmScanHere, 'Quét thư mục này (làm gốc)', 'scan-search');
+    AddSpec(spec, cmRescan, 'Quét lại nhánh này', 'refresh-cw', 'D', FRescanJob = nil);
+    AddSpec(spec, cmReport, 'Xuất báo cáo thư mục này…', 'file-down');
+    if (items[0].Dir.Parent <> nil) and (Src = Tree) then
+    begin
+      AddSpec(spec, cmUnitAdd, 'Đặt làm đơn vị báo cáo', 'building-2');
+      if items[0].Dir.DirCount > 0 then
+        AddSpec(spec, cmUnitChildren, 'Đặt các thư mục con làm đơn vị', 'network');
+    end;
+    {$IFDEF WINDOWS}
+    AddSpec(spec, cmCmd, 'Mở CMD tại đây', 'terminal');
+    AddSpec(spec, cmPowerShell, 'Mở PowerShell tại đây', 'square-terminal');
+    {$ENDIF}
+    AddSep(spec);
+  end;
+  if Src <> LvDenied then
+  begin
+    AddSpec(spec, cmRecycle, 'Xoá vào Thùng rác' + #9 + 'Del', 'trash-2', 'D', not hasRoot);
+    AddSpec(spec, cmDelete, 'Xoá vĩnh viễn…' + #9 + 'Shift+Del', 'trash-2', 'R', not hasRoot);
+  end;
+  if anyFile then; // (để dành: mục riêng cho file)
+  paths := TStringList.Create;
+  try
+    for i := 0 to High(items) do
+      paths.Add(items[i].Path);
+    FMenuSource := Src;
+    FMenuItems := items;
+    r := ShowItemMenu(Handle, paths, ScreenPt, spec, ChkShell.Checked, GetKeyState(VK_SHIFT) < 0, @MenuPicked);
+    case r.Kind of
+      smCustom: MenuPicked(r.Id);
+      smShell:
+        begin
+          // lệnh của Windows (xoá, cắt, đổi tên…) – kiểm tra lại các mục sau ít giây
+          FPendingCheck.Assign(paths);
+          FCheckRounds := 0;
+          CheckTimer.Enabled := True;
+        end;
+    end;
+  finally
+    paths.Free;
+  end;
+end;
+
+procedure TMainForm.MenuPicked(Id: Integer);
+begin
+  RunCommand(Id, FMenuItems);
+end;
+
+procedure TMainForm.RunCommand(Id: Integer; const Items: TSelItems);
+var
+  s: string;
+  i: Integer;
+begin
+  if Length(Items) = 0 then
+    Exit;
+  case Id of
+    cmOpen: ShellOpen(Items[0].Path);
+    cmReveal: RevealInExplorer(Items[0].Path);
+    cmCopyPath:
+      begin
+        s := '';
+        for i := 0 to High(Items) do
+        begin
+          if i > 0 then
+            s := s + LineEnding;
+          s := s + Items[i].Path;
+        end;
+        Clipboard.AsText := s;
+        LblStatus.Caption := 'Đã sao chép đường dẫn.';
+      end;
+    cmScanHere: StartScan(Items[0].Path);
+    cmRescan: RescanBranch(Items[0].Dir);
+    cmReport: ReportFor(Items[0].Dir);
+    cmCmd: OpenConsoleAt(Items[0].Path, False);
+    cmPowerShell: OpenConsoleAt(Items[0].Path, True);
+    cmRecycle: DeleteItems(Items, False);
+    cmDelete: DeleteItems(Items, True);
+    cmProps: ShowProperties(Items[0].Path, Handle);
+    cmUnitAdd: AddUnit(Items[0].Dir, False);
+    cmUnitChildren: AddUnit(Items[0].Dir, True);
+  end;
+end;
+
+procedure TMainForm.AnyMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  t: TBaseVirtualTree;
+  n: PVirtualNode;
+begin
+  if Button <> mbRight then
+    Exit;
+  t := TBaseVirtualTree(Sender);
+  n := t.GetNodeAt(X, Y);
+  if n = nil then
+    Exit;
+  if not t.Selected[n] then
+  begin
+    t.ClearSelection;
+    t.Selected[n] := True;
+  end;
+  t.FocusedNode := n;
+  ShowContextMenu(t, t.ClientToScreen(Point(X, Y)));
+end;
+
+procedure TMainForm.AnyKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  t: TBaseVirtualTree;
+  items: TSelItems;
+  r: TRect;
+  p: TPoint;
+begin
+  t := TBaseVirtualTree(Sender);
+  case Key of
+    VK_DELETE:
+      begin
+        items := GatherSelection(t, t.FocusedNode);
+        if (Length(items) > 0) and (t <> LvDenied) then
+          DeleteItems(items, ssShift in Shift);
+        Key := 0;
+      end;
+    VK_RETURN:
+      begin
+        items := GatherSelection(t, t.FocusedNode);
+        if Length(items) > 0 then
+          RunCommand(cmOpen, items);
+        Key := 0;
+      end;
+    VK_APPS, VK_F10:
+      if (Key = VK_APPS) or (ssShift in Shift) then
+      begin
+        if t.FocusedNode <> nil then
+        begin
+          r := t.GetDisplayRect(t.FocusedNode, 0, True);
+          p := t.ClientToScreen(Point(r.Left + S(20), r.Bottom));
+        end
+        else
+          p := t.ClientToScreen(Point(S(40), S(40)));
+        ShowContextMenu(t, p);
+        Key := 0;
+      end;
+    VK_C:
+      if ssCtrl in Shift then
+      begin
+        items := GatherSelection(t, t.FocusedNode);
+        RunCommand(cmCopyPath, items);
+        Key := 0;
+      end;
+  end;
+end;
+
+procedure TMainForm.AnyDblClick(Sender: TObject);
+var
+  t: TBaseVirtualTree;
+  items: TSelItems;
+begin
+  t := TBaseVirtualTree(Sender);
+  if (t = Tree) then
+  begin
+    // thư mục: mở/đóng nhánh (mặc định); file: mở file
+    items := GatherSelection(t, t.FocusedNode);
+    if (Length(items) = 1) and (items[0].Kind = nkFile) then
+      ShellOpen(items[0].Path);
+  end
+  else if (t = LvFiles) or (t = LvDenied) then
+  begin
+    items := GatherSelection(t, t.FocusedNode);
+    if Length(items) = 1 then
+      RevealInExplorer(items[0].Path);
+  end;
+end;
+
+{ ---------------- xoá & cập nhật ---------------- }
+
+procedure TMainForm.DeleteItems(const Items: TSelItems; Permanent: Boolean);
+var
+  i: Integer;
+  total: Int64;
+  nf, nd: Integer;
+  msg: string;
+  paths: TStringList;
+  net: Boolean;
+begin
+  if (Length(Items) = 0) or (FJob <> nil) or (FRescanJob <> nil) then
+    Exit;
+  total := 0;
+  nf := 0;
+  nd := 0;
+  for i := 0 to High(Items) do
+  begin
+    if (Items[i].Kind = nkDir) and (Items[i].Dir.Parent = nil) then
+    begin
+      MessageDlg(AppName, 'Không xoá thư mục gốc đang quét.', mtInformation, [mbOK], 0);
+      Exit;
+    end;
+    if Items[i].Kind = nkFile then
+    begin
+      Inc(total, Items[i].Dir.Files[Items[i].Idx].Size);
+      Inc(nf);
+    end
+    else
+    begin
+      Inc(total, Items[i].Dir.TotalSize);
+      Inc(nd);
+    end;
+  end;
+  net := IsNetworkPath(Items[0].Path);
+  if Length(Items) = 1 then
+    msg := Items[0].Path
+  else
+    msg := Format('%d thư mục, %d file', [nd, nf]);
+  msg := msg + LineEnding + 'Dung lượng: ' + FmtSize(total);
+  if Permanent then
+  begin
+    if QuestionDlg('Xoá vĩnh viễn', 'XOÁ VĨNH VIỄN (không vào Thùng rác, không khôi phục được):' + LineEnding +
+      LineEnding + msg, mtWarning, [mrYes, 'Xoá vĩnh viễn', mrCancel, 'Huỷ', 'IsDefault'], 0) <> mrYes then
+      Exit;
+  end
+  else
+  begin
+    if net then
+      msg := msg + LineEnding + LineEnding + 'Lưu ý: ổ mạng không có Thùng rác – Windows sẽ hỏi xoá vĩnh viễn.';
+    if QuestionDlg('Xoá vào Thùng rác', 'Chuyển vào Thùng rác:' + LineEnding + LineEnding + msg, mtConfirmation,
+      [mrYes, 'Xoá vào Thùng rác', mrCancel, 'Huỷ', 'IsDefault'], 0) <> mrYes then
+      Exit;
+  end;
+  paths := TStringList.Create;
+  try
+    for i := 0 to High(Items) do
+      paths.Add(Items[i].Path);
+    Screen.Cursor := crHourGlass;
+    try
+      DeletePaths(paths, not Permanent, Handle);
+    finally
+      Screen.Cursor := crDefault;
+    end;
+    RemoveMissing(paths);
+  finally
+    paths.Free;
+  end;
+end;
+
+function TMainForm.FindByPath(const P: string; out D: TDirNode; out Idx: Integer): Boolean;
+var
+  base, rel: string;
+  parts: TStringArray;
+  i, j: Integer;
+  cur: TDirNode;
+  found: Boolean;
+begin
+  Result := False;
+  D := nil;
+  Idx := -1;
+  if FRoot = nil then
+    Exit;
+  base := IncludeTrailingPathDelimiter(FRoot.FullPath);
+  if SameText(ExcludeTrailingPathDelimiter(P), ExcludeTrailingPathDelimiter(FRoot.FullPath)) then
+  begin
+    D := FRoot;
+    Exit(True);
+  end;
+  if not SameText(Copy(P, 1, Length(base)), base) then
+    Exit;
+  rel := ExcludeTrailingPathDelimiter(Copy(P, Length(base) + 1, MaxInt));
+  parts := rel.Split([PathDelim]);
+  cur := FRoot;
+  for i := 0 to High(parts) do
+  begin
+    found := False;
+    for j := 0 to cur.DirCount - 1 do
+      if SameText(cur.Dirs[j].Name, parts[i]) then
+      begin
+        cur := cur.Dirs[j];
+        found := True;
+        Break;
+      end;
+    if found then
+      Continue;
+    if i = High(parts) then
+      for j := 0 to cur.FileCount - 1 do
+        if (not cur.Files[j].Deleted) and SameText(cur.Files[j].Name, parts[i]) then
+        begin
+          D := cur;
+          Idx := j;
+          Exit(True);
+        end;
+    Exit(False);
+  end;
+  D := cur;
+  Result := True;
+end;
+
+function TMainForm.FindVNode(D: TDirNode): PVirtualNode;
+var
+  n: PVirtualNode;
+  pd: PNodeData;
+begin
+  n := Tree.GetFirstNoInit;
+  while n <> nil do
+  begin
+    if vsInitialized in n^.States then
+    begin
+      pd := Tree.GetNodeData(n);
+      if (pd^.Kind = nkDir) and (pd^.Dir = D) then
+        Exit(n);
+    end;
+    n := Tree.GetNextNoInit(n);
+  end;
+  Result := nil;
+end;
+
+procedure TMainForm.RemoveTreeNodesFor(Kind: TNodeKind; D: TDirNode; Idx: Integer);
+var
+  n, nx: PVirtualNode;
+  pd: PNodeData;
+begin
+  n := Tree.GetFirstNoInit;
+  while n <> nil do
+  begin
+    nx := Tree.GetNextNoInit(n);
+    if vsInitialized in n^.States then
+    begin
+      pd := Tree.GetNodeData(n);
+      if (pd^.Kind = Kind) and (pd^.Dir = D) and ((Kind = nkDir) or (pd^.Idx = Idx)) then
+      begin
+        nx := Tree.GetNextSiblingNoInit(n);
+        if nx = nil then
+          nx := Tree.GetNextNoInit(n^.Parent);
+        Tree.DeleteNode(n);
+        Exit;
+      end;
+    end;
+    n := nx;
+  end;
+end;
+
+procedure TMainForm.RemoveMissing(Paths: TStrings);
+var
+  i, idx, removed: Integer;
+  d: TDirNode;
+begin
+  removed := 0;
+  ClearLists; // danh sách giữ tham chiếu tới file/thư mục – xoá trước khi giải phóng
+  Tree.BeginUpdate;
+  try
+    for i := 0 to Paths.Count - 1 do
+    begin
+      if PathExists(Paths[i]) then
+        Continue;
+      if not FindByPath(Paths[i], d, idx) then
+        Continue;
+      if idx >= 0 then
+      begin
+        RemoveTreeNodesFor(nkFile, d, idx);
+        d.MarkFileDeleted(idx);
+        Inc(removed);
+      end
+      else if d.Parent <> nil then
+      begin
+        RemoveTreeNodesFor(nkDir, d, -1);
+        d.Parent.RemoveChildDir(d);
+        Inc(removed);
+      end;
+    end;
+  finally
+    Tree.EndUpdate;
+  end;
+  RefreshDerived;
+  UpdateSummary;
+  UpdateDrive(CbPath.Text);
+  Tree.Invalidate;
+  if removed > 0 then
+    LblStatus.Caption := Format('Đã xoá %d mục khỏi kết quả.', [removed]);
+end;
+
+procedure TMainForm.CheckTimerTick(Sender: TObject);
+var
+  i: Integer;
+  missing: Boolean;
+begin
+  Inc(FCheckRounds);
+  missing := False;
+  for i := 0 to FPendingCheck.Count - 1 do
+    if not PathExists(FPendingCheck[i]) then
+      missing := True;
+  if missing then
+    RemoveMissing(FPendingCheck);
+  if missing or (FCheckRounds >= 8) then
+  begin
+    CheckTimer.Enabled := False;
+    FPendingCheck.Clear;
+  end;
+end;
+
+{ ---------------- quét lại một nhánh ---------------- }
+
+procedure TMainForm.RescanBranch(D: TDirNode);
+var
+  opt: TScanOptions;
+begin
+  if (FJob <> nil) or (FRescanJob <> nil) or (D = nil) then
+    Exit;
+  if D.Parent = nil then
+  begin
+    StartScan(D.FullPath);
+    Exit;
+  end;
+  opt := DefaultScanOptions;
+  opt.Threads := FSettings.Threads;
+  opt.Excludes := FSettings.Excludes;
+  FRescanTarget := D;
+  FRescanJob := TScanJob.Create(D.FullPath, opt);
+  FRescanJob.Start;
+  SetBusy(True);
+  Timer.Enabled := True;
+end;
+
+procedure TMainForm.RescanFinished;
+var
+  vn: PVirtualNode;
+  src: TDirNode;
+  cnt: Cardinal;
+begin
+  ClearLists;
+  vn := FindVNode(FRescanTarget);
+  if vn <> nil then
+    Tree.DeleteChildren(vn, True);
+  src := FRescanJob.Root;
+  FRescanTarget.TakeContentFrom(src);
+  FreeAndNil(FRescanJob);
+  if vn <> nil then
+  begin
+    cnt := FRescanTarget.DirCount;
+    if ChkFiles.Checked then
+      Inc(cnt, FRescanTarget.LiveFileCount);
+    Tree.ChildCount[vn] := cnt;
+    Tree.Expanded[vn] := True;
+    Tree.Sort(vn, Tree.Header.SortColumn, Tree.Header.SortDirection);
+  end;
+  SetBusy(False);
+  RefreshDerived;
+  UpdateSummary;
+  Tree.Invalidate;
+  LblStatus.Caption := 'Đã quét lại ' + FRescanTarget.FullPath + ' – ' + FmtSize(FRescanTarget.TotalSize);
+  FRescanTarget := nil;
+end;
+
+{ ---------------- báo cáo ---------------- }
+
+procedure TMainForm.ReportFor(D: TDirNode);
+begin
+  if D = nil then
+    Exit;
+  ShowExportDialog(Self, D, FInfo, FProfiles, FSettings);
+end;
+
+{ ---------------- đơn vị báo cáo ---------------- }
+
+function TMainForm.UnitProfile: TReportProfile;
+begin
+  Result := nil;
+  if CbUnitProf.ItemIndex >= 0 then
+    Result := FProfiles.Find(CbUnitProf.Items[CbUnitProf.ItemIndex]);
+  if (Result = nil) and (FProfiles.Count > 0) then
+    Result := FProfiles[0];
+end;
+
+procedure TMainForm.FillUnitProfiles;
+var
+  i, k: Integer;
+  cur: string;
+begin
+  cur := CbUnitProf.Text;
+  if cur = '' then
+    cur := FSettings.LastProfile;
+  CbUnitProf.Items.Clear;
+  k := -1;
+  for i := 0 to FProfiles.Count - 1 do
+  begin
+    CbUnitProf.Items.Add(FProfiles[i].Name);
+    if SameText(FProfiles[i].Name, cur) then
+      k := i;
+  end;
+  // chưa chọn: ưu tiên hồ sơ đã có đơn vị báo cáo
+  if k < 0 then
+    for i := 0 to FProfiles.Count - 1 do
+      if FProfiles[i].SecUnits then
+      begin
+        k := i;
+        Break;
+      end;
+  if (k < 0) and (CbUnitProf.Items.Count > 0) then
+    k := 0;
+  CbUnitProf.ItemIndex := k;
+end;
+
+procedure TMainForm.RefreshUnits;
+var
+  p: TReportProfile;
+begin
+  LvUnits.Clear;
+  FUnits := nil;
+  p := UnitProfile;
+  if p = nil then
+    Exit;
+  if Trim(p.Units) = '' then
+    LblUnits.Caption := 'Hồ sơ này chưa có đơn vị báo cáo – bấm "Sửa đơn vị…" hoặc chuột phải thư mục › Đặt làm đơn vị báo cáo.'
+  else
+    LblUnits.Caption := 'Đơn vị: ' + StringReplace(StringReplace(';' + p.Units + ';', ';*;', ';* (mọi thư mục cấp 1);',
+      []), ';', '  ·  ', [rfReplaceAll]).Trim([' ', #$C2, #$B7]) +
+      IfThen(p.SecUnits, '', '   (chưa bật trong báo cáo)');
+  if (FRoot = nil) or (Trim(p.Units) = '') then
+  begin
+    TsUnits.Caption := 'Đơn vị báo cáo';
+    Exit;
+  end;
+  FUnits := ComputeUnits(FRoot, p.Units, p.UnitsRest, Now - Max(1, p.OldYears) * 365.25);
+  LvUnits.RootNodeCount := Length(FUnits);
+  TsUnits.Caption := Format('Đơn vị báo cáo (%d)', [Length(FUnits)]);
+end;
+
+procedure TMainForm.UnitProfChange(Sender: TObject);
+begin
+  RefreshUnits;
+end;
+
+procedure TMainForm.UnitEditClick(Sender: TObject);
+begin
+  BtnProfilesClick(nil);
+end;
+
+procedure TMainForm.LayoutUnitsBar(Sender: TObject);
+begin
+  LblUnits.Width := Max(S(100), UnitsBar.Width - LblUnits.Left - S(8));
+end;
+
+procedure TMainForm.AddUnit(D: TDirNode; Children: Boolean);
+var
+  p: TReportProfile;
+  rel, cur: string;
+  x: TDirNode;
+  L: TStringList;
+begin
+  p := UnitProfile;
+  if (p = nil) or (D = nil) or (D.Parent = nil) then
+    Exit;
+  rel := '';
+  x := D;
+  while (x <> nil) and (x.Parent <> nil) do
+  begin
+    if rel = '' then
+      rel := x.Name
+    else
+      rel := x.Name + '\' + rel;
+    x := x.Parent;
+  end;
+  if Children then
+    rel := rel + '\*';
+  L := SplitUnitSpec(p.Units);
+  try
+    // hồ sơ mặc định "*" (mọi thư mục cấp 1) → thay bằng danh sách chọn tay
+    if (L.Count = 1) and (L[0] = '*') and not p.SecUnits then
+      L.Clear;
+    if L.IndexOf(rel) < 0 then
+      L.Add(rel);
+    L.Delimiter := ';';
+    L.StrictDelimiter := True;
+    cur := L.DelimitedText;
+  finally
+    L.Free;
+  end;
+  p.Units := cur;
+  p.SecUnits := True;
+  try
+    FProfiles.SaveAll;
+  except
+    on E: Exception do
+      MessageDlg(AppName, 'Không lưu được hồ sơ: ' + E.Message, mtError, [mbOK], 0);
+  end;
+  RefreshUnits;
+  LblStatus.Caption := Format('Đã thêm "%s" vào đơn vị báo cáo của hồ sơ "%s".', [rel, p.Name]);
+end;
+
+{ ---------------- nút ---------------- }
+
+procedure TMainForm.BtnScanClick(Sender: TObject);
+begin
+  StartScan(CbPath.Text);
+end;
+
+procedure TMainForm.BtnStopClick(Sender: TObject);
+begin
+  StopScan;
+end;
+
+procedure TMainForm.BtnBrowseClick(Sender: TObject);
+var
+  dlg: TSelectDirectoryDialog;
+begin
+  dlg := TSelectDirectoryDialog.Create(Self);
+  try
+    dlg.Title := 'Chọn thư mục cần quét';
+    if DirectoryExists(NormalizeScanPath(CbPath.Text)) then
+      dlg.InitialDir := NormalizeScanPath(CbPath.Text);
+    if dlg.Execute then
+    begin
+      CbPath.Text := dlg.FileName;
+      StartScan(dlg.FileName);
+    end;
+  finally
+    dlg.Free;
+  end;
+end;
+
+procedure TMainForm.BtnDrivesClick(Sender: TObject);
+var
+  drives: TDriveInfoArray;
+  i: Integer;
+  mi: TMenuItem;
+  p: TPoint;
+  s: string;
+begin
+  DrivesMenu.Items.Clear;
+  drives := ListDrives;
+  for i := 0 to High(drives) do
+  begin
+    mi := TMenuItem.Create(DrivesMenu);
+    s := drives[i].Path;
+    if drives[i].Lbl <> '' then
+      s := s + '  ' + drives[i].Lbl;
+    if drives[i].Total > 0 then
+      s := s + Format('   (%s – trống %s / %s)', [drives[i].Kind, FmtSize(drives[i].Free), FmtSize(drives[i].Total)])
+    else if drives[i].Kind <> '' then
+      s := s + '   (' + drives[i].Kind + ')';
+    mi.Caption := s;
+    mi.Hint := drives[i].Path;
+    mi.Tag := i;
+    mi.OnClick := @DriveItemClick;
+    DrivesMenu.Items.Add(mi);
+  end;
+  p := BtnDrives.ClientToScreen(Point(0, BtnDrives.Height));
+  DrivesMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.DriveItemClick(Sender: TObject);
+begin
+  CbPath.Text := TMenuItem(Sender).Hint;
+  StartScan(TMenuItem(Sender).Hint);
+end;
+
+procedure TMainForm.BtnAdminClick(Sender: TObject);
+var
+  par: string;
+begin
+  if IsElevated then
+    Exit;
+  par := '';
+  if Trim(CbPath.Text) <> '' then
+    par := '"' + NormalizeScanPath(CbPath.Text) + '"';
+  FSettings.LastPath := CbPath.Text;
+  FSettings.Save;
+  if RelaunchAsAdmin(par) then
+    Close
+  else
+    MessageDlg(AppName, 'Không mở lại được với quyền Admin (đã huỷ hoặc tài khoản không có quyền).',
+      mtWarning, [mbOK], 0);
+end;
+
+procedure TMainForm.BtnProfilesClick(Sender: TObject);
+var
+  cur: string;
+begin
+  cur := ShowProfileEditor(Self, FProfiles, CbUnitProf.Text);
+  FillUnitProfiles;
+  if FProfiles.IndexOf(cur) >= 0 then
+    CbUnitProf.ItemIndex := FProfiles.IndexOf(cur);
+  RefreshUnits;
+end;
+
+procedure TMainForm.BtnExportClick(Sender: TObject);
+var
+  items: TSelItems;
+  d: TDirNode;
+begin
+  if FRoot = nil then
+  begin
+    MessageDlg(AppName, 'Hãy quét một ổ đĩa / thư mục trước khi xuất báo cáo.', mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  d := FRoot;
+  if Pages.ActivePage = TsTree then
+  begin
+    items := GatherSelection(Tree, Tree.FocusedNode);
+    if (Length(items) = 1) and (items[0].Kind = nkDir) then
+      d := items[0].Dir;
+  end;
+  ReportFor(d);
+end;
+
+procedure TMainForm.BtnAboutClick(Sender: TObject);
+begin
+  ShowAbout(Self);
+end;
+
+procedure TMainForm.ChkFilesChange(Sender: TObject);
+begin
+  FSettings.ShowFiles := ChkFiles.Checked;
+  if FRoot <> nil then
+  begin
+    Tree.BeginUpdate;
+    try
+      Tree.Clear;
+      Tree.RootNodeCount := 1;
+    finally
+      Tree.EndUpdate;
+    end;
+  end;
+end;
+
+procedure TMainForm.ChkShellChange(Sender: TObject);
+begin
+  FSettings.ShellMenu := ChkShell.Checked;
+end;
+
+procedure TMainForm.CbPathKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+  begin
+    Key := 0;
+    StartScan(CbPath.Text);
+  end;
+end;
+
+end.

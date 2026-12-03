@@ -1,0 +1,131 @@
+{ tFolderAudit – cửa sổ Giới thiệu: phiên bản, nhà phát triển, phím tắt, quyền riêng tư, chế độ portable. }
+unit tfa_aboutform;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, StrUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, LCLIntf;
+
+procedure ShowAbout(AOwner: TComponent);
+
+implementation
+
+uses
+  tfa_brand, tfa_ui, tfa_sys, tfa_profiles;
+
+type
+  TAboutForm = class(TForm)
+  private
+    procedure LinkClick(Sender: TObject);
+    procedure MailClick(Sender: TObject);
+    procedure CloseClick(Sender: TObject);
+  public
+    constructor CreateDlg(AOwner: TComponent);
+  end;
+
+constructor TAboutForm.CreateDlg(AOwner: TComponent);
+var
+  hd: TTfaHeader;
+  y, w: Integer;
+  btn: TTfaButton;
+
+  function L(const Cap: string; Bold: Boolean; Clr: TColor; H: Integer): TLabel;
+  begin
+    Result := TLabel.Create(Self);
+    Result.Parent := Self;
+    Result.AutoSize := False;
+    Result.WordWrap := True;
+    Result.ShowAccelChar := False;
+    Result.Caption := Cap;
+    Result.Font.Color := Clr;
+    if Bold then
+    begin
+      Result.Font.Name := UIFontHead;
+      Result.Font.Style := [fsBold];
+    end;
+    Result.SetBounds(S(24), y, w - S(48), H);
+    Inc(y, H + S(6));
+  end;
+
+var
+  lnk: TLabel;
+begin
+  inherited CreateNew(AOwner, 1);
+  Caption := 'Giới thiệu ' + AppName;
+  BorderStyle := bsDialog;
+  Position := poOwnerFormCenter;
+  Font.Name := UIFontBody;
+  Font.Size := 9;
+  Color := clWhite;
+  w := S(520);
+  ClientWidth := w;
+  hd := TTfaHeader.Create(Self);
+  hd.Parent := Self;
+  hd.Align := alTop;
+  hd.Height := S(60);
+  y := S(76);
+  L('Phiên bản ' + AppVersion + ' · ' + OSDescription, True, ClrInk, S(20));
+  L('Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. ' +
+    'Phân quyền NTFS & Active Directory: giai đoạn 2.', False, ClrText, S(36));
+  L('Phát triển bởi ' + Developer, True, ClrInk, S(20));
+  lnk := L(DeveloperUrl, False, ClrPrimary, S(18));
+  lnk.Cursor := crHandPoint;
+  lnk.Font.Style := [fsUnderline];
+  lnk.OnClick := @LinkClick;
+  lnk := L(DeveloperEmail, False, ClrPrimary, S(18));
+  lnk.Cursor := crHandPoint;
+  lnk.Font.Style := [fsUnderline];
+  lnk.OnClick := @MailClick;
+  Inc(y, S(6));
+  L('Quyền riêng tư', True, ClrInk, S(20));
+  L(PrivacyNote, False, ClrText, S(36));
+  L('Cài đặt & hồ sơ lưu tại: ' + ConfigDir + IfThen(IsPortable, '  (portable – cạnh file exe)', ''),
+    False, ClrMuted, S(36));
+  Inc(y, S(6));
+  L('Phím tắt', True, ClrInk, S(20));
+  L('F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ' +
+    'Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows',
+    False, ClrText, S(52));
+  L('Dòng lệnh: tFolderAudit-cli.exe --help', False, ClrMuted, S(18));
+  L('Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC).', False, ClrMuted, S(18));
+  Inc(y, S(8));
+  btn := TTfaButton.Create(Self);
+  btn.Parent := Self;
+  btn.Kind := bkPrimary;
+  btn.Upper := True;
+  btn.Caption := 'Đóng';
+  btn.SetBounds(w - S(134), y, S(110), S(36));
+  btn.OnClick := @CloseClick;
+  ClientHeight := y + S(52);
+end;
+
+procedure TAboutForm.LinkClick(Sender: TObject);
+begin
+  OpenURL(DeveloperUrl);
+end;
+
+procedure TAboutForm.MailClick(Sender: TObject);
+begin
+  OpenURL('mailto:' + DeveloperEmail + '?subject=' + AppName + '%20' + AppVersion);
+end;
+
+procedure TAboutForm.CloseClick(Sender: TObject);
+begin
+  ModalResult := mrOk;
+end;
+
+procedure ShowAbout(AOwner: TComponent);
+var
+  f: TAboutForm;
+begin
+  f := TAboutForm.CreateDlg(AOwner);
+  try
+    f.ShowModal;
+  finally
+    f.Free;
+  end;
+end;
+
+end.

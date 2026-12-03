@@ -1,0 +1,797 @@
+{ tFolderAudit – báo cáo PDF (fcl-pdf, nhúng phông Exo 2 + Chakra Petch có đủ dấu tiếng Việt).
+  Không cần trình duyệt hay máy in ảo – chạy được cả trên Windows Server Core qua dòng lệnh. }
+unit tfa_pdf;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, tfa_report;
+
+procedure WritePdfReport(R: TReport; const FileName: string);
+
+implementation
+
+uses
+  Math, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets;
+
+type
+  TFontKind = (fkBody, fkBold, fkHead, fkHeadBold);
+  TAlign = (alLeft, alRight);
+
+  TCol = record
+    Cap: string;
+    W: Double;
+    Al: TAlign;
+  end;
+  TCols = array of TCol;
+
+  { TPdfOut }
+
+  TPdfOut = class
+  private
+    Doc: TPDFDocument;
+    Sec: TPDFSection;
+    Page: TPDFPage;
+    Pages: TList;
+    FontIdx: array[TFontKind] of Integer;
+    FontMeas: array[TFontKind] of TFPFontCacheItem;
+    PW, PH, ML, MR, MT, MB: Double;
+    Y: Double;
+    R: TReport;
+    LogoIdx, OrgLogoIdx: Integer;
+    OrgLogoW, OrgLogoH: Integer;
+    CurCols: TCols;
+    CurTableTitle: string;
+  public
+    constructor Create(AR: TReport);
+    destructor Destroy; override;
+    function CW: Double; // chiều rộng vùng nội dung
+    procedure NewPage;
+    procedure Ensure(H: Double);
+    function TW(const S: string; F: TFontKind; Size: Double): Double;
+    function Fit(const S: string; F: TFontKind; Size, MaxW: Double): string;
+    procedure Txt(X, YTop: Double; const S: string; F: TFontKind; Size: Double; Color: LongWord);
+    procedure TxtR(XRight, YTop: Double; const S: string; F: TFontKind; Size: Double; Color: LongWord);
+    procedure Box(X, YTop, W, H: Double; Color: LongWord; Radius: Double = 0);
+    procedure Frame(X, YTop, W, H: Double; Color: LongWord; LineW: Double = 0.3; Radius: Double = 0);
+    procedure HLine(X1, X2, YY: Double; Color: LongWord; LineW: Double = 0.2);
+    function Wrap(const S: string; F: TFontKind; Size, MaxW: Double): TStringArray;
+    procedure Heading(const S: string);
+    procedure Para(const S: string; Color: LongWord; Bullet: Boolean = False);
+    procedure TableHead(const Cols: TCols);
+    procedure TableRow(const Cols: TCols; const Cells: array of string; Zebra: Boolean;
+      BarCol: Integer = -1; BarPct: Double = 0; BarColor: LongWord = 0; RowColor: LongWord = $334155);
+    procedure Footers;
+    procedure Build;
+    procedure Save(const FileName: string);
+  end;
+
+const
+  CInk = $0F172A;
+  CText = $334155;
+  CMuted = $64748B;
+  CLine = $E2E8F0;
+  CSoft = $F1F5F9;
+  CZebra = $F8FAFC;
+  CNavy = $0F172A;
+  CYellow = $FDE047;
+  CRed = $F87171;
+  CBlue = $3D9BFF;
+  CPrimary = $2563EB;
+  CWarn = $D97706;
+  CDanger = $DC2626;
+  CGreen = $10B981;
+  PdfPalette: array[0..11] of LongWord = ($2563EB, $F59E0B, $10B981, $EF4444, $8B5CF6, $06B6D4,
+    $EC4899, $84CC16, $F97316, $64748B, $A855F7, $14B8A6);
+  PtToMm = 0.352778;
+
+function RowClr(Denied: Boolean; Depth: Integer): LongWord;
+begin
+  if Denied then
+    Result := CDanger
+  else if Depth = 0 then
+    Result := CInk
+  else
+    Result := CText;
+end;
+
+function AgeClr(I: Integer): LongWord;
+begin
+  if I >= 4 then
+    Result := CWarn
+  else
+    Result := CGreen;
+end;
+
+{ TPdfOut }
+
+constructor TPdfOut.Create(AR: TReport);
+var
+  k: TFontKind;
+  fn: array[TFontKind] of string;
+  img: string;
+begin
+  inherited Create;
+  R := AR;
+  Pages := TList.Create;
+  Doc := TPDFDocument.Create(nil);
+  Doc.Infos.Title := R.P.Title + ' – ' + R.RootPath;
+  if R.P.Author <> '' then
+    Doc.Infos.Author := R.P.Author
+  else
+    Doc.Infos.Author := R.UserName;
+  Doc.Infos.Producer := AppName + ' ' + AppVersion + ' (' + Developer + ')';
+  Doc.Infos.ApplicationName := AppName;
+  Doc.Infos.CreationDate := Now;
+  Doc.Options := [poPageOriginAtTop, poCompressFonts, poCompressText, poCompressImages,
+    poUseImageTransparency];
+  if R.P.Landscape then
+    Doc.DefaultOrientation := ppoLandscape;
+  Doc.FontDirectory := AssetDir;
+  Doc.StartDocument; // Reset bên trong xoá phông/ảnh – gọi trước khi thêm
+  Sec := Doc.Sections.AddSection;
+  fn[fkBody] := AssetFile(ResFontBody, 'Exo2-Regular.ttf');
+  fn[fkBold] := AssetFile(ResFontBodyBold, 'Exo2-Bold.ttf');
+  fn[fkHead] := AssetFile(ResFontHead, 'ChakraPetch-SemiBold.ttf');
+  fn[fkHeadBold] := AssetFile(ResFontHeadBold, 'ChakraPetch-Bold.ttf');
+  for k := Low(TFontKind) to High(TFontKind) do
+  begin
+    if fn[k] = '' then
+      raise Exception.Create('Thiếu phông chữ nhúng cho PDF (' + IntToStr(Ord(k)) + ')');
+    FontIdx[k] := Doc.AddFont(ExtractFileName(fn[k]), 'F' + IntToStr(Ord(k)));
+    FontMeas[k] := TFPFontCacheItem.Create(fn[k]);
+  end;
+  LogoIdx := -1;
+  img := AssetFile(ResLogo64, 'tfa-logo-64.png');
+  if img <> '' then
+    LogoIdx := Doc.Images.AddFromFile(img, False);
+  OrgLogoIdx := -1;
+  if (R.P.LogoFile <> '') and FileExists(R.P.LogoFile) and
+    (Pos(LowerCase(ExtractFileExt(R.P.LogoFile)), '.png.jpg.jpeg') > 0) then
+  try
+    OrgLogoIdx := Doc.Images.AddFromFile(R.P.LogoFile, False);
+    OrgLogoW := Doc.Images[OrgLogoIdx].Width;
+    OrgLogoH := Doc.Images[OrgLogoIdx].Height;
+  except
+    OrgLogoIdx := -1;
+  end;
+end;
+
+destructor TPdfOut.Destroy;
+var
+  k: TFontKind;
+begin
+  for k := Low(TFontKind) to High(TFontKind) do
+    FontMeas[k].Free;
+  Doc.Free;
+  Pages.Free;
+  inherited Destroy;
+end;
+
+function TPdfOut.CW: Double;
+begin
+  Result := PW - ML - MR;
+end;
+
+procedure TPdfOut.NewPage;
+begin
+  Page := Doc.Pages.AddPage;
+  Page.PaperType := ptA4;
+  if R.P.Landscape then
+    Page.Orientation := ppoLandscape;
+  Page.UnitOfMeasure := uomMillimeters;
+  Sec.AddPage(Page);
+  Pages.Add(Page);
+  if R.P.Landscape then
+  begin
+    PW := 297;
+    PH := 210;
+  end
+  else
+  begin
+    PW := 210;
+    PH := 297;
+  end;
+  ML := 14;
+  MR := 14;
+  MT := 14;
+  MB := 16;
+  Y := MT;
+  if Pages.Count > 1 then
+  begin
+    // đầu trang phụ: tên app + thư mục
+    Txt(ML, Y, 't', fkHeadBold, 9, CRed);
+    Txt(ML + TW('t', fkHeadBold, 9), Y, AppNameRest, fkHeadBold, 9, CBlue);
+    TxtR(PW - MR, Y, Fit(R.RootPath, fkBody, 8, CW - 40), fkBody, 8, CMuted);
+    HLine(ML, PW - MR, Y + 5, CLine);
+    Y := Y + 8;
+    if Length(CurCols) > 0 then
+    begin
+      if CurTableTitle <> '' then
+      begin
+        Txt(ML, Y, CurTableTitle + ' (tiếp)', fkHead, 10, CMuted);
+        Y := Y + 6;
+      end;
+      TableHead(CurCols);
+    end;
+  end;
+end;
+
+procedure TPdfOut.Ensure(H: Double);
+begin
+  if Y + H > PH - MB then
+    NewPage;
+end;
+
+function TPdfOut.TW(const S: string; F: TFontKind; Size: Double): Double;
+begin
+  if S = '' then
+    Exit(0);
+  // TextWidth(…, 0) trả về đơn vị font (không cần danh sách phông chung) → đổi sang mm
+  // PDF chỉ nhận cỡ chữ nguyên (SetFont làm tròn) → đo theo đúng cỡ đó
+  Result := FontMeas[F].TextWidth(S, 0) * Round(Size) / FontMeas[F].FontData.Head.UnitsPerEm * PtToMm;
+end;
+
+function TPdfOut.Fit(const S: string; F: TFontKind; Size, MaxW: Double): string;
+var
+  u: UnicodeString;
+  lo, hi, mid: Integer;
+begin
+  Result := S;
+  if TW(S, F, Size) <= MaxW then
+    Exit;
+  u := UTF8Decode(S);
+  lo := 0;
+  hi := Length(u);
+  // tìm độ dài lớn nhất còn vừa (cắt giữa – giữ đầu và đuôi đường dẫn)
+  while lo < hi do
+  begin
+    mid := (lo + hi + 1) div 2;
+    if TW(UTF8Encode(Copy(u, 1, mid div 2)) + '…' + UTF8Encode(Copy(u, Length(u) - (mid - mid div 2) + 1, MaxInt)),
+      F, Size) <= MaxW then
+      lo := mid
+    else
+      hi := mid - 1;
+  end;
+  Result := UTF8Encode(Copy(u, 1, lo div 2)) + '…' + UTF8Encode(Copy(u, Length(u) - (lo - lo div 2) + 1, MaxInt));
+end;
+
+procedure TPdfOut.Txt(X, YTop: Double; const S: string; F: TFontKind; Size: Double; Color: LongWord);
+begin
+  if S = '' then
+    Exit;
+  Page.SetFont(FontIdx[F], Round(Size));
+  Page.SetColor(Color, False);
+  Page.WriteText(X, YTop + Size * PtToMm * 0.82, S);
+end;
+
+procedure TPdfOut.TxtR(XRight, YTop: Double; const S: string; F: TFontKind; Size: Double; Color: LongWord);
+begin
+  Txt(XRight - TW(S, F, Size), YTop, S, F, Size, Color);
+end;
+
+procedure TPdfOut.Box(X, YTop, W, H: Double; Color: LongWord; Radius: Double);
+begin
+  if (W <= 0) or (H <= 0) then
+    Exit;
+  Page.SetColor(Color, False);
+  Page.SetColor(Color, True);
+  if Radius > 0 then
+    Page.DrawRoundedRect(X, YTop + H, W, H, Radius, 0.1, True, False)
+  else
+    Page.DrawRect(X, YTop + H, W, H, 0.1, True, False);
+end;
+
+procedure TPdfOut.Frame(X, YTop, W, H: Double; Color: LongWord; LineW: Double; Radius: Double);
+begin
+  Page.SetColor(Color, True);
+  if Radius > 0 then
+    Page.DrawRoundedRect(X, YTop + H, W, H, Radius, LineW, False, True)
+  else
+    Page.DrawRect(X, YTop + H, W, H, LineW, False, True);
+end;
+
+procedure TPdfOut.HLine(X1, X2, YY: Double; Color: LongWord; LineW: Double);
+begin
+  Page.SetColor(Color, True);
+  Page.DrawLine(X1, YY, X2, YY, LineW, True);
+end;
+
+function TPdfOut.Wrap(const S: string; F: TFontKind; Size, MaxW: Double): TStringArray;
+var
+  words: TStringArray;
+  line, cand: string;
+  i, n, k: Integer;
+  u: UnicodeString;
+
+  procedure Emit(const L: string);
+  begin
+    SetLength(Result, n + 1);
+    Result[n] := L;
+    Inc(n);
+  end;
+
+begin
+  Result := nil;
+  n := 0;
+  words := S.Split([' ']);
+  line := '';
+  for i := 0 to High(words) do
+  begin
+    if line = '' then
+      cand := words[i]
+    else
+      cand := line + ' ' + words[i];
+    if TW(cand, F, Size) <= MaxW then
+    begin
+      line := cand;
+      Continue;
+    end;
+    if line <> '' then
+      Emit(line);
+    line := words[i];
+    // từ dài hơn cả dòng (VD đường dẫn) → cắt theo ký tự
+    while TW(line, F, Size) > MaxW do
+    begin
+      u := UTF8Decode(line);
+      k := Length(u);
+      while (k > 1) and (TW(UTF8Encode(Copy(u, 1, k)), F, Size) > MaxW) do
+        Dec(k);
+      Emit(UTF8Encode(Copy(u, 1, k)));
+      line := UTF8Encode(Copy(u, k + 1, MaxInt));
+    end;
+  end;
+  if line <> '' then
+    Emit(line);
+end;
+
+procedure TPdfOut.Heading(const S: string);
+begin
+  CurCols := nil;
+  Ensure(18);
+  Y := Y + 4;
+  Box(ML, Y + 0.6, 1.2, 4.6, CPrimary);
+  Txt(ML + 3, Y, S, fkHead, 12, CInk);
+  Y := Y + 8;
+end;
+
+procedure TPdfOut.Para(const S: string; Color: LongWord; Bullet: Boolean);
+var
+  lines: TStringArray;
+  i: Integer;
+  x: Double;
+begin
+  x := ML;
+  if Bullet then
+    x := ML + 4;
+  lines := Wrap(S, fkBody, 9.5, PW - MR - x);
+  for i := 0 to High(lines) do
+  begin
+    Ensure(5);
+    if Bullet and (i = 0) then
+      Box(ML + 1, Y + 1.6, 1.4, 1.4, Color, 0.7);
+    Txt(x, Y, lines[i], fkBody, 9.5, Color);
+    Y := Y + 4.6;
+  end;
+  Y := Y + 0.8;
+end;
+
+procedure TPdfOut.TableHead(const Cols: TCols);
+var
+  i: Integer;
+  x: Double;
+begin
+  CurCols := Cols;
+  x := ML;
+  Box(ML, Y, CW, 6.4, CSoft);
+  for i := 0 to High(Cols) do
+  begin
+    if Cols[i].Al = alRight then
+      TxtR(x + Cols[i].W - 1.5, Y + 1.6, Cols[i].Cap, fkHead, 8, CMuted)
+    else
+      Txt(x + 1.5, Y + 1.6, Cols[i].Cap, fkHead, 8, CMuted);
+    x := x + Cols[i].W;
+  end;
+  Y := Y + 6.4;
+end;
+
+procedure TPdfOut.TableRow(const Cols: TCols; const Cells: array of string; Zebra: Boolean;
+  BarCol: Integer; BarPct: Double; BarColor: LongWord; RowColor: LongWord);
+const
+  RH = 5.6;
+var
+  i: Integer;
+  x, w: Double;
+  s: string;
+begin
+  Ensure(RH);
+  if Zebra then
+    Box(ML, Y, CW, RH, CZebra);
+  x := ML;
+  for i := 0 to High(Cols) do
+  begin
+    if i = BarCol then
+    begin
+      w := Cols[i].W - 3;
+      Box(x + 1.5, Y + 2, w, 1.8, CLine, 0.9);
+      Box(x + 1.5, Y + 2, w * EnsureRange(BarPct, 0, 100) / 100, 1.8, BarColor, 0.9);
+    end
+    else if i <= High(Cells) then
+    begin
+      s := Fit(Cells[i], fkBody, 8.5, Cols[i].W - 3);
+      if Cols[i].Al = alRight then
+        TxtR(x + Cols[i].W - 1.5, Y + 1.3, s, fkBody, 8.5, RowColor)
+      else
+        Txt(x + 1.5, Y + 1.3, s, fkBody, 8.5, RowColor);
+    end;
+    x := x + Cols[i].W;
+  end;
+  HLine(ML, ML + CW, Y + RH, CLine, 0.15);
+  Y := Y + RH;
+end;
+
+function MkCols(const Caps: array of string; const Ws: array of Double; const Rights: array of Boolean;
+  Total: Double): TCols;
+var
+  i: Integer;
+  sum: Double;
+begin
+  SetLength(Result, Length(Caps));
+  sum := 0;
+  for i := 0 to High(Ws) do
+    sum := sum + Ws[i];
+  for i := 0 to High(Caps) do
+  begin
+    Result[i].Cap := Caps[i];
+    Result[i].W := Ws[i] * Total / sum;
+    if Rights[i] then
+      Result[i].Al := alRight
+    else
+      Result[i].Al := alLeft;
+  end;
+end;
+
+procedure TPdfOut.Footers;
+var
+  i: Integer;
+  s: string;
+  x: Double;
+begin
+  for i := 0 to Pages.Count - 1 do
+  begin
+    Page := TPDFPage(Pages[i]);
+    HLine(ML, PW - MR, PH - 11, CLine);
+    x := ML;
+    s := 'Tạo bởi ' + AppName + ' ' + AppVersion + ' · ' + FmtDate(R.Generated) + ' · ';
+    Txt(x, PH - 9.5, s, fkBody, 7.5, CMuted);
+    x := x + TW(s, fkBody, 7.5);
+    Txt(x, PH - 9.5, 'tin', fkBold, 7.5, CRed);
+    x := x + TW('tin', fkBold, 7.5);
+    Txt(x, PH - 9.5, 'software', fkBold, 7.5, CBlue);
+    TxtR(PW - MR, PH - 9.5, Format('Trang %d/%d', [i + 1, Pages.Count]), fkBody, 7.5, CMuted);
+  end;
+end;
+
+procedure TPdfOut.Build;
+var
+  i, j, n: Integer;
+  x, w, h, kw, used: Double;
+  cols: TCols;
+  col: LongWord;
+  s, meta: string;
+  kpis: array of array[0..1] of string;
+
+  procedure AddKpi(const V, L: string);
+  begin
+    SetLength(kpis, Length(kpis) + 1);
+    kpis[High(kpis)][0] := V;
+    kpis[High(kpis)][1] := L;
+  end;
+
+begin
+  NewPage;
+  // ---- băng thương hiệu ----
+  Box(ML, Y, CW, 18, CNavy, 3);
+  if LogoIdx >= 0 then
+    Page.DrawImage(ML + 3, Y + 2 + 14, 14, 14, LogoIdx);
+  Txt(ML + 20, Y + 3.2, 't', fkHeadBold, 17, CYellow);
+  Txt(ML + 20 + TW('t', fkHeadBold, 17), Y + 3.2, AppNameRest, fkHeadBold, 17, CBlue);
+  Txt(ML + 20, Y + 11.2, AppTagline, fkBody, 8.5, $94A3B8);
+  x := PW - MR - 3;
+  if OrgLogoIdx >= 0 then
+  begin
+    h := 11;
+    w := h * OrgLogoW / Max(1, OrgLogoH);
+    if w > 40 then
+    begin
+      w := 40;
+      h := w * OrgLogoH / Max(1, OrgLogoW);
+    end;
+    Box(x - w - 1, Y + 2, w + 2, h + 2, $FFFFFF, 1);
+    Page.DrawImage(x - w, Y + 3 + h, w, h, OrgLogoIdx);
+    if R.P.Org <> '' then
+      TxtR(x - w - 4, Y + 7, Fit(R.P.Org, fkBold, 9, 70), fkBold, 9, $E2E8F0);
+  end
+  else if R.P.Org <> '' then
+    TxtR(x, Y + 7, Fit(R.P.Org, fkBold, 10, 90), fkBold, 10, $E2E8F0);
+  Y := Y + 24;
+
+  // ---- tiêu đề & thông tin ----
+  Txt(ML, Y, Fit(R.P.Title, fkHeadBold, 17, CW), fkHeadBold, 17, CInk);
+  Y := Y + 9;
+  meta := 'Thư mục: ' + R.RootPath;
+  Para(meta, CText);
+  meta := 'Máy: ' + R.Machine + ' (' + R.OSName + ') · Thời điểm quét: ' + FmtDate(R.Info.ScanEnd) +
+    ' · Thời gian quét: ' + FmtDuration(R.Info.ScanMs);
+  if R.Info.Elevated then
+    meta := meta + ' · Quyền Admin'
+  else
+    meta := meta + ' · Quyền thường';
+  Para(meta, CMuted);
+  if R.P.Author <> '' then
+    meta := 'Người lập: ' + R.P.Author + ' · Hồ sơ: ' + R.P.Name
+  else if R.UserName <> '' then
+    meta := 'Tài khoản: ' + R.UserName + ' · Hồ sơ: ' + R.P.Name
+  else
+    meta := 'Hồ sơ: ' + R.P.Name;
+  Para(meta, CMuted);
+  Y := Y + 2;
+
+  // ---- KPI ----
+  if R.P.SecSummary then
+  begin
+    kpis := nil;
+    AddKpi(FmtSize(R.TotalSize), 'Tổng dung lượng');
+    if R.P.ShowAlloc then
+      AddKpi(FmtSize(R.TotalAlloc), 'Chiếm trên đĩa');
+    AddKpi(FmtInt(R.TotalFiles), 'File');
+    AddKpi(FmtInt(R.TotalDirs), 'Thư mục');
+    if R.DeniedCount > 0 then
+      AddKpi(FmtInt(R.DeniedCount), 'Không đọc được');
+    n := Length(kpis);
+    kw := (CW - (n - 1) * 3) / n;
+    Ensure(18);
+    for i := 0 to n - 1 do
+    begin
+      x := ML + i * (kw + 3);
+      Frame(x, Y, kw, 16, CLine, 0.3, 2);
+      if (i = n - 1) and (R.DeniedCount > 0) then
+        col := CDanger
+      else
+        col := CInk;
+      Txt(x + 3, Y + 2.5, kpis[i][0], fkHeadBold, 13, col);
+      Txt(x + 3, Y + 10, kpis[i][1], fkBody, 8, CMuted);
+    end;
+    Y := Y + 20;
+  end;
+
+  // ---- ổ đĩa ----
+  if R.P.SecDrive and R.HasDrive and (R.DriveTotal > 0) then
+  begin
+    Heading('Ổ đĩa ' + R.DriveRoot);
+    used := R.DriveUsedPct;
+    if used >= R.P.WarnUsedPct then
+      col := CDanger
+    else if used >= R.P.WarnUsedPct - 10 then
+      col := CWarn
+    else
+      col := CPrimary;
+    Ensure(16);
+    Box(ML, Y, CW - 18, 4, CLine, 2);
+    Box(ML, Y, (CW - 18) * EnsureRange(used, 0, 100) / 100, 4, col, 2);
+    TxtR(PW - MR, Y - 0.8, FmtPct(used, 0), fkHeadBold, 11, col);
+    Y := Y + 7;
+    Para(Format('Dung lượng ổ %s · Đã dùng %s · Còn trống %s · Thư mục này chiếm %s dung lượng ổ',
+      [FmtSize(R.DriveTotal), FmtSize(R.DriveTotal - R.DriveFree), FmtSize(R.DriveFree),
+      FmtPct(R.TotalAlloc * 100.0 / R.DriveTotal, 1)]), CMuted);
+  end;
+
+  // ---- nhận xét ----
+  if R.P.SecAdvice and (R.Advice.Count > 0) then
+  begin
+    Heading('Nhận xét & khuyến nghị');
+    for i := 0 to R.Advice.Count - 1 do
+    begin
+      s := R.Advice[i];
+      if (Pos('cần', s) > 0) or (Pos('không đọc được', s) > 0) or (Pos('dừng', s) > 0) then
+        Para(s, $B45309, True)
+      else
+        Para(s, CText, True);
+    end;
+  end;
+
+  // ---- theo đơn vị báo cáo ----
+  if R.P.SecUnits and (Length(R.Units) > 0) then
+  begin
+    Heading(Format('Theo đơn vị báo cáo (%d)', [Length(R.Units)]));
+    CurTableTitle := 'Theo đơn vị báo cáo';
+    cols := MkCols(['#', 'Đơn vị', 'Dung lượng', '% tổng', '', 'File', 'File cũ', 'Sửa gần nhất'],
+      [5, 34, 12, 8, 12, 9, 10, 12], [True, False, True, True, False, True, True, True], CW);
+    Ensure(14);
+    TableHead(cols);
+    for i := 0 to High(R.Units) do
+      with R.Units[i] do
+      begin
+        if IsRest then
+          s := 'Phần còn lại (không thuộc đơn vị nào)'
+        else if Missing then
+          s := Name + ' (không tìm thấy)'
+        else if Denied > 0 then
+          s := Name + Format(' (%s thư mục không đọc được)', [FmtInt(Denied)])
+        else
+          s := Name;
+        if IsRest then
+          TableRow(cols, ['', s, FmtSize(Size), FmtPct(Pct), '', FmtInt(Files), FmtSize(OldSize), FmtDateOnly(MTime)],
+            Odd(i), 4, Pct, $94A3B8, $64748B)
+        else
+          TableRow(cols, [IntToStr(i + 1), s, FmtSize(Size), FmtPct(Pct), '', FmtInt(Files), FmtSize(OldSize),
+            FmtDateOnly(MTime)], Odd(i), 4, Pct, PdfPalette[i mod Length(PdfPalette)], RowClr(Missing, 1));
+      end;
+    CurCols := nil;
+  end;
+
+  // ---- cây thư mục ----
+  if R.P.SecTree and (Length(R.Tree) > 0) then
+  begin
+    Heading(Format('Cây thư mục (%d cấp, từ %s%% tổng trở lên)', [R.P.TreeDepth, FormatFloat('0.##', R.P.TreeMinPct, VNFmt)]));
+    CurTableTitle := 'Cây thư mục';
+    if R.P.ShowAlloc then
+      cols := MkCols(['Thư mục', 'Dung lượng', 'Trên đĩa', '% tổng', '', 'File', 'Sửa gần nhất'],
+        [40, 13, 13, 9, 13, 11, 13], [False, True, True, True, False, True, True], CW)
+    else
+      cols := MkCols(['Thư mục', 'Dung lượng', '% tổng', '', 'File', 'Thư mục', 'Sửa gần nhất'],
+        [42, 13, 9, 14, 11, 10, 13], [False, True, True, False, True, True, True], CW);
+    Ensure(14);
+    TableHead(cols);
+    for i := 0 to High(R.Tree) do
+      with R.Tree[i] do
+      begin
+        s := StringOfChar(' ', Depth * 3);
+        if Depth > 0 then
+          s := s + '› ';
+        s := s + Name;
+        if Denied then
+          s := s + ' (không đọc được)';
+        if R.P.ShowAlloc then
+          TableRow(cols, [s, FmtSize(Size), FmtSize(Alloc), FmtPct(PctRoot), '', FmtInt(Files), FmtDateOnly(MTime)],
+            Odd(i), 4, PctRoot, PdfPalette[Min(Depth, 3)], RowClr(Denied, Depth))
+        else
+          TableRow(cols, [s, FmtSize(Size), FmtPct(PctRoot), '', FmtInt(Files), FmtInt(Dirs), FmtDateOnly(MTime)],
+            Odd(i), 3, PctRoot, PdfPalette[Min(Depth, 3)], RowClr(Denied, Depth));
+      end;
+    CurCols := nil;
+  end;
+
+  // ---- loại file ----
+  if R.P.SecTypes and (Length(R.Cats) > 0) then
+  begin
+    Heading('Theo nhóm file');
+    // thanh xếp chồng tỷ trọng
+    Ensure(10);
+    x := ML;
+    for i := 0 to Min(High(R.Cats), 9) do
+    begin
+      w := CW * R.Cats[i].Pct / 100;
+      Box(x, Y, w, 5, PdfPalette[i]);
+      x := x + w;
+    end;
+    if x < ML + CW then
+      Box(x, Y, ML + CW - x, 5, $CBD5E1);
+    Y := Y + 8;
+    CurTableTitle := 'Theo nhóm file';
+    cols := MkCols(['Nhóm', 'Số file', 'Dung lượng', 'Tỷ trọng', ''], [30, 14, 16, 12, 28],
+      [False, True, True, True, False], CW);
+    TableHead(cols);
+    for i := 0 to Min(High(R.Cats), 9) do
+      TableRow(cols, [R.Cats[i].Caption, FmtInt(R.Cats[i].Count), FmtSize(R.Cats[i].Size),
+        FmtPct(R.Cats[i].Pct), ''], Odd(i), 4, R.Cats[i].Pct, PdfPalette[i]);
+    Heading('Đuôi file chiếm nhiều nhất');
+    CurTableTitle := 'Đuôi file';
+    cols := MkCols(['Đuôi', 'Nhóm', 'Số file', 'Dung lượng', 'Tỷ trọng', ''], [16, 22, 14, 16, 12, 22],
+      [False, False, True, True, True, False], CW);
+    TableHead(cols);
+    for i := 0 to Min(High(R.Types), Max(1, R.P.TopTypes) - 1) do
+      TableRow(cols, [R.Types[i].Caption, R.Types[i].Category, FmtInt(R.Types[i].Count), FmtSize(R.Types[i].Size),
+        FmtPct(R.Types[i].Pct), ''], Odd(i), 5, R.Types[i].Pct, CPrimary);
+    CurCols := nil;
+  end;
+
+  // ---- tuổi file ----
+  if R.P.SecAge and (Length(R.Ages) > 0) then
+  begin
+    Heading('Theo tuổi file (lần sửa cuối)');
+    CurTableTitle := 'Theo tuổi file';
+    cols := MkCols(['Khoảng thời gian', 'Số file', 'Dung lượng', 'Tỷ trọng', ''], [26, 14, 16, 12, 32],
+      [False, True, True, True, False], CW);
+    TableHead(cols);
+    for i := 0 to High(R.Ages) do
+      TableRow(cols, [R.Ages[i].Caption, FmtInt(R.Ages[i].Count), FmtSize(R.Ages[i].Size), FmtPct(R.Ages[i].Pct), ''],
+        Odd(i), 4, R.Ages[i].Pct, AgeClr(i));
+    CurCols := nil;
+  end;
+
+  // ---- thư mục chứa nhiều dữ liệu ----
+  if R.P.SecTopDirs and (Length(R.TopDirs) > 0) then
+  begin
+    Heading(Format('%d thư mục chứa nhiều dữ liệu nhất (file trực tiếp)', [Length(R.TopDirs)]));
+    CurTableTitle := 'Thư mục chứa nhiều dữ liệu';
+    cols := MkCols(['#', 'Đường dẫn', 'Dung lượng', 'File', 'Tỷ trọng', 'Sửa gần nhất'], [5, 55, 13, 9, 9, 13],
+      [True, False, True, True, True, True], CW);
+    TableHead(cols);
+    for i := 0 to High(R.TopDirs) do
+      TableRow(cols, [IntToStr(i + 1), R.RelPath(R.TopDirs[i].Path), FmtSize(R.TopDirs[i].Size), FmtInt(R.TopDirs[i].Files),
+        FmtPct(R.TopDirs[i].PctRoot), FmtDateOnly(R.TopDirs[i].MTime)], Odd(i));
+    CurCols := nil;
+  end;
+
+  // ---- file lớn nhất ----
+  if R.P.SecTopFiles and (Length(R.TopFiles) > 0) then
+  begin
+    Heading(Format('%d file lớn nhất', [Length(R.TopFiles)]));
+    CurTableTitle := 'File lớn nhất';
+    cols := MkCols(['#', 'Tên file', 'Thư mục', 'Dung lượng', 'Sửa lần cuối'], [5, 38, 36, 12, 13],
+      [True, False, False, True, True], CW);
+    TableHead(cols);
+    for i := 0 to High(R.TopFiles) do
+      TableRow(cols, [IntToStr(i + 1), R.TopFiles[i].Name, R.RelPath(R.TopFiles[i].Dir), FmtSize(R.TopFiles[i].Size),
+        FmtDateOnly(R.TopFiles[i].MTime)], Odd(i));
+    CurCols := nil;
+  end;
+
+  // ---- không đọc được ----
+  if R.P.SecDenied and (R.Denied.Count > 0) then
+  begin
+    Heading(Format('Thư mục không đọc được (%s)', [FmtInt(R.DeniedCount)]));
+    CurTableTitle := 'Thư mục không đọc được';
+    cols := MkCols(['Đường dẫn', 'Lý do'], [72, 28], [False, False], CW);
+    TableHead(cols);
+    for i := 0 to R.Denied.Count - 1 do
+    begin
+      s := R.Denied[i];
+      j := Pos(#9, s);
+      TableRow(cols, [Copy(s, 1, j - 1), Copy(s, j + 1, MaxInt)], Odd(i), -1, 0, 0, CDanger);
+    end;
+    CurCols := nil;
+  end;
+
+  if Trim(R.P.Notes) <> '' then
+  begin
+    Heading('Ghi chú');
+    for s in R.P.Notes.Split([#10]) do
+      Para(Trim(s), CText);
+  end;
+
+  Ensure(12);
+  Y := Y + 4;
+  Para(PrivacyNote, CMuted);
+  Footers;
+end;
+
+procedure TPdfOut.Save(const FileName: string);
+var
+  fs: TFileStream;
+begin
+  fs := TFileStream.Create(FileName, fmCreate);
+  try
+    Doc.SaveToStream(fs);
+  finally
+    fs.Free;
+  end;
+end;
+
+procedure WritePdfReport(R: TReport; const FileName: string);
+var
+  o: TPdfOut;
+begin
+  o := TPdfOut.Create(R);
+  try
+    o.Build;
+    o.Save(FileName);
+  finally
+    o.Free;
+  end;
+end;
+
+end.

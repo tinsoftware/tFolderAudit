@@ -1,0 +1,14 @@
+bin/
+lib/
+out/
+shots/
+pkg/
+assets/gen/
+*.res
+!assets/tfa_assets.res
+*.lps
+*.o
+*.ppu
+*.compiled
+backup/
+*.zip

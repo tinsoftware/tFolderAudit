@@ -1,0 +1,134 @@
+{ tFolderAudit – định dạng số, dung lượng, ngày giờ kiểu Việt Nam (1.234,56 GB · 03/12/2026 10:04). }
+unit tfa_fmt;
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  SysUtils;
+
+var
+  VNFmt: TFormatSettings;
+
+function FmtSize(Bytes: Int64): string;
+function FmtInt(N: Int64): string;
+function FmtPct(P: Double; Decimals: Integer = 1): string;
+function FmtDate(D: TDateTime): string;
+function FmtDateOnly(D: TDateTime): string;
+function FmtDuration(Ms: Int64): string;
+function HtmlEsc(const S: string): string;
+function CsvField(const S: string; Sep: Char): string;
+function SafeFileName(const S: string): string;
+
+implementation
+
+function FmtSize(Bytes: Int64): string;
+const
+  Units: array[0..5] of string = ('B', 'KB', 'MB', 'GB', 'TB', 'PB');
+var
+  v: Double;
+  i: Integer;
+begin
+  if Bytes < 1024 then
+    Exit(IntToStr(Bytes) + ' B');
+  v := Bytes;
+  i := 0;
+  while (v >= 1024) and (i < High(Units)) do
+  begin
+    v := v / 1024;
+    Inc(i);
+  end;
+  if v >= 100 then
+    Result := FormatFloat('#,##0.0', v, VNFmt)
+  else
+    Result := FormatFloat('#,##0.00', v, VNFmt);
+  Result := Result + ' ' + Units[i];
+end;
+
+function FmtInt(N: Int64): string;
+begin
+  Result := FormatFloat('#,##0', N, VNFmt);
+end;
+
+function FmtPct(P: Double; Decimals: Integer): string;
+begin
+  if Decimals <= 0 then
+    Result := FormatFloat('0', P, VNFmt)
+  else
+    Result := FormatFloat('0.' + StringOfChar('0', Decimals), P, VNFmt);
+  Result := Result + '%';
+end;
+
+function FmtDate(D: TDateTime): string;
+begin
+  if (D <= 1) or (D > 2958465) then
+    Exit('');
+  Result := FormatDateTime('dd/mm/yyyy hh:nn', D, VNFmt);
+end;
+
+function FmtDateOnly(D: TDateTime): string;
+begin
+  if (D <= 1) or (D > 2958465) then
+    Exit('');
+  Result := FormatDateTime('dd/mm/yyyy', D, VNFmt);
+end;
+
+function FmtDuration(Ms: Int64): string;
+var
+  s: Int64;
+begin
+  if Ms < 60000 then
+    Exit(FormatFloat('0.0', Ms / 1000, VNFmt) + ' giây');
+  s := Ms div 1000;
+  if s < 3600 then
+    Result := Format('%d phút %d giây', [s div 60, s mod 60])
+  else
+    Result := Format('%d giờ %d phút', [s div 3600, (s mod 3600) div 60]);
+end;
+
+function HtmlEsc(const S: string): string;
+var
+  i: Integer;
+begin
+  Result := '';
+  for i := 1 to Length(S) do
+    case S[i] of
+      '&': Result := Result + '&amp;';
+      '<': Result := Result + '&lt;';
+      '>': Result := Result + '&gt;';
+      '"': Result := Result + '&quot;';
+      '''': Result := Result + '&#39;';
+    else
+      Result := Result + S[i];
+    end;
+end;
+
+function CsvField(const S: string; Sep: Char): string;
+begin
+  if (Pos(Sep, S) > 0) or (Pos('"', S) > 0) or (Pos(#10, S) > 0) or (Pos(#13, S) > 0) then
+    Result := '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"'
+  else
+    Result := S;
+end;
+
+function SafeFileName(const S: string): string;
+var
+  i: Integer;
+begin
+  Result := S;
+  for i := 1 to Length(Result) do
+    if Result[i] in ['\', '/', ':', '*', '?', '"', '<', '>', '|'] then
+      Result[i] := '_';
+  Result := Trim(Result);
+  if Result = '' then
+    Result := 'baocao';
+end;
+
+initialization
+  VNFmt := DefaultFormatSettings;
+  VNFmt.DecimalSeparator := ',';
+  VNFmt.ThousandSeparator := '.';
+  VNFmt.DateSeparator := '/';
+  VNFmt.TimeSeparator := ':';
+end.
