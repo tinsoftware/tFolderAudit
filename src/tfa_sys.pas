@@ -605,4 +605,13 @@ begin
 end;
 {$ENDIF}
 
+initialization
+  {$IFDEF WINDOWS}
+  // chuỗi trong chương trình là UTF-8 (như LazUTF8 của bản giao diện): bản dòng lệnh không có LCL
+  // nên phải tự đặt, nếu không đường dẫn có dấu bị đổi sang ANSI (mất chữ) khi mở / ghi file
+  DefaultSystemCodePage := CP_UTF8;
+  SetMultiByteConversionCodePage(CP_UTF8);
+  SetMultiByteRTLFileSystemCodePage(CP_UTF8);
+  {$ENDIF}
+
 end.

@@ -18,6 +18,7 @@ type
   TScanOptions = record
     Threads: Integer;      // 0 = tự chọn (ổ mạng 12, ổ cục bộ 4)
     Excludes: string;      // mặt nạ tên thư mục bỏ qua, ngăn cách bằng ";" – VD: node_modules;.git
+    MaxDepth: Integer;     // 0 = không giới hạn; N = chỉ đọc nội dung thư mục tới cấp N (cấp N+1 chỉ có tên)
   end;
 
   TScanJob = class;
@@ -94,6 +95,7 @@ function DefaultScanOptions: TScanOptions;
 begin
   Result.Threads := 0;
   Result.Excludes := '';
+  Result.MaxDepth := 0;
 end;
 
 function NormalizeScanPath(const P: string): string;
@@ -368,6 +370,12 @@ begin
       SetLength(FQueue, (FQCount + Count) * 2);
     for i := 0 to Count - 1 do
     begin
+      // giới hạn độ sâu: thư mục sâu hơn chỉ giữ tên, không đọc nội dung
+      if (FOpt.MaxDepth > 0) and (Nodes[i].Depth > FOpt.MaxDepth) then
+      begin
+        Include(Nodes[i].Flags, dfPartial);
+        Continue;
+      end;
       FQueue[FQCount] := Nodes[i];
       Inc(FQCount);
     end;
