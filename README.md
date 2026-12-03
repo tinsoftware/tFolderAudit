@@ -25,10 +25,22 @@ Phát triển bởi **tinsoftware** · https://tinsoftware.net · tinsoftware89@
 - **Xuất HTML / PDF / CSV** – PDF tạo trực tiếp (nhúng phông Chakra Petch + Exo 2 đủ dấu tiếng Việt),
   không cần trình duyệt hay máy in ảo.
 
-## Giai đoạn 2 – Phân quyền (sắp làm)
+## Giai đoạn 2 – Phân quyền (đang làm – đã có ma trận qua dòng lệnh)
 
-Ma trận quyền NTFS (thư mục × User / Group), dịch quyền sang tiếng Việt, chỉ hiện ngoại lệ, tra quyền thực tế theo người dùng
-qua nhóm lồng nhau (**Active Directory**), quyền Share + NTFS. Chỉ đọc – không sửa quyền.
+**Ma trận phân quyền** người dùng × thư mục (chỉ đọc – không bao giờ sửa quyền), kế hoạch ở `docs/gd2-phan-quyen.md`:
+
+- Đọc danh sách quyền NTFS (DACL), biết quyền **đặt trực tiếp** hay **kế thừa**, thư mục **chặn kế thừa**.
+- **Level**: thư mục gốc = level 1, con = level 2…; ô tô màu theo **level nguồn** (nơi quyền được đặt), màu tuỳ chỉnh được.
+  Chọn độ sâu chung và **độ sâu riêng từng nhánh**; thư mục con bị ẩn hiện ở dòng "Bao gồm".
+- Mã quyền **R** (chỉ đọc) / **RW** (đọc & ghi), thêm **`*`** khi khác quyền chuẩn (quyền đặc biệt, Deny một phần,
+  không áp dụng cho file…) kèm bảng chi tiết; **✕** = bị từ chối.
+- **Theo người dùng**: tự mở nhóm thành thành viên (nhóm cục bộ / BUILTIN, nhóm Active Directory lồng nhau qua LDAP),
+  ô có quyền qua nhóm hiện số chú thích. Everyone / Authenticated Users / Users / Domain Users để riêng ở hàng đầu.
+  Ẩn tài khoản quản trị / hệ thống (bật lại bằng `--show-admins`). SID mồ côi, tài khoản đã khoá được ghi chú.
+- **Ánh xạ họ tên**: lấy displayName / department từ AD, hoặc file CSV `tài khoản;họ tên;phòng ban` (ưu tiên CSV).
+- Xuất HTML (bố cục "bảng" như mẫu Excel – bố cục là trình cắm, sẽ thêm kiểu khác) và CSV dạng dọc để lọc / pivot.
+
+Sắp tới: thẻ Phân quyền trong giao diện, Excel có màu, PDF, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra.
 
 ## Phím tắt
 
@@ -42,9 +54,12 @@ tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo
 tFolderAudit-cli.exe --scan D:\ --html "D:\BaoCao\{host}_{name}_{date}.html" --csv "D:\BaoCao\{name}.csv" --exclude "node_modules;.git"
 tFolderAudit-cli.exe --scan "\\fs01\Data" --units "Ke toan;Kinh doanh\*;Du an\2026\*" --pdf "D:\BaoCao\{name}_phongban.pdf" --csv "D:\BaoCao\{name}.csv"
 tFolderAudit-cli.exe --list-profiles
+tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --usermap users.csv --html "D:\BaoCao\phanquyen_{name}_{date}.html" --csv "D:\BaoCao\phanquyen.csv"
 ```
 
-Tuỳ chọn: `--profile` `--html` `--pdf` `--csv` `--units` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
+Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--title` `--html` `--csv`.
+
+Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
 Có đơn vị báo cáo và `--csv` thì ghi thêm `<tên>_units.csv`.
 Mẫu tên file `{name}` `{date}` `{time}` `{host}`. Mã thoát: 0 xong · 1 lỗi · 2 sai tham số.
 `tFolderAudit.exe --scan …` (bản giao diện) cũng chạy được, nhưng trong CMD phải dùng `start /wait` mới chờ xong –
@@ -90,5 +105,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_ui.pas`, `src/tfa_brand.pas` | Thương hiệu tinsoftware: màu, phông, biểu tượng Lucide, nút, thanh đầu |
 | `src/tfa_sys.pas` | Quyền Admin, ổ đĩa, Thùng rác, Explorer / CMD |
 | `src/tfa_cli.pas` | Chế độ dòng lệnh |
+| `src/tfa_acl.pas` | Đọc quyền (chỉ đọc): DACL, tên tài khoản, thành viên nhóm cục bộ, LDAP Active Directory; POSIX trên Linux / macOS |
+| `src/tfa_perm.pas` | Ma trận phân quyền: level nguồn, quyền hiệu lực, mã R / RW / `*`, ánh xạ họ tên, CSV |
+| `src/tfa_permhtml.pas` | Xuất HTML ma trận – bố cục đăng ký được (hiện có: `bang`) |
 
 Phông Chakra Petch, Exo 2 – SIL Open Font License (`assets/fonts/OFL-*.txt`) · biểu tượng Lucide – ISC.

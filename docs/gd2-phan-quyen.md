@@ -147,3 +147,15 @@ Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét
 - **2a + 2b gộp**: đọc ACL + nguồn kế thừa → level & màu; giải nhóm (AD + nhóm cục bộ) → ma trận **người dùng × thư mục**
   có chú thích "qua nhóm"; bảng kiểu quyền R / RW / `*`; bảng ánh xạ người dùng; bố cục "bảng hiện tại"; xuất HTML / PDF / CSV.
 - Sau đó: Excel có màu, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra, thêm bố cục.
+
+### Đã làm (03/12/2026)
+
+- `src/tfa_acl.pas`, `src/tfa_perm.pas`, `src/tfa_permhtml.pas`; dòng lệnh `--perm`.
+- Quyền hiệu lực = OR quyền Allow của tài khoản + các nhóm chứa nó, trừ quyền Deny (đơn giản hoá thứ tự DACL chuẩn –
+  đúng với DACL sắp xếp chuẩn; DACL sai thứ tự sẽ đưa vào mục ngoại lệ & rủi ro).
+- Nhóm chung (Everyone, Authenticated Users, Users, Domain Users) **không** cộng vào từng người (nếu cộng thì ô nào cũng có R),
+  mà để thành hàng riêng ở đầu bảng. Có thể thêm tuỳ chọn "cộng nhóm chung" nếu cần.
+- Level nguồn của quyền kế thừa = level nguồn của mục quyền cùng tài khoản ở thư mục cha; thư mục gốc kế thừa = level 0.
+  Ô có quyền từ nhiều nơi: lấy mục quyền có bậc cao nhất (ghi > đọc), cùng bậc thì lấy level cao nhất trong cây (số nhỏ nhất).
+- Thử trên Windows CI: người dùng + nhóm cục bộ, `icacls` (kế thừa, Deny một phần, chặn kế thừa). Nhánh Active Directory (LDAP)
+  đã viết và biên dịch nhưng **chưa chạy thử được** (máy CI không có domain) – cần thử ở máy chủ thật.
