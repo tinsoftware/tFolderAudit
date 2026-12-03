@@ -73,6 +73,7 @@ type
   end;
 
 function S(V: Integer): Integer;
+function FS(Pt: Integer): Integer;
 function HexToColor(const Hex: string): TColor;
 function IconRes(const Name: string; C: Char; Px: Integer): string;
 function LoadIcon(const Name: string; C: Char; Px: Integer): TPortableNetworkGraphic;
@@ -84,7 +85,12 @@ function BrandFontsOk: Boolean;
 function UIFontBody: string;
 function UIFontHead: string;
 
+const
+  UI_ZOOMS: array[0..6] of Integer = (90, 100, 110, 120, 135, 150, 175);
+  UI_ZOOM_DEFAULT = 110;
+
 var
+  UiZoom: Integer = UI_ZOOM_DEFAULT;   // cỡ chữ & giao diện (%) – đặt trước khi dựng cửa sổ
   ClrNavy, ClrNavy2, ClrInk, ClrText, ClrMuted, ClrLine, ClrSoft, ClrPrimary, ClrWarn, ClrDanger, ClrOk,
   ClrTDark, ClrBlue, ClrBg, ClrAccentFile: TColor;
 
@@ -100,7 +106,12 @@ var
 
 function S(V: Integer): Integer;
 begin
-  Result := MulDiv(V, Screen.PixelsPerInch, 96);
+  Result := MulDiv(V, Screen.PixelsPerInch * UiZoom, 9600);
+end;
+
+function FS(Pt: Integer): Integer;
+begin
+  Result := Max(6, Round(Pt * UiZoom / 100));
 end;
 
 function HexToColor(const Hex: string): TColor;
@@ -349,10 +360,23 @@ begin
   inherited MouseUp(Button, Shift, X, Y);
 end;
 
+{ viết HOA có dấu tiếng Việt: UTF8UpperCase chưa đổi khối U+1EA0–U+1EF9 (ạ ả ấ … ỹ – chữ thường là mã lẻ) }
+function VnUpper(const S: string): string;
+var
+  u: UnicodeString;
+  i: Integer;
+begin
+  u := UTF8Decode(UTF8UpperCase(S));
+  for i := 1 to Length(u) do
+    if (Ord(u[i]) >= $1EA1) and (Ord(u[i]) <= $1EF9) and Odd(Ord(u[i])) then
+      u[i] := WideChar(Ord(u[i]) - 1);
+  Result := UTF8Encode(u);
+end;
+
 function BtnText(B: TTfaButton): string;
 begin
   if B.Upper then
-    Result := UTF8UpperCase(B.Caption)
+    Result := VnUpper(B.Caption)
   else
     Result := B.Caption;
 end;
@@ -371,7 +395,7 @@ begin
     if B.Kind in [bkWarn, bkOk, bkGhost] then
       Cv.Font.Style := [fsBold];
   end;
-  Cv.Font.Size := 9;
+  Cv.Font.Size := FS(9);
 end;
 
 procedure TTfaButton.FitWidth;
@@ -521,7 +545,7 @@ begin
   Canvas.Brush.Style := bsClear;
   Canvas.Font.Name := UIFontHead;
   Canvas.Font.Style := [fsBold];
-  Canvas.Font.Size := 15;
+  Canvas.Font.Size := FS(15);
   ty := S(8);
   Canvas.Font.Color := ClrTDark;
   Canvas.TextOut(x, ty, 't');
@@ -530,7 +554,7 @@ begin
   Canvas.TextOut(x, ty, AppNameRest);
   Canvas.Font.Name := UIFontBody;
   Canvas.Font.Style := [];
-  Canvas.Font.Size := 8;
+  Canvas.Font.Size := FS(8);
   Canvas.Font.Color := HexToColor('#94A3B8');
   Canvas.TextOut(S(66), ty + S(27), FSub);
   Canvas.Brush.Style := bsSolid;
@@ -572,7 +596,7 @@ begin
   Canvas.Brush.Color := Color;
   Canvas.FillRect(r);
   Canvas.Font.Name := UIFontBody;
-  Canvas.Font.Size := 8;
+  Canvas.Font.Size := FS(8);
   Canvas.Font.Style := [];
   Canvas.Font.Color := ClrMuted;
   Canvas.Brush.Style := bsClear;
@@ -588,7 +612,7 @@ begin
     col := ClrPrimary;
   Canvas.Font.Name := UIFontHead;
   Canvas.Font.Style := [fsBold];
-  Canvas.Font.Size := 9;
+  Canvas.Font.Size := FS(9);
   pct := FormatFloat('0', FPct) + '%';
   b := Types.Rect(0, r.Bottom - S(12), r.Right - Canvas.TextWidth('100%') - S(8), r.Bottom - S(4));
   Canvas.Pen.Color := ClrLine;

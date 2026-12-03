@@ -92,6 +92,7 @@ type
     PermDepth: Integer;
     PermDepthAt, PermUserMap, PermColors: string;
     PermLdap, PermAdmins: Boolean;
+    UiZoom: Integer;        // cỡ chữ & giao diện (%), mặc định 110
     History: Boolean;       // lưu lịch sử quét trên máy để so sánh giữa các lần quét
     constructor Create;
     destructor Destroy; override;
@@ -536,6 +537,7 @@ begin
   PermDepth := 3;
   PermLdap := True;
   History := True;
+  UiZoom := 110;
 end;
 
 destructor TAppSettings.Destroy;
@@ -569,6 +571,9 @@ begin
     WinHeight := ini.ReadInteger('window', 'Height', WinHeight);
     WinMax := ini.ReadBool('window', 'Max', WinMax);
     History := ini.ReadBool('app', 'History', History);
+    UiZoom := ini.ReadInteger('app', 'UiZoom', UiZoom);
+    if (UiZoom < 80) or (UiZoom > 200) then
+      UiZoom := 110;
     PermDepth := ini.ReadInteger('perm', 'Depth', PermDepth);
     PermDepthAt := ini.ReadString('perm', 'DepthAt', PermDepthAt);
     PermUserMap := ini.ReadString('perm', 'UserMap', PermUserMap);
@@ -613,6 +618,7 @@ begin
       ini.WriteInteger('window', 'Height', WinHeight);
       ini.WriteBool('window', 'Max', WinMax);
       ini.WriteBool('app', 'History', History);
+      ini.WriteInteger('app', 'UiZoom', UiZoom);
       ini.WriteInteger('perm', 'Depth', PermDepth);
       ini.WriteString('perm', 'DepthAt', PermDepthAt);
       ini.WriteString('perm', 'UserMap', PermUserMap);

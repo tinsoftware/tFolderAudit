@@ -23,6 +23,7 @@ type
 function IsElevated: Boolean;
 function EnableBackupPrivilege: Boolean;
 function RelaunchAsAdmin(const Params: string): Boolean;
+function RelaunchSelf: Boolean;
 function ListDrives: TDriveInfoArray;
 function GetDiskSpace(const Path: string; out Total, Free: Int64): Boolean;
 function PathRoot(const Path: string): string;
@@ -175,6 +176,14 @@ begin
   exe := UnicodeString(ParamStr(0));
   par := UnicodeString(Params);
   Result := ShellExecuteW(0, 'runas', PWideChar(exe), PWideChar(par), nil, SW_SHOWNORMAL) > 32;
+end;
+
+function RelaunchSelf: Boolean;
+var
+  exe: UnicodeString;
+begin
+  exe := UnicodeString(ParamStr(0));
+  Result := ShellExecuteW(0, 'open', PWideChar(exe), nil, nil, SW_SHOWNORMAL) > 32;
 end;
 
 function GetDiskSpace(const Path: string; out Total, Free: Int64): Boolean;
@@ -403,6 +412,15 @@ end;
 function RelaunchAsAdmin(const Params: string): Boolean;
 begin
   Result := False;
+end;
+
+function RelaunchSelf: Boolean;
+begin
+  {$IFDEF UNIX}
+  Result := fpSystem('"' + ParamStr(0) + '" >/dev/null 2>&1 &') <> -1;
+  {$ELSE}
+  Result := False;
+  {$ENDIF}
 end;
 
 function GetDiskSpace(const Path: string; out Total, Free: Int64): Boolean;

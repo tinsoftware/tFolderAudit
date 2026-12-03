@@ -50,7 +50,8 @@ type
     FMenuItems: TSelItems;
     FShown: Boolean;
     Header: TTfaHeader;
-    BtnAdmin, BtnProfiles, BtnExport, BtnAbout: TTfaButton;
+    BtnAdmin, BtnProfiles, BtnExport, BtnAbout, BtnZoom: TTfaButton;
+    ZoomMenu: TPopupMenu;
     Tool: TPanel;
     LblPath: TLabel;
     CbPath: TComboBox;
@@ -160,6 +161,8 @@ type
     procedure BtnProfilesClick(Sender: TObject);
     procedure BtnExportClick(Sender: TObject);
     procedure BtnAboutClick(Sender: TObject);
+    procedure BtnZoomClick(Sender: TObject);
+    procedure ZoomItemClick(Sender: TObject);
     procedure ChkFilesChange(Sender: TObject);
     procedure ChkShellChange(Sender: TObject);
     procedure CbPathKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -181,7 +184,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform;
+  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick;
 
 const
   // ảnh trong cây
@@ -215,6 +218,7 @@ begin
   inherited CreateNew(TheOwner, 1);
   FSettings := TAppSettings.Create;
   FSettings.Load;
+  UiZoom := FSettings.UiZoom;
   FProfiles := TProfileList.Create;
   FProfiles.LoadAll;
   FDenied := TStringList.Create;
@@ -274,7 +278,7 @@ begin
   Result.Header.Font.Style := [fsBold];
   Result.Header.ParentFont := False;
   Result.Font.Name := UIFontBody;
-  Result.Font.Size := 9;
+  Result.Font.Size := FS(9);
   Result.TreeOptions.PaintOptions := [toShowButtons, toShowRoot, toThemeAware, toUseBlendedImages, toHotTrack,
     toUseExplorerTheme, toHideFocusRect];
   if not Hierarchical then
@@ -296,10 +300,12 @@ procedure TMainForm.BuildUI;
 var
   lbl: TLabel;
   pnl: TPanel;
+  i: Integer;
+  mi: TMenuItem;
 begin
   Caption := AppName + ' ' + AppVersion + ' – ' + AppTagline;
   Font.Name := UIFontBody;
-  Font.Size := 9;
+  Font.Size := FS(9);
   Color := ClrBg;
   Position := poScreenCenter;
   Width := S(FSettings.WinWidth);
@@ -351,6 +357,26 @@ begin
   BtnAbout.Hint := 'Giới thiệu, phím tắt, quyền riêng tư';
   BtnAbout.ShowHint := True;
   BtnAbout.OnClick := @BtnAboutClick;
+
+  BtnZoom := TTfaButton.Create(Self);
+  BtnZoom.Parent := Header;
+  BtnZoom.Kind := bkGhost;
+  BtnZoom.Icon := 'a-large-small';
+  BtnZoom.IconOnly := True;
+  BtnZoom.Hint := 'Cỡ chữ (' + IntToStr(UiZoom) + '%)';
+  BtnZoom.ShowHint := True;
+  BtnZoom.OnClick := @BtnZoomClick;
+  ZoomMenu := TPopupMenu.Create(Self);
+  for i := 0 to High(UI_ZOOMS) do
+  begin
+    mi := TMenuItem.Create(ZoomMenu);
+    mi.Caption := IntToStr(UI_ZOOMS[i]) + '%' + IfThen(UI_ZOOMS[i] = UI_ZOOM_DEFAULT, ' (mặc định)', '');
+    mi.Tag := UI_ZOOMS[i];
+    mi.RadioItem := True;
+    mi.Checked := UI_ZOOMS[i] = UiZoom;
+    mi.OnClick := @ZoomItemClick;
+    ZoomMenu.Items.Add(mi);
+  end;
 
   BtnExport := TTfaButton.Create(Self);
   BtnExport.Parent := Header;
@@ -451,7 +477,7 @@ begin
   LblSum.Parent := InfoBar;
   LblSum.Font.Name := UIFontHead;
   LblSum.Font.Style := [fsBold];
-  LblSum.Font.Size := 11;
+  LblSum.Font.Size := FS(11);
   LblSum.Font.Color := ClrInk;
   LblSum.Caption := 'Chưa quét';
 
@@ -733,6 +759,10 @@ begin
   BtnAbout.FitWidth;
   Dec(x, BtnAbout.Width);
   BtnAbout.SetBounds(x, y, BtnAbout.Width, h);
+  BtnZoom.Height := h;
+  BtnZoom.FitWidth;
+  Dec(x, BtnZoom.Width + S(4));
+  BtnZoom.SetBounds(x, y, BtnZoom.Width, h);
   BtnExport.Height := h;
   BtnExport.FitWidth;
   Dec(x, BtnExport.Width + S(8));
@@ -1024,7 +1054,8 @@ end;
 
 procedure TMainForm.DemoTimer(Sender: TObject);
 var
-  d: string;
+  d, r: string;
+  sl: TStringList;
 begin
   TTimer(Sender).Enabled := False;
   d := LowerCase(GetEnvironmentVariable('TFA_DEMO'));
@@ -1040,7 +1071,17 @@ begin
   end
   else if d = 'export' then BtnExportClick(nil)
   else if d = 'profiles' then BtnProfilesClick(nil)
-  else if d = 'about' then BtnAboutClick(nil);
+  else if d = 'about' then BtnAboutClick(nil)
+  else if d = 'folderpick' then
+  begin
+    sl := TStringList.Create;
+    try
+      r := PermRoot;
+      PickUnitFolders(Self, r, True, sl);
+    finally
+      sl.Free;
+    end;
+  end;
 end;
 
 function TMainForm.PermRoot: string;
@@ -2421,7 +2462,7 @@ procedure TMainForm.BtnProfilesClick(Sender: TObject);
 var
   cur: string;
 begin
-  cur := ShowProfileEditor(Self, FProfiles, CbUnitProf.Text);
+  cur := ShowProfileEditor(Self, FProfiles, CbUnitProf.Text, PermRoot);
   FillUnitProfiles;
   if FProfiles.IndexOf(cur) >= 0 then
     CbUnitProf.ItemIndex := FProfiles.IndexOf(cur);
@@ -2451,6 +2492,31 @@ end;
 procedure TMainForm.BtnAboutClick(Sender: TObject);
 begin
   ShowAbout(Self);
+end;
+
+procedure TMainForm.BtnZoomClick(Sender: TObject);
+var
+  p: TPoint;
+begin
+  p := BtnZoom.ClientToScreen(Point(0, BtnZoom.Height));
+  ZoomMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.ZoomItemClick(Sender: TObject);
+var
+  z, i: Integer;
+begin
+  z := TMenuItem(Sender).Tag;
+  if z = FSettings.UiZoom then
+    Exit;
+  FSettings.UiZoom := z;
+  FSettings.Save;
+  for i := 0 to ZoomMenu.Items.Count - 1 do
+    ZoomMenu.Items[i].Checked := ZoomMenu.Items[i].Tag = z;
+  if MessageDlg('Cỡ chữ ' + IntToStr(z) + '% sẽ áp dụng khi mở lại tFolderAudit.' + LineEnding +
+    'Mở lại ngay? (kết quả quét đang xem sẽ đóng)', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    if RelaunchSelf then
+      Close;
 end;
 
 procedure TMainForm.ChkFilesChange(Sender: TObject);

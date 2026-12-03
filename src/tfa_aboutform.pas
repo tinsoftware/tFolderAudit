@@ -57,7 +57,7 @@ begin
   BorderStyle := bsDialog;
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
-  Font.Size := 9;
+  Font.Size := FS(9);
   Color := clWhite;
   w := S(520);
   ClientWidth := w;

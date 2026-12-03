@@ -688,7 +688,7 @@ var
 begin
   cv := Grid.Canvas;
   cv.Font.Name := UIFontBody;
-  cv.Font.Size := 9;
+  cv.Font.Size := FS(9);
   cv.Font.Style := [];
   cv.Font.Color := ClrText;
   cv.Brush.Style := bsSolid;
@@ -814,9 +814,9 @@ begin
     tw := cv.TextWidth(txt);
     if cell.Notes <> '' then
     begin
-      cv.Font.Size := 7;
+      cv.Font.Size := FS(7);
       k := cv.TextWidth(cell.Notes);
-      cv.Font.Size := 9;
+      cv.Font.Size := FS(9);
     end
     else
       k := 0;
@@ -825,7 +825,7 @@ begin
     if cell.Notes <> '' then
     begin
       cv.Font.Style := [];
-      cv.Font.Size := 7;
+      cv.Font.Size := FS(7);
       cv.Font.Color := ClrText;
       cv.TextOut(x + tw + 1, aRect.Top + S(2), cell.Notes);
     end;

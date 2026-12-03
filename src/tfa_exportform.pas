@@ -75,7 +75,7 @@ begin
   BorderStyle := bsDialog;
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
-  Font.Size := 9;
+  Font.Size := FS(9);
   Color := clWhite;
   w := S(560);
   ClientWidth := w;
@@ -226,7 +226,7 @@ begin
   cur := '';
   if CbProfile.ItemIndex >= 0 then
     cur := FProfiles[CbProfile.ItemIndex].Name;
-  cur := ShowProfileEditor(Self, FProfiles, cur);
+  cur := ShowProfileEditor(Self, FProfiles, cur, FRoot.FullPath);
   FillProfiles(cur);
 end;
 

@@ -150,6 +150,7 @@ function ErrorText(Code: LongWord): string;
   Thư mục nằm trong đơn vị khác vẫn được liệt kê nhưng không tính trùng vào "Phần còn lại". }
 function SplitUnitSpec(const Spec: string): TStringList;
 { Bảng ánh xạ: mỗi mục "thư mục = Tên hiển thị | Nhóm" (tên & nhóm không bắt buộc) }
+function CleanUnitPath(const P: string): string;
 function ParseUnitSpec(const Spec: string): TUnitMapArray;
 function BuildUnitSpec(const Map: TUnitMapArray): string;
 function UnitLabel(const U: TUnitRow): string;

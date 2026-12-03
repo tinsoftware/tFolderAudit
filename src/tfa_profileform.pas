@@ -11,12 +11,12 @@ uses
   tfa_profiles;
 
 { trả về tên hồ sơ đang chọn khi đóng }
-function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Current: string): string;
+function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Current: string; const Root: string = ''): string;
 
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_report;
+  tfa_brand, tfa_ui, tfa_report, tfa_folderpick;
 
 type
   { TProfileForm }
@@ -32,7 +32,8 @@ type
     MmNotes: TMemo;
     ChkUnits, ChkUnitsRest, ChkCross, ChkCompare: TCheckBox;
     GrUnits: TStringGrid;
-    BtnRowAdd, BtnRowDel: TTfaButton;
+    BtnRowAdd, BtnRowDel, BtnPick: TTfaButton;
+    FRoot: string;
     ChkDrive, ChkSummary, ChkAdvice, ChkTree, ChkTopDirs, ChkTopFiles, ChkTypes, ChkAge, ChkDenied,
       ChkAlloc, ChkLandscape: TCheckBox;
     SpDepth, SpTopDirs, SpTopFiles, SpTopTypes, SpOld, SpWarn: TSpinEdit;
@@ -44,6 +45,11 @@ type
     function Sp(X, Y, AMin, AMax: Integer): TSpinEdit;
     procedure RowAddClick(Sender: TObject);
     procedure RowDelClick(Sender: TObject);
+    procedure PickClick(Sender: TObject);
+    procedure GridButtonClick(Sender: TObject; aCol, aRow: Integer);
+    procedure GridValidate(Sender: TObject; aCol, aRow: Integer; const OldValue: string; var NewValue: string);
+    procedure SetUnitPath(ARow: Integer; const NewPath: string);
+    procedure EnsureBlankRow;
     procedure FillList;
     procedure LoadCur;
     procedure StoreCur;
@@ -58,7 +64,7 @@ type
     function UniqueName(const Base: string): string;
   public
     Selected: string;
-    constructor CreateDlg(AOwner: TComponent; Profiles: TProfileList; const Current: string);
+    constructor CreateDlg(AOwner: TComponent; Profiles: TProfileList; const Current: string; const ARoot: string = '');
     destructor Destroy; override;
   end;
 
@@ -106,12 +112,13 @@ begin
   Result.SetBounds(X, Y, S(80), S(26));
 end;
 
-constructor TProfileForm.CreateDlg(AOwner: TComponent; Profiles: TProfileList; const Current: string);
+constructor TProfileForm.CreateDlg(AOwner: TComponent; Profiles: TProfileList; const Current: string; const ARoot: string);
 var
   i, x0, x1, x2, y, lw: Integer;
   p: TReportProfile;
 begin
   inherited CreateNew(AOwner, 1);
+  FRoot := ARoot;
   FProfiles := Profiles;
   FWork := TProfileList.Create;
   for i := 0 to Profiles.Count - 1 do
@@ -124,7 +131,7 @@ begin
   BorderStyle := bsDialog;
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
-  Font.Size := 9;
+  Font.Size := FS(9);
   Color := clWhite;
   ClientWidth := S(920);
   ClientHeight := S(790);
@@ -257,19 +264,21 @@ begin
   Inc(y, S(22));
   GrUnits := TStringGrid.Create(Self);
   GrUnits.Parent := Self;
-  GrUnits.ColCount := 3;
-  GrUnits.RowCount := 2;
   GrUnits.FixedCols := 0;
+  GrUnits.Columns.Add.Title.Caption := 'Thư mục (VD Kế toán, Kinh doanh\*) – bấm … để chọn';
+  GrUnits.Columns[0].ButtonStyle := cbsEllipsis;
+  GrUnits.Columns.Add.Title.Caption := 'Tên hiển thị';
+  GrUnits.Columns.Add.Title.Caption := 'Nhóm';
+  GrUnits.RowCount := 2;
   GrUnits.FixedRows := 1;
   GrUnits.Options := GrUnits.Options + [goEditing, goTabs, goAlwaysShowEditor, goColSizing] - [goRangeSelect];
   GrUnits.DefaultRowHeight := S(24);
-  GrUnits.Cells[0, 0] := 'Thư mục (VD Kế toán, Kinh doanh\*)';
-  GrUnits.Cells[1, 0] := 'Tên hiển thị';
-  GrUnits.Cells[2, 0] := 'Nhóm';
   GrUnits.SetBounds(x0, y, ClientWidth - x0 - S(16), S(116));
-  GrUnits.ColWidths[0] := S(270);
-  GrUnits.ColWidths[1] := S(200);
-  GrUnits.ColWidths[2] := GrUnits.ClientWidth - S(474);
+  GrUnits.Columns[0].Width := S(290);
+  GrUnits.Columns[1].Width := S(190);
+  GrUnits.Columns[2].Width := GrUnits.ClientWidth - S(484);
+  GrUnits.OnButtonClick := @GridButtonClick;
+  GrUnits.OnValidateEntry := @GridValidate;
   Inc(y, S(122));
   BtnRowAdd := TTfaButton.Create(Self);
   BtnRowAdd.Parent := Self;
@@ -283,7 +292,15 @@ begin
   BtnRowDel.Caption := 'Xoá dòng';
   BtnRowDel.SetBounds(x0 + S(128), y, S(110), S(28));
   BtnRowDel.OnClick := @RowDelClick;
-  ChkUnitsRest := Chk('Thêm dòng "Phần còn lại"', x0 + S(252), y + S(4));
+  BtnPick := TTfaButton.Create(Self);
+  BtnPick.Parent := Self;
+  BtnPick.Icon := 'folder-plus';
+  BtnPick.Caption := 'Chọn thư mục…';
+  BtnPick.Hint := 'Chọn một hoặc nhiều thư mục từ cây thư mục – tên hiển thị tự lấy theo tên thư mục';
+  BtnPick.ShowHint := True;
+  BtnPick.SetBounds(x0 + S(246), y, S(150), S(28));
+  BtnPick.OnClick := @PickClick;
+  ChkUnitsRest := Chk('Thêm dòng "Phần còn lại"', x0 + S(410), y + S(4));
   ChkUnitsRest.Hint := 'Dữ liệu không thuộc đơn vị nào – để tổng các dòng = 100%';
   ChkUnitsRest.ShowHint := True;
   Inc(y, S(36));
@@ -305,6 +322,15 @@ begin
   BtnSave.Icon := 'save';
   BtnSave.Caption := 'Lưu hồ sơ';
   BtnSave.SetBounds(ClientWidth - S(286), ClientHeight - S(52), S(150), S(36));
+  // cỡ chữ lớn / màn hình thấp: giới hạn theo màn hình, phần còn lại cuộn
+  if Height > Screen.WorkAreaHeight - S(30) then
+  begin
+    y := ClientHeight;
+    Height := Screen.WorkAreaHeight - S(30);
+    AutoScroll := False;
+    VertScrollBar.Range := y;
+    VertScrollBar.Visible := True;
+  end;
   BtnSave.OnClick := @SaveClick;
 
   FCur := -1;
@@ -349,6 +375,101 @@ begin
   GrUnits.Row := GrUnits.RowCount - 1;
   GrUnits.Col := 0;
   GrUnits.SetFocus;
+end;
+
+function UnitBaseName(const P: string): string;
+var
+  t: string;
+  k: Integer;
+begin
+  t := CleanUnitPath(P);
+  if (Length(t) >= 1) and (t[Length(t)] = '*') then
+    Exit('');   // đơn vị "X\*" = nhiều thư mục con, tên lấy theo từng thư mục
+  k := LastDelimiter('\', t);
+  Result := Copy(t, k + 1, MaxInt);
+end;
+
+procedure TProfileForm.EnsureBlankRow;
+begin
+  if Trim(GrUnits.Cells[0, GrUnits.RowCount - 1]) <> '' then
+    GrUnits.RowCount := GrUnits.RowCount + 1;
+end;
+
+{ đặt thư mục cho dòng; tên hiển thị trống hoặc còn là tên tự động cũ → lấy theo tên thư mục mới }
+procedure TProfileForm.SetUnitPath(ARow: Integer; const NewPath: string);
+var
+  old, t: string;
+begin
+  old := GrUnits.Cells[0, ARow];
+  t := Trim(GrUnits.Cells[1, ARow]);
+  GrUnits.Cells[0, ARow] := NewPath;
+  if (t = '') or (t = UnitBaseName(old)) then
+    GrUnits.Cells[1, ARow] := UnitBaseName(NewPath);
+  EnsureBlankRow;
+end;
+
+procedure TProfileForm.GridValidate(Sender: TObject; aCol, aRow: Integer; const OldValue: string; var NewValue: string);
+var
+  t: string;
+begin
+  if (aCol <> 0) or (NewValue = OldValue) then
+    Exit;
+  t := Trim(GrUnits.Cells[1, aRow]);
+  if (t = '') or (t = UnitBaseName(OldValue)) then
+    GrUnits.Cells[1, aRow] := UnitBaseName(NewValue);
+  if Trim(NewValue) <> '' then
+    EnsureBlankRow;
+end;
+
+procedure TProfileForm.GridButtonClick(Sender: TObject; aCol, aRow: Integer);
+var
+  sl: TStringList;
+begin
+  if (aCol <> 0) or (aRow < 1) then
+    Exit;
+  sl := TStringList.Create;
+  try
+    if PickUnitFolders(Self, FRoot, False, sl) then
+    begin
+      GrUnits.EditorMode := False;
+      SetUnitPath(aRow, sl[0]);
+    end;
+  finally
+    sl.Free;
+  end;
+end;
+
+procedure TProfileForm.PickClick(Sender: TObject);
+var
+  sl: TStringList;
+  i, k, r: Integer;
+  dup: Boolean;
+begin
+  sl := TStringList.Create;
+  try
+    if not PickUnitFolders(Self, FRoot, True, sl) then
+      Exit;
+    GrUnits.EditorMode := False;
+    for i := 0 to sl.Count - 1 do
+    begin
+      dup := False;
+      for k := 1 to GrUnits.RowCount - 1 do
+        if SameText(CleanUnitPath(GrUnits.Cells[0, k]), CleanUnitPath(sl[i])) then
+          dup := True;
+      if dup then
+        Continue;
+      r := GrUnits.RowCount - 1;   // dòng trống cuối
+      if Trim(GrUnits.Cells[0, r]) <> '' then
+      begin
+        GrUnits.RowCount := GrUnits.RowCount + 1;
+        r := GrUnits.RowCount - 1;
+      end;
+      SetUnitPath(r, sl[i]);
+    end;
+    EnsureBlankRow;
+  finally
+    sl.Free;
+  end;
 end;
 
 procedure TProfileForm.RowDelClick(Sender: TObject);
@@ -623,12 +744,12 @@ begin
   ModalResult := mrCancel;
 end;
 
-function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Current: string): string;
+function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Current: string; const Root: string): string;
 var
   f: TProfileForm;
 begin
   Result := Current;
-  f := TProfileForm.CreateDlg(AOwner, Profiles, Current);
+  f := TProfileForm.CreateDlg(AOwner, Profiles, Current, Root);
   try
     if f.ShowModal = mrOk then
       Result := f.Selected;

@@ -18,11 +18,11 @@ os.makedirs(OUT, exist_ok=True)
 COLORS = {'W': '#FFFFFF', 'D': '#334155', 'G': '#D99A00', 'R': '#DC2626', 'M': '#64748B', 'B': '#2563EB'}
 SIZES = [16, 20, 24, 32, 40]
 ICONS = {
-    'W': 'play square folder-open file-text file-down sheet settings-2 info shield-check shield-alert refresh-cw hard-drive',
+    'W': 'play square folder-open file-text file-down sheet settings-2 info shield-check shield-alert refresh-cw hard-drive a-large-small',
     'D': ('folder-open play square refresh-cw trash-2 copy external-link folder-search square-terminal terminal '
           'file-text file-down sheet chart-pie list-tree files calendar-clock triangle-alert arrow-up-from-line '
           'eye settings-2 info x folder-input folder-tree hard-drive shield-check shield-alert scan-search file '
-          'folder-cog folder-x building-2 network pencil plus image save users palette git-compare table-2 tags user-search'),
+          'folder-cog folder-x building-2 network pencil plus image save users palette git-compare table-2 tags user-search a-large-small folder-plus history ellipsis list-checks'),
     'G': 'folder folder-open',
     'R': 'trash-2 folder-lock triangle-alert',
     'M': 'file folder-symlink hard-drive',
