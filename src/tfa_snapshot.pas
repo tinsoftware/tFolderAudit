@@ -192,7 +192,8 @@ begin
       end;
       for i := 0 to High(Units) do
         if not Units[i].Missing then
-          L.Add('U'#9 + Esc(IfThen(Units[i].IsRest, '*rest*', Units[i].Name)) + #9 + IntToStr(Units[i].Size) + #9 +
+          L.Add('U'#9 + Esc(IfThen(Units[i].IsRest, '*rest*', Units[i].Name)) + #9 +
+            IntToStr(IfThen(Units[i].IsRest, Units[i].Size, Units[i].Gross)) + #9 +
             IntToStr(Units[i].Files));
       dir := SnapshotDir(Root.FullPath);
       ForceDirectories(dir);
@@ -294,7 +295,9 @@ end;
 procedure UnitDeltas(var U: TUnitRowArray; Snap: TSnapshot);
 var
   i, k: Integer;
+  g: TUnitRowArray;
 begin
+  // ảnh chụp lưu dung lượng cả thư mục (Gross) → so sánh Gross, rồi trừ phần đơn vị con nếu đang ở chế độ trừ
   for i := 0 to High(U) do
   begin
     U[i].HasDelta := False;
@@ -305,7 +308,7 @@ begin
       k := Snap.UnitNames.IndexOf(U[i].Name);
     if k >= 0 then
     begin
-      U[i].Delta := U[i].Size - Snap.UnitSize[k];
+      U[i].Delta := IfThen(U[i].IsRest, U[i].Size, U[i].Gross) - Snap.UnitSize[k];
       U[i].HasDelta := True;
     end
     else if not U[i].Missing and not U[i].IsRest then
@@ -314,11 +317,23 @@ begin
       k := Snap.DirNames.IndexOf(U[i].Name);
       if k >= 0 then
       begin
-        U[i].Delta := U[i].Size - Snap.DirSize[PtrInt(Snap.DirNames.Objects[k])];
+        U[i].Delta := U[i].Gross - Snap.DirSize[PtrInt(Snap.DirNames.Objects[k])];
         U[i].HasDelta := True;
       end;
     end;
   end;
+  // chế độ trừ đơn vị con: thay đổi của đơn vị cha = thay đổi cả thư mục − thay đổi của đơn vị con
+  g := Copy(U);
+  for i := 0 to High(U) do
+    if U[i].Net and (U[i].ParentDir <> nil) then
+      for k := 0 to High(U) do
+        if (U[k].Dir = U[i].ParentDir) and not U[k].Missing then
+        begin
+          if g[i].HasDelta then
+            Dec(U[k].Delta, g[i].Delta)
+          else
+            U[k].HasDelta := False;
+        end;
 end;
 
 function ApplyUnitDeltas(var U: TUnitRowArray; const PrevFile: string): Boolean;

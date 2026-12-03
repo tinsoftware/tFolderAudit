@@ -62,6 +62,11 @@ type
     Title: string;      // tên hiển thị (bảng ánh xạ) – rỗng thì dùng Name
     Group: string;      // nhóm (khối, phòng ban…) – gom báo cáo theo nhóm
     Nested: Boolean;    // nằm trong một đơn vị khác (không cộng trùng khi gom nhóm)
+    Net: Boolean;       // chế độ trừ đơn vị con: Size… của đơn vị cha đã trừ phần đơn vị con nằm trong nó
+    Gross: Int64;       // dung lượng cả thư mục (chưa trừ đơn vị con) – dùng cho ảnh chụp / so sánh
+    ParentDir: TDirNode; // đơn vị cha gần nhất (nil = không lồng)
+    ParentLabel: string; // tên đơn vị cha (ghi chú "đã trừ khỏi …")
+    NetExcl: string;    // các đơn vị con đã trừ ra (ghi chú "không gồm …")
     Delta: Int64;       // thay đổi dung lượng so với lần quét trước
     HasDelta: Boolean;
   end;
@@ -159,7 +164,12 @@ function BuildUnitSpec(const Map: TUnitMapArray): string;
 function UnitLabel(const U: TUnitRow): string;
 { gom các đơn vị cùng nhóm (không cộng trùng đơn vị lồng nhau); rỗng nếu không đơn vị nào có nhóm }
 function ComputeUnitGroups(const U: TUnitRowArray; RootSize: Int64): TUnitRowArray;
-function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldCutoff: TDateTime): TUnitRowArray;
+{ NetNested: đơn vị chứa đơn vị khác (VD HR và HR\Đăng ký SP) thì trừ phần đơn vị con khỏi đơn vị cha →
+  mỗi byte chỉ tính cho một đơn vị, tổng các dòng (kèm "Phần còn lại") = 100% }
+function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldCutoff: TDateTime;
+  NetNested: Boolean = True): TUnitRowArray;
+{ có đơn vị nằm trong đơn vị khác không (để hiện tuỳ chọn trừ đơn vị con) }
+function HasNestedUnits(const U: TUnitRowArray): Boolean;
 procedure WriteUnitsCsv(const U: TUnitRowArray; const FileName: string; Sep: Char);
 function BuildReport(Root: TDirNode; Prof: TReportProfile; const AInfo: TScanInfo): TReport;
 { phân tích nhiều chiều: hàng = đơn vị (nếu có) hoặc thư mục cấp 1 }
@@ -845,7 +855,7 @@ begin
   n := 0;
   for i := 0 to High(U) do
   begin
-    if U[i].Missing or U[i].Nested then
+    if U[i].Missing or (U[i].Nested and not U[i].Net) then
       Continue;
     if U[i].IsRest then
       g := _('Phần còn lại')
@@ -924,8 +934,21 @@ begin
       end;
 end;
 
-function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldCutoff: TDateTime): TUnitRowArray;
+function HasNestedUnits(const U: TUnitRowArray): Boolean;
 var
+  i: Integer;
+begin
+  for i := 0 to High(U) do
+    if U[i].Nested then
+      Exit(True);
+  Result := False;
+end;
+
+function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldCutoff: TDateTime;
+  NetNested: Boolean): TUnitRowArray;
+var
+  gross: TUnitRowArray;
+  pidx: Integer;
   pats: TStringList;
   map: TUnitMapArray;
   found: TDirNodeArray;
@@ -1044,6 +1067,13 @@ begin
         d := d.Parent;
       end;
       Result[i].Nested := not isTop;
+      Result[i].Net := NetNested;
+      Result[i].Gross := Result[i].Size;
+      // đơn vị cha gần nhất
+      d := found[i].Parent;
+      while (d <> nil) and not InFound(d) do
+        d := d.Parent;
+      Result[i].ParentDir := d;
       if isTop then
       begin
         Dec(restSize, Result[i].Size);
@@ -1052,6 +1082,40 @@ begin
         Dec(restDirs, Result[i].Dirs + 1);
       end;
     end;
+    // trừ đơn vị con khỏi đơn vị cha (dùng số liệu cả thư mục của đơn vị con)
+    if NetNested then
+    begin
+      gross := Copy(Result, 0, n);
+      for i := 0 to n - 1 do
+        if Result[i].ParentDir <> nil then
+          for pidx := 0 to n - 1 do
+            if found[pidx] = Result[i].ParentDir then
+            begin
+              Dec(Result[pidx].Size, gross[i].Size);
+              Dec(Result[pidx].Alloc, gross[i].Alloc);
+              Dec(Result[pidx].Files, gross[i].Files);
+              Dec(Result[pidx].Dirs, gross[i].Dirs + 1);
+              Dec(Result[pidx].Denied, gross[i].Denied);
+              Dec(Result[pidx].OldCount, gross[i].OldCount);
+              Dec(Result[pidx].OldSize, gross[i].OldSize);
+              Result[pidx].NetExcl := Result[pidx].NetExcl + IfThen(Result[pidx].NetExcl <> '', ', ') + UnitLabel(gross[i]);
+              Result[i].ParentLabel := UnitLabel(gross[pidx]);
+            end;
+      for i := 0 to n - 1 do
+      begin
+        Result[i].Size := Max(0, Result[i].Size);
+        Result[i].Alloc := Max(0, Result[i].Alloc);
+        Result[i].Pct := 0;
+        if Root.TotalSize > 0 then
+          Result[i].Pct := Result[i].Size * 100.0 / Root.TotalSize;
+      end;
+    end
+    else
+      for i := 0 to n - 1 do
+        if Result[i].ParentDir <> nil then
+          for pidx := 0 to n - 1 do
+            if found[pidx] = Result[i].ParentDir then
+              Result[i].ParentLabel := UnitLabel(Result[pidx]);
     // lớn → nhỏ
     for i := 1 to n - 1 do
     begin
@@ -1126,6 +1190,12 @@ begin
       end;
       if U[i].Missing then
         note := _('Không tìm thấy thư mục');
+      if U[i].Net and (U[i].NetExcl <> '') then
+        note := _('Không gồm đơn vị con: ') + U[i].NetExcl
+      else if U[i].Nested and U[i].Net then
+        note := _('Đã trừ khỏi ') + U[i].ParentLabel
+      else if U[i].Nested then
+        note := _('Nằm trong ') + U[i].ParentLabel;
       line := CsvField(nm, Sep) + Sep + CsvField(IfThen(U[i].IsRest, '', U[i].Title), Sep) + Sep +
         CsvField(U[i].Group, Sep) + Sep + CsvField(U[i].Path, Sep) + Sep + IntToStr(U[i].Size) + Sep +
         IntToStr(U[i].Alloc) + Sep + CsvField(FmtSize(U[i].Size), Sep) + Sep + CsvField(FmtPct(U[i].Pct, 2), Sep) + Sep +
@@ -1184,18 +1254,27 @@ var
   tot: array[0..High(CatDefs) + 1] of Int64;
   order: array[0..High(CatDefs) + 1] of Integer;
   useUnits: Boolean;
-  t: Integer;
+  t, p: Integer;
+  parents: array of TDirNode;
+  gCat: array of array[0..High(CatDefs) + 1] of Int64;
+  gAge: array of array[0..5] of Int64;
 begin
   Cats := Default(TCrossTab);
+  parents := nil;
   Ages := Default(TCrossTab);
   dirs := nil;
   names := nil;
   useUnits := False;
   for i := 0 to High(Units) do
-    if (Units[i].Dir <> nil) and not Units[i].Missing and not Units[i].Nested and not Units[i].IsRest then
+    if (Units[i].Dir <> nil) and not Units[i].Missing and not (Units[i].Nested and not Units[i].Net) and
+      not Units[i].IsRest then
     begin
       SetLength(dirs, Length(dirs) + 1);
       dirs[High(dirs)] := Units[i].Dir;
+      SetLength(parents, Length(dirs));
+      parents[High(parents)] := nil;
+      if Units[i].Net then
+        parents[High(parents)] := Units[i].ParentDir;
       SetLength(names, Length(dirs));
       names[High(names)] := UnitLabel(Units[i]);
       useUnits := True;
@@ -1232,6 +1311,25 @@ begin
     end;
     for k := 0 to 5 do
       ageVals[i][k] := ctx.Age[k];
+  end;
+  // chế độ trừ đơn vị con: hàng của đơn vị cha trừ phần của đơn vị con
+  if useUnits then
+  begin
+    gCat := Copy(catVals);
+    gAge := Copy(ageVals);
+    for i := 0 to n - 1 do
+      if parents[i] <> nil then
+        for p := 0 to n - 1 do
+          if dirs[p] = parents[i] then
+          begin
+            for k := 0 to High(CatDefs) + 1 do
+            begin
+              Dec(catVals[p][k], gCat[i][k]);
+              Dec(tot[k], gCat[i][k]);
+            end;
+            for k := 0 to 5 do
+              Dec(ageVals[p][k], gAge[i][k]);
+          end;
   end;
   // cột loại file: các nhóm lớn nhất, phần còn lại gộp vào "Khác"
   for k := 0 to High(order) do
@@ -1380,7 +1478,7 @@ begin
 
   if Prof.SecUnits and (Trim(Prof.Units) <> '') then
   begin
-    r.Units := ComputeUnits(Root, Prof.Units, Prof.UnitsRest, oc.Cutoff);
+    r.Units := ComputeUnits(Root, Prof.Units, Prof.UnitsRest, oc.Cutoff, Prof.UnitsNet);
     r.UnitGroups := ComputeUnitGroups(r.Units, Root.TotalSize);
   end;
   if Prof.SecCross then

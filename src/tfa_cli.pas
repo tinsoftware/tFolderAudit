@@ -246,6 +246,8 @@ begin
   Say(_('                      * = mọi thư mục con. VD "Ke toan;Kinh doanh\*;Du an\2026\*"'));
   Say(_('                      đặt tên & nhóm: "Ke toan = Phòng Kế toán | Khối Văn phòng"'));
   Say(_('                      có --csv thì ghi thêm <tên>_units.csv'));
+  Say(_('  --units-gross       đơn vị nằm trong đơn vị khác: KHÔNG trừ dung lượng đơn vị con khỏi đơn vị cha'));
+  Say(_('                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một đơn vị; --units-net)'));
   Say(_('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none'));
   Say(_('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)'));
   Say(_('  --list-profiles     liệt kê hồ sơ báo cáo'));
@@ -375,6 +377,10 @@ begin
       p.SecUnits := Trim(units) <> '';
       p.Units := units;
     end;
+    if HasFlag('--units-gross') then
+      p.UnitsNet := False
+    else if HasFlag('--units-net') then
+      p.UnitsNet := True;
     hd := p.Head;
     ApplyHeadArgs(hd);
     p.Title := hd.Title;

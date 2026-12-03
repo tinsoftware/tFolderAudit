@@ -68,6 +68,7 @@ type
     CbUnitProf: TComboBox;
     LblUnits: TLabel;
     BtnUnitEdit: TTfaButton;
+    ChkUnitsNet: TCheckBox;   // hiện khi có đơn vị nằm trong đơn vị khác
     LvUnits: TLazVirtualStringTree;
     FUnits: TUnitRowArray;
     TreeBar: TPanel;
@@ -152,6 +153,7 @@ type
     procedure UnitEditClick(Sender: TObject);
     procedure AddUnit(D: TDirNode; Children: Boolean);
     procedure LayoutUnitsBar(Sender: TObject);
+    procedure UnitsNetClick(Sender: TObject);
     // nút
     procedure BtnScanClick(Sender: TObject);
     procedure BtnStopClick(Sender: TObject);
@@ -652,6 +654,15 @@ begin
   BtnUnitEdit.Caption := _('Sửa đơn vị…');
   BtnUnitEdit.SetBounds(S(290), S(5), S(130), S(30));
   BtnUnitEdit.OnClick := @UnitEditClick;
+  ChkUnitsNet := TCheckBox.Create(Self);
+  ChkUnitsNet.Parent := UnitsBar;
+  ChkUnitsNet.Caption := _('Trừ đơn vị con khỏi đơn vị cha');
+  ChkUnitsNet.Hint := _('Có đơn vị nằm trong đơn vị khác (VD HR và HR\Đăng ký SP).') + LineEnding +
+    _('Bật: dung lượng đơn vị cha không gồm phần của đơn vị con – mỗi byte chỉ tính một lần, tổng các dòng = 100%.') + LineEnding +
+    _('Tắt: đơn vị cha tính cả thư mục (như Properties của Windows); đơn vị con không cộng trùng khi gom nhóm.');
+  ChkUnitsNet.ShowHint := True;
+  ChkUnitsNet.Visible := False;
+  ChkUnitsNet.OnClick := @UnitsNetClick;
   LblUnits := TLabel.Create(Self);
   LblUnits.ShowAccelChar := False;
   LblUnits.Parent := UnitsBar;
@@ -1613,10 +1624,17 @@ begin
             CellText := UnitLabel(FUnits[i]) + _('  (không tìm thấy ') + Name + ')'
           else if Denied > 0 then
             CellText := UnitLabel(FUnits[i]) + Format(_('  (%s thư mục không đọc được)'), [FmtInt(Denied)])
-          else if Title <> '' then
-            CellText := Title + '   ·   ' + Name
           else
-            CellText := Name;
+          begin
+            if Title <> '' then
+              CellText := Title + '   ·   ' + Name
+            else
+              CellText := Name;
+            if Net and (NetExcl <> '') then
+              CellText := CellText + _('   (đã trừ: ') + NetExcl + ')'
+            else if Nested and not Net and (ParentLabel <> '') then
+              CellText := CellText + _('   (nằm trong ') + ParentLabel + ')';
+          end;
         1: if not Missing then CellText := FmtSize(Size);
         2: if not Missing then CellText := FmtPct(Pct);
         3: if not Missing then CellText := FmtInt(Files);
@@ -2353,7 +2371,12 @@ begin
     TsUnits.Caption := _('Đơn vị báo cáo');
     Exit;
   end;
-  FUnits := ComputeUnits(FRoot, p.Units, p.UnitsRest, Now - Max(1, p.OldYears) * 365.25);
+  FUnits := ComputeUnits(FRoot, p.Units, p.UnitsRest, Now - Max(1, p.OldYears) * 365.25, p.UnitsNet);
+  ChkUnitsNet.OnClick := nil;
+  ChkUnitsNet.Checked := p.UnitsNet;
+  ChkUnitsNet.OnClick := @UnitsNetClick;
+  ChkUnitsNet.Visible := HasNestedUnits(FUnits);
+  LayoutUnitsBar(nil);
   ApplyUnitDeltas(FUnits, FPrevSnap);
   LvUnits.RootNodeCount := Length(FUnits);
   TsUnits.Caption := Format(_('Đơn vị báo cáo (%d)'), [Length(FUnits)]);
@@ -2370,8 +2393,34 @@ begin
 end;
 
 procedure TMainForm.LayoutUnitsBar(Sender: TObject);
+var
+  x: Integer;
 begin
+  x := BtnUnitEdit.Left + BtnUnitEdit.Width + S(14);
+  if ChkUnitsNet.Visible then
+  begin
+    ChkUnitsNet.SetBounds(x, S(10), Canvas.TextWidth(ChkUnitsNet.Caption) * 11 div 10 + S(30), S(20));
+    Inc(x, ChkUnitsNet.Width + S(12));
+  end;
+  LblUnits.Left := x;
   LblUnits.Width := Max(S(100), UnitsBar.Width - LblUnits.Left - S(8));
+end;
+
+procedure TMainForm.UnitsNetClick(Sender: TObject);
+var
+  p: TReportProfile;
+begin
+  p := UnitProfile;
+  if p = nil then
+    Exit;
+  p.UnitsNet := ChkUnitsNet.Checked;
+  try
+    FProfiles.SaveAll;
+  except
+    on E: Exception do
+      MessageDlg(AppName, _('Không lưu được hồ sơ: ') + E.Message, mtError, [mbOK], 0);
+  end;
+  RefreshUnits;
 end;
 
 procedure TMainForm.AddUnit(D: TDirNode; Children: Boolean);

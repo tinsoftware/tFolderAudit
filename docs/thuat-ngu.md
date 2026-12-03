@@ -64,6 +64,7 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | file tạm & nhật ký | temporary & log files | |
 | nén & sao lưu | archives & backups | |
 | phần còn lại | remainder | dữ liệu ngoài các đơn vị |
+| đơn vị lồng nhau / trừ đơn vị con khỏi đơn vị cha | nested unit / exclude nested units from parent | |
 
 ## Báo cáo
 

@@ -34,6 +34,7 @@ type
     SecUnits: Boolean;      // theo đơn vị báo cáo (phòng ban…)
     Units: string;          // thư mục làm đơn vị, tương đối so với gốc, ngăn cách ";" – "*" = mọi thư mục con, VD: A\*;B;C
     UnitsRest: Boolean;     // thêm dòng "Phần còn lại" (dữ liệu không thuộc đơn vị nào)
+    UnitsNet: Boolean;      // đơn vị nằm trong đơn vị khác: trừ dung lượng đơn vị con khỏi đơn vị cha
     SecCross: Boolean;      // phân tích nhiều chiều: đơn vị × loại file, đơn vị × tuổi file
     SecCompare: Boolean;    // so sánh với lần quét trước (lịch sử lưu trên máy)
     Clean: Boolean;         // báo cáo sạch: không ghi tên / logo / chân trang tFolderAudit
@@ -209,6 +210,7 @@ begin
   Clean := False;
   Units := '*';
   UnitsRest := True;
+  UnitsNet := True;
   TreeDepth := 3;
   TreeMinPct := 1;
   TopDirs := 20;
@@ -252,6 +254,7 @@ begin
   HideTech := Src.HideTech;
   Units := Src.Units;
   UnitsRest := Src.UnitsRest;
+  UnitsNet := Src.UnitsNet;
   TreeDepth := Src.TreeDepth;
   TreeMinPct := Src.TreeMinPct;
   TopDirs := Src.TopDirs;
@@ -297,6 +300,7 @@ begin
   HideTech := Ini.ReadBool(Sec, 'HideTech', False);
   Units := Ini.ReadString(Sec, 'Units', Units);
   UnitsRest := Ini.ReadBool(Sec, 'UnitsRest', UnitsRest);
+  UnitsNet := Ini.ReadBool(Sec, 'UnitsNet', UnitsNet);
   TreeDepth := Ini.ReadInteger(Sec, 'TreeDepth', TreeDepth);
   TreeMinPct := StrToFloatDef(Ini.ReadString(Sec, 'TreeMinPct', ''), TreeMinPct, VNFmt);
   TopDirs := Ini.ReadInteger(Sec, 'TopDirs', TopDirs);
@@ -344,6 +348,7 @@ begin
   Ini.WriteBool(Sec, 'HideTech', HideTech);
   Ini.WriteString(Sec, 'Units', Units);
   Ini.WriteBool(Sec, 'UnitsRest', UnitsRest);
+  Ini.WriteBool(Sec, 'UnitsNet', UnitsNet);
   Ini.WriteInteger(Sec, 'TreeDepth', TreeDepth);
   Ini.WriteString(Sec, 'TreeMinPct', FormatFloat('0.##', TreeMinPct, VNFmt));
   Ini.WriteInteger(Sec, 'TopDirs', TopDirs);

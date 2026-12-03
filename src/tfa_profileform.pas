@@ -30,7 +30,7 @@ type
     BtnNew, BtnDup, BtnDel, BtnSave, BtnCancel, BtnLogo: TTfaButton;
     EdName, EdTitle, EdOrg, EdAuthor, EdLogo: TEdit;
     MmNotes: TMemo;
-    ChkUnits, ChkUnitsRest, ChkCross, ChkCompare, ChkClean: TCheckBox;
+    ChkUnits, ChkUnitsRest, ChkUnitsNet, ChkCross, ChkCompare, ChkClean: TCheckBox;
     GrUnits: TStringGrid;
     BtnRowAdd, BtnRowDel, BtnPick, BtnHead: TTfaButton;
     FHead: TReportHead;   // phụ đề, số hiệu, ngày, kính gửi… của hồ sơ đang sửa
@@ -313,7 +313,11 @@ begin
   ChkUnitsRest := Chk(_('Thêm dòng "Phần còn lại"'), x0 + S(410), y + S(4));
   ChkUnitsRest.Hint := _('Dữ liệu không thuộc đơn vị nào – để tổng các dòng = 100%');
   ChkUnitsRest.ShowHint := True;
-  Inc(y, S(36));
+  Inc(y, S(34));
+  ChkUnitsNet := Chk(_('Trừ đơn vị con khỏi đơn vị cha (VD HR và HR\Đăng ký SP)'), x0, y);
+  ChkUnitsNet.Hint := _('Bật: mỗi byte chỉ tính cho một đơn vị – tổng các dòng = 100%. Tắt: đơn vị cha tính cả thư mục như Properties của Windows.');
+  ChkUnitsNet.ShowHint := True;
+  Inc(y, S(30));
   ChkCross := Chk(_('Phân tích nhiều chiều (× loại file, × tuổi file)'), x0, y);
   ChkCross.Hint := _('Bảng chéo: đơn vị (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file');
   ChkCross.ShowHint := True;
@@ -527,6 +531,7 @@ begin
     ChkDenied.Checked := p.SecDenied;
     ChkUnits.Checked := p.SecUnits;
     ChkUnitsRest.Checked := p.UnitsRest;
+    ChkUnitsNet.Checked := p.UnitsNet;
     ChkCross.Checked := p.SecCross;
     ChkCompare.Checked := p.SecCompare;
     ChkClean.Checked := p.Clean;
@@ -592,6 +597,7 @@ begin
   p.SecDenied := ChkDenied.Checked;
   p.SecUnits := ChkUnits.Checked;
   p.UnitsRest := ChkUnitsRest.Checked;
+  p.UnitsNet := ChkUnitsNet.Checked;
   p.SecCross := ChkCross.Checked;
   p.SecCompare := ChkCompare.Checked;
   p.Clean := ChkClean.Checked;

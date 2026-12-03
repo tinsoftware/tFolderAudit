@@ -532,9 +532,10 @@ var
   var
     k: Integer;
     hasDelta: Boolean;
-    nm: string;
+    nm, netNote: string;
   begin
     hasDelta := False;
+    netNote := '';
     for k := 0 to High(U) do
       if U[k].HasDelta then
         hasDelta := True;
@@ -563,6 +564,11 @@ var
             nm := nm + ' · ' + Group;
           if Denied > 0 then
             nm := nm + Format(_(' (%s thư mục không đọc được)'), [FmtInt(Denied)]);
+          if (not IsGroup) and Net and (NetExcl <> '') then
+          begin
+            nm := nm + ' *';
+            netNote := netNote + IfThen(netNote <> '', '; ') + UnitLabel(U[k]) + ' − ' + NetExcl;
+          end;
         end;
         if hasDelta then
           TableRow(cols, [IfThen(IsRest, '', IntToStr(k + 1)), nm, FmtSize(Size),
@@ -574,6 +580,11 @@ var
             BarC(IsRest, k), TextC(Missing));
       end;
     CurCols := nil;
+    if netNote <> '' then
+    begin
+      Ensure(10);
+      Para(_('* Đã trừ dung lượng đơn vị con khỏi đơn vị cha (mỗi byte chỉ tính một lần): ') + netNote, CMuted);
+    end;
   end;
 
   procedure PdfCross(const X: TCrossTab);

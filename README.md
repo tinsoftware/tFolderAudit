@@ -34,6 +34,10 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - **Đơn vị báo cáo** (phòng ban, dự án…): chọn thư mục ở bất kỳ cấp nào làm "khoá" của báo cáo – VD thư mục gốc có
   `A` (`A1`, `A2`, `A3`), `B`, `C` thì khai `A\*;B;C` → báo cáo 5 đơn vị A1, A2, A3, B, C (+ dòng *Phần còn lại* để tổng = 100%).
   Chuột phải thư mục › *Đặt làm đơn vị báo cáo* / *Đặt các thư mục con làm đơn vị*; xem trước ở thẻ **Đơn vị báo cáo**.
+  **Đơn vị lồng nhau** (VD chọn cả `HR` và `HR\7.Dang Ky San Pham`): tự nhận diện, mặc định **trừ dung lượng đơn vị con
+  khỏi đơn vị cha** – mỗi byte chỉ tính cho một đơn vị, tổng các dòng = 100% (ghi chú "không gồm / đã trừ khỏi" trên báo cáo,
+  nhóm, bảng chéo, so sánh đều nhất quán). Bỏ chọn *Trừ đơn vị con khỏi đơn vị cha* (thẻ Đơn vị báo cáo / hồ sơ, `--units-gross`)
+  để đơn vị cha tính cả thư mục như Properties của Windows.
   Hồ sơ báo cáo có **lưới ánh xạ** *Thư mục → Tên hiển thị → Nhóm* (chọn thư mục bằng nút **…** trong ô hoặc
   **Chọn thư mục…** – chọn nhiều từ cây; tên hiển thị tự lấy theo tên thư mục) (VD `Ke toan` → *Phòng Kế toán* → *Khối Văn phòng*);
   các đơn vị cùng nhóm được gom thêm một bảng. Dòng lệnh: `Ke toan = Phòng Kế toán | Khối Văn phòng;Kinh doanh\*`.

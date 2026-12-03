@@ -215,7 +215,11 @@ var
             t := t + '<div class="sub">' + HtmlEsc(Name) + '</div>'
           else if Title <> '' then
             t := t + '<div class="sub">' + HtmlEsc(Name) + '</div>';
-          if Nested and not IsGroup then
+          if Net and (NetExcl <> '') and not IsGroup then
+            t := t + _('<div class="sub">không gồm đơn vị con: ') + HtmlEsc(NetExcl) + '</div>';
+          if Nested and Net and not IsGroup then
+            t := t + _('<div class="sub">đã trừ khỏi ') + HtmlEsc(ParentLabel) + '</div>'
+          else if Nested and not IsGroup then
             t := t + _('<div class="sub">nằm trong đơn vị khác – không cộng trùng khi gom nhóm</div>');
           if Denied > 0 then
             t := t + ' <span class="dn">(' + FmtInt(Denied) + _(' thư mục không đọc được)</span>');
