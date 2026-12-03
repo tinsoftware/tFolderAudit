@@ -122,8 +122,16 @@ begin
     Doc.Infos.Author := R.P.Author
   else
     Doc.Infos.Author := R.UserName;
-  Doc.Infos.Producer := AppName + ' ' + AppVersion + ' (' + Developer + ')';
-  Doc.Infos.ApplicationName := AppName;
+  if R.P.Clean then
+  begin
+    Doc.Infos.Producer := R.P.Org;
+    Doc.Infos.ApplicationName := R.P.Org;
+  end
+  else
+  begin
+    Doc.Infos.Producer := AppName + ' ' + AppVersion + ' (' + Developer + ')';
+    Doc.Infos.ApplicationName := AppName;
+  end;
   Doc.Infos.CreationDate := Now;
   Doc.Options := [poPageOriginAtTop, poCompressFonts, poCompressText, poCompressImages,
     poUseImageTransparency];
@@ -201,9 +209,14 @@ begin
   Y := MT;
   if Pages.Count > 1 then
   begin
-    // đầu trang phụ: tên app + thư mục
-    Txt(ML, Y, 't', fkHeadBold, 9, CRed);
-    Txt(ML + TW('t', fkHeadBold, 9), Y, AppNameRest, fkHeadBold, 9, CBlue);
+    // đầu trang phụ: tên app (báo cáo sạch: tên đơn vị) + thư mục
+    if R.P.Clean then
+      Txt(ML, Y, Fit(R.P.Org, fkHeadBold, 9, 70), fkHeadBold, 9, CInk)
+    else
+    begin
+      Txt(ML, Y, 't', fkHeadBold, 9, CRed);
+      Txt(ML + TW('t', fkHeadBold, 9), Y, AppNameRest, fkHeadBold, 9, CBlue);
+    end;
     TxtR(PW - MR, Y, Fit(R.RootPath, fkBody, 8, CW - 40), fkBody, 8, CMuted);
     HLine(ML, PW - MR, Y + 5, CLine);
     Y := Y + 8;
@@ -464,12 +477,17 @@ begin
     Page := TPDFPage(Pages[i]);
     HLine(ML, PW - MR, PH - 11, CLine);
     x := ML;
-    s := 'Tạo bởi ' + AppName + ' ' + AppVersion + ' · ' + FmtDate(R.Generated) + ' · ';
-    Txt(x, PH - 9.5, s, fkBody, 7.5, CMuted);
-    x := x + TW(s, fkBody, 7.5);
-    Txt(x, PH - 9.5, 'tin', fkBold, 7.5, CRed);
-    x := x + TW('tin', fkBold, 7.5);
-    Txt(x, PH - 9.5, 'software', fkBold, 7.5, CBlue);
+    if R.P.Clean then
+      Txt(x, PH - 9.5, 'Lập lúc ' + FmtDate(R.Generated) + IfThen(R.P.Org <> '', ' · ' + R.P.Org), fkBody, 7.5, CMuted)
+    else
+    begin
+      s := 'Tạo bởi ' + AppName + ' ' + AppVersion + ' · ' + FmtDate(R.Generated) + ' · ';
+      Txt(x, PH - 9.5, s, fkBody, 7.5, CMuted);
+      x := x + TW(s, fkBody, 7.5);
+      Txt(x, PH - 9.5, 'tin', fkBold, 7.5, CRed);
+      x := x + TW('tin', fkBold, 7.5);
+      Txt(x, PH - 9.5, 'software', fkBold, 7.5, CBlue);
+    end;
     TxtR(PW - MR, PH - 9.5, Format('Trang %d/%d', [i + 1, Pages.Count]), fkBody, 7.5, CMuted);
   end;
 end;
@@ -602,6 +620,32 @@ var
 
 begin
   NewPage;
+  if R.P.Clean then
+  begin
+    // ---- báo cáo sạch: chỉ logo & tên đơn vị (nếu có), không có thương hiệu tFolderAudit ----
+    x := ML;
+    if OrgLogoIdx >= 0 then
+    begin
+      h := 14;
+      w := h * OrgLogoW / Max(1, OrgLogoH);
+      if w > 50 then
+      begin
+        w := 50;
+        h := w * OrgLogoH / Max(1, OrgLogoW);
+      end;
+      Page.DrawImage(x, Y + h, w, h, OrgLogoIdx);
+      x := x + w + 4;
+    end;
+    if R.P.Org <> '' then
+      Txt(x, Y + 4, Fit(R.P.Org, fkHeadBold, 13, CW - (x - ML)), fkHeadBold, 13, CInk);
+    if (OrgLogoIdx >= 0) or (R.P.Org <> '') then
+    begin
+      HLine(ML, PW - MR, Y + 17, CLine);
+      Y := Y + 22;
+    end;
+  end
+  else
+  begin
   // ---- băng thương hiệu ----
   Box(ML, Y, CW, 18, CNavy, 3);
   if LogoIdx >= 0 then
@@ -627,6 +671,7 @@ begin
   else if R.P.Org <> '' then
     TxtR(x, Y + 7, Fit(R.P.Org, fkBold, 10, 90), fkBold, 10, $E2E8F0);
   Y := Y + 24;
+  end;
 
   // ---- tiêu đề & thông tin ----
   Txt(ML, Y, Fit(R.P.Title, fkHeadBold, 17, CW), fkHeadBold, 17, CInk);
@@ -888,9 +933,12 @@ begin
       Para(Trim(s), CText);
   end;
 
-  Ensure(12);
-  Y := Y + 4;
-  Para(PrivacyNote, CMuted);
+  if not R.P.Clean then
+  begin
+    Ensure(12);
+    Y := Y + 4;
+    Para(PrivacyNote, CMuted);
+  end;
   Footers;
 end;
 

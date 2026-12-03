@@ -44,7 +44,7 @@ type
     FView: Integer;          // 0 ma trận · 1 ngoại lệ & rủi ro · 2 thay đổi
     SpDepth: TSpinEdit;
     EdDepthAt, EdUserMap: TEdit;
-    ChkLdap, ChkAdmins: TCheckBox;
+    ChkLdap, ChkAdmins, ChkClean: TCheckBox;
     BtnRun, BtnExport, BtnMap, BtnMapClear, BtnColorsReset: TTfaButton;
     Swatches: array[1..6] of TPanel;
     LblRoot, LblStatus, LblDetail: TLabel;
@@ -352,6 +352,12 @@ begin
   BtnVChg.Hint := 'So với lần kiểm tra trước của thư mục này (ảnh chụp quyền lưu trên máy)';
   BtnVChg.ShowHint := True;
   BtnVChg.OnClick := @ViewClick;
+  ChkClean := TCheckBox.Create(Self);
+  ChkClean.Parent := ViewBar;
+  ChkClean.Caption := 'Báo cáo sạch';
+  ChkClean.Checked := FSettings.PermClean;
+  ChkClean.Hint := 'File xuất không ghi tên, logo, chân trang tFolderAudit';
+  ChkClean.ShowHint := True;
 
   LvList := TListView.Create(Self);
   LvList.Parent := Self;
@@ -508,6 +514,7 @@ begin
     b.SetBounds(x, S(5), b.Width, S(30));
     Inc(x, b.Width + S(6));
   end;
+  ChkClean.SetBounds(Max(x + S(10), ViewBar.ClientWidth - S(150)), S(10), S(140), S(20));
 end;
 
 procedure TPermPanel.ViewClick(Sender: TObject);
@@ -722,6 +729,7 @@ begin
   FSettings.PermColors := FColors;
   FSettings.PermLdap := ChkLdap.Checked;
   FSettings.PermAdmins := ChkAdmins.Checked;
+  FSettings.PermClean := ChkClean.Checked;
 end;
 
 function TPermPanel.CurrentOptions: TPermOptions;
@@ -734,6 +742,7 @@ begin
   Result.Colors := FColors;
   Result.UseLdap := ChkLdap.Checked;
   Result.ShowAdmins := ChkAdmins.Checked;
+  Result.Clean := ChkClean.Checked;
 end;
 
 procedure TPermPanel.RunClick(Sender: TObject);
@@ -1157,6 +1166,8 @@ begin
       fn := ChangeFileExt(dlg.FileName, '.xlsx');
     end;
     FSettings.ExportDir := ExtractFileDir(fn);
+    FSettings.PermClean := ChkClean.Checked;
+    FMatrix.Opt.Clean := ChkClean.Checked;
     try
       case dlg.FilterIndex of
         2: WritePermHtml(FMatrix, fn);

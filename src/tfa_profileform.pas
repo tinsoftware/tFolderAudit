@@ -30,7 +30,7 @@ type
     BtnNew, BtnDup, BtnDel, BtnSave, BtnCancel, BtnLogo: TTfaButton;
     EdName, EdTitle, EdOrg, EdAuthor, EdLogo: TEdit;
     MmNotes: TMemo;
-    ChkUnits, ChkUnitsRest, ChkCross, ChkCompare: TCheckBox;
+    ChkUnits, ChkUnitsRest, ChkCross, ChkCompare, ChkClean: TCheckBox;
     GrUnits: TStringGrid;
     BtnRowAdd, BtnRowDel, BtnPick: TTfaButton;
     FRoot: string;
@@ -307,6 +307,9 @@ begin
   ChkCross := Chk('Phân tích nhiều chiều (× loại file, × tuổi file)', x0, y);
   ChkCross.Hint := 'Bảng chéo: đơn vị (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file';
   ChkCross.ShowHint := True;
+  ChkClean := Chk('Báo cáo sạch (không ghi tên, logo tFolderAudit)', x2, y);
+  ChkClean.Hint := 'Bỏ logo, tên, khẩu hiệu và chân trang "Tạo bởi tFolderAudit" – chỉ giữ logo & tên đơn vị của bạn.';
+  ChkClean.ShowHint := True;
 
   Inc(y, S(40));
   if ClientHeight < y + S(60) then ClientHeight := y + S(60);
@@ -516,6 +519,7 @@ begin
     ChkUnitsRest.Checked := p.UnitsRest;
     ChkCross.Checked := p.SecCross;
     ChkCompare.Checked := p.SecCompare;
+    ChkClean.Checked := p.Clean;
     map := ParseUnitSpec(p.Units);
     GrUnits.RowCount := Length(map) + 2;   // luôn có 1 dòng trống cuối để nhập
     for k := 0 to GrUnits.RowCount - 2 do
@@ -579,6 +583,7 @@ begin
   p.UnitsRest := ChkUnitsRest.Checked;
   p.SecCross := ChkCross.Checked;
   p.SecCompare := ChkCompare.Checked;
+  p.Clean := ChkClean.Checked;
   map := nil;
   for k := 1 to GrUnits.RowCount - 1 do
     if Trim(GrUnits.Cells[0, k]) <> '' then

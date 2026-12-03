@@ -101,7 +101,8 @@ var
 begin
   bk := TXlsxBook.Create;
   try
-    bk.Creator := AppName + ' ' + AppVersion;
+    if not M.Opt.Clean then
+      bk.Creator := AppName + ' ' + AppVersion;
     bk.Title := M.Opt.Title;
     sTitle := Mk('', True, 'left', False, 'center', False, C_TEXT, 14);
     sMeta := Mk('', False, 'left', False, 'center', False, C_MUTED, 9);
@@ -354,8 +355,11 @@ begin
         end;
     end;
     Inc(row);
-    sh.Text(row, 0, 'Tạo bởi ' + AppName + ' ' + AppVersion + ' lúc ' + FmtDate(Now) + ' – chỉ đọc, không thay đổi quyền · ' +
-      Developer, sMeta);
+    if M.Opt.Clean then
+      sh.Text(row, 0, 'Lập lúc ' + FmtDate(Now), sMeta)
+    else
+      sh.Text(row, 0, 'Tạo bởi ' + AppName + ' ' + AppVersion + ' lúc ' + FmtDate(Now) + ' – chỉ đọc, không thay đổi quyền · ' +
+        Developer, sMeta);
 
     // ================= Rủi ro =================
     sh := bk.AddSheet('Rủi ro');

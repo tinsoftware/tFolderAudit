@@ -1415,7 +1415,7 @@ begin
       r.Advice.Add(Format('%s thư mục không đọc được dù đã chạy quyền Admin – kiểm tra phân quyền hoặc kết nối mạng.',
         [FmtInt(r.DeniedCount)]))
     else
-      r.Advice.Add(Format('%s thư mục không đọc được – chạy lại tFolderAudit với quyền Admin để có số liệu đầy đủ.',
+      r.Advice.Add(Format('%s thư mục không đọc được – chạy lại với quyền quản trị (Admin) để có số liệu đầy đủ.',
         [FmtInt(r.DeniedCount)]));
   end;
 end;

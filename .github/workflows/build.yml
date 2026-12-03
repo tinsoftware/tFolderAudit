@@ -5,8 +5,13 @@
 name: tFolderAudit
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write   # tạo GitHub Release khi đẩy thẻ v*
 
 concurrency:
   group: tfa-${{ github.ref }}
@@ -128,6 +133,20 @@ jobs:
           if ($h2 -notmatch 'Nhóm chung có quyền ghi' -or $h2 -notmatch 'Le Van Moi' -or $h2 -notmatch 'class="c chg') { throw 'HTML lần 2 thiếu rủi ro / thay đổi' }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
+          # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit
+          ./bin/tFolderAudit-cli.exe --scan "C:\Windows\Fonts" --html out/sach.html --pdf out/sach.pdf --clean --no-history
+          if ($LASTEXITCODE -ne 0) { throw "--clean mã thoát $LASTEXITCODE" }
+          ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 2 --html out/perm_sach.html --xlsx out/perm_sach.xlsx --clean --no-history --compare none
+          if ($LASTEXITCODE -ne 0) { throw "--perm --clean mã thoát $LASTEXITCODE" }
+          foreach ($f in 'out/sach.html', 'out/perm_sach.html') {
+            $t = Get-Content $f -Raw -Encoding utf8
+            if ($t -match 'tinsoftware|Tạo bởi|name="generator"') { throw "Báo cáo sạch còn thương hiệu: $f" }
+            if ($t -notmatch 'Lập lúc') { throw "Báo cáo sạch thiếu dòng Lập lúc: $f" }
+          }
+          Copy-Item out/perm_sach.xlsx out/perm_sach.zip
+          Expand-Archive out/perm_sach.zip out/perm_sach -Force
+          if (Select-String -Path out/perm_sach/xl/worksheets/*.xml, out/perm_sach/docProps/*.xml -Pattern 'tinsoftware|Tạo bởi' -Quiet) { throw 'Excel sạch còn thương hiệu' }
+          Remove-Item out/perm_sach, out/perm_sach.zip -Recurse -Force
           # sai tham số → mã 2
           ./bin/tFolderAudit-cli.exe --scan C:\ ; if ($LASTEXITCODE -ne 2) { throw 'Thiếu --html/--pdf phải trả mã 2' }
           $global:LASTEXITCODE = 0
@@ -159,6 +178,23 @@ jobs:
           Copy-Item bin/tFolderAudit.exe, bin/tFolderAudit-cli.exe, README.md pkg/
           Copy-Item assets/fonts/OFL-*.txt pkg/
           Compress-Archive -Path pkg/* -DestinationPath tFolderAudit-win64.zip -Force
+
+      # thẻ v1.2.3 → GitHub Release; link tải cố định:
+      # https://github.com/tinsoftware/tFolderAudit/releases/latest/download/tFolderAudit-win64.zip
+      - name: GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ github.ref_name }}'
+          $notes = @"
+          tFolderAudit $tag – bản Windows 64-bit portable, không cần cài đặt.
+
+          Tải tFolderAudit-win64.zip, giải nén, chạy tFolderAudit.exe (giao diện) hoặc tFolderAudit-cli.exe (dòng lệnh).
+          Chỉ đọc: không sửa, xoá file và không thay đổi quyền.
+          "@
+          gh release create $tag tFolderAudit-win64.zip --title "tFolderAudit $tag" --notes $notes --latest
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag tFolderAudit-win64.zip --clobber }
 
       - uses: actions/upload-artifact@v4
         with:

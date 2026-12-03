@@ -133,6 +133,7 @@ begin
   if ArgValue('--title', v) and (v <> '') then
     opt.Title := v;
   opt.ShowAdmins := HasFlag('--show-admins');
+  opt.Clean := HasFlag('--clean');
   opt.UseLdap := not HasFlag('--no-ldap');
   if (opt.UserMap <> '') and not FileExists(opt.UserMap) then
   begin
@@ -224,6 +225,7 @@ begin
   Say('                      có --csv thì ghi thêm <tên>_units.csv');
   Say('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none');
   Say('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)');
+  Say('  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit (giữ logo & tên đơn vị)');
   Say('  --list-profiles     liệt kê hồ sơ báo cáo');
   Say('');
   Say('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):');
@@ -236,6 +238,7 @@ begin
   Say('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…');
   Say('  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)');
   Say('  --title <chữ>       tiêu đề báo cáo');
+  Say('  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit');
   Say('  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none');
   Say('  --no-history        không lưu ảnh chụp quyền lần này');
   Say('');
@@ -322,6 +325,8 @@ begin
       p.SecUnits := Trim(units) <> '';
       p.Units := units;
     end;
+    if HasFlag('--clean') then
+      p.Clean := True;
     opt := DefaultScanOptions;
     if ArgValue('--threads', v) then
       opt.Threads := StrToIntDef(v, 0);

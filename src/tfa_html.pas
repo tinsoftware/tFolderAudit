@@ -104,6 +104,7 @@ const
     '.hd{display:flex;align-items:center;gap:12px;background:#0F172A;color:#E2E8F0;border-radius:14px;padding:14px 18px}' +
     '.hd .nm{font:700 22px/1 "Chakra Petch","Exo 2",sans-serif;white-space:nowrap}.hd .nm b{color:#FDE047}.hd .nm span{color:var(--b)}' +
     '.hd .tg{font-size:12px;color:#94A3B8}.hd .org{margin-left:auto;text-align:right;font-size:13px;color:#CBD5E1}' +
+    '.hd.cl{background:#fff;border:1px solid #E2E8F0}.hd.cl .org{margin-left:0;text-align:left;color:#0F172A;font-weight:600;font-size:15px}' +
     '.hd .org img{max-height:40px;max-width:160px;display:block;margin-left:auto;margin-bottom:4px;background:#fff;border-radius:6px;padding:2px}' +
     'h1{font:700 26px/1.2 "Chakra Petch","Exo 2",sans-serif;color:var(--ink);margin:22px 0 6px}' +
     'h2{font:600 18px/1.3 "Chakra Petch","Exo 2",sans-serif;color:var(--ink);margin:0 0 12px}' +
@@ -283,7 +284,8 @@ begin
   try
     A('<!doctype html>');
     A('<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
-    A('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
+    if not R.P.Clean then
+      A('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
     A('<title>' + HtmlEsc(R.P.Title) + ' – ' + HtmlEsc(R.RootPath) + '</title>');
     A('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
     A('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
@@ -291,8 +293,11 @@ begin
 
     // ---- đầu trang ----
     logo := ImageDataUri(R.P.LogoFile);
-    s := '<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
-      '</span></div><div class="tg">' + AppTagline + '</div></div>';
+    if R.P.Clean then
+      s := '<header class="hd cl">'   // báo cáo sạch: chỉ logo & tên đơn vị
+    else
+      s := '<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
+        '</span></div><div class="tg">' + AppTagline + '</div></div>';
     if (logo <> '') or (R.P.Org <> '') then
     begin
       s := s + '<div class="org">';
@@ -300,7 +305,8 @@ begin
         s := s + '<img src="' + logo + '" alt="">';
       s := s + HtmlEsc(R.P.Org) + '</div>';
     end;
-    A(s + '</header>');
+    if (not R.P.Clean) or (logo <> '') or (R.P.Org <> '') then
+      A(s + '</header>');
 
     A('<h1>' + HtmlEsc(R.P.Title) + '</h1>');
     s := '<div class="meta"><span>Thư mục: <b>' + HtmlEsc(R.RootPath) + '</b></span>' +
@@ -521,9 +527,13 @@ begin
       A('<section class="card"><h2>Ghi chú</h2><p>' + StringReplace(HtmlEsc(R.P.Notes), LineEnding, '<br>', [rfReplaceAll]) +
         '</p></section>');
 
-    A('<footer class="ft">Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(R.Generated) +
-      ' · Nhà phát triển <a class="tin" href="' + DeveloperUrl + '"><b>tin</b><span>software</span></a><br>' +
-      HtmlEsc(PrivacyNote) + '</footer>');
+    if R.P.Clean then
+      A('<footer class="ft">Lập lúc ' + FmtDate(R.Generated) + IfThen(R.P.Author <> '', ' · ' + HtmlEsc(R.P.Author)) +
+        IfThen(R.P.Org <> '', ' · ' + HtmlEsc(R.P.Org)) + '</footer>')
+    else
+      A('<footer class="ft">Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(R.Generated) +
+        ' · Nhà phát triển <a class="tin" href="' + DeveloperUrl + '"><b>tin</b><span>software</span></a><br>' +
+        HtmlEsc(PrivacyNote) + '</footer>');
     A('</div></body></html>');
     h.WriteBOM := False;
     h.SaveToFile(FileName);

@@ -44,6 +44,7 @@ type
     Layout: string;          // bố cục: 'bang' (mặc định – bảng ma trận như mẫu Excel)
     Title: string;
     UseLdap: Boolean;        // tra Active Directory (họ tên, phòng ban, nhóm lồng nhau) – chỉ đọc
+    Clean: Boolean;          // báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit
   end;
 
   TPermFolder = record

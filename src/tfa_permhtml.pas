@@ -234,12 +234,14 @@ begin
   try
     h.Add('<!doctype html>');
     h.Add('<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
-    h.Add('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
+    if not M.Opt.Clean then
+      h.Add('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
     h.Add('<title>' + HtmlEsc(M.Opt.Title) + ' – ' + HtmlEsc(M.Root) + '</title>');
     h.Add('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
     h.Add('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
     h.Add('<style>' + ReportCss + PermCss + '</style></head><body><div class="page">');
-    h.Add('<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
+    if not M.Opt.Clean then
+      h.Add('<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
       '</span></div><div class="tg">' + AppTagline + '</div></div></header>');
     h.Add('<h1>' + HtmlEsc(M.Opt.Title) + '</h1>');
     h.Add('<div class="meta"><span>Thư mục: <b>' + HtmlEsc(M.Root) + '</b></span><span>Máy: <b>' + HtmlEsc(M.Machine) +
@@ -367,9 +369,12 @@ begin
       h.Add('</ul><p style="color:#64748B;font-size:12px">Chạy với quyền quản trị (Run as administrator) để đọc được nhiều hơn.</p></section>');
     end;
 
-    h.Add('<footer class="ft">Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(Now) +
-      ' – chỉ đọc, không thay đổi quyền · Nhà phát triển <a class="tin" href="' + DeveloperUrl +
-      '"><b>tin</b><span>software</span></a><br>' + HtmlEsc(PrivacyNote) + '</footer>');
+    if M.Opt.Clean then
+      h.Add('<footer class="ft">Lập lúc ' + FmtDate(Now) + '</footer>')
+    else
+      h.Add('<footer class="ft">Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(Now) +
+        ' – chỉ đọc, không thay đổi quyền · Nhà phát triển <a class="tin" href="' + DeveloperUrl +
+        '"><b>tin</b><span>software</span></a><br>' + HtmlEsc(PrivacyNote) + '</footer>');
     h.Add('</div></body></html>');
     h.WriteBOM := False;
     h.SaveToFile(FileName);

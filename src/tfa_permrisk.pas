@@ -135,7 +135,7 @@ begin
     if M.Folders[f].Err <> 0 then
     begin
       Add(M, Ord(rlMedium), 'unreadable', 'Không đọc được danh sách quyền', fl, '', 'mã lỗi ' + IntToStr(M.Folders[f].Err),
-        'Chạy tFolderAudit với quyền quản trị (Run as administrator) hoặc tài khoản có quyền đọc quyền (Read permissions).');
+        'Chạy với quyền quản trị (Run as administrator) hoặc tài khoản có quyền đọc quyền (Read permissions).');
       Continue;
     end;
     direct := '';

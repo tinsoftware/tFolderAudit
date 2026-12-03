@@ -6,8 +6,11 @@ Phát triển bởi **tinsoftware** · https://tinsoftware.net · tinsoftware89@
 
 ## Tải về & chạy
 
-1. Mở https://github.com/tinsoftware/tFolderAudit/actions → bấm lần chạy mới nhất có dấu ✓ xanh.
-2. Kéo xuống mục **Artifacts** → tải **tFolderAudit-win64** (cần đăng nhập GitHub; giữ 90 ngày).
+1. Tải bản phát hành mới nhất (link cố định, không cần đăng nhập):
+   **https://github.com/tinsoftware/tFolderAudit/releases/latest/download/tFolderAudit-win64.zip**
+   (trang phát hành: https://github.com/tinsoftware/tFolderAudit/releases/latest).
+2. Bản thử nghiệm theo từng lần đẩy mã: tab **Actions** → lần chạy có dấu ✓ → mục **Artifacts** → **tFolderAudit-win64**
+   (cần đăng nhập GitHub; giữ 90 ngày).
 3. Giải nén vào một thư mục bất kỳ (VD `D:\Tools\tFolderAudit` hoặc USB) → chạy **`tFolderAudit.exe`**. Không cần cài.
    Windows SmartScreen có thể hỏi vì file chưa ký số: *More info* → *Run anyway*.
 4. Trên máy chủ / Server Core / Task Scheduler dùng **`tFolderAudit-cli.exe`** (xem *Dòng lệnh*).
@@ -40,6 +43,9 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   thẻ Đơn vị báo cáo có cột *So với lần trước*, báo cáo có phần tăng / giảm, thư mục mới / mất. Tắt lưu: `--no-history`.
 - **Báo cáo theo bộ hồ sơ tuỳ chỉnh** (*Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo):
   chọn phần báo cáo, số cấp cây, top N, ngưỡng file cũ, ngưỡng cảnh báo ổ đầy, tên đơn vị, người lập, logo, khổ PDF.
+- **Báo cáo sạch** (hồ sơ báo cáo › *Báo cáo sạch*; thẻ Phân quyền › ô *Báo cáo sạch*; dòng lệnh `--clean`) –
+  file xuất không ghi tên, logo, khẩu hiệu, chân trang, metadata của tFolderAudit; vẫn giữ logo & tên đơn vị của bạn,
+  chân trang chỉ còn "Lập lúc …". Dùng khi nộp báo cáo cho lãnh đạo / khách hàng như tài liệu của đơn vị.
 - **Xuất HTML / PDF / CSV** – PDF tạo trực tiếp (nhúng phông Chakra Petch + Exo 2 đủ dấu tiếng Việt),
   không cần trình duyệt hay máy in ảo.
 
@@ -121,6 +127,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 - Build chéo Windows từ Linux: `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi` (cần FPC RTL / packages cho win64).
 - GitHub Actions `.github/workflows/build.yml` build trên Windows thật, chạy thử dòng lệnh, chụp ảnh giao diện,
   tải `tFolderAudit-win64.zip` ở mục Artifacts.
+- **Phát hành**: đổi `AppVersion` trong `src/tfa_brand.pas`, rồi `git tag v1.2.3 && git push origin v1.2.3` →
+  Actions build và tạo GitHub Release kèm `tFolderAudit-win64.zip` (link `releases/latest/download/…` luôn trỏ bản mới nhất).
 - Tài nguyên (biểu tượng Lucide, logo, phông) đóng gói sẵn trong `assets/tfa_assets.res`; dựng lại bằng
   `scripts/build-assets.sh` (cần python3 + cairosvg + pillow, npm, lazres).
 - Ảnh giao diện tự động: biến môi trường `TFA_DEMO=units|files|types|ages|denied|perm|export|profiles|about` – quét xong tự mở thẻ / hộp thoại.
