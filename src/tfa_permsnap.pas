@@ -27,7 +27,7 @@ function ChangeSummary(M: TPermMatrix): string;
 implementation
 
 uses
-  StrUtils, DateUtils, tfa_snapshot, tfa_fmt;
+  StrUtils, DateUtils, tfa_snapshot, tfa_fmt, tfa_i18n;
 
 const
   KEEP = 60;
@@ -46,16 +46,16 @@ end;
 function ChangeKindName(K: TPermChangeKind): string;
 begin
   case K of
-    pcGranted: Result := 'Mới cấp quyền';
-    pcRevoked: Result := 'Bị thu hồi quyền';
-    pcChanged: Result := 'Đổi kiểu quyền';
-    pcNewAccount: Result := 'Tài khoản mới có quyền';
-    pcGoneAccount: Result := 'Tài khoản không còn quyền';
-    pcProtectOn: Result := 'Thư mục mới tắt kế thừa';
-    pcProtectOff: Result := 'Thư mục bật lại kế thừa';
-    pcNewFolder: Result := 'Thư mục mới';
+    pcGranted: Result := _('Mới cấp quyền');
+    pcRevoked: Result := _('Bị thu hồi quyền');
+    pcChanged: Result := _('Đổi kiểu quyền');
+    pcNewAccount: Result := _('Tài khoản mới có quyền');
+    pcGoneAccount: Result := _('Tài khoản không còn quyền');
+    pcProtectOn: Result := _('Thư mục mới tắt kế thừa');
+    pcProtectOff: Result := _('Thư mục bật lại kế thừa');
+    pcNewFolder: Result := _('Thư mục mới');
   else
-    Result := 'Thư mục không còn';
+    Result := _('Thư mục không còn');
   end;
 end;
 
@@ -84,17 +84,17 @@ begin
   Result := '';
   if not M.CmpHas then
     Exit;
-  Part(pcNewAccount, 'tài khoản mới');
-  Part(pcGoneAccount, 'tài khoản không còn');
-  Part(pcGranted, 'quyền mới cấp');
-  Part(pcRevoked, 'quyền bị thu hồi');
-  Part(pcChanged, 'đổi kiểu quyền');
-  Part(pcProtectOn, 'thư mục mới tắt kế thừa');
-  Part(pcProtectOff, 'thư mục bật lại kế thừa');
-  Part(pcNewFolder, 'thư mục mới');
-  Part(pcGoneFolder, 'thư mục không còn');
+  Part(pcNewAccount, _('tài khoản mới'));
+  Part(pcGoneAccount, _('tài khoản không còn'));
+  Part(pcGranted, _('quyền mới cấp'));
+  Part(pcRevoked, _('quyền bị thu hồi'));
+  Part(pcChanged, _('đổi kiểu quyền'));
+  Part(pcProtectOn, _('thư mục mới tắt kế thừa'));
+  Part(pcProtectOff, _('thư mục bật lại kế thừa'));
+  Part(pcNewFolder, _('thư mục mới'));
+  Part(pcGoneFolder, _('thư mục không còn'));
   if Result = '' then
-    Result := 'không có thay đổi';
+    Result := _('không có thay đổi');
 end;
 
 function SavePermSnapshot(M: TPermMatrix): string;
@@ -242,7 +242,7 @@ begin
             M.Rows[r].Cells[f].Change := 1;
             Inc(k);
           end;
-        AddChange(M, pcNewAccount, acc, nm, '', '', IntToStr(k) + ' thư mục');
+        AddChange(M, pcNewAccount, acc, nm, '', '', IntToStr(k) + _(' thư mục'));
         Continue;
       end;
       for f := 0 to High(M.Folders) do

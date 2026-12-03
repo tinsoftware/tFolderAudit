@@ -50,6 +50,9 @@ function FullPathUtf8(const P: string): string;
 
 implementation
 
+
+uses
+  tfa_i18n;
 function ExeDir: string;
 begin
   Result := ExtractFilePath(ArgStr(0));
@@ -228,9 +231,9 @@ begin
         SetLength(Result, n + 1);
         Result[n].Path := string(root);
         case t of
-          DRIVE_REMOVABLE: Result[n].Kind := 'USB / thẻ nhớ';
-          DRIVE_FIXED: Result[n].Kind := 'Ổ cục bộ';
-          DRIVE_REMOTE: Result[n].Kind := 'Ổ mạng';
+          DRIVE_REMOVABLE: Result[n].Kind := _('USB / thẻ nhớ');
+          DRIVE_FIXED: Result[n].Kind := _('Ổ cục bộ');
+          DRIVE_REMOTE: Result[n].Kind := _('Ổ mạng');
           DRIVE_CDROM: Result[n].Kind := 'CD / DVD';
           DRIVE_RAMDISK: Result[n].Kind := 'RAM disk';
         else
@@ -446,7 +449,7 @@ function ListDrives: TDriveInfoArray;
 begin
   SetLength(Result, 1);
   Result[0].Path := '/';
-  Result[0].Kind := 'Ổ hệ thống';
+  Result[0].Kind := _('Ổ hệ thống');
   Result[0].Lbl := '';
   GetDiskSpace('/', Result[0].Total, Result[0].Free);
 end;

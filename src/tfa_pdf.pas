@@ -14,7 +14,7 @@ procedure WritePdfReport(R: TReport; const FileName: string);
 implementation
 
 uses
-  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead;
+  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_i18n;
 
 type
   TFontKind = (fkBody, fkBold, fkHead, fkHeadBold);
@@ -147,7 +147,7 @@ begin
   for k := Low(TFontKind) to High(TFontKind) do
   begin
     if fn[k] = '' then
-      raise Exception.Create('Thiếu phông chữ nhúng cho PDF (' + IntToStr(Ord(k)) + ')');
+      raise Exception.Create(_('Thiếu phông chữ nhúng cho PDF (') + IntToStr(Ord(k)) + ')');
     FontIdx[k] := Doc.AddFont(ExtractFileName(fn[k]), 'F' + IntToStr(Ord(k)));
     FontMeas[k] := TFPFontCacheItem.Create(fn[k]);
   end;
@@ -227,7 +227,7 @@ begin
     begin
       if CurTableTitle <> '' then
       begin
-        Txt(ML, Y, CurTableTitle + ' (tiếp)', fkHead, 10, CMuted);
+        Txt(ML, Y, CurTableTitle + _(' (tiếp)'), fkHead, 10, CMuted);
         Y := Y + 6;
       end;
       TableHead(CurCols);
@@ -482,20 +482,20 @@ begin
     x := ML;
     s := HeadFooterText(R.P.Head, R.RootPath, R.Info.ScanEnd);
     if R.P.Clean then
-      Txt(x, PH - 9.5, Fit(IfThen(s <> '', s, 'Lập lúc ' + FmtDate(R.Generated) + IfThen(R.P.Org <> '', ' · ' + R.P.Org)),
+      Txt(x, PH - 9.5, Fit(IfThen(s <> '', s, _('Lập lúc ') + FmtDate(R.Generated) + IfThen(R.P.Org <> '', ' · ' + R.P.Org)),
         fkBody, 7.5, CW - 25), fkBody, 7.5, CMuted)
     else
     begin
       if s <> '' then
         s := Fit(s, fkBody, 7.5, CW - 110) + ' · ';
-      s := s + 'Tạo bởi ' + AppName + ' ' + AppVersion + ' · ' + FmtDate(R.Generated) + ' · ';
+      s := s + _('Tạo bởi ') + AppName + ' ' + AppVersion + ' · ' + FmtDate(R.Generated) + ' · ';
       Txt(x, PH - 9.5, s, fkBody, 7.5, CMuted);
       x := x + TW(s, fkBody, 7.5);
       Txt(x, PH - 9.5, 'tin', fkBold, 7.5, CRed);
       x := x + TW('tin', fkBold, 7.5);
       Txt(x, PH - 9.5, 'software', fkBold, 7.5, CBlue);
     end;
-    TxtR(PW - MR, PH - 9.5, Format('Trang %d/%d', [i + 1, Pages.Count]), fkBody, 7.5, CMuted);
+    TxtR(PW - MR, PH - 9.5, Format(_('Trang %d/%d'), [i + 1, Pages.Count]), fkBody, 7.5, CMuted);
   end;
 end;
 
@@ -542,10 +542,10 @@ var
     Heading(Title);
     CurTableTitle := Title;
     if hasDelta then
-      cols := MkCols(['#', IfThen(IsGroup, 'Nhóm', 'Đơn vị'), 'Dung lượng', 'Lần trước', '% tổng', '', 'File', 'File cũ'],
+      cols := MkCols(['#', IfThen(IsGroup, _('Nhóm'), _('Đơn vị')), _('Dung lượng'), _('Lần trước'), _('% tổng'), '', _('Số file'), _('File cũ')],
         [5, 33, 12, 12, 8, 11, 9, 10], [True, False, True, True, True, False, True, True], CW)
     else
-      cols := MkCols(['#', IfThen(IsGroup, 'Nhóm', 'Đơn vị'), 'Dung lượng', '% tổng', '', 'File', 'File cũ', 'Sửa gần nhất'],
+      cols := MkCols(['#', IfThen(IsGroup, _('Nhóm'), _('Đơn vị')), _('Dung lượng'), _('% tổng'), '', _('Số file'), _('File cũ'), _('Sửa gần nhất')],
         [5, 34, 12, 8, 12, 9, 10, 12], [True, False, True, True, False, True, True, True], CW);
     Ensure(14);
     TableHead(cols);
@@ -553,20 +553,20 @@ var
       with U[k] do
       begin
         if IsRest and not IsGroup then
-          nm := 'Phần còn lại (không thuộc đơn vị nào)'
+          nm := _('Phần còn lại (không thuộc đơn vị nào)')
         else if Missing then
-          nm := UnitLabel(U[k]) + ' (không tìm thấy)'
+          nm := UnitLabel(U[k]) + _(' (không tìm thấy)')
         else
         begin
           nm := UnitLabel(U[k]);
           if (not IsGroup) and (Group <> '') then
             nm := nm + ' · ' + Group;
           if Denied > 0 then
-            nm := nm + Format(' (%s thư mục không đọc được)', [FmtInt(Denied)]);
+            nm := nm + Format(_(' (%s thư mục không đọc được)'), [FmtInt(Denied)]);
         end;
         if hasDelta then
           TableRow(cols, [IfThen(IsRest, '', IntToStr(k + 1)), nm, FmtSize(Size),
-            IfThen(HasDelta, FmtSizeDelta(Delta), 'mới'), FmtPct(Pct), '', FmtInt(Files), FmtSize(OldSize)], Odd(k), 5, Pct,
+            IfThen(HasDelta, FmtSizeDelta(Delta), _('mới')), FmtPct(Pct), '', FmtInt(Files), FmtSize(OldSize)], Odd(k), 5, Pct,
             BarC(IsRest, k), TextC(Missing))
         else
           TableRow(cols, [IfThen(IsRest, '', IntToStr(k + 1)), nm, FmtSize(Size), FmtPct(Pct), '', FmtInt(Files),
@@ -601,7 +601,7 @@ var
       ws[c + 1] := 66 / Length(X.Cols);
       rights[c + 1] := True;
     end;
-    caps[High(caps)] := 'Tổng';
+    caps[High(caps)] := _('Tổng');
     ws[High(ws)] := 12;
     rights[High(rights)] := True;
     cols := MkCols(caps, ws, rights, CW);
@@ -619,7 +619,7 @@ var
       vals[High(vals)] := FmtSize(X.RowTotals[r]);
       TableRow(cols, vals, Odd(r));
     end;
-    vals[0] := 'Tổng';
+    vals[0] := _('Tổng');
     for c := 0 to High(X.Cols) do
       vals[c + 1] := FmtSize(X.ColTotals[c]);
     vals[High(vals)] := FmtSize(X.Total);
@@ -661,7 +661,7 @@ begin
     Page.DrawImage(ML + 3, Y + 2 + 14, 14, 14, LogoIdx);
   Txt(ML + 20, Y + 3.2, 't', fkHeadBold, 17, CYellow);
   Txt(ML + 20 + TW('t', fkHeadBold, 17), Y + 3.2, AppNameRest, fkHeadBold, 17, CBlue);
-  Txt(ML + 20, Y + 11.2, AppTagline, fkBody, 8.5, $94A3B8);
+  Txt(ML + 20, Y + 11.2, _(AppTagline), fkBody, 8.5, $94A3B8);
   x := PW - MR - 3;
   if OrgLogoIdx >= 0 then
   begin
@@ -689,7 +689,7 @@ begin
   if (Trim(hd.DocNo) <> '') or (Trim(hd.Classif) <> '') then
   begin
     if Trim(hd.DocNo) <> '' then
-      Txt(ML, Y, 'Số: ' + Fit(HeadExpand(hd.DocNo, R.RootPath, T0), fkBold, 9, CW - 50), fkBold, 9, CText);
+      Txt(ML, Y, _('Số: ') + Fit(HeadExpand(hd.DocNo, R.RootPath, T0), fkBold, 9, CW - 50), fkBold, 9, CText);
     if Trim(hd.Classif) <> '' then
       TxtR(PW - MR, Y, Trim(hd.Classif), fkBold, 10, $DC2626);
     Y := Y + 7;
@@ -702,24 +702,24 @@ begin
     Y := Y + 7;
   end;
   if Trim(hd.Recipient) <> '' then
-    Para('Kính gửi: ' + HeadExpand(hd.Recipient, R.RootPath, T0), CText);
-  meta := 'Ngày báo cáo: ' + HeadDate(hd, R.RootPath, T0) + IfThen(hd.Author <> '', ' · Người lập: ' + hd.Author);
+    Para(_('Kính gửi: ') + HeadExpand(hd.Recipient, R.RootPath, T0), CText);
+  meta := _('Ngày báo cáo: ') + HeadDate(hd, R.RootPath, T0) + IfThen(hd.Author <> '', _(' · Người lập: ') + hd.Author);
   Para(meta, CText);
-  meta := 'Thư mục: ' + R.RootPath;
+  meta := _('Thư mục: ') + R.RootPath;
   Para(meta, CText);
   if not hd.HideTech then
   begin
-    meta := 'Máy: ' + R.Machine + ' (' + R.OSName + ') · Thời điểm quét: ' + FmtDate(R.Info.ScanEnd) +
-      ' · Thời gian quét: ' + FmtDuration(R.Info.ScanMs);
+    meta := _('Máy: ') + R.Machine + ' (' + R.OSName + _(') · Thời điểm quét: ') + FmtDate(R.Info.ScanEnd) +
+      _(' · Thời gian quét: ') + FmtDuration(R.Info.ScanMs);
     if R.Info.Elevated then
-      meta := meta + ' · Quyền Admin'
+      meta := meta + _(' · Quyền Admin')
     else
-      meta := meta + ' · Quyền thường';
+      meta := meta + _(' · Quyền thường');
     Para(meta, CMuted);
     if R.UserName <> '' then
-      meta := 'Tài khoản chạy: ' + R.UserName + ' · Hồ sơ: ' + R.P.Name
+      meta := _('Tài khoản chạy: ') + R.UserName + _(' · Hồ sơ: ') + R.P.Name
     else
-      meta := 'Hồ sơ: ' + R.P.Name;
+      meta := _('Hồ sơ: ') + R.P.Name;
     Para(meta, CMuted);
   end;
   Y := Y + 2;
@@ -728,13 +728,13 @@ begin
   if R.P.SecSummary then
   begin
     kpis := nil;
-    AddKpi(FmtSize(R.TotalSize), 'Tổng dung lượng');
+    AddKpi(FmtSize(R.TotalSize), _('Tổng dung lượng'));
     if R.P.ShowAlloc then
-      AddKpi(FmtSize(R.TotalAlloc), 'Chiếm trên đĩa');
-    AddKpi(FmtInt(R.TotalFiles), 'File');
-    AddKpi(FmtInt(R.TotalDirs), 'Thư mục');
+      AddKpi(FmtSize(R.TotalAlloc), _('Chiếm trên đĩa'));
+    AddKpi(FmtInt(R.TotalFiles), _('Số file'));
+    AddKpi(FmtInt(R.TotalDirs), _('Số thư mục'));
     if R.DeniedCount > 0 then
-      AddKpi(FmtInt(R.DeniedCount), 'Không đọc được');
+      AddKpi(FmtInt(R.DeniedCount), _('Không đọc được'));
     n := Length(kpis);
     kw := (CW - (n - 1) * 3) / n;
     Ensure(18);
@@ -755,7 +755,7 @@ begin
   // ---- ổ đĩa ----
   if R.P.SecDrive and R.HasDrive and (R.DriveTotal > 0) then
   begin
-    Heading('Ổ đĩa ' + R.DriveRoot);
+    Heading(_('Ổ đĩa ') + R.DriveRoot);
     used := R.DriveUsedPct;
     if used >= R.P.WarnUsedPct then
       col := CDanger
@@ -768,7 +768,7 @@ begin
     Box(ML, Y, (CW - 18) * EnsureRange(used, 0, 100) / 100, 4, col, 2);
     TxtR(PW - MR, Y - 0.8, FmtPct(used, 0), fkHeadBold, 11, col);
     Y := Y + 7;
-    Para(Format('Dung lượng ổ %s · Đã dùng %s · Còn trống %s · Thư mục này chiếm %s dung lượng ổ',
+    Para(Format(_('Dung lượng ổ %s · Đã dùng %s · Còn trống %s · Thư mục này chiếm %s dung lượng ổ'),
       [FmtSize(R.DriveTotal), FmtSize(R.DriveTotal - R.DriveFree), FmtSize(R.DriveFree),
       FmtPct(R.TotalAlloc * 100.0 / R.DriveTotal, 1)]), CMuted);
   end;
@@ -776,11 +776,11 @@ begin
   // ---- nhận xét ----
   if R.P.SecAdvice and (R.Advice.Count > 0) then
   begin
-    Heading('Nhận xét & khuyến nghị');
+    Heading(_('Nhận xét & khuyến nghị'));
     for i := 0 to R.Advice.Count - 1 do
     begin
       s := R.Advice[i];
-      if (Pos('cần', s) > 0) or (Pos('không đọc được', s) > 0) or (Pos('dừng', s) > 0) then
+      if R.Advice.Objects[i] <> nil then
         Para(s, $B45309, True)
       else
         Para(s, CText, True);
@@ -790,14 +790,14 @@ begin
   // ---- so sánh với lần quét trước ----
   if R.P.SecCompare and R.CmpHas then
   begin
-    Heading('So sánh với lần quét trước');
-    Para(Format('Lần trước %s: %s, nay %s (%s) · file: trước %s, nay %s · thư mục: trước %s, nay %s',
+    Heading(_('So sánh với lần quét trước'));
+    Para(Format(_('Lần trước %s: %s, nay %s (%s) · file: trước %s, nay %s · thư mục: trước %s, nay %s'),
       [FmtDate(R.CmpTime), FmtSize(R.CmpSize), FmtSize(R.TotalSize), FmtSizeDelta(R.TotalSize - R.CmpSize),
       FmtInt(R.CmpFiles), FmtInt(R.TotalFiles), FmtInt(R.CmpDirs), FmtInt(R.TotalDirs)]), CText);
     if Length(R.CmpRows) > 0 then
     begin
-      CurTableTitle := 'So sánh với lần quét trước';
-      cols := MkCols(['Thư mục (tới cấp 3)', 'Trước', 'Nay', 'Thay đổi', ''], [50, 14, 14, 14, 8],
+      CurTableTitle := _('So sánh với lần quét trước');
+      cols := MkCols([_('Thư mục (tới cấp 3)'), _('Trước'), _('Nay'), _('Thay đổi'), ''], [50, 14, 14, 14, 8],
         [False, True, True, True, False], CW);
       Ensure(14);
       TableHead(cols);
@@ -805,8 +805,8 @@ begin
         with R.CmpRows[i] do
         begin
           case Status of
-            csNew: s := 'mới';
-            csRemoved: s := 'đã xoá';
+            csNew: s := _('mới');
+            csRemoved: s := _('đã xoá');
           else
             s := '';
           end;
@@ -821,9 +821,9 @@ begin
 
   // ---- theo nhóm đơn vị & đơn vị báo cáo ----
   if R.P.SecUnits and (Length(R.UnitGroups) > 0) then
-    PdfUnits(R.UnitGroups, Format('Theo nhóm đơn vị (%d)', [Length(R.UnitGroups)]), True);
+    PdfUnits(R.UnitGroups, Format(_('Theo nhóm đơn vị (%d)'), [Length(R.UnitGroups)]), True);
   if R.P.SecUnits and (Length(R.Units) > 0) then
-    PdfUnits(R.Units, Format('Theo đơn vị báo cáo (%d)', [Length(R.Units)]), False);
+    PdfUnits(R.Units, Format(_('Theo đơn vị báo cáo (%d)'), [Length(R.Units)]), False);
 
   // ---- phân tích nhiều chiều ----
   if R.P.SecCross then
@@ -835,13 +835,13 @@ begin
   // ---- cây thư mục ----
   if R.P.SecTree and (Length(R.Tree) > 0) then
   begin
-    Heading(Format('Cây thư mục (%d cấp, từ %s%% tổng trở lên)', [R.P.TreeDepth, FormatFloat('0.##', R.P.TreeMinPct, VNFmt)]));
-    CurTableTitle := 'Cây thư mục';
+    Heading(Format(_('Cây thư mục (%d cấp, từ %s%% tổng trở lên)'), [R.P.TreeDepth, FormatFloat('0.##', R.P.TreeMinPct, NumFmt)]));
+    CurTableTitle := _('Cây thư mục');
     if R.P.ShowAlloc then
-      cols := MkCols(['Thư mục', 'Dung lượng', 'Trên đĩa', '% tổng', '', 'File', 'Sửa gần nhất'],
+      cols := MkCols([_('Thư mục'), _('Dung lượng'), _('Trên đĩa'), _('% tổng'), '', _('Số file'), _('Sửa gần nhất')],
         [40, 13, 13, 9, 13, 11, 13], [False, True, True, True, False, True, True], CW)
     else
-      cols := MkCols(['Thư mục', 'Dung lượng', '% tổng', '', 'File', 'Thư mục', 'Sửa gần nhất'],
+      cols := MkCols([_('Thư mục'), _('Dung lượng'), _('% tổng'), '', _('Số file'), _('Số thư mục'), _('Sửa gần nhất')],
         [42, 13, 9, 14, 11, 10, 13], [False, True, True, False, True, True, True], CW);
     Ensure(14);
     TableHead(cols);
@@ -853,7 +853,7 @@ begin
           s := s + '› ';
         s := s + Name;
         if Denied then
-          s := s + ' (không đọc được)';
+          s := s + _(' (không đọc được)');
         if R.P.ShowAlloc then
           TableRow(cols, [s, FmtSize(Size), FmtSize(Alloc), FmtPct(PctRoot), '', FmtInt(Files), FmtDateOnly(MTime)],
             Odd(i), 4, PctRoot, PdfPalette[Min(Depth, 3)], RowClr(Denied, Depth))
@@ -867,7 +867,7 @@ begin
   // ---- loại file ----
   if R.P.SecTypes and (Length(R.Cats) > 0) then
   begin
-    Heading('Theo nhóm file');
+    Heading(_('Theo nhóm file'));
     // thanh xếp chồng tỷ trọng
     Ensure(10);
     x := ML;
@@ -880,16 +880,16 @@ begin
     if x < ML + CW then
       Box(x, Y, ML + CW - x, 5, $CBD5E1);
     Y := Y + 8;
-    CurTableTitle := 'Theo nhóm file';
-    cols := MkCols(['Nhóm', 'Số file', 'Dung lượng', 'Tỷ trọng', ''], [30, 14, 16, 12, 28],
+    CurTableTitle := _('Theo nhóm file');
+    cols := MkCols([_('Nhóm'), _('Số file'), _('Dung lượng'), _('Tỷ trọng'), ''], [30, 14, 16, 12, 28],
       [False, True, True, True, False], CW);
     TableHead(cols);
     for i := 0 to Min(High(R.Cats), 9) do
       TableRow(cols, [R.Cats[i].Caption, FmtInt(R.Cats[i].Count), FmtSize(R.Cats[i].Size),
         FmtPct(R.Cats[i].Pct), ''], Odd(i), 4, R.Cats[i].Pct, PdfPalette[i]);
-    Heading('Đuôi file chiếm nhiều nhất');
-    CurTableTitle := 'Đuôi file';
-    cols := MkCols(['Đuôi', 'Nhóm', 'Số file', 'Dung lượng', 'Tỷ trọng', ''], [16, 22, 14, 16, 12, 22],
+    Heading(_('Đuôi file chiếm nhiều nhất'));
+    CurTableTitle := _('Đuôi file');
+    cols := MkCols([_('Đuôi'), _('Nhóm'), _('Số file'), _('Dung lượng'), _('Tỷ trọng'), ''], [16, 22, 14, 16, 12, 22],
       [False, False, True, True, True, False], CW);
     TableHead(cols);
     for i := 0 to Min(High(R.Types), Max(1, R.P.TopTypes) - 1) do
@@ -901,9 +901,9 @@ begin
   // ---- tuổi file ----
   if R.P.SecAge and (Length(R.Ages) > 0) then
   begin
-    Heading('Theo tuổi file (lần sửa cuối)');
-    CurTableTitle := 'Theo tuổi file';
-    cols := MkCols(['Khoảng thời gian', 'Số file', 'Dung lượng', 'Tỷ trọng', ''], [26, 14, 16, 12, 32],
+    Heading(_('Theo tuổi file (lần sửa cuối)'));
+    CurTableTitle := _('Theo tuổi file');
+    cols := MkCols([_('Khoảng thời gian'), _('Số file'), _('Dung lượng'), _('Tỷ trọng'), ''], [26, 14, 16, 12, 32],
       [False, True, True, True, False], CW);
     TableHead(cols);
     for i := 0 to High(R.Ages) do
@@ -915,9 +915,9 @@ begin
   // ---- thư mục chứa nhiều dữ liệu ----
   if R.P.SecTopDirs and (Length(R.TopDirs) > 0) then
   begin
-    Heading(Format('%d thư mục chứa nhiều dữ liệu nhất (file trực tiếp)', [Length(R.TopDirs)]));
-    CurTableTitle := 'Thư mục chứa nhiều dữ liệu';
-    cols := MkCols(['#', 'Đường dẫn', 'Dung lượng', 'File', 'Tỷ trọng', 'Sửa gần nhất'], [5, 55, 13, 9, 9, 13],
+    Heading(Format(_('%d thư mục chứa nhiều dữ liệu nhất (file trực tiếp)'), [Length(R.TopDirs)]));
+    CurTableTitle := _('Thư mục chứa nhiều dữ liệu');
+    cols := MkCols(['#', _('Đường dẫn'), _('Dung lượng'), _('Số file'), _('Tỷ trọng'), _('Sửa gần nhất')], [5, 55, 13, 9, 9, 13],
       [True, False, True, True, True, True], CW);
     TableHead(cols);
     for i := 0 to High(R.TopDirs) do
@@ -929,9 +929,9 @@ begin
   // ---- file lớn nhất ----
   if R.P.SecTopFiles and (Length(R.TopFiles) > 0) then
   begin
-    Heading(Format('%d file lớn nhất', [Length(R.TopFiles)]));
-    CurTableTitle := 'File lớn nhất';
-    cols := MkCols(['#', 'Tên file', 'Thư mục', 'Dung lượng', 'Sửa lần cuối'], [5, 38, 36, 12, 13],
+    Heading(Format(_('%d file lớn nhất'), [Length(R.TopFiles)]));
+    CurTableTitle := _('File lớn nhất');
+    cols := MkCols(['#', _('Tên file'), _('Thư mục'), _('Dung lượng'), _('Sửa lần cuối')], [5, 38, 36, 12, 13],
       [True, False, False, True, True], CW);
     TableHead(cols);
     for i := 0 to High(R.TopFiles) do
@@ -943,9 +943,9 @@ begin
   // ---- không đọc được ----
   if R.P.SecDenied and (R.Denied.Count > 0) then
   begin
-    Heading(Format('Thư mục không đọc được (%s)', [FmtInt(R.DeniedCount)]));
-    CurTableTitle := 'Thư mục không đọc được';
-    cols := MkCols(['Đường dẫn', 'Lý do'], [72, 28], [False, False], CW);
+    Heading(Format(_('Thư mục không đọc được (%s)'), [FmtInt(R.DeniedCount)]));
+    CurTableTitle := _('Thư mục không đọc được');
+    cols := MkCols([_('Đường dẫn'), _('Lý do')], [72, 28], [False, False], CW);
     TableHead(cols);
     for i := 0 to R.Denied.Count - 1 do
     begin
@@ -958,7 +958,7 @@ begin
 
   if Trim(R.P.Notes) <> '' then
   begin
-    Heading('Ghi chú');
+    Heading(_('Ghi chú'));
     for s in R.P.Notes.Split([#10]) do
       Para(Trim(s), CText);
   end;
@@ -967,7 +967,7 @@ begin
   begin
     Ensure(12);
     Y := Y + 4;
-    Para(PrivacyNote, CMuted);
+    Para(_(PrivacyNote), CMuted);
   end;
   Footers;
 end;

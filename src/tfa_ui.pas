@@ -98,7 +98,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Math, tfa_brand, tfa_assets;
+  Math, tfa_brand, tfa_assets, tfa_i18n;
 
 var
   GFontsOk: Boolean = False;
@@ -515,7 +515,7 @@ begin
   Color := ClrNavy;
   Height := S(60);
   DoubleBuffered := True;
-  FSub := AppTagline;
+  FSub := _(AppTagline);
 end;
 
 procedure TTfaHeader.Paint;

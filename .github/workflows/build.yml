@@ -25,6 +25,8 @@ concurrency:
 jobs:
   windows:
     runs-on: windows-latest
+    env:
+      TFA_LANG: vi   # máy CI chạy Windows tiếng Anh – các kiểm tra dưới đây dùng giao diện / báo cáo tiếng Việt
     defaults:
       run:
         shell: pwsh
@@ -34,6 +36,9 @@ jobs:
         with:
           lazarus-version: stable
           with-cache: true
+
+      - name: Kiểm tra bản dịch (i18n)
+        run: python scripts/i18n.py --check   # chuỗi tiếng Việt chưa bọc _(), bản dịch thiếu, file sinh tự động cũ
 
       - name: Build tFolderAudit.exe (giao diện)
         run: |
@@ -163,6 +168,16 @@ jobs:
           Expand-Archive out/perm_sach.zip out/perm_sach -Force
           if (Select-String -Path out/perm_sach/xl/worksheets/*.xml, out/perm_sach/docProps/*.xml -Pattern 'tinsoftware|Tạo bởi' -Quiet) { throw 'Excel sạch còn thương hiệu' }
           Remove-Item out/perm_sach, out/perm_sach.zip -Recurse -Force
+          # tiếng Anh: đúng thuật ngữ Windows, định dạng số / ngày, hồ sơ mặc định
+          ./bin/tFolderAudit-cli.exe --lang en --scan "C:\Windows\Fonts" --profile "Executive summary" --html out/en.html --pdf out/en.pdf --no-history
+          if ($LASTEXITCODE -ne 0) { throw "--lang en --scan mã thoát $LASTEXITCODE" }
+          $t = Get-Content out/en.html -Raw -Encoding utf8
+          if (-not ($t -match 'lang="en"' -and $t -match 'Total size' -and $t -match '\d{4}-\d{2}-\d{2}')) { throw 'Báo cáo tiếng Anh sai' }
+          if ($t -match 'Dung lượng|thư mục') { throw 'Báo cáo tiếng Anh còn tiếng Việt' }
+          ./bin/tFolderAudit-cli.exe --lang en --perm out/PQ --depth 3 --html out/perm_en.html --xlsx out/perm_en.xlsx --no-history --compare none
+          if ($LASTEXITCODE -ne 0) { throw "--lang en --perm mã thoát $LASTEXITCODE" }
+          $t = Get-Content out/perm_en.html -Raw -Encoding utf8
+          if (-not ($t -match 'Folder permission matrix' -and $t -match 'Read &amp; execute')) { throw 'Ma trận tiếng Anh thiếu thuật ngữ chuẩn' }
           # sai tham số → mã 2
           ./bin/tFolderAudit-cli.exe --scan C:\ ; if ($LASTEXITCODE -ne 2) { throw 'Thiếu --html/--pdf phải trả mã 2' }
           $global:LASTEXITCODE = 0
@@ -175,6 +190,7 @@ jobs:
           New-Item -ItemType Directory -Force shots | Out-Null
           foreach ($d in 'tree', 'units', 'files', 'types', 'ages', 'perm', 'export', 'profiles', 'about') {
             $env:TFA_DEMO = $d
+            $env:TFA_LANG = if ($d -eq 'about') { 'en' } else { 'vi' }   # ảnh Giới thiệu chụp bản tiếng Anh
             $root = if ($d -eq 'perm') { (Resolve-Path out/PQ).Path } else { 'C:\Windows\System32' }
             $p = Start-Process ./bin/tFolderAudit.exe -ArgumentList "`"$root`"" -PassThru
             Start-Sleep -Seconds 12

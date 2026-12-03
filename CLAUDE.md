@@ -32,7 +32,7 @@
   **Chỉ đọc – không sửa quyền.** Ảnh / dữ liệu thật của người dùng (tên nhân viên) không đưa vào repo.
   Đã có: Excel có màu, ngoại lệ & rủi ro (`tfa_permrisk`), ảnh chụp quyền & so sánh (`tfa_permsnap`, `history\*.tps`).
   AD: chỉ API đọc, LDAP ký & mã hoá, giới hạn thời gian / số kết quả, tắt được (`--no-ldap`) – giữ nguyên nguyên tắc này.
-- Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo, i18n EN.
+- Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã
 
@@ -42,6 +42,11 @@
 - Lõi (quét, báo cáo, HTML/PDF/CSV, CLI) không phụ thuộc LCL để bản `tFolderAudit-cli.exe` gọn và chạy Server Core.
 - TLabel hiển thị đường dẫn / chữ có `&` → `ShowAccelChar := False`; caption có `&` viết `&&`.
 - Unit dùng `Windows` ở phần implementation thì gọi `Types.Rect`, `Graphics.TBitmap` (tránh trùng tên).
+- **Đa ngôn ngữ (i18n):** chuỗi hiển thị viết tiếng Việt trong `_('…')` (`src/tfa_i18n.pas`); sửa chuỗi xong chạy
+  `python3 scripts/i18n.py` rồi **dịch mục mới trong `lang/en.po`** theo `docs/thuat-ngu.md` (commit `.pot`, `.po`,
+  `src/tfa_lang_data.inc`). Chữ không dấu (VD `'File'`, `'Nay'`) script không tự phát hiện – vẫn phải bọc `_()`.
+  Cùng chữ nguồn khác nghĩa → `_('@ngữcảnh|chữ')`. Số / ngày dùng `NumFmt`, `FmtDate` (không cứng `dd/mm/yyyy`).
+  Chuỗi kỹ thuật không dịch: thêm chú thích `{noi18n}` cuối dòng.
 - Thêm mục vào hồ sơ báo cáo: sửa `TReportProfile` (Create / Assign / Load / Save), trình sửa `tfa_profileform.pas`,
   HTML + PDF + (CSV nếu có), tuỳ chọn CLI.
 

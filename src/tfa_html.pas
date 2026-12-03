@@ -16,7 +16,7 @@ function ReportCss: string;
 implementation
 
 uses
-  Math, StrUtils, base64, tfa_fmt, tfa_brand, tfa_rephead;
+  Math, StrUtils, base64, tfa_fmt, tfa_brand, tfa_rephead, tfa_i18n;
 
 const
   Palette: array[0..11] of string = ('#2563EB', '#F59E0B', '#10B981', '#EF4444', '#8B5CF6', '#06B6D4',
@@ -74,7 +74,7 @@ var
   i, n: Integer;
   off, rest: Double;
 begin
-  Result := '<svg viewBox="0 0 42 42" class="donut" role="img" aria-label="Biểu đồ tỷ trọng">' +
+  Result := _('<svg viewBox="0 0 42 42" class="donut" role="img" aria-label="Biểu đồ tỷ trọng">') +
     '<circle cx="21" cy="21" r="15.915" fill="none" stroke="#E2E8F0" stroke-width="6"/>';
   off := 25;
   n := Min(Length(Rows), MaxItems);
@@ -191,23 +191,23 @@ var
         hasDelta := True;
     end;
     A('<section class="card"><h2>' + HtmlEsc(Title) + '</h2><div class="tw"><table><thead><tr>' + Th('#', True) +
-      Th(IfThen(IsGroup, 'Nhóm', 'Đơn vị')) + IfThen(hasGrp, Th('Nhóm')) + Th('Dung lượng', True));
+      Th(IfThen(IsGroup, _('Nhóm'), _('Đơn vị'))) + IfThen(hasGrp, Th(_('Nhóm'))) + Th(_('Dung lượng'), True));
     if R.P.ShowAlloc then
-      A(Th('Trên đĩa', True));
+      A(Th(_('Trên đĩa'), True));
     if hasDelta then
-      A(Th('So với lần trước', True));
-    A(Th('% tổng', True) + '<th class="w"></th>' + Th('File', True) + Th('Thư mục', True) +
-      Th('File cũ hơn ' + IntToStr(Max(1, R.P.OldYears)) + ' năm', True) + Th('Sửa gần nhất', True) + '</tr></thead><tbody>');
+      A(Th(_('So với lần trước'), True));
+    A(Th(_('% tổng'), True) + '<th class="w"></th>' + Th(_('Số file'), True) + Th(_('Số thư mục'), True) +
+      Th(_('File cũ hơn ') + IntToStr(Max(1, R.P.OldYears)) + _(' năm'), True) + Th(_('Sửa gần nhất'), True) + '</tr></thead><tbody>');
     for k := 0 to High(U) do
       with U[k] do
       begin
         if IsRest and not IsGroup then
-          t := '<tr><td class="n"></td><td class="u"><i>Phần còn lại (không thuộc đơn vị nào)</i></td>'
+          t := _('<tr><td class="n"></td><td class="u"><i>Phần còn lại (không thuộc đơn vị nào)</i></td>')
         else if IsRest then
-          t := '<tr><td class="n"></td><td class="u"><i>Phần còn lại</i></td>'
+          t := _('<tr><td class="n"></td><td class="u"><i>Phần còn lại</i></td>')
         else if Missing then
           t := '<tr><td class="n">' + IntToStr(k + 1) + '</td><td class="u"><span class="dn">' + HtmlEsc(UnitLabel(U[k])) +
-            ' (không tìm thấy ' + HtmlEsc(Name) + ')</span></td>'
+            _(' (không tìm thấy ') + HtmlEsc(Name) + ')</span></td>'
         else
         begin
           t := '<tr><td class="n">' + IntToStr(k + 1) + '</td><td class="u"><b>' + HtmlEsc(UnitLabel(U[k])) + '</b>';
@@ -216,9 +216,9 @@ var
           else if Title <> '' then
             t := t + '<div class="sub">' + HtmlEsc(Name) + '</div>';
           if Nested and not IsGroup then
-            t := t + '<div class="sub">nằm trong đơn vị khác – không cộng trùng khi gom nhóm</div>';
+            t := t + _('<div class="sub">nằm trong đơn vị khác – không cộng trùng khi gom nhóm</div>');
           if Denied > 0 then
-            t := t + ' <span class="dn">(' + FmtInt(Denied) + ' thư mục không đọc được)</span>';
+            t := t + ' <span class="dn">(' + FmtInt(Denied) + _(' thư mục không đọc được)</span>');
           t := t + '</td>';
         end;
         if hasGrp then
@@ -227,7 +227,7 @@ var
         if R.P.ShowAlloc then
           t := t + '<td class="n">' + FmtSize(Alloc) + '</td>';
         if hasDelta then
-          t := t + '<td class="n">' + IfThen(HasDelta, DeltaHtml(Delta), '<span class="mu">mới</span>') + '</td>';
+          t := t + '<td class="n">' + IfThen(HasDelta, DeltaHtml(Delta), _('<span class="mu">mới</span>')) + '</td>';
         t := t + '<td class="n">' + FmtPct(Pct) + '</td><td class="w">';
         if IsRest then
           t := t + Bar(Pct, '#94A3B8')
@@ -251,11 +251,11 @@ var
   begin
     if (Length(X.Rows) = 0) or (X.Total = 0) then
       Exit;
-    t := '<section class="card"><h2>' + HtmlEsc(X.Title) + '</h2><p class="note">Ô càng đậm = chiếm tỷ trọng càng lớn ' +
-      'trong dung lượng của hàng đó.</p><div class="tw"><table class="xt"><thead><tr>' + Th(HtmlEsc(X.RowHead));
+    t := '<section class="card"><h2>' + HtmlEsc(X.Title) + _('</h2><p class="note">Ô càng đậm = chiếm tỷ trọng càng lớn ') +
+      _('trong dung lượng của hàng đó.</p><div class="tw"><table class="xt"><thead><tr>') + Th(HtmlEsc(X.RowHead));
     for c := 0 to High(X.Cols) do
       t := t + Th(HtmlEsc(X.Cols[c]), True);
-    A(t + Th('Tổng', True) + '</tr></thead><tbody>');
+    A(t + Th(_('Tổng'), True) + '</tr></thead><tbody>');
     for r := 0 to High(X.Rows) do
     begin
       t := '<tr><td class="p"><b>' + HtmlEsc(X.Rows[r]) + '</b></td>';
@@ -269,11 +269,11 @@ var
           t := t + '<td class="n mu">–</td>'
         else
           t := t + '<td class="n" style="background:rgba(37,99,235,' + F2(0.06 + p * 0.6) + ')' +
-            IfThen(p > 0.55, ';color:#fff', '') + '" title="' + FmtPct(p * 100) + ' của hàng">' + FmtSize(X.Vals[r][c]) + '</td>';
+            IfThen(p > 0.55, ';color:#fff', '') + '" title="' + FmtPct(p * 100) + _(' của hàng">') + FmtSize(X.Vals[r][c]) + '</td>';
       end;
       A(t + '<td class="n"><b>' + FmtSize(X.RowTotals[r]) + '</b></td></tr>');
     end;
-    t := '<tr class="tot"><td><b>Tổng</b></td>';
+    t := _('<tr class="tot"><td><b>Tổng</b></td>');
     for c := 0 to High(X.Cols) do
       t := t + '<td class="n"><b>' + FmtSize(X.ColTotals[c]) + '</b><div class="sub">' +
         FmtPct(X.ColTotals[c] * 100.0 / X.Total, 0) + '</div></td>';
@@ -284,7 +284,7 @@ begin
   h := TStringList.Create;
   try
     A('<!doctype html>');
-    A('<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
+    A('<html lang="' + CurLang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
     if not R.P.Clean then
       A('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
     hd := R.P.Head;
@@ -299,7 +299,7 @@ begin
       s := '<header class="hd cl">'   // báo cáo sạch: chỉ logo & tên đơn vị
     else
       s := '<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
-        '</span></div><div class="tg">' + AppTagline + '</div></div>';
+        '</span></div><div class="tg">' + _(AppTagline) + '</div></div>';
     if (logo <> '') or (R.P.Org <> '') then
     begin
       s := s + '<div class="org">';
@@ -312,19 +312,19 @@ begin
 
     A(HeadHtmlTop(hd, R.RootPath, R.Info.ScanEnd));
     s := '<div class="meta">' + HeadHtmlMeta(hd, R.RootPath, R.Info.ScanEnd) +
-      '<span>Thư mục: <b>' + HtmlEsc(R.RootPath) + '</b></span>';
+      _('<span>Thư mục: <b>') + HtmlEsc(R.RootPath) + '</b></span>';
     if not hd.HideTech then
     begin
-      s := s + '<span>Máy: <b>' + HtmlEsc(R.Machine) + '</b> (' + HtmlEsc(R.OSName) + ')</span>' +
-        '<span>Thời điểm quét: <b>' + FmtDate(R.Info.ScanEnd) + '</b></span>' +
-        '<span>Thời gian quét: <b>' + FmtDuration(R.Info.ScanMs) + '</b></span>';
+      s := s + _('<span>Máy: <b>') + HtmlEsc(R.Machine) + '</b> (' + HtmlEsc(R.OSName) + ')</span>' +
+        _('<span>Thời điểm quét: <b>') + FmtDate(R.Info.ScanEnd) + '</b></span>' +
+        _('<span>Thời gian quét: <b>') + FmtDuration(R.Info.ScanMs) + '</b></span>';
       if R.UserName <> '' then
-        s := s + '<span>Tài khoản chạy: <b>' + HtmlEsc(R.UserName) + '</b></span>';
+        s := s + _('<span>Tài khoản chạy: <b>') + HtmlEsc(R.UserName) + '</b></span>';
       if R.Info.Elevated then
-        s := s + '<span>Quyền: <b>Admin</b></span>'
+        s := s + _('<span>Quyền: <b>Admin</b></span>')
       else
-        s := s + '<span>Quyền: <b>thường</b></span>';
-      s := s + '<span>Hồ sơ: <b>' + HtmlEsc(R.P.Name) + '</b></span>';
+        s := s + _('<span>Quyền: <b>thường</b></span>');
+      s := s + _('<span>Hồ sơ: <b>') + HtmlEsc(R.P.Name) + '</b></span>';
     end;
     A(s + '</div>');
 
@@ -332,13 +332,13 @@ begin
     if R.P.SecSummary then
     begin
       A('<div class="kpis">');
-      A('<div class="kpi"><div class="v">' + FmtSize(R.TotalSize) + '</div><div class="l">Tổng dung lượng</div></div>');
+      A('<div class="kpi"><div class="v">' + FmtSize(R.TotalSize) + _('</div><div class="l">Tổng dung lượng</div></div>'));
       if R.P.ShowAlloc then
-        A('<div class="kpi"><div class="v">' + FmtSize(R.TotalAlloc) + '</div><div class="l">Chiếm trên đĩa</div></div>');
-      A('<div class="kpi"><div class="v">' + FmtInt(R.TotalFiles) + '</div><div class="l">File</div></div>');
-      A('<div class="kpi"><div class="v">' + FmtInt(R.TotalDirs) + '</div><div class="l">Thư mục</div></div>');
+        A('<div class="kpi"><div class="v">' + FmtSize(R.TotalAlloc) + _('</div><div class="l">Chiếm trên đĩa</div></div>'));
+      A('<div class="kpi"><div class="v">' + FmtInt(R.TotalFiles) + _('</div><div class="l">Số file</div></div>'));
+      A('<div class="kpi"><div class="v">' + FmtInt(R.TotalDirs) + _('</div><div class="l">Thư mục</div></div>'));
       if R.DeniedCount > 0 then
-        A('<div class="kpi"><div class="v dn">' + FmtInt(R.DeniedCount) + '</div><div class="l">Thư mục không đọc được</div></div>');
+        A('<div class="kpi"><div class="v dn">' + FmtInt(R.DeniedCount) + _('</div><div class="l">Thư mục không đọc được</div></div>'));
       A('</div>');
     end;
 
@@ -352,19 +352,19 @@ begin
         col := HexWarn
       else
         col := HexPrimary;
-      A('<section class="card"><h2>Ổ đĩa ' + HtmlEsc(R.DriveRoot) + '</h2><div class="drv">' + Bar(used, col) +
+      A(_('<section class="card"><h2>Ổ đĩa ') + HtmlEsc(R.DriveRoot) + '</h2><div class="drv">' + Bar(used, col) +
         '<b>' + FmtPct(used, 0) + '</b></div><div class="meta" style="margin:8px 0 0">' +
-        '<span>Dung lượng ổ: <b>' + FmtSize(R.DriveTotal) + '</b></span><span>Đã dùng: <b>' +
-        FmtSize(R.DriveTotal - R.DriveFree) + '</b></span><span>Còn trống: <b>' + FmtSize(R.DriveFree) +
-        '</b></span><span>Thư mục này: <b>' + FmtPct(R.TotalAlloc * 100.0 / R.DriveTotal, 1) + '</b> dung lượng ổ</span></div></section>');
+        _('<span>Dung lượng ổ: <b>') + FmtSize(R.DriveTotal) + _('</b></span><span>Đã dùng: <b>') +
+        FmtSize(R.DriveTotal - R.DriveFree) + _('</b></span><span>Còn trống: <b>') + FmtSize(R.DriveFree) +
+        _('</b></span><span>Thư mục này: <b>') + FmtPct(R.TotalAlloc * 100.0 / R.DriveTotal, 1) + _('</b> dung lượng ổ</span></div></section>'));
     end;
 
     // ---- nhận xét ----
     if R.P.SecAdvice and (R.Advice.Count > 0) then
     begin
-      A('<section class="card"><h2>Nhận xét & khuyến nghị</h2><ul class="adv">');
+      A(_('<section class="card"><h2>Nhận xét & khuyến nghị</h2><ul class="adv">'));
       for i := 0 to R.Advice.Count - 1 do
-        if (Pos('cần', R.Advice[i]) > 0) or (Pos('không đọc được', R.Advice[i]) > 0) or (Pos('dừng', R.Advice[i]) > 0) then
+        if R.Advice.Objects[i] <> nil then
           A('<li class="w">' + HtmlEsc(R.Advice[i]) + '</li>')
         else
           A('<li>' + HtmlEsc(R.Advice[i]) + '</li>');
@@ -374,21 +374,21 @@ begin
     // ---- so sánh với lần quét trước ----
     if R.P.SecCompare and R.CmpHas then
     begin
-      A('<section class="card"><h2>So sánh với lần quét trước</h2><div class="meta" style="margin:0 0 10px">' +
-        '<span>Lần trước: <b>' + FmtDate(R.CmpTime) + '</b></span><span>Dung lượng: <b>' + FmtSize(R.CmpSize) + ' → ' +
+      A(_('<section class="card"><h2>So sánh với lần quét trước</h2><div class="meta" style="margin:0 0 10px">') +
+        _('<span>Lần trước: <b>') + FmtDate(R.CmpTime) + _('</b></span><span>Dung lượng: <b>') + FmtSize(R.CmpSize) + ' → ' +
         FmtSize(R.TotalSize) + '</b> (' + DeltaHtml(R.TotalSize - R.CmpSize) + PctChange(R.CmpSize, R.TotalSize) +
-        ')</span><span>File: <b>' + FmtInt(R.CmpFiles) + ' → ' + FmtInt(R.TotalFiles) + '</b></span><span>Thư mục: <b>' +
+        _(')</span><span>Số file: <b>') + FmtInt(R.CmpFiles) + ' → ' + FmtInt(R.TotalFiles) + _('</b></span><span>Thư mục: <b>') +
         FmtInt(R.CmpDirs) + ' → ' + FmtInt(R.TotalDirs) + '</b></span></div>');
       if Length(R.CmpRows) > 0 then
       begin
-        A('<div class="tw"><table><thead><tr>' + Th('Thư mục (tới cấp 3)') + Th('Trước', True) + Th('Nay', True) +
-          Th('Thay đổi', True) + Th('', False) + '</tr></thead><tbody>');
+        A('<div class="tw"><table><thead><tr>' + Th(_('Thư mục (tới cấp 3)')) + Th(_('Trước'), True) + Th(_('Nay'), True) +
+          Th(_('Thay đổi'), True) + Th('', False) + '</tr></thead><tbody>');
         for i := 0 to High(R.CmpRows) do
           with R.CmpRows[i] do
           begin
             case Status of
-              csNew: col := '<span class="tag">mới</span>';
-              csRemoved: col := '<span class="tag dn">đã xoá</span>';
+              csNew: col := _('<span class="tag">mới</span>');
+              csRemoved: col := _('<span class="tag dn">đã xoá</span>');
             else
               col := '';
             end;
@@ -398,15 +398,15 @@ begin
         A('</tbody></table></div>');
       end
       else
-        A('<p style="margin:0;color:#64748B">Không có thư mục nào thay đổi đáng kể.</p>');
+        A(_('<p style="margin:0;color:#64748B">Không có thư mục nào thay đổi đáng kể.</p>'));
       A('</section>');
     end;
 
     // ---- theo đơn vị báo cáo (phòng ban…) ----
     if R.P.SecUnits and (Length(R.UnitGroups) > 0) then
-      UnitsTable(R.UnitGroups, 'Theo nhóm đơn vị (' + IntToStr(Length(R.UnitGroups)) + ')', True);
+      UnitsTable(R.UnitGroups, _('Theo nhóm đơn vị (') + IntToStr(Length(R.UnitGroups)) + ')', True);
     if R.P.SecUnits and (Length(R.Units) > 0) then
-      UnitsTable(R.Units, 'Theo đơn vị báo cáo (' + IntToStr(Length(R.Units)) + ')', False);
+      UnitsTable(R.Units, _('Theo đơn vị báo cáo (') + IntToStr(Length(R.Units)) + ')', False);
 
     // ---- phân tích nhiều chiều ----
     if R.P.SecCross then
@@ -418,12 +418,12 @@ begin
     // ---- cây thư mục ----
     if R.P.SecTree and (Length(R.Tree) > 0) then
     begin
-      A('<section class="card"><h2>Cây thư mục (' + IntToStr(R.P.TreeDepth) + ' cấp, từ ' +
-        FormatFloat('0.##', R.P.TreeMinPct, VNFmt) + '% tổng trở lên)</h2><div class="tw"><table><thead><tr>' + Th('Thư mục') +
-        Th('Dung lượng', True));
+      A(_('<section class="card"><h2>Cây thư mục (') + IntToStr(R.P.TreeDepth) + _(' cấp, từ ') +
+        FormatFloat('0.##', R.P.TreeMinPct, NumFmt) + _('% tổng trở lên)</h2><div class="tw"><table><thead><tr>') + Th(_('Thư mục')) +
+        Th(_('Dung lượng'), True));
       if R.P.ShowAlloc then
-        A(Th('Trên đĩa', True));
-      A(Th('% tổng', True) + '<th class="w"></th>' + Th('File', True) + Th('Thư mục', True) + Th('Sửa gần nhất', True) +
+        A(Th(_('Trên đĩa'), True));
+      A(Th(_('% tổng'), True) + '<th class="w"></th>' + Th(_('Số file'), True) + Th(_('Số thư mục'), True) + Th(_('Sửa gần nhất'), True) +
         '</tr></thead><tbody>');
       for i := 0 to High(R.Tree) do
         with R.Tree[i] do
@@ -432,7 +432,7 @@ begin
           if Depth > 0 then
             s := s + '└ ';
           if Denied then
-            s := s + '<span class="dn">' + HtmlEsc(Name) + ' (không đọc được)</span>'
+            s := s + '<span class="dn">' + HtmlEsc(Name) + _(' (không đọc được)</span>')
           else if Depth = 0 then
             s := s + '<b>' + HtmlEsc(Name) + '</b>'
           else
@@ -451,16 +451,16 @@ begin
     // ---- loại file ----
     if R.P.SecTypes and (Length(R.Cats) > 0) then
     begin
-      A('<section class="card"><h2>Theo nhóm & loại file</h2><div class="two">' + Donut(R.Cats, 10) +
-        '<div class="tw"><table><thead><tr>' + Th('Nhóm') + Th('Số file', True) + Th('Dung lượng', True) + Th('Tỷ trọng', True) +
+      A(_('<section class="card"><h2>Theo nhóm & loại file</h2><div class="two">') + Donut(R.Cats, 10) +
+        '<div class="tw"><table><thead><tr>' + Th(_('Nhóm')) + Th(_('Số file'), True) + Th(_('Dung lượng'), True) + Th(_('Tỷ trọng'), True) +
         '</tr></thead><tbody>');
       for i := 0 to Min(High(R.Cats), 9) do
         A('<tr><td><span class="dot" style="background:' + ChartColor(i) + '"></span>' + HtmlEsc(R.Cats[i].Caption) +
           '</td><td class="n">' + FmtInt(R.Cats[i].Count) + '</td><td class="n">' + FmtSize(R.Cats[i].Size) +
           '</td><td class="n">' + FmtPct(R.Cats[i].Pct) + '</td></tr>');
       A('</tbody></table></div></div>');
-      A('<h2 style="margin-top:18px">Đuôi file chiếm nhiều nhất</h2><div class="tw"><table><thead><tr>' + Th('Đuôi') + Th('Nhóm') +
-        Th('Số file', True) + Th('Dung lượng', True) + Th('Tỷ trọng', True) + '<th class="w"></th></tr></thead><tbody>');
+      A(_('<h2 style="margin-top:18px">Đuôi file chiếm nhiều nhất</h2><div class="tw"><table><thead><tr>') + Th(_('Đuôi')) + Th(_('Nhóm')) +
+        Th(_('Số file'), True) + Th(_('Dung lượng'), True) + Th(_('Tỷ trọng'), True) + '<th class="w"></th></tr></thead><tbody>');
       for i := 0 to Min(High(R.Types), Max(1, R.P.TopTypes) - 1) do
         A('<tr><td>' + HtmlEsc(R.Types[i].Caption) + '</td><td>' + HtmlEsc(R.Types[i].Category) + '</td><td class="n">' +
           FmtInt(R.Types[i].Count) + '</td><td class="n">' + FmtSize(R.Types[i].Size) + '</td><td class="n">' +
@@ -471,8 +471,8 @@ begin
     // ---- tuổi file ----
     if R.P.SecAge and (Length(R.Ages) > 0) then
     begin
-      A('<section class="card"><h2>Theo tuổi file (lần sửa cuối)</h2><div class="tw"><table><thead><tr>' + Th('Khoảng thời gian') +
-        Th('Số file', True) + Th('Dung lượng', True) + Th('Tỷ trọng', True) + '<th class="w"></th></tr></thead><tbody>');
+      A(_('<section class="card"><h2>Theo tuổi file (lần sửa cuối)</h2><div class="tw"><table><thead><tr>') + Th(_('Khoảng thời gian')) +
+        Th(_('Số file'), True) + Th(_('Dung lượng'), True) + Th(_('Tỷ trọng'), True) + '<th class="w"></th></tr></thead><tbody>');
       for i := 0 to High(R.Ages) do
       begin
         if i >= 4 then
@@ -490,8 +490,8 @@ begin
     if R.P.SecTopDirs and (Length(R.TopDirs) > 0) then
     begin
       A('<section class="card"><h2>' + IntToStr(Length(R.TopDirs)) +
-        ' thư mục chứa nhiều dữ liệu nhất (tính file nằm trực tiếp trong thư mục)</h2><div class="tw"><table><thead><tr>' + Th('#', True) +
-        Th('Đường dẫn') + Th('Dung lượng', True) + Th('Số file', True) + Th('Tỷ trọng', True) + Th('Sửa gần nhất', True) +
+        _(' thư mục chứa nhiều dữ liệu nhất (tính file nằm trực tiếp trong thư mục)</h2><div class="tw"><table><thead><tr>') + Th('#', True) +
+        Th(_('Đường dẫn')) + Th(_('Dung lượng'), True) + Th(_('Số file'), True) + Th(_('Tỷ trọng'), True) + Th(_('Sửa gần nhất'), True) +
         '</tr></thead><tbody>');
       for i := 0 to High(R.TopDirs) do
         A('<tr><td class="n">' + IntToStr(i + 1) + '</td><td class="p">' + HtmlEsc(R.RelPath(R.TopDirs[i].Path)) + '</td><td class="n">' +
@@ -503,8 +503,8 @@ begin
     // ---- file lớn nhất ----
     if R.P.SecTopFiles and (Length(R.TopFiles) > 0) then
     begin
-      A('<section class="card"><h2>' + IntToStr(Length(R.TopFiles)) + ' file lớn nhất</h2><div class="tw"><table><thead><tr>' +
-        Th('#', True) + Th('Tên file') + Th('Thư mục') + Th('Dung lượng', True) + Th('Sửa lần cuối', True) +
+      A('<section class="card"><h2>' + IntToStr(Length(R.TopFiles)) + _(' file lớn nhất</h2><div class="tw"><table><thead><tr>') +
+        Th('#', True) + Th(_('Tên file')) + Th(_('Thư mục')) + Th(_('Dung lượng'), True) + Th(_('Sửa lần cuối'), True) +
         '</tr></thead><tbody>');
       for i := 0 to High(R.TopFiles) do
         A('<tr><td class="n">' + IntToStr(i + 1) + '</td><td class="p">' + HtmlEsc(R.TopFiles[i].Name) + '</td><td class="p">' +
@@ -516,8 +516,8 @@ begin
     // ---- không đọc được ----
     if R.P.SecDenied and (R.Denied.Count > 0) then
     begin
-      A('<section class="card"><h2>Thư mục không đọc được (' + FmtInt(R.DeniedCount) + ')</h2><div class="tw"><table><thead><tr>' +
-        Th('Đường dẫn') + Th('Lý do') + '</tr></thead><tbody>');
+      A(_('<section class="card"><h2>Thư mục không đọc được (') + FmtInt(R.DeniedCount) + ')</h2><div class="tw"><table><thead><tr>' +
+        Th(_('Đường dẫn')) + Th(_('Lý do')) + '</tr></thead><tbody>');
       for i := 0 to R.Denied.Count - 1 do
       begin
         s := R.Denied[i];
@@ -529,17 +529,17 @@ begin
     end;
 
     if Trim(R.P.Notes) <> '' then
-      A('<section class="card"><h2>Ghi chú</h2><p>' + StringReplace(HtmlEsc(R.P.Notes), LineEnding, '<br>', [rfReplaceAll]) +
+      A(_('<section class="card"><h2>Ghi chú</h2><p>') + StringReplace(HtmlEsc(R.P.Notes), LineEnding, '<br>', [rfReplaceAll]) +
         '</p></section>');
 
     s := HeadFooterText(hd, R.RootPath, R.Info.ScanEnd);
     if R.P.Clean then
-      A('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s), 'Lập lúc ' + FmtDate(R.Generated) +
+      A('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s), _('Lập lúc ') + FmtDate(R.Generated) +
         IfThen(R.P.Author <> '', ' · ' + HtmlEsc(R.P.Author)) + IfThen(R.P.Org <> '', ' · ' + HtmlEsc(R.P.Org))) + '</footer>')
     else
-      A('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s) + '<br>') + 'Tạo bởi <b>' + AppName + ' ' + AppVersion + '</b> lúc ' + FmtDate(R.Generated) +
-        ' · Nhà phát triển <a class="tin" href="' + DeveloperUrl + '"><b>tin</b><span>software</span></a><br>' +
-        HtmlEsc(PrivacyNote) + '</footer>');
+      A('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s) + '<br>') + _('Tạo bởi <b>') + AppName + ' ' + AppVersion + _('</b> lúc ') + FmtDate(R.Generated) +
+        _(' · Nhà phát triển <a class="tin" href="') + DeveloperUrl + '"><b>tin</b><span>software</span></a><br>' +
+        HtmlEsc(_(PrivacyNote)) + '</footer>');
     A('</div></body></html>');
     h.WriteBOM := False;
     h.SaveToFile(FileName);

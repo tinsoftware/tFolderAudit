@@ -9,6 +9,9 @@ interface
 uses
   Classes, SysUtils, Math, tfa_model, tfa_profiles;
 
+{ đánh dấu nhận xét cần chú ý (tô màu cảnh báo): Advice.AddObject(chuỗi, ADVICE_WARN) }
+function ADVICE_WARN: TObject;
+
 type
   TFileRef = record
     Dir: TDirNode;
@@ -167,7 +170,13 @@ procedure WriteCsv(Root: TDirNode; const FileName: string; Sep: Char);
 implementation
 
 uses
-  StrUtils, tfa_fmt, tfa_sys, tfa_scan;
+  StrUtils, tfa_fmt, tfa_sys, tfa_scan, tfa_i18n;
+
+function ADVICE_WARN: TObject;
+begin
+  Result := TObject(PtrInt(1));
+end;
+
 
 { ---------- loại file ---------- }
 
@@ -198,11 +207,11 @@ var
 begin
   e := ' ' + LowerCase(Ext) + ' ';
   if e = '  ' then
-    Exit('Khác');
+    Exit(_('Khác'));
   for i := 0 to High(CatDefs) do
     if Pos(e, CatDefs[i].Exts) > 0 then
-      Exit(CatDefs[i].Name);
-  Result := 'Khác';
+      Exit(_(CatDefs[i].Name));
+  Result := _('Khác');
 end;
 
 function ExtOf(const FileName: string): string;
@@ -457,7 +466,7 @@ begin
       begin
         Category := FileCategory(Key);
         if Key = '' then
-          Caption := '(không có đuôi)'
+          Caption := _('(không có đuôi)')
         else
           Caption := '.' + Key;
         if total > 0 then
@@ -543,7 +552,7 @@ begin
   for i := 0 to 5 do
   begin
     ctx.Rows[i].Key := IntToStr(i);
-    ctx.Rows[i].Caption := AgeCaptions[i];
+    ctx.Rows[i].Caption := _(AgeCaptions[i]);
     ctx.Rows[i].Count := 0;
     ctx.Rows[i].Size := 0;
   end;
@@ -571,13 +580,13 @@ function ErrorText(Code: LongWord): string;
 begin
   case Code of
     0: Result := '';
-    2, 3: Result := 'Không tìm thấy';
-    5: Result := 'Không có quyền truy cập';
-    32: Result := 'Đang bị chương trình khác dùng';
-    53, 64, 67: Result := 'Không kết nối được máy chủ / ổ mạng';
-    1920, 1921: Result := 'Liên kết không truy cập được';
+    2, 3: Result := _('Không tìm thấy');
+    5: Result := _('Không có quyền truy cập');
+    32: Result := _('Đang bị chương trình khác dùng');
+    53, 64, 67: Result := _('Không kết nối được máy chủ / ổ mạng');
+    1920, 1921: Result := _('Liên kết không truy cập được');
   else
-    Result := 'Lỗi ' + IntToStr(Code);
+    Result := _('Lỗi ') + IntToStr(Code);
   end;
 end;
 
@@ -812,7 +821,7 @@ end;
 function UnitLabel(const U: TUnitRow): string;
 begin
   if U.IsRest then
-    Result := 'Phần còn lại'
+    Result := _('Phần còn lại')
   else if U.Title <> '' then
     Result := U.Title
   else
@@ -839,11 +848,11 @@ begin
     if U[i].Missing or U[i].Nested then
       Continue;
     if U[i].IsRest then
-      g := 'Phần còn lại'
+      g := _('Phần còn lại')
     else if U[i].Group <> '' then
       g := U[i].Group
     else
-      g := '(chưa xếp nhóm)';
+      g := _('(chưa xếp nhóm)');
     j := 0;
     while (j < n) and (Result[j].Title <> g) do
       Inc(j);
@@ -1103,20 +1112,20 @@ begin
   f := TFileStream.Create(FileName, fmCreate);
   try
     W(#$EF#$BB#$BF);
-    W('Đơn vị' + Sep + 'Tên hiển thị' + Sep + 'Nhóm' + Sep + 'Đường dẫn' + Sep + 'Dung lượng (byte)' + Sep + 'Trên đĩa (byte)' + Sep + 'Dung lượng' + Sep +
-      '% tổng' + Sep + 'Số file' + Sep + 'Số thư mục' + Sep + 'Sửa gần nhất' + Sep + 'File cũ (byte)' + Sep +
-      'Thư mục không đọc được' + Sep + 'Ghi chú' + Sep + 'So với lần trước (byte)' + #13#10);
+    W(_('Đơn vị') + Sep + _('Tên hiển thị') + Sep + _('Nhóm') + Sep + _('Đường dẫn') + Sep + _('Dung lượng (byte)') + Sep + _('Trên đĩa (byte)') + Sep + _('Dung lượng') + Sep +
+      _('% tổng') + Sep + _('Số file') + Sep + _('Số thư mục') + Sep + _('Sửa gần nhất') + Sep + _('File cũ (byte)') + Sep +
+      _('Thư mục không đọc được') + Sep + _('Ghi chú') + Sep + _('So với lần trước (byte)') + #13#10);
     for i := 0 to High(U) do
     begin
       nm := U[i].Name;
       note := '';
       if U[i].IsRest then
       begin
-        nm := 'Phần còn lại';
-        note := 'Dữ liệu không thuộc đơn vị nào';
+        nm := _('Phần còn lại');
+        note := _('Dữ liệu không thuộc đơn vị nào');
       end;
       if U[i].Missing then
-        note := 'Không tìm thấy thư mục';
+        note := _('Không tìm thấy thư mục');
       line := CsvField(nm, Sep) + Sep + CsvField(IfThen(U[i].IsRest, '', U[i].Title), Sep) + Sep +
         CsvField(U[i].Group, Sep) + Sep + CsvField(U[i].Path, Sep) + Sep + IntToStr(U[i].Size) + Sep +
         IntToStr(U[i].Alloc) + Sep + CsvField(FmtSize(U[i].Size), Sep) + Sep + CsvField(FmtPct(U[i].Pct, 2), Sep) + Sep +
@@ -1242,17 +1251,17 @@ begin
   for k := 0 to High(order) do
     if (tot[order[k]] > 0) and (order[k] <= High(CatDefs)) and (nc < Max(2, MaxCols) - 1) then
       Inc(nc);
-  Cats.Title := 'Dung lượng theo ' + IfThen(useUnits, 'đơn vị', 'thư mục') + ' × loại file';
-  Cats.RowHead := IfThen(useUnits, 'Đơn vị', 'Thư mục');
+  Cats.Title := _('Dung lượng theo ') + IfThen(useUnits, _('đơn vị'), _('thư mục')) + _(' × loại file');
+  Cats.RowHead := IfThen(useUnits, _('Đơn vị'), _('Thư mục'));
   SetLength(Cats.Cols, nc + 1);
   j := 0;
   for k := 0 to High(order) do
     if (tot[order[k]] > 0) and (order[k] <= High(CatDefs)) and (j < nc) then
     begin
-      Cats.Cols[j] := CatDefs[order[k]].Name;
+      Cats.Cols[j] := _(CatDefs[order[k]].Name);
       Inc(j);
     end;
-  Cats.Cols[nc] := 'Khác';
+  Cats.Cols[nc] := _('Khác');
   SetLength(Cats.Rows, n);
   SetLength(Cats.Vals, n, nc + 1);
   SetLength(Cats.RowTotals, n);
@@ -1265,7 +1274,7 @@ begin
       t := nc;   // mặc định gộp vào "Khác"
       if k <= High(CatDefs) then
         for j := 0 to nc - 1 do
-          if Cats.Cols[j] = CatDefs[k].Name then
+          if Cats.Cols[j] = _(CatDefs[k].Name) then
             t := j;
       Inc(Cats.Vals[i][t], catVals[i][k]);
       Inc(Cats.RowTotals[i], catVals[i][k]);
@@ -1274,11 +1283,11 @@ begin
     end;
   end;
   // tuổi file
-  Ages.Title := 'Dung lượng theo ' + IfThen(useUnits, 'đơn vị', 'thư mục') + ' × tuổi file (lần sửa cuối)';
+  Ages.Title := _('Dung lượng theo ') + IfThen(useUnits, _('đơn vị'), _('thư mục')) + _(' × tuổi file (lần sửa cuối)');
   Ages.RowHead := Cats.RowHead;
   SetLength(Ages.Cols, 6);
   for k := 0 to 5 do
-    Ages.Cols[k] := AgeCaptions[k];
+    Ages.Cols[k] := _(AgeCaptions[k]);
   SetLength(Ages.Rows, n);
   SetLength(Ages.Vals, n, 6);
   SetLength(Ages.RowTotals, n);
@@ -1379,14 +1388,14 @@ begin
 
   // ---- nhận xét & khuyến nghị ----
   if AInfo.Partial then
-    r.Advice.Add('Quét bị dừng giữa chừng – số liệu trong báo cáo chưa đầy đủ.');
+    r.Advice.AddObject(_('Quét bị dừng giữa chừng – số liệu trong báo cáo chưa đầy đủ.'), ADVICE_WARN);
   if r.HasDrive and (r.DriveTotal > 0) then
   begin
     if r.DriveUsedPct >= Prof.WarnUsedPct then
-      r.Advice.Add(Format('Ổ %s đã dùng %s dung lượng (ngưỡng cảnh báo %d%%), chỉ còn trống %s – cần dọn dẹp hoặc mở rộng.',
-        [r.DriveRoot, FmtPct(r.DriveUsedPct, 0), Prof.WarnUsedPct, FmtSize(r.DriveFree)]))
+      r.Advice.AddObject(Format(_('Ổ %s đã dùng %s dung lượng (ngưỡng cảnh báo %d%%), chỉ còn trống %s – cần dọn dẹp hoặc mở rộng.'),
+        [r.DriveRoot, FmtPct(r.DriveUsedPct, 0), Prof.WarnUsedPct, FmtSize(r.DriveFree)]), ADVICE_WARN)
     else
-      r.Advice.Add(Format('Ổ %s đã dùng %s, còn trống %s – trong ngưỡng an toàn (dưới %d%%).',
+      r.Advice.Add(Format(_('Ổ %s đã dùng %s, còn trống %s – trong ngưỡng an toàn (dưới %d%%).'),
         [r.DriveRoot, FmtPct(r.DriveUsedPct, 0), FmtSize(r.DriveFree), Prof.WarnUsedPct]));
   end;
   biggest := nil;
@@ -1394,29 +1403,29 @@ begin
     if (biggest = nil) or (Root.Dirs[i].TotalSize > biggest.TotalSize) then
       biggest := Root.Dirs[i];
   if (biggest <> nil) and (Root.TotalSize > 0) and (biggest.TotalSize * 100.0 / Root.TotalSize >= 25) then
-    r.Advice.Add(Format('Thư mục "%s" chiếm %s tổng dung lượng (%s) – nên xem kỹ nhánh này trước.',
+    r.Advice.Add(Format(_('Thư mục "%s" chiếm %s tổng dung lượng (%s) – nên xem kỹ nhánh này trước.'),
       [biggest.Name, FmtPct(biggest.TotalSize * 100.0 / Root.TotalSize, 0), FmtSize(biggest.TotalSize)]));
   if (Length(r.Cats) > 0) and (r.Cats[0].Pct >= 40) then
-    r.Advice.Add(Format('Nhóm "%s" chiếm %s dung lượng (%s, %s file).',
+    r.Advice.Add(Format(_('Nhóm "%s" chiếm %s dung lượng (%s, %s file).'),
       [r.Cats[0].Caption, FmtPct(r.Cats[0].Pct, 0), FmtSize(r.Cats[0].Size), FmtInt(r.Cats[0].Count)]));
   if (r.OldSize > 0) and (Root.TotalSize > 0) then
-    r.Advice.Add(Format('%s file (%s, %s) không thay đổi hơn %d năm – cân nhắc chuyển sang kho lưu trữ.',
+    r.Advice.Add(Format(_('%s file (%s, %s) không thay đổi hơn %d năm – cân nhắc chuyển sang kho lưu trữ.'),
       [FmtInt(r.OldCount), FmtSize(r.OldSize), FmtPct(r.OldSize * 100.0 / Root.TotalSize, 0), Max(1, Prof.OldYears)]));
   for i := 0 to High(r.Cats) do
-    if (r.Cats[i].Key = 'Tạm & nhật ký') and (r.Cats[i].Size >= 1024 * 1024 * 1024) then
-      r.Advice.Add(Format('File tạm & nhật ký chiếm %s (%s file) – thường dọn được.',
+    if (r.Cats[i].Key = _('Tạm & nhật ký')) and (r.Cats[i].Size >= 1024 * 1024 * 1024) then
+      r.Advice.Add(Format(_('File tạm & nhật ký chiếm %s (%s file) – thường dọn được.'),
         [FmtSize(r.Cats[i].Size), FmtInt(r.Cats[i].Count)]));
   if (r.TotalSize - r.TotalAlloc) > Max(Int64(1024) * 1024 * 1024, r.TotalSize div 10) then
-    r.Advice.Add(Format('Dung lượng trên đĩa ít hơn dung lượng thật %s (file nén NTFS, file chỉ lưu trên mạng như OneDrive, hoặc sparse).',
+    r.Advice.Add(Format(_('Dung lượng trên đĩa ít hơn dung lượng thật %s (file nén NTFS, file chỉ lưu trên mạng như OneDrive, hoặc sparse).'),
       [FmtSize(r.TotalSize - r.TotalAlloc)]));
   if r.DeniedCount > 0 then
   begin
     if AInfo.Elevated then
-      r.Advice.Add(Format('%s thư mục không đọc được dù đã chạy quyền Admin – kiểm tra phân quyền hoặc kết nối mạng.',
-        [FmtInt(r.DeniedCount)]))
+      r.Advice.AddObject(Format(_('%s thư mục không đọc được dù đã chạy quyền Admin – kiểm tra phân quyền hoặc kết nối mạng.'),
+        [FmtInt(r.DeniedCount)]), ADVICE_WARN)
     else
-      r.Advice.Add(Format('%s thư mục không đọc được – chạy lại với quyền quản trị (Admin) để có số liệu đầy đủ.',
-        [FmtInt(r.DeniedCount)]));
+      r.Advice.AddObject(Format(_('%s thư mục không đọc được – chạy lại với quyền quản trị (Admin) để có số liệu đầy đủ.'),
+        [FmtInt(r.DeniedCount)]), ADVICE_WARN);
   end;
 end;
 
@@ -1445,7 +1454,7 @@ var
       CsvField(FmtPct(pct, 2), Sep) + Sep + IntToStr(N.TotalFiles) + Sep + IntToStr(N.TotalDirs) + Sep +
       FmtDate(N.NewestMTime) + Sep;
     if dfDenied in N.Flags then
-      line := line + 'Không có quyền truy cập'
+      line := line + _('Không có quyền truy cập')
     else if dfError in N.Flags then
       line := line + CsvField(ErrorText(N.ErrorCode), Sep);
     W(line + #13#10);
@@ -1457,8 +1466,8 @@ begin
   f := TFileStream.Create(FileName, fmCreate);
   try
     W(#$EF#$BB#$BF); // BOM để Excel đọc đúng tiếng Việt
-    W('Đường dẫn' + Sep + 'Cấp' + Sep + 'Dung lượng (byte)' + Sep + 'Trên đĩa (byte)' + Sep + 'Dung lượng' + Sep +
-      '% thư mục cha' + Sep + 'Số file' + Sep + 'Số thư mục con' + Sep + 'Sửa lần cuối' + Sep + 'Ghi chú' + #13#10);
+    W(_('Đường dẫn') + Sep + _('Cấp') + Sep + _('Dung lượng (byte)') + Sep + _('Trên đĩa (byte)') + Sep + _('Dung lượng') + Sep +
+      _('% thư mục cha') + Sep + _('Số file') + Sep + _('Số thư mục con') + Sep + _('Sửa lần cuối') + Sep + _('Ghi chú') + #13#10);
     Dump(Root, 0);
   finally
     f.Free;

@@ -100,6 +100,7 @@ type
     PermLdap, PermAdmins: Boolean;
     PermHead: TReportHead;  // thông tin đầu / cuối báo cáo phân quyền (gồm Báo cáo sạch)
     UiZoom: Integer;        // cỡ chữ & giao diện (%), mặc định 110
+    Lang: string;           // ngôn ngữ giao diện & báo cáo: auto (theo Windows) | vi | en | mã có file .po
     History: Boolean;       // lưu lịch sử quét trên máy để so sánh giữa các lần quét
     constructor Create;
     destructor Destroy; override;
@@ -115,7 +116,7 @@ function DefaultProfile: TReportProfile;
 implementation
 
 uses
-  tfa_fmt, tfa_sys;
+  tfa_fmt, tfa_sys, tfa_i18n;
 
 var
   GConfigDir: string = '';
@@ -191,8 +192,8 @@ end;
 constructor TReportProfile.Create;
 begin
   inherited Create;
-  Name := 'Chi tiết cho IT';
-  Title := 'Báo cáo dung lượng thư mục';
+  Name := _('Chi tiết cho IT');
+  Title := _('Báo cáo dung lượng thư mục');
   SecDrive := True;
   SecSummary := True;
   SecAdvice := True;
@@ -454,8 +455,8 @@ begin
   Add(p);
 
   p := TReportProfile.Create;
-  p.Name := 'Tóm tắt cho lãnh đạo';
-  p.Title := 'Báo cáo tóm tắt dung lượng lưu trữ';
+  p.Name := _('Tóm tắt cho lãnh đạo');
+  p.Title := _('Báo cáo tóm tắt dung lượng lưu trữ');
   p.SecTree := True;
   p.TreeDepth := 1;
   p.TreeMinPct := 2;
@@ -467,8 +468,8 @@ begin
   Add(p);
 
   p := TReportProfile.Create;
-  p.Name := 'Dọn dẹp & lưu trữ';
-  p.Title := 'Báo cáo dữ liệu cần dọn dẹp, lưu trữ';
+  p.Name := _('Dọn dẹp & lưu trữ');
+  p.Title := _('Báo cáo dữ liệu cần dọn dẹp, lưu trữ');
   p.SecDrive := True;
   p.SecTree := False;
   p.SecTopDirs := True;
@@ -480,8 +481,8 @@ begin
   Add(p);
 
   p := TReportProfile.Create;
-  p.Name := 'Theo phòng ban';
-  p.Title := 'Báo cáo dung lượng theo phòng ban / đơn vị';
+  p.Name := _('Theo phòng ban');
+  p.Title := _('Báo cáo dung lượng theo phòng ban / đơn vị');
   p.SecUnits := True;
   p.SecCross := True;
   p.Units := '*';
@@ -589,9 +590,10 @@ begin
   PermDepth := 3;
   PermLdap := True;
   PermHead := DefaultReportHead;
-  PermHead.Title := 'Ma trận phân quyền thư mục';
+  PermHead.Title := _('Ma trận phân quyền thư mục');
   History := True;
   UiZoom := 110;
+  Lang := 'auto';
 end;
 
 destructor TAppSettings.Destroy;
@@ -626,6 +628,7 @@ begin
     WinMax := ini.ReadBool('window', 'Max', WinMax);
     History := ini.ReadBool('app', 'History', History);
     UiZoom := ini.ReadInteger('app', 'UiZoom', UiZoom);
+    Lang := ini.ReadString('app', 'Lang', Lang);
     if (UiZoom < 80) or (UiZoom > 200) then
       UiZoom := 110;
     PermDepth := ini.ReadInteger('perm', 'Depth', PermDepth);
@@ -688,6 +691,7 @@ begin
       ini.WriteBool('window', 'Max', WinMax);
       ini.WriteBool('app', 'History', History);
       ini.WriteInteger('app', 'UiZoom', UiZoom);
+      ini.WriteString('app', 'Lang', Lang);
       ini.WriteInteger('perm', 'Depth', PermDepth);
       ini.WriteString('perm', 'DepthAt', PermDepthAt);
       ini.WriteString('perm', 'UserMap', PermUserMap);

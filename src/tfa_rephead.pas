@@ -27,7 +27,7 @@ type
   end;
 
 const
-  DATE_STYLE_NAMES: array[0..2] of string = ('dd/mm/yyyy hh:nn', 'dd/mm/yyyy', 'Ngày dd tháng mm năm yyyy');
+  DATE_STYLE_COUNT = 3;   // 0 dd/mm/yyyy hh:nn · 1 dd/mm/yyyy · 2 ngày viết đầy đủ
   HEAD_CLASSIFS: array[0..3] of string = ('', 'Nội bộ', 'Hạn chế', 'Mật');
   HEAD_PLACEHOLDERS = '{name} tên thư mục · {date} ngày · {month} tháng · {quarter} quý · {year} năm · {host} tên máy';
 
@@ -49,7 +49,7 @@ function HeadCss: string;
 implementation
 
 uses
-  StrUtils, DateUtils, tfa_sys, tfa_fmt;
+  StrUtils, DateUtils, tfa_sys, tfa_fmt, tfa_i18n;
 
 function DefaultReportHead: TReportHead;
 begin
@@ -75,7 +75,7 @@ begin
   if Pos('{', Result) = 0 then
     Exit;
   R('{name}', RootName(RootPath));
-  R('{date}', FormatDateTime('dd/mm/yyyy', T));
+  R('{date}', FmtDateOnly(T));
   R('{day}', FormatDateTime('dd', T));
   R('{month}', FormatDateTime('mm', T));
   R('{year}', FormatDateTime('yyyy', T));
@@ -84,12 +84,19 @@ begin
 end;
 
 function FmtDateStyle(T: TDateTime; Style: Integer): string;
+const
+  EN_MONTHS: array[1..12] of string = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+    'September', 'October', 'November', 'December');
 begin
   case Style of
-    1: Result := FormatDateTime('dd/mm/yyyy', T);
-    2: Result := 'Ngày ' + FormatDateTime('dd', T) + ' tháng ' + FormatDateTime('mm', T) + ' năm ' + FormatDateTime('yyyy', T);
+    1: Result := FmtDateOnly(T);
+    2:
+      if IsVi then
+        Result := 'Ngày ' + FormatDateTime('dd', T) + ' tháng ' + FormatDateTime('mm', T) + ' năm ' + FormatDateTime('yyyy', T) {noi18n}
+      else
+        Result := EN_MONTHS[MonthOf(T)] + ' ' + IntToStr(DayOf(T)) + ', ' + FormatDateTime('yyyy', T);   // December 3, 2026
   else
-    Result := FormatDateTime('dd/mm/yyyy hh:nn', T);
+    Result := FmtDate(T);
   end;
 end;
 
@@ -109,20 +116,20 @@ begin
   no := Trim(HeadExpand(H.DocNo, RootPath, T));
   cl := Trim(H.Classif);
   if (no <> '') or (cl <> '') then
-    Result := '<div class="docl"><span>' + IfThen(no <> '', 'Số: <b>' + HtmlEsc(no) + '</b>') + '</span>' +
+    Result := '<div class="docl"><span>' + IfThen(no <> '', _('Số: <b>') + HtmlEsc(no) + '</b>') + '</span>' +
       IfThen(cl <> '', '<span class="cls">' + HtmlEsc(cl) + '</span>') + '</div>';
   Result := Result + '<h1>' + HtmlEsc(HeadExpand(H.Title, RootPath, T)) + '</h1>';
   if Trim(H.Subtitle) <> '' then
     Result := Result + '<div class="sub">' + HtmlEsc(HeadExpand(H.Subtitle, RootPath, T)) + '</div>';
   if Trim(H.Recipient) <> '' then
-    Result := Result + '<p class="to">Kính gửi: <b>' + HtmlEsc(HeadExpand(H.Recipient, RootPath, T)) + '</b></p>';
+    Result := Result + _('<p class="to">Kính gửi: <b>') + HtmlEsc(HeadExpand(H.Recipient, RootPath, T)) + '</b></p>';
 end;
 
 function HeadHtmlMeta(const H: TReportHead; const RootPath: string; T: TDateTime): string;
 begin
-  Result := '<span>Ngày báo cáo: <b>' + HtmlEsc(HeadDate(H, RootPath, T)) + '</b></span>';
+  Result := _('<span>Ngày báo cáo: <b>') + HtmlEsc(HeadDate(H, RootPath, T)) + '</b></span>';
   if H.Author <> '' then
-    Result := Result + '<span>Người lập: <b>' + HtmlEsc(H.Author) + '</b></span>';
+    Result := Result + _('<span>Người lập: <b>') + HtmlEsc(H.Author) + '</b></span>';
 end;
 
 function HeadFooterText(const H: TReportHead; const RootPath: string; T: TDateTime): string;

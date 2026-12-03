@@ -13,7 +13,7 @@ procedure ShowAbout(AOwner: TComponent);
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_sys, tfa_profiles;
+  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n;
 
 type
   TAboutForm = class(TForm)
@@ -53,7 +53,7 @@ var
   lnk: TLabel;
 begin
   inherited CreateNew(AOwner, 1);
-  Caption := 'Giới thiệu ' + AppName;
+  Caption := _('Giới thiệu ') + AppName;
   BorderStyle := bsDialog;
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
@@ -66,10 +66,10 @@ begin
   hd.Align := alTop;
   hd.Height := S(60);
   y := S(76);
-  L('Phiên bản ' + AppVersion + ' · ' + OSDescription, True, ClrInk, S(20));
-  L('Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. ' +
-    'Phân quyền NTFS & Active Directory: giai đoạn 2.', False, ClrText, S(36));
-  L('Phát triển bởi ' + Developer, True, ClrInk, S(20));
+  L(_('Phiên bản ') + AppVersion + ' · ' + OSDescription, True, ClrInk, S(20));
+  L(_('Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. ') +
+    _('Phân quyền NTFS & Active Directory: giai đoạn 2.'), False, ClrText, S(36));
+  L(_('Phát triển bởi ') + Developer, True, ClrInk, S(20));
   lnk := L(DeveloperUrl, False, ClrPrimary, S(18));
   lnk.Cursor := crHandPoint;
   lnk.Font.Style := [fsUnderline];
@@ -79,23 +79,23 @@ begin
   lnk.Font.Style := [fsUnderline];
   lnk.OnClick := @MailClick;
   Inc(y, S(6));
-  L('Quyền riêng tư', True, ClrInk, S(20));
-  L(PrivacyNote, False, ClrText, S(36));
-  L('Cài đặt & hồ sơ lưu tại: ' + ConfigDir + IfThen(IsPortable, '  (portable – cạnh file exe)', ''),
+  L(_('Quyền riêng tư'), True, ClrInk, S(20));
+  L(_(PrivacyNote), False, ClrText, S(36));
+  L(_('Cài đặt & hồ sơ lưu tại: ') + ConfigDir + IfThen(IsPortable, _('  (portable – cạnh file exe)'), ''),
     False, ClrMuted, S(36));
   Inc(y, S(6));
-  L('Phím tắt', True, ClrInk, S(20));
-  L('F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ' +
-    'Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows',
+  L(_('Phím tắt'), True, ClrInk, S(20));
+  L(_('F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ') +
+    _('Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows'),
     False, ClrText, S(52));
-  L('Dòng lệnh: tFolderAudit-cli.exe --help', False, ClrMuted, S(18));
-  L('Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC).', False, ClrMuted, S(18));
+  L(_('Dòng lệnh: tFolderAudit-cli.exe --help'), False, ClrMuted, S(18));
+  L(_('Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC).'), False, ClrMuted, S(18));
   Inc(y, S(8));
   btn := TTfaButton.Create(Self);
   btn.Parent := Self;
   btn.Kind := bkPrimary;
   btn.Upper := True;
-  btn.Caption := 'Đóng';
+  btn.Caption := _('Đóng');
   btn.SetBounds(w - S(134), y, S(110), S(36));
   btn.OnClick := @CloseClick;
   ClientHeight := y + S(52);

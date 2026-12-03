@@ -1,4 +1,5 @@
-{ tFolderAudit – định dạng số, dung lượng, ngày giờ kiểu Việt Nam (1.234,56 GB · 03/12/2026 10:04). }
+{ tFolderAudit – định dạng số, dung lượng, ngày giờ theo ngôn ngữ giao diện:
+  tiếng Việt 1.234,56 GB · 03/12/2026 10:04 – tiếng Anh / khác 1,234.56 GB · 2026-12-03 10:04 (ISO 8601). }
 unit tfa_fmt;
 
 {$mode objfpc}{$H+}
@@ -9,7 +10,10 @@ uses
   SysUtils;
 
 var
-  VNFmt: TFormatSettings;
+  VNFmt, ENFmt: TFormatSettings;
+
+{ định dạng số theo ngôn ngữ đang dùng }
+function NumFmt: TFormatSettings;
 
 function FmtSize(Bytes: Int64): string;
 { thay đổi dung lượng có dấu: +1,2 GB / −300 MB / 0 B }
@@ -24,6 +28,17 @@ function CsvField(const S: string; Sep: Char): string;
 function SafeFileName(const S: string): string;
 
 implementation
+
+
+uses
+  StrUtils, tfa_i18n;
+function NumFmt: TFormatSettings;
+begin
+  if IsVi then
+    Result := VNFmt
+  else
+    Result := ENFmt;
+end;
 
 function FmtSize(Bytes: Int64): string;
 const
@@ -42,9 +57,9 @@ begin
     Inc(i);
   end;
   if v >= 100 then
-    Result := FormatFloat('#,##0.0', v, VNFmt)
+    Result := FormatFloat('#,##0.0', v, NumFmt)
   else
-    Result := FormatFloat('#,##0.00', v, VNFmt);
+    Result := FormatFloat('#,##0.00', v, NumFmt);
   Result := Result + ' ' + Units[i];
 end;
 
@@ -60,15 +75,15 @@ end;
 
 function FmtInt(N: Int64): string;
 begin
-  Result := FormatFloat('#,##0', N, VNFmt);
+  Result := FormatFloat('#,##0', N, NumFmt);
 end;
 
 function FmtPct(P: Double; Decimals: Integer): string;
 begin
   if Decimals <= 0 then
-    Result := FormatFloat('0', P, VNFmt)
+    Result := FormatFloat('0', P, NumFmt)
   else
-    Result := FormatFloat('0.' + StringOfChar('0', Decimals), P, VNFmt);
+    Result := FormatFloat('0.' + StringOfChar('0', Decimals), P, NumFmt);
   Result := Result + '%';
 end;
 
@@ -76,14 +91,14 @@ function FmtDate(D: TDateTime): string;
 begin
   if (D <= 1) or (D > 2958465) then
     Exit('');
-  Result := FormatDateTime('dd/mm/yyyy hh:nn', D, VNFmt);
+  Result := FormatDateTime(IfThen(IsVi, 'dd/mm/yyyy hh:nn', 'yyyy-mm-dd hh:nn'), D, NumFmt);
 end;
 
 function FmtDateOnly(D: TDateTime): string;
 begin
   if (D <= 1) or (D > 2958465) then
     Exit('');
-  Result := FormatDateTime('dd/mm/yyyy', D, VNFmt);
+  Result := FormatDateTime(IfThen(IsVi, 'dd/mm/yyyy', 'yyyy-mm-dd'), D, NumFmt);
 end;
 
 function FmtDuration(Ms: Int64): string;
@@ -91,12 +106,12 @@ var
   s: Int64;
 begin
   if Ms < 60000 then
-    Exit(FormatFloat('0.0', Ms / 1000, VNFmt) + ' giây');
+    Exit(FormatFloat('0.0', Ms / 1000, NumFmt) + _(' giây'));
   s := Ms div 1000;
   if s < 3600 then
-    Result := Format('%d phút %d giây', [s div 60, s mod 60])
+    Result := Format(_('%d phút %d giây'), [s div 60, s mod 60])
   else
-    Result := Format('%d giờ %d phút', [s div 3600, (s mod 3600) div 60]);
+    Result := Format(_('%d giờ %d phút'), [s div 3600, (s mod 3600) div 60]);
 end;
 
 function HtmlEsc(const S: string): string;
@@ -134,7 +149,7 @@ begin
       Result[i] := '_';
   Result := Trim(Result);
   if Result = '' then
-    Result := 'baocao';
+    Result := IfThen(IsVi, 'baocao', 'report');
 end;
 
 initialization
@@ -143,4 +158,9 @@ initialization
   VNFmt.ThousandSeparator := '.';
   VNFmt.DateSeparator := '/';
   VNFmt.TimeSeparator := ':';
+  ENFmt := DefaultFormatSettings;
+  ENFmt.DecimalSeparator := '.';
+  ENFmt.ThousandSeparator := ',';
+  ENFmt.DateSeparator := '-';
+  ENFmt.TimeSeparator := ':';
 end.

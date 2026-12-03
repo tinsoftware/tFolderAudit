@@ -115,6 +115,26 @@ Mẫu tên file `{name}` `{date}` `{time}` `{host}`. Mã thoát: 0 xong · 1 l�
 `tFolderAudit.exe --scan …` (bản giao diện) cũng chạy được, nhưng trong CMD phải dùng `start /wait` mới chờ xong –
 trong script nên dùng `tFolderAudit-cli.exe`.
 
+## Ngôn ngữ (Tiếng Việt · English)
+
+- Giao diện **và** báo cáo (HTML / PDF / CSV / Excel) theo ngôn ngữ đang chọn – nút ngôn ngữ trên thanh tiêu đề
+  (Tự động = theo ngôn ngữ hiển thị của Windows, không phải tiếng Việt thì dùng tiếng Anh). Dòng lệnh: `--lang vi|en|auto`
+  hoặc biến môi trường `TFA_LANG`.
+- Tiếng Anh dùng **đúng tên quyền của Windows** (Full control, Modify, Read & execute, List folder contents, Special
+  permissions…), số `1,234.56`, ngày ISO `2026-12-03`. Bảng thuật ngữ: [`docs/thuat-ngu.md`](docs/thuat-ngu.md).
+- Hồ sơ mặc định tạo theo ngôn ngữ lần chạy đầu (Detailed for IT, Executive summary…); hồ sơ đã có giữ nguyên tên.
+
+**Thêm ngôn ngữ mới** (VD tiếng Nhật `ja`):
+
+1. Chép `lang/tfa.pot` thành `lang/ja.po`, dịch bằng [Poedit](https://poedit.net) hoặc trình soạn thảo bất kỳ (UTF-8).
+   Quyền NTFS dịch theo tên hiển thị của Windows bản ngôn ngữ đó. msgid dạng `@ngữ cảnh|chữ`: chỉ dịch phần sau `|`.
+2. Thử ngay không cần build: đặt `ja.po` cạnh `tFolderAudit.exe` (hoặc trong `lang\`) → chọn ở nút ngôn ngữ.
+3. Đóng gói vào exe: `python3 scripts/i18n.py` (cập nhật `.pot`, gộp chuỗi mới vào mọi `.po`, sinh
+   `src/tfa_lang_data.inc`) rồi build. `python3 scripts/i18n.py --todo ja` liệt kê chuỗi chưa dịch.
+
+Người phát triển: mọi chuỗi tiếng Việt trong mã viết `_('…')`; CI chạy `scripts/i18n.py --check` (báo lỗi khi có chuỗi chưa
+bọc, chưa dịch hoặc quên sinh lại file).
+
 ## Portable & dữ liệu
 
 - Nếu thư mục chứa exe ghi được (và không nằm trong Program Files): cài đặt `tFolderAudit.ini` + hồ sơ `profiles\*.ini`

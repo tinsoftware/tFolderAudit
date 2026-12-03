@@ -16,7 +16,7 @@ function EditReportHead(AOwner: TComponent; var H: TReportHead; const Root: stri
 implementation
 
 uses
-  Math, StrUtils, tfa_ui, tfa_brand;
+  Math, StrUtils, tfa_ui, tfa_brand, tfa_i18n;
 
 type
   THeadForm = class(TForm)
@@ -65,7 +65,7 @@ var
 begin
   inherited CreateNew(AOwner, 1);
   FRoot := ARoot;
-  Caption := 'Thông tin báo cáo';
+  Caption := _('Thông tin báo cáo');
   BorderStyle := bsDialog;
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
@@ -76,58 +76,58 @@ begin
   w := S(520);
   ClientWidth := x1 + w + S(16);
   y := S(14);
-  Lbl('Tiêu đề', x0, y);
-  EdTitle := Ed(x1, y, w, 'VD: Báo cáo dung lượng tháng {month}/{year}');
+  Lbl(_('Tiêu đề'), x0, y);
+  EdTitle := Ed(x1, y, w, _('VD: Báo cáo dung lượng tháng {month}/{year}'));
   Inc(y, S(32));
-  Lbl('Phụ đề / kỳ báo cáo', x0, y);
-  EdSub := Ed(x1, y, w, 'VD: Kỳ báo cáo: Quý {quarter}/{year}');
+  Lbl(_('Phụ đề / kỳ báo cáo'), x0, y);
+  EdSub := Ed(x1, y, w, _('VD: Kỳ báo cáo: Quý {quarter}/{year}'));
   Inc(y, S(32));
-  Lbl('Số hiệu', x0, y);
+  Lbl(_('Số hiệu'), x0, y);
   EdNo := Ed(x1, y, S(200), 'VD: BC-{year}-01/CNTT');
-  l := Lbl('Mức độ mật', x1 + S(212), y);
+  l := Lbl(_('Mức độ mật'), x1 + S(212), y);
   l.Width := S(90);
   CbClassif := TComboBox.Create(Self);
   CbClassif.Parent := Self;
   CbClassif.SetBounds(x1 + S(300), y, w - S(300), S(26));
   for i := 1 to High(HEAD_CLASSIFS) do
-    CbClassif.Items.Add(HEAD_CLASSIFS[i]);
-  CbClassif.TextHint := '(không)';
+    CbClassif.Items.Add(_(HEAD_CLASSIFS[i]));
+  CbClassif.TextHint := _('(không)');
   CbClassif.OnChange := @Changed;
   Inc(y, S(32));
-  Lbl('Ngày báo cáo', x0, y);
-  EdDate := Ed(x1, y, S(200), 'trống = ngày quét / lập');
-  l := Lbl('Kiểu ngày', x1 + S(212), y);
+  Lbl(_('Ngày báo cáo'), x0, y);
+  EdDate := Ed(x1, y, S(200), _('trống = ngày quét / lập'));
+  l := Lbl(_('Kiểu ngày'), x1 + S(212), y);
   l.Width := S(90);
   CbDateFmt := TComboBox.Create(Self);
   CbDateFmt.Parent := Self;
   CbDateFmt.Style := csDropDownList;
   CbDateFmt.SetBounds(x1 + S(300), y, w - S(300), S(26));
-  for i := 0 to High(DATE_STYLE_NAMES) do
+  for i := 0 to DATE_STYLE_COUNT - 1 do
     CbDateFmt.Items.Add(FmtDateStyle(Now, i));
   CbDateFmt.OnChange := @Changed;
   Inc(y, S(32));
-  Lbl('Kính gửi', x0, y);
-  EdTo := Ed(x1, y, w, 'VD: Ban Giám đốc');
+  Lbl(_('Kính gửi'), x0, y);
+  EdTo := Ed(x1, y, w, _('VD: Ban Giám đốc'));
   Inc(y, S(32));
-  Lbl('Đơn vị', x0, y);
+  Lbl(_('@org|Đơn vị'), x0, y);
   EdOrg := Ed(x1, y, S(240));
-  l := Lbl('Người lập', x1 + S(252), y);
+  l := Lbl(_('Người lập'), x1 + S(252), y);
   l.Width := S(70);
   EdAuthor := Ed(x1 + S(322), y, w - S(322));
   Inc(y, S(32));
-  Lbl('Chân trang', x0, y);
-  EdFooter := Ed(x1, y, w, 'VD: Tài liệu nội bộ – không phát tán');
+  Lbl(_('Chân trang'), x0, y);
+  EdFooter := Ed(x1, y, w, _('VD: Tài liệu nội bộ – không phát tán'));
   Inc(y, S(34));
   ChkHideTech := TCheckBox.Create(Self);
   ChkHideTech.Parent := Self;
   ChkHideTech.SetBounds(x1, y, w, S(22));
-  ChkHideTech.Caption := 'Ẩn thông tin kỹ thuật (máy, tài khoản chạy, thời gian quét, hồ sơ)';
+  ChkHideTech.Caption := _('Ẩn thông tin kỹ thuật (máy, tài khoản chạy, thời gian quét, hồ sơ)');
   ChkHideTech.OnChange := @Changed;
   Inc(y, S(26));
   ChkClean := TCheckBox.Create(Self);
   ChkClean.Parent := Self;
   ChkClean.SetBounds(x1, y, w, S(22));
-  ChkClean.Caption := 'Báo cáo sạch (không ghi tên, logo, chân trang ' + AppName + ')';
+  ChkClean.Caption := _('Báo cáo sạch (không ghi tên, logo, chân trang ') + AppName + ')';
   ChkClean.OnChange := @Changed;
   Inc(y, S(30));
   l := TLabel.Create(Self);
@@ -136,7 +136,7 @@ begin
   l.AutoSize := False;
   l.SetBounds(x0, y, ClientWidth - 2 * x0, S(36));
   l.Font.Color := ClrMuted;
-  l.Caption := 'Mẫu dùng được: ' + HEAD_PLACEHOLDERS + '.';
+  l.Caption := _('Mẫu dùng được: ') + _(HEAD_PLACEHOLDERS) + '.';
   Inc(y, S(40));
   LblPreview := TLabel.Create(Self);
   LblPreview.Parent := Self;
@@ -151,7 +151,7 @@ begin
   BtnCancel := TTfaButton.Create(Self);
   BtnCancel.Parent := Self;
   BtnCancel.Kind := bkLight;
-  BtnCancel.Caption := 'Huỷ';
+  BtnCancel.Caption := _('Huỷ');
   BtnCancel.SetBounds(ClientWidth - S(126), y, S(110), S(36));
   BtnCancel.OnClick := @CancelClick;
   BtnOk := TTfaButton.Create(Self);
@@ -159,7 +159,7 @@ begin
   BtnOk.Kind := bkPrimary;
   BtnOk.Upper := True;
   BtnOk.Icon := 'check';
-  BtnOk.Caption := 'Lưu';
+  BtnOk.Caption := _('Lưu');
   BtnOk.SetBounds(ClientWidth - S(256), y, S(120), S(36));
   BtnOk.OnClick := @OkClick;
   ClientHeight := y + S(52);
@@ -207,12 +207,12 @@ begin
   if (LblPreview = nil) or (CbDateFmt = nil) then
     Exit;
   h := GetHead(DefaultReportHead);
-  s := 'Xem trước: ' + IfThen(h.DocNo <> '', 'Số: ' + HeadExpand(h.DocNo, FRoot, Now) + '  ·  ') +
+  s := _('Xem trước: ') + IfThen(h.DocNo <> '', _('Số: ') + HeadExpand(h.DocNo, FRoot, Now) + '  ·  ') +
     IfThen(h.Classif <> '', '[' + h.Classif + ']  ·  ') + HeadExpand(h.Title, FRoot, Now) +
     IfThen(h.Subtitle <> '', ' – ' + HeadExpand(h.Subtitle, FRoot, Now)) + LineEnding +
-    'Ngày báo cáo: ' + HeadDate(h, FRoot, Now) +
-    IfThen(h.Recipient <> '', '  ·  Kính gửi: ' + HeadExpand(h.Recipient, FRoot, Now)) +
-    IfThen(h.Footer <> '', LineEnding + 'Chân trang: ' + HeadExpand(h.Footer, FRoot, Now));
+    _('Ngày báo cáo: ') + HeadDate(h, FRoot, Now) +
+    IfThen(h.Recipient <> '', _('  ·  Kính gửi: ') + HeadExpand(h.Recipient, FRoot, Now)) +
+    IfThen(h.Footer <> '', LineEnding + _('Chân trang: ') + HeadExpand(h.Footer, FRoot, Now));
   LblPreview.Caption := s;
 end;
 

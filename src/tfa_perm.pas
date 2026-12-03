@@ -148,7 +148,7 @@ procedure WritePermCsv(M: TPermMatrix; const FileName: string; Sep: Char = ';');
 implementation
 
 uses
-  Math, StrUtils, tfa_sys, tfa_fmt, tfa_permrisk;
+  Math, StrUtils, tfa_sys, tfa_fmt, tfa_permrisk, tfa_i18n;
 
 function DefaultPermOptions: TPermOptions;
 begin
@@ -160,7 +160,7 @@ begin
   Result.Excludes := '$RECYCLE.BIN;System Volume Information';
   Result.Layout := 'bang';
   Result.Head := DefaultReportHead;
-  Result.Head.Title := 'Ma trận phân quyền thư mục';
+  Result.Head.Title := _('Ma trận phân quyền thư mục');
   Result.UseLdap := True;
 end;
 
@@ -188,7 +188,7 @@ end;
 function TPermMatrix.FolderLabel(I: Integer): string;
 begin
   if Folders[I].Rel = '' then
-    Result := Folders[I].Name + ' (gốc)'
+    Result := Folders[I].Name + _(' (gốc)')
   else
     Result := Folders[I].Rel;
 end;
@@ -243,33 +243,33 @@ end;
 function MaskName(Mask: LongWord): string;
 begin
   if Mask = 0 then
-    Result := 'không có quyền'
+    Result := _('không có quyền')
   else if Has(Mask, MASK_FULL) then
-    Result := 'Toàn quyền'
+    Result := _('Toàn quyền')
   else if Has(Mask, MASK_MODIFY) then
-    Result := 'Sửa'
+    Result := _('Sửa')
   else if Has(Mask, MASK_READEXEC) then
   begin
     if (Mask and MASK_ANYWRITE) <> 0 then
-      Result := 'Đọc & chạy + ghi một phần'
+      Result := _('Đọc & chạy + ghi một phần')
     else
-      Result := 'Đọc & chạy';
+      Result := _('Đọc & chạy');
   end
   else if Has(Mask, MASK_READ) then
   begin
     if Has(Mask, MASK_WRITE) then
-      Result := 'Đọc + Ghi (không xoá)'
+      Result := _('Đọc + Ghi (không xoá)')
     else if (Mask and MASK_ANYWRITE) <> 0 then
-      Result := 'Đọc + ghi một phần'
+      Result := _('Đọc + ghi một phần')
     else
-      Result := 'Đọc';
+      Result := _('Đọc');
   end
   else if Has(Mask, MASK_WRITE) then
-    Result := 'Ghi (không đọc)'
+    Result := _('Ghi (không đọc)')
   else if Has(Mask, FILE_READ_DATA_ or FILE_EXECUTE_ or FILE_READ_ATTRIBUTES_) then
-    Result := 'Xem danh sách thư mục'
+    Result := _('Xem danh sách thư mục')
   else
-    Result := 'Đặc biệt';
+    Result := _('Đặc biệt');
   if (Mask <> 0) and not (Has(Mask, MASK_FULL) or Has(Mask, MASK_MODIFY) or Has(Mask, MASK_READEXEC) or
     (Mask = MASK_READ)) then
     Result := Result + ' (0x' + IntToHex(Mask, 6) + ')';
@@ -418,7 +418,7 @@ procedure TBuilder.Walk;
     if GetTickCount64 - LastTick > 2000 then
     begin
       LastTick := GetTickCount64;
-      Say(Format('  %d thư mục…', [Length(M.Folders)]));
+      Say(Format(_('  %d thư mục…'), [Length(M.Folders)]));
     end;
   end;
 
@@ -610,7 +610,7 @@ begin
     for i := 0 to High(M.Folders) do
       for j := 0 to High(M.Folders[i].Entries) do
         sids.Add(M.Folders[i].Entries[j].Sid);
-    Say(Format('  %d tài khoản / nhóm trong danh sách quyền', [sids.Count]));
+    Say(Format(_('  %d tài khoản / nhóm trong danh sách quyền'), [sids.Count]));
     for i := 0 to sids.Count - 1 do
     begin
       if (not M.Opt.ShowAdmins) and IsAdminLikeSid(sids[i]) then
@@ -619,13 +619,13 @@ begin
       if IsImplicitAllUsersSid(sids[i]) or (info.Kind = pkWellKnown) then
       begin
         r := AddRow(sids[i], info, rkImplicit);
-        M.Rows[r].Note := 'áp dụng cho mọi tài khoản đăng nhập – không tính vào từng người';
+        M.Rows[r].Note := _('áp dụng cho mọi tài khoản đăng nhập – không tính vào từng người');
         Continue;
       end;
       if not info.Resolved then
       begin
         r := AddRow(sids[i], info, rkOrphan);
-        M.Rows[r].Note := 'SID mồ côi (tài khoản / nhóm đã xoá) – nên gỡ khỏi danh sách quyền';
+        M.Rows[r].Note := _('SID mồ côi (tài khoản / nhóm đã xoá) – nên gỡ khỏi danh sách quyền');
         Continue;
       end;
       if info.Kind = pkGroup then
@@ -643,7 +643,7 @@ begin
         if users.Count = 0 then
         begin
           r := AddRow(sids[i], info, rkGroup);
-          M.Rows[r].Note := 'nhóm – không đọc được thành viên hoặc nhóm rỗng';
+          M.Rows[r].Note := _('nhóm – không đọc được thành viên hoặc nhóm rỗng');
           Continue;
         end;
         for j := 0 to users.Count - 1 do
@@ -658,11 +658,11 @@ begin
       end;
       r := AddRow(sids[i], info, rkUser);
       if info.Kind = pkComputer then
-        M.Rows[r].Note := 'tài khoản máy tính';
+        M.Rows[r].Note := _('tài khoản máy tính');
     end;
     for i := 0 to High(M.Rows) do
       if (M.Rows[i].Kind = rkUser) and M.Rows[i].Info.Disabled then
-        M.Rows[i].Note := Trim(M.Rows[i].Note + ' đã khoá (disabled) – vẫn còn quyền');
+        M.Rows[i].Note := Trim(M.Rows[i].Note + _(' đã khoá (disabled) – vẫn còn quyền'));
   finally
     sids.Free;
     users.Free;
@@ -698,7 +698,7 @@ begin
       if Length(a) < 2 then
         Continue;
       acc := Trim(AnsiDequotedStr(Trim(a[0]), '"'));
-      if (i = 0) and (AnsiContainsText(acc, 'account') or AnsiContainsText(acc, 'tài khoản') or
+      if (i = 0) and (AnsiContainsText(acc, 'account') or AnsiContainsText(acc, _('tài khoản')) or
         AnsiContainsText(acc, 'user')) then
         Continue;
       map.Add(acc + '=' + Trim(AnsiDequotedStr(Trim(a[1]), '"')) + #9 +
@@ -880,19 +880,19 @@ begin
           if (deny and allow) <> 0 then
           begin
             std := False;
-            det := det + '; bị từ chối một phần: ' + MaskName(deny and allow);
+            det := det + _('; bị từ chối một phần: ') + MaskName(deny and allow);
           end;
           if noFiles and noDirs then
-            det := det + '; chỉ áp dụng cho chính thư mục này'
+            det := det + _('; chỉ áp dụng cho chính thư mục này')
           else if noFiles then
-            det := det + '; không áp dụng cho file'
+            det := det + _('; không áp dụng cho file')
           else if noDirs then
-            det := det + '; không áp dụng cho thư mục con';
+            det := det + _('; không áp dụng cho thư mục con');
           if (noFiles or noDirs) and (M.Folders[f].Level < M.MaxLevel) then
             std := False;
         end
         else if code = '✕' then
-          det := 'bị từ chối (Deny): ' + MaskName(deny);
+          det := _('bị từ chối (Deny): ') + MaskName(deny);
         if not std then
           code := code + '*';
         M.Rows[r].Cells[f].Code := code;
@@ -984,11 +984,11 @@ begin
     finally
       L.Free;
     end;
-    b.Say('Đọc danh sách quyền…');
+    b.Say(_('Đọc danh sách quyền…'));
     b.Walk;
     b.ComputeSources;
-    b.Say(Format('  %d thư mục, %d không đọc được quyền', [Length(Result.Folders), Result.ErrCount]));
-    b.Say('Giải tên tài khoản & thành viên nhóm…');
+    b.Say(Format(_('  %d thư mục, %d không đọc được quyền'), [Length(Result.Folders), Result.ErrCount]));
+    b.Say(_('Giải tên tài khoản & thành viên nhóm…'));
     b.BuildRows;
     b.ApplyUserMap;
     b.SortRows;
@@ -1001,7 +1001,7 @@ begin
       Result.PrinInfos[k] := b.PInfos[PtrInt(b.PSids.Objects[i])];
       Result.PrinSids.AddObject(b.PSids[i], TObject(PtrInt(k)));
     end;
-    b.Say('Rà soát ngoại lệ & rủi ro…');
+    b.Say(_('Rà soát ngoại lệ & rủi ro…'));
     ComputePermRisks(Result);
   finally
     b.Free;
@@ -1027,9 +1027,9 @@ var
 begin
   L := TStringList.Create;
   try
-    L.Add(Q('Thư mục') + Sep + Q('Level') + Sep + Q('Tài khoản') + Sep + Q('Họ tên') + Sep + Q('Phòng ban') + Sep +
-      Q('Loại') + Sep + Q('Mã quyền') + Sep + Q('Chi tiết') + Sep + Q('Level nguồn') + Sep + Q('Trực tiếp') + Sep +
-      Q('Qua nhóm') + Sep + Q('Ghi chú'));
+    L.Add(Q(_('Thư mục')) + Sep + Q('Level') + Sep + Q(_('Tài khoản')) + Sep + Q(_('Họ tên')) + Sep + Q(_('Phòng ban')) + Sep +
+      Q(_('Loại')) + Sep + Q(_('Mã quyền')) + Sep + Q(_('Chi tiết')) + Sep + Q(_('Level nguồn')) + Sep + Q(_('Trực tiếp')) + Sep +
+      Q(_('Qua nhóm')) + Sep + Q(_('Ghi chú')));
     for r := 0 to High(M.Rows) do
       for f := 0 to High(M.Folders) do
       begin
@@ -1042,10 +1042,10 @@ begin
             s := s + IfThen(s <> '', ', ') + M.Groups[g].Info.Account;
         L.Add(Q(M.Folders[f].Path) + Sep + IntToStr(M.Folders[f].Level) + Sep + Q(M.Rows[r].Info.Account) + Sep +
           Q(M.RowName(M.Rows[r])) + Sep + Q(M.Rows[r].Info.Dept) + Sep +
-          Q(IfThen(M.Rows[r].Kind = rkImplicit, 'nhóm chung', IfThen(M.Rows[r].Kind = rkGroup, 'nhóm',
-          IfThen(M.Rows[r].Kind = rkOrphan, 'SID mồ côi', 'người dùng')))) + Sep +
+          Q(IfThen(M.Rows[r].Kind = rkImplicit, _('nhóm chung'), IfThen(M.Rows[r].Kind = rkGroup, _('nhóm'),
+          IfThen(M.Rows[r].Kind = rkOrphan, _('SID mồ côi'), _('người dùng'))))) + Sep +
           Q(c.Code) + Sep + Q(c.Detail) + Sep + IfThen(c.Level >= 0, IntToStr(c.Level), '') + Sep +
-          IfThen(c.Direct, 'có', '') + Sep + Q(s) + Sep + Q(M.Rows[r].Note));
+          IfThen(c.Direct, _('có'), '') + Sep + Q(s) + Sep + Q(M.Rows[r].Note));
       end;
     fs := TFileStream.Create(FileName, fmCreate);
     try

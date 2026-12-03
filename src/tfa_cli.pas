@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_i18n;
 
 var
   HasConsole: Boolean = False;
@@ -140,7 +140,7 @@ begin
   ArgValue('--xlsx', outXlsx);
   if (outHtml = '') and (outCsv = '') and (outXlsx = '') then
   begin
-    Say('Lỗi: cần ít nhất một trong --html, --xlsx, --csv');
+    Say(_('Lỗi: cần ít nhất một trong --html, --xlsx, --csv'));
     Exit(2);
   end;
   opt := DefaultPermOptions;
@@ -158,25 +158,25 @@ begin
   opt.UseLdap := not HasFlag('--no-ldap');
   if (opt.UserMap <> '') and not FileExists(opt.UserMap) then
   begin
-    Say('Lỗi: không có file ' + opt.UserMap);
+    Say(_('Lỗi: không có file ') + opt.UserMap);
     Exit(2);
   end;
   root := NormalizeScanPath(Path);
   if not DirectoryExists(root) then
   begin
-    Say('Lỗi: không có thư mục ' + root);
+    Say(_('Lỗi: không có thư mục ') + root);
     Exit(1);
   end;
   if IsElevated then
     EnableBackupPrivilege;
-  Say('Ma trận phân quyền: ' + root + ' (độ sâu ' + IntToStr(opt.Depth) + ')');
+  Say(_('Ma trận phân quyền: ') + root + _(' (độ sâu ') + IntToStr(opt.Depth) + ')');
   sayer := TCliSay.Create;
   m := nil;
   try
     try
       m := BuildPermMatrix(root, opt, @sayer.Msg);
-      Say(Format('Xong: %d thư mục · %d tài khoản · %s', [Length(m.Folders), Length(m.Rows), FmtDuration(m.ElapsedMs)]));
-      Say(Format('Ngoại lệ & rủi ro: %d (cao %d · trung bình %d · thấp %d · thông tin %d)', [Length(m.Risks),
+      Say(Format(_('Xong: %d thư mục · %d tài khoản · %s'), [Length(m.Folders), Length(m.Rows), FmtDuration(m.ElapsedMs)]));
+      Say(Format(_('Ngoại lệ & rủi ro: %d (cao %d · trung bình %d · thấp %d · thông tin %d)'), [Length(m.Risks),
         RiskCount(m, rlHigh), RiskCount(m, rlMedium), RiskCount(m, rlLow), RiskCount(m, rlInfo)]));
       // so sánh với lần kiểm tra trước: --compare last (mặc định) | <file .tps> | none
       if not ArgValue('--compare', v) then
@@ -186,7 +186,7 @@ begin
       else if SameText(v, 'none') then
         v := '';
       if (v <> '') and AttachPermCompare(m, v) then
-        Say('So với ' + FmtDate(m.CmpTime) + ': ' + ChangeSummary(m));
+        Say(_('So với ') + FmtDate(m.CmpTime) + ': ' + ChangeSummary(m));
       if not HasFlag('--no-history') then
         SavePermSnapshot(m);
       if outHtml <> '' then
@@ -213,7 +213,7 @@ begin
     except
       on E: Exception do
       begin
-        Say('Lỗi: ' + E.Message);
+        Say(_('Lỗi: ') + E.Message);
         if HasConsole and (GetEnvironmentVariable('TFA_DEBUG') <> '') then
           DumpExceptionBackTrace(Output);
         Result := 1;
@@ -227,54 +227,55 @@ end;
 
 procedure Usage;
 begin
-  Say(AppName + ' ' + AppVersion + ' – ' + AppTagline + ' (' + Developer + ')');
+  Say(AppName + ' ' + AppVersion + ' – ' + _(AppTagline) + ' (' + Developer + ')');
   Say('');
-  Say('Cách dùng:');
-  Say('  tFolderAudit.exe [thư mục]            mở giao diện và quét thư mục');
-  Say('  tFolderAudit.exe --scan <thư mục> [tuỳ chọn]   quét và xuất báo cáo, không mở giao diện');
+  Say(_('Cách dùng:'));
+  Say(_('  tFolderAudit.exe [thư mục]            mở giao diện và quét thư mục'));
+  Say(_('  tFolderAudit.exe --scan <thư mục> [tuỳ chọn]   quét và xuất báo cáo, không mở giao diện'));
   Say('');
-  Say('Tuỳ chọn:');
-  Say('  --profile <tên>     hồ sơ báo cáo (mặc định: hồ sơ đầu tiên)');
-  Say('  --html <file>       xuất HTML');
-  Say('  --pdf <file>        xuất PDF');
-  Say('  --csv <file>        xuất CSV (toàn bộ cây thư mục)');
-  Say('  --threads <n>       số luồng quét (mặc định: ổ mạng 12, ổ cục bộ 4)');
-  Say('  --exclude <mẫu>     bỏ qua thư mục, VD "node_modules;.git;$RECYCLE.BIN"');
-  Say('  --units <danh sách> đơn vị báo cáo (phòng ban…), thư mục tương đối so với gốc, ngăn cách ";"');
-  Say('                      * = mọi thư mục con. VD "Ke toan;Kinh doanh\*;Du an\2026\*"');
-  Say('                      đặt tên & nhóm: "Ke toan = Phòng Kế toán | Khối Văn phòng"');
-  Say('                      có --csv thì ghi thêm <tên>_units.csv');
-  Say('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none');
-  Say('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)');
-  Say('  --list-profiles     liệt kê hồ sơ báo cáo');
+  Say(_('Tuỳ chọn:'));
+  Say(_('  --profile <tên>     hồ sơ báo cáo (mặc định: hồ sơ đầu tiên)'));
+  Say(_('  --html <file>       xuất HTML'));
+  Say(_('  --pdf <file>        xuất PDF'));
+  Say(_('  --csv <file>        xuất CSV (toàn bộ cây thư mục)'));
+  Say(_('  --threads <n>       số luồng quét (mặc định: ổ mạng 12, ổ cục bộ 4)'));
+  Say(_('  --exclude <mẫu>     bỏ qua thư mục, VD "node_modules;.git;$RECYCLE.BIN"'));
+  Say(_('  --units <danh sách> đơn vị báo cáo (phòng ban…), thư mục tương đối so với gốc, ngăn cách ";"'));
+  Say(_('                      * = mọi thư mục con. VD "Ke toan;Kinh doanh\*;Du an\2026\*"'));
+  Say(_('                      đặt tên & nhóm: "Ke toan = Phòng Kế toán | Khối Văn phòng"'));
+  Say(_('                      có --csv thì ghi thêm <tên>_units.csv'));
+  Say(_('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none'));
+  Say(_('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)'));
+  Say(_('  --list-profiles     liệt kê hồ sơ báo cáo'));
   Say('');
-  Say('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):');
-  Say('  tFolderAudit.exe --perm <thư mục> --html <file> [--xlsx <file>] [--csv <file>] [tuỳ chọn]');
-  Say('  --xlsx <file>       Excel có màu: ma trận, chú giải, chi tiết, dữ liệu dạng dọc (lọc / pivot)');
-  Say('  --depth <n>         số level hiển thị, thư mục gốc = level 1 (mặc định 3)');
-  Say('  --depth-at <ds>     độ sâu riêng từng nhánh, VD "Ke toan=4;Du an\2026=5"');
-  Say('  --usermap <file>    CSV tài khoản;họ tên;phòng ban – thay tên hiển thị trên báo cáo');
-  Say('  --colors <ds>       màu level, VD "1=#FCA5A5;2=#93C5FD;3=#86EFAC"');
-  Say('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…');
-  Say('  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)');
-  Say('  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none');
-  Say('  --no-history        không lưu ảnh chụp quyền lần này');
+  Say(_('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):'));
+  Say(_('  tFolderAudit.exe --perm <thư mục> --html <file> [--xlsx <file>] [--csv <file>] [tuỳ chọn]'));
+  Say(_('  --xlsx <file>       Excel có màu: ma trận, chú giải, chi tiết, dữ liệu dạng dọc (lọc / pivot)'));
+  Say(_('  --depth <n>         số level hiển thị, thư mục gốc = level 1 (mặc định 3)'));
+  Say(_('  --depth-at <ds>     độ sâu riêng từng nhánh, VD "Ke toan=4;Du an\2026=5"'));
+  Say(_('  --usermap <file>    CSV tài khoản;họ tên;phòng ban – thay tên hiển thị trên báo cáo'));
+  Say(_('  --colors <ds>       màu level, VD "1=#FCA5A5;2=#93C5FD;3=#86EFAC"'));
+  Say(_('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…'));
+  Say(_('  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)'));
+  Say(_('  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none'));
+  Say(_('  --no-history        không lưu ảnh chụp quyền lần này'));
   Say('');
-  Say('Thông tin báo cáo (cả --scan và --perm; --scan mặc định lấy theo hồ sơ):');
-  Say('  --title <chữ>       tiêu đề · --subtitle <chữ> phụ đề / kỳ báo cáo');
-  Say('  --doc-no <chữ>      số hiệu, VD "BC-{year}-01/CNTT"');
-  Say('  --report-date <chữ> ngày báo cáo tự nhập (mặc định: ngày quét)');
-  Say('  --date-style <n>    kiểu ngày: 0 dd/mm/yyyy hh:nn · 1 dd/mm/yyyy · 2 Ngày dd tháng mm năm yyyy');
-  Say('  --to <chữ>          kính gửi · --classif <chữ> mức độ mật (Nội bộ, Mật…)');
-  Say('  --org <chữ>         đơn vị · --author <chữ> người lập · --footer <chữ> chân trang');
-  Say('  --hide-tech         ẩn thông tin kỹ thuật (máy, tài khoản chạy, thời gian quét)');
-  Say('  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit (giữ logo & tên đơn vị)');
-  Say('  Mẫu trong các ô chữ: {name} {date} {day} {month} {quarter} {year} {host}');
+  Say(_('Thông tin báo cáo (cả --scan và --perm; --scan mặc định lấy theo hồ sơ):'));
+  Say(_('  --title <chữ>       tiêu đề · --subtitle <chữ> phụ đề / kỳ báo cáo'));
+  Say(_('  --doc-no <chữ>      số hiệu, VD "BC-{year}-01/CNTT"'));
+  Say(_('  --report-date <chữ> ngày báo cáo tự nhập (mặc định: ngày quét)'));
+  Say(_('  --date-style <n>    kiểu ngày: 0 dd/mm/yyyy hh:nn · 1 dd/mm/yyyy · 2 Ngày dd tháng mm năm yyyy'));
+  Say(_('  --to <chữ>          kính gửi · --classif <chữ> mức độ mật (Nội bộ, Mật…)'));
+  Say(_('  --org <chữ>         đơn vị · --author <chữ> người lập · --footer <chữ> chân trang'));
+  Say(_('  --hide-tech         ẩn thông tin kỹ thuật (máy, tài khoản chạy, thời gian quét)'));
+  Say(_('  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit (giữ logo & tên đơn vị)'));
+  Say(_('  Mẫu trong các ô chữ: {name} {date} {day} {month} {quarter} {year} {host}'));
   Say('');
-  Say('Mẫu tên file: {name} {date} {time} {host}');
-  Say('VD: tFolderAudit.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"');
-  Say('Mã thoát: 0 xong · 1 lỗi · 2 sai tham số');
-  Say('Trong script / PowerShell nên dùng bản dòng lệnh tFolderAudit-cli.exe (chờ chạy xong, trả mã thoát).');
+  Say(_('Ngôn ngữ: --lang vi|en|auto (mặc định: theo cài đặt, rồi theo ngôn ngữ Windows; biến môi trường TFA_LANG)'));
+  Say(_('Mẫu tên file: {name} {date} {time} {host}'));
+  Say(_('VD: tFolderAudit.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"'));
+  Say(_('Mã thoát: 0 xong · 1 lỗi · 2 sai tham số'));
+  Say(_('Trong script / PowerShell nên dùng bản dòng lệnh tFolderAudit-cli.exe (chờ chạy xong, trả mã thoát).'));
 end;
 
 function RunCli: Integer;
@@ -290,6 +291,7 @@ var
   root: TDirNode;
   i: Integer;
   lastTick: QWord;
+  st: TAppSettings;
 begin
   Result := 0;
   {$IF DEFINED(WINDOWS) AND NOT DEFINED(TFA_CONSOLE)}
@@ -309,6 +311,20 @@ begin
   {$ELSE}
   HasConsole := True;
   {$ENDIF}
+  // ngôn ngữ: --lang > TFA_LANG > cài đặt (app/Lang) > ngôn ngữ hệ điều hành
+  st := TAppSettings.Create;
+  try
+    st.Load;
+    v := st.Lang;
+  finally
+    st.Free;
+  end;
+  if ArgValue('--lang', units) and (units <> '') then
+    v := units;
+  units := '';
+  if (v = '') or SameText(v, 'auto') then
+    v := 'auto';
+  I18nInit(v);
   if HasFlag('--version') then
   begin
     Say(AppName + ' ' + AppVersion);
@@ -338,7 +354,7 @@ begin
     ArgValue('--csv', outCsv);
     if (outHtml = '') and (outPdf = '') and (outCsv = '') then
     begin
-      Say('Lỗi: cần ít nhất một trong --html, --pdf, --csv');
+      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv'));
       Exit(2);
     end;
     if prof = '' then
@@ -347,7 +363,7 @@ begin
       p := profiles.Find(prof);
     if p = nil then
     begin
-      Say('Lỗi: không có hồ sơ "' + prof + '". Dùng --list-profiles để xem danh sách.');
+      Say(_('Lỗi: không có hồ sơ "') + prof + _('". Dùng --list-profiles để xem danh sách.'));
       Exit(2);
     end;
     if ArgValue('--units', units) then
@@ -376,7 +392,7 @@ begin
     if IsElevated then
       EnableBackupPrivilege;
     path := NormalizeScanPath(path);
-    Say('Đang quét ' + path + ' …');
+    Say(_('Đang quét ') + path + ' …');
     job := TScanJob.Create(path, opt);
     try
       job.Start;
@@ -394,7 +410,7 @@ begin
       root := job.Root;
       if (dfError in root.Flags) and (root.DirCount = 0) and (root.FileCount = 0) then
       begin
-        Say('Lỗi: không đọc được ' + path + ' (' + ErrorText(root.ErrorCode) + ')');
+        Say(_('Lỗi: không đọc được ') + path + ' (' + ErrorText(root.ErrorCode) + ')');
         Exit(1);
       end;
       info.Path := path;
@@ -402,7 +418,7 @@ begin
       info.Partial := job.Cancelled;
       info.Elevated := IsElevated;
       info.ScanEnd := Now;
-      Say(Format('Xong: %s · %s file · %s thư mục · %s', [FmtSize(root.TotalSize), FmtInt(root.TotalFiles),
+      Say(Format(_('Xong: %s · %s file · %s thư mục · %s'), [FmtSize(root.TotalSize), FmtInt(root.TotalFiles),
         FmtInt(root.TotalDirs), FmtDuration(info.ScanMs)]));
       rep := BuildReport(root, p, info);
       // so sánh với lần quét trước (lịch sử lưu trên máy), rồi lưu lần quét này
@@ -413,7 +429,7 @@ begin
         if SameText(v, 'last') then
           v := FindPrevSnapshot(root.FullPath, info.ScanEnd);
         if (v <> '') and AttachCompare(rep, root, v) then
-          Say('So với ' + FmtDate(rep.CmpTime) + ': ' + FmtSizeDelta(rep.TotalSize - rep.CmpSize));
+          Say(_('So với ') + FmtDate(rep.CmpTime) + ': ' + FmtSizeDelta(rep.TotalSize - rep.CmpSize));
       end;
       if not HasFlag('--no-history') and not info.Partial then
         SaveSnapshot(root, rep.Units, info.ScanEnd);
@@ -449,7 +465,7 @@ begin
         except
           on E: Exception do
           begin
-            Say('Lỗi khi ghi báo cáo: ' + E.Message);
+            Say(_('Lỗi khi ghi báo cáo: ') + E.Message);
             if HasConsole and (GetEnvironmentVariable('TFA_DEBUG') <> '') then
               DumpExceptionBackTrace(Output);
             Result := 1;

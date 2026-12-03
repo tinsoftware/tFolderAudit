@@ -88,7 +88,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLType, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform;
+  Math, StrUtils, LCLType, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform, tfa_i18n;
 
 const
   FIXEDCOLS = 3;
@@ -210,38 +210,38 @@ begin
   Bar1.Color := clWhite;
   Bar1.OnResize := @LayoutBar1;
 
-  lbl := MkLabel(Bar1, 'Độ sâu', True);
+  lbl := MkLabel(Bar1, _('Độ sâu'), True);
   lbl.Tag := 1;
   SpDepth := TSpinEdit.Create(Self);
   SpDepth.Parent := Bar1;
   SpDepth.MinValue := 1;
   SpDepth.MaxValue := 9;
   SpDepth.Value := EnsureRange(FSettings.PermDepth, 1, 9);
-  SpDepth.Hint := 'Số level hiển thị – thư mục gốc là level 1';
+  SpDepth.Hint := _('Số level hiển thị – thư mục gốc là level 1');
   SpDepth.ShowHint := True;
-  lbl := MkLabel(Bar1, 'Nhánh riêng', True);
+  lbl := MkLabel(Bar1, _('Nhánh riêng'), True);
   lbl.Tag := 2;
   EdDepthAt := TEdit.Create(Self);
   EdDepthAt.Parent := Bar1;
   EdDepthAt.Text := FSettings.PermDepthAt;
-  EdDepthAt.TextHint := 'VD: Kế toán=4; Dự án\2026=5';
-  EdDepthAt.Hint := 'Độ sâu riêng cho từng nhánh (thư mục tương đối so với gốc), ngăn cách bằng ";"';
+  EdDepthAt.TextHint := _('VD: Kế toán=4; Dự án\2026=5');
+  EdDepthAt.Hint := _('Độ sâu riêng cho từng nhánh (thư mục tương đối so với gốc), ngăn cách bằng ";"');
   EdDepthAt.ShowHint := True;
-  lbl := MkLabel(Bar1, 'Họ tên', True);
+  lbl := MkLabel(Bar1, _('Họ tên'), True);
   lbl.Tag := 3;
   EdUserMap := TEdit.Create(Self);
   EdUserMap.Parent := Bar1;
   EdUserMap.ReadOnly := True;
   EdUserMap.Text := FSettings.PermUserMap;
-  EdUserMap.TextHint := 'tự lấy từ Active Directory';
-  EdUserMap.Hint := 'File CSV: tài khoản;họ tên;phòng ban – ưu tiên hơn thông tin trong Active Directory';
+  EdUserMap.TextHint := _('tự lấy từ Active Directory');
+  EdUserMap.Hint := _('File CSV: tài khoản;họ tên;phòng ban – ưu tiên hơn thông tin trong Active Directory');
   EdUserMap.ShowHint := True;
   BtnMap := TTfaButton.Create(Self);
   BtnMap.Parent := Bar1;
   BtnMap.Kind := bkLight;
   BtnMap.Icon := 'user-search';
   BtnMap.Caption := 'CSV…';
-  BtnMap.Hint := 'Chọn file ánh xạ tài khoản → họ tên, phòng ban';
+  BtnMap.Hint := _('Chọn file ánh xạ tài khoản → họ tên, phòng ban');
   BtnMap.ShowHint := True;
   BtnMap.OnClick := @MapClick;
   BtnMapClear := TTfaButton.Create(Self);
@@ -249,7 +249,7 @@ begin
   BtnMapClear.Kind := bkLight;
   BtnMapClear.Icon := 'x';
   BtnMapClear.IconOnly := True;
-  BtnMapClear.Hint := 'Bỏ file ánh xạ';
+  BtnMapClear.Hint := _('Bỏ file ánh xạ');
   BtnMapClear.ShowHint := True;
   BtnMapClear.OnClick := @MapClearClick;
   BtnRun := TTfaButton.Create(Self);
@@ -257,16 +257,16 @@ begin
   BtnRun.Kind := bkPrimary;
   BtnRun.Upper := True;
   BtnRun.Icon := 'shield-check';
-  BtnRun.Caption := 'Lập ma trận';
-  BtnRun.Hint := 'Đọc danh sách quyền (chỉ đọc – không thay đổi quyền)';
+  BtnRun.Caption := _('Lập ma trận');
+  BtnRun.Hint := _('Đọc danh sách quyền (chỉ đọc – không thay đổi quyền)');
   BtnRun.ShowHint := True;
   BtnRun.OnClick := @RunClick;
   BtnExport := TTfaButton.Create(Self);
   BtnExport.Parent := Bar1;
   BtnExport.Kind := bkLight;
   BtnExport.Icon := 'file-down';
-  BtnExport.Caption := 'Xuất…';
-  BtnExport.Hint := 'Xuất HTML (bảng ma trận) hoặc CSV';
+  BtnExport.Caption := _('Xuất…');
+  BtnExport.Hint := _('Xuất HTML (bảng ma trận) hoặc CSV');
   BtnExport.ShowHint := True;
   BtnExport.Enabled := False;
   BtnExport.OnClick := @ExportClick;
@@ -281,18 +281,18 @@ begin
   Bar2.OnResize := @LayoutBar2;
   ChkLdap := TCheckBox.Create(Self);
   ChkLdap.Parent := Bar2;
-  ChkLdap.Caption := 'Tra Active Directory';
+  ChkLdap.Caption := _('Tra Active Directory');
   ChkLdap.Checked := FSettings.PermLdap;
-  ChkLdap.Hint := 'Lấy họ tên, phòng ban, thành viên nhóm lồng nhau từ Active Directory.' + LineEnding +
-    'Chỉ đọc, dùng chính tài khoản Windows đang chạy, có ký số & mã hoá, giới hạn thời gian và số kết quả.';
+  ChkLdap.Hint := _('Lấy họ tên, phòng ban, thành viên nhóm lồng nhau từ Active Directory.') + LineEnding +
+    _('Chỉ đọc, dùng chính tài khoản Windows đang chạy, có ký số & mã hoá, giới hạn thời gian và số kết quả.');
   ChkLdap.ShowHint := True;
   ChkAdmins := TCheckBox.Create(Self);
   ChkAdmins.Parent := Bar2;
-  ChkAdmins.Caption := 'Hiện tài khoản quản trị / hệ thống';
+  ChkAdmins.Caption := _('Hiện tài khoản quản trị / hệ thống');
   ChkAdmins.Checked := FSettings.PermAdmins;
   ChkAdmins.Hint := 'SYSTEM, Administrators, CREATOR OWNER, Domain Admins…';
   ChkAdmins.ShowHint := True;
-  lbl := MkLabel(Bar2, 'Màu level', True);
+  lbl := MkLabel(Bar2, _('Màu level'), True);
   lbl.Tag := 4;
   for i := 1 to High(Swatches) do
   begin
@@ -307,7 +307,7 @@ begin
     Swatches[i].ParentBackground := False;
     Swatches[i].Tag := i;
     Swatches[i].Cursor := crHandPoint;
-    Swatches[i].Hint := 'Bấm để đổi màu level ' + IntToStr(i);
+    Swatches[i].Hint := _('Bấm để đổi màu level ') + IntToStr(i);
     Swatches[i].ShowHint := True;
     Swatches[i].OnClick := @SwatchClick;
   end;
@@ -315,7 +315,7 @@ begin
   BtnColorsReset.Parent := Bar2;
   BtnColorsReset.Kind := bkLight;
   BtnColorsReset.Icon := 'palette';
-  BtnColorsReset.Caption := 'Mặc định';
+  BtnColorsReset.Caption := _('Mặc định');
   BtnColorsReset.OnClick := @ColorsResetClick;
   UpdateSwatches;
 
@@ -334,36 +334,36 @@ begin
   BtnVMatrix := TTfaButton.Create(Self);
   BtnVMatrix.Parent := ViewBar;
   BtnVMatrix.Icon := 'table-2';
-  BtnVMatrix.Caption := 'Ma trận';
+  BtnVMatrix.Caption := _('Ma trận');
   BtnVMatrix.Tag := 0;
   BtnVMatrix.OnClick := @ViewClick;
   BtnVRisk := TTfaButton.Create(Self);
   BtnVRisk.Parent := ViewBar;
   BtnVRisk.Icon := 'triangle-alert';
-  BtnVRisk.Caption := 'Ngoại lệ & rủi ro';
+  BtnVRisk.Caption := _('Ngoại lệ & rủi ro');
   BtnVRisk.Tag := 1;
-  BtnVRisk.Hint := 'Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản đã khoá, Deny, tắt kế thừa…';
+  BtnVRisk.Hint := _('Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản đã khoá, Deny, tắt kế thừa…');
   BtnVRisk.ShowHint := True;
   BtnVRisk.OnClick := @ViewClick;
   BtnVChg := TTfaButton.Create(Self);
   BtnVChg.Parent := ViewBar;
   BtnVChg.Icon := 'git-compare';
-  BtnVChg.Caption := 'Thay đổi';
+  BtnVChg.Caption := _('@tab|Thay đổi');
   BtnVChg.Tag := 2;
-  BtnVChg.Hint := 'So với lần kiểm tra trước của thư mục này (ảnh chụp quyền lưu trên máy)';
+  BtnVChg.Hint := _('So với lần kiểm tra trước của thư mục này (ảnh chụp quyền lưu trên máy)');
   BtnVChg.ShowHint := True;
   BtnVChg.OnClick := @ViewClick;
   ChkClean := TCheckBox.Create(Self);
   ChkClean.Parent := ViewBar;
-  ChkClean.Caption := 'Báo cáo sạch';
+  ChkClean.Caption := _('Báo cáo sạch');
   ChkClean.Checked := FSettings.PermHead.Clean;
-  ChkClean.Hint := 'File xuất không ghi tên, logo, chân trang tFolderAudit';
+  ChkClean.Hint := _('File xuất không ghi tên, logo, chân trang tFolderAudit');
   ChkClean.ShowHint := True;
   BtnHead := TTfaButton.Create(Self);
   BtnHead.Parent := ViewBar;
   BtnHead.Icon := 'pencil';
-  BtnHead.Caption := 'Thông tin báo cáo…';
-  BtnHead.Hint := 'Tiêu đề, phụ đề, số hiệu, ngày báo cáo, kính gửi, mức độ mật, đơn vị, người lập, chân trang';
+  BtnHead.Caption := _('Thông tin báo cáo…');
+  BtnHead.Hint := _('Tiêu đề, phụ đề, số hiệu, ngày báo cáo, kính gửi, mức độ mật, đơn vị, người lập, chân trang');
   BtnHead.ShowHint := True;
   BtnHead.OnClick := @HeadClick;
 
@@ -384,7 +384,7 @@ begin
   DetailBar.Height := S(52);
   DetailBar.BevelOuter := bvNone;
   DetailBar.Color := ClrSoft;
-  LblStatus := MkLabel(DetailBar, 'Chọn thư mục ở thanh trên rồi bấm LẬP MA TRẬN. Công cụ chỉ đọc – không thay đổi quyền.');
+  LblStatus := MkLabel(DetailBar, _('Chọn thư mục ở thanh trên rồi bấm LẬP MA TRẬN. Công cụ chỉ đọc – không thay đổi quyền.'));
   LblStatus.Font.Color := ClrMuted;
   LblStatus.SetBounds(S(10), S(6), S(1200), S(18));
   LblDetail := MkLabel(DetailBar, '');
@@ -419,12 +419,12 @@ begin
   Empty.Align := alClient;
   Empty.BorderSpacing.Around := S(24);
   Empty.Caption :=
-    'Ma trận phân quyền: hàng = người dùng, cột = thư mục (thư mục gốc là level 1).' + LineEnding + LineEnding +
-    '• Mã quyền: R chỉ đọc · RW đọc & ghi · * khác quyền chuẩn (xem chi tiết) · ✕ bị từ chối.' + LineEnding +
-    '• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt trực tiếp tại thư mục đó.' + LineEnding +
-    '• Quyền qua nhóm được tự mở thành từng người, ô ghi số chú thích nhóm.' + LineEnding +
-    '• Độ sâu riêng từng nhánh: VD "Kế toán=4" để xem sâu hơn riêng thư mục Kế toán.' + LineEnding + LineEnding +
-    'An toàn: chỉ ĐỌC danh sách quyền và thông tin tài khoản; không gọi bất kỳ lệnh sửa quyền hay sửa Active Directory nào.';
+    _('Ma trận phân quyền: hàng = người dùng, cột = thư mục (thư mục gốc là level 1).') + LineEnding + LineEnding +
+    _('• Mã quyền: R chỉ đọc · RW đọc & ghi · * khác quyền chuẩn (xem chi tiết) · ✕ bị từ chối.') + LineEnding +
+    _('• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt trực tiếp tại thư mục đó.') + LineEnding +
+    _('• Quyền qua nhóm được tự mở thành từng người, ô ghi số chú thích nhóm.') + LineEnding +
+    _('• Độ sâu riêng từng nhánh: VD "Kế toán=4" để xem sâu hơn riêng thư mục Kế toán.') + LineEnding + LineEnding +
+    _('An toàn: chỉ ĐỌC danh sách quyền và thông tin tài khoản; không gọi bất kỳ lệnh sửa quyền hay sửa Active Directory nào.');
 end;
 
 procedure TPermPanel.LayoutBar1(Sender: TObject);
@@ -589,7 +589,7 @@ begin
     LvList.Items.Clear;
     if FView = 1 then
     begin
-      Cols(['Mức', 'Vấn đề', 'Thư mục', 'Tài khoản', 'Chi tiết', 'Khuyến nghị'], [90, 250, 220, 200, 200, 600]);
+      Cols([_('Mức'), _('Vấn đề'), _('Thư mục'), _('Tài khoản'), _('Chi tiết'), _('Khuyến nghị')], [90, 250, 220, 200, 200, 600]);
       for i := 0 to High(FMatrix.Risks) do
       begin
         it := LvList.Items.Add;
@@ -601,15 +601,15 @@ begin
         it.SubItems.Add(FMatrix.Risks[i].Advice);
       end;
       if Length(FMatrix.Risks) = 0 then
-        LvList.Items.Add.Caption := 'Không phát hiện ngoại lệ trong các thư mục đã kiểm tra.';
+        LvList.Items.Add.Caption := _('Không phát hiện ngoại lệ trong các thư mục đã kiểm tra.');
     end
     else
     begin
-      Cols(['Thay đổi', 'Tài khoản', 'Họ tên', 'Thư mục', 'Trước', 'Nay'], [210, 200, 200, 300, 70, 90]);
+      Cols([_('Thay đổi'), _('Tài khoản'), _('Họ tên'), _('Thư mục'), _('Trước'), _('Nay')], [210, 200, 200, 300, 70, 90]);
       if not FMatrix.CmpHas then
-        LvList.Items.Add.Caption := 'Chưa có lần kiểm tra trước của thư mục này – lần sau sẽ so sánh với lần này.'
+        LvList.Items.Add.Caption := _('Chưa có lần kiểm tra trước của thư mục này – lần sau sẽ so sánh với lần này.')
       else if Length(FMatrix.Changes) = 0 then
-        LvList.Items.Add.Caption := 'Không có thay đổi so với ' + FmtDate(FMatrix.CmpTime) + '.';
+        LvList.Items.Add.Caption := _('Không có thay đổi so với ') + FmtDate(FMatrix.CmpTime) + '.';
       for i := 0 to High(FMatrix.Changes) do
       begin
         it := LvList.Items.Add;
@@ -629,7 +629,7 @@ end;
 procedure TPermPanel.RootChanged;
 begin
   if Assigned(FGetRoot) then
-    LblRoot.Caption := 'Thư mục: ' + FGetRoot();
+    LblRoot.Caption := _('Thư mục: ') + FGetRoot();
 end;
 
 function TPermPanel.LevelColor(L: Integer): TColor;
@@ -715,8 +715,8 @@ var
 begin
   dlg := TOpenDialog.Create(Self);
   try
-    dlg.Title := 'File ánh xạ tài khoản → họ tên (CSV: tài khoản;họ tên;phòng ban)';
-    dlg.Filter := 'CSV (*.csv;*.txt)|*.csv;*.txt|Tất cả|*.*';
+    dlg.Title := _('File ánh xạ tài khoản → họ tên (CSV: tài khoản;họ tên;phòng ban)');
+    dlg.Filter := _('CSV (*.csv;*.txt)|*.csv;*.txt|Tất cả|*.*');
     if dlg.Execute then
     begin
       EdUserMap.Text := dlg.FileName;
@@ -793,19 +793,19 @@ begin
     root := Trim(FGetRoot());
   if root = '' then
   begin
-    LblStatus.Caption := 'Chưa chọn thư mục.';
+    LblStatus.Caption := _('Chưa chọn thư mục.');
     Exit;
   end;
   root := NormalizeScanPath(root);
   if not DirectoryExists(root) then
   begin
-    LblStatus.Caption := 'Không có thư mục ' + root;
+    LblStatus.Caption := _('Không có thư mục ') + root;
     Exit;
   end;
   if IsElevated then
     EnableBackupPrivilege;
-  LblRoot.Caption := 'Thư mục: ' + root;
-  LblStatus.Caption := 'Đang đọc danh sách quyền…';
+  LblRoot.Caption := _('Thư mục: ') + root;
+  LblStatus.Caption := _('Đang đọc danh sách quyền…');
   LblDetail.Caption := '';
   BtnRun.Enabled := False;
   BtnExport.Enabled := False;
@@ -834,7 +834,7 @@ begin
     Exit;
   if t.Error <> '' then
   begin
-    LblStatus.Caption := 'Lỗi: ' + t.Error;
+    LblStatus.Caption := _('Lỗi: ') + t.Error;
     FreeAndNil(t.Matrix);
   end
   else
@@ -872,14 +872,14 @@ begin
   for c := 0 to High(FMatrix.Folders) do
     if FMatrix.Folders[c].Protected then
       Inc(prot);
-  LblStatus.Caption := Format('%d thư mục · %d tài khoản · %d thư mục chặn kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s',
+  LblStatus.Caption := Format(_('%d thư mục · %d tài khoản · %d thư mục chặn kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s'),
     [Length(FMatrix.Folders), Length(FMatrix.Rows), prot, nStar, FMatrix.ErrCount, FmtDuration(FMatrix.ElapsedMs),
-    IfThen(FMatrix.LdapUsed > 0, ' · ' + IntToStr(FMatrix.LdapUsed) + ' truy vấn AD (chỉ đọc)', '')]);
-  LblDetail.Caption := 'Bấm vào một ô để xem chi tiết quyền.' +
-    IfThen(FMatrix.CmpHas, '  ·  So với ' + FmtDate(FMatrix.CmpTime) + ': ' + ChangeSummary(FMatrix) +
-    ' (viền vàng = mới cấp / đổi, tên tô vàng = tài khoản mới)', '');
-  BtnVRisk.Caption := 'Ngoại lệ & rủi ro (' + IntToStr(Length(FMatrix.Risks)) + ')';
-  BtnVChg.Caption := 'Thay đổi' + IfThen(FMatrix.CmpHas, ' (' + IntToStr(Length(FMatrix.Changes)) + ')', '');
+    IfThen(FMatrix.LdapUsed > 0, ' · ' + IntToStr(FMatrix.LdapUsed) + _(' truy vấn AD (chỉ đọc)'), '')]);
+  LblDetail.Caption := _('Bấm vào một ô để xem chi tiết quyền.') +
+    IfThen(FMatrix.CmpHas, _('  ·  So với ') + FmtDate(FMatrix.CmpTime) + ': ' + ChangeSummary(FMatrix) +
+    _(' (viền vàng = mới cấp / đổi, tên tô vàng = tài khoản mới)'), '');
+  BtnVRisk.Caption := _('Ngoại lệ & rủi ro (') + IntToStr(Length(FMatrix.Risks)) + ')';
+  BtnVChg.Caption := _('@tab|Thay đổi') + IfThen(FMatrix.CmpHas, ' (' + IntToStr(Length(FMatrix.Changes)) + ')', '');
   LayoutViewBar(nil);
   Grid.Invalidate;
   if GetEnvironmentVariable('TFA_PERMVIEW') <> '' then   // ảnh chụp giao diện tự động
@@ -931,10 +931,10 @@ begin
         cv.Font.Style := [fsBold];
         cv.Font.Color := ClrMuted;
         case aCol of
-          0: txt := 'TÀI KHOẢN';
-          1: txt := 'HỌ TÊN';
+          0: txt := _('TÀI KHOẢN');
+          1: txt := _('HỌ TÊN');
         else
-          txt := 'PHÒNG BAN';
+          txt := _('PHÒNG BAN');
         end;
         cv.TextOut(aRect.Left + S(6), aRect.Top + (aRect.Height - cv.TextHeight(txt)) div 2, txt);
       end;
@@ -1096,7 +1096,7 @@ begin
       for g := 0 to High(FMatrix.Groups) do
         if FMatrix.Rows[r].Groups.IndexOf(FMatrix.Groups[g].Sid) >= 0 then
           via := via + IfThen(via <> '', ', ') + FMatrix.Groups[g].Info.Account;
-      s := s + ' · thành viên: ' + via;
+      s := s + _(' · thành viên: ') + via;
     end;
     LblDetail.Caption := s;
     Exit;
@@ -1104,16 +1104,16 @@ begin
   cell := FMatrix.Rows[r].Cells[f];
   s := s + '  →  ' + FMatrix.Folders[f].Path + '  :  ';
   if cell.Code = '' then
-    s := s + 'không có quyền'
+    s := s + _('không có quyền')
   else
   begin
     s := s + cell.Code + ' – ' + cell.Detail;
     if cell.Level = 0 then
-      s := s + ' · kế thừa từ phía trên thư mục gốc'
+      s := s + _(' · kế thừa từ phía trên thư mục gốc')
     else if cell.Direct then
-      s := s + ' · đặt trực tiếp tại đây (level ' + IntToStr(cell.Level) + ')'
+      s := s + _(' · đặt trực tiếp tại đây (level ') + IntToStr(cell.Level) + ')'
     else if cell.Level > 0 then
-      s := s + ' · kế thừa từ level ' + IntToStr(cell.Level);
+      s := s + _(' · kế thừa từ level ') + IntToStr(cell.Level);
     if cell.Notes <> '' then
     begin
       via := '';
@@ -1121,12 +1121,12 @@ begin
         if (FMatrix.Groups[g].Note > 0) and
           (Pos(',' + IntToStr(FMatrix.Groups[g].Note) + ',', ',' + cell.Notes + ',') > 0) then
           via := via + IfThen(via <> '', ', ') + FMatrix.Groups[g].Info.Account;
-      s := s + ' · qua nhóm ' + via;
+      s := s + _(' · qua nhóm ') + via;
     end;
     if cell.Change = 1 then
-      s := s + ' · MỚI CẤP so với ' + FmtDate(FMatrix.CmpTime)
+      s := s + _(' · MỚI CẤP so với ') + FmtDate(FMatrix.CmpTime)
     else if cell.Change = 2 then
-      s := s + ' · lần trước: ' + cell.OldCode;
+      s := s + _(' · lần trước: ') + cell.OldCode;
   end;
   LblDetail.Caption := s;
 end;
@@ -1151,11 +1151,11 @@ begin
     begin
       h := FMatrix.Folders[a].Path;
       if FMatrix.Folders[a].Protected then
-        h := h + LineEnding + 'Chặn kế thừa – không nhận quyền từ thư mục cha';
+        h := h + LineEnding + _('Chặn kế thừa – không nhận quyền từ thư mục cha');
       if FMatrix.Folders[a].Err <> 0 then
-        h := h + LineEnding + 'Không đọc được danh sách quyền (mã ' + IntToStr(FMatrix.Folders[a].Err) + ')';
+        h := h + LineEnding + _('Không đọc được danh sách quyền (mã ') + IntToStr(FMatrix.Folders[a].Err) + ')';
       if FMatrix.Folders[a].HiddenCount > 0 then
-        h := h + LineEnding + 'Bao gồm ' + IntToStr(FMatrix.Folders[a].HiddenCount) + ' thư mục con: ' +
+        h := h + LineEnding + _('Bao gồm ') + IntToStr(FMatrix.Folders[a].HiddenCount) + _(' thư mục con: ') +
           FMatrix.Folders[a].HiddenKids;
     end;
   end;
@@ -1175,11 +1175,11 @@ begin
     Exit;
   dlg := TSaveDialog.Create(Self);
   try
-    dlg.Title := 'Xuất ma trận phân quyền';
-    dlg.Filter := 'Excel – bảng ma trận có màu (*.xlsx)|*.xlsx|HTML – bảng ma trận (*.html)|*.html|' +
-      'CSV – dạng dọc để lọc, pivot (*.csv)|*.csv';
+    dlg.Title := _('Xuất ma trận phân quyền');
+    dlg.Filter := _('Excel – bảng ma trận có màu (*.xlsx)|*.xlsx|HTML – bảng ma trận (*.html)|*.html|') +
+      _('CSV – dạng dọc để lọc, pivot (*.csv)|*.csv');
     dlg.DefaultExt := 'xlsx';
-    dlg.FileName := 'tFolderAudit_phanquyen_' + SafeFileName(ExtractFileName(ExcludeTrailingPathDelimiter(FMatrix.Root))) +
+    dlg.FileName := 'tFolderAudit_' + IfThen(IsVi, 'phanquyen', 'permissions') + '_' + SafeFileName(ExtractFileName(ExcludeTrailingPathDelimiter(FMatrix.Root))) +
       '_' + FormatDateTime('yyyy-mm-dd', Now);
     if FSettings.ExportDir <> '' then
       dlg.InitialDir := FSettings.ExportDir;
@@ -1202,11 +1202,11 @@ begin
       else
         WritePermXlsx(FMatrix, fn);
       end;
-      LblDetail.Caption := 'Đã xuất: ' + fn;
+      LblDetail.Caption := _('Đã xuất: ') + fn;
       ShellOpen(fn);
     except
       on E: Exception do
-        MessageDlg('Không ghi được file: ' + E.Message, mtError, [mbOK], 0);
+        MessageDlg(_('Không ghi được file: ') + E.Message, mtError, [mbOK], 0);
     end;
   finally
     dlg.Free;

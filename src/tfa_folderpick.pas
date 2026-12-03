@@ -16,7 +16,7 @@ function PickUnitFolders(AOwner: TComponent; var Root: string; Multi: Boolean; P
 implementation
 
 uses
-  StrUtils, tfa_ui, tfa_brand;
+  StrUtils, tfa_ui, tfa_brand, tfa_i18n;
 
 type
   TFolderPickForm = class(TForm)
@@ -64,7 +64,7 @@ var
 begin
   inherited CreateNew(AOwner, 1);
   FRoot := ExcludeTrailingPathDelimiter(ARoot);
-  Caption := IfThen(Multi, 'Chọn các thư mục làm đơn vị báo cáo', 'Chọn thư mục đơn vị báo cáo');
+  Caption := IfThen(Multi, _('Chọn các thư mục làm đơn vị báo cáo'), _('Chọn thư mục đơn vị báo cáo'));
   Font.Name := UIFontBody;
   Font.Size := FS(9);
   Color := ClrBg;
@@ -82,7 +82,7 @@ begin
   lbl := TLabel.Create(Self);
   lbl.Parent := pnl;
   lbl.SetBounds(S(14), S(10), S(400), S(18));
-  lbl.Caption := 'Thư mục gốc (thư mục được quét):';
+  lbl.Caption := _('Thư mục gốc (thư mục được quét):');
   lbl.Font.Color := ClrMuted;
   LblRoot := TLabel.Create(Self);
   LblRoot.Parent := pnl;
@@ -94,7 +94,7 @@ begin
   BtnRoot.Parent := pnl;
   BtnRoot.Kind := bkLight;
   BtnRoot.Icon := 'folder-open';
-  BtnRoot.Caption := 'Đổi…';
+  BtnRoot.Caption := _('Đổi…');
   BtnRoot.SetBounds(pnl.Width - S(100), S(20), S(86), S(30));
   BtnRoot.Anchors := [akTop, akRight];
   BtnRoot.OnClick := @RootClick;
@@ -109,17 +109,17 @@ begin
   ChkKids := TCheckBox.Create(Self);
   ChkKids.Parent := pnl;
   ChkKids.SetBounds(S(14), S(8), S(480), S(22));
-  ChkKids.Caption := 'Lấy từng thư mục con của thư mục đã chọn làm đơn vị (\*)';
+  ChkKids.Caption := _('Lấy từng thư mục con của thư mục đã chọn làm đơn vị (\*)');
   lbl := TLabel.Create(Self);
   lbl.Parent := pnl;
   lbl.SetBounds(S(14), S(32), S(480), S(18));
   lbl.Font.Color := ClrMuted;
-  lbl.Caption := IfThen(Multi, 'Giữ Ctrl / Shift để chọn nhiều. Tên hiển thị tự lấy theo tên thư mục.',
-    'Bấm đúp để chọn. Tên hiển thị tự lấy theo tên thư mục (nếu chưa đặt).');
+  lbl.Caption := IfThen(Multi, _('Giữ Ctrl / Shift để chọn nhiều. Tên hiển thị tự lấy theo tên thư mục.'),
+    _('Bấm đúp để chọn. Tên hiển thị tự lấy theo tên thư mục (nếu chưa đặt).'));
   BtnCancel := TTfaButton.Create(Self);
   BtnCancel.Parent := pnl;
   BtnCancel.Kind := bkLight;
-  BtnCancel.Caption := 'Huỷ';
+  BtnCancel.Caption := _('Huỷ');
   BtnCancel.OnClick := @CancelClick;
   BtnCancel.SetBounds(pnl.Width - S(110), S(54), S(96), S(34));
   BtnCancel.Anchors := [akRight, akBottom];
@@ -128,7 +128,7 @@ begin
   BtnOk.Kind := bkPrimary;
   BtnOk.Upper := True;
   BtnOk.Icon := 'folder-plus';
-  BtnOk.Caption := 'Chọn';
+  BtnOk.Caption := _('Chọn');
   BtnOk.SetBounds(pnl.Width - S(244), S(54), S(126), S(34));
   BtnOk.Anchors := [akRight, akBottom];
   BtnOk.OnClick := @OkClick;
@@ -188,7 +188,7 @@ end;
 
 procedure TFolderPickForm.FillRoot;
 begin
-  LblRoot.Caption := IfThen(FRoot <> '', FRoot, '(chưa chọn – bấm Đổi…)');
+  LblRoot.Caption := IfThen(FRoot <> '', FRoot, _('(chưa chọn – bấm Đổi…)'));
   Tree.Items.BeginUpdate;
   try
     Tree.Items.Clear;
@@ -240,7 +240,7 @@ var
 begin
   dlg := TSelectDirectoryDialog.Create(Self);
   try
-    dlg.Title := 'Chọn thư mục gốc (thư mục được quét)';
+    dlg.Title := _('Chọn thư mục gốc (thư mục được quét)');
     if FRoot <> '' then
       dlg.InitialDir := FRoot;
     if dlg.Execute then
@@ -257,7 +257,7 @@ procedure TFolderPickForm.OkClick(Sender: TObject);
 begin
   if Tree.SelectionCount = 0 then
   begin
-    MessageDlg('Chọn ít nhất một thư mục trong cây.', mtInformation, [mbOK], 0);
+    MessageDlg(_('Chọn ít nhất một thư mục trong cây.'), mtInformation, [mbOK], 0);
     Exit;
   end;
   ModalResult := mrOk;

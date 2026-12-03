@@ -16,7 +16,7 @@ function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Cur
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_report, tfa_folderpick, tfa_headform;
+  tfa_brand, tfa_ui, tfa_report, tfa_folderpick, tfa_headform, tfa_i18n;
 
 type
   { TProfileForm }
@@ -129,7 +129,7 @@ begin
     p.Assign(Profiles[i]);
     FWork.Add(p);
   end;
-  Caption := 'Hồ sơ báo cáo – ' + AppName;
+  Caption := _('Hồ sơ báo cáo – ') + AppName;
   BorderStyle := bsDialog;
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
@@ -140,7 +140,7 @@ begin
   AutoScroll := True;   // màn hình thấp vẫn cuộn được tới nút Lưu
 
   // cột trái: danh sách
-  Lbl('Bộ hồ sơ', S(16), S(14), True);
+  Lbl(_('Bộ hồ sơ'), S(16), S(14), True);
   LbList := TListBox.Create(Self);
   LbList.Parent := Self;
   LbList.SetBounds(S(16), S(38), S(220), S(440));
@@ -148,19 +148,19 @@ begin
   BtnNew := TTfaButton.Create(Self);
   BtnNew.Parent := Self;
   BtnNew.Icon := 'plus';
-  BtnNew.Caption := 'Thêm';
+  BtnNew.Caption := _('Thêm');
   BtnNew.SetBounds(S(16), S(486), S(106), S(32));
   BtnNew.OnClick := @NewClick;
   BtnDup := TTfaButton.Create(Self);
   BtnDup.Parent := Self;
   BtnDup.Icon := 'copy';
-  BtnDup.Caption := 'Nhân bản';
+  BtnDup.Caption := _('Nhân bản');
   BtnDup.SetBounds(S(130), S(486), S(106), S(32));
   BtnDup.OnClick := @DupClick;
   BtnDel := TTfaButton.Create(Self);
   BtnDel.Parent := Self;
   BtnDel.Icon := 'trash-2';
-  BtnDel.Caption := 'Xoá hồ sơ';
+  BtnDel.Caption := _('Xoá hồ sơ');
   BtnDel.SetBounds(S(16), S(524), S(220), S(32));
   BtnDel.OnClick := @DelClick;
 
@@ -169,38 +169,38 @@ begin
   lw := S(110);
   x1 := x0 + lw;
   y := S(14);
-  Lbl('Thông tin', x0, y, True);
+  Lbl(_('Thông tin'), x0, y, True);
   Inc(y, S(26));
-  Lbl('Tên hồ sơ', x0, y + S(4));
+  Lbl(_('Tên hồ sơ'), x0, y + S(4));
   EdName := Ed(x1, y, S(470));
   EdName.OnChange := @NameChange;
   Inc(y, S(32));
-  Lbl('Tiêu đề', x0, y + S(4));
+  Lbl(_('Tiêu đề'), x0, y + S(4));
   EdTitle := Ed(x1, y, S(316));
   BtnHead := TTfaButton.Create(Self);
   BtnHead.Parent := Self;
   BtnHead.Icon := 'pencil';
-  BtnHead.Caption := 'Số hiệu, ngày…';
-  BtnHead.Hint := 'Phụ đề / kỳ báo cáo, số hiệu, ngày báo cáo, kính gửi, mức độ mật, chân trang, ẩn thông tin kỹ thuật';
+  BtnHead.Caption := _('Số hiệu, ngày…');
+  BtnHead.Hint := _('Phụ đề / kỳ báo cáo, số hiệu, ngày báo cáo, kính gửi, mức độ mật, chân trang, ẩn thông tin kỹ thuật');
   BtnHead.ShowHint := True;
   BtnHead.SetBounds(x1 + S(324), y - S(2), S(146), S(30));
   BtnHead.OnClick := @HeadClick;
   Inc(y, S(32));
-  Lbl('Đơn vị', x0, y + S(4));
+  Lbl(_('@org|Đơn vị'), x0, y + S(4));
   EdOrg := Ed(x1, y, S(220));
-  Lbl('Người lập', x1 + S(232), y + S(4));
+  Lbl(_('Người lập'), x1 + S(232), y + S(4));
   EdAuthor := Ed(x1 + S(310), y, S(160));
   Inc(y, S(32));
-  Lbl('Logo đơn vị', x0, y + S(4));
+  Lbl(_('Logo đơn vị'), x0, y + S(4));
   EdLogo := Ed(x1, y, S(370));
   BtnLogo := TTfaButton.Create(Self);
   BtnLogo.Parent := Self;
   BtnLogo.Icon := 'image';
-  BtnLogo.Caption := 'Chọn…';
+  BtnLogo.Caption := _('Chọn…');
   BtnLogo.SetBounds(x1 + S(378), y - S(2), S(92), S(30));
   BtnLogo.OnClick := @LogoClick;
   Inc(y, S(32));
-  Lbl('Ghi chú cuối', x0, y + S(4));
+  Lbl(_('Ghi chú cuối'), x0, y + S(4));
   MmNotes := TMemo.Create(Self);
   MmNotes.Parent := Self;
   MmNotes.SetBounds(x1, y, S(470), S(46));
@@ -208,19 +208,19 @@ begin
 
   Inc(y, S(58));
   x2 := x0 + S(310);
-  Lbl('Phần báo cáo', x0, y, True);
-  Lbl('Giới hạn', x2, y, True);
+  Lbl(_('Phần báo cáo'), x0, y, True);
+  Lbl(_('Giới hạn'), x2, y, True);
   Inc(y, S(26));
-  ChkDrive := Chk('Tổng quan ổ đĩa', x0, y);
-  Lbl('Cảnh báo ổ dùng trên (%)', x2, y + S(3));
+  ChkDrive := Chk(_('Tổng quan ổ đĩa'), x0, y);
+  Lbl(_('Cảnh báo ổ dùng trên (%)'), x2, y + S(3));
   SpWarn := Sp(x2 + S(220), y, 50, 100);
   Inc(y, S(28));
-  ChkSummary := Chk('Tóm tắt (số liệu chính)', x0, y);
-  Lbl('Số cấp cây thư mục', x2, y + S(3));
+  ChkSummary := Chk(_('Tóm tắt (số liệu chính)'), x0, y);
+  Lbl(_('Số cấp cây thư mục'), x2, y + S(3));
   SpDepth := Sp(x2 + S(220), y, 1, 12);
   Inc(y, S(28));
-  ChkAdvice := Chk('Nhận xét && khuyến nghị', x0, y);
-  Lbl('Bỏ thư mục nhỏ hơn (% tổng)', x2, y + S(3));
+  ChkAdvice := Chk(_('Nhận xét && khuyến nghị'), x0, y);
+  Lbl(_('Bỏ thư mục nhỏ hơn (% tổng)'), x2, y + S(3));
   FsMinPct := TFloatSpinEdit.Create(Self);
   FsMinPct.Parent := Self;
   FsMinPct.DecimalPlaces := 1;
@@ -229,56 +229,56 @@ begin
   FsMinPct.Increment := 0.5;
   FsMinPct.SetBounds(x2 + S(220), y, S(80), S(26));
   Inc(y, S(28));
-  ChkTree := Chk('Cây thư mục', x0, y);
-  Lbl('Số thư mục lớn nhất', x2, y + S(3));
+  ChkTree := Chk(_('Cây thư mục'), x0, y);
+  Lbl(_('Số thư mục lớn nhất'), x2, y + S(3));
   SpTopDirs := Sp(x2 + S(220), y, 5, 500);
   Inc(y, S(28));
-  ChkTopDirs := Chk('Thư mục chứa nhiều dữ liệu nhất', x0, y);
-  Lbl('Số file lớn nhất', x2, y + S(3));
+  ChkTopDirs := Chk(_('Thư mục chứa nhiều dữ liệu nhất'), x0, y);
+  Lbl(_('Số file lớn nhất'), x2, y + S(3));
   SpTopFiles := Sp(x2 + S(220), y, 5, 1000);
   Inc(y, S(28));
-  ChkTopFiles := Chk('File lớn nhất', x0, y);
-  Lbl('Số loại file', x2, y + S(3));
+  ChkTopFiles := Chk(_('File lớn nhất'), x0, y);
+  Lbl(_('Số loại file'), x2, y + S(3));
   SpTopTypes := Sp(x2 + S(220), y, 5, 200);
   Inc(y, S(28));
-  ChkTypes := Chk('Theo loại file', x0, y);
-  Lbl('File cũ hơn (năm) → lưu trữ', x2, y + S(3));
+  ChkTypes := Chk(_('Theo loại file'), x0, y);
+  Lbl(_('File cũ hơn (năm) → lưu trữ'), x2, y + S(3));
   SpOld := Sp(x2 + S(220), y, 1, 20);
   Inc(y, S(28));
-  ChkAge := Chk('Theo tuổi file', x0, y);
-  Lbl('Dấu phân cách CSV', x2, y + S(3));
+  ChkAge := Chk(_('Theo tuổi file'), x0, y);
+  Lbl(_('Dấu phân cách CSV'), x2, y + S(3));
   CbSep := TComboBox.Create(Self);
   CbSep.Parent := Self;
   CbSep.Style := csDropDownList;
   CbSep.Items.Add('; (Excel VN)');
-  CbSep.Items.Add(', (dấu phẩy)');
+  CbSep.Items.Add(_(', (dấu phẩy)'));
   CbSep.Items.Add('Tab');
   CbSep.SetBounds(x2 + S(220), y, S(130), S(26));
   Inc(y, S(28));
-  ChkDenied := Chk('Thư mục không đọc được', x0, y);
-  ChkAlloc := Chk('Thêm cột "Trên đĩa"', x2, y);
+  ChkDenied := Chk(_('Thư mục không đọc được'), x0, y);
+  ChkAlloc := Chk(_('Thêm cột "Trên đĩa"'), x2, y);
   Inc(y, S(28));
-  ChkLandscape := Chk('PDF khổ ngang (A4 ngang)', x2, y);
-  ChkCompare := Chk('So sánh với lần quét trước', x0, y);
-  ChkCompare.Hint := 'Mỗi lần quét xong, tFolderAudit lưu một bản tóm tắt trên máy này để lần sau so sánh tăng / giảm.';
+  ChkLandscape := Chk(_('PDF khổ ngang (A4 ngang)'), x2, y);
+  ChkCompare := Chk(_('So sánh với lần quét trước'), x0, y);
+  ChkCompare.Hint := _('Mỗi lần quét xong, tFolderAudit lưu một bản tóm tắt trên máy này để lần sau so sánh tăng / giảm.');
   ChkCompare.ShowHint := True;
 
   // đơn vị báo cáo
   Inc(y, S(40));
-  Lbl('Đơn vị báo cáo (phòng ban…)', x0, y, True);
-  ChkUnits := Chk('Thêm phần "Theo đơn vị báo cáo"', x2, y - S(2));
+  Lbl(_('Đơn vị báo cáo (phòng ban…)'), x0, y, True);
+  ChkUnits := Chk(_('Thêm phần "Theo đơn vị báo cáo"'), x2, y - S(2));
   Inc(y, S(24));
-  Lbl('Bảng ánh xạ: thư mục (tính từ thư mục được quét, * = mọi thư mục con) → tên hiển thị trên báo cáo → nhóm.', x0, y).Font.Color := ClrMuted;
+  Lbl(_('Bảng ánh xạ: thư mục (tính từ thư mục được quét, * = mọi thư mục con) → tên hiển thị trên báo cáo → nhóm.'), x0, y).Font.Color := ClrMuted;
   Inc(y, S(18));
-  Lbl('Tên và nhóm không bắt buộc. Các đơn vị cùng nhóm được gom thêm một bảng (VD Khối Văn phòng).', x0, y).Font.Color := ClrMuted;
+  Lbl(_('Tên và nhóm không bắt buộc. Các đơn vị cùng nhóm được gom thêm một bảng (VD Khối Văn phòng).'), x0, y).Font.Color := ClrMuted;
   Inc(y, S(22));
   GrUnits := TStringGrid.Create(Self);
   GrUnits.Parent := Self;
   GrUnits.FixedCols := 0;
-  GrUnits.Columns.Add.Title.Caption := 'Thư mục (VD Kế toán, Kinh doanh\*) – bấm … để chọn';
+  GrUnits.Columns.Add.Title.Caption := _('Thư mục (VD Kế toán, Kinh doanh\*) – bấm … để chọn');
   GrUnits.Columns[0].ButtonStyle := cbsEllipsis;
-  GrUnits.Columns.Add.Title.Caption := 'Tên hiển thị';
-  GrUnits.Columns.Add.Title.Caption := 'Nhóm';
+  GrUnits.Columns.Add.Title.Caption := _('Tên hiển thị');
+  GrUnits.Columns.Add.Title.Caption := _('Nhóm');
   GrUnits.RowCount := 2;
   GrUnits.FixedRows := 1;
   GrUnits.Options := GrUnits.Options + [goEditing, goTabs, goAlwaysShowEditor, goColSizing] - [goRangeSelect];
@@ -293,39 +293,39 @@ begin
   BtnRowAdd := TTfaButton.Create(Self);
   BtnRowAdd.Parent := Self;
   BtnRowAdd.Icon := 'plus';
-  BtnRowAdd.Caption := 'Thêm dòng';
+  BtnRowAdd.Caption := _('Thêm dòng');
   BtnRowAdd.SetBounds(x0, y, S(120), S(28));
   BtnRowAdd.OnClick := @RowAddClick;
   BtnRowDel := TTfaButton.Create(Self);
   BtnRowDel.Parent := Self;
   BtnRowDel.Icon := 'x';
-  BtnRowDel.Caption := 'Xoá dòng';
+  BtnRowDel.Caption := _('Xoá dòng');
   BtnRowDel.SetBounds(x0 + S(128), y, S(110), S(28));
   BtnRowDel.OnClick := @RowDelClick;
   BtnPick := TTfaButton.Create(Self);
   BtnPick.Parent := Self;
   BtnPick.Icon := 'folder-plus';
-  BtnPick.Caption := 'Chọn thư mục…';
-  BtnPick.Hint := 'Chọn một hoặc nhiều thư mục từ cây thư mục – tên hiển thị tự lấy theo tên thư mục';
+  BtnPick.Caption := _('Chọn thư mục…');
+  BtnPick.Hint := _('Chọn một hoặc nhiều thư mục từ cây thư mục – tên hiển thị tự lấy theo tên thư mục');
   BtnPick.ShowHint := True;
   BtnPick.SetBounds(x0 + S(246), y, S(150), S(28));
   BtnPick.OnClick := @PickClick;
-  ChkUnitsRest := Chk('Thêm dòng "Phần còn lại"', x0 + S(410), y + S(4));
-  ChkUnitsRest.Hint := 'Dữ liệu không thuộc đơn vị nào – để tổng các dòng = 100%';
+  ChkUnitsRest := Chk(_('Thêm dòng "Phần còn lại"'), x0 + S(410), y + S(4));
+  ChkUnitsRest.Hint := _('Dữ liệu không thuộc đơn vị nào – để tổng các dòng = 100%');
   ChkUnitsRest.ShowHint := True;
   Inc(y, S(36));
-  ChkCross := Chk('Phân tích nhiều chiều (× loại file, × tuổi file)', x0, y);
-  ChkCross.Hint := 'Bảng chéo: đơn vị (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file';
+  ChkCross := Chk(_('Phân tích nhiều chiều (× loại file, × tuổi file)'), x0, y);
+  ChkCross.Hint := _('Bảng chéo: đơn vị (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file');
   ChkCross.ShowHint := True;
-  ChkClean := Chk('Báo cáo sạch (không ghi tên, logo tFolderAudit)', x2, y);
-  ChkClean.Hint := 'Bỏ logo, tên, khẩu hiệu và chân trang "Tạo bởi tFolderAudit" – chỉ giữ logo & tên đơn vị của bạn.';
+  ChkClean := Chk(_('Báo cáo sạch (không ghi tên, logo tFolderAudit)'), x2, y);
+  ChkClean.Hint := _('Bỏ logo, tên, khẩu hiệu và chân trang "Tạo bởi tFolderAudit" – chỉ giữ logo & tên đơn vị của bạn.');
   ChkClean.ShowHint := True;
 
   Inc(y, S(40));
   if ClientHeight < y + S(60) then ClientHeight := y + S(60);
   BtnCancel := TTfaButton.Create(Self);
   BtnCancel.Parent := Self;
-  BtnCancel.Caption := 'Huỷ';
+  BtnCancel.Caption := _('Huỷ');
   BtnCancel.SetBounds(ClientWidth - S(126), ClientHeight - S(52), S(110), S(36));
   BtnCancel.OnClick := @CancelClick;
   BtnSave := TTfaButton.Create(Self);
@@ -333,7 +333,7 @@ begin
   BtnSave.Kind := bkPrimary;
   BtnSave.Upper := True;
   BtnSave.Icon := 'save';
-  BtnSave.Caption := 'Lưu hồ sơ';
+  BtnSave.Caption := _('Lưu hồ sơ');
   BtnSave.SetBounds(ClientWidth - S(286), ClientHeight - S(52), S(150), S(36));
   // cỡ chữ lớn / màn hình thấp: giới hạn theo màn hình, phần còn lại cuộn
   if Height > Screen.WorkAreaHeight - S(30) then
@@ -671,7 +671,7 @@ var
 begin
   StoreCur;
   p := TReportProfile.Create;
-  p.Name := UniqueName('Hồ sơ mới');
+  p.Name := UniqueName(_('Hồ sơ mới'));
   FCur := FWork.Add(p);
   FillList;
   LbList.ItemIndex := FCur;
@@ -689,7 +689,7 @@ begin
   StoreCur;
   p := TReportProfile.Create;
   p.Assign(FWork[FCur]);
-  p.Name := UniqueName(FWork[FCur].Name + ' (bản sao)');
+  p.Name := UniqueName(FWork[FCur].Name + _(' (bản sao)'));
   FCur := FWork.Add(p);
   FillList;
   LbList.ItemIndex := FCur;
@@ -702,11 +702,11 @@ begin
     Exit;
   if FWork.Count <= 1 then
   begin
-    MessageDlg(AppName, 'Cần giữ lại ít nhất một hồ sơ.', mtInformation, [mbOK], 0);
+    MessageDlg(AppName, _('Cần giữ lại ít nhất một hồ sơ.'), mtInformation, [mbOK], 0);
     Exit;
   end;
-  if QuestionDlg('Xoá hồ sơ', 'Xoá hồ sơ "' + FWork[FCur].Name + '"?', mtConfirmation,
-    [mrYes, 'Xoá', mrCancel, 'Huỷ', 'IsDefault'], 0) <> mrYes then
+  if QuestionDlg(_('Xoá hồ sơ'), _('Xoá hồ sơ "') + FWork[FCur].Name + '"?', mtConfirmation,
+    [mrYes, _('Xoá'), mrCancel, _('Huỷ'), 'IsDefault'], 0) <> mrYes then
     Exit;
   FWork.Delete(FCur);
   if FCur >= FWork.Count then
@@ -740,8 +740,8 @@ var
 begin
   dlg := TOpenDialog.Create(Self);
   try
-    dlg.Title := 'Chọn logo đơn vị';
-    dlg.Filter := 'Ảnh PNG / JPG|*.png;*.jpg;*.jpeg|Mọi file|*.*';
+    dlg.Title := _('Chọn logo đơn vị');
+    dlg.Filter := _('Ảnh PNG / JPG|*.png;*.jpg;*.jpeg|Mọi file|*.*');
     if dlg.Execute then
       EdLogo.Text := dlg.FileName;
   finally
@@ -759,7 +759,7 @@ begin
     for j := i + 1 to FWork.Count - 1 do
       if SameText(FWork[i].Name, FWork[j].Name) then
       begin
-        MessageDlg(AppName, 'Hai hồ sơ trùng tên: "' + FWork[i].Name + '". Hãy đổi tên một hồ sơ.', mtWarning,
+        MessageDlg(AppName, _('Hai hồ sơ trùng tên: "') + FWork[i].Name + _('". Hãy đổi tên một hồ sơ.'), mtWarning,
           [mbOK], 0);
         Exit;
       end;
@@ -774,7 +774,7 @@ begin
     FProfiles.SaveAll;
   except
     on E: Exception do
-      MessageDlg(AppName, 'Không lưu được hồ sơ: ' + E.Message, mtError, [mbOK], 0);
+      MessageDlg(AppName, _('Không lưu được hồ sơ: ') + E.Message, mtError, [mbOK], 0);
   end;
   if FCur >= 0 then
     Selected := FWork[FCur].Name;

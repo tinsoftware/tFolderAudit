@@ -50,8 +50,9 @@ type
     FMenuItems: TSelItems;
     FShown: Boolean;
     Header: TTfaHeader;
-    BtnAdmin, BtnProfiles, BtnExport, BtnAbout, BtnZoom: TTfaButton;
-    ZoomMenu: TPopupMenu;
+    BtnAdmin, BtnProfiles, BtnExport, BtnAbout, BtnZoom, BtnLang: TTfaButton;
+    ZoomMenu, LangMenu: TPopupMenu;
+    FLangCodes: TStringArray;
     Tool: TPanel;
     LblPath: TLabel;
     CbPath: TComboBox;
@@ -163,6 +164,8 @@ type
     procedure BtnAboutClick(Sender: TObject);
     procedure BtnZoomClick(Sender: TObject);
     procedure ZoomItemClick(Sender: TObject);
+    procedure BtnLangClick(Sender: TObject);
+    procedure LangItemClick(Sender: TObject);
     procedure ChkFilesChange(Sender: TObject);
     procedure ChkShellChange(Sender: TObject);
     procedure CbPathKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -184,7 +187,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform;
+  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n;
 
 const
   // ảnh trong cây
@@ -219,6 +222,7 @@ begin
   FSettings := TAppSettings.Create;
   FSettings.Load;
   UiZoom := FSettings.UiZoom;
+  I18nInit(FSettings.Lang);   // trước khi dựng giao diện & tạo hồ sơ mặc định
   FProfiles := TProfileList.Create;
   FProfiles.LoadAll;
   FDenied := TStringList.Create;
@@ -303,7 +307,7 @@ var
   i: Integer;
   mi: TMenuItem;
 begin
-  Caption := AppName + ' ' + AppVersion + ' – ' + AppTagline;
+  Caption := AppName + ' ' + AppVersion + ' – ' + _(AppTagline);
   Font.Name := UIFontBody;
   Font.Size := FS(9);
   Color := ClrBg;
@@ -354,7 +358,7 @@ begin
   BtnAbout.Kind := bkGhost;
   BtnAbout.Icon := 'info';
   BtnAbout.IconOnly := True;
-  BtnAbout.Hint := 'Giới thiệu, phím tắt, quyền riêng tư';
+  BtnAbout.Hint := _('Giới thiệu, phím tắt, quyền riêng tư');
   BtnAbout.ShowHint := True;
   BtnAbout.OnClick := @BtnAboutClick;
 
@@ -363,19 +367,47 @@ begin
   BtnZoom.Kind := bkGhost;
   BtnZoom.Icon := 'a-large-small';
   BtnZoom.IconOnly := True;
-  BtnZoom.Hint := 'Cỡ chữ (' + IntToStr(UiZoom) + '%)';
+  BtnZoom.Hint := _('Cỡ chữ (') + IntToStr(UiZoom) + '%)';
   BtnZoom.ShowHint := True;
   BtnZoom.OnClick := @BtnZoomClick;
   ZoomMenu := TPopupMenu.Create(Self);
   for i := 0 to High(UI_ZOOMS) do
   begin
     mi := TMenuItem.Create(ZoomMenu);
-    mi.Caption := IntToStr(UI_ZOOMS[i]) + '%' + IfThen(UI_ZOOMS[i] = UI_ZOOM_DEFAULT, ' (mặc định)', '');
+    mi.Caption := IntToStr(UI_ZOOMS[i]) + '%' + IfThen(UI_ZOOMS[i] = UI_ZOOM_DEFAULT, _(' (mặc định)'), '');
     mi.Tag := UI_ZOOMS[i];
     mi.RadioItem := True;
     mi.Checked := UI_ZOOMS[i] = UiZoom;
     mi.OnClick := @ZoomItemClick;
     ZoomMenu.Items.Add(mi);
+  end;
+  // ngôn ngữ giao diện & báo cáo
+  BtnLang := TTfaButton.Create(Self);
+  BtnLang.Parent := Header;
+  BtnLang.Kind := bkGhost;
+  BtnLang.Icon := 'languages';
+  BtnLang.Caption := UpperCase(CurLang);
+  BtnLang.Hint := _('Ngôn ngữ giao diện & báo cáo');
+  BtnLang.ShowHint := True;
+  BtnLang.OnClick := @BtnLangClick;
+  LangMenu := TPopupMenu.Create(Self);
+  FLangCodes := AvailableLangs;
+  mi := TMenuItem.Create(LangMenu);
+  mi.Caption := _('Tự động – theo ngôn ngữ Windows') + ' (' + LangName(SystemLang) + ')';
+  mi.Tag := -1;
+  mi.RadioItem := True;
+  mi.Checked := (FSettings.Lang = '') or SameText(FSettings.Lang, 'auto');
+  mi.OnClick := @LangItemClick;
+  LangMenu.Items.Add(mi);
+  for i := 0 to High(FLangCodes) do
+  begin
+    mi := TMenuItem.Create(LangMenu);
+    mi.Caption := LangName(FLangCodes[i]);
+    mi.Tag := i;
+    mi.RadioItem := True;
+    mi.Checked := SameText(FSettings.Lang, FLangCodes[i]);
+    mi.OnClick := @LangItemClick;
+    LangMenu.Items.Add(mi);
   end;
 
   BtnExport := TTfaButton.Create(Self);
@@ -383,8 +415,8 @@ begin
   BtnExport.Kind := bkPrimary;
   BtnExport.Upper := True;
   BtnExport.Icon := 'file-down';
-  BtnExport.Caption := 'Xuất báo cáo';
-  BtnExport.Hint := 'Xuất báo cáo HTML / PDF / CSV theo hồ sơ (Ctrl+E)';
+  BtnExport.Caption := _('Xuất báo cáo');
+  BtnExport.Hint := _('Xuất báo cáo HTML / PDF / CSV theo hồ sơ (Ctrl+E)');
   BtnExport.ShowHint := True;
   BtnExport.OnClick := @BtnExportClick;
 
@@ -392,8 +424,8 @@ begin
   BtnProfiles.Parent := Header;
   BtnProfiles.Kind := bkGhost;
   BtnProfiles.Icon := 'settings-2';
-  BtnProfiles.Caption := 'Hồ sơ báo cáo';
-  BtnProfiles.Hint := 'Tạo / sửa bộ hồ sơ báo cáo tuỳ chỉnh';
+  BtnProfiles.Caption := _('Hồ sơ báo cáo');
+  BtnProfiles.Hint := _('Tạo / sửa bộ hồ sơ báo cáo tuỳ chỉnh');
   BtnProfiles.ShowHint := True;
   BtnProfiles.OnClick := @BtnProfilesClick;
 
@@ -415,7 +447,7 @@ begin
 
   LblPath := TLabel.Create(Self);
   LblPath.Parent := Tool;
-  LblPath.Caption := 'Ổ đĩa / thư mục';
+  LblPath.Caption := _('Ổ đĩa / thư mục');
   LblPath.Font.Name := UIFontHead;
   LblPath.Font.Style := [fsBold];
   LblPath.Font.Color := ClrText;
@@ -427,21 +459,21 @@ begin
   CbPath.Text := FSettings.LastPath;
   CbPath.OnKeyDown := @CbPathKeyDown;
   CbPath.OnChange := @PathTextChanged;
-  CbPath.Hint := 'Gõ hoặc dán đường dẫn (VD D:\Data, \\maychu\share) rồi Enter';
+  CbPath.Hint := _('Gõ hoặc dán đường dẫn (VD D:\Data, \\maychu\share) rồi Enter');
   CbPath.ShowHint := True;
 
   BtnDrives := TTfaButton.Create(Self);
   BtnDrives.Parent := Tool;
   BtnDrives.Icon := 'hard-drive';
-  BtnDrives.Caption := 'Ổ đĩa';
-  BtnDrives.Hint := 'Chọn nhanh ổ đĩa trên máy';
+  BtnDrives.Caption := _('Ổ đĩa');
+  BtnDrives.Hint := _('Chọn nhanh ổ đĩa trên máy');
   BtnDrives.ShowHint := True;
   BtnDrives.OnClick := @BtnDrivesClick;
 
   BtnBrowse := TTfaButton.Create(Self);
   BtnBrowse.Parent := Tool;
   BtnBrowse.Icon := 'folder-open';
-  BtnBrowse.Caption := 'Chọn thư mục…';
+  BtnBrowse.Caption := _('Chọn thư mục…');
   BtnBrowse.OnClick := @BtnBrowseClick;
 
   BtnScan := TTfaButton.Create(Self);
@@ -449,15 +481,15 @@ begin
   BtnScan.Kind := bkPrimary;
   BtnScan.Upper := True;
   BtnScan.Icon := 'play';
-  BtnScan.Caption := 'Quét';
-  BtnScan.Hint := 'Quét dung lượng (F5)';
+  BtnScan.Caption := _('Quét');
+  BtnScan.Hint := _('Quét dung lượng (F5)');
   BtnScan.ShowHint := True;
   BtnScan.OnClick := @BtnScanClick;
 
   BtnStop := TTfaButton.Create(Self);
   BtnStop.Parent := Tool;
   BtnStop.Icon := 'square';
-  BtnStop.Caption := 'Dừng';
+  BtnStop.Caption := _('Dừng');
   BtnStop.Enabled := False;
   BtnStop.OnClick := @BtnStopClick;
 
@@ -479,13 +511,13 @@ begin
   LblSum.Font.Style := [fsBold];
   LblSum.Font.Size := FS(11);
   LblSum.Font.Color := ClrInk;
-  LblSum.Caption := 'Chưa quét';
+  LblSum.Caption := _('Chưa quét');
 
   LblSum2 := TLabel.Create(Self);
   LblSum2.ShowAccelChar := False;
   LblSum2.Parent := InfoBar;
   LblSum2.Font.Color := ClrMuted;
-  LblSum2.Caption := 'Chọn ổ đĩa hoặc thư mục rồi bấm QUÉT.';
+  LblSum2.Caption := _('Chọn ổ đĩa hoặc thư mục rồi bấm QUÉT.');
 
   Usage := TTfaUsageBar.Create(Self);
   Usage.Parent := InfoBar;
@@ -504,7 +536,7 @@ begin
   LblStatus.ShowAccelChar := False;
   LblStatus.Parent := StatusBar;
   LblStatus.Font.Color := ClrText;
-  LblStatus.Caption := 'Sẵn sàng';
+  LblStatus.Caption := _('Sẵn sàng');
 
   Prog := TProgressBar.Create(Self);
   Prog.Parent := StatusBar;
@@ -520,25 +552,25 @@ begin
   Pages.BorderSpacing.Top := 0;
 
   TsTree := Pages.AddTabSheet;
-  TsTree.Caption := 'Cây thư mục';
+  TsTree.Caption := _('Cây thư mục');
   TsTree.ImageIndex := 0;
   TsUnits := Pages.AddTabSheet;
-  TsUnits.Caption := 'Đơn vị báo cáo';
+  TsUnits.Caption := _('Đơn vị báo cáo');
   TsUnits.ImageIndex := 6;
   TsFiles := Pages.AddTabSheet;
-  TsFiles.Caption := 'File lớn nhất';
+  TsFiles.Caption := _('File lớn nhất');
   TsFiles.ImageIndex := 1;
   TsTypes := Pages.AddTabSheet;
-  TsTypes.Caption := 'Theo loại file';
+  TsTypes.Caption := _('Theo loại file');
   TsTypes.ImageIndex := 2;
   TsAges := Pages.AddTabSheet;
-  TsAges.Caption := 'Theo tuổi file';
+  TsAges.Caption := _('Theo tuổi file');
   TsAges.ImageIndex := 3;
   TsDenied := Pages.AddTabSheet;
-  TsDenied.Caption := 'Không đọc được';
+  TsDenied.Caption := _('Không đọc được');
   TsDenied.ImageIndex := 4;
   TsPerm := Pages.AddTabSheet;
-  TsPerm.Caption := 'Phân quyền';
+  TsPerm.Caption := _('Phân quyền');
   TsPerm.ImageIndex := 5;
 
   // thẻ cây
@@ -551,14 +583,14 @@ begin
 
   ChkFiles := TCheckBox.Create(Self);
   ChkFiles.Parent := TreeBar;
-  ChkFiles.Caption := 'Hiện file trong cây';
+  ChkFiles.Caption := _('Hiện file trong cây');
   ChkFiles.Checked := FSettings.ShowFiles;
   ChkFiles.SetBounds(S(8), S(6), S(160), S(20));
   ChkFiles.OnChange := @ChkFilesChange;
 
   ChkShell := TCheckBox.Create(Self);
   ChkShell.Parent := TreeBar;
-  ChkShell.Caption := 'Menu chuột phải của Windows';
+  ChkShell.Caption := _('Menu chuột phải của Windows');
   ChkShell.Checked := FSettings.ShellMenu;
   ChkShell.SetBounds(S(176), S(6), S(220), S(20));
   ChkShell.OnChange := @ChkShellChange;
@@ -570,18 +602,18 @@ begin
   LblHint.ShowAccelChar := False;
   LblHint.Parent := TreeBar;
   LblHint.Font.Color := ClrMuted;
-  LblHint.Caption := 'Chuột phải: công cụ + menu Windows · Shift+chuột phải: thêm lệnh · Del: xoá vào Thùng rác · F5: quét lại';
+  LblHint.Caption := _('Chuột phải: công cụ + menu Windows · Shift+chuột phải: thêm lệnh · Del: xoá vào Thùng rác · F5: quét lại');
   LblHint.SetBounds(S(404), S(8), S(700), S(18));
 
   Tree := NewTree(TsTree, True);
   Tree.Images := TreeImages;
-  AddCol(Tree, 'Tên', 340, False);
-  AddCol(Tree, 'Dung lượng', 100, True);
-  AddCol(Tree, 'Trên đĩa', 96, True);
-  AddCol(Tree, '% thư mục cha', 150, True);
-  AddCol(Tree, 'Số file', 84, True);
-  AddCol(Tree, 'Thư mục con', 92, True);
-  AddCol(Tree, 'Sửa gần nhất', 128, True);
+  AddCol(Tree, _('Tên'), 340, False);
+  AddCol(Tree, _('Dung lượng'), 100, True);
+  AddCol(Tree, _('Trên đĩa'), 96, True);
+  AddCol(Tree, _('% thư mục cha'), 150, True);
+  AddCol(Tree, _('Số file'), 84, True);
+  AddCol(Tree, _('Thư mục con'), 92, True);
+  AddCol(Tree, _('Sửa gần nhất'), 128, True);
   Tree.Header.MainColumn := 0;
   Tree.Header.AutoSizeIndex := 0;
   Tree.Header.Options := Tree.Header.Options + [hoAutoResize];
@@ -605,7 +637,7 @@ begin
   UnitsBar.OnResize := @LayoutUnitsBar;
   lbl := TLabel.Create(Self);
   lbl.Parent := UnitsBar;
-  lbl.Caption := 'Hồ sơ';
+  lbl.Caption := _('Hồ sơ');
   lbl.Font.Name := UIFontHead;
   lbl.Font.Style := [fsBold];
   lbl.SetBounds(S(8), S(12), S(50), S(18));
@@ -617,7 +649,7 @@ begin
   BtnUnitEdit := TTfaButton.Create(Self);
   BtnUnitEdit.Parent := UnitsBar;
   BtnUnitEdit.Icon := 'pencil';
-  BtnUnitEdit.Caption := 'Sửa đơn vị…';
+  BtnUnitEdit.Caption := _('Sửa đơn vị…');
   BtnUnitEdit.SetBounds(S(290), S(5), S(130), S(30));
   BtnUnitEdit.OnClick := @UnitEditClick;
   LblUnits := TLabel.Create(Self);
@@ -630,15 +662,15 @@ begin
   LvUnits := NewTree(TsUnits, False);
   LvUnits.Tag := 5;
   LvUnits.Images := TreeImages;
-  AddCol(LvUnits, 'Đơn vị', 300, False);
-  AddCol(LvUnits, 'Dung lượng', 100, True);
-  AddCol(LvUnits, '% tổng', 170, True);
-  AddCol(LvUnits, 'Số file', 90, True);
-  AddCol(LvUnits, 'Thư mục con', 92, True);
-  AddCol(LvUnits, 'File cũ', 110, True);
-  AddCol(LvUnits, 'Sửa gần nhất', 128, True);
-  AddCol(LvUnits, 'Nhóm', 130, False);
-  AddCol(LvUnits, 'So với lần trước', 120, True);
+  AddCol(LvUnits, _('Đơn vị'), 300, False);
+  AddCol(LvUnits, _('Dung lượng'), 100, True);
+  AddCol(LvUnits, _('% tổng'), 170, True);
+  AddCol(LvUnits, _('Số file'), 90, True);
+  AddCol(LvUnits, _('Thư mục con'), 92, True);
+  AddCol(LvUnits, _('File cũ'), 110, True);
+  AddCol(LvUnits, _('Sửa gần nhất'), 128, True);
+  AddCol(LvUnits, _('Nhóm'), 130, False);
+  AddCol(LvUnits, _('So với lần trước'), 120, True);
   LvUnits.Header.SortColumn := 1;
   LvUnits.OnInitNode := @ListInitNode;
   LvUnits.OnGetText := @ListGetText;
@@ -652,11 +684,11 @@ begin
   LvFiles := NewTree(TsFiles, False);
   LvFiles.Tag := 1;
   LvFiles.Images := TreeImages;
-  AddCol(LvFiles, 'Tên file', 300, False);
-  AddCol(LvFiles, 'Dung lượng', 100, True);
-  AddCol(LvFiles, 'Trên đĩa', 96, True);
-  AddCol(LvFiles, 'Sửa lần cuối', 128, True);
-  AddCol(LvFiles, 'Thư mục', 420, False);
+  AddCol(LvFiles, _('Tên file'), 300, False);
+  AddCol(LvFiles, _('Dung lượng'), 100, True);
+  AddCol(LvFiles, _('Trên đĩa'), 96, True);
+  AddCol(LvFiles, _('Sửa lần cuối'), 128, True);
+  AddCol(LvFiles, _('Thư mục'), 420, False);
   LvFiles.Header.SortColumn := 1;
   LvFiles.OnInitNode := @ListInitNode;
   LvFiles.OnGetText := @ListGetText;
@@ -667,11 +699,11 @@ begin
   // thẻ loại file
   LvTypes := NewTree(TsTypes, False);
   LvTypes.Tag := 2;
-  AddCol(LvTypes, 'Đuôi file', 140, False);
-  AddCol(LvTypes, 'Nhóm', 150, False);
-  AddCol(LvTypes, 'Số file', 100, True);
-  AddCol(LvTypes, 'Dung lượng', 110, True);
-  AddCol(LvTypes, 'Tỷ trọng', 260, True);
+  AddCol(LvTypes, _('Đuôi file'), 140, False);
+  AddCol(LvTypes, _('Nhóm'), 150, False);
+  AddCol(LvTypes, _('Số file'), 100, True);
+  AddCol(LvTypes, _('Dung lượng'), 110, True);
+  AddCol(LvTypes, _('Tỷ trọng'), 260, True);
   LvTypes.Header.SortColumn := 3;
   LvTypes.TreeOptions.SelectionOptions := [toFullRowSelect];
   LvTypes.OnInitNode := @ListInitNode;
@@ -682,10 +714,10 @@ begin
   // thẻ tuổi file
   LvAges := NewTree(TsAges, False);
   LvAges.Tag := 3;
-  AddCol(LvAges, 'Lần sửa cuối', 180, False);
-  AddCol(LvAges, 'Số file', 100, True);
-  AddCol(LvAges, 'Dung lượng', 110, True);
-  AddCol(LvAges, 'Tỷ trọng', 320, True);
+  AddCol(LvAges, _('Lần sửa cuối'), 180, False);
+  AddCol(LvAges, _('Số file'), 100, True);
+  AddCol(LvAges, _('Dung lượng'), 110, True);
+  AddCol(LvAges, _('Tỷ trọng'), 320, True);
   LvAges.Header.SortColumn := -1;
   LvAges.TreeOptions.SelectionOptions := [toFullRowSelect];
   LvAges.TreeOptions.AutoOptions := LvAges.TreeOptions.AutoOptions - [toAutoSort];
@@ -698,8 +730,8 @@ begin
   LvDenied := NewTree(TsDenied, False);
   LvDenied.Tag := 4;
   LvDenied.Images := TreeImages;
-  AddCol(LvDenied, 'Thư mục', 600, False);
-  AddCol(LvDenied, 'Lý do', 260, False);
+  AddCol(LvDenied, _('Thư mục'), 600, False);
+  AddCol(LvDenied, _('Lý do'), 260, False);
   LvDenied.Header.SortColumn := 0;
   LvDenied.Header.SortDirection := sdAscending;
   LvDenied.OnInitNode := @ListInitNode;
@@ -732,16 +764,16 @@ begin
   begin
     BtnAdmin.Kind := bkOk;
     BtnAdmin.Icon := 'shield-check';
-    BtnAdmin.Caption := 'Quyền Admin';
-    BtnAdmin.Hint := 'Đang chạy quyền Admin (đã bật SeBackupPrivilege – đọc được thư mục bị chặn quyền)';
+    BtnAdmin.Caption := _('Quyền Admin');
+    BtnAdmin.Hint := _('Đang chạy quyền Admin (đã bật SeBackupPrivilege – đọc được thư mục bị chặn quyền)');
     BtnAdmin.Cursor := crDefault;
   end
   else
   begin
     BtnAdmin.Kind := bkWarn;
     BtnAdmin.Icon := 'shield-alert';
-    BtnAdmin.Caption := 'Chạy quyền Admin';
-    BtnAdmin.Hint := 'Mở lại với quyền Admin để đọc cả thư mục hệ thống / bị chặn quyền';
+    BtnAdmin.Caption := _('Chạy quyền Admin');
+    BtnAdmin.Hint := _('Mở lại với quyền Admin để đọc cả thư mục hệ thống / bị chặn quyền');
   end;
   {$IFNDEF WINDOWS}
   BtnAdmin.Visible := IsElevated;
@@ -763,6 +795,10 @@ begin
   BtnZoom.FitWidth;
   Dec(x, BtnZoom.Width + S(4));
   BtnZoom.SetBounds(x, y, BtnZoom.Width, h);
+  BtnLang.Height := h;
+  BtnLang.FitWidth;
+  Dec(x, BtnLang.Width + S(4));
+  BtnLang.SetBounds(x, y, BtnLang.Width, h);
   BtnExport.Height := h;
   BtnExport.FitWidth;
   Dec(x, BtnExport.Width + S(8));
@@ -944,12 +980,12 @@ begin
   p := NormalizeScanPath(APath);
   if p = '' then
   begin
-    MessageDlg(AppName, 'Hãy nhập hoặc chọn ổ đĩa / thư mục cần quét.', mtInformation, [mbOK], 0);
+    MessageDlg(AppName, _('Hãy nhập hoặc chọn ổ đĩa / thư mục cần quét.'), mtInformation, [mbOK], 0);
     Exit;
   end;
   if not DirectoryExists(p) then
   begin
-    MessageDlg(AppName, 'Không tìm thấy hoặc không mở được:' + LineEnding + p, mtWarning, [mbOK], 0);
+    MessageDlg(AppName, _('Không tìm thấy hoặc không mở được:') + LineEnding + p, mtWarning, [mbOK], 0);
     Exit;
   end;
   CbPath.Text := p;
@@ -959,7 +995,7 @@ begin
   CbPath.Text := p;
   ClearResults;
   UpdateDrive(p);
-  LblSum.Caption := 'Đang quét…';
+  LblSum.Caption := _('Đang quét…');
   LblSum2.Caption := p;
   opt := DefaultScanOptions;
   opt.Threads := FSettings.Threads;
@@ -976,7 +1012,7 @@ begin
     FJob.Cancel;
   if FRescanJob <> nil then
     FRescanJob.Cancel;
-  LblStatus.Caption := 'Đang dừng…';
+  LblStatus.Caption := _('Đang dừng…');
 end;
 
 procedure TMainForm.TimerTick(Sender: TObject);
@@ -1000,11 +1036,11 @@ begin
       RescanFinished;
     Exit;
   end;
-  LblStatus.Caption := Format('Đang quét: %s file · %s thư mục · %s · %s – %s',
+  LblStatus.Caption := Format(_('Đang quét: %s file · %s thư mục · %s · %s – %s'),
     [FmtInt(j.FilesScanned), FmtInt(j.DirsScanned), FmtSize(j.BytesScanned), FmtDuration(j.ElapsedMs),
     j.CurrentPath]);
   if j = FJob then
-    LblSum.Caption := 'Đang quét… ' + FmtSize(j.BytesScanned);
+    LblSum.Caption := _('Đang quét… ') + FmtSize(j.BytesScanned);
 end;
 
 procedure TMainForm.ScanFinished;
@@ -1022,8 +1058,8 @@ begin
     FPrevSnap := FindPrevSnapshot(FRoot.FullPath, FInfo.ScanEnd);
   if (dfError in FRoot.Flags) and (FRoot.DirCount = 0) and (FRoot.FileCount = 0) then
   begin
-    LblStatus.Caption := 'Không đọc được ' + FRoot.FullPath + ' – ' + ErrorText(FRoot.ErrorCode);
-    MessageDlg(AppName, 'Không đọc được ' + FRoot.FullPath + LineEnding + ErrorText(FRoot.ErrorCode), mtError, [mbOK], 0);
+    LblStatus.Caption := _('Không đọc được ') + FRoot.FullPath + ' – ' + ErrorText(FRoot.ErrorCode);
+    MessageDlg(AppName, _('Không đọc được ') + FRoot.FullPath + LineEnding + ErrorText(FRoot.ErrorCode), mtError, [mbOK], 0);
   end;
   FillResults;
   // lưu lần quét này vào lịch sử (trên máy) để lần sau so sánh
@@ -1031,9 +1067,9 @@ begin
     SaveSnapshot(FRoot, FUnits, FInfo.ScanEnd);
   DemoStep;
   if FInfo.Partial then
-    LblStatus.Caption := Format('Đã dừng sau %s – số liệu chưa đầy đủ.', [FmtDuration(FInfo.ScanMs)])
+    LblStatus.Caption := Format(_('Đã dừng sau %s – số liệu chưa đầy đủ.'), [FmtDuration(FInfo.ScanMs)])
   else
-    LblStatus.Caption := Format('Hoàn tất quét trong %s · %s · %s file · %s thư mục · %s thư mục không đọc được',
+    LblStatus.Caption := Format(_('Hoàn tất quét trong %s · %s · %s file · %s thư mục · %s thư mục không đọc được'),
       [FmtDuration(FInfo.ScanMs), FmtSize(FRoot.TotalSize), FmtInt(FRoot.TotalFiles), FmtInt(FRoot.TotalDirs),
       FmtInt(FRoot.DeniedCount)]);
 end;
@@ -1076,12 +1112,12 @@ begin
   else if d = 'head' then
   begin
     hd := FSettings.PermHead;
-    hd.Subtitle := 'Kỳ báo cáo: Quý {quarter}/{year}';
+    hd.Subtitle := _('Kỳ báo cáo: Quý {quarter}/{year}');
     hd.DocNo := 'PQ-{year}-01/CNTT';
-    hd.Classif := 'Nội bộ';
-    hd.Recipient := 'Ban Giám đốc';
+    hd.Classif := _('Nội bộ');
+    hd.Recipient := _('Ban Giám đốc');
     hd.DateFmt := 2;
-    hd.Footer := 'Tài liệu nội bộ – không phát tán';
+    hd.Footer := _('Tài liệu nội bộ – không phát tán');
     EditReportHead(Self, hd, PermRoot);
   end
   else if d = 'folderpick' then
@@ -1135,8 +1171,8 @@ begin
   LvTypes.RootNodeCount := Length(FTypes);
   LvAges.RootNodeCount := Length(FAges);
   LvDenied.RootNodeCount := FDenied.Count;
-  TsFiles.Caption := Format('File lớn nhất (%s)', [FmtInt(Length(FTopRefs))]);
-  TsDenied.Caption := Format('Không đọc được (%s)', [FmtInt(FDenied.Count)]);
+  TsFiles.Caption := Format(_('File lớn nhất (%s)'), [FmtInt(Length(FTopRefs))]);
+  TsDenied.Caption := Format(_('Không đọc được (%s)'), [FmtInt(FDenied.Count)]);
   RefreshUnits;
 end;
 
@@ -1146,14 +1182,14 @@ var
 begin
   if FRoot = nil then
     Exit;
-  LblSum.Caption := Format('%s  ·  %s file  ·  %s thư mục', [FmtSize(FRoot.TotalSize), FmtInt(FRoot.TotalFiles),
+  LblSum.Caption := Format(_('%s  ·  %s file  ·  %s thư mục'), [FmtSize(FRoot.TotalSize), FmtInt(FRoot.TotalFiles),
     FmtInt(FRoot.TotalDirs)]);
-  s := 'Trên đĩa ' + FmtSize(FRoot.TotalAlloc) + ' · quét ' + FmtDuration(FInfo.ScanMs) + ' lúc ' +
-    FormatDateTime('hh:nn dd/mm/yyyy', FInfo.ScanEnd);
+  s := _('Trên đĩa ') + FmtSize(FRoot.TotalAlloc) + _(' · quét ') + FmtDuration(FInfo.ScanMs) + _(' lúc ') +
+    FmtDate(FInfo.ScanEnd);
   if FRoot.DeniedCount > 0 then
-    s := s + ' · ' + FmtInt(FRoot.DeniedCount) + ' thư mục không đọc được';
+    s := s + ' · ' + FmtInt(FRoot.DeniedCount) + _(' thư mục không đọc được');
   if FInfo.Partial then
-    s := s + ' · ĐÃ DỪNG GIỮA CHỪNG';
+    s := s + _(' · ĐÃ DỪNG GIỮA CHỪNG');
   LblSum2.Caption := s;
 end;
 
@@ -1164,7 +1200,7 @@ var
 begin
   p := NormalizeScanPath(APath);
   if (p <> '') and GetDiskSpace(p, t, f) and (t > 0) then
-    Usage.SetData((t - f) * 100.0 / t, Format('Ổ %s · đã dùng %s / %s · còn trống %s',
+    Usage.SetData((t - f) * 100.0 / t, Format(_('Ổ %s · đã dùng %s / %s · còn trống %s'),
       [PathRoot(p), FmtSize(t - f), FmtSize(t), FmtSize(f)]), 85)
   else
     Usage.ClearData('');
@@ -1269,9 +1305,9 @@ begin
             else
               CellText := Name;
             if dfDenied in Flags then
-              CellText := CellText + '  (không có quyền)'
+              CellText := CellText + _('  (không có quyền)')
             else if dfReparse in Flags then
-              CellText := CellText + '  (liên kết – bỏ qua)'
+              CellText := CellText + _('  (liên kết – bỏ qua)')
             else if dfError in Flags then
               CellText := CellText + '  (' + ErrorText(ErrorCode) + ')';
           end;
@@ -1572,11 +1608,11 @@ begin
       case Column of
         0:
           if IsRest then
-            CellText := 'Phần còn lại (không thuộc đơn vị nào)'
+            CellText := _('Phần còn lại (không thuộc đơn vị nào)')
           else if Missing then
-            CellText := UnitLabel(FUnits[i]) + '  (không tìm thấy ' + Name + ')'
+            CellText := UnitLabel(FUnits[i]) + _('  (không tìm thấy ') + Name + ')'
           else if Denied > 0 then
-            CellText := UnitLabel(FUnits[i]) + Format('  (%s thư mục không đọc được)', [FmtInt(Denied)])
+            CellText := UnitLabel(FUnits[i]) + Format(_('  (%s thư mục không đọc được)'), [FmtInt(Denied)])
           else if Title <> '' then
             CellText := Title + '   ·   ' + Name
           else
@@ -1588,7 +1624,7 @@ begin
         5: if OldSize > 0 then CellText := FmtSize(OldSize);
         6: CellText := FmtDate(MTime);
         7: CellText := Group;
-        8: if HasDelta then CellText := FmtSizeDelta(Delta) else if (FPrevSnap <> '') and not Missing then CellText := 'mới';
+        8: if HasDelta then CellText := FmtSizeDelta(Delta) else if (FPrevSnap <> '') and not Missing then CellText := _('mới');
       end;
   end
   else if Sender = LvDenied then
@@ -1777,34 +1813,34 @@ begin
   if Length(items) = 1 then
   begin
     if oneDir then
-      AddSpec(spec, cmOpen, 'Mở thư mục', 'folder-open', 'D', True, True)
+      AddSpec(spec, cmOpen, _('Mở thư mục'), 'folder-open', 'D', True, True)
     else
-      AddSpec(spec, cmOpen, 'Mở file', 'external-link', 'D', True, True);
-    AddSpec(spec, cmReveal, 'Hiện trong Explorer', 'folder-search');
+      AddSpec(spec, cmOpen, _('Mở file'), 'external-link', 'D', True, True);
+    AddSpec(spec, cmReveal, _('Hiện trong Explorer'), 'folder-search');
   end;
-  AddSpec(spec, cmCopyPath, 'Sao chép đường dẫn', 'copy');
+  AddSpec(spec, cmCopyPath, _('Sao chép đường dẫn'), 'copy');
   AddSep(spec);
   if oneDir then
   begin
-    AddSpec(spec, cmScanHere, 'Quét thư mục này (làm gốc)', 'scan-search');
-    AddSpec(spec, cmRescan, 'Quét lại nhánh này', 'refresh-cw', 'D', FRescanJob = nil);
-    AddSpec(spec, cmReport, 'Xuất báo cáo thư mục này…', 'file-down');
+    AddSpec(spec, cmScanHere, _('Quét thư mục này (làm gốc)'), 'scan-search');
+    AddSpec(spec, cmRescan, _('Quét lại nhánh này'), 'refresh-cw', 'D', FRescanJob = nil);
+    AddSpec(spec, cmReport, _('Xuất báo cáo thư mục này…'), 'file-down');
     if (items[0].Dir.Parent <> nil) and (Src = Tree) then
     begin
-      AddSpec(spec, cmUnitAdd, 'Đặt làm đơn vị báo cáo', 'building-2');
+      AddSpec(spec, cmUnitAdd, _('Đặt làm đơn vị báo cáo'), 'building-2');
       if items[0].Dir.DirCount > 0 then
-        AddSpec(spec, cmUnitChildren, 'Đặt các thư mục con làm đơn vị', 'network');
+        AddSpec(spec, cmUnitChildren, _('Đặt các thư mục con làm đơn vị'), 'network');
     end;
     {$IFDEF WINDOWS}
-    AddSpec(spec, cmCmd, 'Mở CMD tại đây', 'terminal');
-    AddSpec(spec, cmPowerShell, 'Mở PowerShell tại đây', 'square-terminal');
+    AddSpec(spec, cmCmd, _('Mở CMD tại đây'), 'terminal');
+    AddSpec(spec, cmPowerShell, _('Mở PowerShell tại đây'), 'square-terminal');
     {$ENDIF}
     AddSep(spec);
   end;
   if Src <> LvDenied then
   begin
-    AddSpec(spec, cmRecycle, 'Xoá vào Thùng rác' + #9 + 'Del', 'trash-2', 'D', not hasRoot);
-    AddSpec(spec, cmDelete, 'Xoá vĩnh viễn…' + #9 + 'Shift+Del', 'trash-2', 'R', not hasRoot);
+    AddSpec(spec, cmRecycle, _('Xoá vào Thùng rác') + #9 + 'Del', 'trash-2', 'D', not hasRoot);
+    AddSpec(spec, cmDelete, _('Xoá vĩnh viễn…') + #9 + 'Shift+Del', 'trash-2', 'R', not hasRoot);
   end;
   if anyFile then; // (để dành: mục riêng cho file)
   paths := TStringList.Create;
@@ -1854,7 +1890,7 @@ begin
           s := s + Items[i].Path;
         end;
         Clipboard.AsText := s;
-        LblStatus.Caption := 'Đã sao chép đường dẫn.';
+        LblStatus.Caption := _('Đã sao chép đường dẫn.');
       end;
     cmScanHere: StartScan(Items[0].Path);
     cmRescan: RescanBranch(Items[0].Dir);
@@ -1976,7 +2012,7 @@ begin
   begin
     if (Items[i].Kind = nkDir) and (Items[i].Dir.Parent = nil) then
     begin
-      MessageDlg(AppName, 'Không xoá thư mục gốc đang quét.', mtInformation, [mbOK], 0);
+      MessageDlg(AppName, _('Không xoá thư mục gốc đang quét.'), mtInformation, [mbOK], 0);
       Exit;
     end;
     if Items[i].Kind = nkFile then
@@ -1994,20 +2030,20 @@ begin
   if Length(Items) = 1 then
     msg := Items[0].Path
   else
-    msg := Format('%d thư mục, %d file', [nd, nf]);
-  msg := msg + LineEnding + 'Dung lượng: ' + FmtSize(total);
+    msg := Format(_('%d thư mục, %d file'), [nd, nf]);
+  msg := msg + LineEnding + _('Dung lượng: ') + FmtSize(total);
   if Permanent then
   begin
-    if QuestionDlg('Xoá vĩnh viễn', 'XOÁ VĨNH VIỄN (không vào Thùng rác, không khôi phục được):' + LineEnding +
-      LineEnding + msg, mtWarning, [mrYes, 'Xoá vĩnh viễn', mrCancel, 'Huỷ', 'IsDefault'], 0) <> mrYes then
+    if QuestionDlg(_('Xoá vĩnh viễn'), _('XOÁ VĨNH VIỄN (không vào Thùng rác, không khôi phục được):') + LineEnding +
+      LineEnding + msg, mtWarning, [mrYes, _('Xoá vĩnh viễn'), mrCancel, _('Huỷ'), 'IsDefault'], 0) <> mrYes then
       Exit;
   end
   else
   begin
     if net then
-      msg := msg + LineEnding + LineEnding + 'Lưu ý: ổ mạng không có Thùng rác – Windows sẽ hỏi xoá vĩnh viễn.';
-    if QuestionDlg('Xoá vào Thùng rác', 'Chuyển vào Thùng rác:' + LineEnding + LineEnding + msg, mtConfirmation,
-      [mrYes, 'Xoá vào Thùng rác', mrCancel, 'Huỷ', 'IsDefault'], 0) <> mrYes then
+      msg := msg + LineEnding + LineEnding + _('Lưu ý: ổ mạng không có Thùng rác – Windows sẽ hỏi xoá vĩnh viễn.');
+    if QuestionDlg(_('Xoá vào Thùng rác'), _('Chuyển vào Thùng rác:') + LineEnding + LineEnding + msg, mtConfirmation,
+      [mrYes, _('Xoá vào Thùng rác'), mrCancel, _('Huỷ'), 'IsDefault'], 0) <> mrYes then
       Exit;
   end;
   paths := TStringList.Create;
@@ -2156,7 +2192,7 @@ begin
   UpdateDrive(CbPath.Text);
   Tree.Invalidate;
   if removed > 0 then
-    LblStatus.Caption := Format('Đã xoá %d mục khỏi kết quả.', [removed]);
+    LblStatus.Caption := Format(_('Đã xoá %d mục khỏi kết quả.'), [removed]);
 end;
 
 procedure TMainForm.CheckTimerTick(Sender: TObject);
@@ -2227,7 +2263,7 @@ begin
   RefreshDerived;
   UpdateSummary;
   Tree.Invalidate;
-  LblStatus.Caption := 'Đã quét lại ' + FRescanTarget.FullPath + ' – ' + FmtSize(FRescanTarget.TotalSize);
+  LblStatus.Caption := _('Đã quét lại ') + FRescanTarget.FullPath + ' – ' + FmtSize(FRescanTarget.TotalSize);
   FRescanTarget := nil;
 end;
 
@@ -2293,7 +2329,7 @@ begin
   if p = nil then
     Exit;
   if Trim(p.Units) = '' then
-    LblUnits.Caption := 'Hồ sơ này chưa có đơn vị báo cáo – bấm "Sửa đơn vị…" hoặc chuột phải thư mục › Đặt làm đơn vị báo cáo.'
+    LblUnits.Caption := _('Hồ sơ này chưa có đơn vị báo cáo – bấm "Sửa đơn vị…" hoặc chuột phải thư mục › Đặt làm đơn vị báo cáo.')
   else
   begin
     map := ParseUnitSpec(p.Units);
@@ -2301,7 +2337,7 @@ begin
     for k := 0 to High(map) do
     begin
       if map[k].Path = '*' then
-        u := '* (mọi thư mục cấp 1)'
+        u := _('* (mọi thư mục cấp 1)')
       else if map[k].Title <> '' then
         u := map[k].Title
       else
@@ -2310,17 +2346,17 @@ begin
         u := u + ' [' + map[k].Group + ']';
       t := t + IfThen(t <> '', '  ·  ') + u;
     end;
-    LblUnits.Caption := 'Đơn vị: ' + t + IfThen(p.SecUnits, '', '   (chưa bật trong báo cáo)');
+    LblUnits.Caption := _('Đơn vị: ') + t + IfThen(p.SecUnits, '', _('   (chưa bật trong báo cáo)'));
   end;
   if (FRoot = nil) or (Trim(p.Units) = '') then
   begin
-    TsUnits.Caption := 'Đơn vị báo cáo';
+    TsUnits.Caption := _('Đơn vị báo cáo');
     Exit;
   end;
   FUnits := ComputeUnits(FRoot, p.Units, p.UnitsRest, Now - Max(1, p.OldYears) * 365.25);
   ApplyUnitDeltas(FUnits, FPrevSnap);
   LvUnits.RootNodeCount := Length(FUnits);
-  TsUnits.Caption := Format('Đơn vị báo cáo (%d)', [Length(FUnits)]);
+  TsUnits.Caption := Format(_('Đơn vị báo cáo (%d)'), [Length(FUnits)]);
 end;
 
 procedure TMainForm.UnitProfChange(Sender: TObject);
@@ -2379,10 +2415,10 @@ begin
     FProfiles.SaveAll;
   except
     on E: Exception do
-      MessageDlg(AppName, 'Không lưu được hồ sơ: ' + E.Message, mtError, [mbOK], 0);
+      MessageDlg(AppName, _('Không lưu được hồ sơ: ') + E.Message, mtError, [mbOK], 0);
   end;
   RefreshUnits;
-  LblStatus.Caption := Format('Đã thêm "%s" vào đơn vị báo cáo của hồ sơ "%s".', [rel, p.Name]);
+  LblStatus.Caption := Format(_('Đã thêm "%s" vào đơn vị báo cáo của hồ sơ "%s".'), [rel, p.Name]);
 end;
 
 { ---------------- nút ---------------- }
@@ -2403,7 +2439,7 @@ var
 begin
   dlg := TSelectDirectoryDialog.Create(Self);
   try
-    dlg.Title := 'Chọn thư mục cần quét';
+    dlg.Title := _('Chọn thư mục cần quét');
     if DirectoryExists(NormalizeScanPath(CbPath.Text)) then
       dlg.InitialDir := NormalizeScanPath(CbPath.Text);
     if dlg.Execute then
@@ -2433,7 +2469,7 @@ begin
     if drives[i].Lbl <> '' then
       s := s + '  ' + drives[i].Lbl;
     if drives[i].Total > 0 then
-      s := s + Format('   (%s – trống %s / %s)', [drives[i].Kind, FmtSize(drives[i].Free), FmtSize(drives[i].Total)])
+      s := s + Format(_('   (%s – trống %s / %s)'), [drives[i].Kind, FmtSize(drives[i].Free), FmtSize(drives[i].Total)])
     else if drives[i].Kind <> '' then
       s := s + '   (' + drives[i].Kind + ')';
     mi.Caption := s;
@@ -2466,7 +2502,7 @@ begin
   if RelaunchAsAdmin(par) then
     Close
   else
-    MessageDlg(AppName, 'Không mở lại được với quyền Admin (đã huỷ hoặc tài khoản không có quyền).',
+    MessageDlg(AppName, _('Không mở lại được với quyền Admin (đã huỷ hoặc tài khoản không có quyền).'),
       mtWarning, [mbOK], 0);
 end;
 
@@ -2488,7 +2524,7 @@ var
 begin
   if FRoot = nil then
   begin
-    MessageDlg(AppName, 'Hãy quét một ổ đĩa / thư mục trước khi xuất báo cáo.', mtInformation, [mbOK], 0);
+    MessageDlg(AppName, _('Hãy quét một ổ đĩa / thư mục trước khi xuất báo cáo.'), mtInformation, [mbOK], 0);
     Exit;
   end;
   d := FRoot;
@@ -2514,6 +2550,35 @@ begin
   ZoomMenu.PopUp(p.X, p.Y);
 end;
 
+procedure TMainForm.BtnLangClick(Sender: TObject);
+var
+  p: TPoint;
+begin
+  p := BtnLang.ClientToScreen(Point(0, BtnLang.Height));
+  LangMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.LangItemClick(Sender: TObject);
+var
+  code: string;
+  i: Integer;
+begin
+  if TMenuItem(Sender).Tag < 0 then
+    code := 'auto'
+  else
+    code := FLangCodes[TMenuItem(Sender).Tag];
+  if SameText(code, FSettings.Lang) then
+    Exit;
+  FSettings.Lang := code;
+  FSettings.Save;
+  for i := 0 to LangMenu.Items.Count - 1 do
+    LangMenu.Items[i].Checked := LangMenu.Items[i] = TMenuItem(Sender);
+  if MessageDlg(_('Ngôn ngữ mới sẽ áp dụng khi mở lại tFolderAudit.') + LineEnding +
+    _('Mở lại ngay? (kết quả quét đang xem sẽ đóng)'), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    if RelaunchSelf then
+      Close;
+end;
+
 procedure TMainForm.ZoomItemClick(Sender: TObject);
 var
   z, i: Integer;
@@ -2525,8 +2590,8 @@ begin
   FSettings.Save;
   for i := 0 to ZoomMenu.Items.Count - 1 do
     ZoomMenu.Items[i].Checked := ZoomMenu.Items[i].Tag = z;
-  if MessageDlg('Cỡ chữ ' + IntToStr(z) + '% sẽ áp dụng khi mở lại tFolderAudit.' + LineEnding +
-    'Mở lại ngay? (kết quả quét đang xem sẽ đóng)', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+  if MessageDlg(_('Cỡ chữ ') + IntToStr(z) + _('% sẽ áp dụng khi mở lại tFolderAudit.') + LineEnding +
+    _('Mở lại ngay? (kết quả quét đang xem sẽ đóng)'), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
     if RelaunchSelf then
       Close;
 end;

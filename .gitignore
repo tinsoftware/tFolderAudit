@@ -12,3 +12,4 @@ assets/gen/
 *.compiled
 backup/
 *.zip
+__pycache__/

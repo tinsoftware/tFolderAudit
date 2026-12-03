@@ -15,7 +15,7 @@ procedure ShowExportDialog(AOwner: TComponent; Root: TDirNode; const Info: TScan
 implementation
 
 uses
-  tfa_brand, tfa_fmt, tfa_ui, tfa_sys, tfa_html, tfa_pdf, tfa_cli, tfa_profileform, tfa_snapshot;
+  tfa_brand, tfa_fmt, tfa_ui, tfa_sys, tfa_html, tfa_pdf, tfa_cli, tfa_profileform, tfa_snapshot, tfa_i18n;
 
 type
   { TExportForm }
@@ -71,7 +71,7 @@ begin
   FInfo := Info;
   FProfiles := Profiles;
   FSettings := Settings;
-  Caption := 'Xuất báo cáo – ' + AppName;
+  Caption := _('Xuất báo cáo – ') + AppName;
   BorderStyle := bsDialog;
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
@@ -81,18 +81,18 @@ begin
   ClientWidth := w;
 
   y := S(16);
-  lbl := AddLabel('Thư mục báo cáo', S(20), y);
+  lbl := AddLabel(_('Thư mục báo cáo'), S(20), y);
   lbl := AddLabel(Root.FullPath, S(20), y + S(20), False);
   lbl.Font.Color := ClrText;
   lbl.AutoSize := False;
   lbl.Width := w - S(40);
   lbl.Hint := Root.FullPath;
   lbl.ShowHint := True;
-  lbl := AddLabel(Format('%s · %s file · %s thư mục', [FmtSize(Root.TotalSize), FmtInt(Root.TotalFiles),
+  lbl := AddLabel(Format(_('%s · %s file · %s thư mục'), [FmtSize(Root.TotalSize), FmtInt(Root.TotalFiles),
     FmtInt(Root.TotalDirs)]), S(20), y + S(38), False);
 
   y := y + S(70);
-  AddLabel('Hồ sơ báo cáo', S(20), y);
+  AddLabel(_('Hồ sơ báo cáo'), S(20), y);
   CbProfile := TComboBox.Create(Self);
   CbProfile.Parent := Self;
   CbProfile.Style := csDropDownList;
@@ -101,7 +101,7 @@ begin
   BtnEditProf := TTfaButton.Create(Self);
   BtnEditProf.Parent := Self;
   BtnEditProf.Icon := 'settings-2';
-  BtnEditProf.Caption := 'Sửa hồ sơ…';
+  BtnEditProf.Caption := _('Sửa hồ sơ…');
   BtnEditProf.SetBounds(w - S(140), y + S(20), S(120), S(30));
   BtnEditProf.OnClick := @EditProfClick;
   LblProfInfo := AddLabel('', S(20), y + S(54), False);
@@ -110,25 +110,25 @@ begin
   LblProfInfo.SetBounds(S(20), y + S(54), w - S(40), S(36));
 
   y := y + S(100);
-  AddLabel('Định dạng', S(20), y);
+  AddLabel(_('Định dạng'), S(20), y);
   ChkHtml := TCheckBox.Create(Self);
   ChkHtml.Parent := Self;
-  ChkHtml.Caption := 'HTML (xem trên trình duyệt, gửi email)';
+  ChkHtml.Caption := _('HTML (xem trên trình duyệt, gửi email)');
   ChkHtml.SetBounds(S(20), y + S(22), S(300), S(22));
   ChkHtml.Checked := Settings.FmtHtml;
   ChkPdf := TCheckBox.Create(Self);
   ChkPdf.Parent := Self;
-  ChkPdf.Caption := 'PDF (in, lưu hồ sơ)';
+  ChkPdf.Caption := _('PDF (in, lưu hồ sơ)');
   ChkPdf.SetBounds(S(20), y + S(46), S(300), S(22));
   ChkPdf.Checked := Settings.FmtPdf;
   ChkCsv := TCheckBox.Create(Self);
   ChkCsv.Parent := Self;
-  ChkCsv.Caption := 'CSV (toàn bộ cây – mở bằng Excel)';
+  ChkCsv.Caption := _('CSV (toàn bộ cây – mở bằng Excel)');
   ChkCsv.SetBounds(S(20), y + S(70), S(300), S(22));
   ChkCsv.Checked := Settings.FmtCsv;
 
   y := y + S(104);
-  AddLabel('Lưu vào thư mục', S(20), y);
+  AddLabel(_('Lưu vào thư mục'), S(20), y);
   EdDir := TEdit.Create(Self);
   EdDir.Parent := Self;
   EdDir.SetBounds(S(20), y + S(22), w - S(140), S(26));
@@ -138,29 +138,29 @@ begin
   BtnDir := TTfaButton.Create(Self);
   BtnDir.Parent := Self;
   BtnDir.Icon := 'folder-open';
-  BtnDir.Caption := 'Chọn…';
+  BtnDir.Caption := _('Chọn…');
   BtnDir.SetBounds(w - S(110), y + S(20), S(90), S(30));
   BtnDir.OnClick := @DirClick;
 
   y := y + S(60);
-  AddLabel('Tên file (không cần đuôi)', S(20), y);
+  AddLabel(_('Tên file (không cần đuôi)'), S(20), y);
   EdName := TEdit.Create(Self);
   EdName.Parent := Self;
   EdName.SetBounds(S(20), y + S(22), w - S(40), S(26));
   EdName.Text := 'tFolderAudit_{name}_{date}';
-  AddLabel('Mẫu: {name} tên thư mục · {date} ngày · {time} giờ · {host} tên máy', S(20), y + S(52), False);
+  AddLabel(_('Mẫu: {name} tên thư mục · {date} ngày · {time} giờ · {host} tên máy'), S(20), y + S(52), False);
 
   y := y + S(80);
   ChkOpen := TCheckBox.Create(Self);
   ChkOpen.Parent := Self;
-  ChkOpen.Caption := 'Mở báo cáo sau khi xuất';
+  ChkOpen.Caption := _('Mở báo cáo sau khi xuất');
   ChkOpen.SetBounds(S(20), y, S(300), S(22));
   ChkOpen.Checked := Settings.OpenAfter;
 
   y := y + S(40);
   BtnCancel := TTfaButton.Create(Self);
   BtnCancel.Parent := Self;
-  BtnCancel.Caption := 'Huỷ';
+  BtnCancel.Caption := _('Huỷ');
   BtnCancel.SetBounds(w - S(130), y, S(110), S(36));
   BtnCancel.OnClick := @CancelClick;
   BtnOk := TTfaButton.Create(Self);
@@ -168,7 +168,7 @@ begin
   BtnOk.Kind := bkPrimary;
   BtnOk.Upper := True;
   BtnOk.Icon := 'file-down';
-  BtnOk.Caption := 'Xuất báo cáo';
+  BtnOk.Caption := _('Xuất báo cáo');
   BtnOk.SetBounds(w - S(310), y, S(170), S(36));
   BtnOk.OnClick := @OkClick;
   ClientHeight := y + S(56);
@@ -200,23 +200,23 @@ begin
     Exit;
   p := FProfiles[CbProfile.ItemIndex];
   s := '';
-  if p.SecDrive then s := s + 'ổ đĩa, ';
-  if p.SecSummary then s := s + 'tóm tắt, ';
-  if p.SecAdvice then s := s + 'khuyến nghị, ';
-  if p.SecTree then s := s + Format('cây %d cấp, ', [p.TreeDepth]);
-  if p.SecTopDirs then s := s + Format('top %d thư mục, ', [p.TopDirs]);
+  if p.SecDrive then s := s + _('ổ đĩa, ');
+  if p.SecSummary then s := s + _('tóm tắt, ');
+  if p.SecAdvice then s := s + _('khuyến nghị, ');
+  if p.SecTree then s := s + Format(_('cây %d cấp, '), [p.TreeDepth]);
+  if p.SecTopDirs then s := s + Format(_('top %d thư mục, '), [p.TopDirs]);
   if p.SecTopFiles then s := s + Format('top %d file, ', [p.TopFiles]);
-  if p.SecTypes then s := s + 'loại file, ';
-  if p.SecAge then s := s + 'tuổi file, ';
-  if p.SecDenied then s := s + 'thư mục không đọc được, ';
-  if p.SecUnits then s := s + 'đơn vị báo cáo (' + StringReplace(p.Units, ';', ', ', [rfReplaceAll]) + '), ';
+  if p.SecTypes then s := s + _('loại file, ');
+  if p.SecAge then s := s + _('tuổi file, ');
+  if p.SecDenied then s := s + _('thư mục không đọc được, ');
+  if p.SecUnits then s := s + _('đơn vị báo cáo (') + StringReplace(p.Units, ';', ', ', [rfReplaceAll]) + '), ';
   if s <> '' then
     SetLength(s, Length(s) - 2);
   if p.Landscape then
-    s := s + ' · PDF khổ ngang'
+    s := s + _(' · PDF khổ ngang')
   else
-    s := s + ' · PDF khổ dọc';
-  LblProfInfo.Caption := 'Gồm: ' + s;
+    s := s + _(' · PDF khổ dọc');
+  LblProfInfo.Caption := _('Gồm: ') + s;
 end;
 
 procedure TExportForm.EditProfClick(Sender: TObject);
@@ -236,7 +236,7 @@ var
 begin
   dlg := TSelectDirectoryDialog.Create(Self);
   try
-    dlg.Title := 'Chọn thư mục lưu báo cáo';
+    dlg.Title := _('Chọn thư mục lưu báo cáo');
     if DirectoryExists(EdDir.Text) then
       dlg.InitialDir := EdDir.Text;
     if dlg.Execute then
@@ -263,14 +263,14 @@ begin
     Exit;
   if not (ChkHtml.Checked or ChkPdf.Checked or ChkCsv.Checked) then
   begin
-    MessageDlg(AppName, 'Chọn ít nhất một định dạng (HTML, PDF hoặc CSV).', mtInformation, [mbOK], 0);
+    MessageDlg(AppName, _('Chọn ít nhất một định dạng (HTML, PDF hoặc CSV).'), mtInformation, [mbOK], 0);
     Exit;
   end;
   if Trim(EdName.Text) = '' then
     EdName.Text := 'tFolderAudit_{name}_{date}';
   if not ForceDirectories(EdDir.Text) then
   begin
-    MessageDlg(AppName, 'Không tạo / ghi được thư mục:' + LineEnding + EdDir.Text, mtWarning, [mbOK], 0);
+    MessageDlg(AppName, _('Không tạo / ghi được thư mục:') + LineEnding + EdDir.Text, mtWarning, [mbOK], 0);
     Exit;
   end;
   p := FProfiles[CbProfile.ItemIndex];
@@ -313,7 +313,7 @@ begin
         on E: Exception do
         begin
           Screen.Cursor := crDefault;
-          MessageDlg(AppName, 'Lỗi khi ghi ' + fn + ':' + LineEnding + E.Message, mtError, [mbOK], 0);
+          MessageDlg(AppName, _('Lỗi khi ghi ') + fn + ':' + LineEnding + E.Message, mtError, [mbOK], 0);
           Exit;
         end;
       end;
@@ -340,8 +340,8 @@ begin
     end
     else if done.Count > 0 then
     begin
-      if QuestionDlg(AppName, 'Đã xuất:' + LineEnding + done.Text, mtInformation,
-        [mrYes, 'Mở thư mục', mrOk, 'Đóng', 'IsDefault'], 0) = mrYes then
+      if QuestionDlg(AppName, _('Đã xuất:') + LineEnding + done.Text, mtInformation,
+        [mrYes, _('Mở thư mục'), mrOk, _('Đóng'), 'IsDefault'], 0) = mrYes then
         RevealInExplorer(done[0]);
     end;
   finally

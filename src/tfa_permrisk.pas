@@ -23,7 +23,7 @@ function RiskCount(M: TPermMatrix; L: TPermRiskLevel): Integer;
 implementation
 
 uses
-  Math, StrUtils, tfa_acl;
+  Math, StrUtils, tfa_acl, tfa_i18n;
 
 const
   SID_GUESTS = 'S-1-5-32-546';
@@ -33,10 +33,10 @@ function RiskLevelName(L: TPermRiskLevel): string;
 begin
   case L of
     rlHigh: Result := 'Cao';
-    rlMedium: Result := 'Trung bình';
-    rlLow: Result := 'Thấp';
+    rlMedium: Result := _('Trung bình');
+    rlLow: Result := _('Thấp');
   else
-    Result := 'Thông tin';
+    Result := _('Thông tin');
   end;
 end;
 
@@ -134,8 +134,8 @@ begin
     fl := M.FolderLabel(f);
     if M.Folders[f].Err <> 0 then
     begin
-      Add(M, Ord(rlMedium), 'unreadable', 'Không đọc được danh sách quyền', fl, '', 'mã lỗi ' + IntToStr(M.Folders[f].Err),
-        'Chạy với quyền quản trị (Run as administrator) hoặc tài khoản có quyền đọc quyền (Read permissions).');
+      Add(M, Ord(rlMedium), 'unreadable', _('Không đọc được danh sách quyền'), fl, '', _('mã lỗi ') + IntToStr(M.Folders[f].Err),
+        _('Chạy với quyền quản trị (Run as administrator) hoặc tài khoản có quyền đọc quyền (Read permissions).'));
       Continue;
     end;
     direct := '';
@@ -167,10 +167,10 @@ begin
       M.Principal(e.Sid, info);
       if e.Allow and IsBroadSid(e.Sid) and ((e.Mask and MASK_ANYWRITE) <> 0) then
         Add(M, IfThen((e.Mask and MASK_MODIFY) = MASK_MODIFY, Ord(rlHigh), Ord(rlMedium)) , 'broad-write',
-          IfThen((e.Mask and MASK_MODIFY) = MASK_MODIFY, 'Nhóm chung có quyền ghi', 'Nhóm chung có quyền ghi một phần'),
+          IfThen((e.Mask and MASK_MODIFY) = MASK_MODIFY, _('Nhóm chung có quyền ghi'), _('Nhóm chung có quyền ghi một phần')),
           fl, AccName(M, e.Sid),
-          MaskName(e.Mask) + IfThen(M.Folders[f].Src[j] <> M.Folders[f].Level, ' (kế thừa từ phía trên thư mục gốc)'),
-          'Mọi tài khoản đăng nhập đều sửa / xoá được dữ liệu. Thay bằng nhóm phòng ban cụ thể; nhóm chung chỉ nên Đọc hoặc không có quyền.');
+          MaskName(e.Mask) + IfThen(M.Folders[f].Src[j] <> M.Folders[f].Level, _(' (kế thừa từ phía trên thư mục gốc)')),
+          _('Mọi tài khoản đăng nhập đều sửa / xoá được dữ liệu. Thay bằng nhóm phòng ban cụ thể; nhóm chung chỉ nên Đọc hoặc không có quyền.'));
       if IsAdminLikeSid(e.Sid) or IsBroadSid(e.Sid) then
         Continue;
       if not info.Resolved then
@@ -190,30 +190,30 @@ begin
         AddTo(full, AccName(M, e.Sid));
     end;
     if direct <> '' then
-      Add(M, Ord(rlMedium), 'direct-user', 'Cấp quyền trực tiếp cho người dùng', fl, direct, 'không qua nhóm',
-        'Theo chuẩn AGDLP nên cấp quyền cho nhóm rồi thêm người dùng vào nhóm – dễ quản lý khi chuyển phòng / nghỉ việc.');
+      Add(M, Ord(rlMedium), 'direct-user', _('Cấp quyền trực tiếp cho người dùng'), fl, direct, _('không qua nhóm'),
+        _('Theo chuẩn AGDLP nên cấp quyền cho nhóm rồi thêm người dùng vào nhóm – dễ quản lý khi chuyển phòng / nghỉ việc.'));
     if full <> '' then
-      Add(M, Ord(rlMedium), 'full-control', 'Toàn quyền cho tài khoản / nhóm thường', fl, full, 'Full control',
-        'Toàn quyền cho phép đổi quyền và chiếm quyền sở hữu. Người dùng thường chỉ cần Sửa (Modify).');
+      Add(M, Ord(rlMedium), 'full-control', _('Toàn quyền cho tài khoản / nhóm thường'), fl, full, 'Full control',
+        _('Toàn quyền cho phép đổi quyền và chiếm quyền sở hữu. Người dùng thường chỉ cần Sửa (Modify).'));
     if orphan <> '' then
-      Add(M, Ord(rlMedium), 'orphan-sid', 'SID mồ côi trong danh sách quyền', fl, orphan, 'tài khoản / nhóm đã bị xoá',
-        'Gỡ các SID này khỏi danh sách quyền (Security › Advanced) cho gọn và tránh nhầm khi khôi phục tài khoản.');
+      Add(M, Ord(rlMedium), 'orphan-sid', _('SID mồ côi trong danh sách quyền'), fl, orphan, _('tài khoản / nhóm đã bị xoá'),
+        _('Gỡ các SID này khỏi danh sách quyền (Security › Advanced) cho gọn và tránh nhầm khi khôi phục tài khoản.'));
     if deny <> '' then
-      Add(M, Ord(rlLow), 'deny', 'Có quyền Từ chối (Deny)', fl, deny, '',
-        'Deny khó theo dõi và dễ chặn nhầm (Deny thắng mọi Allow). Nên thiết kế lại bằng nhóm chỉ cấp quyền Cho phép.');
+      Add(M, Ord(rlLow), 'deny', _('Có quyền Từ chối (Deny)'), fl, deny, '',
+        _('Deny khó theo dõi và dễ chặn nhầm (Deny thắng mọi Allow). Nên thiết kế lại bằng nhóm chỉ cấp quyền Cho phép.'));
     {$IFNDEF WINDOWS}
     badOrder := False;   // POSIX: không có thứ tự mục quyền
     {$ENDIF}
     if badOrder then
-      Add(M, Ord(rlMedium), 'acl-order', 'Danh sách quyền sai thứ tự chuẩn', fl, '', 'mục quyền không theo thứ tự chuẩn của Windows',
-        'Mở Security › Advanced trên Windows, Windows sẽ đề nghị sắp xếp lại. Quyền hiệu lực thực tế có thể khác bảng này.');
+      Add(M, Ord(rlMedium), 'acl-order', _('Danh sách quyền sai thứ tự chuẩn'), fl, '', _('mục quyền không theo thứ tự chuẩn của Windows'),
+        _('Mở Security › Advanced trên Windows, Windows sẽ đề nghị sắp xếp lại. Quyền hiệu lực thực tế có thể khác bảng này.'));
     if M.Folders[f].Protected and (M.Folders[f].Parent >= 0) then
-      Add(M, Ord(rlInfo), 'protected', 'Thư mục tắt kế thừa', fl, '', 'không nhận quyền từ thư mục cha',
-        'Kiểm tra thư mục này có thật cần quyền riêng không và ghi lại lý do; quyền đổi ở thư mục cha sẽ không áp dụng xuống đây.');
+      Add(M, Ord(rlInfo), 'protected', _('Thư mục tắt kế thừa'), fl, '', _('không nhận quyền từ thư mục cha'),
+        _('Kiểm tra thư mục này có thật cần quyền riêng không và ghi lại lý do; quyền đổi ở thư mục cha sẽ không áp dụng xuống đây.'));
     if (Copy(M.Folders[f].Owner, 1, 2) = 'S-') and not IsAdminLikeSid(M.Folders[f].Owner) and
       M.Principal(M.Folders[f].Owner, info) and info.Resolved and (info.Kind = pkUser) then
-      Add(M, Ord(rlLow), 'personal-owner', 'Chủ sở hữu là tài khoản cá nhân', fl, AccName(M, M.Folders[f].Owner), '',
-        'Chủ sở hữu luôn đổi được quyền của thư mục. Nên đặt chủ sở hữu là Administrators hoặc nhóm quản trị.');
+      Add(M, Ord(rlLow), 'personal-owner', _('Chủ sở hữu là tài khoản cá nhân'), fl, AccName(M, M.Folders[f].Owner), '',
+        _('Chủ sở hữu luôn đổi được quyền của thư mục. Nên đặt chủ sở hữu là Administrators hoặc nhóm quản trị.'));
   end;
   // tài khoản đã khoá vẫn còn quyền
   for r := 0 to High(M.Rows) do
@@ -224,10 +224,10 @@ begin
         if M.Rows[r].Cells[f].Code <> '' then
           Inc(n);
       if n > 0 then
-        Add(M, Ord(rlMedium), 'disabled-user', 'Tài khoản đã khoá vẫn còn quyền', '',
+        Add(M, Ord(rlMedium), 'disabled-user', _('Tài khoản đã khoá vẫn còn quyền'), '',
           IfThen(M.Rows[r].Info.Account <> '', M.Rows[r].Info.Account, M.Rows[r].Sid) +
-          IfThen(M.Rows[r].Info.Display <> '', ' (' + M.Rows[r].Info.Display + ')'), IntToStr(n) + ' thư mục',
-          'Gỡ tài khoản khỏi nhóm / danh sách quyền khi nhân viên nghỉ việc (quy trình offboarding).');
+          IfThen(M.Rows[r].Info.Display <> '', ' (' + M.Rows[r].Info.Display + ')'), IntToStr(n) + _(' thư mục'),
+          _('Gỡ tài khoản khỏi nhóm / danh sách quyền khi nhân viên nghỉ việc (quy trình offboarding).'));
     end;
   SortRisks(M);
 end;
