@@ -1,6 +1,6 @@
 # Giai đoạn 2 – Kiểm toán phân quyền (Permission Audit)
 
-> Trạng thái: **kế hoạch – chờ người dùng duyệt**. Ý tưởng gốc của người dùng (bảng Excel ma trận phân quyền phòng ban
+> Trạng thái: **đã duyệt hướng (03/12/2026)** – xem mục 9 *Quyết định*. Ý tưởng gốc của người dùng (bảng Excel ma trận phân quyền phòng ban
 > đang quản lý tay); Claude chuẩn hoá theo thuật ngữ & cách làm chuẩn của Windows / NTFS / Active Directory.
 > Nguyên tắc: **chỉ đọc – không sửa quyền**. Mọi chữ trên giao diện / báo cáo chuẩn bị song ngữ VI / EN.
 
@@ -130,9 +130,20 @@ Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét
 | **2c** | Ngoại lệ & rủi ro + khuyến nghị; xuất **Excel có màu** | Báo cáo kiểm toán |
 | **2d** | Ảnh chụp & so sánh, lịch kiểm tra định kỳ qua dòng lệnh | Báo cáo thay đổi quyền |
 
-## 9. Cần người dùng quyết
+## 9. Quyết định (người dùng chốt 03/12/2026)
 
-1. Bộ kiểu quyền mặc định: giữ **R / RW** (đơn giản như bảng tay) hay **F / M / RX / R** (chi tiết hơn) – có thể chọn cả hai làm mẫu.
-2. Ma trận mặc định hiện **người dùng** (cần AD) hay **nhóm** (chạy được mọi nơi, không cần quyền AD).
-3. Màu theo cấp: dùng bộ mặc định thương hiệu hay cho phép đặt màu riêng từng thư mục (VD thư mục quan trọng luôn đỏ).
-4. Xuất Excel .xlsx có cần giữ đúng bố cục bảng hiện tại (hàng LEVEL 1/2/3 + "Bao gồm") không.
+1. **Kiểu quyền mặc định: R / RW** (R = Read & execute / Read; RW = Modify / Full control).
+   Quyền **ngoài hai quyền chuẩn** đó → thêm dấu **`*`** (VD `R*`, `RW*`, hoặc mã quyền gốc kèm `*`)
+   và **ghi chi tiết** quyền NTFS thật ở chú thích cuối bảng (giống `RW*` của bảng tay). Bảng kiểu quyền vẫn tuỳ chỉnh được.
+2. **Ma trận hiện theo người dùng.** Ô có quyền nhận **qua nhóm** → tool **tự ánh xạ nhóm → thành viên** (kể cả nhóm lồng nhau)
+   và hiện **chú thích** (ký hiệu nhỏ ở ô + danh sách "qua nhóm X" ở chú thích / di chuột). Quyền gán trực tiếp không có chú thích.
+3. **Màu theo level**, có bảng màu mặc định và **tuỳ chỉnh được** (từng level; về sau có thể đặt màu riêng cho thư mục).
+4. **Bố cục: theo bảng hiện tại** (hàng LEVEL 1 / LEVEL 2 / LEVEL 3 "Bao gồm", cột USER + NAME, ô R / RW) cho HTML / PDF / Excel.
+   Thiết kế phần dựng báo cáo theo kiểu **bố cục có thể thêm** (layout) để sau này phát triển nhiều kiểu bố cục khác
+   (theo thư mục, theo nhóm, theo phòng ban, chỉ thay đổi…).
+
+### Lộ trình sau khi chốt
+
+- **2a + 2b gộp**: đọc ACL + nguồn kế thừa → level & màu; giải nhóm (AD + nhóm cục bộ) → ma trận **người dùng × thư mục**
+  có chú thích "qua nhóm"; bảng kiểu quyền R / RW / `*`; bảng ánh xạ người dùng; bố cục "bảng hiện tại"; xuất HTML / PDF / CSV.
+- Sau đó: Excel có màu, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra, thêm bố cục.
