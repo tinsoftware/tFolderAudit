@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_snapshot;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot;
 
 var
   HasConsole: Boolean = False;
@@ -154,6 +154,19 @@ begin
     try
       m := BuildPermMatrix(root, opt, @sayer.Msg);
       Say(Format('Xong: %d thư mục · %d tài khoản · %s', [Length(m.Folders), Length(m.Rows), FmtDuration(m.ElapsedMs)]));
+      Say(Format('Ngoại lệ & rủi ro: %d (cao %d · trung bình %d · thấp %d · thông tin %d)', [Length(m.Risks),
+        RiskCount(m, rlHigh), RiskCount(m, rlMedium), RiskCount(m, rlLow), RiskCount(m, rlInfo)]));
+      // so sánh với lần kiểm tra trước: --compare last (mặc định) | <file .tps> | none
+      if not ArgValue('--compare', v) then
+        v := 'last';
+      if SameText(v, 'last') then
+        v := FindPrevPermSnapshot(m)
+      else if SameText(v, 'none') then
+        v := '';
+      if (v <> '') and AttachPermCompare(m, v) then
+        Say('So với ' + FmtDate(m.CmpTime) + ': ' + ChangeSummary(m));
+      if not HasFlag('--no-history') then
+        SavePermSnapshot(m);
       if outHtml <> '' then
       begin
         outHtml := ExpandOutName(outHtml, root);
@@ -223,6 +236,8 @@ begin
   Say('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…');
   Say('  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)');
   Say('  --title <chữ>       tiêu đề báo cáo');
+  Say('  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none');
+  Say('  --no-history        không lưu ảnh chụp quyền lần này');
   Say('');
   Say('Mẫu tên file: {name} {date} {time} {host}');
   Say('VD: tFolderAudit.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"');

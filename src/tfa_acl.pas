@@ -224,6 +224,15 @@ function XNetLocalGroupGetMembers(servername, localgroupname: PWideChar; level: 
   prefmaxlen: DWORD; var entriesread, totalentries: DWORD; resumehandle: PDWORD): DWORD; stdcall;
   external 'netapi32' name 'NetLocalGroupGetMembers';
 function XNetApiBufferFree(Buffer: Pointer): DWORD; stdcall; external 'netapi32' name 'NetApiBufferFree';
+function XNetUserGetInfo(servername, username: PWideChar; level: DWORD; var bufptr: Pointer): DWORD; stdcall;
+  external 'netapi32' name 'NetUserGetInfo';
+
+type
+  TUserInfo20 = record
+    usri20_name, usri20_full_name, usri20_comment: PWideChar;
+    usri20_flags, usri20_user_id: DWORD;
+  end;
+  PUserInfo20 = ^TUserInfo20;
 
 const
   SE_FILE_OBJECT = 1;
@@ -616,6 +625,38 @@ begin
     ldap_msgfree(res);
 end;
 
+procedure LocalUserInfo(const Server: string; var Info: TPrincipalInfo);
+const
+  UF_ACCOUNTDISABLE = 2;
+var
+  buf: Pointer;
+  srv, nm: UnicodeString;
+  ps: PWideChar;
+  u: PUserInfo20;
+begin
+  nm := UTF8Decode(Info.Name);
+  if nm = '' then
+    Exit;
+  ps := nil;
+  if Server <> '' then
+  begin
+    srv := UTF8Decode(Server);
+    ps := PWideChar(srv);
+  end;
+  buf := nil;
+  if XNetUserGetInfo(ps, PWideChar(nm), 20, buf) <> 0 then
+    Exit;
+  try
+    u := PUserInfo20(buf);
+    if (u^.usri20_full_name <> nil) and (u^.usri20_full_name^ <> #0) then
+      Info.Display := UTF8Encode(UnicodeString(u^.usri20_full_name));
+    if (u^.usri20_flags and UF_ACCOUNTDISABLE) <> 0 then
+      Info.Disabled := True;
+  finally
+    XNetApiBufferFree(buf);
+  end;
+end;
+
 function ResolveSid(const Sid, Server: string): TPrincipalInfo;
 var
   bin: Pointer;
@@ -650,6 +691,10 @@ begin
   // người dùng / nhóm domain: lấy họ tên, phòng ban, trạng thái từ AD
   if Result.Resolved and (Result.Kind in [pkUser, pkGroup]) and IsDomainSid(Sid) then
     LdapFindBySid(Sid, dn, Result);
+  // tài khoản cục bộ (máy chủ file / máy không vào domain) hoặc không tra AD: họ tên & trạng thái khoá
+  // qua NetUserGetInfo mức 20 – chỉ đọc
+  if Result.Resolved and (Result.Kind = pkUser) and (Result.Display = '') then
+    LocalUserInfo(Server, Result);
 end;
 
 function GroupMembers(const Sid: string; const Info: TPrincipalInfo; const Server: string;

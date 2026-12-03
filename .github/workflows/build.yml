@@ -108,6 +108,24 @@ jobs:
           $x = Get-Content -LiteralPath out/perm_xlsx/xl/worksheets/sheet1.xml -Raw -Encoding utf8
           if ($x -notmatch 'tfa_nva' -or $x -notmatch 'Quý 1' -or $x -notmatch 'superscript|RW\*') { throw 'Sheet Ma trận thiếu nội dung' }
           Remove-Item out/perm_xlsx, out/perm_xlsx.zip -Recurse -Force
+          # họ tên tài khoản cục bộ (NetUserGetInfo) + ngoại lệ & rủi ro
+          if (-not ($csv -match 'Nguyen Van A')) { throw 'Thiếu họ tên tài khoản cục bộ (NetUserGetInfo)' }
+          $h1 = Get-Content out/perm_PQ.html -Raw -Encoding utf8
+          foreach ($k in 'Cấp quyền trực tiếp cho người dùng', 'Toàn quyền cho tài khoản', 'Có quyền Từ chối', 'Thư mục tắt kế thừa') {
+            if ($h1 -notmatch [regex]::Escape($k)) { throw "Thiếu phát hiện rủi ro: $k" }
+          }
+          # lần kiểm tra thứ 2 sau khi đổi quyền → so sánh + rủi ro cao
+          New-LocalUser -Name tfa_moi -FullName 'Le Van Moi' -Password $pw | Out-Null
+          icacls "out/PQ/Chung" /grant "*S-1-1-0:(OI)(CI)M"
+          icacls "out/PQ/Kế toán" /grant "tfa_moi:(OI)(CI)RX"
+          Start-Sleep -Seconds 2
+          $o2 = ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 4 --html out/perm2.html --xlsx out/perm2.xlsx --show-admins | Out-String
+          if ($LASTEXITCODE -ne 0) { throw "--perm lần 2 mã thoát $LASTEXITCODE" }
+          Write-Host $o2
+          if ($o2 -notmatch 'So với' -or $o2 -notmatch 'tài khoản mới') { throw 'Thiếu so sánh với lần kiểm tra trước' }
+          if ($o2 -notmatch 'cao [1-9]') { throw 'Thiếu rủi ro cao (Everyone có quyền ghi)' }
+          $h2 = Get-Content out/perm2.html -Raw -Encoding utf8
+          if ($h2 -notmatch 'Nhóm chung có quyền ghi' -or $h2 -notmatch 'Le Van Moi' -or $h2 -notmatch 'class="c chg') { throw 'HTML lần 2 thiếu rủi ro / thay đổi' }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # sai tham số → mã 2

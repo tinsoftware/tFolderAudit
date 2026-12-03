@@ -31,9 +31,11 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - **Đơn vị báo cáo** (phòng ban, dự án…): chọn thư mục ở bất kỳ cấp nào làm "khoá" của báo cáo – VD thư mục gốc có
   `A` (`A1`, `A2`, `A3`), `B`, `C` thì khai `A\*;B;C` → báo cáo 5 đơn vị A1, A2, A3, B, C (+ dòng *Phần còn lại* để tổng = 100%).
   Chuột phải thư mục › *Đặt làm đơn vị báo cáo* / *Đặt các thư mục con làm đơn vị*; xem trước ở thẻ **Đơn vị báo cáo**.
-  Hồ sơ báo cáo có **lưới ánh xạ** *Thư mục → Tên hiển thị → Nhóm* (VD `Ke toan` → *Phòng Kế toán* → *Khối Văn phòng*);
+  Hồ sơ báo cáo có **lưới ánh xạ** *Thư mục → Tên hiển thị → Nhóm* (chọn thư mục bằng nút **…** trong ô hoặc
+  **Chọn thư mục…** – chọn nhiều từ cây; tên hiển thị tự lấy theo tên thư mục) (VD `Ke toan` → *Phòng Kế toán* → *Khối Văn phòng*);
   các đơn vị cùng nhóm được gom thêm một bảng. Dòng lệnh: `Ke toan = Phòng Kế toán | Khối Văn phòng;Kinh doanh\*`.
 - **Phân tích nhiều chiều**: bảng chéo đơn vị (hoặc thư mục cấp 1) × nhóm loại file và × tuổi file, tô màu theo mức.
+- **Cỡ chữ** chỉnh được (nút **Aa** trên thanh đầu, 90–175 %, mặc định 110 %).
 - **So sánh giữa các lần quét**: mỗi lần quét xong lưu một bản tóm tắt nhỏ (`history\`, giữ 60 lần / thư mục) →
   thẻ Đơn vị báo cáo có cột *So với lần trước*, báo cáo có phần tăng / giảm, thư mục mới / mất. Tắt lưu: `--no-history`.
 - **Báo cáo theo bộ hồ sơ tuỳ chỉnh** (*Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo):
@@ -54,12 +56,18 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   ô có quyền qua nhóm hiện số chú thích. Everyone / Authenticated Users / Users / Domain Users để riêng ở hàng đầu.
   Ẩn tài khoản quản trị / hệ thống (bật lại bằng `--show-admins`). SID mồ côi, tài khoản đã khoá được ghi chú.
 - **Ánh xạ họ tên**: lấy displayName / department từ AD, hoặc file CSV `tài khoản;họ tên;phòng ban` (ưu tiên CSV).
-- **Thẻ Phân quyền** trong giao diện: lưới ma trận tô màu level, chọn độ sâu / nhánh riêng, CSV họ tên, đổi màu, xem chi tiết ô.
+- **Thẻ Phân quyền** trong giao diện: 3 chế độ xem *Ma trận* · *Ngoại lệ & rủi ro* · *Thay đổi*; lưới ma trận tô màu level, chọn độ sâu / nhánh riêng, CSV họ tên, đổi màu, xem chi tiết ô.
+- **Ngoại lệ & rủi ro** (chuẩn kiểm toán, có khuyến nghị): nhóm chung (Everyone, Users, Domain Users…) có quyền ghi ·
+  cấp quyền trực tiếp cho người dùng (trái chuẩn AGDLP) · Toàn quyền cho tài khoản thường · SID mồ côi · tài khoản đã khoá
+  vẫn còn quyền · Deny · danh sách quyền sai thứ tự · chủ sở hữu là tài khoản cá nhân · tắt kế thừa · không đọc được quyền.
+- **So sánh giữa các lần kiểm tra**: mỗi lần lập ma trận lưu ảnh chụp quyền trên máy (`history\*.tps`) → quyền mới cấp
+  (viền vàng), bị thu hồi, đổi kiểu quyền, tài khoản mới (tô vàng như bảng tay) / không còn, thư mục mới tắt kế thừa.
+- Họ tên tài khoản cục bộ (máy chủ file không vào domain / không tra AD) lấy qua `NetUserGetInfo` – chỉ đọc.
 - **Xuất Excel (.xlsx) có màu**: sheet *Ma trận* (giống bảng HTML, cố định tiêu đề, bộ lọc theo cột, in A3 ngang vừa trang),
-  *Chú giải*, *Chi tiết* (ô `*` / ✕, lỗi đọc quyền), *Dữ liệu* dạng dọc để lọc / PivotTable.
+  *Chú giải*, *Rủi ro*, *Thay đổi*, *Chi tiết* (ô `*` / ✕, lỗi đọc quyền), *Dữ liệu* dạng dọc để lọc / PivotTable.
 - Xuất HTML (bố cục "bảng" như mẫu Excel – bố cục là trình cắm, sẽ thêm kiểu khác) và CSV dạng dọc để lọc / pivot.
 
-Sắp tới: PDF, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra phân quyền.
+Sắp tới: PDF, quyền Share (`NetShareGetInfo`), tra một người, nhiều bố cục khác.
 
 ### Chạy trên Active Directory có ảnh hưởng hệ thống không?
 
@@ -86,7 +94,7 @@ tFolderAudit-cli.exe --list-profiles
 tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --usermap users.csv --html "D:\BaoCao\phanquyen_{name}_{date}.html" --xlsx "D:\BaoCao\phanquyen_{name}_{date}.xlsx" --csv "D:\BaoCao\phanquyen.csv"
 ```
 
-Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--no-ldap` `--title` `--html` `--xlsx` `--csv`.
+Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--no-ldap` `--title` `--html` `--xlsx` `--csv` `--compare last|<file .tps>|none` `--no-history`.
 
 Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
 Có đơn vị báo cáo và `--csv` thì ghi thêm `<tên>_units.csv`.
@@ -138,6 +146,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_perm.pas` | Ma trận phân quyền: level nguồn, quyền hiệu lực, mã R / RW / `*`, ánh xạ họ tên, CSV |
 | `src/tfa_permhtml.pas` | Xuất HTML ma trận – bố cục đăng ký được (hiện có: `bang`) |
 | `src/tfa_xlsx.pas`, `src/tfa_permxlsx.pas` | Ghi .xlsx tối giản (không thư viện ngoài) · xuất ma trận ra Excel |
+| `src/tfa_permrisk.pas`, `src/tfa_permsnap.pas` | Ngoại lệ & rủi ro · ảnh chụp quyền & so sánh giữa các lần kiểm tra |
+| `src/tfa_folderpick.pas` | Hộp thoại chọn thư mục đơn vị (cây, chọn nhiều) |
 | `src/tfa_permpanel.pas` | Thẻ Phân quyền (lưới ma trận, luồng nền) |
 | `src/tfa_snapshot.pas` | Lịch sử quét (`history\*.tfs`), so sánh giữa các lần quét |
 

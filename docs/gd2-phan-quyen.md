@@ -159,3 +159,14 @@ Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét
   Ô có quyền từ nhiều nơi: lấy mục quyền có bậc cao nhất (ghi > đọc), cùng bậc thì lấy level cao nhất trong cây (số nhỏ nhất).
 - Thử trên Windows CI: người dùng + nhóm cục bộ, `icacls` (kế thừa, Deny một phần, chặn kế thừa). Nhánh Active Directory (LDAP)
   đã viết và biên dịch nhưng **chưa chạy thử được** (máy CI không có domain) – cần thử ở máy chủ thật.
+
+### Đã làm (03/12/2026 – đợt 2: bước 2c + 2d)
+
+- **Excel có màu** (`src/tfa_xlsx.pas` tự ghi .xlsx – không dùng fpspreadsheet để giữ một file exe, không phụ thuộc gói ngoài):
+  Ma trận · Chú giải · Rủi ro · Thay đổi · Chi tiết · Dữ liệu.
+- **Ngoại lệ & rủi ro** (`src/tfa_permrisk.pas`) – theo mục 5, có mức (Cao / Trung bình / Thấp / Thông tin) và khuyến nghị;
+  chỉ báo ở nơi quyền được đặt. Chưa có: quyền Share (cần `NetShareGetInfo`), "quá nhiều người có Toàn quyền" theo ngưỡng.
+- **Ảnh chụp quyền & so sánh** (`src/tfa_permsnap.pas`) – theo mục 6: `history\<thư mục>\*.tps`, giữ 60 lần;
+  ô mới cấp / đổi viền vàng, tài khoản mới tô vàng, bảng thay đổi có ngày lần trước. Dòng lệnh `--compare`, `--no-history`.
+- Họ tên + trạng thái khoá của tài khoản cục bộ qua `NetUserGetInfo` mức 20.
+- Còn lại: quyền Share, tra một người, ma trận nhóm × thư mục, PDF, quyền thực tế bằng AuthZ (hiện gộp Allow − Deny).

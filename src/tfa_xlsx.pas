@@ -15,6 +15,7 @@ type
     Fill, FontColor: string;  // '#RRGGBB' hoặc ''
     Bold, Italic, Underline, Wrap, Border: Boolean;
     Size: Integer;            // 0 = mặc định (10)
+    HiBorder: string;         // '#RRGGBB' = viền đậm màu này (đánh dấu ô), '' = viền mảnh thường
     HAlign, VAlign: string;   // 'left' 'center' 'right' · 'top' 'center' 'bottom'
   end;
 
@@ -64,7 +65,7 @@ type
   TXlsxBook = class
   private
     FSheets: TList;
-    FStyleKeys, FFonts, FFills, FXfs: TStringList;
+    FStyleKeys, FFonts, FFills, FXfs, FBorders: TStringList;
     function FontId(const St: TXlsxStyle): Integer;
     function FillId(const St: TXlsxStyle): Integer;
     function StylesXml: string;
@@ -358,6 +359,10 @@ begin
   FFonts := TStringList.Create;
   FFills := TStringList.Create;
   FXfs := TStringList.Create;
+  FBorders := TStringList.Create;
+  FBorders.Add('<border><left/><right/><top/><bottom/><diagonal/></border>');
+  FBorders.Add('<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right>' +
+    '<top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>');
   FFills.Add('<fill><patternFill patternType="none"/></fill>');
   FFills.Add('<fill><patternFill patternType="gray125"/></fill>');
   st := Default(TXlsxStyle);
@@ -375,6 +380,7 @@ begin
   FFonts.Free;
   FFills.Free;
   FXfs.Free;
+  FBorders.Free;
   inherited Destroy;
 end;
 
@@ -415,11 +421,12 @@ end;
 
 function TXlsxBook.AddStyle(const St: TXlsxStyle): Integer;
 var
-  key, al: string;
+  key, al, bx: string;
+  bid: Integer;
 begin
   key := St.Fill + '|' + St.FontColor + '|' + BoolToStr(St.Bold, '1', '0') + BoolToStr(St.Italic, '1', '0') +
     BoolToStr(St.Underline, '1', '0') + BoolToStr(St.Wrap, '1', '0') + BoolToStr(St.Border, '1', '0') + '|' +
-    IntToStr(St.Size) + '|' + St.HAlign + '|' + St.VAlign;
+    IntToStr(St.Size) + '|' + St.HAlign + '|' + St.VAlign + '|' + St.HiBorder;
   Result := FStyleKeys.IndexOf(key);
   if Result >= 0 then
     Exit;
@@ -427,22 +434,29 @@ begin
   if (St.HAlign <> '') or (St.VAlign <> '') or St.Wrap then
     al := '<alignment' + IfThen(St.HAlign <> '', ' horizontal="' + St.HAlign + '"', '') +
       IfThen(St.VAlign <> '', ' vertical="' + St.VAlign + '"', '') + IfThen(St.Wrap, ' wrapText="1"', '') + '/>';
+  bid := Ord(St.Border);
+  if St.HiBorder <> '' then
+  begin
+    bx := '<border><left style="medium"><color rgb="' + Argb(St.HiBorder) + '"/></left><right style="medium"><color rgb="' +
+      Argb(St.HiBorder) + '"/></right><top style="medium"><color rgb="' + Argb(St.HiBorder) + '"/></top>' +
+      '<bottom style="medium"><color rgb="' + Argb(St.HiBorder) + '"/></bottom><diagonal/></border>';
+    bid := FBorders.IndexOf(bx);
+    if bid < 0 then
+      bid := FBorders.Add(bx);
+  end;
   FXfs.Add('<xf numFmtId="0" fontId="' + IntToStr(FontId(St)) + '" fillId="' + IntToStr(FillId(St)) + '" borderId="' +
-    IfThen(St.Border, '1', '0') + '" xfId="0"' + IfThen(St.Fill <> '', ' applyFill="1"', '') + ' applyFont="1"' +
-    IfThen(St.Border, ' applyBorder="1"', '') + IfThen(al <> '', ' applyAlignment="1">' + al + '</xf>', '/>'));
+    IntToStr(bid) + '" xfId="0"' + IfThen(St.Fill <> '', ' applyFill="1"', '') + ' applyFont="1"' +
+    IfThen(bid > 0, ' applyBorder="1"', '') + IfThen(al <> '', ' applyAlignment="1">' + al + '</xf>', '/>'));
   Result := FStyleKeys.Add(key);
 end;
 
 function TXlsxBook.StylesXml: string;
-const
-  BD = '<left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right>' +
-    '<top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/>';
 begin
   Result := '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
     '<fonts count="' + IntToStr(FFonts.Count) + '">' + StringReplace(FFonts.Text, LineEnding, '', [rfReplaceAll]) + '</fonts>' +
     '<fills count="' + IntToStr(FFills.Count) + '">' + StringReplace(FFills.Text, LineEnding, '', [rfReplaceAll]) + '</fills>' +
-    '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>' + BD + '</border></borders>' +
+    '<borders count="' + IntToStr(FBorders.Count) + '">' + StringReplace(FBorders.Text, LineEnding, '', [rfReplaceAll]) + '</borders>' +
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
     '<cellXfs count="' + IntToStr(FXfs.Count) + '">' + StringReplace(FXfs.Text, LineEnding, '', [rfReplaceAll]) + '</cellXfs>' +
     '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';

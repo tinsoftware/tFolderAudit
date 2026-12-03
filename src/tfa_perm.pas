@@ -66,6 +66,8 @@ type
     Level: Integer;          // level nguồn (-1 = không có quyền)
     Direct: Boolean;         // phân quyền trực tiếp tại thư mục này
     Notes: string;           // số chú thích nhóm "1,3"
+    Change: Byte;            // so với lần kiểm tra trước: 0 = như cũ · 1 = mới cấp · 2 = đổi kiểu quyền
+    OldCode: string;         // mã quyền lần trước (khi Change = 2)
   end;
 
   TPermRow = record
@@ -75,6 +77,29 @@ type
     Note: string;
     Groups: TStringList;     // SID nhóm (trong ACE) mà người dùng là thành viên
     Cells: array of TPermCell;
+    IsNew: Boolean;          // tài khoản mới xuất hiện so với lần kiểm tra trước
+  end;
+
+  TPermRiskLevel = (rlHigh, rlMedium, rlLow, rlInfo);
+
+  { một phát hiện trong mục "Ngoại lệ & rủi ro" }
+  TPermRisk = record
+    Level: TPermRiskLevel;
+    Code: string;            // mã loại: broad-write, direct-user, full-control…
+    Title: string;           // tên vấn đề
+    Folder: string;          // đường dẫn tương đối ('' = thư mục gốc)
+    Account: string;         // tài khoản liên quan (có thể nhiều, ngăn cách ", ")
+    Detail: string;
+    Advice: string;
+  end;
+
+  TPermChangeKind = (pcGranted, pcRevoked, pcChanged, pcNewAccount, pcGoneAccount, pcProtectOn, pcProtectOff,
+    pcNewFolder, pcGoneFolder);
+
+  { một thay đổi so với lần kiểm tra trước }
+  TPermChange = record
+    Kind: TPermChangeKind;
+    Account, Name, Folder, OldCode, NewCode: string;
   end;
 
   TPermGroup = record
@@ -95,7 +120,19 @@ type
     Groups: array of TPermGroup;
     Colors: array[0..MAX_LEVEL_COLORS - 1] of string;
     MaxLevel, ErrCount, ExpandedGroups, LdapUsed: Integer;
+    // tên mọi SID gặp trong danh sách quyền (kể cả tài khoản hệ thống bị ẩn khỏi ma trận)
+    PrinSids: TStringList;
+    PrinInfos: array of TPrincipalInfo;
+    Risks: array of TPermRisk;
+    // so sánh với lần kiểm tra trước
+    CmpHas: Boolean;
+    CmpTime: TDateTime;
+    CmpFile: string;
+    Changes: array of TPermChange;
+    constructor Create;
     destructor Destroy; override;
+    function Principal(const Sid: string; out Info: TPrincipalInfo): Boolean;
+    function FolderLabel(I: Integer): string;
     function LevelColor(L: Integer): string;
     function GroupNote(const Sid: string): Integer;
     function RowName(const R: TPermRow): string;
@@ -111,7 +148,7 @@ procedure WritePermCsv(M: TPermMatrix; const FileName: string; Sep: Char = ';');
 implementation
 
 uses
-  Math, StrUtils, tfa_sys, tfa_fmt;
+  Math, StrUtils, tfa_sys, tfa_fmt, tfa_permrisk;
 
 function DefaultPermOptions: TPermOptions;
 begin
@@ -126,10 +163,40 @@ begin
   Result.UseLdap := True;
 end;
 
+constructor TPermMatrix.Create;
+begin
+  inherited Create;
+  PrinSids := TStringList.Create;
+  PrinSids.Sorted := True;
+  PrinSids.Duplicates := dupIgnore;
+end;
+
+function TPermMatrix.Principal(const Sid: string; out Info: TPrincipalInfo): Boolean;
+var
+  k: Integer;
+begin
+  k := PrinSids.IndexOf(Sid);
+  Result := k >= 0;
+  if Result then
+    Info := PrinInfos[PtrInt(PrinSids.Objects[k])]
+  else
+    FillChar(Info, SizeOf(Info), 0);
+end;
+
+{ tên thư mục để hiện trong bảng rủi ro / thay đổi: đường dẫn tương đối, gốc = tên thư mục gốc }
+function TPermMatrix.FolderLabel(I: Integer): string;
+begin
+  if Folders[I].Rel = '' then
+    Result := Folders[I].Name + ' (gốc)'
+  else
+    Result := Folders[I].Rel;
+end;
+
 destructor TPermMatrix.Destroy;
 var
   i: Integer;
 begin
+  PrinSids.Free;
   for i := 0 to High(Rows) do
     Rows[i].Groups.Free;
   inherited Destroy;
@@ -925,6 +992,16 @@ begin
     b.ApplyUserMap;
     b.SortRows;
     b.ComputeCells;
+    // lưu bảng tên SID cho phần rủi ro / so sánh
+    for i := 0 to b.PSids.Count - 1 do
+    begin
+      k := Length(Result.PrinInfos);
+      SetLength(Result.PrinInfos, k + 1);
+      Result.PrinInfos[k] := b.PInfos[PtrInt(b.PSids.Objects[i])];
+      Result.PrinSids.AddObject(b.PSids[i], TObject(PtrInt(k)));
+    end;
+    b.Say('Rà soát ngoại lệ & rủi ro…');
+    ComputePermRisks(Result);
   finally
     b.Free;
   end;

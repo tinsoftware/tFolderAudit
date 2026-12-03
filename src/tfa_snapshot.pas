@@ -36,9 +36,9 @@ function SnapshotDir(const RootPath: string): string;
 { lưu ảnh chụp lần quét này, trả về tên file ('' nếu lỗi) }
 function SaveSnapshot(Root: TDirNode; const Units: TUnitRowArray; When: TDateTime): string;
 { danh sách ảnh chụp của thư mục, mới nhất trước }
-function ListSnapshots(const RootPath: string): TStringList;
+function ListSnapshots(const RootPath: string; const Ext: string = SnapExt): TStringList;
 { ảnh chụp gần nhất TRƯỚC thời điểm Before ('' nếu chưa có) }
-function FindPrevSnapshot(const RootPath: string; Before: TDateTime): string;
+function FindPrevSnapshot(const RootPath: string; Before: TDateTime; const Ext: string = SnapExt): string;
 function SnapshotTime(const FileName: string): TDateTime;
 { điền Delta cho từng đơn vị theo ảnh chụp cũ (dùng cho thẻ Đơn vị báo cáo) }
 function ApplyUnitDeltas(var U: TUnitRowArray; const PrevFile: string): Boolean;
@@ -97,7 +97,7 @@ begin
       StrToIntDef(Copy(b, 10, 2), 0), StrToIntDef(Copy(b, 12, 2), 0), StrToIntDef(Copy(b, 14, 2), 0), 0, Result);
 end;
 
-function ListSnapshots(const RootPath: string): TStringList;
+function ListSnapshots(const RootPath: string; const Ext: string): TStringList;
 var
   sr: TSearchRec;
   dir: string;
@@ -105,7 +105,7 @@ var
 begin
   Result := TStringList.Create;
   dir := SnapshotDir(RootPath);
-  if FindFirst(dir + '*' + SnapExt, faAnyFile, sr) = 0 then
+  if FindFirst(dir + '*' + Ext, faAnyFile, sr) = 0 then
   try
     repeat
       if (sr.Attr and faDirectory) = 0 then
@@ -120,13 +120,13 @@ begin
     Result.Exchange(i, Result.Count - 1 - i);
 end;
 
-function FindPrevSnapshot(const RootPath: string; Before: TDateTime): string;
+function FindPrevSnapshot(const RootPath: string; Before: TDateTime; const Ext: string): string;
 var
   L: TStringList;
   i: Integer;
 begin
   Result := '';
-  L := ListSnapshots(RootPath);
+  L := ListSnapshots(RootPath, Ext);
   try
     for i := 0 to L.Count - 1 do
       if SnapshotTime(L[i]) < Before - (1 / SecsPerDay) then

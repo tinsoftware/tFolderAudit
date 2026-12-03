@@ -7,7 +7,7 @@ unit tfa_permpanel;
 interface
 
 uses
-  Classes, SysUtils, Controls, ExtCtrls, StdCtrls, Spin, Grids, Graphics, Dialogs, Forms, Types,
+  Classes, SysUtils, Controls, ExtCtrls, StdCtrls, ComCtrls, Spin, Grids, Graphics, Dialogs, Forms, Types,
   tfa_perm, tfa_profiles, tfa_ui;
 
 type
@@ -25,6 +25,7 @@ type
   public
     Matrix: TPermMatrix;
     Error: string;
+    History: Boolean;   // so sánh với lần kiểm tra trước + lưu ảnh chụp quyền
     OnMsg: TGetStrProc;
     constructor Create(const ARoot: string; const AOpt: TPermOptions);
   end;
@@ -37,7 +38,10 @@ type
     FThread: TPermThread;
     FOldThread: TPermThread;   // luồng đã xong, giải phóng ở lần chạy sau (không tự giải phóng trong OnTerminate)
     FColors: string;
-    Bar1, Bar2, DetailBar: TPanel;
+    Bar1, Bar2, ViewBar, DetailBar: TPanel;
+    BtnVMatrix, BtnVRisk, BtnVChg: TTfaButton;
+    LvList: TListView;
+    FView: Integer;          // 0 ma trận · 1 ngoại lệ & rủi ro · 2 thay đổi
     SpDepth: TSpinEdit;
     EdDepthAt, EdUserMap: TEdit;
     ChkLdap, ChkAdmins: TCheckBox;
@@ -58,6 +62,11 @@ type
     procedure ThreadMsg(const S: string);
     procedure ThreadDone(Sender: TObject);
     procedure FillGrid;
+    procedure SetView(V: Integer);
+    procedure ViewClick(Sender: TObject);
+    procedure LayoutViewBar(Sender: TObject);
+    procedure FillList;
+    procedure ListDrawItem(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState; var DefaultDraw: Boolean);
     procedure UpdateSwatches;
     function LevelColor(L: Integer): TColor;
     function Ancestor(F, L: Integer): Integer;
@@ -78,7 +87,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLType, tfa_permhtml, tfa_permxlsx, tfa_acl, tfa_sys, tfa_fmt, tfa_scan;
+  Math, StrUtils, LCLType, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan;
 
 const
   FIXEDCOLS = 3;
@@ -117,6 +126,11 @@ procedure TPermThread.Execute;
 begin
   try
     Matrix := BuildPermMatrix(FRoot, FOpt, @Progress);
+    if History then
+    begin
+      AttachPermCompare(Matrix, FindPrevPermSnapshot(Matrix));
+      SavePermSnapshot(Matrix);
+    end;
   except
     on E: Exception do
       Error := E.Message;
@@ -308,6 +322,48 @@ begin
   LblRoot.Font.Color := ClrMuted;
   LblRoot.AutoSize := False;
 
+  ViewBar := TPanel.Create(Self);
+  ViewBar.Parent := Self;
+  ViewBar.Align := alTop;
+  ViewBar.Top := Bar1.Height + Bar2.Height;
+  ViewBar.Height := S(40);
+  ViewBar.BevelOuter := bvNone;
+  ViewBar.Color := ClrSoft;
+  ViewBar.OnResize := @LayoutViewBar;
+  BtnVMatrix := TTfaButton.Create(Self);
+  BtnVMatrix.Parent := ViewBar;
+  BtnVMatrix.Icon := 'table-2';
+  BtnVMatrix.Caption := 'Ma trận';
+  BtnVMatrix.Tag := 0;
+  BtnVMatrix.OnClick := @ViewClick;
+  BtnVRisk := TTfaButton.Create(Self);
+  BtnVRisk.Parent := ViewBar;
+  BtnVRisk.Icon := 'triangle-alert';
+  BtnVRisk.Caption := 'Ngoại lệ & rủi ro';
+  BtnVRisk.Tag := 1;
+  BtnVRisk.Hint := 'Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản đã khoá, Deny, tắt kế thừa…';
+  BtnVRisk.ShowHint := True;
+  BtnVRisk.OnClick := @ViewClick;
+  BtnVChg := TTfaButton.Create(Self);
+  BtnVChg.Parent := ViewBar;
+  BtnVChg.Icon := 'git-compare';
+  BtnVChg.Caption := 'Thay đổi';
+  BtnVChg.Tag := 2;
+  BtnVChg.Hint := 'So với lần kiểm tra trước của thư mục này (ảnh chụp quyền lưu trên máy)';
+  BtnVChg.ShowHint := True;
+  BtnVChg.OnClick := @ViewClick;
+
+  LvList := TListView.Create(Self);
+  LvList.Parent := Self;
+  LvList.Align := alClient;
+  LvList.ViewStyle := vsReport;
+  LvList.ReadOnly := True;
+  LvList.RowSelect := True;
+  LvList.BorderStyle := bsNone;
+  LvList.Visible := False;
+  LvList.OnCustomDrawItem := @ListDrawItem;
+  SetView(0);
+
   DetailBar := TPanel.Create(Self);
   DetailBar.Parent := Self;
   DetailBar.Align := alBottom;
@@ -431,6 +487,124 @@ begin
   BtnColorsReset.SetBounds(x + S(4), S(4), BtnColorsReset.Width, S(26));
   Inc(x, BtnColorsReset.Width + S(16));
   LblRoot.SetBounds(x, S(8), Max(S(50), Bar2.ClientWidth - x - S(10)), S(18));
+end;
+
+procedure TPermPanel.LayoutViewBar(Sender: TObject);
+var
+  x, i: Integer;
+  b: TTfaButton;
+begin
+  x := S(10);
+  for i := 0 to 2 do
+  begin
+    case i of
+      0: b := BtnVMatrix;
+      1: b := BtnVRisk;
+    else
+      b := BtnVChg;
+    end;
+    b.Height := S(30);
+    b.FitWidth;
+    b.SetBounds(x, S(5), b.Width, S(30));
+    Inc(x, b.Width + S(6));
+  end;
+end;
+
+procedure TPermPanel.ViewClick(Sender: TObject);
+begin
+  SetView(TTfaButton(Sender).Tag);
+end;
+
+procedure TPermPanel.SetView(V: Integer);
+begin
+  FView := V;
+  BtnVMatrix.Kind := TBtnKind(IfThen(V = 0, Ord(bkPrimary), Ord(bkLight)));
+  BtnVRisk.Kind := TBtnKind(IfThen(V = 1, Ord(bkPrimary), Ord(bkLight)));
+  BtnVChg.Kind := TBtnKind(IfThen(V = 2, Ord(bkPrimary), Ord(bkLight)));
+  BtnVMatrix.Invalidate;
+  BtnVRisk.Invalidate;
+  BtnVChg.Invalidate;
+  if FMatrix = nil then
+    Exit;
+  Grid.Visible := V = 0;
+  LvList.Visible := V > 0;
+  if V > 0 then
+    FillList;
+end;
+
+procedure TPermPanel.ListDrawItem(Sender: TCustomListView; Item: TListItem; State: TCustomDrawState;
+  var DefaultDraw: Boolean);
+var
+  lv: TPermRiskLevel;
+begin
+  DefaultDraw := True;
+  if (FView <> 1) or (FMatrix = nil) or (Item.Index > High(FMatrix.Risks)) then
+    Exit;
+  lv := FMatrix.Risks[Item.Index].Level;
+  Sender.Canvas.Font.Color := HexToColor(RiskLevelColor(lv));
+  if lv = rlHigh then
+    Sender.Canvas.Font.Style := [fsBold];
+end;
+
+procedure TPermPanel.FillList;
+
+  procedure Cols(const Names: array of string; const Widths: array of Integer);
+  var
+    i: Integer;
+  begin
+    LvList.Columns.Clear;
+    for i := 0 to High(Names) do
+      with LvList.Columns.Add do
+      begin
+        Caption := Names[i];
+        Width := S(Widths[i]);
+      end;
+  end;
+
+var
+  i: Integer;
+  it: TListItem;
+begin
+  LvList.Items.BeginUpdate;
+  try
+    LvList.Items.Clear;
+    if FView = 1 then
+    begin
+      Cols(['Mức', 'Vấn đề', 'Thư mục', 'Tài khoản', 'Chi tiết', 'Khuyến nghị'], [90, 250, 220, 200, 200, 600]);
+      for i := 0 to High(FMatrix.Risks) do
+      begin
+        it := LvList.Items.Add;
+        it.Caption := RiskLevelName(FMatrix.Risks[i].Level);
+        it.SubItems.Add(FMatrix.Risks[i].Title);
+        it.SubItems.Add(FMatrix.Risks[i].Folder);
+        it.SubItems.Add(FMatrix.Risks[i].Account);
+        it.SubItems.Add(FMatrix.Risks[i].Detail);
+        it.SubItems.Add(FMatrix.Risks[i].Advice);
+      end;
+      if Length(FMatrix.Risks) = 0 then
+        LvList.Items.Add.Caption := 'Không phát hiện ngoại lệ trong các thư mục đã kiểm tra.';
+    end
+    else
+    begin
+      Cols(['Thay đổi', 'Tài khoản', 'Họ tên', 'Thư mục', 'Trước', 'Nay'], [210, 200, 200, 300, 70, 90]);
+      if not FMatrix.CmpHas then
+        LvList.Items.Add.Caption := 'Chưa có lần kiểm tra trước của thư mục này – lần sau sẽ so sánh với lần này.'
+      else if Length(FMatrix.Changes) = 0 then
+        LvList.Items.Add.Caption := 'Không có thay đổi so với ' + FmtDate(FMatrix.CmpTime) + '.';
+      for i := 0 to High(FMatrix.Changes) do
+      begin
+        it := LvList.Items.Add;
+        it.Caption := ChangeKindName(FMatrix.Changes[i].Kind);
+        it.SubItems.Add(FMatrix.Changes[i].Account);
+        it.SubItems.Add(FMatrix.Changes[i].Name);
+        it.SubItems.Add(FMatrix.Changes[i].Folder);
+        it.SubItems.Add(FMatrix.Changes[i].OldCode);
+        it.SubItems.Add(FMatrix.Changes[i].NewCode);
+      end;
+    end;
+  finally
+    LvList.Items.EndUpdate;
+  end;
 end;
 
 procedure TPermPanel.RootChanged;
@@ -602,6 +776,7 @@ begin
   Screen.Cursor := crAppStart;
   FThread := TPermThread.Create(root, CurrentOptions);
   FThread.OnMsg := @ThreadMsg;
+  FThread.History := FSettings.History;
   FThread.OnTerminate := @ThreadDone;
   FThread.Start;
 end;
@@ -664,8 +839,16 @@ begin
   LblStatus.Caption := Format('%d thư mục · %d tài khoản · %d thư mục chặn kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s',
     [Length(FMatrix.Folders), Length(FMatrix.Rows), prot, nStar, FMatrix.ErrCount, FmtDuration(FMatrix.ElapsedMs),
     IfThen(FMatrix.LdapUsed > 0, ' · ' + IntToStr(FMatrix.LdapUsed) + ' truy vấn AD (chỉ đọc)', '')]);
-  LblDetail.Caption := 'Bấm vào một ô để xem chi tiết quyền.';
+  LblDetail.Caption := 'Bấm vào một ô để xem chi tiết quyền.' +
+    IfThen(FMatrix.CmpHas, '  ·  So với ' + FmtDate(FMatrix.CmpTime) + ': ' + ChangeSummary(FMatrix) +
+    ' (viền vàng = mới cấp / đổi, tên tô vàng = tài khoản mới)', '');
+  BtnVRisk.Caption := 'Ngoại lệ & rủi ro (' + IntToStr(Length(FMatrix.Risks)) + ')';
+  BtnVChg.Caption := 'Thay đổi' + IfThen(FMatrix.CmpHas, ' (' + IntToStr(Length(FMatrix.Changes)) + ')', '');
+  LayoutViewBar(nil);
   Grid.Invalidate;
+  if GetEnvironmentVariable('TFA_PERMVIEW') <> '' then   // ảnh chụp giao diện tự động
+    FView := StrToIntDef(GetEnvironmentVariable('TFA_PERMVIEW'), FView);
+  SetView(FView);
 end;
 
 function TPermPanel.Ancestor(F, L: Integer): Integer;
@@ -768,6 +951,8 @@ begin
       bg := HexToColor('#E0E7FF')
     else if row^.Kind = rkImplicit then
       bg := HexToColor('#F1F5F9')
+    else if row^.IsNew then
+      bg := HexToColor('#FEF9C3')
     else
       bg := clWhite;
     cv.Brush.Color := bg;
@@ -833,6 +1018,15 @@ begin
   cv.Pen.Color := HexToColor('#E2E8F0');
   cv.Line(aRect.Left, aRect.Bottom - 1, aRect.Right, aRect.Bottom - 1);
   cv.Line(aRect.Right - 1, aRect.Top, aRect.Right - 1, aRect.Bottom);
+  if cell.Change > 0 then
+  begin
+    cv.Pen.Color := HexToColor('#EAB308');
+    cv.Pen.Width := 2;
+    cv.Brush.Style := bsClear;
+    cv.Rectangle(aRect.Left + 2, aRect.Top + 2, aRect.Right - 1, aRect.Bottom - 1);
+    cv.Pen.Width := 1;
+    cv.Brush.Style := bsSolid;
+  end;
   if gdFocused in aState then
   begin
     cv.Pen.Color := ClrPrimary;
@@ -893,6 +1087,10 @@ begin
           via := via + IfThen(via <> '', ', ') + FMatrix.Groups[g].Info.Account;
       s := s + ' · qua nhóm ' + via;
     end;
+    if cell.Change = 1 then
+      s := s + ' · MỚI CẤP so với ' + FmtDate(FMatrix.CmpTime)
+    else if cell.Change = 2 then
+      s := s + ' · lần trước: ' + cell.OldCode;
   end;
   LblDetail.Caption := s;
 end;

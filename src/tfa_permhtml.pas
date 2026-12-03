@@ -27,7 +27,7 @@ procedure WritePermHtml(M: TPermMatrix; const FileName: string);
 implementation
 
 uses
-  Math, StrUtils, tfa_fmt, tfa_brand, tfa_html, tfa_acl;
+  Math, StrUtils, tfa_fmt, tfa_brand, tfa_html, tfa_acl, tfa_permrisk, tfa_permsnap;
 
 const
   PermCss =
@@ -42,6 +42,10 @@ const
     '.pm td.u{white-space:nowrap}.pm td.nt{font-size:11px;color:#64748B;max-width:220px}' +
     '.pm tr.imp td{background:#F8FAFC;font-style:italic}.pm tr.orp td.u{color:#DC2626}' +
     '.pm tr:hover td{outline:1px solid #94A3B8}' +
+    '.pm td.chg{box-shadow:inset 0 0 0 2px #EAB308}.pm tr.new td.u{background:#FEF9C3}' +
+    '.rk{display:inline-block;min-width:74px;text-align:center;border-radius:10px;padding:1px 8px;color:#fff;font:600 11px "Exo 2",sans-serif}' +
+    '.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.chips span{border-radius:12px;padding:2px 10px;font-size:12px;background:#F1F5F9}' +
+    '.adv2{color:#475569;font-size:12px}td.fd{word-break:normal;overflow-wrap:anywhere;min-width:110px}' +
     '.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;align-items:center}.lg i{display:inline-block;width:22px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid #94A3B8}' +
     '.code{font:700 12px "Chakra Petch",sans-serif;display:inline-block;min-width:30px;text-align:center;background:#F1F5F9;border-radius:4px;padding:0 4px;margin-right:4px}' +
     '@media print{@page{size:A3 landscape;margin:8mm}.pm{font-size:9px}.pm .fx{position:static}}';
@@ -169,7 +173,7 @@ begin
       rkImplicit: cls := ' class="imp"';
       rkOrphan: cls := ' class="orp"';
     else
-      cls := '';
+      cls := IfThen(M.Rows[r].IsNew, ' class="new"', '');
     end;
     s := '<tr' + cls + '><td class="fx n">' + IntToStr(r + 1) + '</td><td class="u">' +
       HtmlEsc(IfThen(M.Rows[r].Info.Account <> '', M.Rows[r].Info.Account, M.Rows[r].Sid)) + '</td><td class="u">' +
@@ -194,7 +198,11 @@ begin
         tip := tip + ' · ' + LevelLabel(cell.Level);
       if cell.Direct then
         tip := tip + ' · phân quyền trực tiếp';
-      s := s + '<td class="c"' + st + ' title="' + HtmlEsc(tip) + '">' +
+      if cell.Change = 1 then
+        tip := tip + ' · MỚI CẤP so với lần trước'
+      else if cell.Change = 2 then
+        tip := tip + ' · lần trước: ' + cell.OldCode;
+      s := s + '<td class="c' + IfThen(cell.Change > 0, ' chg') + '"' + st + ' title="' + HtmlEsc(tip) + '">' +
         IfThen(cell.Direct, '<b>' + HtmlEsc(cell.Code) + '</b>', HtmlEsc(cell.Code)) +
         IfThen(cell.Notes <> '', '<sup>' + cell.Notes + '</sup>') + '</td>';
     end;
@@ -257,7 +265,11 @@ begin
       '</div><div class="l">Thư mục chặn kế thừa</div></div><div class="kpi"><div class="v' + IfThen(nStar > 0, ' dn') + '">' +
       FmtInt(nStar) + '</div><div class="l">Ô quyền khác chuẩn (*)</div></div>' +
       IfThen(M.ErrCount > 0, '<div class="kpi"><div class="v dn">' + FmtInt(M.ErrCount) +
-      '</div><div class="l">Không đọc được quyền</div></div>') + '</div>');
+      '</div><div class="l">Không đọc được quyền</div></div>') +
+      '<div class="kpi"><div class="v' + IfThen(RiskCount(M, rlHigh) > 0, ' dn') + '">' + FmtInt(RiskCount(M, rlHigh)) +
+      ' / ' + FmtInt(Length(M.Risks)) + '</div><div class="l">Rủi ro cao / tổng phát hiện</div></div>' +
+      IfThen(M.CmpHas, '<div class="kpi"><div class="v">' + FmtInt(Length(M.Changes)) +
+      '</div><div class="l">Thay đổi so với ' + FmtDate(M.CmpTime) + '</div></div>') + '</div>');
 
     // ---- chú giải ----
     s := '<section class="card"><h2>Chú giải</h2><div class="lg">';
@@ -269,7 +281,9 @@ begin
       '<span><span class="code">*</span>khác quyền chuẩn – xem bảng chi tiết</span>' +
       '<span><span class="code">✕</span>bị từ chối (Deny)</span>' +
       '<span><span class="code"><b style="text-decoration:underline">RW</b></span>chữ đậm gạch chân = phân quyền trực tiếp tại thư mục</span>' +
-      '<span>⛔ chặn kế thừa (không nhận quyền từ thư mục cha)</span></div>' +
+      '<span>⛔ chặn kế thừa (không nhận quyền từ thư mục cha)</span>' +
+      IfThen(M.CmpHas, '<span><span class="code" style="box-shadow:inset 0 0 0 2px #EAB308">RW</span>mới cấp / đổi so với lần trước</span>' +
+      '<span><span class="code" style="background:#FEF9C3">tên</span>tài khoản mới</span>') + '</div>' +
       '<p style="margin:10px 0 0;color:#64748B;font-size:12px">Màu ô = level của thư mục nơi quyền được đặt (level nguồn). ' +
       'Quyền hiệu lực = gộp quyền của tài khoản và các nhóm chứa nó, trừ quyền bị từ chối; nhóm chung (Everyone, ' +
       'Authenticated Users, Users, Domain Users) để riêng ở các hàng đầu. Ẩn tài khoản quản trị / hệ thống' +
@@ -280,6 +294,49 @@ begin
     if k < 0 then
       k := 0;
     Layouts[k].Proc(M, h);
+
+    // ---- thay đổi so với lần kiểm tra trước ----
+    if M.CmpHas then
+    begin
+      h.Add('<section class="card"><h2>Thay đổi so với lần kiểm tra trước</h2><p class="adv2">Lần trước: <b>' +
+        FmtDate(M.CmpTime) + '</b> · ' + HtmlEsc(ChangeSummary(M)) + '</p>');
+      if Length(M.Changes) > 0 then
+      begin
+        h.Add('<div class="tw"><table><thead><tr><th>Thay đổi</th><th>Tài khoản</th><th>Họ tên</th><th>Thư mục</th>' +
+          '<th>Trước</th><th>Nay</th></tr></thead><tbody>');
+        for i := 0 to High(M.Changes) do
+          h.Add('<tr><td>' + HtmlEsc(ChangeKindName(M.Changes[i].Kind)) + '</td><td>' + HtmlEsc(M.Changes[i].Account) +
+            '</td><td>' + HtmlEsc(M.Changes[i].Name) + '</td><td class="fd">' + HtmlEsc(M.Changes[i].Folder) +
+            '</td><td>' + IfThen(M.Changes[i].OldCode <> '', '<span class="code">' + HtmlEsc(M.Changes[i].OldCode) + '</span>') +
+            '</td><td>' + IfThen(M.Changes[i].NewCode <> '', '<span class="code">' + HtmlEsc(M.Changes[i].NewCode) + '</span>') +
+            '</td></tr>');
+        h.Add('</tbody></table></div>');
+      end;
+      h.Add('</section>');
+    end;
+
+    // ---- ngoại lệ & rủi ro ----
+    h.Add('<section class="card"><h2>Ngoại lệ &amp; rủi ro</h2>');
+    if Length(M.Risks) = 0 then
+      h.Add('<p class="adv2">Không phát hiện ngoại lệ trong các thư mục đã kiểm tra (tới độ sâu ' + IntToStr(M.Opt.Depth) + ' level).</p>')
+    else
+    begin
+      s := '<div class="chips">';
+      for k := Ord(rlHigh) to Ord(rlInfo) do
+        if RiskCount(M, TPermRiskLevel(k)) > 0 then
+          s := s + '<span><b style="color:' + RiskLevelColor(TPermRiskLevel(k)) + '">' + RiskLevelName(TPermRiskLevel(k)) +
+            '</b>: ' + IntToStr(RiskCount(M, TPermRiskLevel(k))) + '</span>';
+      h.Add(s + '</div><div class="tw"><table><thead><tr><th>Mức</th><th>Vấn đề</th><th>Thư mục</th><th>Tài khoản</th>' +
+        '<th>Chi tiết</th><th>Khuyến nghị</th></tr></thead><tbody>');
+      for i := 0 to High(M.Risks) do
+        h.Add('<tr><td><span class="rk" style="background:' + RiskLevelColor(M.Risks[i].Level) + '">' +
+          RiskLevelName(M.Risks[i].Level) + '</span></td><td><b>' + HtmlEsc(M.Risks[i].Title) + '</b></td><td class="fd">' +
+          HtmlEsc(M.Risks[i].Folder) + '</td><td>' + HtmlEsc(M.Risks[i].Account) + '</td><td>' + HtmlEsc(M.Risks[i].Detail) +
+          '</td><td class="adv2">' + HtmlEsc(M.Risks[i].Advice) + '</td></tr>');
+      h.Add('</tbody></table></div><p class="adv2">Chỉ báo ở thư mục nơi quyền được đặt (không lặp ở thư mục con kế thừa); ' +
+        'phạm vi: các thư mục trong ma trận.</p>');
+    end;
+    h.Add('</section>');
 
     // ---- chi tiết ô * ----
     if nStar > 0 then
