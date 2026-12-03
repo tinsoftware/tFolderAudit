@@ -166,6 +166,12 @@ jobs:
           if ($t -notmatch 'class="lv own"') { throw 'Thiếu ô kéo dọc của cột thư mục cha' }
           if ($t -match '>Chung<' -or $t -match '<th>Phòng ban</th>' -or $t -match 'Ngoại lệ &amp; rủi ro</h2>') { throw '--hide-dirs / --hide-cols / --omit không có tác dụng' }
           if ($t.IndexOf('>Riêng') -gt $t.IndexOf('>Kế toán<')) { throw '--folder-sort za sai thứ tự' }
+          # bỏ dòng "Bao gồm" (thư mục con vượt độ sâu) khi xuất
+          ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 1 --html out/perm_inc.html --no-history --compare none
+          ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 1 --omit includes --html out/perm_noinc.html --no-history --compare none
+          if ($LASTEXITCODE -ne 0) { throw "--omit includes mã thoát $LASTEXITCODE" }
+          if ((Get-Content out/perm_inc.html -Raw -Encoding utf8) -notmatch '<th class="inc" title') { throw 'Thiếu dòng Bao gồm' }
+          if ((Get-Content out/perm_noinc.html -Raw -Encoding utf8) -match '<th class="inc"') { throw '--omit includes không có tác dụng' }
           # báo cáo kết hợp dung lượng × phân quyền
           ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán;Riêng" --with-perm --perm-depth 2 --html out/combo.html --pdf out/combo.pdf --no-history
           if ($LASTEXITCODE -ne 0) { throw "--with-perm mã thoát $LASTEXITCODE" }

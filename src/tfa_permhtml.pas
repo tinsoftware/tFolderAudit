@@ -124,6 +124,8 @@ begin
   for c := 0 to High(M.Folders) do
     if M.Folders[c].HiddenCount > 0 then
       anyHidden := True;
+  if PermOmits(M.Opt, 'includes') then   // tuỳ chọn xuất: bỏ dòng "Bao gồm"
+    anyHidden := False;
   H.Add(_('<section class="card"><h2>Ma trận phân quyền</h2><div class="tw"><table class="pm"><thead>'));
   // dải tiêu đề theo level: mỗi thư mục trải ngang qua các cột con cháu
   for L := 1 to M.MaxLevel do

@@ -143,7 +143,7 @@ tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --use
 
 Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--skip-dirs` `--skip-users` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--no-ldap` `--title` `--html` `--xlsx` `--csv` `--compare last|<file .tps>|none` `--no-history`.
 Cách xem / hồ sơ: `--perm-profile <tên>` `--user-sort account|name` `--folder-sort az|za` `--hide-cols name;dept;note`
-`--hide-users` `--hide-dirs` `--omit legend;groups;changes;risks;details;data`.
+`--hide-users` `--hide-dirs` `--omit legend;includes;groups;changes;risks;details;data`.
 Báo cáo kết hợp: `--scan <thư mục> --units "…" --with-perm [--perm-depth 2] [--perm-profile <tên>]`.
 
 Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.

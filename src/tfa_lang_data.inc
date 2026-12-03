@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..1841] of string = (
+  EMB_EN: array[0..1843] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một đơn vị; --units-net)',
@@ -92,8 +92,8 @@ const
     '  --no-history        do not save a permission snapshot for this run',
     '  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)',
     '  --no-ldap           do not query Active Directory (local account & group names only)',
-    '  --omit <ds>         bỏ phần: legend;groups;changes;risks;details;data',
-    '  --omit <list>       omit sections: legend;groups;changes;risks;details;data',
+    '  --omit <ds>         bỏ phần: legend;includes;groups;changes;risks;details;data',
+    '  --omit <list>       omit parts: legend;includes;groups;changes;risks;details;data',
     '  --org <chữ>         đơn vị · --author <chữ> người lập · --footer <chữ> chân trang',
     '  --org <text>        organization · --author <text> prepared by · --footer <text> footer',
     '  --pdf <file>        xuất PDF',
@@ -754,6 +754,8 @@ const
     'Drive capacity %s · Used %s · Free %s · This folder uses %s of the drive',
     'Dung lượng: ',
     'Size: ',
+    'Dòng "Bao gồm" (thư mục con chưa hiện)',
+    '"Includes" row (subfolders not shown)',
     'Dòng lệnh: tFolderAudit-cli.exe --help',
     'Command line: tFolderAudit-cli.exe --help',
     'Dưới 30 ngày',

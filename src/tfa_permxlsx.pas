@@ -155,6 +155,8 @@ begin
     for c := 0 to High(M.Folders) do
       if M.Folders[c].HiddenCount > 0 then
         anyHidden := True;
+    if PermOmits(M.Opt, 'includes') then   // tuỳ chọn xuất: bỏ dòng "Bao gồm"
+      anyHidden := False;
     FIXED := 2;
     cName := -1;
     cDept := -1;

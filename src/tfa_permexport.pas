@@ -23,7 +23,7 @@ uses
   Math, StrUtils, tfa_ui, tfa_permview, tfa_i18n;
 
 const
-  PARTS: array[0..5] of string = ('legend', 'groups', 'changes', 'risks', 'details', 'data');
+  PARTS: array[0..6] of string = ('legend', 'includes', 'groups', 'changes', 'risks', 'details', 'data');
 
 type
   TPermExportForm = class(TForm)
@@ -33,7 +33,7 @@ type
     RgFmt, RgScope: TRadioGroup;
     ChkName, ChkDept, ChkNote, ChkRemember: TCheckBox;
     ClUsers, ClDirs: TCheckListBox;
-    ChkParts: array[0..5] of TCheckBox;
+    ChkParts: array[0..6] of TCheckBox;
     LblCount: TLabel;
     FBusy: Boolean;
     procedure ScopeClick(Sender: TObject);
@@ -79,7 +79,7 @@ constructor TPermExportForm.CreateDlg(AOwner: TComponent; Full: TPermMatrix; con
 var
   x0, x1, x2, y, y2, w, i: Integer;
   b: TTfaButton;
-  pn: array[0..5] of string;
+  pn: array[0..6] of string;
 begin
   inherited CreateNew(AOwner, 1);
   FFull := Full;
@@ -132,11 +132,12 @@ begin
   ClDirs.SetBounds(x1, y, w, S(300));
   ClDirs.OnClickCheck := @DirCheck;
   pn[0] := _('Chú giải (màu level, mã quyền)');
-  pn[1] := _('Chú thích nhóm');
-  pn[2] := _('Thay đổi so với lần kiểm tra trước');
-  pn[3] := StringReplace(_('Ngoại lệ & rủi ro'), '&', '&&', []);
-  pn[4] := _('Chi tiết quyền khác chuẩn (*)');
-  pn[5] := _('Dữ liệu dạng dọc (sheet Excel)');
+  pn[1] := _('Dòng "Bao gồm" (thư mục con chưa hiện)');
+  pn[2] := _('Chú thích nhóm');
+  pn[3] := _('Thay đổi so với lần kiểm tra trước');
+  pn[4] := StringReplace(_('Ngoại lệ & rủi ro'), '&', '&&', []);
+  pn[5] := _('Chi tiết quyền khác chuẩn (*)');
+  pn[6] := _('Dữ liệu dạng dọc (sheet Excel)');
   y2 := y;
   for i := 0 to High(PARTS) do
   begin

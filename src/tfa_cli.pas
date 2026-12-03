@@ -303,7 +303,7 @@ begin
   Say(_('  --folder-sort <x>   sắp xếp thư mục trong cùng thư mục cha: az · za'));
   Say(_('  --hide-cols <ds>    bỏ cột: name;dept;note'));
   Say(_('  --hide-users <ds>   bỏ tài khoản khỏi bảng (vẫn kiểm tra) · --hide-dirs <ds> bỏ thư mục (cả nhánh)'));
-  Say(_('  --omit <ds>         bỏ phần: legend;groups;changes;risks;details;data'));
+  Say(_('  --omit <ds>         bỏ phần: legend;includes;groups;changes;risks;details;data'));
   Say(_('  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none'));
   Say(_('  --no-history        không lưu ảnh chụp quyền lần này'));
   Say('');

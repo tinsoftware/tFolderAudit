@@ -54,7 +54,7 @@ type
     HideCols: string;        // cột ẩn: name;dept;note
     HiddenUsers: string;     // tài khoản ẩn khỏi bảng, ngăn cách ";"
     HiddenDirs: string;      // thư mục ẩn khỏi bảng (cả nhánh), ngăn cách ";"
-    OmitParts: string;       // phần không xuất: legend;groups;changes;risks;details;data
+    OmitParts: string;       // phần không xuất: legend;includes;groups;changes;risks;details;data
   end;
 
   TPermFolder = record
