@@ -100,7 +100,7 @@ function DefaultProfile: TReportProfile;
 implementation
 
 uses
-  tfa_fmt;
+  tfa_fmt, tfa_sys;
 
 var
   GConfigDir: string = '';
@@ -130,7 +130,7 @@ procedure ResolveConfigDir;
 var
   exe, pf, pf86, app: string;
 begin
-  exe := ExtractFilePath(ParamStr(0));
+  exe := ExeDir;
   pf := LowerCase(GetEnvironmentVariable('ProgramFiles'));
   pf86 := LowerCase(GetEnvironmentVariable('ProgramFiles(x86)'));
   GPortable := DirWritable(exe) and

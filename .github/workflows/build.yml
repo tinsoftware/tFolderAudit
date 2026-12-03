@@ -52,6 +52,13 @@ jobs:
           ./bin/tFolderAudit-cli.exe --scan "C:\Windows" --units "System32;WinSxS;Microsoft.NET\*;Fonts" --html "out/Windows_units.html" --csv "out/Windows.csv"
           if ($LASTEXITCODE -ne 0) { throw "Mã thoát $LASTEXITCODE" }
           if (-not (Test-Path out/Windows_units.csv)) { throw 'Thiếu out/Windows_units.csv' }
+          # đường dẫn & tham số có dấu tiếng Việt
+          New-Item -ItemType Directory -Force "out/Thư mục thử/Phòng Kế toán" | Out-Null
+          Set-Content "out/Thư mục thử/Phòng Kế toán/Báo cáo.txt" ('x' * 5000)
+          ./bin/tFolderAudit-cli.exe --scan "out/Thư mục thử" --units "Phòng Kế toán" --csv "out/{name}.csv"
+          if ($LASTEXITCODE -ne 0) { throw "Mã thoát $LASTEXITCODE" }
+          if (-not (Test-Path "out/Thư mục thử_units.csv")) { throw 'Thiếu CSV đơn vị (đường dẫn có dấu)' }
+          if (-not (Select-String -Path "out/Thư mục thử_units.csv" -Pattern 'Phòng Kế toán' -Encoding utf8)) { throw 'CSV không có đơn vị' }
           # bản giao diện cũng chạy được chế độ dòng lệnh
           $p = Start-Process ./bin/tFolderAudit.exe -ArgumentList '--scan', 'C:\Windows\Fonts', '--html', 'out/gui-cli.html' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "GUI --scan mã thoát $($p.ExitCode)" }

@@ -41,12 +41,15 @@ procedure RevealInExplorer(const Path: string);
 procedure OpenConsoleAt(const Dir: string; PowerShell: Boolean);
 procedure ShowProperties(const Path: string; OwnerWnd: THandle);
 function ExeDir: string;
+{ Tham số dòng lệnh dạng UTF-8 (Windows: đọc Unicode – ParamStr của FPC đổi chữ có dấu thành "?") }
+function ArgCount: Integer;
+function ArgStr(I: Integer): string;
 
 implementation
 
 function ExeDir: string;
 begin
-  Result := ExtractFilePath(ParamStr(0));
+  Result := ExtractFilePath(ArgStr(0));
 end;
 
 function PathRoot(const Path: string): string;
@@ -514,5 +517,65 @@ begin
 end;
 
 {$ENDIF}
+
+var
+  GArgs: array of string;
+  GArgsLoaded: Boolean = False;
+
+{$IFDEF WINDOWS}
+function XCommandLineToArgvW(lpCmdLine: PWideChar; out pNumArgs: Integer): PPWideChar; stdcall;
+  external 'shell32' name 'CommandLineToArgvW';
+{$ENDIF}
+
+procedure LoadArgs;
+var
+  i: Integer;
+  {$IFDEF WINDOWS}
+  argv: PPWideChar;
+  n: Integer;
+  ws: UnicodeString;
+  {$ENDIF}
+begin
+  if GArgsLoaded then
+    Exit;
+  GArgsLoaded := True;
+  {$IFDEF WINDOWS}
+  argv := XCommandLineToArgvW(GetCommandLineW, n);
+  if argv <> nil then
+  begin
+    SetLength(GArgs, n);
+    for i := 0 to n - 1 do
+      GArgs[i] := UTF8Encode(UnicodeString(argv[i]));
+    LocalFree(HLOCAL(argv));
+    // phần tử 0: đường dẫn exe đầy đủ (Unicode)
+    SetLength(ws, 32768);
+    n := GetModuleFileNameW(0, PWideChar(ws), Length(ws));
+    if n > 0 then
+    begin
+      SetLength(ws, n);
+      GArgs[0] := UTF8Encode(ws);
+    end;
+    Exit;
+  end;
+  {$ENDIF}
+  SetLength(GArgs, ParamCount + 1);
+  for i := 0 to ParamCount do
+    GArgs[i] := ParamStr(i);
+end;
+
+function ArgCount: Integer;
+begin
+  LoadArgs;
+  Result := Length(GArgs) - 1;
+end;
+
+function ArgStr(I: Integer): string;
+begin
+  LoadArgs;
+  if (I >= 0) and (I < Length(GArgs)) then
+    Result := GArgs[I]
+  else
+    Result := '';
+end;
 
 end.

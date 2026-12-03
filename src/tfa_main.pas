@@ -219,10 +219,10 @@ begin
     EnableBackupPrivilege;
   BuildUI;
   // tham số dòng lệnh: tFolderAudit.exe "D:\Thư mục" → quét luôn
-  for i := 1 to ParamCount do
-    if (Copy(ParamStr(i), 1, 1) <> '-') {$IFDEF WINDOWS}and (Copy(ParamStr(i), 1, 1) <> '/'){$ENDIF} then
+  for i := 1 to ArgCount do
+    if (Copy(ArgStr(i), 1, 1) <> '-') {$IFDEF WINDOWS}and (Copy(ArgStr(i), 1, 1) <> '/'){$ENDIF} then
     begin
-      FAutoScanPath := ParamStr(i);
+      FAutoScanPath := ArgStr(i);
       Break;
     end;
 end;

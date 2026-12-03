@@ -45,12 +45,12 @@ var
 begin
   Result := False;
   Value := '';
-  for i := 1 to ParamCount do
+  for i := 1 to ArgCount do
   begin
-    a := ParamStr(i);
-    if SameText(a, Name) and (i < ParamCount) then
+    a := ArgStr(i);
+    if SameText(a, Name) and (i < ArgCount) then
     begin
-      Value := ParamStr(i + 1);
+      Value := ArgStr(i + 1);
       Exit(True);
     end;
     if SameText(Copy(a, 1, Length(Name) + 1), Name + '=') then
@@ -65,8 +65,8 @@ function HasFlag(const Name: string): Boolean;
 var
   i: Integer;
 begin
-  for i := 1 to ParamCount do
-    if SameText(ParamStr(i), Name) then
+  for i := 1 to ArgCount do
+    if SameText(ArgStr(i), Name) then
       Exit(True);
   Result := False;
 end;
