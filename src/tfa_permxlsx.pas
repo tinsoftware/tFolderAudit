@@ -175,7 +175,8 @@ begin
       s := s + _('   ·   Máy: ') + M.Machine + _('   ·   Thời điểm: ') + FmtDate(M.StartTime) +
       _('   ·   Tài khoản chạy: ') + M.UserName + '   ·   Active Directory: ' +
       IfThen(not M.Opt.UseLdap, _('không tra'), IfThen(M.LdapUsed > 0, IntToStr(M.LdapUsed) + _(' truy vấn chỉ đọc'), _('không dùng')));
-    sh.Text(1, 0, s + '   ·   ' + IntToStr(Length(M.Folders)) + _(' thư mục, ') + IntToStr(Length(M.Rows)) + _(' tài khoản'), sMeta);
+    sh.Text(1, 0, s + '   ·   ' + IntToStr(Length(M.Folders)) + _(' thư mục, ') + IntToStr(Length(M.Rows)) + _(' tài khoản') +
+      IfThen(ScopeNote(M.Opt) <> '', '   ·   ' + ScopeNote(M.Opt)), sMeta);
     // chú giải nhanh: màu level + mã
     sh.Text(2, 0, _('Màu ô = level nơi quyền được đặt · R chỉ đọc · RW đọc & ghi · * khác chuẩn (sheet Chi tiết) · ✕ bị từ chối · ') +
       _('chữ đậm gạch chân = phân quyền trực tiếp · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ chặn kế thừa') +

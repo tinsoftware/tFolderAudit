@@ -30,7 +30,9 @@
   ô tô màu theo *nguồn cấp quyền* (level nơi quyền được đặt), bảng ánh xạ người dùng (tài khoản → họ tên), bảng kiểu quyền
   tuỳ chỉnh (R / RW chỉ là ví dụ), phạm vi xem theo từng nhánh, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra.
   **Chỉ đọc – không sửa quyền.** Ảnh / dữ liệu thật của người dùng (tên nhân viên) không đưa vào repo.
-  Đã có: Excel có màu, ngoại lệ & rủi ro (`tfa_permrisk`), ảnh chụp quyền & so sánh (`tfa_permsnap`, `history\*.tps`).
+  Đã có: Excel có màu, ngoại lệ & rủi ro (`tfa_permrisk`), ảnh chụp quyền & so sánh (`tfa_permsnap`, `history\*.tps`),
+  thao tác trực quan (nhấp đúp ▸ xem sâu, chuột phải thu gọn / ngoài phạm vi, sửa họ tên tại chỗ + lưu CSV),
+  ngoài phạm vi kiểm tra (`SkipDirs` / `SkipUsers`, luôn ghi vào báo cáo). Lập lại chỉ vì đổi cách xem → không lưu ảnh chụp.
   AD: chỉ API đọc, LDAP ký & mã hoá, giới hạn thời gian / số kết quả, tắt được (`--no-ldap`) – giữ nguyên nguyên tắc này.
 - Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 

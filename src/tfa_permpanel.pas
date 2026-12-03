@@ -7,7 +7,7 @@ unit tfa_permpanel;
 interface
 
 uses
-  Classes, SysUtils, Controls, ExtCtrls, StdCtrls, ComCtrls, Spin, Grids, Graphics, Dialogs, Forms, Types,
+  Classes, SysUtils, Controls, ExtCtrls, StdCtrls, ComCtrls, Spin, Grids, Graphics, Dialogs, Forms, Types, Menus,
   tfa_perm, tfa_profiles, tfa_ui;
 
 type
@@ -26,6 +26,7 @@ type
     Matrix: TPermMatrix;
     Error: string;
     History: Boolean;   // so sánh với lần kiểm tra trước + lưu ảnh chụp quyền
+    SaveSnap: Boolean;  // False khi lập lại chỉ vì đổi cách xem (mở / thu nhánh, ngoài phạm vi)
     OnMsg: TGetStrProc;
     constructor Create(const ARoot: string; const AOpt: TPermOptions);
   end;
@@ -50,7 +51,36 @@ type
     LblRoot, LblStatus, LblDetail: TLabel;
     Grid: TDrawGrid;
     Empty: TLabel;
+    // thao tác trực quan: chuột phải / nhấp đúp trên ma trận, sửa họ tên tại chỗ, ngoài phạm vi kiểm tra
+    PopGrid, PopScope: TPopupMenu;
+    FPopFolder, FPopRow: Integer;
+    FMouseX, FMouseY: Integer;
+    InEdit: TEdit;
+    FEditRow, FEditCol: Integer;
+    FEdits: TStringList;     // tài khoản → "họ tên<TAB>phòng ban" (sửa tại chỗ, chưa lưu vào file)
+    FSkipDirs, FSkipUsers: string;
+    BtnMapSave, BtnScope: TTfaButton;
     procedure BuildUI;
+    function FolderAt(aCol, aRow: Integer): Integer;
+    function RowKey(R: Integer): string;
+    procedure GridMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure GridDblClick(Sender: TObject);
+    procedure GridKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure PopItem(Pop: TPopupMenu; const Cap: string; ATag: Integer; AEnabled: Boolean; Handler: TNotifyEvent);
+    procedure FolderMenuClick(Sender: TObject);
+    procedure RowMenuClick(Sender: TObject);
+    procedure ScopeClick(Sender: TObject);
+    procedure ScopeItemClick(Sender: TObject);
+    procedure SetBranchDepth(const Rel: string; D: Integer);
+    function BranchDepth(const Rel: string): Integer;
+    procedure Rerun;
+    procedure StartEdit(R, C: Integer);
+    procedure EndEdit(Commit: Boolean);
+    procedure InEditKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure InEditExit(Sender: TObject);
+    procedure ApplyEdits;
+    procedure MapSaveClick(Sender: TObject);
+    procedure UpdateScopeButton;
     procedure LayoutBar1(Sender: TObject);
     procedure LayoutBar2(Sender: TObject);
     procedure RunClick(Sender: TObject);
@@ -80,7 +110,7 @@ type
     constructor CreatePanel(AOwner: TComponent; ASettings: TAppSettings; AGetRoot: TGetRootFunc);
     destructor Destroy; override;
     procedure RootChanged;
-    procedure Run;
+    procedure Run(SaveSnap: Boolean = True);
     function Busy: Boolean;
     procedure StopAndWait;
   end;
@@ -130,7 +160,8 @@ begin
     if History then
     begin
       AttachPermCompare(Matrix, FindPrevPermSnapshot(Matrix));
-      SavePermSnapshot(Matrix);
+      if SaveSnap then
+        SavePermSnapshot(Matrix);
     end;
   except
     on E: Exception do
@@ -146,6 +177,11 @@ begin
   FSettings := ASettings;
   FGetRoot := AGetRoot;
   FColors := FSettings.PermColors;
+  FSkipDirs := FSettings.PermSkipDirs;
+  FSkipUsers := FSettings.PermSkipUsers;
+  FEdits := TStringList.Create;
+  FEdits.CaseSensitive := False;
+  FEdits.NameValueSeparator := #1;
   BevelOuter := bvNone;
   Color := clWhite;
   BuildUI;
@@ -155,6 +191,7 @@ destructor TPermPanel.Destroy;
 begin
   StopAndWait;
   FreeAndNil(FMatrix);
+  FreeAndNil(FEdits);
   inherited Destroy;
 end;
 
@@ -225,7 +262,8 @@ begin
   EdDepthAt.Parent := Bar1;
   EdDepthAt.Text := FSettings.PermDepthAt;
   EdDepthAt.TextHint := _('VD: Kế toán=4; Dự án\2026=5');
-  EdDepthAt.Hint := _('Độ sâu riêng cho từng nhánh (thư mục tương đối so với gốc), ngăn cách bằng ";"');
+  EdDepthAt.Hint := _('Độ sâu riêng cho từng nhánh (thư mục tương đối so với gốc), ngăn cách bằng ";"') + LineEnding +
+    _('Cách nhanh: trên ma trận nhấp đúp tiêu đề thư mục có ▸ để xem sâu thêm 1 level, hoặc chuột phải › Thu gọn nhánh.');
   EdDepthAt.ShowHint := True;
   lbl := MkLabel(Bar1, _('Họ tên'), True);
   lbl.Tag := 3;
@@ -252,6 +290,15 @@ begin
   BtnMapClear.Hint := _('Bỏ file ánh xạ');
   BtnMapClear.ShowHint := True;
   BtnMapClear.OnClick := @MapClearClick;
+  BtnMapSave := TTfaButton.Create(Self);
+  BtnMapSave.Parent := Bar1;
+  BtnMapSave.Kind := bkLight;
+  BtnMapSave.Icon := 'save';
+  BtnMapSave.Caption := _('Lưu họ tên');
+  BtnMapSave.Hint := _('Lưu họ tên / phòng ban đã sửa trên ma trận vào file ánh xạ CSV (dùng lại cho lần sau)');
+  BtnMapSave.ShowHint := True;
+  BtnMapSave.Visible := False;
+  BtnMapSave.OnClick := @MapSaveClick;
   BtnRun := TTfaButton.Create(Self);
   BtnRun.Parent := Bar1;
   BtnRun.Kind := bkPrimary;
@@ -353,6 +400,15 @@ begin
   BtnVChg.Hint := _('So với lần kiểm tra trước của thư mục này (ảnh chụp quyền lưu trên máy)');
   BtnVChg.ShowHint := True;
   BtnVChg.OnClick := @ViewClick;
+  BtnScope := TTfaButton.Create(Self);
+  BtnScope.Parent := ViewBar;
+  BtnScope.Kind := bkLight;
+  BtnScope.Icon := 'eye-off';
+  BtnScope.Hint := _('Thư mục / tài khoản đang để ngoài phạm vi kiểm tra – bấm để đưa trở lại');
+  BtnScope.ShowHint := True;
+  BtnScope.OnClick := @ScopeClick;
+  PopScope := TPopupMenu.Create(Self);
+  PopGrid := TPopupMenu.Create(Self);
   ChkClean := TCheckBox.Create(Self);
   ChkClean.Parent := ViewBar;
   ChkClean.Caption := _('Báo cáo sạch');
@@ -409,6 +465,15 @@ begin
   Grid.OnDrawCell := @GridDrawCell;
   Grid.OnSelectCell := @GridSelectCell;
   Grid.OnMouseMove := @GridMouseMove;
+  Grid.OnMouseDown := @GridMouseDown;
+  Grid.OnDblClick := @GridDblClick;
+  Grid.OnKeyDown := @GridKeyDown;
+  InEdit := TEdit.Create(Self);
+  InEdit.Parent := Grid;
+  InEdit.Visible := False;
+  InEdit.OnKeyDown := @InEditKeyDown;
+  InEdit.OnExit := @InEditExit;
+  FEditRow := -1;
   Grid.ShowHint := True;
   Grid.Visible := False;
 
@@ -423,7 +488,8 @@ begin
     _('• Mã quyền: R chỉ đọc · RW đọc & ghi · * khác quyền chuẩn (xem chi tiết) · ✕ bị từ chối.') + LineEnding +
     _('• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt trực tiếp tại thư mục đó.') + LineEnding +
     _('• Quyền qua nhóm được tự mở thành từng người, ô ghi số chú thích nhóm.') + LineEnding +
-    _('• Độ sâu riêng từng nhánh: VD "Kế toán=4" để xem sâu hơn riêng thư mục Kế toán.') + LineEnding + LineEnding +
+    _('• Nhấp đúp tiêu đề thư mục có ▸ để xem sâu thêm 1 level; chuột phải tiêu đề: thu gọn nhánh, đưa thư mục ra ngoài phạm vi.') + LineEnding +
+    _('• Nhấp đúp ô họ tên / phòng ban để sửa (Lưu họ tên → file ánh xạ CSV); chuột phải tài khoản: đưa ra ngoài phạm vi.') + LineEnding + LineEnding +
     _('An toàn: chỉ ĐỌC danh sách quyền và thông tin tài khoản; không gọi bất kỳ lệnh sửa quyền hay sửa Active Directory nào.');
 end;
 
@@ -463,6 +529,12 @@ begin
   BtnMap.FitWidth;
   Put(BtnMap, BtnMap.Width);
   Put(BtnMapClear, S(30));
+  if BtnMapSave.Visible then
+  begin
+    BtnMapSave.Height := S(30);
+    BtnMapSave.FitWidth;
+    Put(BtnMapSave, BtnMapSave.Width);
+  end;
   BtnExport.FitWidth;
   BtnRun.FitWidth;
   x := Max(x + S(8), Bar1.ClientWidth - BtnExport.Width - BtnRun.Width - S(26));
@@ -521,6 +593,13 @@ begin
     b.FitWidth;
     b.SetBounds(x, S(5), b.Width, S(30));
     Inc(x, b.Width + S(6));
+  end;
+  if BtnScope.Visible then
+  begin
+    BtnScope.Height := S(30);
+    BtnScope.FitWidth;
+    BtnScope.SetBounds(x + S(10), S(5), BtnScope.Width, S(30));
+    Inc(x, BtnScope.Width + S(16));
   end;
   BtnHead.Height := S(30);
   BtnHead.FitWidth;
@@ -742,6 +821,8 @@ begin
   FSettings.PermLdap := ChkLdap.Checked;
   FSettings.PermAdmins := ChkAdmins.Checked;
   FSettings.PermHead.Clean := ChkClean.Checked;
+  FSettings.PermSkipDirs := FSkipDirs;
+  FSettings.PermSkipUsers := FSkipUsers;
 end;
 
 procedure TPermPanel.HeadClick(Sender: TObject);
@@ -768,6 +849,8 @@ begin
   Result.Colors := FColors;
   Result.UseLdap := ChkLdap.Checked;
   Result.ShowAdmins := ChkAdmins.Checked;
+  Result.SkipDirs := FSkipDirs;
+  Result.SkipUsers := FSkipUsers;
   Result.Head := FSettings.PermHead;
   Result.Head.Clean := ChkClean.Checked;
 end;
@@ -777,12 +860,13 @@ begin
   Run;
 end;
 
-procedure TPermPanel.Run;
+procedure TPermPanel.Run(SaveSnap: Boolean);
 var
   root: string;
 begin
   if FThread <> nil then
     Exit;
+  EndEdit(True);
   if FOldThread <> nil then
   begin
     FOldThread.WaitFor;
@@ -813,6 +897,7 @@ begin
   FThread := TPermThread.Create(root, CurrentOptions);
   FThread.OnMsg := @ThreadMsg;
   FThread.History := FSettings.History;
+  FThread.SaveSnap := SaveSnap;
   FThread.OnTerminate := @ThreadDone;
   FThread.Start;
 end;
@@ -842,6 +927,7 @@ begin
     FreeAndNil(FMatrix);
     FMatrix := t.Matrix;
     t.Matrix := nil;
+    ApplyEdits;
     FillGrid;
   end;
   FOldThread := t;
@@ -880,7 +966,7 @@ begin
     _(' (viền vàng = mới cấp / đổi, tên tô vàng = tài khoản mới)'), '');
   BtnVRisk.Caption := _('Ngoại lệ & rủi ro (') + IntToStr(Length(FMatrix.Risks)) + ')';
   BtnVChg.Caption := _('@tab|Thay đổi') + IfThen(FMatrix.CmpHas, ' (' + IntToStr(Length(FMatrix.Changes)) + ')', '');
-  LayoutViewBar(nil);
+  UpdateScopeButton;
   Grid.Invalidate;
   if GetEnvironmentVariable('TFA_PERMVIEW') <> '' then   // ảnh chụp giao diện tự động
     FView := StrToIntDef(GetEnvironmentVariable('TFA_PERMVIEW'), FView);
@@ -964,6 +1050,8 @@ begin
       txt := txt + '  ⛔';
     if FMatrix.Folders[a].Err <> 0 then
       txt := txt + '  !';
+    if FMatrix.Folders[a].HiddenCount > 0 then
+      txt := txt + '  ▸' + IntToStr(FMatrix.Folders[a].HiddenCount);
     cv.TextRect(aRect, x + S(6), aRect.Top + (aRect.Height - cv.TextHeight(txt)) div 2, txt);
     // đường ngăn: chỉ ở cuối dải
     cv.Pen.Color := HexToColor('#94A3B8');
@@ -1156,7 +1244,8 @@ begin
         h := h + LineEnding + _('Không đọc được danh sách quyền (mã ') + IntToStr(FMatrix.Folders[a].Err) + ')';
       if FMatrix.Folders[a].HiddenCount > 0 then
         h := h + LineEnding + _('Bao gồm ') + IntToStr(FMatrix.Folders[a].HiddenCount) + _(' thư mục con: ') +
-          FMatrix.Folders[a].HiddenKids;
+          FMatrix.Folders[a].HiddenKids + LineEnding + _('Nhấp đúp để xem sâu thêm 1 level');
+      h := h + LineEnding + _('Chuột phải: xem sâu hơn / thu gọn nhánh, đưa ra ngoài phạm vi kiểm tra');
     end;
   end;
   if h <> Grid.Hint then
@@ -1164,6 +1253,544 @@ begin
     Grid.Hint := h;
     Application.CancelHint;
   end;
+end;
+
+{ ---------- thao tác trực quan trên ma trận ---------- }
+
+const
+  // Tag mục menu
+  MI_DEEPER = 1; MI_COLLAPSE = 2; MI_RESETBRANCH = 3; MI_SKIPDIR = 4; MI_OPENDIR = 5;
+  MI_EDITNAME = 11; MI_EDITDEPT = 12; MI_SKIPUSER = 13;
+  MI_RESTOREALL = 99;
+
+{ thư mục ứng với ô: dải tiêu đề → thư mục của dải đó; hàng người dùng → thư mục của cột }
+function TPermPanel.FolderAt(aCol, aRow: Integer): Integer;
+var
+  f: Integer;
+begin
+  Result := -1;
+  if FMatrix = nil then
+    Exit;
+  f := aCol - FIXEDCOLS;
+  if (f < 0) or (f > High(FMatrix.Folders)) or (aRow < 0) then
+    Exit;
+  if aRow < FMatrix.MaxLevel then
+    Result := Ancestor(f, aRow + 1)
+  else
+    Result := f;
+end;
+
+function TPermPanel.RowKey(R: Integer): string;
+begin
+  Result := FMatrix.Rows[R].Info.Account;
+  if Result = '' then
+    Result := FMatrix.Rows[R].Sid;
+end;
+
+procedure TPermPanel.PopItem(Pop: TPopupMenu; const Cap: string; ATag: Integer; AEnabled: Boolean;
+  Handler: TNotifyEvent);
+var
+  mi: TMenuItem;
+begin
+  mi := TMenuItem.Create(Pop);
+  mi.Caption := Cap;
+  mi.Tag := ATag;
+  mi.Enabled := AEnabled;
+  mi.OnClick := Handler;
+  Pop.Items.Add(mi);
+end;
+
+function TPermPanel.BranchDepth(const Rel: string): Integer;
+var
+  L: TStringList;
+  i, k: Integer;
+begin
+  Result := -1;
+  L := SplitList(EdDepthAt.Text);
+  try
+    for i := 0 to L.Count - 1 do
+    begin
+      k := LastDelimiter('=', L[i]);
+      if (k > 0) and SameText(NormRel(Copy(L[i], 1, k - 1)), NormRel(Rel)) then
+        Result := StrToIntDef(Trim(Copy(L[i], k + 1, MaxInt)), -1);
+    end;
+  finally
+    L.Free;
+  end;
+end;
+
+{ đặt độ sâu riêng cho nhánh (D < 0 = bỏ) – cập nhật ô "Nhánh riêng" để người dùng thấy và sửa tiếp được }
+procedure TPermPanel.SetBranchDepth(const Rel: string; D: Integer);
+var
+  L: TStringList;
+  i, k: Integer;
+  t: string;
+begin
+  L := SplitList(EdDepthAt.Text);
+  try
+    for i := L.Count - 1 downto 0 do
+    begin
+      k := LastDelimiter('=', L[i]);
+      if (Trim(L[i]) = '') or ((k > 0) and SameText(NormRel(Copy(L[i], 1, k - 1)), NormRel(Rel))) then
+        L.Delete(i);
+    end;
+    if D > 0 then
+      L.Add(NormRel(Rel) + '=' + IntToStr(D));
+    t := '';
+    for i := 0 to L.Count - 1 do
+      t := t + IfThen(t <> '', '; ') + Trim(L[i]);
+    EdDepthAt.Text := t;
+  finally
+    L.Free;
+  end;
+end;
+
+procedure TPermPanel.Rerun;
+begin
+  SaveOptions;
+  Run(False);   // chỉ đổi cách xem – không lưu thêm ảnh chụp quyền
+end;
+
+procedure TPermPanel.GridMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  c, r, f, row: Integer;
+  pt: TPoint;
+  rel: string;
+begin
+  FMouseX := X;
+  FMouseY := Y;
+  if (Button <> mbRight) or (FMatrix = nil) or (FThread <> nil) then
+    Exit;
+  EndEdit(True);
+  Grid.MouseToCell(X, Y, c, r);
+  PopGrid.Items.Clear;
+  row := r - FMatrix.MaxLevel;
+  f := FolderAt(c, r);
+  if (c < FIXEDCOLS) and (row >= 0) and (row <= High(FMatrix.Rows)) then
+  begin
+    FPopRow := row;
+    Grid.Col := c;
+    Grid.Row := r;
+    PopItem(PopGrid, _('Sửa họ tên…') + #9'F2', MI_EDITNAME, True, @RowMenuClick);
+    PopItem(PopGrid, _('Sửa phòng ban…'), MI_EDITDEPT, True, @RowMenuClick);
+    PopItem(PopGrid, '-', 0, True, nil);
+    PopItem(PopGrid, _('Đưa tài khoản ra ngoài phạm vi kiểm tra: ') + RowKey(row), MI_SKIPUSER, True, @RowMenuClick);
+  end
+  else if f >= 0 then
+  begin
+    FPopFolder := f;
+    rel := FMatrix.Folders[f].Rel;
+    PopItem(PopGrid, Format(_('Xem sâu thêm 1 level ở nhánh "%s"'), [FMatrix.Folders[f].Name]), MI_DEEPER,
+      FMatrix.Folders[f].HiddenCount > 0, @FolderMenuClick);
+    PopItem(PopGrid, _('Thu gọn nhánh này (ẩn thư mục con)'), MI_COLLAPSE,
+      (rel <> '') and (f < High(FMatrix.Folders)) and (FMatrix.Folders[f + 1].Parent = f), @FolderMenuClick);
+    PopItem(PopGrid, _('Bỏ độ sâu riêng của nhánh (theo Độ sâu chung)'), MI_RESETBRANCH, BranchDepth(rel) > 0,
+      @FolderMenuClick);
+    PopItem(PopGrid, '-', 0, True, nil);
+    PopItem(PopGrid, _('Đưa thư mục ra ngoài phạm vi kiểm tra (cả nhánh con)'), MI_SKIPDIR, rel <> '', @FolderMenuClick);
+    PopItem(PopGrid, _('Mở thư mục'), MI_OPENDIR, True, @FolderMenuClick);
+  end
+  else
+    Exit;
+  pt := Grid.ClientToScreen(Point(X, Y));
+  PopGrid.PopUp(pt.X, pt.Y);
+end;
+
+procedure TPermPanel.GridDblClick(Sender: TObject);
+var
+  c, r, f, row: Integer;
+begin
+  if (FMatrix = nil) or (FThread <> nil) then
+    Exit;
+  Grid.MouseToCell(FMouseX, FMouseY, c, r);
+  row := r - FMatrix.MaxLevel;
+  if (c in [1, 2]) and (row >= 0) and (row <= High(FMatrix.Rows)) then
+  begin
+    StartEdit(row, c);
+    Exit;
+  end;
+  if r >= FMatrix.MaxLevel then
+    Exit;   // ô quyền: chỉ xem chi tiết
+  f := FolderAt(c, r);
+  if (f >= 0) and (FMatrix.Folders[f].HiddenCount > 0) then
+  begin
+    SetBranchDepth(FMatrix.Folders[f].Rel, FMatrix.Folders[f].Level + 1);
+    Rerun;
+  end;
+end;
+
+procedure TPermPanel.GridKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  row: Integer;
+begin
+  if (FMatrix = nil) or (Key <> VK_F2) then
+    Exit;
+  row := Grid.Row - FMatrix.MaxLevel;
+  if (row >= 0) and (row <= High(FMatrix.Rows)) then
+  begin
+    StartEdit(row, IfThen(Grid.Col = 2, 2, 1));
+    Key := 0;
+  end;
+end;
+
+procedure TPermPanel.FolderMenuClick(Sender: TObject);
+var
+  f: Integer;
+  rel: string;
+begin
+  if (FMatrix = nil) or (FPopFolder < 0) or (FPopFolder > High(FMatrix.Folders)) then
+    Exit;
+  f := FPopFolder;
+  rel := FMatrix.Folders[f].Rel;
+  case TMenuItem(Sender).Tag of
+    MI_DEEPER: SetBranchDepth(rel, FMatrix.Folders[f].Level + 1);
+    MI_COLLAPSE: SetBranchDepth(rel, FMatrix.Folders[f].Level);
+    MI_RESETBRANCH: SetBranchDepth(rel, -1);
+    MI_SKIPDIR:
+      begin
+        if not SkipHasDir(FSkipDirs, rel) then
+          FSkipDirs := FSkipDirs + IfThen(Trim(FSkipDirs) <> '', ';') + NormRel(rel);
+      end;
+    MI_OPENDIR:
+      begin
+        ShellOpen(FMatrix.Folders[f].Path);
+        Exit;
+      end;
+  end;
+  Rerun;
+end;
+
+procedure TPermPanel.RowMenuClick(Sender: TObject);
+var
+  k: string;
+begin
+  if (FMatrix = nil) or (FPopRow < 0) or (FPopRow > High(FMatrix.Rows)) then
+    Exit;
+  case TMenuItem(Sender).Tag of
+    MI_EDITNAME: StartEdit(FPopRow, 1);
+    MI_EDITDEPT: StartEdit(FPopRow, 2);
+    MI_SKIPUSER:
+      begin
+        k := RowKey(FPopRow);
+        if not SkipHasUser(FSkipUsers, FMatrix.Rows[FPopRow].Sid, k) then
+          FSkipUsers := FSkipUsers + IfThen(Trim(FSkipUsers) <> '', ';') + k;
+        Rerun;
+      end;
+  end;
+end;
+
+procedure TPermPanel.UpdateScopeButton;
+var
+  n: Integer;
+  L: TStringList;
+begin
+  n := 0;
+  L := SplitList(FSkipDirs + ';' + FSkipUsers);
+  try
+    for n := L.Count - 1 downto 0 do
+      if Trim(L[n]) = '' then
+        L.Delete(n);
+    n := L.Count;
+  finally
+    L.Free;
+  end;
+  BtnScope.Caption := _('Ngoài phạm vi (') + IntToStr(n) + ')';
+  BtnScope.Visible := n > 0;
+  LayoutViewBar(nil);
+end;
+
+procedure TPermPanel.ScopeClick(Sender: TObject);
+var
+  L: TStringList;
+  i: Integer;
+  pt: TPoint;
+begin
+  PopScope.Items.Clear;
+  L := SplitList(FSkipDirs);
+  try
+    for i := 0 to L.Count - 1 do
+      if Trim(L[i]) <> '' then
+        PopItem(PopScope, _('Đưa lại thư mục: ') + Trim(L[i]), 1000 + i, True, @ScopeItemClick);
+  finally
+    L.Free;
+  end;
+  L := SplitList(FSkipUsers);
+  try
+    for i := 0 to L.Count - 1 do
+      if Trim(L[i]) <> '' then
+        PopItem(PopScope, _('Đưa lại tài khoản: ') + Trim(L[i]), 2000 + i, True, @ScopeItemClick);
+  finally
+    L.Free;
+  end;
+  PopItem(PopScope, '-', 0, True, nil);
+  PopItem(PopScope, _('Đưa lại tất cả'), MI_RESTOREALL, True, @ScopeItemClick);
+  pt := BtnScope.ClientToScreen(Point(0, BtnScope.Height));
+  PopScope.PopUp(pt.X, pt.Y);
+end;
+
+procedure TPermPanel.ScopeItemClick(Sender: TObject);
+var
+  t: Integer;
+
+  function Without(const List: string; Idx: Integer): string;
+  var
+    L: TStringList;
+    i: Integer;
+  begin
+    Result := '';
+    L := SplitList(List);
+    try
+      for i := 0 to L.Count - 1 do
+        if (i <> Idx) and (Trim(L[i]) <> '') then
+          Result := Result + IfThen(Result <> '', ';') + Trim(L[i]);
+    finally
+      L.Free;
+    end;
+  end;
+
+begin
+  t := TMenuItem(Sender).Tag;
+  if t = MI_RESTOREALL then
+  begin
+    FSkipDirs := '';
+    FSkipUsers := '';
+  end
+  else if t >= 2000 then
+    FSkipUsers := Without(FSkipUsers, t - 2000)
+  else if t >= 1000 then
+    FSkipDirs := Without(FSkipDirs, t - 1000);
+  UpdateScopeButton;
+  if FMatrix <> nil then
+    Rerun
+  else
+    SaveOptions;
+end;
+
+{ ---------- sửa họ tên / phòng ban tại chỗ ---------- }
+
+procedure TPermPanel.StartEdit(R, C: Integer);
+var
+  rc: TRect;
+begin
+  if (FMatrix = nil) or (R < 0) or (R > High(FMatrix.Rows)) or not (C in [1, 2]) then
+    Exit;
+  EndEdit(True);
+  FEditRow := R;
+  FEditCol := C;
+  Grid.Col := C;
+  Grid.Row := R + FMatrix.MaxLevel;
+  rc := Grid.CellRect(C, R + FMatrix.MaxLevel);
+  InEdit.SetBounds(rc.Left, rc.Top, rc.Right - rc.Left, rc.Bottom - rc.Top);
+  if C = 1 then
+    InEdit.Text := FMatrix.Rows[R].Info.Display
+  else
+    InEdit.Text := FMatrix.Rows[R].Info.Dept;
+  if (C = 1) and (InEdit.Text = '') then
+    InEdit.Text := FMatrix.RowName(FMatrix.Rows[R]);
+  InEdit.Visible := True;
+  InEdit.SetFocus;
+  InEdit.SelectAll;
+  LblDetail.Caption := _('Enter = lưu · Esc = huỷ · Tab = sang ô phòng ban. Bấm "Lưu họ tên" để ghi vào file ánh xạ CSV.');
+end;
+
+procedure TPermPanel.EndEdit(Commit: Boolean);
+var
+  r, c: Integer;
+  k, v, nm, dp: string;
+begin
+  if FEditRow < 0 then
+    Exit;
+  r := FEditRow;
+  c := FEditCol;
+  FEditRow := -1;
+  InEdit.Visible := False;
+  if (not Commit) or (FMatrix = nil) or (r > High(FMatrix.Rows)) then
+    Exit;
+  v := Trim(InEdit.Text);
+  if c = 1 then
+  begin
+    if v = FMatrix.RowName(FMatrix.Rows[r]) then
+      Exit;
+    FMatrix.Rows[r].Info.Display := v;
+  end
+  else
+  begin
+    if v = FMatrix.Rows[r].Info.Dept then
+      Exit;
+    FMatrix.Rows[r].Info.Dept := v;
+  end;
+  k := RowKey(r);
+  nm := FMatrix.Rows[r].Info.Display;
+  dp := FMatrix.Rows[r].Info.Dept;
+  FEdits.Values[k] := nm + #9 + dp;
+  BtnMapSave.Visible := True;
+  BtnMapSave.Caption := _('Lưu họ tên') + ' (' + IntToStr(FEdits.Count) + ')';
+  LayoutBar1(nil);
+  Grid.Invalidate;
+end;
+
+procedure TPermPanel.InEditKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+var
+  r: Integer;
+begin
+  case Key of
+    VK_RETURN:
+      begin
+        EndEdit(True);
+        Grid.SetFocus;
+        Key := 0;
+      end;
+    VK_ESCAPE:
+      begin
+        EndEdit(False);
+        Grid.SetFocus;
+        Key := 0;
+      end;
+    VK_TAB:
+      begin
+        r := FEditRow;
+        if FEditCol = 1 then
+        begin
+          EndEdit(True);
+          StartEdit(r, 2);
+        end
+        else
+        begin
+          EndEdit(True);
+          if r < High(FMatrix.Rows) then
+            StartEdit(r + 1, 1);
+        end;
+        Key := 0;
+      end;
+  end;
+end;
+
+procedure TPermPanel.InEditExit(Sender: TObject);
+begin
+  EndEdit(True);
+end;
+
+{ áp lại phần đã sửa (chưa lưu) sau mỗi lần lập lại ma trận }
+procedure TPermPanel.ApplyEdits;
+var
+  r, k: Integer;
+  v: string;
+begin
+  if (FMatrix = nil) or (FEdits.Count = 0) then
+    Exit;
+  for r := 0 to High(FMatrix.Rows) do
+  begin
+    k := FEdits.IndexOfName(RowKey(r));
+    if k < 0 then
+      Continue;
+    v := FEdits.ValueFromIndex[k];
+    FMatrix.Rows[r].Info.Display := Copy(v, 1, Pos(#9, v) - 1);
+    FMatrix.Rows[r].Info.Dept := Copy(v, Pos(#9, v) + 1, MaxInt);
+  end;
+end;
+
+{ ghi vào file ánh xạ CSV (tài khoản;họ tên;phòng ban): giữ các dòng cũ, cập nhật / thêm dòng đã sửa }
+procedure TPermPanel.MapSaveClick(Sender: TObject);
+var
+  fn, ln, sep, acc: string;
+  L, outL: TStringList;
+  dlg: TSaveDialog;
+  i, k: Integer;
+  a: TStringArray;
+  done: TStringList;
+
+  function Q(const S: string): string;
+  begin
+    if (Pos(';', S) > 0) or (Pos('"', S) > 0) then
+      Result := '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"'
+    else
+      Result := S;
+  end;
+
+  function Line(const Acc, V: string): string;
+  begin
+    Result := Q(Acc) + ';' + Q(Copy(V, 1, Pos(#9, V) - 1)) + ';' + Q(Copy(V, Pos(#9, V) + 1, MaxInt));
+  end;
+
+begin
+  EndEdit(True);
+  if FEdits.Count = 0 then
+    Exit;
+  fn := EdUserMap.Text;
+  if fn = '' then
+  begin
+    dlg := TSaveDialog.Create(Self);
+    try
+      dlg.Title := _('Lưu file ánh xạ tài khoản → họ tên, phòng ban');
+      dlg.Filter := _('CSV (*.csv;*.txt)|*.csv;*.txt|Tất cả|*.*');
+      dlg.DefaultExt := 'csv';
+      dlg.InitialDir := ConfigDir;
+      dlg.FileName := IfThen(IsVi, 'hoten', 'usermap') + '.csv';
+      dlg.Options := dlg.Options + [ofOverwritePrompt];
+      if not dlg.Execute then
+        Exit;
+      fn := dlg.FileName;
+    finally
+      dlg.Free;
+    end;
+  end;
+  L := TStringList.Create;
+  outL := TStringList.Create;
+  done := TStringList.Create;
+  try
+    done.CaseSensitive := False;
+    if FileExists(fn) then
+      L.LoadFromFile(fn);
+    outL.Add(_('tài khoản;họ tên;phòng ban'));
+    for i := 0 to L.Count - 1 do
+    begin
+      ln := L[i];
+      if (i = 0) and (Copy(ln, 1, 3) = #$EF#$BB#$BF) then
+        Delete(ln, 1, 3);
+      if Trim(ln) = '' then
+        Continue;
+      if Pos(';', ln) > 0 then sep := ';' else sep := ',';
+      a := ln.Split([sep[1]], '"');
+      if Length(a) = 0 then
+        Continue;
+      acc := Trim(AnsiDequotedStr(Trim(a[0]), '"'));
+      if (i = 0) and (AnsiContainsText(acc, 'account') or AnsiContainsText(acc, 'tài khoản') {noi18n} or
+        AnsiContainsText(acc, 'user')) then
+        Continue;
+      k := FEdits.IndexOfName(acc);
+      if k >= 0 then
+      begin
+        outL.Add(Line(acc, FEdits.ValueFromIndex[k]));
+        done.Add(acc);
+      end
+      else
+        outL.Add(Line(acc, IfThen(Length(a) > 1, Trim(AnsiDequotedStr(Trim(a[1]), '"')), '') + #9 +
+          IfThen(Length(a) > 2, Trim(AnsiDequotedStr(Trim(a[2]), '"')), '')));
+    end;
+    for i := 0 to FEdits.Count - 1 do
+      if done.IndexOf(FEdits.Names[i]) < 0 then
+        outL.Add(Line(FEdits.Names[i], FEdits.ValueFromIndex[i]));
+    try
+      outL.WriteBOM := True;
+      outL.SaveToFile(fn);
+    except
+      on E: Exception do
+      begin
+        MessageDlg(_('Không ghi được file: ') + E.Message, mtError, [mbOK], 0);
+        Exit;
+      end;
+    end;
+  finally
+    L.Free;
+    outL.Free;
+    done.Free;
+  end;
+  FEdits.Clear;
+  EdUserMap.Text := fn;
+  SaveOptions;
+  BtnMapSave.Visible := False;
+  LayoutBar1(nil);
+  LblDetail.Caption := _('Đã lưu ánh xạ họ tên: ') + fn;
 end;
 
 procedure TPermPanel.ExportClick(Sender: TObject);

@@ -96,7 +96,7 @@ type
     WinMax: Boolean;
     // thẻ Phân quyền
     PermDepth: Integer;
-    PermDepthAt, PermUserMap, PermColors: string;
+    PermDepthAt, PermUserMap, PermColors, PermSkipDirs, PermSkipUsers: string;
     PermLdap, PermAdmins: Boolean;
     PermHead: TReportHead;  // thông tin đầu / cuối báo cáo phân quyền (gồm Báo cáo sạch)
     UiZoom: Integer;        // cỡ chữ & giao diện (%), mặc định 110
@@ -634,6 +634,8 @@ begin
     PermDepth := ini.ReadInteger('perm', 'Depth', PermDepth);
     PermDepthAt := ini.ReadString('perm', 'DepthAt', PermDepthAt);
     PermUserMap := ini.ReadString('perm', 'UserMap', PermUserMap);
+    PermSkipDirs := ini.ReadString('perm', 'SkipDirs', PermSkipDirs);
+    PermSkipUsers := ini.ReadString('perm', 'SkipUsers', PermSkipUsers);
     PermColors := ini.ReadString('perm', 'Colors', PermColors);
     PermLdap := ini.ReadBool('perm', 'Ldap', PermLdap);
     PermAdmins := ini.ReadBool('perm', 'ShowAdmins', PermAdmins);
@@ -695,6 +697,8 @@ begin
       ini.WriteInteger('perm', 'Depth', PermDepth);
       ini.WriteString('perm', 'DepthAt', PermDepthAt);
       ini.WriteString('perm', 'UserMap', PermUserMap);
+      ini.WriteString('perm', 'SkipDirs', PermSkipDirs);
+      ini.WriteString('perm', 'SkipUsers', PermSkipUsers);
       ini.WriteString('perm', 'Colors', PermColors);
       ini.WriteBool('perm', 'Ldap', PermLdap);
       ini.WriteBool('perm', 'ShowAdmins', PermAdmins);

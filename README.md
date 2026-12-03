@@ -70,6 +70,14 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   Ẩn tài khoản quản trị / hệ thống (bật lại bằng `--show-admins`). SID mồ côi, tài khoản đã khoá được ghi chú.
 - **Ánh xạ họ tên**: lấy displayName / department từ AD, hoặc file CSV `tài khoản;họ tên;phòng ban` (ưu tiên CSV).
 - **Thẻ Phân quyền** trong giao diện: 3 chế độ xem *Ma trận* · *Ngoại lệ & rủi ro* · *Thay đổi*; lưới ma trận tô màu level, chọn độ sâu / nhánh riêng, CSV họ tên, đổi màu, xem chi tiết ô.
+- **Thao tác trực quan trên ma trận**: tiêu đề thư mục có **▸N** = còn N thư mục con chưa hiện → **nhấp đúp** để xem sâu
+  thêm 1 level; **chuột phải** tiêu đề: thu gọn nhánh, bỏ độ sâu riêng, đưa thư mục ra ngoài phạm vi, mở thư mục (ô
+  *Nhánh riêng* tự cập nhật – vẫn gõ tay được, VD `Kế toán=4`). Nhấp đúp ô **họ tên / phòng ban** để sửa tại chỗ
+  (Tab sang ô kế, Enter xong) → **Lưu họ tên** ghi vào file ánh xạ CSV (giữ các dòng cũ; mỗi bộ phận / máy chủ có thể dùng
+  file riêng). Chuột phải tài khoản › **ngoài phạm vi kiểm tra** (VD tài khoản dịch vụ sao lưu).
+- **Ngoài phạm vi kiểm tra** (thư mục cả nhánh con / tài khoản): không đưa vào ma trận, rủi ro, so sánh; báo cáo HTML /
+  Excel luôn ghi rõ dòng *"Ngoài phạm vi kiểm tra: …"* để người đọc biết phạm vi (chuẩn kiểm toán). Nút **Ngoài phạm vi (N)**
+  để đưa trở lại. Dòng lệnh `--skip-dirs` / `--skip-users`. Đổi độ sâu / phạm vi không bị báo nhầm là "thay đổi".
 - **Ngoại lệ & rủi ro** (chuẩn kiểm toán, có khuyến nghị): nhóm chung (Everyone, Users, Domain Users…) có quyền ghi ·
   cấp quyền trực tiếp cho người dùng (trái chuẩn AGDLP) · Toàn quyền cho tài khoản thường · SID mồ côi · tài khoản đã khoá
   vẫn còn quyền · Deny · danh sách quyền sai thứ tự · chủ sở hữu là tài khoản cá nhân · tắt kế thừa · không đọc được quyền.
@@ -107,7 +115,7 @@ tFolderAudit-cli.exe --list-profiles
 tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --usermap users.csv --html "D:\BaoCao\phanquyen_{name}_{date}.html" --xlsx "D:\BaoCao\phanquyen_{name}_{date}.xlsx" --csv "D:\BaoCao\phanquyen.csv"
 ```
 
-Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--no-ldap` `--title` `--html` `--xlsx` `--csv` `--compare last|<file .tps>|none` `--no-history`.
+Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--skip-dirs` `--skip-users` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--no-ldap` `--title` `--html` `--xlsx` `--csv` `--compare last|<file .tps>|none` `--no-history`.
 
 Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
 Có đơn vị báo cáo và `--csv` thì ghi thêm `<tên>_units.csv`.

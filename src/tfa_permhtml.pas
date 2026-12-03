@@ -256,7 +256,7 @@ begin
       '<span>Active Directory: <b>' + IfThen(not M.Opt.UseLdap, _('không tra'), IfThen(M.LdapUsed > 0,
       IntToStr(M.LdapUsed) + _(' truy vấn chỉ đọc'), _('không dùng'))) + '</b></span>';
     h.Add(s + _('<span>Độ sâu: <b>') + IntToStr(M.Opt.Depth) + _(' level</b>') + IfThen(M.Opt.DepthAt <> '', _(' (có nhánh riêng)')) +
-      '</span></div>');
+      '</span>' + IfThen(ScopeNote(M.Opt) <> '', '<span><b>' + HtmlEsc(ScopeNote(M.Opt)) + '</b></span>') + '</div>');
 
     nStar := 0;
     for r := 0 to High(M.Rows) do

@@ -41,6 +41,8 @@ type
     UserMap: string;         // file CSV: tài khoản;họ tên;phòng ban
     Colors: string;          // màu level tuỳ chỉnh: "1=#FCA5A5;2=#93C5FD"
     Excludes: string;        // thư mục bỏ qua (tên), ngăn cách ";"
+    SkipDirs: string;        // ngoài phạm vi kiểm tra: thư mục (tương đối so với gốc, cả nhánh con), ngăn cách ";"
+    SkipUsers: string;       // ngoài phạm vi kiểm tra: tài khoản (DOMAIN\tên, tên ngắn hoặc SID), ngăn cách ";"
     Layout: string;          // bố cục: 'bang' (mặc định – bảng ma trận như mẫu Excel)
     UseLdap: Boolean;        // tra Active Directory (họ tên, phòng ban, nhóm lồng nhau) – chỉ đọc
     Head: TReportHead;       // tiêu đề, phụ đề, số hiệu, ngày, kính gửi, chân trang, báo cáo sạch…
@@ -143,6 +145,14 @@ type
 function DefaultPermOptions: TPermOptions;
 function BuildPermMatrix(const Root: string; const Opt: TPermOptions; Progress: TPermProgress = nil): TPermMatrix;
 function MaskName(Mask: LongWord): string;
+{ tài khoản có nằm trong danh sách ngoài phạm vi (DOMAIN\tên, tên ngắn hoặc SID) }
+function SkipHasUser(const List, Sid, Account: string): Boolean;
+{ thư mục (tương đối) có nằm trong / dưới một thư mục ngoài phạm vi }
+function SkipHasDir(const List, Rel: string): Boolean;
+function NormRel(const S: string): string;
+function SplitList(const S: string): TStringList;
+{ "Ngoài phạm vi kiểm tra: thư mục …; tài khoản …" – ghi vào báo cáo để người đọc biết phạm vi ('' = không loại gì) }
+function ScopeNote(const Opt: TPermOptions): string;
 procedure WritePermCsv(M: TPermMatrix; const FileName: string; Sep: Char = ';');
 
 implementation
@@ -156,6 +166,8 @@ begin
   Result.DepthAt := '';
   Result.ShowAdmins := False;
   Result.UserMap := '';
+  Result.SkipDirs := '';
+  Result.SkipUsers := '';
   Result.Colors := '';
   Result.Excludes := '$RECYCLE.BIN;System Volume Information';
   Result.Layout := 'bang';
@@ -312,6 +324,87 @@ begin
     Delete(Result, 1, 1);
 end;
 
+function SkipHasUser(const List, Sid, Account: string): Boolean;
+var
+  L: TStringList;
+  i: Integer;
+  t, short: string;
+begin
+  Result := False;
+  if Trim(List) = '' then
+    Exit;
+  short := Account;
+  if Pos('\', short) > 0 then
+    short := Copy(short, Pos('\', short) + 1, MaxInt);
+  L := SplitList(List);
+  try
+    for i := 0 to L.Count - 1 do
+    begin
+      t := Trim(L[i]);
+      if (t <> '') and (SameText(t, Sid) or SameText(t, Account) or ((Pos('\', t) = 0) and SameText(t, short))) then
+        Exit(True);
+    end;
+  finally
+    L.Free;
+  end;
+end;
+
+function SkipHasDir(const List, Rel: string): Boolean;
+var
+  L: TStringList;
+  i: Integer;
+  t, r: string;
+begin
+  Result := False;
+  r := LowerCase(NormRel(Rel));
+  if (Trim(List) = '') or (r = '') then
+    Exit;
+  L := SplitList(List);
+  try
+    for i := 0 to L.Count - 1 do
+    begin
+      t := LowerCase(NormRel(L[i]));
+      if (t <> '') and ((r = t) or (Copy(r, 1, Length(t) + 1) = t + PathDelim)) then
+        Exit(True);
+    end;
+  finally
+    L.Free;
+  end;
+end;
+
+function ScopeNote(const Opt: TPermOptions): string;
+
+  function Items(const List: string): string;
+  var
+    L: TStringList;
+    i: Integer;
+  begin
+    Result := '';
+    L := SplitList(List);
+    try
+      for i := 0 to L.Count - 1 do
+        if Trim(L[i]) <> '' then
+          Result := Result + IfThen(Result <> '', ', ') + Trim(L[i]);
+    finally
+      L.Free;
+    end;
+  end;
+
+var
+  d, u: string;
+begin
+  d := Items(Opt.SkipDirs);
+  u := Items(Opt.SkipUsers);
+  Result := '';
+  if (d = '') and (u = '') then
+    Exit;
+  Result := _('Ngoài phạm vi kiểm tra: ');
+  if d <> '' then
+    Result := Result + _('thư mục ') + d;
+  if u <> '' then
+    Result := Result + IfThen(d <> '', '; ') + _('tài khoản ') + u;
+end;
+
 type
   TBuilder = class
     M: TPermMatrix;
@@ -437,7 +530,8 @@ procedure TBuilder.Walk;
       try
         repeat
           if ((sr.Attr and faDirectory) <> 0) and (sr.Name <> '.') and (sr.Name <> '..') and
-            ((sr.Attr and faSymLink) = 0) and (Excl.IndexOf(sr.Name) < 0) then
+            ((sr.Attr and faSymLink) = 0) and (Excl.IndexOf(sr.Name) < 0) and
+            not SkipHasDir(M.Opt.SkipDirs, IfThen(M.Folders[Idx].Rel = '', '', M.Folders[Idx].Rel + PathDelim) + sr.Name) then
             kids.Add(sr.Name);
         until FindNext(sr) <> 0;
       finally
@@ -616,6 +710,8 @@ begin
       if (not M.Opt.ShowAdmins) and IsAdminLikeSid(sids[i]) then
         Continue;
       info := Resolve(sids[i]);
+      if SkipHasUser(M.Opt.SkipUsers, sids[i], info.Account) then
+        Continue;
       if IsImplicitAllUsersSid(sids[i]) or (info.Kind = pkWellKnown) then
       begin
         r := AddRow(sids[i], info, rkImplicit);
@@ -651,6 +747,8 @@ begin
           if (not M.Opt.ShowAdmins) and IsAdminLikeSid(users[j]) then
             Continue;
           ui := Resolve(users[j]);
+          if SkipHasUser(M.Opt.SkipUsers, users[j], ui.Account) then
+            Continue;
           r := AddRow(users[j], ui, rkUser);
           M.Rows[r].Groups.Add(sids[i]);
         end;
@@ -928,6 +1026,35 @@ begin
   end;
 end;
 
+{ bỏ phát hiện chỉ liên quan tới tài khoản ngoài phạm vi kiểm tra }
+procedure FilterSkippedRisks(M: TPermMatrix);
+var
+  i, j, n: Integer;
+  a: TStringArray;
+  keep: string;
+begin
+  if Trim(M.Opt.SkipUsers) = '' then
+    Exit;
+  n := 0;
+  for i := 0 to High(M.Risks) do
+  begin
+    if M.Risks[i].Account <> '' then
+    begin
+      a := M.Risks[i].Account.Split([', ']);
+      keep := '';
+      for j := 0 to High(a) do
+        if not SkipHasUser(M.Opt.SkipUsers, Trim(a[j]), Trim(Copy(a[j], 1, IfThen(Pos(' (', a[j]) > 0, Pos(' (', a[j]) - 1, MaxInt)))) then
+          keep := keep + IfThen(keep <> '', ', ') + a[j];
+      if keep = '' then
+        Continue;
+      M.Risks[i].Account := keep;
+    end;
+    M.Risks[n] := M.Risks[i];
+    Inc(n);
+  end;
+  SetLength(M.Risks, n);
+end;
+
 function BuildPermMatrix(const Root: string; const Opt: TPermOptions; Progress: TPermProgress): TPermMatrix;
 var
   b: TBuilder;
@@ -1003,6 +1130,7 @@ begin
     end;
     b.Say(_('Rà soát ngoại lệ & rủi ro…'));
     ComputePermRisks(Result);
+    FilterSkippedRisks(Result);
   finally
     b.Free;
   end;

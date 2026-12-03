@@ -43,6 +43,37 @@ begin
   Result := LowerCase(StringReplace(Rel, '/', '\', [rfReplaceAll]));
 end;
 
+function ParentKey(const Key: string): string;
+var
+  i: Integer;
+begin
+  Result := '';
+  for i := Length(Key) downto 1 do
+    if Key[i] = '\' then
+      Exit(Copy(Key, 1, i - 1));
+end;
+
+function HasChildInFolders(M: TPermMatrix; F: Integer): Boolean;
+var
+  i: Integer;
+begin
+  for i := 0 to High(M.Folders) do
+    if M.Folders[i].Parent = F then
+      Exit(True);
+  Result := False;
+end;
+
+{ có thư mục nào trong danh sách là con trực tiếp của Key (tức lần đó đã mở nhánh Key) }
+function HasChildIn(L: TStringList; const Key: string): Boolean;
+var
+  i: Integer;
+begin
+  for i := 0 to L.Count - 1 do
+    if (L.Names[i] <> Key) and (ParentKey(L.Names[i]) = Key) then
+      Exit(True);
+  Result := False;
+end;
+
 function ChangeKindName(K: TPermChangeKind): string;
 begin
   case K of
@@ -214,7 +245,11 @@ begin
       curF.Add(key);
       k := pf.IndexOfName(key);
       if k < 0 then
-        AddChange(M, pcNewFolder, '', '', M.FolderLabel(f), '', '')
+      begin
+        // chỉ báo "thư mục mới" khi lần trước đã xem tới cấp này (đổi độ sâu / nhánh riêng không tính là thay đổi)
+        if (key <> '') and (pf.IndexOfName(ParentKey(key)) >= 0) and HasChildIn(pf, ParentKey(key)) then
+          AddChange(M, pcNewFolder, '', '', M.FolderLabel(f), '', '');
+      end
       else if (pf.ValueFromIndex[k] = '1') <> M.Folders[f].Protected then
       begin
         if M.Folders[f].Protected then
@@ -224,8 +259,18 @@ begin
       end;
     end;
     for i := 0 to pf.Count - 1 do
-      if curF.IndexOf(pf.Names[i]) < 0 then
+      if (curF.IndexOf(pf.Names[i]) < 0) and (curF.IndexOf(ParentKey(pf.Names[i])) >= 0) and
+        not SkipHasDir(M.Opt.SkipDirs, pf.Names[i]) then
+      begin
+        // thư mục cha lần này không mở nhánh (độ sâu nhỏ hơn) → không phải "không còn"
+        f := -1;
+        for k := 0 to High(M.Folders) do
+          if RelKey(M.Folders[k].Rel) = ParentKey(pf.Names[i]) then
+            f := k;
+        if (f >= 0) and (M.Folders[f].HiddenCount > 0) and not HasChildInFolders(M, f) then
+          Continue;
         AddChange(M, pcGoneFolder, '', '', pf.Names[i], '', '');
+      end;
     // tài khoản & ô quyền
     for r := 0 to High(M.Rows) do
     begin
@@ -272,6 +317,8 @@ begin
       if curA.IndexOf(pa.Names[i]) < 0 then
       begin
         a := pa.ValueFromIndex[i].Split([#9]);
+        if SkipHasUser(M.Opt.SkipUsers, pa.Names[i], IfThen(Length(a) > 0, a[0], '')) then
+          Continue;   // tài khoản đang đặt ngoài phạm vi kiểm tra – không phải "mất quyền"
         AddChange(M, pcGoneAccount, IfThen((Length(a) > 0) and (a[0] <> ''), a[0], pa.Names[i]),
           IfThen(Length(a) > 1, a[1], ''), '', '', '');
       end;

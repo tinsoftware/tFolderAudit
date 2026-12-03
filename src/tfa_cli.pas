@@ -151,6 +151,8 @@ begin
   ArgValue('--colors', opt.Colors);
   if ArgValue('--exclude', v) then
     opt.Excludes := v;
+  ArgValue('--skip-dirs', opt.SkipDirs);
+  ArgValue('--skip-users', opt.SkipUsers);
   if ArgValue('--layout', v) then
     opt.Layout := v;
   ApplyHeadArgs(opt.Head);
@@ -253,6 +255,8 @@ begin
   Say(_('  --xlsx <file>       Excel có màu: ma trận, chú giải, chi tiết, dữ liệu dạng dọc (lọc / pivot)'));
   Say(_('  --depth <n>         số level hiển thị, thư mục gốc = level 1 (mặc định 3)'));
   Say(_('  --depth-at <ds>     độ sâu riêng từng nhánh, VD "Ke toan=4;Du an\2026=5"'));
+  Say(_('  --skip-dirs <ds>    thư mục ngoài phạm vi kiểm tra (cả nhánh con), VD "Backup;Du an\Luu tru"'));
+  Say(_('  --skip-users <ds>   tài khoản ngoài phạm vi kiểm tra, VD "CONTOSO\svc_backup;ad1"'));
   Say(_('  --usermap <file>    CSV tài khoản;họ tên;phòng ban – thay tên hiển thị trên báo cáo'));
   Say(_('  --colors <ds>       màu level, VD "1=#FCA5A5;2=#93C5FD;3=#86EFAC"'));
   Say(_('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…'));

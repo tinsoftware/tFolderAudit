@@ -129,6 +129,15 @@ jobs:
           foreach ($k in 'Cấp quyền trực tiếp cho người dùng', 'Toàn quyền cho tài khoản', 'Có quyền Từ chối', 'Thư mục tắt kế thừa') {
             if ($h1 -notmatch [regex]::Escape($k)) { throw "Thiếu phát hiện rủi ro: $k" }
           }
+          # ngoài phạm vi kiểm tra: bỏ thư mục Chung + tài khoản tfa_nva; đổi độ sâu không được báo là "thay đổi"
+          $o3 = ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 2 --depth-at "Kế toán=3" --skip-dirs "Chung" --skip-users "tfa_nva" --csv out/perm_skip.csv --html out/perm_skip.html --show-admins --no-history | Out-String
+          if ($LASTEXITCODE -ne 0) { throw "--skip-* mã thoát $LASTEXITCODE" }
+          Write-Host $o3
+          $cs = Get-Content out/perm_skip.csv -Raw -Encoding utf8
+          if ($cs -match 'tfa_nva' -or $cs -match '\\Chung;') { throw '--skip-users / --skip-dirs không loại được' }
+          if ($cs -notmatch 'tfa_ttb') { throw '--skip-users loại nhầm tài khoản khác' }
+          if ((Get-Content out/perm_skip.html -Raw -Encoding utf8) -notmatch 'Ngoài phạm vi kiểm tra') { throw 'Báo cáo thiếu ghi chú ngoài phạm vi' }
+          if ($o3 -match 'thư mục không còn|thư mục mới|tài khoản không còn') { throw "Đổi độ sâu / ngoài phạm vi bị báo là thay đổi: $o3" }
           # lần kiểm tra thứ 2 sau khi đổi quyền → so sánh + rủi ro cao
           New-LocalUser -Name tfa_moi -FullName 'Le Van Moi' -Password $pw | Out-Null
           icacls "out/PQ/Chung" /grant "*S-1-1-0:(OI)(CI)M"

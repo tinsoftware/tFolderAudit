@@ -36,6 +36,8 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | ma trận phân quyền | permission matrix | |
 | ảnh chụp quyền | permission snapshot | |
 | lần kiểm tra quyền | permission audit (run) | |
+| ngoài phạm vi kiểm tra / đưa lại | excluded from audit scope / include again | |
+| độ sâu / nhánh riêng | depth / branch depth | |
 | Ngoại lệ & rủi ro | Exceptions & risks | |
 | Mức: Cao / Trung bình / Thấp / Thông tin | High / Medium / Low / Info | |
 | mới cấp quyền / bị thu hồi | granted / revoked | |
