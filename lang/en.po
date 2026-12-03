@@ -1094,7 +1094,7 @@ msgstr " largest files</h2><div class=\"tw\"><table><thead><tr>"
 msgid "Tên file"
 msgstr "File name"
 
-#: src/tfa_html.pas:606 src/tfa_main.pas:701 src/tfa_pdf.pas:1044 src/tfa_report.pas:1859
+#: src/tfa_html.pas:606 src/tfa_main.pas:701 src/tfa_pdf.pas:1044 src/tfa_report.pas:1869
 msgid "Sửa lần cuối"
 msgstr "Last modified"
 
@@ -1242,7 +1242,7 @@ msgstr "Right-click: tools + Windows menu · Shift+right-click: more commands ·
 msgid "Tên"
 msgstr "Name"
 
-#: src/tfa_main.pas:615 src/tfa_report.pas:1859
+#: src/tfa_main.pas:615 src/tfa_report.pas:1869
 msgid "% thư mục cha"
 msgstr "% of parent"
 
@@ -1794,7 +1794,7 @@ msgstr "%d largest files"
 msgid "Thư mục không đọc được (%s)"
 msgstr "Inaccessible folders (%s)"
 
-#: src/tfa_pdf.pas:1057 src/tfa_profileform.pas:260 src/tfa_report.pas:1232
+#: src/tfa_pdf.pas:1057 src/tfa_profileform.pas:260 src/tfa_report.pas:1242
 msgid "Thư mục không đọc được"
 msgstr "Inaccessible folders"
 
@@ -3374,7 +3374,7 @@ msgstr "Name and group are optional. Units in the same group get an extra summar
 msgid "Thư mục (VD Kế toán, Kinh doanh\\*) – bấm … để chọn"
 msgstr "Folder (e.g. Accounting, Sales\\*) – click … to browse"
 
-#: src/tfa_profileform.pas:282 src/tfa_report.pas:1230
+#: src/tfa_profileform.pas:282 src/tfa_report.pas:1240
 msgid "Tên hiển thị"
 msgstr "Display name"
 
@@ -3554,207 +3554,207 @@ msgstr "<span>Report date: <b>"
 msgid "<span>Người lập: <b>"
 msgstr "<span>Prepared by: <b>"
 
-#: src/tfa_report.pas:157
+#: src/tfa_report.pas:159
 msgid "Dưới 30 ngày"
 msgstr "Under 30 days"
 
-#: src/tfa_report.pas:157
+#: src/tfa_report.pas:159
 msgid "1 – 6 tháng"
 msgstr "1 – 6 months"
 
-#: src/tfa_report.pas:157
+#: src/tfa_report.pas:159
 msgid "6 – 12 tháng"
 msgstr "6 – 12 months"
 
-#: src/tfa_report.pas:158
+#: src/tfa_report.pas:160
 msgid "1 – 2 năm"
 msgstr "1 – 2 years"
 
-#: src/tfa_report.pas:158
+#: src/tfa_report.pas:160
 msgid "2 – 5 năm"
 msgstr "2 – 5 years"
 
-#: src/tfa_report.pas:158
+#: src/tfa_report.pas:160
 msgid "Trên 5 năm"
 msgstr "Over 5 years"
 
-#: src/tfa_report.pas:213
+#: src/tfa_report.pas:215
 msgid "Ảnh"
 msgstr "Images"
 
-#: src/tfa_report.pas:214
+#: src/tfa_report.pas:216
 msgid "Âm thanh"
 msgstr "Audio"
 
-#: src/tfa_report.pas:215
+#: src/tfa_report.pas:217
 msgid "Tài liệu"
 msgstr "Documents"
 
-#: src/tfa_report.pas:217
+#: src/tfa_report.pas:219
 msgid "Nén & sao lưu"
 msgstr "Archives & backups"
 
-#: src/tfa_report.pas:218
+#: src/tfa_report.pas:220
 msgid "Cơ sở dữ liệu"
 msgstr "Databases"
 
-#: src/tfa_report.pas:219
+#: src/tfa_report.pas:221
 msgid "Phần mềm"
 msgstr "Software"
 
-#: src/tfa_report.pas:220
+#: src/tfa_report.pas:222
 msgid "Mã nguồn"
 msgstr "Source code"
 
-#: src/tfa_report.pas:221 src/tfa_report.pas:1801
+#: src/tfa_report.pas:223 src/tfa_report.pas:1811
 msgid "Tạm & nhật ký"
 msgstr "Temporary & log files"
 
-#: src/tfa_report.pas:231 src/tfa_report.pas:235 src/tfa_report.pas:1413
+#: src/tfa_report.pas:233 src/tfa_report.pas:237 src/tfa_report.pas:1423
 msgid "Khác"
 msgstr "Other"
 
-#: src/tfa_report.pas:490
+#: src/tfa_report.pas:492
 msgid "(không có đuôi)"
 msgstr "(no extension)"
 
-#: src/tfa_report.pas:604
+#: src/tfa_report.pas:606
 msgid "Không tìm thấy"
 msgstr "Not found"
 
-#: src/tfa_report.pas:605 src/tfa_report.pas:1846
+#: src/tfa_report.pas:607 src/tfa_report.pas:1856
 msgid "Không có quyền truy cập"
 msgstr "Access denied"
 
-#: src/tfa_report.pas:606
+#: src/tfa_report.pas:608
 msgid "Đang bị chương trình khác dùng"
 msgstr "In use by another program"
 
-#: src/tfa_report.pas:607
+#: src/tfa_report.pas:609
 msgid "Không kết nối được máy chủ / ổ mạng"
 msgstr "Cannot connect to the server / network drive"
 
-#: src/tfa_report.pas:608
+#: src/tfa_report.pas:610
 msgid "Liên kết không truy cập được"
 msgstr "Link target not accessible"
 
-#: src/tfa_report.pas:610
+#: src/tfa_report.pas:612
 msgid "Lỗi "
 msgstr "Error "
 
-#: src/tfa_report.pas:885 src/tfa_report.pas:912 src/tfa_report.pas:1239
+#: src/tfa_report.pas:895 src/tfa_report.pas:922 src/tfa_report.pas:1249
 msgid "Phần còn lại"
 msgstr "Remainder"
 
-#: src/tfa_report.pas:916
+#: src/tfa_report.pas:926
 msgid "(chưa xếp nhóm)"
 msgstr "(ungrouped)"
 
-#: src/tfa_report.pas:1230 src/tfa_report.pas:1858
+#: src/tfa_report.pas:1240 src/tfa_report.pas:1868
 msgid "Dung lượng (byte)"
 msgstr "Size (bytes)"
 
-#: src/tfa_report.pas:1230 src/tfa_report.pas:1858
+#: src/tfa_report.pas:1240 src/tfa_report.pas:1868
 msgid "Trên đĩa (byte)"
 msgstr "On disk (bytes)"
 
-#: src/tfa_report.pas:1231
+#: src/tfa_report.pas:1241
 msgid "File cũ (byte)"
 msgstr "Old files (bytes)"
 
-#: src/tfa_report.pas:1232
+#: src/tfa_report.pas:1242
 msgid "So với lần trước (byte)"
 msgstr "vs. previous (bytes)"
 
-#: src/tfa_report.pas:1240
+#: src/tfa_report.pas:1250
 msgid "Dữ liệu không thuộc đơn vị nào"
 msgstr "Data not in any unit"
 
-#: src/tfa_report.pas:1243
+#: src/tfa_report.pas:1253
 msgid "Không tìm thấy thư mục"
 msgstr "Folder not found"
 
-#: src/tfa_report.pas:1245
+#: src/tfa_report.pas:1255
 msgid "Không gồm đơn vị con: "
 msgstr "Excludes nested unit: "
 
-#: src/tfa_report.pas:1247
+#: src/tfa_report.pas:1257
 msgid "Đã trừ khỏi "
 msgstr "Subtracted from "
 
-#: src/tfa_report.pas:1249
+#: src/tfa_report.pas:1259
 msgid "Nằm trong "
 msgstr "Inside "
 
-#: src/tfa_report.pas:1403 src/tfa_report.pas:1435
+#: src/tfa_report.pas:1413 src/tfa_report.pas:1445
 msgid "Dung lượng theo "
 msgstr "Size by "
 
-#: src/tfa_report.pas:1403 src/tfa_report.pas:1435
+#: src/tfa_report.pas:1413 src/tfa_report.pas:1445
 msgid "đơn vị"
 msgstr "unit"
 
-#: src/tfa_report.pas:1403 src/tfa_report.pas:1435
+#: src/tfa_report.pas:1413 src/tfa_report.pas:1445
 msgid "thư mục"
 msgstr "folder"
 
-#: src/tfa_report.pas:1403
+#: src/tfa_report.pas:1413
 msgid " × loại file"
 msgstr " × file category"
 
-#: src/tfa_report.pas:1435
+#: src/tfa_report.pas:1445
 msgid " × tuổi file (lần sửa cuối)"
 msgstr " × file age (last modified)"
 
-#: src/tfa_report.pas:1704
+#: src/tfa_report.pas:1714
 msgid "Phạm vi báo cáo (%d đơn vị)"
 msgstr "Report scope (%d units)"
 
-#: src/tfa_report.pas:1772
+#: src/tfa_report.pas:1782
 msgid "Quét bị dừng giữa chừng – số liệu trong báo cáo chưa đầy đủ."
 msgstr "The scan was stopped before completion – the figures in this report are incomplete."
 
-#: src/tfa_report.pas:1776
+#: src/tfa_report.pas:1786
 msgid "Ổ %s đã dùng %s dung lượng (ngưỡng cảnh báo %d%%), chỉ còn trống %s – cần dọn dẹp hoặc mở rộng."
 msgstr "Drive %s is %s full (warning threshold %d%%), only %s free – clean up or expand it."
 
-#: src/tfa_report.pas:1779
+#: src/tfa_report.pas:1789
 msgid "Ổ %s đã dùng %s, còn trống %s – trong ngưỡng an toàn (dưới %d%%)."
 msgstr "Drive %s is %s full, %s free – within the safe threshold (below %d%%)."
 
-#: src/tfa_report.pas:1791
+#: src/tfa_report.pas:1801
 msgid "Thư mục \"%s\" chiếm %s tổng dung lượng (%s) – nên xem kỹ nhánh này trước."
 msgstr "Folder \"%s\" holds %s of the total size (%s) – review this branch first."
 
-#: src/tfa_report.pas:1795
+#: src/tfa_report.pas:1805
 msgid "Nhóm \"%s\" chiếm %s dung lượng (%s, %s file)."
 msgstr "Category \"%s\" accounts for %s of the size (%s, %s files)."
 
-#: src/tfa_report.pas:1798
+#: src/tfa_report.pas:1808
 msgid "%s file (%s, %s) không thay đổi hơn %d năm – cân nhắc chuyển sang kho lưu trữ."
 msgstr "%s files (%s, %s) unchanged for more than %d years – consider moving them to archive storage."
 
-#: src/tfa_report.pas:1802
+#: src/tfa_report.pas:1812
 msgid "File tạm & nhật ký chiếm %s (%s file) – thường dọn được."
 msgstr "Temporary & log files take up %s (%s files) – usually safe to clean up."
 
-#: src/tfa_report.pas:1805
+#: src/tfa_report.pas:1815
 msgid "Dung lượng trên đĩa ít hơn dung lượng thật %s (file nén NTFS, file chỉ lưu trên mạng như OneDrive, hoặc sparse)."
 msgstr "Size on disk is %s less than the actual size (NTFS-compressed files, cloud-only files such as OneDrive, or sparse files)."
 
-#: src/tfa_report.pas:1810
+#: src/tfa_report.pas:1820
 msgid "%s thư mục không đọc được dù đã chạy quyền Admin – kiểm tra phân quyền hoặc kết nối mạng."
 msgstr "%s folders are inaccessible even when running as administrator – check the permissions or the network connection."
 
-#: src/tfa_report.pas:1813
+#: src/tfa_report.pas:1823
 msgid "%s thư mục không đọc được – chạy lại với quyền quản trị (Admin) để có số liệu đầy đủ."
 msgstr "%s folders are inaccessible – run again as administrator for complete figures."
 
-#: src/tfa_report.pas:1858
+#: src/tfa_report.pas:1868
 msgid "Cấp"
 msgstr "Level"
 
-#: src/tfa_report.pas:1859
+#: src/tfa_report.pas:1869
 msgid "Số thư mục con"
 msgstr "Subfolders"
 
