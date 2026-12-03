@@ -1016,6 +1016,8 @@ begin
     RebuildView;
   end;
   FOldThread := t;
+  if (FFull <> nil) and SameText(GetEnvironmentVariable('TFA_DEMO'), 'permexport') then   // ảnh chụp tài liệu
+    ExportClick(nil);
 end;
 
 procedure TPermPanel.FillGrid;
@@ -2380,6 +2382,9 @@ begin
   // danh sách chọn theo đúng thứ tự đang hiển thị (gồm cả mục đang ẩn)
   ordered := BuildPermView(FFull, o, False);
   try
+    for i := 1 to High(Swatches) do   // màu level đang chọn – cho bản xem trước
+      if i < MAX_LEVEL_COLORS then
+        ordered.Colors[i] := ColorToHex(Swatches[i].Color);
     if not PermExportDialog(Self, ordered, o, FExpFmt, remember) then
       Exit;
   finally

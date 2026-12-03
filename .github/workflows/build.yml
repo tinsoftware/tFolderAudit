@@ -187,6 +187,16 @@ jobs:
             if ($t -notmatch [regex]::Escape($k)) { throw "Phạm vi báo cáo thiếu: $k" }
           }
           if ($t -match 'Phần còn lại') { throw 'Phạm vi = đơn vị mà vẫn có dòng Phần còn lại' }
+          # trình bày: phông hệ thống nhúng vào PDF, khổ A3 ngang (1191 x 842 pt), @page trong HTML
+          ./bin/tFolderAudit-cli.exe --scan out/PQ --font Arial --paper A3 --landscape --margin 10 --color "#16A34A" --html out/style.html --pdf out/style.pdf --no-history
+          if ($LASTEXITCODE -ne 0) { throw "tuỳ chọn trình bày mã thoát $LASTEXITCODE" }
+          $b = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes("out/style.pdf"))
+          if ($b -notmatch 'MediaBox \[0 0 1191 842\]') { throw 'PDF không phải khổ A3 ngang' }
+          if ($b -notmatch 'Arial') { throw 'PDF không nhúng phông Arial' }
+          $t = Get-Content out/style.html -Raw -Encoding utf8
+          foreach ($k in '@page{size:420mm 297mm;margin:10mm', '#16A34A', 'Arial') {
+            if ($t -notmatch [regex]::Escape($k)) { throw "HTML trình bày thiếu: $k" }
+          }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit

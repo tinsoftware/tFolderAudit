@@ -189,7 +189,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n;
+  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform;
 
 const
   // ảnh trong cây
@@ -1086,7 +1086,7 @@ begin
 end;
 
 { Chụp ảnh tự động (CI / tài liệu): biến môi trường TFA_DEMO = units | files | types | ages | denied | perm |
-  export | profiles | about – sau khi quét xong mở thẻ / hộp thoại tương ứng. }
+  export | profiles | style | about – sau khi quét xong mở thẻ / hộp thoại tương ứng. }
 procedure TMainForm.DemoStep;
 var
   t: TTimer;
@@ -1112,13 +1112,14 @@ begin
   else if d = 'types' then Pages.ActivePage := TsTypes
   else if d = 'ages' then Pages.ActivePage := TsAges
   else if d = 'denied' then Pages.ActivePage := TsDenied
-  else if d = 'perm' then
+  else if (d = 'perm') or (d = 'permexport') then
   begin
     Pages.ActivePage := TsPerm;
     PermPanel.Run;
   end
   else if d = 'export' then BtnExportClick(nil)
   else if d = 'profiles' then BtnProfilesClick(nil)
+  else if (d = 'style') and (FProfiles.Count > 0) then EditReportStyle(Self, FProfiles[0], FRoot)
   else if d = 'about' then BtnAboutClick(nil)
   else if d = 'head' then
   begin

@@ -15,7 +15,8 @@ procedure ShowExportDialog(AOwner: TComponent; Root: TDirNode; const Info: TScan
 implementation
 
 uses
-  tfa_brand, tfa_fmt, tfa_ui, tfa_sys, tfa_html, tfa_pdf, tfa_cli, tfa_profileform, tfa_snapshot, tfa_i18n;
+  Math, tfa_brand, tfa_fmt, tfa_ui, tfa_sys, tfa_html, tfa_pdf, tfa_cli, tfa_profileform, tfa_snapshot, tfa_styleform,
+  tfa_pdfview, tfa_style, tfa_i18n;
 
 type
   { TExportForm }
@@ -29,7 +30,13 @@ type
     LblProfInfo: TLabel;
     EdDir, EdName: TEdit;
     ChkHtml, ChkPdf, ChkCsv, ChkOpen: TCheckBox;
-    BtnOk, BtnCancel, BtnEditProf, BtnDir: TTfaButton;
+    BtnOk, BtnCancel, BtnEditProf, BtnDir, BtnStyle: TTfaButton;
+    View: TPdfPreviewView;
+    Timer: TTimer;
+    procedure SchedulePreview;
+    procedure TimerTick(Sender: TObject);
+    procedure StyleClick(Sender: TObject);
+    procedure OpenHtmlPreview(Sender: TObject);
     procedure FillProfiles(const Sel: string);
     procedure ProfileChange(Sender: TObject);
     procedure EditProfClick(Sender: TObject);
@@ -72,7 +79,8 @@ begin
   FProfiles := Profiles;
   FSettings := Settings;
   Caption := _('Xuất báo cáo – ') + AppName;
-  BorderStyle := bsDialog;
+  BorderStyle := bsSizeable;
+  BorderIcons := [biSystemMenu, biMaximize];
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
   Font.Size := FS(9);
@@ -96,14 +104,22 @@ begin
   CbProfile := TComboBox.Create(Self);
   CbProfile.Parent := Self;
   CbProfile.Style := csDropDownList;
-  CbProfile.SetBounds(S(20), y + S(22), w - S(170), S(26));
+  CbProfile.SetBounds(S(20), y + S(22), w - S(300), S(26));
   CbProfile.OnChange := @ProfileChange;
   BtnEditProf := TTfaButton.Create(Self);
   BtnEditProf.Parent := Self;
   BtnEditProf.Icon := 'settings-2';
   BtnEditProf.Caption := _('Sửa hồ sơ…');
-  BtnEditProf.SetBounds(w - S(140), y + S(20), S(120), S(30));
+  BtnEditProf.SetBounds(w - S(270), y + S(20), S(120), S(30));
   BtnEditProf.OnClick := @EditProfClick;
+  BtnStyle := TTfaButton.Create(Self);
+  BtnStyle.Parent := Self;
+  BtnStyle.Icon := 'palette';
+  BtnStyle.Caption := _('Trình bày…');
+  BtnStyle.Hint := _('Phông chữ, cỡ chữ, khổ giấy, lề, màu của hồ sơ này');
+  BtnStyle.ShowHint := True;
+  BtnStyle.SetBounds(w - S(142), y + S(20), S(122), S(30));
+  BtnStyle.OnClick := @StyleClick;
   LblProfInfo := AddLabel('', S(20), y + S(54), False);
   LblProfInfo.AutoSize := False;
   LblProfInfo.WordWrap := True;
@@ -171,9 +187,94 @@ begin
   BtnOk.Caption := _('Xuất báo cáo');
   BtnOk.SetBounds(w - S(310), y, S(170), S(36));
   BtnOk.OnClick := @OkClick;
-  ClientHeight := y + S(56);
+  ClientHeight := Max(y + S(56), Min(S(760), Screen.WorkAreaHeight - S(80)));
+  ClientWidth := Min(w + S(640), Screen.WorkAreaWidth - S(40));
+  Constraints.MinWidth := w + S(300);
+  Constraints.MinHeight := y + S(56);
+
+  // ---- xem trước trực tiếp (bên phải) ----
+  View := TPdfPreviewView.Create(Self);
+  View.Parent := Self;
+  View.SetBounds(w, S(8), ClientWidth - w - S(8), ClientHeight - S(16));
+  View.Anchors := [akLeft, akTop, akRight, akBottom];
+  View.OpenButton.Visible := True;
+  View.OnOpenExternal := @OpenHtmlPreview;
+  Timer := TTimer.Create(Self);
+  Timer.Enabled := False;
+  Timer.Interval := 200;
+  Timer.OnTimer := @TimerTick;
 
   FillProfiles(Settings.LastProfile);
+end;
+
+procedure TExportForm.SchedulePreview;
+begin
+  if View = nil then
+    Exit;
+  Timer.Enabled := False;
+  Timer.Enabled := True;
+end;
+
+procedure TExportForm.TimerTick(Sender: TObject);
+var
+  pv: TObject;
+  err: string;
+  info: TScanInfo;
+begin
+  Timer.Enabled := False;
+  if CbProfile.ItemIndex < 0 then
+    Exit;
+  info := FInfo;
+  info.Path := FRoot.FullPath;
+  Screen.Cursor := crHourGlass;
+  try
+    pv := MakeReportPreview(FProfiles[CbProfile.ItemIndex], FRoot, @info, err);
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  if pv <> nil then
+    View.SetPreview(TPdfPreview(pv))
+  else
+    View.ShowMessageText(_('Không dựng được bản xem trước: ') + err);
+end;
+
+procedure TExportForm.StyleClick(Sender: TObject);
+begin
+  if CbProfile.ItemIndex < 0 then
+    Exit;
+  if EditReportStyle(Self, FProfiles[CbProfile.ItemIndex], FRoot) then
+  begin
+    FProfiles.SaveAll;
+    ProfileChange(nil);
+  end;
+end;
+
+{ HTML không vẽ được trong khung – mở bản HTML tạm trên trình duyệt }
+procedure TExportForm.OpenHtmlPreview(Sender: TObject);
+var
+  rep: TReport;
+  info: TScanInfo;
+  fn: string;
+begin
+  if CbProfile.ItemIndex < 0 then
+    Exit;
+  info := FInfo;
+  info.Path := FRoot.FullPath;
+  fn := IncludeTrailingPathDelimiter(GetTempDir(False)) + 'tFolderAudit_xem_truoc.html';
+  Screen.Cursor := crHourGlass;
+  try
+    rep := BuildReport(FRoot, FProfiles[CbProfile.ItemIndex], info);
+    try
+      if rep.P.SecCompare then
+        AttachCompare(rep, FRoot, FindPrevSnapshot(FRoot.FullPath, info.ScanEnd));
+      WriteHtmlReport(rep, fn);
+    finally
+      rep.Free;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  ShellOpen(fn);
 end;
 
 procedure TExportForm.FillProfiles(const Sel: string);
@@ -212,11 +313,8 @@ begin
   if p.SecUnits then s := s + _('đơn vị báo cáo (') + StringReplace(p.Units, ';', ', ', [rfReplaceAll]) + '), ';
   if s <> '' then
     SetLength(s, Length(s) - 2);
-  if p.Landscape then
-    s := s + _(' · PDF khổ ngang')
-  else
-    s := s + _(' · PDF khổ dọc');
-  LblProfInfo.Caption := _('Gồm: ') + s;
+  LblProfInfo.Caption := _('Gồm: ') + s + ' · ' + StyleSummary(p.Style, p.Landscape);
+  SchedulePreview;
 end;
 
 procedure TExportForm.EditProfClick(Sender: TObject);

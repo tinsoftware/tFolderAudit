@@ -8,7 +8,7 @@ unit tfa_profiles;
 interface
 
 uses
-  Classes, SysUtils, IniFiles, tfa_rephead;
+  Classes, SysUtils, IniFiles, tfa_rephead, tfa_style;
 
 type
 
@@ -55,6 +55,7 @@ type
     WarnUsedPct: Integer;   // cảnh báo ổ đĩa dùng trên x%
     ShowAlloc: Boolean;     // thêm cột "Trên đĩa"
     Landscape: Boolean;     // PDF khổ ngang
+    Style: TReportStyle;    // trình bày: phông, cỡ chữ, khổ giấy, lề, màu (tfa_style)
     CsvSep: Char;
     constructor Create;
     procedure Assign(Src: TReportProfile);
@@ -228,6 +229,7 @@ begin
   WarnUsedPct := 85;
   ShowAlloc := True;
   Landscape := False;
+  Style := DefaultReportStyle;
   CsvSep := ';';
 end;
 
@@ -276,6 +278,7 @@ begin
   WarnUsedPct := Src.WarnUsedPct;
   ShowAlloc := Src.ShowAlloc;
   Landscape := Src.Landscape;
+  Style := Src.Style;
   CsvSep := Src.CsvSep;
 end;
 
@@ -330,6 +333,7 @@ begin
   WarnUsedPct := Ini.ReadInteger(Sec, 'WarnUsedPct', WarnUsedPct);
   ShowAlloc := Ini.ReadBool(Sec, 'ShowAlloc', ShowAlloc);
   Landscape := Ini.ReadBool(Sec, 'Landscape', Landscape);
+  StyleLoad(Ini, Sec, Style);
   s := Ini.ReadString(Sec, 'CsvSep', CsvSep);
   if s = 'tab' then
     CsvSep := #9
@@ -382,6 +386,7 @@ begin
   Ini.WriteInteger(Sec, 'WarnUsedPct', WarnUsedPct);
   Ini.WriteBool(Sec, 'ShowAlloc', ShowAlloc);
   Ini.WriteBool(Sec, 'Landscape', Landscape);
+  StyleSave(Ini, Sec, Style);
   if CsvSep = #9 then
     Ini.WriteString(Sec, 'CsvSep', 'tab')
   else

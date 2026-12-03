@@ -45,6 +45,7 @@ type
 
   TComboData = record
     Has: Boolean;
+    Skipped: Boolean;          // bản xem trước: chưa đọc quyền (lập khi xuất)
     Err: string;
     Depth: Integer;
     Rows: array of TComboRow;

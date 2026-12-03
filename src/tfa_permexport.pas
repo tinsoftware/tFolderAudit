@@ -8,7 +8,7 @@ unit tfa_permexport;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, CheckLst, tfa_perm;
+  Classes, SysUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, CheckLst, tfa_perm, tfa_pdfview;
 
 type
   TPermExportFmt = (pefXlsx, pefHtml, pefCsv);
@@ -20,7 +20,7 @@ function PermExportDialog(AOwner: TComponent; Full: TPermMatrix; var Opt: TPermO
 implementation
 
 uses
-  Math, StrUtils, tfa_ui, tfa_permview, tfa_i18n;
+  Math, StrUtils, tfa_ui, tfa_permview, tfa_permpreview, tfa_permhtml, tfa_sys, tfa_i18n;
 
 const
   PARTS: array[0..6] of string = ('legend', 'includes', 'groups', 'changes', 'risks', 'details', 'data');
@@ -36,6 +36,12 @@ type
     ChkParts: array[0..6] of TCheckBox;
     LblCount: TLabel;
     FBusy: Boolean;
+    View: TPdfPreviewView;
+    Timer: TTimer;
+    procedure SchedulePreview;
+    procedure TimerTick(Sender: TObject);
+    procedure OptChange(Sender: TObject);
+    procedure OpenHtml(Sender: TObject);
     procedure ScopeClick(Sender: TObject);
     procedure DirCheck(Sender: TObject);
     procedure ListCheck(Sender: TObject);
@@ -85,7 +91,8 @@ begin
   FFull := Full;
   FOpt := Opt;
   Caption := _('Xuất ma trận phân quyền');
-  BorderStyle := bsDialog;
+  BorderStyle := bsSizeable;
+  BorderIcons := [biSystemMenu, biMaximize];
   Position := poOwnerFormCenter;
   Font.Name := UIFontBody;
   Font.Size := FS(9);
@@ -193,7 +200,87 @@ begin
   b.SetBounds(x0 - S(10) - b.Width, y, b.Width, S(34));
   b.OnClick := @OkClick;
   ClientHeight := y + S(50);
+  // xem trước bên phải
+  x0 := ClientWidth;
+  w := EnsureRange(Screen.WorkAreaWidth - x0 - S(40), S(320), S(560));   // vừa màn hình
+  ClientWidth := x0 + w;
+  for i := 0 to ControlCount - 1 do
+    if (Controls[i] is TTfaButton) and (Controls[i].Top = y) then
+    begin
+      Controls[i].Left := Controls[i].Left + w;
+      Controls[i].Anchors := [akRight, akBottom];
+    end;
+  View := TPdfPreviewView.Create(Self);
+  View.Parent := Self;
+  View.SetBounds(x0, S(8), w - S(8), y - S(16));
+  View.Anchors := [akLeft, akTop, akRight, akBottom];
+  View.OpenButton.Visible := True;
+  View.OnOpenExternal := @OpenHtml;
+  Constraints.MinWidth := Width;
+  Constraints.MinHeight := Height;
+  Timer := TTimer.Create(Self);
+  Timer.Enabled := False;
+  Timer.Interval := 250;
+  Timer.OnTimer := @TimerTick;
+  ChkName.OnClick := @OptChange;
+  ChkDept.OnClick := @OptChange;
+  ChkNote.OnClick := @OptChange;
+  for i := 0 to High(ChkParts) do
+    ChkParts[i].OnClick := @OptChange;
   LoadLists(True);
+end;
+
+procedure TPermExportForm.SchedulePreview;
+begin
+  if Timer = nil then
+    Exit;
+  Timer.Enabled := False;
+  Timer.Enabled := True;
+end;
+
+procedure TPermExportForm.OptChange(Sender: TObject);
+begin
+  SchedulePreview;
+end;
+
+procedure TPermExportForm.TimerTick(Sender: TObject);
+var
+  fmt: TPermExportFmt;
+  m: TPermMatrix;
+begin
+  Timer.Enabled := False;
+  try
+    m := BuildPermView(FFull, GetOpts(fmt), True);
+    try
+      View.SetPreview(BuildPermPreview(m));
+    finally
+      m.Free;
+    end;
+  except
+    on E: Exception do
+      View.ShowMessageText(_('Không dựng được bản xem trước: ') + E.Message);
+  end;
+end;
+
+procedure TPermExportForm.OpenHtml(Sender: TObject);
+var
+  fmt: TPermExportFmt;
+  m: TPermMatrix;
+  fn: string;
+begin
+  fn := IncludeTrailingPathDelimiter(GetTempDir(False)) + 'tFolderAudit_xem_truoc_phan_quyen.html';
+  Screen.Cursor := crHourGlass;
+  try
+    m := BuildPermView(FFull, GetOpts(fmt), True);
+    try
+      WritePermHtml(m, fn);
+    finally
+      m.Free;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  ShellOpen(fn);
 end;
 
 procedure TPermExportForm.LoadLists(UseHidden: Boolean);
@@ -236,6 +323,7 @@ procedure TPermExportForm.UpdateCount;
 var
   i, nu, nd: Integer;
 begin
+  SchedulePreview;
   nu := 0;
   for i := 0 to ClUsers.Count - 1 do
     if ClUsers.Checked[i] then

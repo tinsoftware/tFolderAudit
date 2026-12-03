@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_i18n;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, Math, tfa_i18n;
 
 var
   HasConsole: Boolean = False;
@@ -38,6 +38,17 @@ begin
     WriteLn(S);
   except
   end;
+end;
+
+function ArgValue(const Name: string; out Value: string): Boolean; forward;
+
+{ chỉ ghi đè khi có tham số – giữ giá trị của hồ sơ khi không truyền }
+procedure ArgSet(const Name: string; var Target: string);
+var
+  v: string;
+begin
+  if ArgValue(Name, v) then
+    Target := v;
 end;
 
 function ArgValue(const Name: string; out Value: string): Boolean;
@@ -154,10 +165,10 @@ begin
     end;
     Say(_('Hồ sơ phân quyền: ') + v);
   end;
-  ArgValue('--hide-cols', opt.HideCols);
-  ArgValue('--omit', opt.OmitParts);
-  ArgValue('--hide-users', opt.HiddenUsers);
-  ArgValue('--hide-dirs', opt.HiddenDirs);
+  ArgSet('--hide-cols', opt.HideCols);
+  ArgSet('--omit', opt.OmitParts);
+  ArgSet('--hide-users', opt.HiddenUsers);
+  ArgSet('--hide-dirs', opt.HiddenDirs);
   if ArgValue('--user-sort', v) then
   begin
     opt.UserSort := v;
@@ -170,13 +181,13 @@ begin
   end;
   if ArgValue('--depth', v) then
     opt.Depth := StrToIntDef(v, opt.Depth);
-  ArgValue('--depth-at', opt.DepthAt);
-  ArgValue('--usermap', opt.UserMap);
-  ArgValue('--colors', opt.Colors);
+  ArgSet('--depth-at', opt.DepthAt);
+  ArgSet('--usermap', opt.UserMap);
+  ArgSet('--colors', opt.Colors);
   if ArgValue('--exclude', v) then
     opt.Excludes := v;
-  ArgValue('--skip-dirs', opt.SkipDirs);
-  ArgValue('--skip-users', opt.SkipUsers);
+  ArgSet('--skip-dirs', opt.SkipDirs);
+  ArgSet('--skip-users', opt.SkipUsers);
   if ArgValue('--layout', v) then
     opt.Layout := v;
   ApplyHeadArgs(opt.Head);
@@ -281,6 +292,9 @@ begin
   Say(_('                      có --csv thì ghi thêm <tên>_units.csv'));
   Say(_('  --with-perm         thêm mục "Dung lượng & phân quyền" (đọc quyền – chỉ đọc; mặc định theo hồ sơ)'));
   Say(_('  --perm-depth <n>    số level đọc quyền cho mục đó (mặc định 2) · --perm-profile <tên> hồ sơ phân quyền'));
+  Say(_('  --font <tên>        phông báo cáo (Exo 2, Chakra Petch, Arial, Calibri, Segoe UI, Tahoma, Verdana,'));
+  Say(_('                      Times New Roman, Cambria) · --font-body / --font-head riêng · --font-size <pt>'));
+  Say(_('  --paper A4|A3|A5|Letter · --landscape · --margin <mm> · --color #RRGGBB  (mặc định theo hồ sơ)'));
   Say(_('  --scope <x>         phạm vi báo cáo: all (toàn bộ thư mục đã quét) · units (chỉ các đơn vị đã ánh xạ –'));
   Say(_('                      mọi mục tính trên thư mục đơn vị, đường dẫn ghi theo tên hiển thị); mặc định theo hồ sơ'));
   Say(_('  --units-gross       đơn vị nằm trong đơn vị khác: KHÔNG trừ dung lượng đơn vị con khỏi đơn vị cha'));
@@ -338,7 +352,8 @@ var
   rep: TReport;
   info: TScanInfo;
   root: TDirNode;
-  i: Integer;
+  i, k: Integer;
+  fsDot: TFormatSettings;
   lastTick: QWord;
   st: TAppSettings;
 begin
@@ -424,7 +439,33 @@ begin
       p.SecPerm := True;
     if ArgValue('--perm-depth', v) then
       p.PermDepth := StrToIntDef(v, p.PermDepth);
-    ArgValue('--perm-profile', p.PermProfile);
+    ArgSet('--perm-profile', p.PermProfile);
+    // trình bày
+    fsDot := DefaultFormatSettings;
+    fsDot.DecimalSeparator := '.';
+    if ArgValue('--font', v) then
+    begin
+      p.Style.FontBody := v;
+      p.Style.FontHead := v;
+    end;
+    ArgSet('--font-body', p.Style.FontBody);
+    ArgSet('--font-head', p.Style.FontHead);
+    if ArgValue('--font-size', v) then
+      p.Style.BodyPt := EnsureRange(StrToFloatDef(StringReplace(v, ',', '.', []), p.Style.BodyPt, fsDot), 6, 20);
+    if ArgValue('--paper', v) then
+      for k := 0 to High(PAPER_NAMES) do
+        if SameText(v, PAPER_NAMES[k]) then
+          p.Style.Paper := k;
+    if HasFlag('--landscape') then
+      p.Landscape := True;
+    if ArgValue('--margin', v) then
+    begin
+      p.Style.MarginT := EnsureRange(StrToIntDef(v, 14), 3, 60);
+      p.Style.MarginB := p.Style.MarginT + 2;
+      p.Style.MarginL := p.Style.MarginT;
+      p.Style.MarginR := p.Style.MarginT;
+    end;
+    ArgSet('--color', p.Style.Primary);
     if ArgValue('--scope', v) then
       p.UnitScope := SameText(Trim(v), 'units');
     if HasFlag('--units-gross') then
@@ -448,7 +489,7 @@ begin
     opt := DefaultScanOptions;
     if ArgValue('--threads', v) then
       opt.Threads := StrToIntDef(v, 0);
-    ArgValue('--exclude', opt.Excludes);
+    ArgSet('--exclude', opt.Excludes);
     if IsElevated then
       EnableBackupPrivilege;
     path := NormalizeScanPath(path);

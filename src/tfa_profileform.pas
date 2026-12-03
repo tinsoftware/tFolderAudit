@@ -16,7 +16,7 @@ function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Cur
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_report, tfa_folderpick, tfa_headform, tfa_i18n;
+  tfa_brand, tfa_ui, tfa_report, tfa_folderpick, tfa_headform, tfa_styleform, tfa_i18n;
 
 type
   { TProfileForm }
@@ -33,7 +33,7 @@ type
     ChkUnits, ChkUnitsRest, ChkUnitsNet, ChkCross, ChkCompare, ChkClean, ChkPerm: TCheckBox;
     SpPermDepth: TSpinEdit;
     GrUnits: TStringGrid;
-    BtnRowAdd, BtnRowDel, BtnPick, BtnHead: TTfaButton;
+    BtnRowAdd, BtnRowDel, BtnPick, BtnHead, BtnStyle: TTfaButton;
     FHead: TReportHead;   // phụ đề, số hiệu, ngày, kính gửi… của hồ sơ đang sửa
     FRoot: string;
     ChkDrive, ChkSummary, ChkAdvice, ChkTree, ChkTopDirs, ChkTopFiles, ChkTypes, ChkAge, ChkDenied,
@@ -64,6 +64,7 @@ type
     procedure CancelClick(Sender: TObject);
     procedure LogoClick(Sender: TObject);
     procedure HeadClick(Sender: TObject);
+    procedure StyleClick(Sender: TObject);
     procedure NameChange(Sender: TObject);
     function UniqueName(const Base: string): string;
   public
@@ -260,7 +261,16 @@ begin
   ChkDenied := Chk(_('Thư mục không đọc được'), x0, y);
   ChkAlloc := Chk(_('Thêm cột "Trên đĩa"'), x2, y);
   Inc(y, S(28));
-  ChkLandscape := Chk(_('PDF khổ ngang (A4 ngang)'), x2, y);
+  ChkLandscape := Chk(_('PDF khổ ngang'), x2, y);
+  ChkLandscape.Width := S(150);
+  BtnStyle := TTfaButton.Create(Self);
+  BtnStyle.Parent := Self;
+  BtnStyle.Icon := 'palette';
+  BtnStyle.Caption := _('Trình bày…');
+  BtnStyle.Hint := _('Phông chữ, cỡ chữ, khổ giấy, lề, màu – xem trước trực tiếp');
+  BtnStyle.ShowHint := True;
+  BtnStyle.SetBounds(x2 + S(160), y - S(4), S(150), S(30));
+  BtnStyle.OnClick := @StyleClick;
   ChkCompare := Chk(_('So sánh với lần quét trước'), x0, y);
   ChkCompare.Hint := _('Mỗi lần quét xong, tFolderAudit lưu một bản tóm tắt trên máy này để lần sau so sánh tăng / giảm.');
   ChkCompare.ShowHint := True;
@@ -673,6 +683,15 @@ begin
   else
     p.CsvSep := ';';
   end;
+end;
+
+procedure TProfileForm.StyleClick(Sender: TObject);
+begin
+  if FCur < 0 then
+    Exit;
+  StoreCur;   // xem trước theo đúng các mục đang chọn
+  if EditReportStyle(Self, FWork[FCur], nil) then
+    LoadCur;
 end;
 
 procedure TProfileForm.ListClick(Sender: TObject);

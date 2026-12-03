@@ -9,12 +9,40 @@ interface
 uses
   Classes, SysUtils, tfa_report;
 
+type
+  { bản xem trước: các lệnh vẽ của từng trang (đơn vị mm, gốc trên-trái) – khung xem trước vẽ lại lên màn hình }
+  TPvKind = (pvText, pvBox, pvFrame, pvLine, pvImage);
+  TPvOp = record
+    Kind: TPvKind;
+    X, Y, W, H: Double;      // pvText: Y = đỉnh dòng chữ; pvLine: (X,Y)-(W,H) là hai đầu mút
+    Radius, LineW: Double;
+    S: string;
+    Font: Integer;           // 0 nội dung · 1 nội dung đậm · 2 tiêu đề · 3 tiêu đề đậm
+    Size: Double;            // pt (đã làm tròn như PDF)
+    Color: LongWord;         // $RRGGBB
+    Img: Integer;            // 0 logo tFolderAudit · 1 logo đơn vị
+  end;
+  TPvPage = array of TPvOp;
+
+  TPdfPreview = class
+  public
+    PW, PH: Double;          // khổ trang (mm)
+    Pages: array of TPvPage;
+    FontFamily: array[0..3] of string;   // tên phông (màn hình)
+    FontFile: array[0..3] of string;     // file .ttf đã dùng
+    FontBold: array[0..3] of Boolean;
+    ImgFile: array[0..1] of string;
+    function PageCount: Integer;
+  end;
+
 procedure WritePdfReport(R: TReport; const FileName: string);
+{ dựng báo cáo như khi xuất PDF nhưng chỉ ghi lại lệnh vẽ (không tạo file) }
+function BuildPdfPreview(R: TReport): TPdfPreview;
 
 implementation
 
 uses
-  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_combo, tfa_i18n;
+  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_combo, tfa_style, tfa_i18n;
 
 type
   TFontKind = (fkBody, fkBold, fkHead, fkHeadBold);
@@ -44,8 +72,18 @@ type
     OrgLogoW, OrgLogoH: Integer;
     CurCols: TCols;
     CurTableTitle: string;
+    // trình bày theo hồ sơ (tfa_style)
+    St: TReportStyle;
+    CPrimary: LongWord;
+    KBody, KHead, KTab, CurK, LS: Double;   // hệ số cỡ chữ, giãn dòng
+    // xem trước: ghi lệnh vẽ thay vì tạo PDF
+    Prev: TPdfPreview;
+    PvPage: Integer;
+    LogoFile, OrgLogoFile: string;
+    procedure AddOp(const Op: TPvOp);
+    procedure Img(X, YTop, W, H: Double; Which: Integer);
   public
-    constructor Create(AR: TReport);
+    constructor Create(AR: TReport; APreview: TPdfPreview = nil);
     destructor Destroy; override;
     function CW: Double; // chiều rộng vùng nội dung
     procedure NewPage;
@@ -79,7 +117,6 @@ const
   CYellow = $FDE047;
   CRed = $F87171;
   CBlue = $3D9BFF;
-  CPrimary = $2563EB;
   CWarn = $D97706;
   CDanger = $DC2626;
   CGreen = $10B981;
@@ -107,15 +144,130 @@ end;
 
 { TPdfOut }
 
-constructor TPdfOut.Create(AR: TReport);
+function BundledRes(const FileName: string): string;
+begin
+  if SameText(FileName, 'Exo2-Bold.ttf') then
+    Result := AssetFile(ResFontBodyBold, FileName)
+  else if SameText(FileName, 'ChakraPetch-SemiBold.ttf') then
+    Result := AssetFile(ResFontHead, FileName)
+  else if SameText(FileName, 'ChakraPetch-Bold.ttf') then
+    Result := AssetFile(ResFontHeadBold, FileName)
+  else
+    Result := AssetFile(ResFontBody, 'Exo2-Regular.ttf');
+end;
+
+{ file phông cho từng loại chữ theo kiểu trình bày; không có trên máy → phông mặc định đi kèm }
+procedure ResolveFonts(const St: TReportStyle; out Files, Families: array of string; out Bold: array of Boolean);
+var
+  k: Integer;
+  fam, fn: string;
+  bundled: Boolean;
+begin
+  for k := 0 to 3 do
+  begin
+    if k < 2 then
+      fam := St.FontBody
+    else
+      fam := St.FontHead;
+    fn := '';
+    bundled := False;
+    if StyleFontIndex(fam) >= 0 then
+      fn := StyleFontFile(fam, k in [1, 3], k = 2, bundled);
+    if fn = '' then
+    begin
+      // mặc định: nội dung Exo 2, tiêu đề Chakra Petch
+      if k < 2 then
+        fam := 'Exo 2'
+      else
+        fam := 'Chakra Petch';
+      fn := StyleFontFile(fam, k in [1, 3], k = 2, bundled);
+    end;
+    if bundled then
+      fn := BundledRes(fn);
+    Files[k] := fn;
+    Families[k] := fam;
+    Bold[k] := k in [1, 3];
+  end;
+end;
+
+procedure ImageSize(const FileName: string; out W, H: Integer);
+var
+  im: TFPMemoryImage;
+begin
+  W := 0;
+  H := 0;
+  im := TFPMemoryImage.Create(0, 0);
+  try
+    try
+      im.LoadFromFile(FileName);
+      W := im.Width;
+      H := im.Height;
+    except
+    end;
+  finally
+    im.Free;
+  end;
+end;
+
+function TPdfPreview.PageCount: Integer;
+begin
+  Result := Length(Pages);
+end;
+
+constructor TPdfOut.Create(AR: TReport; APreview: TPdfPreview);
 var
   k: TFontKind;
-  fn: array[TFontKind] of string;
-  img: string;
+  fn, fam: array[0..3] of string;
+  bd: array[0..3] of Boolean;
 begin
   inherited Create;
   R := AR;
+  Prev := APreview;
   Pages := TList.Create;
+  St := R.P.Style;
+  CPrimary := HexToRgb(St.Primary, $2563EB);
+  KBody := St.BodyPt / DEF_BODY_PT;
+  KHead := St.HeadPt / DEF_HEAD_PT;
+  KTab := St.TablePt / DEF_TABLE_PT;
+  LS := St.LineSpacing / 100;
+  CurK := KBody;
+  ResolveFonts(St, fn, fam, bd);
+  for k := Low(TFontKind) to High(TFontKind) do
+    if fn[Ord(k)] = '' then
+      raise Exception.Create(_('Thiếu phông chữ nhúng cho PDF (') + IntToStr(Ord(k)) + ')');
+  LogoFile := AssetFile(ResLogo64, 'tfa-logo-64.png');
+  OrgLogoFile := '';
+  if (R.P.LogoFile <> '') and FileExists(R.P.LogoFile) and
+    (Pos(LowerCase(ExtractFileExt(R.P.LogoFile)), '.png.jpg.jpeg') > 0) then
+    OrgLogoFile := R.P.LogoFile;
+  LogoIdx := -1;
+  OrgLogoIdx := -1;
+  if Prev <> nil then
+  begin
+    // xem trước: không tạo tài liệu PDF, chỉ đo chữ bằng đúng phông sẽ nhúng
+    for k := Low(TFontKind) to High(TFontKind) do
+    begin
+      FontMeas[k] := TFPFontCacheItem.Create(fn[Ord(k)]);
+      Prev.FontFile[Ord(k)] := fn[Ord(k)];
+      // tên họ phông lấy từ chính file .ttf (VD Arial trên Linux → Liberation Sans)
+      Prev.FontFamily[Ord(k)] := FontMeas[k].FamilyName;
+      if Prev.FontFamily[Ord(k)] = '' then
+        Prev.FontFamily[Ord(k)] := fam[Ord(k)];
+      Prev.FontBold[Ord(k)] := bd[Ord(k)] and not (Pos('semibold', LowerCase(fn[Ord(k)])) > 0) and
+        (FontMeas[k].IsBold or (Pos('bold', LowerCase(ExtractFileName(fn[Ord(k)]))) > 0));
+    end;
+    Prev.ImgFile[0] := LogoFile;
+    Prev.ImgFile[1] := OrgLogoFile;
+    if LogoFile <> '' then
+      LogoIdx := 0;
+    if OrgLogoFile <> '' then
+    begin
+      ImageSize(OrgLogoFile, OrgLogoW, OrgLogoH);
+      if OrgLogoW > 0 then
+        OrgLogoIdx := 1;
+    end;
+    Exit;
+  end;
   Doc := TPDFDocument.Create(nil);
   Doc.Infos.Title := HeadExpand(R.P.Title, R.RootPath, R.Info.ScanEnd) + ' – ' + R.RootPath;
   if R.P.Author <> '' then
@@ -135,36 +287,54 @@ begin
   Doc.Infos.CreationDate := Now;
   Doc.Options := [poPageOriginAtTop, poCompressFonts, poCompressText, poCompressImages,
     poUseImageTransparency];
-  if R.P.Landscape then
-    Doc.DefaultOrientation := ppoLandscape;
   Doc.FontDirectory := AssetDir;
   Doc.StartDocument; // Reset bên trong xoá phông/ảnh – gọi trước khi thêm
   Sec := Doc.Sections.AddSection;
-  fn[fkBody] := AssetFile(ResFontBody, 'Exo2-Regular.ttf');
-  fn[fkBold] := AssetFile(ResFontBodyBold, 'Exo2-Bold.ttf');
-  fn[fkHead] := AssetFile(ResFontHead, 'ChakraPetch-SemiBold.ttf');
-  fn[fkHeadBold] := AssetFile(ResFontHeadBold, 'ChakraPetch-Bold.ttf');
   for k := Low(TFontKind) to High(TFontKind) do
   begin
-    if fn[k] = '' then
-      raise Exception.Create(_('Thiếu phông chữ nhúng cho PDF (') + IntToStr(Ord(k)) + ')');
-    FontIdx[k] := Doc.AddFont(ExtractFileName(fn[k]), 'F' + IntToStr(Ord(k)));
-    FontMeas[k] := TFPFontCacheItem.Create(fn[k]);
+    FontIdx[k] := Doc.AddFont(fn[Ord(k)], 'F' + IntToStr(Ord(k)));
+    FontMeas[k] := TFPFontCacheItem.Create(fn[Ord(k)]);
   end;
-  LogoIdx := -1;
-  img := AssetFile(ResLogo64, 'tfa-logo-64.png');
-  if img <> '' then
-    LogoIdx := Doc.Images.AddFromFile(img, False);
-  OrgLogoIdx := -1;
-  if (R.P.LogoFile <> '') and FileExists(R.P.LogoFile) and
-    (Pos(LowerCase(ExtractFileExt(R.P.LogoFile)), '.png.jpg.jpeg') > 0) then
+  if LogoFile <> '' then
+    LogoIdx := Doc.Images.AddFromFile(LogoFile, False);
+  if OrgLogoFile <> '' then
   try
-    OrgLogoIdx := Doc.Images.AddFromFile(R.P.LogoFile, False);
+    OrgLogoIdx := Doc.Images.AddFromFile(OrgLogoFile, False);
     OrgLogoW := Doc.Images[OrgLogoIdx].Width;
     OrgLogoH := Doc.Images[OrgLogoIdx].Height;
   except
     OrgLogoIdx := -1;
   end;
+end;
+
+procedure TPdfOut.AddOp(const Op: TPvOp);
+var
+  n: Integer;
+begin
+  n := Length(Prev.Pages[PvPage]);
+  SetLength(Prev.Pages[PvPage], n + 1);
+  Prev.Pages[PvPage][n] := Op;
+end;
+
+procedure TPdfOut.Img(X, YTop, W, H: Double; Which: Integer);
+var
+  op: TPvOp;
+begin
+  if Prev <> nil then
+  begin
+    op := Default(TPvOp);
+    op.Kind := pvImage;
+    op.X := X;
+    op.Y := YTop;
+    op.W := W;
+    op.H := H;
+    op.Img := Which;
+    AddOp(op);
+  end
+  else if Which = 0 then
+    Page.DrawImage(X, YTop + H, W, H, LogoIdx)
+  else
+    Page.DrawImage(X, YTop + H, W, H, OrgLogoIdx);
 end;
 
 destructor TPdfOut.Destroy;
@@ -184,29 +354,41 @@ begin
 end;
 
 procedure TPdfOut.NewPage;
+var
+  pp: TPDFPaper;
+  k: Double;
 begin
-  Page := Doc.Pages.AddPage;
-  Page.PaperType := ptA4;
-  if R.P.Landscape then
-    Page.Orientation := ppoLandscape;
-  Page.UnitOfMeasure := uomMillimeters;
-  Sec.AddPage(Page);
-  Pages.Add(Page);
-  if R.P.Landscape then
+  PaperSizeMm(St.Paper, R.P.Landscape, PW, PH);
+  if Prev <> nil then
   begin
-    PW := 297;
-    PH := 210;
+    SetLength(Prev.Pages, Length(Prev.Pages) + 1);
+    PvPage := High(Prev.Pages);
+    Prev.PW := PW;
+    Prev.PH := PH;
+    Pages.Add(nil);
   end
   else
   begin
-    PW := 210;
-    PH := 297;
+    Page := Doc.Pages.AddPage;
+    // khổ giấy tuỳ chọn (điểm = 1/72 inch), đã xoay theo hướng
+    pp := Default(TPDFPaper);
+    pp.W := Round(PW / 25.4 * 72);
+    pp.H := Round(PH / 25.4 * 72);
+    pp.Printable.R := pp.W;
+    pp.Printable.B := pp.H;
+    Page.Paper := pp;
+    Page.PaperType := ptCustom;
+    Page.UnitOfMeasure := uomMillimeters;
+    Sec.AddPage(Page);
+    Pages.Add(Page);
   end;
-  ML := 14;
-  MR := 14;
-  MT := 14;
-  MB := 16;
+  ML := St.MarginL;
+  MR := St.MarginR;
+  MT := St.MarginT;
+  MB := St.MarginB;
   Y := MT;
+  k := CurK;
+  CurK := 1;
   if Pages.Count > 1 then
   begin
     // đầu trang phụ: tên app (báo cáo sạch: tên đơn vị) + thư mục
@@ -233,6 +415,7 @@ begin
       TableHead(CurCols);
     end;
   end;
+  CurK := k;
 end;
 
 procedure TPdfOut.Ensure(H: Double);
@@ -247,7 +430,7 @@ begin
     Exit(0);
   // TextWidth(…, 0) trả về đơn vị font (không cần danh sách phông chung) → đổi sang mm
   // PDF chỉ nhận cỡ chữ nguyên (SetFont làm tròn) → đo theo đúng cỡ đó
-  Result := FontMeas[F].TextWidth(S, 0) * Round(Size) / FontMeas[F].FontData.Head.UnitsPerEm * PtToMm;
+  Result := FontMeas[F].TextWidth(S, 0) * Max(1, Round(Size * CurK)) / FontMeas[F].FontData.Head.UnitsPerEm * PtToMm;
 end;
 
 function TPdfOut.Fit(const S: string; F: TFontKind; Size, MaxW: Double): string;
@@ -275,12 +458,29 @@ begin
 end;
 
 procedure TPdfOut.Txt(X, YTop: Double; const S: string; F: TFontKind; Size: Double; Color: LongWord);
+var
+  sz: Integer;
+  op: TPvOp;
 begin
   if S = '' then
     Exit;
-  Page.SetFont(FontIdx[F], Round(Size));
+  sz := Max(1, Round(Size * CurK));   // PDF chỉ nhận cỡ chữ nguyên
+  if Prev <> nil then
+  begin
+    op := Default(TPvOp);
+    op.Kind := pvText;
+    op.X := X;
+    op.Y := YTop;
+    op.S := S;
+    op.Font := Ord(F);
+    op.Size := sz;
+    op.Color := Color;
+    AddOp(op);
+    Exit;
+  end;
+  Page.SetFont(FontIdx[F], sz);
   Page.SetColor(Color, False);
-  Page.WriteText(X, YTop + Size * PtToMm * 0.82, S);
+  Page.WriteText(X, YTop + sz * PtToMm * 0.82, S);
 end;
 
 procedure TPdfOut.TxtR(XRight, YTop: Double; const S: string; F: TFontKind; Size: Double; Color: LongWord);
@@ -289,9 +489,24 @@ begin
 end;
 
 procedure TPdfOut.Box(X, YTop, W, H: Double; Color: LongWord; Radius: Double);
+var
+  op: TPvOp;
 begin
   if (W <= 0) or (H <= 0) then
     Exit;
+  if Prev <> nil then
+  begin
+    op := Default(TPvOp);
+    op.Kind := pvBox;
+    op.X := X;
+    op.Y := YTop;
+    op.W := W;
+    op.H := H;
+    op.Radius := Radius;
+    op.Color := Color;
+    AddOp(op);
+    Exit;
+  end;
   Page.SetColor(Color, False);
   Page.SetColor(Color, True);
   if Radius > 0 then
@@ -301,7 +516,23 @@ begin
 end;
 
 procedure TPdfOut.Frame(X, YTop, W, H: Double; Color: LongWord; LineW: Double; Radius: Double);
+var
+  op: TPvOp;
 begin
+  if Prev <> nil then
+  begin
+    op := Default(TPvOp);
+    op.Kind := pvFrame;
+    op.X := X;
+    op.Y := YTop;
+    op.W := W;
+    op.H := H;
+    op.Radius := Radius;
+    op.LineW := LineW;
+    op.Color := Color;
+    AddOp(op);
+    Exit;
+  end;
   Page.SetColor(Color, True);
   if Radius > 0 then
     Page.DrawRoundedRect(X, YTop + H, W, H, Radius, LineW, False, True)
@@ -310,7 +541,22 @@ begin
 end;
 
 procedure TPdfOut.HLine(X1, X2, YY: Double; Color: LongWord; LineW: Double);
+var
+  op: TPvOp;
 begin
+  if Prev <> nil then
+  begin
+    op := Default(TPvOp);
+    op.Kind := pvLine;
+    op.X := X1;
+    op.Y := YY;
+    op.W := X2;
+    op.H := YY;
+    op.LineW := LineW;
+    op.Color := Color;
+    AddOp(op);
+    Exit;
+  end;
   Page.SetColor(Color, True);
   Page.DrawLine(X1, YY, X2, YY, LineW, True);
 end;
@@ -364,13 +610,18 @@ begin
 end;
 
 procedure TPdfOut.Heading(const S: string);
+var
+  k: Double;
 begin
   CurCols := nil;
-  Ensure(18);
+  Ensure(30 * KHead);   // giữ tiêu đề mục cùng trang với nội dung đầu tiên
   Y := Y + 4;
-  Box(ML, Y + 0.6, 1.2, 4.6, CPrimary);
+  k := CurK;
+  CurK := KHead;
+  Box(ML, Y + 0.6 * KHead, 1.2, 4.6 * KHead, CPrimary);
   Txt(ML + 3, Y, S, fkHead, 12, CInk);
-  Y := Y + 8;
+  CurK := k;
+  Y := Y + 8 * KHead;
 end;
 
 procedure TPdfOut.Para(const S: string; Color: LongWord; Bullet: Boolean);
@@ -385,11 +636,11 @@ begin
   lines := Wrap(S, fkBody, 9.5, PW - MR - x);
   for i := 0 to High(lines) do
   begin
-    Ensure(5);
+    Ensure(5 * KBody * LS);
     if Bullet and (i = 0) then
-      Box(ML + 1, Y + 1.6, 1.4, 1.4, Color, 0.7);
+      Box(ML + 1, Y + 1.6 * KBody, 1.4, 1.4, Color, 0.7);
     Txt(x, Y, lines[i], fkBody, 9.5, Color);
-    Y := Y + 4.6;
+    Y := Y + 4.6 * KBody * LS;
   end;
   Y := Y + 0.8;
 end;
@@ -397,33 +648,37 @@ end;
 procedure TPdfOut.TableHead(const Cols: TCols);
 var
   i: Integer;
-  x: Double;
+  x, k: Double;
 begin
   CurCols := Cols;
   x := ML;
-  Box(ML, Y, CW, 6.4, CSoft);
+  k := CurK;
+  CurK := KTab;
+  Box(ML, Y, CW, 6.4 * KTab, CSoft);
   for i := 0 to High(Cols) do
   begin
     if Cols[i].Al = alRight then
-      TxtR(x + Cols[i].W - 1.5, Y + 1.6, Cols[i].Cap, fkHead, 8, CMuted)
+      TxtR(x + Cols[i].W - 1.5, Y + 1.6 * KTab, Fit(Cols[i].Cap, fkHead, 8, Cols[i].W - 2), fkHead, 8, CMuted)
     else
-      Txt(x + 1.5, Y + 1.6, Cols[i].Cap, fkHead, 8, CMuted);
+      Txt(x + 1.5, Y + 1.6 * KTab, Fit(Cols[i].Cap, fkHead, 8, Cols[i].W - 2), fkHead, 8, CMuted);
     x := x + Cols[i].W;
   end;
-  Y := Y + 6.4;
+  CurK := k;
+  Y := Y + 6.4 * KTab;
 end;
 
 procedure TPdfOut.TableRow(const Cols: TCols; const Cells: array of string; Zebra: Boolean;
   BarCol: Integer; BarPct: Double; BarColor: LongWord; RowColor: LongWord);
-const
-  RH = 5.6;
 var
   i: Integer;
-  x, w: Double;
+  x, w, RH, k: Double;
   s: string;
 begin
+  RH := 5.6 * KTab;
   Ensure(RH);
-  if Zebra then
+  k := CurK;
+  CurK := KTab;
+  if Zebra and St.Zebra then
     Box(ML, Y, CW, RH, CZebra);
   x := ML;
   for i := 0 to High(Cols) do
@@ -431,19 +686,20 @@ begin
     if i = BarCol then
     begin
       w := Cols[i].W - 3;
-      Box(x + 1.5, Y + 2, w, 1.8, CLine, 0.9);
-      Box(x + 1.5, Y + 2, w * EnsureRange(BarPct, 0, 100) / 100, 1.8, BarColor, 0.9);
+      Box(x + 1.5, Y + (RH - 1.8) / 2, w, 1.8, CLine, 0.9);
+      Box(x + 1.5, Y + (RH - 1.8) / 2, w * EnsureRange(BarPct, 0, 100) / 100, 1.8, BarColor, 0.9);
     end
     else if i <= High(Cells) then
     begin
       s := Fit(Cells[i], fkBody, 8.5, Cols[i].W - 3);
       if Cols[i].Al = alRight then
-        TxtR(x + Cols[i].W - 1.5, Y + 1.3, s, fkBody, 8.5, RowColor)
+        TxtR(x + Cols[i].W - 1.5, Y + 1.3 * KTab, s, fkBody, 8.5, RowColor)
       else
-        Txt(x + 1.5, Y + 1.3, s, fkBody, 8.5, RowColor);
+        Txt(x + 1.5, Y + 1.3 * KTab, s, fkBody, 8.5, RowColor);
     end;
     x := x + Cols[i].W;
   end;
+  CurK := k;
   HLine(ML, ML + CW, Y + RH, CLine, 0.15);
   Y := Y + RH;
 end;
@@ -475,9 +731,13 @@ var
   s: string;
   x: Double;
 begin
+  CurK := 1;
   for i := 0 to Pages.Count - 1 do
   begin
-    Page := TPDFPage(Pages[i]);
+    if Prev <> nil then
+      PvPage := i
+    else
+      Page := TPDFPage(Pages[i]);
     HLine(ML, PW - MR, PH - 11, CLine);
     x := ML;
     s := HeadFooterText(R.P.Head, R.RootPath, R.Info.ScanEnd);
@@ -495,7 +755,8 @@ begin
       x := x + TW('tin', fkBold, 7.5);
       Txt(x, PH - 9.5, 'software', fkBold, 7.5, CBlue);
     end;
-    TxtR(PW - MR, PH - 9.5, Format(_('Trang %d/%d'), [i + 1, Pages.Count]), fkBody, 7.5, CMuted);
+    if St.PageNum then
+      TxtR(PW - MR, PH - 9.5, Format(_('Trang %d/%d'), [i + 1, Pages.Count]), fkBody, 7.5, CMuted);
   end;
 end;
 
@@ -509,6 +770,7 @@ var
   hd: TReportHead;
   T0: TDateTime;
   kpis: array of array[0..1] of string;
+  tl: TStringArray;
 
   procedure AddKpi(const V, L: string);
   begin
@@ -596,6 +858,11 @@ var
     c := R.Combo;
     Ensure(34);
     Heading(_('Dung lượng & phân quyền'));
+    if c.Skipped then
+    begin
+      Para(_('Bản xem trước không đọc danh sách quyền – phần này được lập khi xuất báo cáo.'), CMuted);
+      Exit;
+    end;
     if not c.Has then
     begin
       Para(_('Không đọc được danh sách quyền: ') + c.Err, CWarn);
@@ -713,7 +980,7 @@ begin
         w := 50;
         h := w * OrgLogoH / Max(1, OrgLogoW);
       end;
-      Page.DrawImage(x, Y + h, w, h, OrgLogoIdx);
+      Img(x, Y, w, h, 1);
       x := x + w + 4;
     end;
     if R.P.Org <> '' then
@@ -726,10 +993,11 @@ begin
   end
   else
   begin
-  // ---- băng thương hiệu ----
+  // ---- băng thương hiệu (cỡ cố định) ----
+  CurK := 1;
   Box(ML, Y, CW, 18, CNavy, 3);
   if LogoIdx >= 0 then
-    Page.DrawImage(ML + 3, Y + 2 + 14, 14, 14, LogoIdx);
+    Img(ML + 3, Y + 2, 14, 14, 0);
   Txt(ML + 20, Y + 3.2, 't', fkHeadBold, 17, CYellow);
   Txt(ML + 20 + TW('t', fkHeadBold, 17), Y + 3.2, AppNameRest, fkHeadBold, 17, CBlue);
   Txt(ML + 20, Y + 11.2, _(AppTagline), fkBody, 8.5, $94A3B8);
@@ -744,7 +1012,7 @@ begin
       h := w * OrgLogoH / Max(1, OrgLogoW);
     end;
     Box(x - w - 1, Y + 2, w + 2, h + 2, $FFFFFF, 1);
-    Page.DrawImage(x - w, Y + 3 + h, w, h, OrgLogoIdx);
+    Img(x - w, Y + 3, w, h, 1);
     if R.P.Org <> '' then
       TxtR(x - w - 4, Y + 7, Fit(R.P.Org, fkBold, 9, 70), fkBold, 9, $E2E8F0);
   end
@@ -754,6 +1022,7 @@ begin
   end;
 
   // ---- tiêu đề & thông tin ----
+  CurK := KHead;
   hd := R.P.Head;
   T0 := R.Info.ScanEnd;
   // số hiệu (trái) · mức độ mật (phải)
@@ -763,15 +1032,24 @@ begin
       Txt(ML, Y, _('Số: ') + Fit(HeadExpand(hd.DocNo, R.RootPath, T0), fkBold, 9, CW - 50), fkBold, 9, CText);
     if Trim(hd.Classif) <> '' then
       TxtR(PW - MR, Y, Trim(hd.Classif), fkBold, 10, $DC2626);
-    Y := Y + 7;
+    Y := Y + 7 * KHead;
   end;
-  Txt(ML, Y, Fit(HeadExpand(hd.Title, R.RootPath, T0), fkHeadBold, 17, CW), fkHeadBold, 17, CInk);
-  Y := Y + 9;
+  // tiêu đề dài (khổ nhỏ, chữ lớn) → xuống dòng, tối đa 3 dòng
+  tl := Wrap(HeadExpand(hd.Title, R.RootPath, T0), fkHeadBold, 17, CW);
+  for i := 0 to Min(2, High(tl)) do
+  begin
+    if (i = 2) and (High(tl) > 2) then
+      tl[i] := Fit(tl[i] + ' ' + tl[3], fkHeadBold, 17, CW);
+    Txt(ML, Y, tl[i], fkHeadBold, 17, CInk);
+    Y := Y + 7.5 * KHead;
+  end;
+  Y := Y + 1.5 * KHead;
   if Trim(hd.Subtitle) <> '' then
   begin
     Txt(ML, Y, Fit(HeadExpand(hd.Subtitle, R.RootPath, T0), fkBold, 11, CW), fkBold, 11, CText);
-    Y := Y + 7;
+    Y := Y + 7 * KHead;
   end;
+  CurK := KBody;
   if Trim(hd.Recipient) <> '' then
     Para(_('Kính gửi: ') + HeadExpand(hd.Recipient, R.RootPath, T0), CText);
   meta := _('Ngày báo cáo: ') + HeadDate(hd, R.RootPath, T0) + IfThen(hd.Author <> '', _(' · Người lập: ') + hd.Author);
@@ -1104,6 +1382,24 @@ begin
     o.Save(FileName);
   finally
     o.Free;
+  end;
+end;
+
+function BuildPdfPreview(R: TReport): TPdfPreview;
+var
+  o: TPdfOut;
+begin
+  Result := TPdfPreview.Create;
+  try
+    o := TPdfOut.Create(R, Result);
+    try
+      o.Build;
+    finally
+      o.Free;
+    end;
+  except
+    FreeAndNil(Result);
+    raise;
   end;
 end;
 

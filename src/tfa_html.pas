@@ -16,7 +16,7 @@ function ReportCss: string;
 implementation
 
 uses
-  Math, StrUtils, base64, tfa_fmt, tfa_brand, tfa_rephead, tfa_i18n;
+  Math, StrUtils, base64, tfa_fmt, tfa_brand, tfa_rephead, tfa_style, tfa_i18n;
 
 const
   Palette: array[0..11] of string = ('#2563EB', '#F59E0B', '#10B981', '#EF4444', '#8B5CF6', '#06B6D4',
@@ -359,9 +359,12 @@ begin
       A('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
     hd := R.P.Head;
     A('<title>' + HtmlEsc(HeadExpand(R.P.Title, R.RootPath, R.Info.ScanEnd)) + ' – ' + HtmlEsc(R.RootPath) + '</title>');
-    A('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
-    A('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
-    A('<style>' + ReportCss + '</style></head><body><div class="page">');
+    if StyleUsesBundled(R.P.Style) then
+    begin
+      A('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
+      A('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
+    end;
+    A('<style>' + ReportCss + StyleCss(R.P.Style, R.P.Landscape) + '</style></head><body><div class="page">');
 
     // ---- đầu trang ----
     logo := ImageDataUri(R.P.LogoFile);
@@ -445,7 +448,7 @@ begin
       else if used >= R.P.WarnUsedPct - 10 then
         col := HexWarn
       else
-        col := HexPrimary;
+        col := R.P.Style.Primary;
       A(_('<section class="card"><h2>Ổ đĩa ') + HtmlEsc(R.DriveRoot) + '</h2><div class="drv">' + Bar(used, col) +
         '<b>' + FmtPct(used, 0) + '</b></div><div class="meta" style="margin:8px 0 0">' +
         _('<span>Dung lượng ổ: <b>') + FmtSize(R.DriveTotal) + _('</b></span><span>Đã dùng: <b>') +
@@ -563,7 +566,7 @@ begin
       for i := 0 to Min(High(R.Types), Max(1, R.P.TopTypes) - 1) do
         A('<tr><td>' + HtmlEsc(R.Types[i].Caption) + '</td><td>' + HtmlEsc(R.Types[i].Category) + '</td><td class="n">' +
           FmtInt(R.Types[i].Count) + '</td><td class="n">' + FmtSize(R.Types[i].Size) + '</td><td class="n">' +
-          FmtPct(R.Types[i].Pct) + '</td><td class="w">' + Bar(R.Types[i].Pct, HexPrimary) + '</td></tr>');
+          FmtPct(R.Types[i].Pct) + '</td><td class="w">' + Bar(R.Types[i].Pct, R.P.Style.Primary) + '</td></tr>');
       A('</tbody></table></div></section>');
     end;
 

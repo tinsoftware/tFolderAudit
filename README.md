@@ -117,6 +117,17 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   - Mặc định: *Theo phòng ban*, *Tóm tắt cho lãnh đạo* = chỉ các đơn vị; *Chi tiết cho IT*, *Dọn dẹp & lưu trữ* = toàn bộ.
   - Chỉ áp cho báo cáo xuất ra – màn hình sau khi quét vẫn hiện đầy đủ.
 
+### Trình bày báo cáo & xem trước
+
+- Mỗi hồ sơ báo cáo có nút **Trình bày…** (trong *Hồ sơ báo cáo* và *Xuất báo cáo*): phông tiêu đề / nội dung (Chakra Petch,
+  Exo 2 có sẵn; Arial, Calibri, Segoe UI, Tahoma, Verdana, Times New Roman, Cambria lấy trên máy), cỡ chữ nội dung / tiêu đề mục /
+  bảng, giãn dòng, khổ giấy A4 / A3 / A5 / Letter, dọc / ngang, lề, màu chủ đạo, bảng kẻ sọc, số trang. PDF nhúng phông –
+  người nhận không cần cài. HTML dùng cùng phông, cỡ chữ, màu và khổ in (`@page`).
+- **Xem trước trực tiếp** bên phải hộp thoại *Trình bày* và *Xuất báo cáo* (dựng đúng như PDF, đổi hồ sơ / thiết lập là
+  cập nhật; phóng to / Vừa khung; *Mở trên trình duyệt* = bản HTML). Phần phân quyền của báo cáo kết hợp chỉ lập khi xuất.
+- *Xuất ma trận phân quyền* cũng có xem trước bên phải: bảng ma trận theo cột / hàng / thư mục / các phần đang chọn
+  (bản rút gọn nếu quá nhiều cột) + *Mở trên trình duyệt*.
+
 ### Báo cáo kết hợp dung lượng × phân quyền
 
 Hồ sơ báo cáo › mục **Dung lượng & phân quyền** (độ sâu 2–6) hoặc dòng lệnh `--with-perm`: báo cáo dung lượng (HTML / PDF)
@@ -157,6 +168,8 @@ Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--skip-dirs` `--skip-u
 Cách xem / hồ sơ: `--perm-profile <tên>` `--user-sort account|name` `--folder-sort az|za` `--hide-cols name;dept;note`
 `--hide-users` `--hide-dirs` `--omit legend;includes;groups;changes;risks;details;data`.
 Báo cáo kết hợp: `--scan <thư mục> --units "…" --with-perm [--perm-depth 2] [--perm-profile <tên>]`.
+Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
+`--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
 
 Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
 Có đơn vị báo cáo và `--csv` thì ghi thêm `<tên>_units.csv`.
@@ -220,6 +233,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_model.pas` | Cây thư mục, tổng cộng, xoá / quét lại nhánh |
 | `src/tfa_report.pas` | Số liệu báo cáo, nhận xét & khuyến nghị, CSV |
 | `src/tfa_html.pas`, `src/tfa_pdf.pas` | Báo cáo HTML / PDF |
+| `src/tfa_style.pas`, `src/tfa_styleform.pas` | Trình bày theo hồ sơ (phông, cỡ chữ, khổ giấy, lề, màu) & hộp thoại |
+| `src/tfa_pdfview.pas`, `src/tfa_permpreview.pas` | Khung xem trước (vẽ lại lệnh vẽ PDF) · xem trước ma trận phân quyền |
 | `src/tfa_rephead.pas`, `src/tfa_headform.pas` | Thông tin đầu / cuối báo cáo (số hiệu, ngày, kính gửi…) & hộp thoại |
 | `src/tfa_profiles.pas` | Hồ sơ báo cáo, cài đặt, chế độ portable |
 | `src/tfa_main.pas` | Cửa sổ chính |

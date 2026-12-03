@@ -40,6 +40,11 @@
   (gốc ảo `MakeScopeRoot` trong `tfa_report`, `TReport.RelPath` đổi đường dẫn sang tên hiển thị, `OutSize/OutFiles` = dòng đối chiếu
   "Ngoài phạm vi"); luôn ghi rõ phạm vi trên báo cáo. Lập lại chỉ vì đổi cách xem → không lưu ảnh chụp.
   AD: chỉ API đọc, LDAP ký & mã hoá, giới hạn thời gian / số kết quả, tắt được (`--no-ldap`) – giữ nguyên nguyên tắc này.
+- **Trình bày theo hồ sơ** (`tfa_style`: `TReportStyle` trong `TReportProfile.Style`, ini lưu pt × 10): PDF (`tfa_pdf`) dùng hệ số
+  `KBody/KHead/KTab`, khổ giấy & lề tuỳ biến (`ptCustom`), phông hệ thống tìm file .ttf (Windows: `%WINDIR%\Fonts`; Linux: Liberation /
+  Carlito / Caladea); HTML thêm `StyleCss`. **Xem trước** = cùng mã `TPdfOut` ở chế độ ghi lệnh vẽ (`BuildPdfPreview` → `TPdfPreview`,
+  không tạo file) → `TPdfPreviewView` vẽ lại (Windows nạp phông riêng `AddFontResourceEx FR_PRIVATE`; GTK: tên phông tận cùng là số
+  phải thêm `,`). Sửa bố cục PDF thì xem trước tự đúng theo. Ma trận phân quyền: `tfa_permpreview` dựng lệnh vẽ riêng.
 - Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã
