@@ -35,7 +35,7 @@ const
     '.pm th,.pm td{border-right:1px solid #CBD5E1;border-bottom:1px solid #CBD5E1;padding:3px 6px;text-transform:none;letter-spacing:0}' +
     '.pm thead th{color:#0F172A;font:600 11px/1.25 "Chakra Petch","Exo 2",sans-serif;text-align:center;vertical-align:bottom}' +
     '.pm thead th.lv{font-weight:700}.pm thead th.e{background:#F8FAFC}.pm thead th.inc{font:400 10px/1.25 "Exo 2",sans-serif;color:#64748B;vertical-align:top;max-width:120px}' +
-    '.pm thead th.prot{box-shadow:inset 0 -3px 0 #0F172A}' +
+    '.pm thead th.own{font:italic 600 11px/1.25 "Chakra Petch","Exo 2",sans-serif;vertical-align:bottom;text-align:left}.pm thead th.prot{box-shadow:inset 0 -3px 0 #0F172A}' +
     '.pm .fx{position:sticky;left:0;z-index:2;background:#fff}.pm thead .fx{z-index:3}' +
     '.pm td.c{text-align:center;font:400 12px "Chakra Petch","Exo 2",sans-serif;color:#475569;min-width:34px;white-space:nowrap}' +
     '.pm td.c b{font-weight:700;color:#0F172A;text-decoration:underline;text-underline-offset:2px}.pm td.c sup{font:400 9px "Exo 2",sans-serif;color:#334155}' +
@@ -104,15 +104,22 @@ begin
     Result := -1;
 end;
 
+function HasKids(M: TPermMatrix; F: Integer): Boolean;
+begin
+  Result := (F < High(M.Folders)) and (M.Folders[F + 1].Parent = F);
+end;
+
 procedure LayoutBang(M: TPermMatrix; H: TStrings);
-const
-  FIXED = 5;   // #, tài khoản, họ tên, phòng ban, ghi chú
 var
-  L, c, c2, span, a, r, i: Integer;
+  L, c, c2, span, a, r, i, FIXED: Integer;
   s, cls, st, tip: string;
   cell: TPermCell;
-  anyHidden: Boolean;
+  anyHidden, shName, shDept, shNote: Boolean;
 begin
+  shName := not PermHidesCol(M.Opt, 'name');
+  shDept := not PermHidesCol(M.Opt, 'dept');
+  shNote := not PermHidesCol(M.Opt, 'note');
+  FIXED := 2 + Ord(shName) + Ord(shDept) + Ord(shNote);   // #, tài khoản, [họ tên], [phòng ban], [ghi chú]
   anyHidden := False;
   for c := 0 to High(M.Folders) do
     if M.Folders[c].HiddenCount > 0 then
@@ -130,13 +137,20 @@ begin
     while c <= High(M.Folders) do
     begin
       a := AncestorAt(M, c, L);
+      if a < 0 then
+      begin
+        // thư mục nông hơn level này: ô của chính nó kéo dài xuống tới hết dải (cột = quyền tại chính thư mục đó)
+        if L = M.Folders[c].Level + 1 then
+          s := s + '<th class="lv own" rowspan="' + IntToStr(M.MaxLevel - M.Folders[c].Level) + '" style="background:' +
+            M.LevelColor(M.Folders[c].Level) + '" title="' + HtmlEsc(M.Folders[c].Path) + _(' – quyền tại chính thư mục này') + '">' +
+            IfThen(HasKids(M, c), '↳ ' + HtmlEsc(M.Folders[c].Name)) + '</th>';
+        Inc(c);
+        Continue;
+      end;
       c2 := c + 1;
       while (c2 <= High(M.Folders)) and (AncestorAt(M, c2, L) = a) do
         Inc(c2);
       span := c2 - c;
-      if a < 0 then
-        s := s + '<th class="e"' + IfThen(span > 1, ' colspan="' + IntToStr(span) + '"') + '></th>'
-      else
       begin
         cls := 'lv';
         if M.Folders[a].Protected then
@@ -165,7 +179,8 @@ begin
       s := s + '<th class="inc"></th>';
   if anyHidden then
     H.Add(s + '</tr>');
-  H.Add(_('<tr><th class="fx">#</th><th>Tài khoản</th><th>Họ tên</th><th>Phòng ban</th><th>Ghi chú</th>') +
+  H.Add('<tr><th class="fx">#</th><th>' + _('Tài khoản') + '</th>' + IfThen(shName, '<th>' + _('Họ tên') + '</th>') +
+    IfThen(shDept, '<th>' + _('Phòng ban') + '</th>') + IfThen(shNote, '<th>' + _('Ghi chú') + '</th>') +
     DupeString('<th class="e"></th>', Length(M.Folders)) + '</tr></thead><tbody>');
   for r := 0 to High(M.Rows) do
   begin
@@ -176,9 +191,10 @@ begin
       cls := IfThen(M.Rows[r].IsNew, ' class="new"', '');
     end;
     s := '<tr' + cls + '><td class="fx n">' + IntToStr(r + 1) + '</td><td class="u">' +
-      HtmlEsc(IfThen(M.Rows[r].Info.Account <> '', M.Rows[r].Info.Account, M.Rows[r].Sid)) + '</td><td class="u">' +
-      HtmlEsc(M.RowName(M.Rows[r])) + '</td><td class="u">' + HtmlEsc(M.Rows[r].Info.Dept) + '</td><td class="nt">' +
-      HtmlEsc(M.Rows[r].Note) + '</td>';
+      HtmlEsc(IfThen(M.Rows[r].Info.Account <> '', M.Rows[r].Info.Account, M.Rows[r].Sid)) + '</td>' +
+      IfThen(shName, '<td class="u">' + HtmlEsc(M.RowName(M.Rows[r])) + '</td>') +
+      IfThen(shDept, '<td class="u">' + HtmlEsc(M.Rows[r].Info.Dept) + '</td>') +
+      IfThen(shNote, '<td class="nt">' + HtmlEsc(M.Rows[r].Note) + '</td>');
     for c := 0 to High(M.Folders) do
     begin
       cell := M.Rows[r].Cells[c];
@@ -217,7 +233,7 @@ begin
       s := s + '<li><b>(' + IntToStr(M.Groups[i].Note) + _(')</b> qua nhóm <b>') + HtmlEsc(M.Groups[i].Info.Account) +
         '</b>' + IfThen(M.Groups[i].Info.Display <> '', ' – ' + HtmlEsc(M.Groups[i].Info.Display)) + ' · ' +
         IntToStr(M.Groups[i].MemberCount) + _(' thành viên</li>');
-  if s <> '' then
+  if (s <> '') and not PermOmits(M.Opt, 'groups') then
     H.Add(_('<section class="card"><h2>Chú thích nhóm</h2><p style="margin:0 0 8px;color:#64748B;font-size:13px">') +
       _('Số nhỏ trong ô = người dùng có quyền đó vì là thành viên nhóm (đã tự mở nhóm, kể cả nhóm lồng nhau).</p>') +
       '<ol style="list-style:none;padding:0;margin:0;columns:2 320px">' + s + '</ol></section>');
@@ -280,6 +296,8 @@ begin
       _('</div><div class="l">Thay đổi so với ') + FmtDate(M.CmpTime) + '</div></div>') + '</div>');
 
     // ---- chú giải ----
+    if not PermOmits(M.Opt, 'legend') then
+    begin
     s := _('<section class="card"><h2>Chú giải</h2><div class="lg">');
     for i := 0 to Min(M.MaxLevel, MAX_LEVEL_COLORS - 1) do
       s := s + '<span><i style="background:' + M.LevelColor(i) + '"></i>' + LevelLabel(i) + '</span>';
@@ -297,6 +315,7 @@ begin
       _('Authenticated Users, Users, Domain Users) để riêng ở các hàng đầu. Ẩn tài khoản quản trị / hệ thống') +
       IfThen(M.Opt.ShowAdmins, _(' – đang hiện'), '') + '.</p></section>';
     h.Add(s);
+    end;
 
     k := FindPermLayout(M.Opt.Layout);
     if k < 0 then
@@ -304,7 +323,7 @@ begin
     Layouts[k].Proc(M, h);
 
     // ---- thay đổi so với lần kiểm tra trước ----
-    if M.CmpHas then
+    if M.CmpHas and not PermOmits(M.Opt, 'changes') then
     begin
       h.Add(_('<section class="card"><h2>Thay đổi so với lần kiểm tra trước</h2><p class="adv2">Lần trước: <b>') +
         FmtDate(M.CmpTime) + '</b> · ' + HtmlEsc(ChangeSummary(M)) + '</p>');
@@ -324,6 +343,8 @@ begin
     end;
 
     // ---- ngoại lệ & rủi ro ----
+    if not PermOmits(M.Opt, 'risks') then
+    begin
     h.Add(_('<section class="card"><h2>Ngoại lệ &amp; rủi ro</h2>'));
     if Length(M.Risks) = 0 then
       h.Add(_('<p class="adv2">Không phát hiện ngoại lệ trong các thư mục đã kiểm tra (tới độ sâu ') + IntToStr(M.Opt.Depth) + _(' level).</p>'))
@@ -345,9 +366,10 @@ begin
         _('phạm vi: các thư mục trong ma trận.</p>'));
     end;
     h.Add('</section>');
+    end;
 
     // ---- chi tiết ô * ----
-    if nStar > 0 then
+    if (nStar > 0) and not PermOmits(M.Opt, 'details') then
     begin
       h.Add(_('<section class="card"><h2>Chi tiết quyền khác chuẩn (*)</h2><div class="tw"><table><thead><tr>') +
         _('<th>Tài khoản</th><th>Họ tên</th><th>Thư mục</th><th>Mã</th><th>Chi tiết</th><th class="n">Level nguồn</th></tr></thead><tbody>'));

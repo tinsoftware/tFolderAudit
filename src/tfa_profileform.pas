@@ -30,7 +30,8 @@ type
     BtnNew, BtnDup, BtnDel, BtnSave, BtnCancel, BtnLogo: TTfaButton;
     EdName, EdTitle, EdOrg, EdAuthor, EdLogo: TEdit;
     MmNotes: TMemo;
-    ChkUnits, ChkUnitsRest, ChkUnitsNet, ChkCross, ChkCompare, ChkClean: TCheckBox;
+    ChkUnits, ChkUnitsRest, ChkUnitsNet, ChkCross, ChkCompare, ChkClean, ChkPerm: TCheckBox;
+    SpPermDepth: TSpinEdit;
     GrUnits: TStringGrid;
     BtnRowAdd, BtnRowDel, BtnPick, BtnHead: TTfaButton;
     FHead: TReportHead;   // phụ đề, số hiệu, ngày, kính gửi… của hồ sơ đang sửa
@@ -324,6 +325,14 @@ begin
   ChkClean := Chk(_('Báo cáo sạch (không ghi tên, logo tFolderAudit)'), x2, y);
   ChkClean.Hint := _('Bỏ logo, tên, khẩu hiệu và chân trang "Tạo bởi tFolderAudit" – chỉ giữ logo & tên đơn vị của bạn.');
   ChkClean.ShowHint := True;
+  Inc(y, S(30));
+  ChkPerm := Chk(_('Dung lượng && phân quyền'), x0, y);
+  ChkPerm.Width := S(300);
+  ChkPerm.Hint := _('Đọc danh sách quyền (chỉ đọc) theo hồ sơ phân quyền đang chọn ở thẻ Phân quyền, ghép với dung lượng:') + LineEnding +
+    _('dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng đơn vị, số tài khoản đọc / ghi từng thư mục.');
+  ChkPerm.ShowHint := True;
+  Lbl(_('Đọc quyền tới (level)'), x2, y + S(3));
+  SpPermDepth := Sp(x2 + S(220), y, 2, 6);
 
   Inc(y, S(40));
   if ClientHeight < y + S(60) then ClientHeight := y + S(60);
@@ -533,6 +542,8 @@ begin
     ChkUnitsRest.Checked := p.UnitsRest;
     ChkUnitsNet.Checked := p.UnitsNet;
     ChkCross.Checked := p.SecCross;
+    ChkPerm.Checked := p.SecPerm;
+    SpPermDepth.Value := p.PermDepth;   // ô số tự giới hạn 2..6
     ChkCompare.Checked := p.SecCompare;
     ChkClean.Checked := p.Clean;
     FHead := p.Head;
@@ -599,6 +610,8 @@ begin
   p.UnitsRest := ChkUnitsRest.Checked;
   p.UnitsNet := ChkUnitsNet.Checked;
   p.SecCross := ChkCross.Checked;
+  p.SecPerm := ChkPerm.Checked;
+  p.PermDepth := SpPermDepth.Value;
   p.SecCompare := ChkCompare.Checked;
   p.Clean := ChkClean.Checked;
   p.Subtitle := FHead.Subtitle;

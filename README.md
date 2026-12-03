@@ -82,6 +82,19 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - **Ngoài phạm vi kiểm tra** (thư mục cả nhánh con / tài khoản): không đưa vào ma trận, rủi ro, so sánh; báo cáo HTML /
   Excel luôn ghi rõ dòng *"Ngoài phạm vi kiểm tra: …"* để người đọc biết phạm vi (chuẩn kiểm toán). Nút **Ngoài phạm vi (N)**
   để đưa trở lại. Dòng lệnh `--skip-dirs` / `--skip-users`. Đổi độ sâu / phạm vi không bị báo nhầm là "thay đổi".
+- **Hồ sơ phân quyền** (ô *Hồ sơ* đầu thanh công cụ, nút ⋯: lưu thành / đổi tên / xoá / đặt lại cách xem): mỗi hồ sơ ghi nhớ
+  độ sâu, nhánh riêng, ánh xạ họ tên, ngoài phạm vi, màu, thông tin báo cáo **và cách hiển thị** – lưu ở `perm_profiles.ini`
+  cạnh exe (portable). Mỗi bộ phận / máy chủ có thể dùng một hồ sơ riêng.
+- **Sắp xếp, đổi vị trí, tạm ẩn** (chỉ thay đổi cách xem, không ảnh hưởng ảnh chụp quyền / so sánh):
+  - Tài khoản: chuột phải › lên / xuống / lên đầu / xuống cuối (**Alt+↑/↓**), tạm ẩn; nhấp tiêu đề cột *Tài khoản* / *Họ tên*
+    để sắp xếp. Thứ tự tự đặt được ưu tiên, nhóm chung vẫn ở đầu khi chưa tự đặt.
+  - Thư mục: chuột phải tiêu đề › sang trái / phải / đầu / cuối trong cùng thư mục cha (**Alt+←/→**), tạm ẩn cả nhánh;
+    nút **Sắp xếp & ẩn** › A→Z / Z→A, hiện lại mục đã ẩn, ẩn / hiện cột *Họ tên*, *Phòng ban*, *Ghi chú*.
+  - Mục tạm ẩn khác *ngoài phạm vi kiểm tra*: vẫn được kiểm tra, chỉ không hiển thị / không xuất; thanh trạng thái ghi số mục đang ẩn.
+- **Ô cột "chính thư mục"**: cột của thư mục cha (VD gốc `D`) không có thư mục cấp dưới ở dải tiêu đề → ô dải được tô màu level
+  của chính nó và ghi `↳ D` (cột này là quyền trên **chính thư mục** đó, không phải thư mục con).
+- **Tuỳ chỉnh khi xuất** (HTML / Excel / CSV): *Như đang hiển thị* hoặc *Đầy đủ*; chọn cột, từng tài khoản, từng thư mục
+  (chọn / bỏ cả nhánh), phần đi kèm (chú giải, ghi chú nhóm, thay đổi, rủi ro, chi tiết, dữ liệu); *Ghi nhớ vào hồ sơ phân quyền*.
 - **Ngoại lệ & rủi ro** (chuẩn kiểm toán, có khuyến nghị): nhóm chung (Everyone, Users, Domain Users…) có quyền ghi ·
   cấp quyền trực tiếp cho người dùng (trái chuẩn AGDLP) · Toàn quyền cho tài khoản thường · SID mồ côi · tài khoản đã khoá
   vẫn còn quyền · Deny · danh sách quyền sai thứ tự · chủ sở hữu là tài khoản cá nhân · tắt kế thừa · không đọc được quyền.
@@ -91,6 +104,15 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - **Xuất Excel (.xlsx) có màu**: sheet *Ma trận* (giống bảng HTML, cố định tiêu đề, bộ lọc theo cột, in A3 ngang vừa trang),
   *Chú giải*, *Rủi ro*, *Thay đổi*, *Chi tiết* (ô `*` / ✕, lỗi đọc quyền), *Dữ liệu* dạng dọc để lọc / PivotTable.
 - Xuất HTML (bố cục "bảng" như mẫu Excel – bố cục là trình cắm, sẽ thêm kiểu khác) và CSV dạng dọc để lọc / pivot.
+
+### Báo cáo kết hợp dung lượng × phân quyền
+
+Hồ sơ báo cáo › mục **Dung lượng & phân quyền** (độ sâu 2–6) hoặc dòng lệnh `--with-perm`: báo cáo dung lượng (HTML / PDF)
+có thêm phần ghép hai chiều – mỗi đơn vị báo cáo: dung lượng, **ai ghi được / ai đọc được**; mỗi thư mục: dung lượng riêng,
+số tài khoản đọc / ghi, nhóm chung có quyền, cấp trực tiếp, chặn kế thừa, rủi ro; **dữ liệu phơi nhiễm** = bao nhiêu GB
+nhóm chung (Everyone, Domain Users…) ghi / đọc được, bao nhiêu GB có cấp quyền trực tiếp cho người dùng. Dung lượng riêng
+không cộng trùng; thư mục sâu hơn độ sâu đã chọn tính theo thư mục cha (giả định cùng quyền – ghi rõ trên báo cáo).
+Dùng thiết lập của hồ sơ phân quyền (để trống = hồ sơ đang dùng). Chỉ đọc quyền.
 
 Sắp tới: PDF, quyền Share (`NetShareGetInfo`), tra một người, nhiều bố cục khác.
 
@@ -120,6 +142,9 @@ tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --use
 ```
 
 Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--skip-dirs` `--skip-users` `--usermap` `--colors "1=#FCA5A5;2=#93C5FD"` `--show-admins` `--no-ldap` `--title` `--html` `--xlsx` `--csv` `--compare last|<file .tps>|none` `--no-history`.
+Cách xem / hồ sơ: `--perm-profile <tên>` `--user-sort account|name` `--folder-sort az|za` `--hide-cols name;dept;note`
+`--hide-users` `--hide-dirs` `--omit legend;groups;changes;risks;details;data`.
+Báo cáo kết hợp: `--scan <thư mục> --units "…" --with-perm [--perm-depth 2] [--perm-profile <tên>]`.
 
 Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
 Có đơn vị báo cáo và `--csv` thì ghi thêm `<tên>_units.csv`.

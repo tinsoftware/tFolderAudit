@@ -159,6 +159,20 @@ jobs:
           if ($o2 -notmatch 'cao [1-9]') { throw 'Thiếu rủi ro cao (Everyone có quyền ghi)' }
           $h2 = Get-Content out/perm2.html -Raw -Encoding utf8
           if ($h2 -notmatch 'Nhóm chung có quyền ghi' -or $h2 -notmatch 'Le Van Moi' -or $h2 -notmatch 'class="c chg') { throw 'HTML lần 2 thiếu rủi ro / thay đổi' }
+          # cách hiển thị: sắp xếp thư mục Z→A, bỏ cột phòng ban, bỏ nhánh, bỏ phần rủi ro; cột thư mục cha có ô "↳" kéo dọc
+          ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 3 --folder-sort za --hide-cols dept --hide-dirs "Chung" --omit risks --html out/perm_view.html --xlsx out/perm_view.xlsx --no-history --compare none
+          if ($LASTEXITCODE -ne 0) { throw "--perm (cách hiển thị) mã thoát $LASTEXITCODE" }
+          $t = Get-Content out/perm_view.html -Raw -Encoding utf8
+          if ($t -notmatch 'class="lv own"') { throw 'Thiếu ô kéo dọc của cột thư mục cha' }
+          if ($t -match '>Chung<' -or $t -match '<th>Phòng ban</th>' -or $t -match 'Ngoại lệ &amp; rủi ro</h2>') { throw '--hide-dirs / --hide-cols / --omit không có tác dụng' }
+          if ($t.IndexOf('>Riêng') -gt $t.IndexOf('>Kế toán<')) { throw '--folder-sort za sai thứ tự' }
+          # báo cáo kết hợp dung lượng × phân quyền
+          ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán;Riêng" --with-perm --perm-depth 2 --html out/combo.html --pdf out/combo.pdf --no-history
+          if ($LASTEXITCODE -ne 0) { throw "--with-perm mã thoát $LASTEXITCODE" }
+          $t = Get-Content out/combo.html -Raw -Encoding utf8
+          foreach ($k in 'Dung lượng &amp; phân quyền', 'Nhóm chung (Everyone…) GHI được', 'Người ghi được', 'Nguyen Van A') {
+            if ($t -notmatch [regex]::Escape($k)) { throw "Báo cáo kết hợp thiếu: $k" }
+          }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit

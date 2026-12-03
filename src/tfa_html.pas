@@ -7,7 +7,7 @@ unit tfa_html;
 interface
 
 uses
-  Classes, SysUtils, tfa_report;
+  Classes, SysUtils, tfa_report, tfa_combo;
 
 procedure WriteHtmlReport(R: TReport; const FileName: string);
 function ChartColor(I: Integer): string;
@@ -173,6 +173,72 @@ var
       Result := ', ' + IfThen(After >= Before, '+', '−') + FmtPct(Abs(After - Before) * 100.0 / Before)
     else
       Result := '';
+  end;
+
+  function PctOf(V: Int64): string;
+  begin
+    if R.Combo.Total > 0 then
+      Result := FmtPct(V * 100.0 / R.Combo.Total)
+    else
+      Result := '';
+  end;
+
+  procedure ComboSection;
+  var
+    k: Integer;
+    c: TComboData;
+  begin
+    c := R.Combo;
+    A(_('<section class="card"><h2>Dung lượng &amp; phân quyền</h2>'));
+    if not c.Has then
+    begin
+      A(_('<p class="note">Không đọc được danh sách quyền: ') + HtmlEsc(c.Err) + '</p></section>');
+      Exit;
+    end;
+    A(_('<p class="note">Đọc quyền tới ') + IntToStr(c.Depth) + _(' level (chỉ đọc – không thay đổi quyền)') +
+      IfThen(c.ProfileName <> '', _(' · hồ sơ phân quyền: ') + HtmlEsc(c.ProfileName)) + ' · ' + FmtInt(c.Accounts) +
+      _(' tài khoản (đã mở nhóm)') + ' · ' + FmtDuration(c.ElapsedMs) + '</p>');
+    A('<div class="kpis">' +
+      '<div class="kpi"><div class="v' + IfThen(c.ExpBroadW > 0, ' dn') + '">' + FmtSize(c.ExpBroadW) +
+      _('</div><div class="l">Nhóm chung (Everyone…) GHI được') + IfThen(c.ExpBroadW > 0, ' · ' + PctOf(c.ExpBroadW)) + '</div></div>' +
+      '<div class="kpi"><div class="v">' + FmtSize(c.ExpBroadR) + _('</div><div class="l">Nhóm chung đọc được') +
+      IfThen(c.ExpBroadR > 0, ' · ' + PctOf(c.ExpBroadR)) + '</div></div>' +
+      '<div class="kpi"><div class="v">' + FmtSize(c.ExpDirect) + _('</div><div class="l">Có cấp quyền trực tiếp cho người dùng</div></div>') +
+      '<div class="kpi"><div class="v' + IfThen(c.RisksHigh > 0, ' dn') + '">' + FmtInt(c.RisksHigh) + ' / ' + FmtInt(c.RisksTotal) +
+      _('</div><div class="l">Rủi ro cao / tổng phát hiện</div></div></div>'));
+    if Length(c.Units) > 0 then
+    begin
+      A(_('<h3>Theo đơn vị báo cáo – ai ghi được, ai chỉ đọc</h3><div class="tw"><table><thead><tr>') + Th(_('Đơn vị')) +
+        Th(_('Dung lượng'), True) + Th(_('% tổng'), True) + Th(_('Ghi được'), True) + Th(_('Người ghi được')) +
+        Th(_('Chỉ đọc'), True) + Th(_('Người chỉ đọc')) + Th(_('Nhóm chung')) + '</tr></thead><tbody>');
+      for k := 0 to High(c.Units) do
+        with c.Units[k] do
+        begin
+          if not Found then
+            Continue;
+          A('<tr><td><b>' + HtmlEsc(Title) + '</b></td><td class="n">' + FmtSize(Size) + '</td><td class="n">' + FmtPct(Pct) +
+            '</td><td class="n">' + IntToStr(Writers) + '</td><td>' + HtmlEsc(WriterNames) + '</td><td class="n">' +
+            IntToStr(Readers - Writers) + '</td><td>' + HtmlEsc(ReaderNames) + '</td><td' + IfThen(BroadW, ' class="dn"') + '>' +
+            HtmlEsc(Broad) + '</td></tr>');
+        end;
+      A('</tbody></table></div>');
+    end;
+    A(_('<h3>Theo thư mục</h3><div class="tw"><table><thead><tr>') + Th(_('Thư mục')) + Th(_('Dung lượng'), True) +
+      Th(_('% tổng'), True) + Th(_('Số file'), True) + Th(_('Đọc được'), True) + Th(_('Ghi được'), True) +
+      Th(_('Cấp trực tiếp'), True) + Th(_('Nhóm chung')) + Th(_('Rủi ro'), True) + '</tr></thead><tbody>');
+    for k := 0 to High(c.Rows) do
+      with c.Rows[k] do
+        A('<tr><td style="padding-left:' + IntToStr(8 + 16 * (Level - 1)) + 'px" title="' + HtmlEsc(Path) + '">' +
+          IfThen(Level = 1, '<b>' + HtmlEsc(Name) + '</b>', HtmlEsc(Name)) +
+          IfThen(Protected, _(' <span title="chặn kế thừa">⛔</span>')) + IfThen(Err <> 0, ' <span class="dn">!</span>') +
+          '</td><td class="n">' + IfThen(Found, FmtSize(Size), '–') + '</td><td class="n">' + IfThen(Found, FmtPct(Pct)) +
+          '</td><td class="n">' + IfThen(Found, FmtInt(Files)) + '</td><td class="n">' + IntToStr(Readers) + '</td><td class="n">' +
+          IntToStr(Writers) + '</td><td class="n">' + IfThen(Direct > 0, IntToStr(Direct)) + '</td><td' +
+          IfThen(BroadW, ' class="dn"') + '>' + HtmlEsc(Broad) + '</td><td class="n' + IfThen(RiskHigh > 0, ' dn') + '">' +
+          IfThen(RiskHigh + RiskMed > 0, IntToStr(RiskHigh + RiskMed)) + '</td></tr>');
+    A(_('</tbody></table></div><p class="note">Đọc / Ghi được = số tài khoản (đã mở nhóm, không tính nhóm chung) có quyền hiệu lực. ') +
+      _('Dung lượng "nhóm chung ghi / đọc được", "cấp trực tiếp" tính theo phần riêng của từng thư mục trong bảng (không cộng trùng); ') +
+      _('thư mục sâu hơn được tính theo thư mục cha gần nhất trong bảng. Chi tiết từng ô quyền: xuất ma trận ở thẻ Phân quyền.</p></section>'));
   end;
 
   procedure UnitsTable(const U: TUnitRowArray; const Title: string; IsGroup: Boolean);
@@ -418,6 +484,10 @@ begin
       CrossTable(R.CrossCats);
       CrossTable(R.CrossAges);
     end;
+
+    // ---- dung lượng × phân quyền ----
+    if R.P.SecPerm then
+      ComboSection;
 
     // ---- cây thư mục ----
     if R.P.SecTree and (Length(R.Tree) > 0) then

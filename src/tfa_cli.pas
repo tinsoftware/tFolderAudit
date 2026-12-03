@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_i18n;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_i18n;
 
 var
   HasConsole: Boolean = False;
@@ -130,7 +130,7 @@ end;
 function RunPerm(const Path: string): Integer;
 var
   opt: TPermOptions;
-  m: TPermMatrix;
+  m, view: TPermMatrix;
   outHtml, outCsv, outXlsx, v, root: string;
   sayer: TCliSay;
 begin
@@ -144,6 +144,30 @@ begin
     Exit(2);
   end;
   opt := DefaultPermOptions;
+  // hồ sơ phân quyền (thiết lập & cách hiển thị đã lưu trong giao diện) – tham số dòng lệnh ghi đè lên
+  if ArgValue('--perm-profile', v) then
+  begin
+    if not PermProfileLoad(v, opt) then
+    begin
+      Say(_('Lỗi: không có hồ sơ phân quyền "') + v + '"');
+      Exit(2);
+    end;
+    Say(_('Hồ sơ phân quyền: ') + v);
+  end;
+  ArgValue('--hide-cols', opt.HideCols);
+  ArgValue('--omit', opt.OmitParts);
+  ArgValue('--hide-users', opt.HiddenUsers);
+  ArgValue('--hide-dirs', opt.HiddenDirs);
+  if ArgValue('--user-sort', v) then
+  begin
+    opt.UserSort := v;
+    opt.UserOrder := '';
+  end;
+  if ArgValue('--folder-sort', v) then
+  begin
+    opt.FolderSort := v;
+    opt.FolderOrder := '';
+  end;
   if ArgValue('--depth', v) then
     opt.Depth := StrToIntDef(v, opt.Depth);
   ArgValue('--depth-at', opt.DepthAt);
@@ -156,8 +180,10 @@ begin
   if ArgValue('--layout', v) then
     opt.Layout := v;
   ApplyHeadArgs(opt.Head);
-  opt.ShowAdmins := HasFlag('--show-admins');
-  opt.UseLdap := not HasFlag('--no-ldap');
+  if HasFlag('--show-admins') then
+    opt.ShowAdmins := True;
+  if HasFlag('--no-ldap') then
+    opt.UseLdap := False;
   if (opt.UserMap <> '') and not FileExists(opt.UserMap) then
   begin
     Say(_('Lỗi: không có file ') + opt.UserMap);
@@ -174,6 +200,7 @@ begin
   Say(_('Ma trận phân quyền: ') + root + _(' (độ sâu ') + IntToStr(opt.Depth) + ')');
   sayer := TCliSay.Create;
   m := nil;
+  view := nil;
   try
     try
       m := BuildPermMatrix(root, opt, @sayer.Msg);
@@ -191,6 +218,11 @@ begin
         Say(_('So với ') + FmtDate(m.CmpTime) + ': ' + ChangeSummary(m));
       if not HasFlag('--no-history') then
         SavePermSnapshot(m);
+      // bản xuất: theo thứ tự đã đặt, bỏ tài khoản / thư mục đang ẩn
+      view := BuildPermView(m, opt, True);
+      FreeAndNil(m);
+      m := view;
+      view := nil;
       if outHtml <> '' then
       begin
         outHtml := ExpandOutName(outHtml, root);
@@ -223,6 +255,7 @@ begin
     end;
   finally
     m.Free;
+    view.Free;
     sayer.Free;
   end;
 end;
@@ -246,6 +279,8 @@ begin
   Say(_('                      * = mọi thư mục con. VD "Ke toan;Kinh doanh\*;Du an\2026\*"'));
   Say(_('                      đặt tên & nhóm: "Ke toan = Phòng Kế toán | Khối Văn phòng"'));
   Say(_('                      có --csv thì ghi thêm <tên>_units.csv'));
+  Say(_('  --with-perm         thêm mục "Dung lượng & phân quyền" (đọc quyền – chỉ đọc; mặc định theo hồ sơ)'));
+  Say(_('  --perm-depth <n>    số level đọc quyền cho mục đó (mặc định 2) · --perm-profile <tên> hồ sơ phân quyền'));
   Say(_('  --units-gross       đơn vị nằm trong đơn vị khác: KHÔNG trừ dung lượng đơn vị con khỏi đơn vị cha'));
   Say(_('                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một đơn vị; --units-net)'));
   Say(_('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none'));
@@ -263,6 +298,12 @@ begin
   Say(_('  --colors <ds>       màu level, VD "1=#FCA5A5;2=#93C5FD;3=#86EFAC"'));
   Say(_('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…'));
   Say(_('  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)'));
+  Say(_('  --perm-profile <tên> dùng hồ sơ phân quyền đã lưu trong giao diện (tham số khác ghi đè lên)'));
+  Say(_('  --user-sort <x>     sắp xếp tài khoản: account · name (mặc định: nhóm chung → phòng ban → họ tên)'));
+  Say(_('  --folder-sort <x>   sắp xếp thư mục trong cùng thư mục cha: az · za'));
+  Say(_('  --hide-cols <ds>    bỏ cột: name;dept;note'));
+  Say(_('  --hide-users <ds>   bỏ tài khoản khỏi bảng (vẫn kiểm tra) · --hide-dirs <ds> bỏ thư mục (cả nhánh)'));
+  Say(_('  --omit <ds>         bỏ phần: legend;groups;changes;risks;details;data'));
   Say(_('  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none'));
   Say(_('  --no-history        không lưu ảnh chụp quyền lần này'));
   Say('');
@@ -377,6 +418,11 @@ begin
       p.SecUnits := Trim(units) <> '';
       p.Units := units;
     end;
+    if HasFlag('--with-perm') then
+      p.SecPerm := True;
+    if ArgValue('--perm-depth', v) then
+      p.PermDepth := StrToIntDef(v, p.PermDepth);
+    ArgValue('--perm-profile', p.PermProfile);
     if HasFlag('--units-gross') then
       p.UnitsNet := False
     else if HasFlag('--units-net') then

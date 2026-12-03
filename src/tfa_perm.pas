@@ -46,6 +46,15 @@ type
     Layout: string;          // bố cục: 'bang' (mặc định – bảng ma trận như mẫu Excel)
     UseLdap: Boolean;        // tra Active Directory (họ tên, phòng ban, nhóm lồng nhau) – chỉ đọc
     Head: TReportHead;       // tiêu đề, phụ đề, số hiệu, ngày, kính gửi, chân trang, báo cáo sạch…
+    // cách hiển thị (chỉ đổi cách xem / xuất, không ảnh hưởng việc kiểm tra) – tfa_permview
+    UserSort: string;        // '' mặc định (nhóm chung → phòng ban → họ tên) · account · name
+    UserOrder: string;       // thứ tự tự đặt: tài khoản ngăn cách ";" (rỗng = theo UserSort)
+    FolderSort: string;      // '' mặc định (thứ tự đọc được) · az (A→Z) · za (Z→A)
+    FolderOrder: string;     // thứ tự tự đặt theo thư mục cha: "cha>con1|con2*cha2>…" (gốc = cha rỗng)
+    HideCols: string;        // cột ẩn: name;dept;note
+    HiddenUsers: string;     // tài khoản ẩn khỏi bảng, ngăn cách ";"
+    HiddenDirs: string;      // thư mục ẩn khỏi bảng (cả nhánh), ngăn cách ";"
+    OmitParts: string;       // phần không xuất: legend;groups;changes;risks;details;data
   end;
 
   TPermFolder = record
@@ -154,6 +163,10 @@ function SplitList(const S: string): TStringList;
 { "Ngoài phạm vi kiểm tra: thư mục …; tài khoản …" – ghi vào báo cáo để người đọc biết phạm vi ('' = không loại gì) }
 function ScopeNote(const Opt: TPermOptions): string;
 procedure WritePermCsv(M: TPermMatrix; const FileName: string; Sep: Char = ';');
+procedure FilterRisksForUsers(M: TPermMatrix; const Users: string);
+{ cột ẩn (name / dept / note) và phần không xuất (legend, groups, changes, risks, details, data) }
+function PermHidesCol(const Opt: TPermOptions; const Col: string): Boolean;
+function PermOmits(const Opt: TPermOptions; const Part: string): Boolean;
 
 implementation
 
@@ -1028,31 +1041,8 @@ end;
 
 { bỏ phát hiện chỉ liên quan tới tài khoản ngoài phạm vi kiểm tra }
 procedure FilterSkippedRisks(M: TPermMatrix);
-var
-  i, j, n: Integer;
-  a: TStringArray;
-  keep: string;
 begin
-  if Trim(M.Opt.SkipUsers) = '' then
-    Exit;
-  n := 0;
-  for i := 0 to High(M.Risks) do
-  begin
-    if M.Risks[i].Account <> '' then
-    begin
-      a := M.Risks[i].Account.Split([', ']);
-      keep := '';
-      for j := 0 to High(a) do
-        if not SkipHasUser(M.Opt.SkipUsers, Trim(a[j]), Trim(Copy(a[j], 1, IfThen(Pos(' (', a[j]) > 0, Pos(' (', a[j]) - 1, MaxInt)))) then
-          keep := keep + IfThen(keep <> '', ', ') + a[j];
-      if keep = '' then
-        Continue;
-      M.Risks[i].Account := keep;
-    end;
-    M.Risks[n] := M.Risks[i];
-    Inc(n);
-  end;
-  SetLength(M.Risks, n);
+  FilterRisksForUsers(M, M.Opt.SkipUsers);
 end;
 
 function BuildPermMatrix(const Root: string; const Opt: TPermOptions; Progress: TPermProgress): TPermMatrix;
@@ -1136,6 +1126,45 @@ begin
   end;
   Result.ElapsedMs := GetTickCount64 - t0;
   Result.LdapUsed := AclLdapQueries;
+end;
+
+{ bỏ khỏi các phát hiện những tài khoản trong danh sách (phát hiện chỉ còn tài khoản bị bỏ thì bỏ cả dòng) }
+procedure FilterRisksForUsers(M: TPermMatrix; const Users: string);
+var
+  i, j, n: Integer;
+  a: TStringArray;
+  keep: string;
+begin
+  if Trim(Users) = '' then
+    Exit;
+  n := 0;
+  for i := 0 to High(M.Risks) do
+  begin
+    if M.Risks[i].Account <> '' then
+    begin
+      a := M.Risks[i].Account.Split([', ']);
+      keep := '';
+      for j := 0 to High(a) do
+        if not SkipHasUser(Users, Trim(a[j]), Trim(Copy(a[j], 1, IfThen(Pos(' (', a[j]) > 0, Pos(' (', a[j]) - 1, MaxInt)))) then
+          keep := keep + IfThen(keep <> '', ', ') + a[j];
+      if keep = '' then
+        Continue;
+      M.Risks[i].Account := keep;
+    end;
+    M.Risks[n] := M.Risks[i];
+    Inc(n);
+  end;
+  SetLength(M.Risks, n);
+end;
+
+function PermHidesCol(const Opt: TPermOptions; const Col: string): Boolean;
+begin
+  Result := Pos(';' + LowerCase(Col) + ';', ';' + LowerCase(StringReplace(Opt.HideCols, ' ', '', [rfReplaceAll])) + ';') > 0;
+end;
+
+function PermOmits(const Opt: TPermOptions; const Part: string): Boolean;
+begin
+  Result := Pos(';' + LowerCase(Part) + ';', ';' + LowerCase(StringReplace(Opt.OmitParts, ' ', '', [rfReplaceAll])) + ';') > 0;
 end;
 
 { CSV dạng dọc (mỗi dòng = 1 người × 1 thư mục có quyền) – dễ lọc / pivot trong Excel }

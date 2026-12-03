@@ -18,7 +18,6 @@ uses
   Math, StrUtils, tfa_xlsx, tfa_fmt, tfa_brand, tfa_permrisk, tfa_permsnap, tfa_rephead, tfa_i18n;
 
 const
-  FIXED = 5;   // #, tài khoản, họ tên, phòng ban, ghi chú
   FOLDER_W = 11;
   C_TEXT = '#0F172A';
   C_MUTED = '#64748B';
@@ -81,6 +80,7 @@ var
   sRisk: array[TPermRiskLevel] of Integer;
   lv: TPermRiskLevel;
   i, L, c, c2, a, r, row, top, hdr, last, lines, nStar, k: Integer;
+  FIXED, cName, cDept, cNote: Integer;   // cột cố định: #, tài khoản, [họ tên], [phòng ban], [ghi chú] (-1 = bỏ)
   anyHidden: Boolean;
   s: string;
   hd: TReportHead;
@@ -155,6 +155,25 @@ begin
     for c := 0 to High(M.Folders) do
       if M.Folders[c].HiddenCount > 0 then
         anyHidden := True;
+    FIXED := 2;
+    cName := -1;
+    cDept := -1;
+    cNote := -1;
+    if not PermHidesCol(M.Opt, 'name') then
+    begin
+      cName := FIXED;
+      Inc(FIXED);
+    end;
+    if not PermHidesCol(M.Opt, 'dept') then
+    begin
+      cDept := FIXED;
+      Inc(FIXED);
+    end;
+    if not PermHidesCol(M.Opt, 'note') then
+    begin
+      cNote := FIXED;
+      Inc(FIXED);
+    end;
     last := FIXED + Length(M.Folders) - 1;
 
     // ================= Ma trận =================
@@ -204,16 +223,25 @@ begin
       while c <= High(M.Folders) do
       begin
         a := AncestorAt(M, c, L);
-        c2 := c + 1;
-        while (c2 <= High(M.Folders)) and (AncestorAt(M, c2, L) = a) do
-          Inc(c2);
         row := top + L - 1;
         if a < 0 then
         begin
-          for k := c to c2 - 1 do
-            sh.Text(row, FIXED + k, '', sEmpty);
-        end
-        else
+          // thư mục nông hơn level này: gộp ô dọc tới hết dải, cùng màu level của thư mục (cột = quyền tại chính nó)
+          if L = M.Folders[c].Level + 1 then
+          begin
+            sh.Text(row, FIXED + c, IfThen((c < High(M.Folders)) and (M.Folders[c + 1].Parent = c), '↳ ' + M.Folders[c].Name),
+              sBand[Min(M.Folders[c].Level, MAX_LEVEL_COLORS - 1)]);
+            for k := row + 1 to top + M.MaxLevel - 1 do
+              sh.Text(k, FIXED + c, '', sBand[Min(M.Folders[c].Level, MAX_LEVEL_COLORS - 1)]);
+            if M.MaxLevel - M.Folders[c].Level > 1 then
+              sh.Merge(row, FIXED + c, top + M.MaxLevel - 1, FIXED + c);
+          end;
+          Inc(c);
+          Continue;
+        end;
+        c2 := c + 1;
+        while (c2 <= High(M.Folders)) and (AncestorAt(M, c2, L) = a) do
+          Inc(c2);
         begin
           s := M.Folders[a].Name;
           if M.Folders[a].Protected then
@@ -249,9 +277,12 @@ begin
     end;
     sh.Text(hdr, 0, '#', sHead);
     sh.Text(hdr, 1, _('Tài khoản'), sHead);
-    sh.Text(hdr, 2, _('Họ tên'), sHead);
-    sh.Text(hdr, 3, _('Phòng ban'), sHead);
-    sh.Text(hdr, 4, _('Ghi chú'), sHead);
+    if cName >= 0 then
+      sh.Text(hdr, cName, _('Họ tên'), sHead);
+    if cDept >= 0 then
+      sh.Text(hdr, cDept, _('Phòng ban'), sHead);
+    if cNote >= 0 then
+      sh.Text(hdr, cNote, _('Ghi chú'), sHead);
     for c := 0 to High(M.Folders) do
       sh.Text(hdr, FIXED + c, 'L' + IntToStr(M.Folders[c].Level), sHead);
 
@@ -262,18 +293,24 @@ begin
       begin
         sh.Num(row, 0, r + 1, sImp);
         sh.Text(row, 1, M.Rows[r].Info.Account, sImpL);
-        sh.Text(row, 2, M.RowName(M.Rows[r]), sImpL);
-        sh.Text(row, 3, M.Rows[r].Info.Dept, sImpL);
-        sh.Text(row, 4, M.Rows[r].Note, sImpL);
+        if cName >= 0 then
+          sh.Text(row, cName, M.RowName(M.Rows[r]), sImpL);
+        if cDept >= 0 then
+          sh.Text(row, cDept, M.Rows[r].Info.Dept, sImpL);
+        if cNote >= 0 then
+          sh.Text(row, cNote, M.Rows[r].Note, sImpL);
       end
       else
       begin
         sh.Num(row, 0, r + 1, sNum);
         sh.Text(row, 1, IfThen(M.Rows[r].Info.Account <> '', M.Rows[r].Info.Account, M.Rows[r].Sid),
           IfThen(M.Rows[r].Kind = rkOrphan, sOrp, IfThen(M.Rows[r].IsNew, sNew, sCellL)));
-        sh.Text(row, 2, M.RowName(M.Rows[r]), IfThen(M.Rows[r].IsNew, sNew, sCellL));
-        sh.Text(row, 3, M.Rows[r].Info.Dept, IfThen(M.Rows[r].IsNew, sNew, sCellL));
-        sh.Text(row, 4, M.Rows[r].Note, sNote);
+        if cName >= 0 then
+          sh.Text(row, cName, M.RowName(M.Rows[r]), IfThen(M.Rows[r].IsNew, sNew, sCellL));
+        if cDept >= 0 then
+          sh.Text(row, cDept, M.Rows[r].Info.Dept, IfThen(M.Rows[r].IsNew, sNew, sCellL));
+        if cNote >= 0 then
+          sh.Text(row, cNote, M.Rows[r].Note, sNote);
       end;
       for c := 0 to High(M.Folders) do
       begin
@@ -296,9 +333,12 @@ begin
     end;
     sh.ColWidth(0, 5);
     sh.ColWidth(1, 22);
-    sh.ColWidth(2, 24);
-    sh.ColWidth(3, 18);
-    sh.ColWidth(4, 22);
+    if cName >= 0 then
+      sh.ColWidth(cName, 24);
+    if cDept >= 0 then
+      sh.ColWidth(cDept, 18);
+    if cNote >= 0 then
+      sh.ColWidth(cNote, 22);
     for c := 0 to High(M.Folders) do
       sh.ColWidth(FIXED + c, FOLDER_W);
     sh.Freeze(hdr + 1, FIXED);
@@ -307,6 +347,8 @@ begin
     sh.PrintSetup(True, top, hdr);
 
     // ================= Chú giải =================
+    if not (PermOmits(M.Opt, 'legend') and PermOmits(M.Opt, 'groups')) then
+    begin
     sh := bk.AddSheet(_('Chú giải'));
     sh.ColWidth(0, 10);
     sh.ColWidth(1, 70);
@@ -314,6 +356,8 @@ begin
     sh.Text(0, 0, _('Chú giải'), sTitle);
     sh.RowHeight(0, 22);
     row := 2;
+    if not PermOmits(M.Opt, 'legend') then
+    begin
     sh.Text(row, 0, _('Màu level'), sBold);
     Inc(row);
     for i := 0 to Min(M.MaxLevel, MAX_LEVEL_COLORS - 1) do
@@ -349,11 +393,12 @@ begin
       IfThen(M.Opt.ShowAdmins, _(' – đang hiện'), '') + '.', sMuted);
     sh.RowHeight(row, 40);
     Inc(row, 2);
+    end;
     k := 0;
     for i := 0 to High(M.Groups) do
       if M.Groups[i].Note > 0 then
         Inc(k);
-    if k > 0 then
+    if (k > 0) and not PermOmits(M.Opt, 'groups') then
     begin
       sh.Text(row, 0, _('Chú thích nhóm (số nhỏ trong ô)'), sBold);
       Inc(row);
@@ -385,8 +430,11 @@ begin
     else
       sh.Text(row, 0, _('Tạo bởi ') + AppName + ' ' + AppVersion + _(' lúc ') + FmtDate(Now) + _(' – chỉ đọc, không thay đổi quyền · ') +
         Developer, sMeta);
+    end;
 
     // ================= Rủi ro =================
+    if not PermOmits(M.Opt, 'risks') then
+    begin
     sh := bk.AddSheet(_('Rủi ro'));
     sh.Text(0, 0, _('Ngoại lệ & rủi ro'), sTitle);
     sh.RowHeight(0, 22);
@@ -427,8 +475,10 @@ begin
     sh.ColWidth(5, 70);
     sh.PrintSetup(True, k, k);
 
+    end;
+
     // ================= Thay đổi =================
-    if M.CmpHas then
+    if M.CmpHas and not PermOmits(M.Opt, 'changes') then
     begin
       sh := bk.AddSheet(_('@tab|Thay đổi'));
       sh.Text(0, 0, _('Thay đổi so với lần kiểm tra trước'), sTitle);
@@ -467,7 +517,7 @@ begin
     end;
 
     // ================= Chi tiết (*) =================
-    if (nStar > 0) or (M.ErrCount > 0) then
+    if ((nStar > 0) or (M.ErrCount > 0)) and not PermOmits(M.Opt, 'details') then
     begin
       sh := bk.AddSheet(_('Chi tiết'));
       sh.Text(0, 0, _('Chi tiết quyền khác chuẩn (*) và bị từ chối (✕)'), sTitle);
@@ -524,6 +574,8 @@ begin
     end;
 
     // ================= Dữ liệu (dạng dọc) =================
+    if not PermOmits(M.Opt, 'data') then
+    begin
     sh := bk.AddSheet(_('Dữ liệu'));
     sh.Text(0, 0, _('Thư mục'), sHead);
     sh.Text(0, 1, 'Level', sHead);
@@ -579,6 +631,7 @@ begin
     sh.Freeze(1, 0);
     sh.AutoFilter(0, 0, Max(row, 1), 11);
     sh.PrintSetup(True, 0, 0);
+    end;
 
     bk.SaveToFile(FileName);
   finally

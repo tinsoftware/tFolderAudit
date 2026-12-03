@@ -7,7 +7,7 @@ unit tfa_report;
 interface
 
 uses
-  Classes, SysUtils, Math, tfa_model, tfa_profiles;
+  Classes, SysUtils, Math, tfa_model, tfa_profiles, tfa_combo;
 
 { đánh dấu nhận xét cần chú ý (tô màu cảnh báo): Advice.AddObject(chuỗi, ADVICE_WARN) }
 function ADVICE_WARN: TObject;
@@ -135,6 +135,7 @@ type
     CmpSize, CmpFiles, CmpDirs: Int64;
     CmpRows: TCompareRowArray;
     OldCount, OldSize: Int64;
+    Combo: TComboData;      // kết hợp dung lượng × phân quyền (P.SecPerm)
     constructor Create;
     destructor Destroy; override;
     function DriveUsedPct: Double;
@@ -180,7 +181,7 @@ procedure WriteCsv(Root: TDirNode; const FileName: string; Sep: Char);
 implementation
 
 uses
-  StrUtils, tfa_fmt, tfa_sys, tfa_scan, tfa_i18n;
+  StrUtils, tfa_fmt, tfa_sys, tfa_scan, tfa_perm, tfa_permprof, tfa_i18n;
 
 function ADVICE_WARN: TObject;
 begin
@@ -1403,6 +1404,51 @@ begin
   end;
 end;
 
+{ kết hợp dung lượng × phân quyền: đọc quyền (chỉ đọc) theo hồ sơ phân quyền, ghép với cây dung lượng & đơn vị }
+procedure ComputeComboFor(R: TReport; Root: TDirNode; Prof: TReportProfile);
+var
+  opt: TPermOptions;
+  rels, titles: TStringList;
+  i, k: Integer;
+  nm: string;
+begin
+  opt := DefaultPermOptions;
+  nm := Prof.PermProfile;
+  if nm = '' then
+    nm := PermProfileActive;
+  if (nm <> '') and PermProfileLoad(nm, opt) then
+    R.Combo.ProfileName := nm
+  else
+    nm := '';
+  rels := TStringList.Create;
+  titles := TStringList.Create;
+  try
+    for i := 0 to High(R.Units) do
+      if (not R.Units[i].IsRest) and (not R.Units[i].Missing) and (R.Units[i].Dir <> nil) then
+      begin
+        rels.Add(R.Units[i].Name);
+        titles.Add(UnitLabel(R.Units[i]));
+      end;
+    R.Combo := BuildCombo(Root, Root.Name, Prof.PermDepth, rels, titles, opt);
+    R.Combo.ProfileName := nm;
+    // dung lượng đơn vị lấy đúng như bảng đơn vị (đã trừ đơn vị con nếu bật)
+    k := 0;
+    for i := 0 to High(R.Units) do
+      if (not R.Units[i].IsRest) and (not R.Units[i].Missing) and (R.Units[i].Dir <> nil) then
+      begin
+        if k <= High(R.Combo.Units) then
+        begin
+          R.Combo.Units[k].Size := R.Units[i].Size;
+          R.Combo.Units[k].Pct := R.Units[i].Pct;
+        end;
+        Inc(k);
+      end;
+  finally
+    rels.Free;
+    titles.Free;
+  end;
+end;
+
 function BuildReport(Root: TDirNode; Prof: TReportProfile; const AInfo: TScanInfo): TReport;
 var
   refs: TFileRefArray;
@@ -1483,6 +1529,8 @@ begin
   end;
   if Prof.SecCross then
     ComputeCross(Root, r.Units, r.Generated, 8, r.CrossCats, r.CrossAges);
+  if Prof.SecPerm then
+    ComputeComboFor(r, Root, Prof);
 
   // ---- nhận xét & khuyến nghị ----
   if AInfo.Partial then

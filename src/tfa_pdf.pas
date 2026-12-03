@@ -14,7 +14,7 @@ procedure WritePdfReport(R: TReport; const FileName: string);
 implementation
 
 uses
-  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_i18n;
+  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_combo, tfa_i18n;
 
 type
   TFontKind = (fkBody, fkBold, fkHead, fkHeadBold);
@@ -587,6 +587,66 @@ var
     end;
   end;
 
+  procedure PdfCombo;
+  var
+    k: Integer;
+    c: TComboData;
+    pct: string;
+  begin
+    c := R.Combo;
+    Ensure(34);
+    Heading(_('Dung lượng & phân quyền'));
+    if not c.Has then
+    begin
+      Para(_('Không đọc được danh sách quyền: ') + c.Err, CWarn);
+      Exit;
+    end;
+    Para(_('Đọc quyền tới ') + IntToStr(c.Depth) + _(' level (chỉ đọc – không thay đổi quyền)') +
+      IfThen(c.ProfileName <> '', _(' · hồ sơ phân quyền: ') + c.ProfileName) + ' · ' + FmtInt(c.Accounts) +
+      _(' tài khoản (đã mở nhóm)'), CMuted);
+    if c.Total > 0 then
+      pct := ' (' + FmtPct(c.ExpBroadW * 100.0 / c.Total) + ')'
+    else
+      pct := '';
+    Para(_('Nhóm chung (Everyone…) GHI được: ') + FmtSize(c.ExpBroadW) + pct, IfThen(c.ExpBroadW > 0, CWarn, CText), True);
+    Para(_('Nhóm chung đọc được: ') + FmtSize(c.ExpBroadR), CText, True);
+    Para(_('Có cấp quyền trực tiếp cho người dùng: ') + FmtSize(c.ExpDirect), CText, True);
+    Para(_('Rủi ro cao / tổng phát hiện: ') + FmtInt(c.RisksHigh) + ' / ' + FmtInt(c.RisksTotal),
+      IfThen(c.RisksHigh > 0, CWarn, CText), True);
+    if Length(c.Units) > 0 then
+    begin
+      CurTableTitle := _('Theo đơn vị báo cáo – ai ghi được, ai chỉ đọc');
+      Ensure(24);
+      Para(CurTableTitle, CInk);
+      cols := MkCols([_('Đơn vị'), _('Dung lượng'), _('% tổng'), _('Ghi'), _('Người ghi được'), _('Đọc'), _('Nhóm chung')],
+        [20, 11, 8, 6, 31, 6, 18], [False, True, True, True, False, True, False], CW);
+      Ensure(14);
+      TableHead(cols);
+      for k := 0 to High(c.Units) do
+        with c.Units[k] do
+          if Found then
+            TableRow(cols, [Title, FmtSize(Size), FmtPct(Pct), IntToStr(Writers), WriterNames, IntToStr(Readers - Writers), Broad],
+              Odd(k), -1, 0, 0, IfThen(BroadW, CWarn, CText));
+      CurCols := nil;
+    end;
+    CurTableTitle := _('Theo thư mục');
+    Ensure(24);
+    Para(CurTableTitle, CInk);
+    cols := MkCols([_('Thư mục'), _('Dung lượng'), _('% tổng'), _('Đọc'), _('Ghi'), _('Trực tiếp'), _('Nhóm chung'), _('Rủi ro')],
+      [34, 12, 8, 6, 6, 8, 18, 8], [False, True, True, True, True, True, False, True], CW);
+    Ensure(14);
+    TableHead(cols);
+    for k := 0 to High(c.Rows) do
+      with c.Rows[k] do
+        TableRow(cols, [DupeString('   ', Level - 1) + Name + IfThen(Protected, ' ⛔'), IfThen(Found, FmtSize(Size), '–'),
+          IfThen(Found, FmtPct(Pct)), IntToStr(Readers), IntToStr(Writers), IfThen(Direct > 0, IntToStr(Direct)), Broad,
+          IfThen(RiskHigh + RiskMed > 0, IntToStr(RiskHigh + RiskMed))], Odd(k), -1, 0, 0, IfThen(BroadW, CWarn, CText));
+    CurCols := nil;
+    Ensure(10);
+    Para(_('Đọc / Ghi = số tài khoản (đã mở nhóm, không tính nhóm chung) có quyền hiệu lực. Dung lượng phơi nhiễm tính theo ') +
+      _('phần riêng của từng thư mục trong bảng (không cộng trùng); thư mục sâu hơn tính theo thư mục cha gần nhất trong bảng.'), CMuted);
+  end;
+
   procedure PdfCross(const X: TCrossTab);
   var
     r, c: Integer;
@@ -842,6 +902,10 @@ begin
     PdfCross(R.CrossCats);
     PdfCross(R.CrossAges);
   end;
+
+  // ---- dung lượng × phân quyền ----
+  if R.P.SecPerm then
+    PdfCombo;
 
   // ---- cây thư mục ----
   if R.P.SecTree and (Length(R.Tree) > 0) then

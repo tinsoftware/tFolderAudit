@@ -32,7 +32,10 @@
   **Chỉ đọc – không sửa quyền.** Ảnh / dữ liệu thật của người dùng (tên nhân viên) không đưa vào repo.
   Đã có: Excel có màu, ngoại lệ & rủi ro (`tfa_permrisk`), ảnh chụp quyền & so sánh (`tfa_permsnap`, `history\*.tps`),
   thao tác trực quan (nhấp đúp ▸ xem sâu, chuột phải thu gọn / ngoài phạm vi, sửa họ tên tại chỗ + lưu CSV),
-  ngoài phạm vi kiểm tra (`SkipDirs` / `SkipUsers`, luôn ghi vào báo cáo). Lập lại chỉ vì đổi cách xem → không lưu ảnh chụp.
+  ngoài phạm vi kiểm tra (`SkipDirs` / `SkipUsers`, luôn ghi vào báo cáo).
+  Hồ sơ phân quyền (`tfa_permprof`, `perm_profiles.ini`) ghi nhớ cả cách xem; cách xem = lớp riêng trên ma trận đầy đủ
+  (`tfa_permview`: sắp xếp / đổi vị trí / tạm ẩn – không đụng ảnh chụp quyền), hộp thoại tuỳ chỉnh xuất (`tfa_permexport`),
+  báo cáo kết hợp dung lượng × phân quyền (`tfa_combo`, hồ sơ báo cáo `SecPerm`, `--with-perm`). Lập lại chỉ vì đổi cách xem → không lưu ảnh chụp.
   AD: chỉ API đọc, LDAP ký & mã hoá, giới hạn thời gian / số kết quả, tắt được (`--no-ldap`) – giữ nguyên nguyên tắc này.
 - Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 
