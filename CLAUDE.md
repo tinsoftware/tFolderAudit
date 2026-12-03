@@ -6,6 +6,7 @@
 
 ## Ghi nhớ – vai trò của Claude (người dùng dặn)
 
+- **Quan trọng:** ý tưởng là của người dùng, nhưng Claude phải tư vấn và làm **đúng chuẩn, đúng thuật ngữ**.
 - Ý tưởng người dùng đưa ra là **góc nhìn cá nhân**. Claude phải **tư vấn** để làm cho hợp lý và chuẩn: thuật ngữ đúng chuẩn
   ngành IT / quản trị hệ thống nhưng **thân thiện với người dùng**, bố cục & quy trình như các tool chuyên nghiệp (TreeSize,
   WizTree, SolarWinds Permissions Analyzer, Netwrix…), đề xuất cách tốt hơn khi thấy ý tưởng chưa ổn – không làm máy móc.
@@ -24,8 +25,10 @@
 - **GĐ1 – Dung lượng** (đã làm): quét đa luồng (SeBackupPrivilege khi chạy Admin), cây kiểu TreeSize, xoá (Thùng rác /
   vĩnh viễn), menu chuột phải riêng + menu Explorer thật (`IContextMenu`), **đơn vị báo cáo** (thư mục làm "khoá" của báo cáo,
   VD từng phòng ban: `Kế toán;Kinh doanh\*;Dự án\2026\*`), bộ hồ sơ báo cáo, xuất HTML / PDF / CSV, bản dòng lệnh.
-- **GĐ2 – Phân quyền** (chưa làm): ma trận quyền NTFS, chỉ hiện ngoại lệ, quyền thực tế qua nhóm lồng nhau (Active Directory),
-  Share + NTFS. **Chỉ đọc – không sửa quyền.** Báo cáo dùng chung hồ sơ & đơn vị báo cáo.
+- **GĐ2 – Phân quyền** (kế hoạch, chờ duyệt): **`docs/gd2-phan-quyen.md`** – ma trận người dùng / nhóm × thư mục theo Level,
+  ô tô màu theo *nguồn cấp quyền* (level nơi quyền được đặt), bảng ánh xạ người dùng (tài khoản → họ tên), bảng kiểu quyền
+  tuỳ chỉnh (R / RW chỉ là ví dụ), phạm vi xem theo từng nhánh, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra.
+  **Chỉ đọc – không sửa quyền.** Ảnh / dữ liệu thật của người dùng (tên nhân viên) không đưa vào repo.
 - Đề xuất sau: tìm file trùng (hash), thư mục rỗng, so sánh 2 lần quét (tăng trưởng), lịch quét + gửi báo cáo, i18n EN.
 
 ## Quy ước mã

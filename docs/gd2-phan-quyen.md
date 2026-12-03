@@ -1,0 +1,138 @@
+# Giai đoạn 2 – Kiểm toán phân quyền (Permission Audit)
+
+> Trạng thái: **kế hoạch – chờ người dùng duyệt**. Ý tưởng gốc của người dùng (bảng Excel ma trận phân quyền phòng ban
+> đang quản lý tay); Claude chuẩn hoá theo thuật ngữ & cách làm chuẩn của Windows / NTFS / Active Directory.
+> Nguyên tắc: **chỉ đọc – không sửa quyền**. Mọi chữ trên giao diện / báo cáo chuẩn bị song ngữ VI / EN.
+
+## 1. Bài toán (từ bảng Excel hiện tại)
+
+Bảng tay đang làm: gốc `Share Department\Kế hoạch Cung ứng\Sourcing` → hàng là **người dùng** (mã tài khoản + họ tên),
+cột là **thư mục** chia theo **Level 1 / 2 / 3**, ô ghi **R** (chỉ đọc) / **RW** (đọc ghi), có ghi chú `RW*`, tên chưa rõ `?…`,
+dòng tô vàng = người mới / thay đổi kèm ngày. Nhược điểm: gõ tay, dễ lệch với quyền thật trên máy chủ, không biết quyền
+đến từ đâu (trực tiếp hay qua nhóm, cấp ở thư mục nào), không phát hiện quyền thừa.
+
+tFolderAudit sẽ **đọc quyền thật** (ACL NTFS + quyền Share + nhóm AD) và **dựng lại đúng bảng đó tự động**, thêm màu
+theo cấp cấp quyền, ngoại lệ và so sánh giữa các lần kiểm tra.
+
+## 2. Thuật ngữ chuẩn (VI – EN)
+
+| Tiếng Việt trên giao diện | Chuẩn EN | Giải thích ngắn |
+|---|---|---|
+| Danh sách quyền | ACL (Access Control List) | Danh sách quyền gắn với một thư mục |
+| Mục quyền | ACE (Access Control Entry) | Một dòng: ai – cho phép / từ chối – quyền gì – áp dụng cho đâu |
+| Đối tượng được cấp quyền | Trustee / Security principal | Người dùng, nhóm, máy, SID |
+| Quyền cấp trực tiếp | Explicit permission | Đặt ngay trên thư mục này |
+| Quyền kế thừa | Inherited permission | Nhận từ thư mục cha |
+| Nguồn cấp quyền | Inheritance source | Thư mục nơi quyền được đặt trực tiếp |
+| Tắt kế thừa | Inheritance disabled (protected ACL) | Thư mục không nhận quyền từ cha |
+| Phạm vi áp dụng | Propagation / Applies to | Thư mục này / thư mục con / file |
+| Quyền thực tế | Effective access | Quyền cuối cùng sau khi cộng mọi nhóm, trừ Từ chối, giao với quyền Share |
+| Đường cấp quyền | Access path | VD: Người dùng → nhóm A → nhóm B → thư mục |
+| Chủ sở hữu | Owner | |
+| SID mồ côi | Orphaned / Unresolved SID | Tài khoản đã xoá, còn sót trong ACL (bảng tay đang ghi `?…`) |
+| Kiểu quyền | Access level | Nhóm quyền rút gọn do người dùng định nghĩa (R, RW…) |
+| Quyền NTFS chuẩn | Full control · Modify · Read & execute · List folder contents · Read · Write · Special | Tên đúng như tab Security của Windows |
+
+## 3. Các bảng cấu hình (đi cùng hồ sơ báo cáo)
+
+### 3.1 Bảng ánh xạ người dùng (User mapping)
+
+| Tài khoản | SID | Họ tên hiển thị | Phòng ban | Chức danh | Trạng thái | Ghi chú |
+|---|---|---|---|---|---|---|
+| `ast02` | S-1-5-21-… | (họ tên) | Cung ứng | | Đang dùng | |
+| `ast13` | | (họ tên) | Cung ứng | | Đang dùng | Vào làm 04/11/2023 |
+
+- **Nguồn tự động:** Active Directory (`displayName`, `department`, `title`, `mail`, `whenCreated`, khoá/tắt tài khoản),
+  tài khoản cục bộ (máy không vào domain).
+- **Bổ sung tay / nhập CSV – Excel** (ghi đè hiển thị, thêm ghi chú như "vào làm 04/11/2023", "giống quyền người X").
+- Báo cáo hiện **họ tên**, kèm mã tài khoản nhỏ bên cạnh; tài khoản không giải được tên → *SID mồ côi* (đỏ).
+
+### 3.2 Bảng kiểu quyền (Access level mapping) – R / RW chỉ là ví dụ
+
+Người dùng tự định nghĩa nhãn, màu và luật khớp từ quyền NTFS thật:
+
+| Mã | Tên hiển thị | Khớp khi (quyền thực tế) | Màu chữ |
+|---|---|---|---|
+| `F` | Toàn quyền | Full control | đậm |
+| `RW` | Đọc ghi | Modify (hoặc Write + Read & execute) | |
+| `R` | Chỉ đọc | Read & execute / Read / List | |
+| `L` | Chỉ xem danh sách | List folder contents (chỉ thư mục này) | nhạt |
+| `RW*` | Đọc ghi (đặc biệt) | Quyền đặc biệt / chỉ một phần (VD chỉ áp dụng file con) | có chú thích |
+| `✕` | Bị từ chối | Có Deny | đỏ |
+
+Mặc định theo bảng tay: **R** = Read & execute, **RW** = Modify trở lên. Có thể đổi sang bộ chi tiết (F / M / RX / R / W).
+Quyền lẻ không khớp luật nào → hiện mã gốc + dấu `*` và chú thích ở cuối báo cáo (thay cho `RW*` ghi tay).
+
+### 3.3 Cấp thư mục & màu cấp (Level)
+
+- **Level** = cấp thư mục tính từ thư mục gốc của báo cáo (Level 1 = con trực tiếp của gốc …).
+- Mỗi cấp một **màu** (mặc định: L1 đỏ, L2 xanh dương, L3 xanh lá, L4 tím… – sửa được), hiện ở **hàng tiêu đề nhóm cột**
+  giống bảng tay (hàng LEVEL 1 / LEVEL 2 / LEVEL 3).
+- **Ô ma trận tô màu theo *nguồn cấp quyền***: người dùng có quyền ở thư mục Level 3 nhưng quyền được đặt ở thư mục Level 1
+  (kế thừa xuống) → ô màu đỏ của Level 1; quyền đặt trực tiếp ở Level 2 → màu xanh Level 2. Nhìn là biết quyền
+  "từ trên xuống" hay "cấp riêng".
+- Thêm ký hiệu: **đậm** = cấp trực tiếp tại chính thư mục đó; *nghiêng* = nhận qua nhóm; di chuột xem *đường cấp quyền*.
+
+### 3.4 Phạm vi xem (Scope) – chọn tới level nào tuỳ thư mục
+
+- Độ sâu mặc định cho cả báo cáo (VD 2 cấp) + **ghi đè từng nhánh** (VD riêng `Sourcing\4. COA` mở tới cấp 3).
+- Chọn bằng cây thư mục có ô tích (giống bảng tay: cột Level 2 là thư mục chính, hàng Level 3 "Bao gồm" tự liệt kê
+  thư mục con – tool sinh tự động từ tên thư mục con).
+- Tuỳ chọn **chỉ hiện thư mục có quyền khác thư mục cha** (thư mục tắt kế thừa hoặc có quyền cấp thêm) – rút gọn ma trận lớn.
+- Loại bỏ tài khoản hệ thống khỏi ma trận (SYSTEM, Administrators, CREATOR OWNER, Backup Operators) – bật / tắt.
+
+## 4. Các góc nhìn (Views)
+
+1. **Ma trận người dùng × thư mục** (đúng bảng tay) – hàng: người dùng (gom theo phòng ban / nhóm), cột: thư mục theo level,
+   ô: kiểu quyền thực tế + màu nguồn cấp.
+2. **Ma trận nhóm × thư mục** – ACL thô (nhóm AD / tài khoản được gán trực tiếp), mở rộng nhóm ra thành viên.
+3. **Theo thư mục** – một thư mục: ai có quyền gì, từ đâu, kế thừa hay không, chủ sở hữu, quyền Share.
+4. **Tra một người** – mọi thư mục người đó vào được và *tại sao* (đường cấp quyền); dùng khi nhân viên nghỉ / chuyển phòng.
+5. **Ngoại lệ & rủi ro** – xem mục 5.
+6. **So sánh** với lần kiểm tra trước – mục 6.
+
+## 5. Ngoại lệ & rủi ro (chuẩn kiểm toán)
+
+- *Everyone*, *Authenticated Users*, *Domain Users* có quyền ghi.
+- Gán quyền **trực tiếp cho người dùng** thay vì nhóm (khuyến nghị chuẩn Microsoft **AGDLP**: tài khoản → nhóm toàn cục →
+  nhóm cục bộ miền → quyền).
+- Thư mục **tắt kế thừa**; quyền **Từ chối (Deny)**; **SID mồ côi**; **tài khoản đã khoá / nghỉ** vẫn còn quyền;
+  quá nhiều người có *Toàn quyền*; chủ sở hữu là tài khoản cá nhân.
+- Quyền Share rộng hơn / hẹp hơn NTFS (quyền thực tế = phần giao).
+
+Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét & khuyến nghị" của báo cáo dung lượng).
+
+## 6. So sánh & lịch sử
+
+- Lưu **ảnh chụp quyền** (snapshot) mỗi lần kiểm tra.
+- Báo cáo thay đổi: quyền **mới cấp** (tô vàng – như bảng tay), **bị thu hồi**, **thay đổi kiểu quyền**, người dùng mới /
+  nghỉ, thư mục mới tắt kế thừa. Ghi ngày phát hiện thay cho ghi chú tay "26/08/2025".
+
+## 7. Kỹ thuật (Windows)
+
+- Đọc ACL: `GetNamedSecurityInfoW` / `GetSecurityInfo` (DACL + Owner), bật `SeBackupPrivilege` (đã có) để đọc cả thư mục
+  bị chặn; `\\?\` đường dẫn dài. Chỉ đọc (`READ_CONTROL`).
+- Nguồn kế thừa: `GetInheritanceSourceW` (đúng cách Windows tìm thư mục cha nơi đặt quyền) → ra **level nguồn** để tô màu.
+- Quyền thực tế: **AuthZ API** (`AuthzInitializeContextFromSid` + `AuthzAccessCheck`) – cùng cơ chế tab *Effective Access*
+  của Windows, tính đúng nhóm lồng nhau, Deny, thứ tự ACE.
+- Nhóm & người dùng AD: LDAP / ADSI (`tokenGroups` cho nhóm lồng nhau), bộ đệm SID → tên (`LookupAccountSidW`).
+  Máy không vào domain: nhóm cục bộ (`NetLocalGroupGetMembers`).
+- Quyền Share: `NetShareGetInfo` (level 502) khi quét `\\máy\share`.
+- Quét ACL dùng lại bộ quét đa luồng hiện có; chỉ đọc ACL tới độ sâu đã chọn (nhanh hơn quét dung lượng).
+- Xuất: HTML / PDF như hiện tại + **Excel .xlsx có màu** (giữ thói quen bảng tay; dùng thư viện fpspreadsheet) + CSV.
+
+## 8. Lộ trình đề xuất
+
+| Bước | Nội dung | Kết quả |
+|---|---|---|
+| **2a** | Đọc ACL + chủ sở hữu + nguồn kế thừa, bảng kiểu quyền, level & màu, phạm vi theo nhánh | Ma trận **nhóm × thư mục**, thẻ Phân quyền trong app, HTML / PDF |
+| **2b** | Bảng ánh xạ người dùng, mở nhóm AD lồng nhau, quyền thực tế (AuthZ), quyền Share | Ma trận **người dùng × thư mục** (đúng bảng tay), tra một người |
+| **2c** | Ngoại lệ & rủi ro + khuyến nghị; xuất **Excel có màu** | Báo cáo kiểm toán |
+| **2d** | Ảnh chụp & so sánh, lịch kiểm tra định kỳ qua dòng lệnh | Báo cáo thay đổi quyền |
+
+## 9. Cần người dùng quyết
+
+1. Bộ kiểu quyền mặc định: giữ **R / RW** (đơn giản như bảng tay) hay **F / M / RX / R** (chi tiết hơn) – có thể chọn cả hai làm mẫu.
+2. Ma trận mặc định hiện **người dùng** (cần AD) hay **nhóm** (chạy được mọi nơi, không cần quyền AD).
+3. Màu theo cấp: dùng bộ mặc định thương hiệu hay cho phép đặt màu riêng từng thư mục (VD thư mục quan trọng luôn đỏ).
+4. Xuất Excel .xlsx có cần giữ đúng bố cục bảng hiện tại (hàng LEVEL 1/2/3 + "Bao gồm") không.
