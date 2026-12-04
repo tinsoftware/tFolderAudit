@@ -252,6 +252,7 @@ hay chặn) và phải sửa dữ liệu; thay vào đó tFolderAudit **phát hi
 | File / thư mục ẩn | TB / Thấp | file chạy được bị ẩn; file / thư mục ẩn + hệ thống (trừ `desktop.ini`, `thumbs.db`) |
 | Đường dẫn quá dài · tên lỗi | TB · Thấp | > 260 ký tự (UTF-16); tên kết thúc bằng dấu chấm / khoảng trắng, trùng tên thiết bị (`CON`, `NUL`, `COM1`…) |
 | Liên kết · nén / thưa · file trên mây | Thông tin | reparse point, NTFS compressed / sparse, offline / recall (OneDrive) – gộp theo thư mục cấp 1 |
+| Kiểm toán truy cập (Auditing – SACL) | Thông tin · TB · Thấp | sâu, cần Admin (`SeSecurityPrivilege`): mục kiểm toán ở thư mục gốc (như thẻ *Auditing* của Advanced Security Settings) và mục đặt riêng ở thư mục con – tài khoản, thao tác (xoá, đổi quyền…), thành công / thất bại, phạm vi; đối chiếu chính sách **Audit File System** (`AuditQuerySystemPolicy`): có SACL mà chính sách tắt → TB (không ghi nhật ký), chưa đặt Auditing → Thấp |
 
 **Thẻ Ổ đĩa & chia sẻ** (ổ / máy chủ chứa thư mục đang chọn; thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó – cần quyền quản trị):
 **BitLocker** (WMI `Win32_EncryptableVolume`: trạng thái bảo vệ, tiến độ, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá,

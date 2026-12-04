@@ -22,6 +22,8 @@ type
 
 function IsElevated: Boolean;
 function EnableBackupPrivilege: Boolean;
+{ SeSecurityPrivilege – đọc SACL (Auditing); chỉ bật được khi chạy quyền Admin }
+function EnableSecurityPrivilege: Boolean;
 function RelaunchAsAdmin(const Params: string): Boolean;
 function RelaunchSelf: Boolean;
 function ListDrives: TDriveInfoArray;
@@ -147,6 +149,34 @@ begin
   finally
     CloseHandle(tok);
   end;
+end;
+
+function EnablePriv(const Name: UnicodeString): Boolean;
+var
+  tok: THandle;
+  tp, prev: TOKEN_PRIVILEGES;
+  luid: TLargeInteger;
+  ret: DWORD;
+begin
+  Result := False;
+  if not OpenProcessToken(GetCurrentProcess, TOKEN_ADJUST_PRIVILEGES or TOKEN_QUERY, tok) then
+    Exit;
+  try
+    if not LookupPrivilegeValueW(nil, PWideChar(Name), luid) then
+      Exit;
+    tp.PrivilegeCount := 1;
+    tp.Privileges[0].Luid := luid;
+    tp.Privileges[0].Attributes := SE_PRIVILEGE_ENABLED;
+    ret := 0;
+    Result := AdjustTokenPrivileges(tok, False, tp, SizeOf(prev), prev, ret) and (GetLastError = ERROR_SUCCESS);
+  finally
+    CloseHandle(tok);
+  end;
+end;
+
+function EnableSecurityPrivilege: Boolean;
+begin
+  Result := EnablePriv('SeSecurityPrivilege');
 end;
 
 function EnableBackupPrivilege: Boolean;
@@ -410,6 +440,11 @@ end;
 function EnableBackupPrivilege: Boolean;
 begin
   Result := IsElevated;
+end;
+
+function EnableSecurityPrivilege: Boolean;
+begin
+  Result := False;
 end;
 
 function RelaunchAsAdmin(const Params: string): Boolean;

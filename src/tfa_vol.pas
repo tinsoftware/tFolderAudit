@@ -1880,7 +1880,9 @@ begin
       _('<span>Máy: <b>') + HtmlEsc(MachineName) + '</b></span>' +
       _('<span>Thời điểm: <b>') + FmtDate(R.When) + '</b></span>' +
       _('<span>Kiểm tra: <b>') + IfThen(R.DeepDone, _('nhanh + sâu'), IfThen(R.Partial, _('sâu (dừng giữa chừng)'), _('nhanh'))) +
-      '</b></span>' + _('<span>File đã xét: <b>') + FmtInt(R.FilesSeen) + '</b></span></div>');
+      '</b></span>' + _('<span>File đã xét: <b>') + FmtInt(R.FilesSeen) + '</b></span>' +
+      IfThen(R.DeepDone and (R.AuditPolicy >= 0), _('<span>Audit File System: <b>') + HtmlEsc(AuditPolicyText(R.AuditPolicy)) +
+      '</b></span>') + '</div>');
     s := '<div class="kpis">';
     for l := slHigh to slInfo do
       s := s + '<div class="kpi"><div class="v" style="color:' + SecLevelColor(l) + '">' + FmtInt(R.LevelCount(l)) +

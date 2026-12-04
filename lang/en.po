@@ -1214,7 +1214,7 @@ msgstr "Role"
 msgid "Đường dẫn"
 msgstr "Path"
 
-#: src/tfa_dupreport.pas:177 src/tfa_report.pas:1245 src/tfa_report.pas:1925 src/tfa_sec.pas:1091
+#: src/tfa_dupreport.pas:177 src/tfa_report.pas:1245 src/tfa_report.pas:1925 src/tfa_sec.pas:1249
 msgid "Dung lượng (byte)"
 msgstr "Size (bytes)"
 
@@ -4158,7 +4158,7 @@ msgstr "• Double-click a full name / department cell to edit it (Save names �
 msgid "An toàn: chỉ ĐỌC danh sách quyền và thông tin tài khoản; không gọi bất kỳ lệnh sửa quyền hay sửa Active Directory nào."
 msgstr "Safe: only READS ACLs and account information; never calls any API that changes permissions or Active Directory."
 
-#: src/tfa_permpanel.pas:750 src/tfa_permxlsx.pas:457 src/tfa_sec.pas:1091 src/tfa_secpanel.pas:469
+#: src/tfa_permpanel.pas:750 src/tfa_permxlsx.pas:457 src/tfa_sec.pas:1249 src/tfa_secpanel.pas:469
 msgid "Mức"
 msgstr "Severity"
 
@@ -4594,15 +4594,15 @@ msgstr "Exceptions & risks (%d)"
 msgid "Kèm theo: "
 msgstr "Also included: "
 
-#: src/tfa_permrisk.pas:36 src/tfa_sec.pas:181
+#: src/tfa_permrisk.pas:36 src/tfa_sec.pas:194
 msgid "Trung bình"
 msgstr "Medium"
 
-#: src/tfa_permrisk.pas:37 src/tfa_sec.pas:182
+#: src/tfa_permrisk.pas:37 src/tfa_sec.pas:195
 msgid "Thấp"
 msgstr "Low"
 
-#: src/tfa_permrisk.pas:39 src/tfa_profileform.pas:177 src/tfa_sec.pas:184
+#: src/tfa_permrisk.pas:39 src/tfa_profileform.pas:177 src/tfa_sec.pas:197
 msgid "Thông tin"
 msgstr "Info"
 
@@ -5442,211 +5442,347 @@ msgstr "Level"
 msgid "Số thư mục con"
 msgstr "Subfolders"
 
-#: src/tfa_sec.pas:142
+#: src/tfa_sec.pas:153
 msgid "Dấu hiệu mã độc tống tiền"
 msgstr "Ransomware indicators"
 
-#: src/tfa_sec.pas:143
+#: src/tfa_sec.pas:154
 msgid "Mã hoá EFS"
 msgstr "EFS encryption"
 
-#: src/tfa_sec.pas:144
+#: src/tfa_sec.pas:155
 msgid "Thư mục ngụy trang (CLSID)"
 msgstr "Disguised folders (CLSID)"
 
-#: src/tfa_sec.pas:145 src/tfa_secpanel.pas:373
+#: src/tfa_sec.pas:156 src/tfa_secpanel.pas:373
 msgid "Luồng dữ liệu phụ (ADS)"
 msgstr "Alternate data streams (ADS)"
 
-#: src/tfa_sec.pas:146
+#: src/tfa_sec.pas:157
 msgid "Chủ sở hữu là SID mồ côi"
 msgstr "Owner is an orphaned SID"
 
-#: src/tfa_sec.pas:147
+#: src/tfa_sec.pas:158
 msgid "File / thư mục ẩn"
 msgstr "Hidden files / folders"
 
-#: src/tfa_sec.pas:148
+#: src/tfa_sec.pas:159
 msgid "Đường dẫn quá dài"
 msgstr "Path too long"
 
-#: src/tfa_sec.pas:149
+#: src/tfa_sec.pas:160
 msgid "Tên file / thư mục lỗi"
 msgstr "Invalid file / folder names"
 
-#: src/tfa_sec.pas:150
+#: src/tfa_sec.pas:161
 msgid "Liên kết (junction / symbolic link)"
 msgstr "Links (junction / symbolic link)"
 
-#: src/tfa_sec.pas:151
+#: src/tfa_sec.pas:162
 msgid "Nén NTFS / file thưa"
 msgstr "NTFS compression / sparse files"
 
-#: src/tfa_sec.pas:152
+#: src/tfa_sec.pas:163
 msgid "File chỉ có trên mây / offline"
 msgstr "Cloud-only / offline files"
 
-#: src/tfa_sec.pas:161
+#: src/tfa_sec.pas:164
+msgid "Kiểm toán truy cập (Auditing)"
+msgstr "Access auditing (Auditing)"
+
+#: src/tfa_sec.pas:173
 msgid "Kiểm tra ngay: mở thử vài file, xem ngày sửa, cách ly máy nghi nhiễm, đối chiếu bản sao lưu / Shadow Copy. Danh sách đuôi & tên chỉ là dấu hiệu – có thể báo nhầm."
 msgstr "Check now: open a few files, look at modified dates, isolate suspected machines, compare with backups / Shadow Copies. Extension & name lists are indicators only – false positives are possible."
 
-#: src/tfa_sec.pas:162
+#: src/tfa_sec.pas:174
 msgid "EFS gắn với chứng chỉ của người mã hoá: người đó nghỉ việc / mất hồ sơ thì mất file. Trên máy chủ dữ liệu nên dùng BitLocker + phân quyền NTFS; nếu buộc dùng EFS phải có tác nhân khôi phục (DRA) và sao lưu chứng chỉ."
 msgstr "EFS is tied to the encrypting user's certificate: if that user leaves or loses the profile, the files are lost. On file servers use BitLocker + NTFS permissions; if EFS is required, configure a Data Recovery Agent (DRA) and back up certificates."
 
-#: src/tfa_sec.pas:163
+#: src/tfa_sec.pas:175
 msgid "Tên thư mục kết thúc bằng .{GUID} hoặc desktop.ini có CLSID làm Explorer hiện thư mục thành thứ khác (Control Panel, thùng rác…) – cách giấu nội dung hay gặp ở mã độc. Xem nội dung bằng dòng lệnh (dir) và xác minh với người tạo."
 msgstr "A folder name ending in .{GUID} or a desktop.ini with a CLSID makes Explorer show the folder as something else (Control Panel, Recycle Bin…) – a common way for malware to hide content. Inspect it from the command line (dir) and verify with whoever created it."
 
-#: src/tfa_sec.pas:164
+#: src/tfa_sec.pas:176
 msgid "Luồng dữ liệu phụ không hiện trong Explorer và không tính vào dung lượng file – có thể dùng để giấu dữ liệu. Xem bằng \"dir /r\" hoặc PowerShell Get-Item -Stream *."
 msgstr "Alternate data streams are not shown in Explorer and do not count towards the file size – they can be used to hide data. View them with \"dir /r\" or PowerShell Get-Item -Stream *."
 
-#: src/tfa_sec.pas:165
+#: src/tfa_sec.pas:177
 msgid "File thuộc về tài khoản đã bị xoá: không ai chịu trách nhiệm, hạn mức (quota) tính sai. Chuyển chủ sở hữu cho nhóm quản trị / chủ dữ liệu (takeown, icacls /setowner) theo quy trình."
 msgstr "Files owned by a deleted account: nobody is accountable and quotas are counted wrongly. Transfer ownership to the administrators group / data owner (takeown, icacls /setowner) following your procedure."
 
-#: src/tfa_sec.pas:166
+#: src/tfa_sec.pas:178
 msgid "File chạy được bị ẩn trong thư mục dữ liệu là dấu hiệu thường gặp của mã độc lây qua USB / ổ mạng. File ẩn + hệ thống khác cũng nên xem lại."
 msgstr "Hidden executables in data folders are a common sign of malware spreading via USB / network drives. Other hidden + system files are also worth reviewing."
 
-#: src/tfa_sec.pas:167
+#: src/tfa_sec.pas:179
 msgid "Đường dẫn quá 260 ký tự: nhiều phần mềm sao lưu, Explorer cũ, Office không mở / sao chép được. Rút gọn tên thư mục hoặc chia lại cấu trúc."
 msgstr "Paths over 260 characters: many backup tools, older Explorer versions and Office cannot open / copy them. Shorten folder names or restructure."
 
-#: src/tfa_sec.pas:168
+#: src/tfa_sec.pas:180
 msgid "Tên kết thúc bằng dấu chấm / khoảng trắng hoặc trùng tên thiết bị (CON, NUL…) – Explorer không xoá / đổi tên được, sao lưu dễ lỗi."
 msgstr "Names ending in a dot / space or matching a device name (CON, NUL…) – Explorer cannot delete / rename them and backups often fail."
 
-#: src/tfa_sec.pas:169
+#: src/tfa_sec.pas:181
 msgid "Liên kết trỏ sang nơi khác: dữ liệu thật nằm ngoài thư mục đang kiểm tra (không được quét), sao lưu có thể chép trùng hoặc bỏ sót."
 msgstr "Links point elsewhere: the real data lies outside the audited folder (not scanned); backups may copy it twice or miss it."
 
-#: src/tfa_sec.pas:170
+#: src/tfa_sec.pas:182
 msgid "Chỉ để biết: nén NTFS làm chậm truy cập file lớn; file thưa (sparse) thường là ổ đĩa ảo / cơ sở dữ liệu."
 msgstr "For information: NTFS compression slows access to large files; sparse files are usually virtual disks / databases."
 
-#: src/tfa_sec.pas:171
+#: src/tfa_sec.pas:183
 msgid "Chỉ để biết: file chưa tải về máy (OneDrive / SharePoint / lưu trữ phân cấp) – tFolderAudit không đọc để tránh kéo dữ liệu về."
 msgstr "For information: files not downloaded locally (OneDrive / SharePoint / tiered storage) – tFolderAudit does not read them to avoid recalling data."
 
-#: src/tfa_sec.pas:180
+#: src/tfa_sec.pas:184
+msgid "Auditing (SACL) + chính sách \"Audit File System\" giúp truy được ai xoá / sửa / đổi quyền file (Event Viewer › Security, sự kiện 4663, 4660, 4670). Nên kiểm toán thao tác Xoá, Đổi quyền, Đổi chủ sở hữu cho Everyone ở thư mục dữ liệu quan trọng – tránh kiểm toán Đọc vì nhật ký phình rất nhanh."
+msgstr "Auditing (SACL) together with the \"Audit File System\" policy lets you trace who deleted / changed / re-permissioned files (Event Viewer › Security, events 4663, 4660, 4670). Audit Delete, Change permissions and Take ownership for Everyone on important data folders – avoid auditing Read because the log grows very fast."
+
+#: src/tfa_sec.pas:193
 msgid "Cao"
 msgstr "High"
 
-#: src/tfa_sec.pas:409
+#: src/tfa_sec.pas:223
+msgid "mọi thao tác (Toàn quyền)"
+msgstr "all operations (Full control)"
+
+#: src/tfa_sec.pas:224
+msgid "xoá"
+msgstr "delete"
+
+#: src/tfa_sec.pas:225
+msgid "xoá thư mục con & file"
+msgstr "delete subfolders & files"
+
+#: src/tfa_sec.pas:226
+msgid "tạo file / ghi dữ liệu"
+msgstr "create files / write data"
+
+#: src/tfa_sec.pas:227
+msgid "tạo thư mục / nối dữ liệu"
+msgstr "create folders / append data"
+
+#: src/tfa_sec.pas:228
+msgid "ghi thuộc tính"
+msgstr "write attributes"
+
+#: src/tfa_sec.pas:229
+msgid "đổi quyền"
+msgstr "change permissions"
+
+#: src/tfa_sec.pas:230
+msgid "đổi chủ sở hữu"
+msgstr "take ownership"
+
+#: src/tfa_sec.pas:231
+msgid "liệt kê / đọc dữ liệu"
+msgstr "list / read data"
+
+#: src/tfa_sec.pas:232
+msgid "duyệt / chạy"
+msgstr "traverse / execute"
+
+#: src/tfa_sec.pas:233
+msgid "đọc quyền"
+msgstr "read permissions"
+
+#: src/tfa_sec.pas:241
+msgid "thư mục này, thư mục con và file"
+msgstr "this folder, subfolders and files"
+
+#: src/tfa_sec.pas:242
+msgid "thư mục này và thư mục con"
+msgstr "this folder and subfolders"
+
+#: src/tfa_sec.pas:243
+msgid "thư mục này và file"
+msgstr "this folder and files"
+
+#: src/tfa_sec.pas:244
+msgid "chỉ thư mục con và file"
+msgstr "subfolders and files only"
+
+#: src/tfa_sec.pas:245
+msgid "chỉ thư mục con"
+msgstr "subfolders only"
+
+#: src/tfa_sec.pas:246
+msgid "chỉ file"
+msgstr "files only"
+
+#: src/tfa_sec.pas:248
+msgid "chỉ thư mục này"
+msgstr "this folder only"
+
+#: src/tfa_sec.pas:251
+msgid " (chỉ một cấp)"
+msgstr " (one level only)"
+
+#: src/tfa_sec.pas:257
+msgid "thành công & thất bại"
+msgstr "success & failure"
+
+#: src/tfa_sec.pas:259
+msgid "thành công"
+msgstr "success"
+
+#: src/tfa_sec.pas:261
+msgid "thất bại"
+msgstr "failure"
+
+#: src/tfa_sec.pas:269 src/tfa_secpanel.pas:1321 src/tfa_vol.pas:1730
+msgid "tắt"
+msgstr "disabled"
+
+#: src/tfa_sec.pas:270
+msgid "bật – thành công"
+msgstr "on – success"
+
+#: src/tfa_sec.pas:271
+msgid "bật – thất bại"
+msgstr "on – failure"
+
+#: src/tfa_sec.pas:272
+msgid "bật – thành công & thất bại"
+msgstr "on – success & failure"
+
+#: src/tfa_sec.pas:274 src/tfa_secpanel.pas:1299 src/tfa_secpanel.pas:1301 src/tfa_vol.pas:1710
+msgid "không rõ"
+msgstr "unknown"
+
+#: src/tfa_sec.pas:488
 msgid "kết thúc bằng dấu chấm"
 msgstr "ends with a dot"
 
-#: src/tfa_sec.pas:411
+#: src/tfa_sec.pas:490
 msgid "kết thúc bằng khoảng trắng"
 msgstr "ends with a space"
 
-#: src/tfa_sec.pas:413
+#: src/tfa_sec.pas:492
 msgid "bắt đầu bằng khoảng trắng"
 msgstr "starts with a space"
 
-#: src/tfa_sec.pas:416
+#: src/tfa_sec.pas:495
 msgid "có ký tự điều khiển"
 msgstr "contains control characters"
 
-#: src/tfa_sec.pas:422
+#: src/tfa_sec.pas:501
 msgid "trùng tên thiết bị của Windows"
 msgstr "matches a reserved Windows device name"
 
-#: src/tfa_sec.pas:520
+#: src/tfa_sec.pas:599
 msgid "tên giống file \"hướng dẫn chuộc dữ liệu\" của mã độc tống tiền"
 msgstr "name resembles a ransomware \"ransom note\" file"
 
-#: src/tfa_sec.pas:565
+#: src/tfa_sec.pas:644
 msgid "%d ký tự"
 msgstr "%d characters"
 
-#: src/tfa_sec.pas:569
+#: src/tfa_sec.pas:648
 msgid "%d file mã hoá EFS trong thư mục này"
 msgstr "%d EFS-encrypted files in this folder"
 
-#: src/tfa_sec.pas:571
+#: src/tfa_sec.pas:650
 msgid "file chạy được bị ẩn: "
 msgstr "hidden executables: "
 
-#: src/tfa_sec.pas:573
+#: src/tfa_sec.pas:652
 msgid "file ẩn + hệ thống: "
 msgstr "hidden + system files: "
 
-#: src/tfa_sec.pas:576
+#: src/tfa_sec.pas:655
 msgid "thư mục dài %d ký tự – cả nhánh (%s file) vượt giới hạn 260"
 msgstr "folder path is %d characters – the whole branch (%s files) exceeds the 260 limit"
 
-#: src/tfa_sec.pas:584
+#: src/tfa_sec.pas:663
 msgid "tên thư mục kết thúc bằng CLSID – Explorer hiện thành đối tượng khác, nội dung bị che"
 msgstr "folder name ends with a CLSID – Explorer shows it as another object, hiding its content"
 
-#: src/tfa_sec.pas:586
+#: src/tfa_sec.pas:665
 msgid "thư mục bật mã hoá EFS – file mới tạo trong đây sẽ bị mã hoá"
 msgstr "folder has EFS encryption enabled – new files created here will be encrypted"
 
-#: src/tfa_sec.pas:588
+#: src/tfa_sec.pas:667
 msgid "thư mục là liên kết (junction / symbolic link) – không quét bên trong"
 msgstr "folder is a link (junction / symbolic link) – contents not scanned"
 
-#: src/tfa_sec.pas:590
+#: src/tfa_sec.pas:669
 msgid "thư mục ẩn + hệ thống"
 msgstr "hidden + system folder"
 
-#: src/tfa_sec.pas:638
+#: src/tfa_sec.pas:718
 msgid "%d file đuôi %s – đuôi của một họ mã độc tống tiền đã biết"
 msgstr "%d files with extension %s – used by a known ransomware family"
 
-#: src/tfa_sec.pas:646
+#: src/tfa_sec.pas:726
 msgid "%d file tài liệu bị thêm cùng đuôi lạ %s (kiểu baocao.docx%s) – dấu hiệu bị mã hoá hàng loạt"
 msgstr "%d documents with the same unusual extension %s appended (like report.docx%s) – sign of mass encryption"
 
-#: src/tfa_sec.pas:655
+#: src/tfa_sec.pas:735
 msgid "%s file (%s%%) bị sửa trong cùng một giờ (%s:00 ngày %s/%s/%s) – có thể do sao chép / khôi phục hàng loạt, hoặc bị mã hoá"
 msgstr "%s files (%s%%) modified within one hour (%s:00 on %s/%s/%s) – possibly a bulk copy / restore, or encryption"
 
-#: src/tfa_sec.pas:664
+#: src/tfa_sec.pas:744
 msgid "%s file là liên kết / reparse point"
 msgstr "%s files are links / reparse points"
 
-#: src/tfa_sec.pas:666
+#: src/tfa_sec.pas:746
 msgid "%s file nén NTFS / file thưa"
 msgstr "%s NTFS-compressed / sparse files"
 
-#: src/tfa_sec.pas:668
+#: src/tfa_sec.pas:748
 msgid "%s file chỉ có trên mây / offline"
 msgstr "%s cloud-only / offline files"
 
-#: src/tfa_sec.pas:975
+#: src/tfa_sec.pas:1033
+msgid "Không đọc được Auditing (SACL) – cần chạy quyền Admin (SeSecurityPrivilege)."
+msgstr "Cannot read Auditing (SACL) – run as administrator (SeSecurityPrivilege)."
+
+#: src/tfa_sec.pas:1046
+msgid " (kế thừa)"
+msgstr " (inherited)"
+
+#: src/tfa_sec.pas:1117
 msgid "luồng phụ: "
 msgstr "streams: "
 
-#: src/tfa_sec.pas:1008
+#: src/tfa_sec.pas:1150
 msgid "KHÔNG có tác nhân khôi phục (DRA) – mất chứng chỉ của người mã hoá là mất file"
 msgstr "NO recovery agent (DRA) – losing the encrypting user's certificate means losing the file"
 
-#: src/tfa_sec.pas:1009
+#: src/tfa_sec.pas:1151
 msgid " · người mở được: "
 msgstr " · users who can open: "
 
-#: src/tfa_sec.pas:1012
+#: src/tfa_sec.pas:1154
 msgid "người mở được: "
 msgstr "users who can open: "
 
-#: src/tfa_sec.pas:1012
+#: src/tfa_sec.pas:1154
 msgid " · tác nhân khôi phục: "
 msgstr " · recovery agents: "
 
-#: src/tfa_sec.pas:1022
+#: src/tfa_sec.pas:1164
 msgid "desktop.ini đổi cách Explorer hiển thị thư mục: "
 msgstr "desktop.ini changes how Explorer shows the folder: "
 
-#: src/tfa_sec.pas:1047
+#: src/tfa_sec.pas:1183
+msgid "Có đặt Auditing nhưng chính sách \"Audit File System\" đang TẮT – Windows không ghi nhật ký. Bật bằng auditpol /set /subcategory:\"File System\" /success:enable /failure:enable hoặc Group Policy › Advanced Audit Policy › Object Access."
+msgstr "Auditing is set but the \"Audit File System\" policy is OFF – Windows does not write any log. Turn it on with auditpol /set /subcategory:\"File System\" /success:enable /failure:enable or Group Policy › Advanced Audit Policy › Object Access."
+
+#: src/tfa_sec.pas:1186
+msgid "Chưa đặt Auditing cho thư mục – không truy được ai đã xoá / sửa / đổi quyền file"
+msgstr "No Auditing on the folder – you cannot trace who deleted / changed / re-permissioned files"
+
+#: src/tfa_sec.pas:1187
+msgid " · chính sách Audit File System: "
+msgstr " · Audit File System policy: "
+
+#: src/tfa_sec.pas:1204
 msgid "%s là chủ sở hữu của %s file, %s thư mục – tài khoản đã bị xoá"
 msgstr "%s owns %s files, %s folders – the account has been deleted"
 
-#: src/tfa_sec.pas:1091 src/tfa_secpanel.pas:472
+#: src/tfa_sec.pas:1249 src/tfa_secpanel.pas:472
 msgid "Số mục"
 msgstr "Items"
 
@@ -5902,10 +6038,6 @@ msgstr " · SAMPLE DATA"
 msgid "Không có mục cần chú ý"
 msgstr "Nothing needs attention"
 
-#: src/tfa_secpanel.pas:1299 src/tfa_secpanel.pas:1301 src/tfa_vol.pas:1710 src/tfa_vol.pas:1714
-msgid "không rõ"
-msgstr "unknown"
-
 #: src/tfa_secpanel.pas:1303 src/tfa_vol.pas:1715
 msgid "không có"
 msgstr "none"
@@ -5921,10 +6053,6 @@ msgstr "unlimited"
 #: src/tfa_secpanel.pas:1309
 msgid " · %d người dùng chạm / vượt"
 msgstr " · %d users at / over"
-
-#: src/tfa_secpanel.pas:1321 src/tfa_vol.pas:1730
-msgid "tắt"
-msgstr "disabled"
 
 #: src/tfa_secpanel.pas:1321 src/tfa_vol.pas:1730
 msgid "mềm (chỉ cảnh báo)"
@@ -6130,19 +6258,19 @@ msgstr "Apply"
 msgid "Đang dựng bản xem trước…"
 msgstr "Building preview…"
 
-#: src/tfa_sys.pas:234
+#: src/tfa_sys.pas:264
 msgid "USB / thẻ nhớ"
 msgstr "USB / memory card"
 
-#: src/tfa_sys.pas:235
+#: src/tfa_sys.pas:265
 msgid "Ổ cục bộ"
 msgstr "Local drive"
 
-#: src/tfa_sys.pas:236
+#: src/tfa_sys.pas:266
 msgid "Ổ mạng"
 msgstr "Network drive"
 
-#: src/tfa_sys.pas:452
+#: src/tfa_sys.pas:487
 msgid "Ổ hệ thống"
 msgstr "System drive"
 
@@ -6650,43 +6778,47 @@ msgstr "quick"
 msgid "<span>File đã xét: <b>"
 msgstr "<span>Files checked: <b>"
 
-#: src/tfa_vol.pas:1889
+#: src/tfa_vol.pas:1884
+msgid "<span>Audit File System: <b>"
+msgstr "<span>Audit File System: <b>"
+
+#: src/tfa_vol.pas:1891
 msgid "<section class=\"card\"><h2>Tóm tắt theo nhóm</h2><div class=\"tw\"><table><thead><tr><th>Nhóm</th><th class=\"n\">Phát hiện</th><th>Ý nghĩa & khuyến nghị</th></tr></thead><tbody>"
 msgstr "<section class=\"card\"><h2>Summary by category</h2><div class=\"tw\"><table><thead><tr><th>Category</th><th class=\"n\">Findings</th><th>Meaning & recommendation</th></tr></thead><tbody>"
 
-#: src/tfa_vol.pas:1895
+#: src/tfa_vol.pas:1897
 msgid "<tr><td colspan=\"3\">Không có phát hiện nào.</td></tr>"
 msgstr "<tr><td colspan=\"3\">No findings.</td></tr>"
 
-#: src/tfa_vol.pas:1898
+#: src/tfa_vol.pas:1900
 msgid "<p class=\"note\">Chưa kiểm tra sâu: luồng dữ liệu phụ (ADS), người dùng & tác nhân khôi phục EFS, desktop.ini, chủ sở hữu file.</p>"
 msgstr "<p class=\"note\">No deep check yet: alternate data streams (ADS), EFS users & recovery agents, desktop.ini, file owners.</p>"
 
-#: src/tfa_vol.pas:1902
+#: src/tfa_vol.pas:1904
 msgid "<section class=\"card\"><h2>Chi tiết (mức cao trước)</h2><div class=\"tw\"><table><thead><tr><th>Mức</th><th>Nhóm</th><th>Đường dẫn</th><th class=\"n\">Số mục</th><th class=\"n\">Dung lượng</th><th>Chi tiết</th></tr></thead><tbody>"
 msgstr "<section class=\"card\"><h2>Details (highest severity first)</h2><div class=\"tw\"><table><thead><tr><th>Severity</th><th>Category</th><th>Path</th><th class=\"n\">Items</th><th class=\"n\">Size</th><th>Details</th></tr></thead><tbody>"
 
-#: src/tfa_vol.pas:1908
+#: src/tfa_vol.pas:1910
 msgid "… còn "
 msgstr "… "
 
-#: src/tfa_vol.pas:1908
+#: src/tfa_vol.pas:1910
 msgid " dòng – xem đủ trong file CSV."
 msgstr " more rows – see the CSV file for all."
 
-#: src/tfa_vol.pas:1917
+#: src/tfa_vol.pas:1919
 msgid "<p class=\"note\">Quá nhiều phát hiện – chỉ giữ phần đầu.</p>"
 msgstr "<p class=\"note\">Too many findings – only the first ones were kept.</p>"
 
-#: src/tfa_vol.pas:1921
+#: src/tfa_vol.pas:1923
 msgid "<section class=\"card\"><h2>Dung lượng theo chủ sở hữu</h2><div class=\"tw\"><table><thead><tr><th>Chủ sở hữu</th><th class=\"n\">File</th><th class=\"n\">Thư mục</th><th class=\"n\">Dung lượng</th><th class=\"n\">%</th></tr></thead><tbody>"
 msgstr "<section class=\"card\"><h2>Size by owner</h2><div class=\"tw\"><table><thead><tr><th>Owner</th><th class=\"n\">Files</th><th class=\"n\">Folders</th><th class=\"n\">Size</th><th class=\"n\">%</th></tr></thead><tbody>"
 
-#: src/tfa_vol.pas:1924
+#: src/tfa_vol.pas:1926
 msgid " – SID mồ côi</span>"
 msgstr " – orphaned SID</span>"
 
-#: src/tfa_vol.pas:1937
+#: src/tfa_vol.pas:1939
 msgid "<p class=\"note\">tFolderAudit chỉ đọc: không đổi tên, không xoá, không đổi thuộc tính hay quyền. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.</p>"
 msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete, or change attributes or permissions. Indicators are hints to investigate – false positives are possible.</p>"
 

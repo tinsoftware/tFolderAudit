@@ -274,6 +274,10 @@ jobs:
           Set-Content out/BM/Chung/ghichu.txt 'a'
           Set-Content -Path out/BM/Chung/ghichu.txt -Stream an -Value 'du lieu giau'
           Set-Content out/BM/Chung/update.exe 'MZ'; attrib +h out\BM\Chung\update.exe
+          # Auditing (SACL) mẫu cho KeToan – chỉ là dữ liệu thử, tFolderAudit chỉ đọc
+          $acl = Get-Acl out/BM/KeToan -Audit
+          $acl.AddAuditRule((New-Object System.Security.AccessControl.FileSystemAuditRule('Everyone', 'Delete,ChangePermissions', 'ContainerInherit,ObjectInherit', 'None', 'Success,Failure')))
+          Set-Acl out/BM/KeToan $acl
           $before = @(Get-ChildItem out/BM -Recurse -Force -File).Count
           ./bin/tFolderAudit-cli.exe --lang vi --scan out/BM --sec-html out/BM.html --sec-csv out/BM.csv --sec-deep --no-history
           if ($LASTEXITCODE -ne 0) { throw "--sec-html mã thoát $LASTEXITCODE" }
@@ -282,6 +286,9 @@ jobs:
             if (@($rows | Where-Object { $_.'Nhóm' -eq $k }).Count -lt 1) { throw "Bảo mật thiếu nhóm: $k" }
           }
           if (@($rows | Where-Object { $_.'Nhóm' -eq 'Thư mục ngụy trang (CLSID)' }).Count -ne 2) { throw 'Bảo mật: cần 2 phát hiện CLSID (tên + desktop.ini)' }
+          $au = @($rows | Where-Object { $_.'Nhóm' -eq 'Kiểm toán truy cập (Auditing)' -and $_.'Đường dẫn' -like '*KeToan' })
+          if ($au.Count -lt 1) { throw 'Bảo mật: không đọc được Auditing (SACL) của KeToan' }
+          Write-Host "Auditing: $($au[0].'Chi tiết')"
           if (@(Get-ChildItem out/BM -Recurse -Force -File).Count -ne $before) { throw 'Bảo mật: không được thay đổi file' }
           $t = Get-Content out/BM.html -Raw -Encoding utf8
           foreach ($k in 'Báo cáo bảo mật', 'BitLocker', 'Shadow Copy', 'Dung lượng theo chủ sở hữu') { if ($t -notmatch [regex]::Escape($k)) { throw "Bảo mật HTML thiếu: $k" } }

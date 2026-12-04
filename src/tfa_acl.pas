@@ -62,6 +62,14 @@ type
   end;
   TAclEntryArray = array of TAclEntry;
 
+  { mục kiểm toán (SACL – thẻ Auditing trong Advanced Security Settings) }
+  TAuditEntry = record
+    Sid: string;
+    Mask: LongWord;
+    Flags: Byte;         // ACE flags: $40 thành công, $80 thất bại, $10 kế thừa, 1/2/4/8 phạm vi áp dụng
+  end;
+  TAuditEntryArray = array of TAuditEntry;
+
   TPrincipalKind = (pkUnknown, pkUser, pkGroup, pkWellKnown, pkComputer);
 
   TPrincipalInfo = record
@@ -85,6 +93,10 @@ function ReadAcl(const Path: string; out Entries: TAclEntryArray; out OwnerSid: 
   out Err: LongWord): Boolean;
 { chỉ chủ sở hữu (nhanh hơn ReadAcl) – dùng cho thống kê dung lượng theo chủ sở hữu }
 function ReadOwner(const Path: string; out OwnerSid: string): Boolean;
+{ SACL (Auditing) – cần SeSecurityPrivilege (quyền Admin); Err = 1314 nếu thiếu quyền }
+function ReadSacl(const Path: string; out Entries: TAuditEntryArray; out Err: LongWord): Boolean;
+{ chính sách kiểm toán hệ thống "Audit File System": -1 không rõ, 0 tắt, bit 1 thành công, bit 2 thất bại }
+function FileSystemAuditPolicy: Integer;
 { DACL trong một security descriptor tuyệt đối/tự tương đối (VD quyền chia sẻ SMB từ NetShareEnum mức 502) }
 function AclFromSecurityDescriptor(SD: Pointer): TAclEntryArray;
 { SID nhị phân → chuỗi S-1-… ('' nếu lỗi / không phải Windows) }
@@ -385,6 +397,82 @@ begin
     Entries := ParseDacl(dacl);
   finally
     LocalFree(HLOCAL(sd));
+  end;
+end;
+
+function ReadSacl(const Path: string; out Entries: TAuditEntryArray; out Err: LongWord): Boolean;
+const
+  SACL_SECURITY_INFORMATION_ = 8;
+var
+  sd, sacl: Pointer;
+  w: UnicodeString;
+  hdr: PAclHeader;
+  ace: PAceHeader;
+  i, n: Integer;
+begin
+  Entries := nil;
+  sd := nil;
+  sacl := nil;
+  w := LongPath(Path);
+  Err := XGetNamedSecurityInfoW(PWideChar(w), SE_FILE_OBJECT, SACL_SECURITY_INFORMATION_, nil, nil, nil, @sacl, sd);
+  Result := Err = 0;
+  if not Result then
+    Exit;
+  try
+    if sacl = nil then
+      Exit;
+    hdr := PAclHeader(sacl);
+    ace := PAceHeader(PByte(sacl) + SizeOf(TAclHeader));
+    n := 0;
+    SetLength(Entries, hdr^.AceCount);
+    for i := 0 to hdr^.AceCount - 1 do
+    begin
+      if ace^.AceType = 2 then   // SYSTEM_AUDIT_ACE
+      begin
+        Entries[n].Flags := ace^.AceFlags;
+        Entries[n].Mask := MapGeneric(PDWORD(PByte(ace) + 4)^);
+        Entries[n].Sid := SidToStr(PByte(ace) + 8);
+        Inc(n);
+      end;
+      ace := PAceHeader(PByte(ace) + ace^.AceSize);
+    end;
+    SetLength(Entries, n);
+  finally
+    LocalFree(HLOCAL(sd));
+  end;
+end;
+
+type
+  TAuditPolicyInformation = record
+    AuditSubCategoryGuid: TGUID;
+    AuditingInformation: ULONG;
+    AuditCategoryGuid: TGUID;
+  end;
+  PAuditPolicyInformation = ^TAuditPolicyInformation;
+
+function XAuditQuerySystemPolicy(pSubCategoryGuids: PGUID; dwPolicyCount: ULONG;
+  var ppAuditPolicy: PAuditPolicyInformation): BOOLEAN; stdcall; external 'advapi32' name 'AuditQuerySystemPolicy';
+procedure XAuditFree(Buffer: Pointer); stdcall; external 'advapi32' name 'AuditFree';
+
+function FileSystemAuditPolicy: Integer;
+const
+  // Object Access › File System
+  GUID_FILE_SYSTEM: TGUID = '{0CCE921D-69AE-11D9-BED3-505054503030}';
+var
+  g: TGUID;
+  p: PAuditPolicyInformation;
+begin
+  Result := -1;
+  g := GUID_FILE_SYSTEM;
+  p := nil;
+  try
+    if XAuditQuerySystemPolicy(@g, 1, p) and (p <> nil) then
+    begin
+      Result := Integer(p^.AuditingInformation and 3);
+      XAuditFree(p);
+    end;
+  except
+    Result := -1;
   end;
 end;
 
@@ -829,6 +917,18 @@ begin
 end;
 
 {$ELSE}
+
+function ReadSacl(const Path: string; out Entries: TAuditEntryArray; out Err: LongWord): Boolean;
+begin
+  Entries := nil;
+  Err := 50;   // ERROR_NOT_SUPPORTED
+  Result := False;
+end;
+
+function FileSystemAuditPolicy: Integer;
+begin
+  Result := -1;
+end;
 
 { ---------- POSIX: chủ / nhóm / người khác ---------- }
 

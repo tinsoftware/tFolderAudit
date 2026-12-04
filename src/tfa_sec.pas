@@ -10,7 +10,9 @@
     • Luồng dữ liệu phụ (ADS – Alternate Data Streams) ngoài các luồng thông thường (Zone.Identifier…).
     • EFS: người dùng mở được file & tác nhân khôi phục (DRA – Data Recovery Agent).
     • desktop.ini có CLSID / UICLSID (ngụy trang thư mục trong Explorer).
-    • Chủ sở hữu file (owner): dung lượng theo chủ sở hữu, chủ sở hữu là tài khoản đã xoá (SID mồ côi). *)
+    • Chủ sở hữu file (owner): dung lượng theo chủ sở hữu, chủ sở hữu là tài khoản đã xoá (SID mồ côi).
+    • Kiểm toán truy cập (Auditing – SACL): mục kiểm toán ở thư mục gốc và mục đặt riêng ở thư mục con, đối chiếu chính sách
+      "Audit File System" (Advanced Audit Policy) – có SACL mà chính sách tắt thì Windows không ghi nhật ký (sự kiện 4663). *)
 unit tfa_sec;
 
 {$mode objfpc}{$H+}
@@ -33,7 +35,8 @@ const
   SC_LINK = 8;
   SC_COMPRESS = 9;
   SC_CLOUD = 10;
-  SEC_CATS = 11;
+  SC_AUDIT = 11;
+  SEC_CATS = 12;
 
   FA_HIDDEN = $2;
   FA_SYSTEM = $4;
@@ -86,6 +89,9 @@ type
     DeepDone, Partial, Truncated: Boolean;
     Findings: TSecFindingArray;
     Owners: array of TSecOwner;
+    AuditRead: Boolean;        // đọc được SACL (có SeSecurityPrivilege)
+    AuditPolicy: Integer;      // Audit File System: -1 không rõ, 0 tắt, 1 thành công, 2 thất bại, 3 cả hai
+    AuditDirs, AuditEntries: Integer;
     FilesSeen, DirsSeen: Int64;
     ZoneFiles: Int64;          // file có Zone.Identifier (tải từ Internet / email) – chỉ đếm
     AdsChecked, OwnerChecked, EfsChecked: Int64;
@@ -112,6 +118,11 @@ function SecCatName(C: Integer): string;
 function SecCatAdvice(C: Integer): string;
 function SecLevelName(L: TSecLevel): string;
 function SecLevelColor(L: TSecLevel): string;
+{ Auditing: thao tác được kiểm toán · phạm vi áp dụng · thành công / thất bại }
+function AuditMaskText(Mask: LongWord): string;
+function AuditScopeText(Flags: Byte): string;
+function AuditKindText(Flags: Byte): string;
+function AuditPolicyText(P: Integer): string;
 { kiểm tra nhanh – chỉ từ mô hình }
 function SecQuick(Root: TDirNode; const Opt: TSecOptions): TSecResult;
 { danh sách mục cho kiểm tra sâu }
@@ -150,6 +161,7 @@ begin
     SC_LINK: Result := _('Liên kết (junction / symbolic link)');
     SC_COMPRESS: Result := _('Nén NTFS / file thưa');
     SC_CLOUD: Result := _('File chỉ có trên mây / offline');
+    SC_AUDIT: Result := _('Kiểm toán truy cập (Auditing)');
   else
     Result := '?';
   end;
@@ -169,6 +181,7 @@ begin
     SC_LINK: Result := _('Liên kết trỏ sang nơi khác: dữ liệu thật nằm ngoài thư mục đang kiểm tra (không được quét), sao lưu có thể chép trùng hoặc bỏ sót.');
     SC_COMPRESS: Result := _('Chỉ để biết: nén NTFS làm chậm truy cập file lớn; file thưa (sparse) thường là ổ đĩa ảo / cơ sở dữ liệu.');
     SC_CLOUD: Result := _('Chỉ để biết: file chưa tải về máy (OneDrive / SharePoint / lưu trữ phân cấp) – tFolderAudit không đọc để tránh kéo dữ liệu về.');
+    SC_AUDIT: Result := _('Auditing (SACL) + chính sách "Audit File System" giúp truy được ai xoá / sửa / đổi quyền file (Event Viewer › Security, sự kiện 4663, 4660, 4670). Nên kiểm toán thao tác Xoá, Đổi quyền, Đổi chủ sở hữu cho Everyone ở thư mục dữ liệu quan trọng – tránh kiểm toán Đọc vì nhật ký phình rất nhanh.');
   else
     Result := '';
   end;
@@ -193,6 +206,72 @@ begin
     slLow: Result := '#2563EB';
   else
     Result := '#64748B';
+  end;
+end;
+
+function AuditMaskText(Mask: LongWord): string;
+
+  procedure Add(Bits: LongWord; const T: string);
+  begin
+    if (Mask and Bits) = Bits then
+      Result := Result + IfThen(Result <> '', ', ') + T;
+  end;
+
+begin
+  Result := '';
+  if (Mask and MASK_FULL) = MASK_FULL then
+    Exit(_('mọi thao tác (Toàn quyền)'));
+  Add(DELETE_, _('xoá'));
+  Add(FILE_DELETE_CHILD_, _('xoá thư mục con & file'));
+  Add(FILE_WRITE_DATA_, _('tạo file / ghi dữ liệu'));
+  Add(FILE_APPEND_DATA_, _('tạo thư mục / nối dữ liệu'));
+  Add(FILE_WRITE_ATTRIBUTES_, _('ghi thuộc tính'));
+  Add(WRITE_DAC_, _('đổi quyền'));
+  Add(WRITE_OWNER_, _('đổi chủ sở hữu'));
+  Add(FILE_READ_DATA_, _('liệt kê / đọc dữ liệu'));
+  Add(FILE_EXECUTE_, _('duyệt / chạy'));
+  Add(READ_CONTROL_, _('đọc quyền'));
+  if Result = '' then
+    Result := '0x' + IntToHex(Mask, 6);
+end;
+
+function AuditScopeText(Flags: Byte): string;
+begin
+  case Flags and $0B of     // OI=1, CI=2, IO=8 (bỏ NP=4)
+    3: Result := _('thư mục này, thư mục con và file');
+    2: Result := _('thư mục này và thư mục con');
+    1: Result := _('thư mục này và file');
+    11: Result := _('chỉ thư mục con và file');
+    10: Result := _('chỉ thư mục con');
+    9: Result := _('chỉ file');
+  else
+    Result := _('chỉ thư mục này');
+  end;
+  if (Flags and 4) <> 0 then
+    Result := Result + _(' (chỉ một cấp)');
+end;
+
+function AuditKindText(Flags: Byte): string;
+begin
+  if (Flags and $C0) = $C0 then
+    Result := _('thành công & thất bại')
+  else if (Flags and $40) <> 0 then
+    Result := _('thành công')
+  else if (Flags and $80) <> 0 then
+    Result := _('thất bại')
+  else
+    Result := '?';
+end;
+
+function AuditPolicyText(P: Integer): string;
+begin
+  case P of
+    0: Result := _('tắt');
+    1: Result := _('bật – thành công');
+    2: Result := _('bật – thất bại');
+    3: Result := _('bật – thành công & thất bại');
+  else
+    Result := _('không rõ');
   end;
 end;
 
@@ -606,6 +685,7 @@ var
 begin
   t0 := GetTickCount64;
   Result := TSecResult.Create;
+  Result.AuditPolicy := -1;
   Result.Opt := Opt;
   Result.When := Now;
   if Root = nil then
@@ -914,6 +994,61 @@ var
   w: UnicodeString;
   efsDirs: TStringList;
   {$ENDIF}
+  aud: TAuditEntryArray;
+  audErr: LongWord;
+  audNames: TStringList;
+  audDenied: Boolean;
+  audTried: Integer;
+
+  function AudAccount(const ASid: string): string;
+  var
+    j: Integer;
+    pi: TPrincipalInfo;
+  begin
+    j := audNames.IndexOfName(ASid);
+    if j >= 0 then
+      Exit(audNames.ValueFromIndex[j]);
+    pi := ResolveSid(ASid, server);
+    if pi.Resolved then
+      Result := IfThen(pi.Account <> '', pi.Account, pi.Name)
+    else
+      Result := ASid;
+    audNames.Add(ASid + '=' + Result);
+  end;
+
+  { đọc SACL một thư mục; OnlyExplicit = bỏ mục kế thừa (thư mục con) }
+  procedure AudDir(const Path, Rel: string; OnlyExplicit: Boolean);
+  var
+    j, cnt: Integer;
+    d: string;
+  begin
+    if audDenied then
+      Exit;
+    Inc(audTried);
+    if not ReadSacl(Path, aud, audErr) then
+    begin
+      if (audErr = 1314) or (audErr = 5) then   // ERROR_PRIVILEGE_NOT_HELD / ACCESS_DENIED
+      begin
+        audDenied := True;
+        R.Msg(_('Không đọc được Auditing (SACL) – cần chạy quyền Admin (SeSecurityPrivilege).'));
+      end;
+      Exit;
+    end;
+    R.AuditRead := True;
+    cnt := 0;
+    for j := 0 to High(aud) do
+    begin
+      if OnlyExplicit and ((aud[j].Flags and $10) <> 0) then
+        Continue;
+      Inc(cnt);
+      Inc(R.AuditEntries);
+      d := AudAccount(aud[j].Sid) + ': ' + AuditMaskText(aud[j].Mask) + ' – ' + AuditKindText(aud[j].Flags) + ' – ' +
+        AuditScopeText(aud[j].Flags) + IfThen((aud[j].Flags and $10) <> 0, _(' (kế thừa)'));
+      R.Add(SC_AUDIT, slInfo, Rel, True, 1, 0, d);
+    end;
+    if cnt > 0 then
+      Inc(R.AuditDirs);
+  end;
 
   procedure OwnAdd(const ASid: string; const It: TSecItem);
   var
@@ -948,8 +1083,15 @@ begin
   {$IFDEF WINDOWS}
   efsDirs := TStringList.Create;
   {$ENDIF}
+  audNames := TStringList.Create;
+  audDenied := False;
+  audTried := 0;
   try
     R.Owners := nil;
+    R.AuditDirs := 0;
+    R.AuditEntries := 0;
+    EnableSecurityPrivilege;
+    AudDir(R.Root, '', False);     // thư mục gốc: cả mục kế thừa (như thẻ Auditing)
     for i := 0 to High(Items) do
     begin
       if Cancel then
@@ -1021,6 +1163,9 @@ begin
           R.Add(SC_CLSID, slHigh, ExtractFileDir(Items[i].Rel), True, 0, 0,
             _('desktop.ini đổi cách Explorer hiển thị thư mục: ') + s);
       end;
+      // Auditing đặt riêng ở thư mục con (tối đa 5.000 thư mục)
+      if Items[i].IsDir and (audTried < 5000) then
+        AudDir(Items[i].Path, Items[i].Rel, True);
       // chủ sở hữu
       if R.Opt.Owners then
         if ReadOwner(Items[i].Path, sid) and (sid <> '') then
@@ -1028,6 +1173,18 @@ begin
           Inc(R.OwnerChecked);
           OwnAdd(sid, Items[i]);
         end;
+    end;
+    // Auditing: đối chiếu chính sách "Audit File System"
+    R.AuditPolicy := FileSystemAuditPolicy;
+    if R.AuditRead then
+    begin
+      if (R.AuditEntries > 0) and (R.AuditPolicy = 0) then
+        R.Add(SC_AUDIT, slMedium, '', True, R.AuditEntries, 0,
+          _('Có đặt Auditing nhưng chính sách "Audit File System" đang TẮT – Windows không ghi nhật ký. Bật bằng auditpol /set /subcategory:"File System" /success:enable /failure:enable hoặc Group Policy › Advanced Audit Policy › Object Access.'))
+      else if R.AuditEntries = 0 then
+        R.Add(SC_AUDIT, slLow, '', True, 0, 0,
+          _('Chưa đặt Auditing cho thư mục – không truy được ai đã xoá / sửa / đổi quyền file') +
+          IfThen(R.AuditPolicy >= 0, _(' · chính sách Audit File System: ') + AuditPolicyText(R.AuditPolicy)));
     end;
     // tên chủ sở hữu, SID mồ côi
     for k := 0 to High(R.Owners) do
@@ -1061,6 +1218,7 @@ begin
     end;
   finally
     own.Free;
+    audNames.Free;
     {$IFDEF WINDOWS}
     efsDirs.Free;
     {$ENDIF}
