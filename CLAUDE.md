@@ -16,7 +16,7 @@
 - Kết hợp các skill thương hiệu tinsoftware để có **bản sắc riêng**: chữ **t** đỏ `#F87171` (nền sáng) / vàng `#FDE047`
   (nền tối) + phần còn lại xanh `#3d9bff`; phông Chakra Petch (tiêu đề, số) + Exo 2 (nội dung); biểu tượng Lucide;
   nút chính viết HOA; nhà phát triển "tinsoftware" (https://tinsoftware.net · tinsoftware89@gmail.com).
-- Tên miền ngắn `F.tinsoftware.net` mới là **đề xuất** (chưa dùng).
+- Tên miền ngắn **`F.tinsoftware.net`** → trang giới thiệu tinsoftware.net/app/tfolderaudit (chuyển hướng 301 – `SHORT_PAGES` bên tVietCalendar; in ấn, video viết HOA chữ đầu: `F.tinsoftware.net`).
 
 ## Sản phẩm
 
