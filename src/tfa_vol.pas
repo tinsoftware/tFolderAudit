@@ -451,6 +451,9 @@ end;
 type
   TWmiRow = procedure(const Item: OleVariant) is nested;
 
+var
+  WmiLastErr: string;   // lỗi lần truy vấn WMI gần nhất (ghi vào báo cáo để dễ chẩn đoán)
+
 function WmiQuery(const Svc: OleVariant; const Q: string; Row: TWmiRow): Boolean;
 var
   coll, item: OleVariant;
@@ -469,7 +472,10 @@ begin
     Result := True;
   except
     on E: Exception do
+    begin
+      WmiLastErr := E.ClassName + ': ' + E.Message;
       Result := False;
+    end;
   end;
 end;
 
@@ -654,7 +660,11 @@ var
     begin
       Name := IncludeTrailingPathDelimiter(VStr(It.DriveLetter));
       DeviceId := VStr(It.DeviceID);
-      VolLabel := VStr(It.Properties_.Item('Label').Value);
+      try
+        VolLabel := VStr(It.Properties_.Item('Label').Value);
+      except
+        VolLabel := '';
+      end;
       FS := VStr(It.FileSystem);
       Size := VInt(It.Capacity);
       Free := VInt(It.FreeSpace);
@@ -850,7 +860,8 @@ begin
     if WmiConnect(V.Server, 'root\cimv2', svc) then
     begin
       V.WmiOk := True;
-      WmiQuery(svc, 'SELECT DeviceID, DriveLetter, Label, FileSystem, Capacity, FreeSpace FROM Win32_Volume', @RowVol);
+      if not WmiQuery(svc, 'SELECT DeviceID, DriveLetter, Label, FileSystem, Capacity, FreeSpace FROM Win32_Volume', @RowVol) then
+        V.Msg(_('Không đọc được danh sách ổ đĩa (WMI Win32_Volume): ') + WmiLastErr);
       Prog(_('Đang đọc Shadow Copy…'));
       V.VssOk := WmiQuery(svc, 'SELECT VolumeName, InstallDate FROM Win32_ShadowCopy', @RowShadow);
       if V.VssOk then

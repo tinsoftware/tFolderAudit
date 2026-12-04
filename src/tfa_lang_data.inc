@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..3215] of string = (
+  EMB_EN: array[0..3217] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)',
@@ -1614,6 +1614,8 @@ const
     'ACL could not be read – run as administrator to read more folders',
     'Không đọc được danh sách quyền: ',
     'Could not read the permissions: ',
+    'Không đọc được danh sách ổ đĩa (WMI Win32_Volume): ',
+    'Could not read the volume list (WMI Win32_Volume): ',
     'Không đọc được nhật ký cách ly.',
     'Cannot read the quarantine log.',
     'Không đọc được trạng thái BitLocker (cần chạy với quyền quản trị, hoặc máy không có BitLocker).',

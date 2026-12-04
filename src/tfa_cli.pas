@@ -539,6 +539,7 @@ var
   items: TSecItemArray;
   cancel: Boolean;
   l: TSecLevel;
+  l2: Integer;
   s: string;
 begin
   Result := 0;
@@ -566,6 +567,9 @@ begin
     for l := slHigh to slInfo do
       s := s + IfThen(s <> '', ' · ') + SecLevelName(l) + ' ' + IntToStr(r.LevelCount(l));
     Say(_('Bảo mật: ') + s + IfThen(vr <> nil, Format(_(' · ổ đĩa & chia sẻ: %d mục cần chú ý'), [Length(vr.Notes)])));
+    if vr <> nil then
+      for l2 := 0 to High(vr.Msgs) do
+        Say('! ' + vr.Msgs[l2]);
     if OutHtml <> '' then
     begin
       ForceDirectories(ExtractFileDir(ExpandFileName(OutHtml)));
