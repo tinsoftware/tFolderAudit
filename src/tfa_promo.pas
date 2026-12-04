@@ -32,6 +32,7 @@ type
   TPromoSlot = class(TCustomControl)
   private
     FIdx: Integer;
+    FLines: Integer;
     FHover: Boolean;
     FLogo: TPicture;
     FTimer: TTimer;
@@ -44,6 +45,7 @@ type
     function LogoSize: Integer;
   protected
     procedure Paint; override;
+    procedure PaintOneLine;
     procedure MouseEnter; override;
     procedure MouseLeave; override;
     procedure Click; override;
@@ -53,6 +55,10 @@ type
     { bề rộng vừa nội dung (tối đa MaxW – câu giới thiệu được cắt) }
     function PreferredWidth(MaxW: Integer): Integer;
     function HasApps: Boolean;
+    { 1 = một dòng (thanh trạng thái ít thông tin, cao ~28px: logo 16 · tên · câu giới thiệu · ↗)
+      2 = hai dòng (thanh trạng thái nhiều thông tin trên 2 dòng, cao ~44px: logo 28 · tên / câu giới thiệu – như tVideoAuto) }
+    procedure SetLines(AValue: Integer);
+    property Lines: Integer read FLines write SetLines;
     property OnHideRequest: TNotifyEvent read FOnHide write FOnHide;
   end;
 
@@ -74,6 +80,7 @@ begin
   inherited Create(AOwner);
   FLogo := TPicture.Create;
   FIdx := -1;
+  FLines := 1;
   for i := 0 to High(SISTER_APPS) do
     if AppAllowed(i) then
     begin
@@ -117,7 +124,7 @@ begin
   FLogo.Clear;
   if FIdx < 0 then
     Exit;
-  rs := ResStream('APP_' + SISTER_APPS[FIdx].Key + '_' + IntToStr(IfThen(LogoSize > 32, 40, 32)));
+  rs := ResStream('APP_' + SISTER_APPS[FIdx].Key + '_' + IntToStr(IfThen(LogoSize > 32, 40, IfThen(LogoSize > 24, 32, IfThen(LogoSize > 20, 24, IfThen(LogoSize > 16, 20, 16))))));
   if rs = nil then
     Exit;
   try
@@ -183,17 +190,99 @@ begin
   finally
     bmp.Free;
   end;
-  Result := S(12) + LogoSize + S(10) + Max(w1, w2) + S(14);
+  if FLines >= 2 then
+    Result := S(12) + LogoSize + S(10) + Max(w1, w2) + S(14)
+  else
+  begin
+    bmp := TBitmap.Create;
+    try
+      bmp.SetSize(4, 4);
+      bmp.Canvas.Font.Name := UIFontHead;
+      bmp.Canvas.Font.Style := [fsBold];
+      bmp.Canvas.Font.Size := FS(9);
+      w1 := bmp.Canvas.TextWidth(SISTER_APPS[FIdx].Name);
+      bmp.Canvas.Font.Name := UIFontBody;
+      bmp.Canvas.Font.Style := [fsUnderline];
+      bmp.Canvas.Font.Size := FS(8);
+      w2 := bmp.Canvas.TextWidth(' · ' + Tagline);
+    finally
+      bmp.Free;
+    end;
+    Result := S(10) + LogoSize + S(6) + w1 + w2 + S(8) + S(14) + S(14);
+  end;
   if Result > MaxW then
     Result := MaxW;
 end;
 
 function TPromoSlot.LogoSize: Integer;
 begin
-  Result := S(28);
+  if FLines >= 2 then
+    Result := S(28)
+  else
+    Result := S(16);
 end;
 
-{ Mẫu chung app PC (giống tVideoAuto): logo bên trái, 2 dòng – tên app (t đỏ, phần còn lại xanh) / câu giới thiệu mờ }
+procedure TPromoSlot.SetLines(AValue: Integer);
+begin
+  AValue := EnsureRange(AValue, 1, 2);
+  if AValue = FLines then
+    Exit;
+  FLines := AValue;
+  LoadLogo;
+  Invalidate;
+end;
+
+{ Một dòng: vạch ngăn · logo 16 · tên (t đỏ, còn lại xanh) · " · câu giới thiệu" (cắt …) · biểu tượng mở link }
+procedure TPromoSlot.PaintOneLine;
+var
+  x, ty, lg, rx: Integer;
+  nm, tg: string;
+  u: UnicodeString;
+begin
+  Canvas.Pen.Color := HexToColor('#CBD5E1');
+  Canvas.Line(0, S(5), 0, Height - S(5));
+  Canvas.Brush.Style := bsClear;
+  x := S(10);
+  lg := LogoSize;
+  if FLogo.Graphic <> nil then
+    Canvas.StretchDraw(Types.Rect(x, (Height - lg) div 2, x + lg, (Height - lg) div 2 + lg), FLogo.Graphic);
+  x := x + lg + S(6);
+  nm := SISTER_APPS[FIdx].Name;
+  Canvas.Font.Name := UIFontHead;
+  Canvas.Font.Style := [fsBold];
+  Canvas.Font.Size := FS(9);
+  ty := (Height - Canvas.TextHeight('Ag')) div 2;
+  if Copy(nm, 1, 1) = 't' then
+  begin
+    Canvas.Font.Color := HexToColor(HexTLight);
+    Canvas.TextOut(x, ty, 't');
+    x := x + Canvas.TextWidth('t');
+    nm := Copy(nm, 2, MaxInt);
+  end;
+  Canvas.Font.Color := HexToColor(HexBlue);
+  Canvas.TextOut(x, ty, nm);
+  x := x + Canvas.TextWidth(nm);
+  rx := Width - S(10) - S(14) - S(6);
+  Canvas.Font.Name := UIFontBody;
+  Canvas.Font.Style := [];
+  if FHover then
+    Canvas.Font.Style := [fsUnderline];
+  Canvas.Font.Size := FS(8);
+  Canvas.Font.Color := ClrMuted;
+  tg := ' · ' + Tagline;
+  if x + Canvas.TextWidth(tg) > rx then
+  begin
+    u := UTF8Decode(tg);
+    while (Length(u) > 4) and (x + Canvas.TextWidth(UTF8Encode(u) + '…') > rx) do
+      SetLength(u, Length(u) - 1);
+    tg := IfThen(Length(u) > 4, UTF8Encode(u) + '…', '');
+  end;
+  if tg <> '' then
+    Canvas.TextOut(x, (Height - Canvas.TextHeight('Ag')) div 2, tg);
+  DrawIcon(Canvas, 'external-link', 'D', Width - S(10) - S(14), (Height - S(14)) div 2, S(14));
+end;
+
+{ Hai dòng (giống tVideoAuto): logo bên trái, 2 dòng – tên app (t đỏ, phần còn lại xanh) / câu giới thiệu mờ }
 procedure TPromoSlot.Paint;
 var
   x, lg, rx, h1, h2, ty: Integer;
@@ -208,6 +297,11 @@ begin
   Canvas.FillRect(ClientRect);
   if FIdx < 0 then
     Exit;
+  if FLines < 2 then
+  begin
+    PaintOneLine;
+    Exit;
+  end;
   Canvas.Brush.Style := bsClear;
   x := S(12);
   lg := LogoSize;

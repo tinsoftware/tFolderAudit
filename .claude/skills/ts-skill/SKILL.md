@@ -66,11 +66,14 @@ tkara ≠ tKaraokeList trong tviet: khi người dùng nói "tkara" là nói b�
 
 ## 3b. App máy tính (PC – Windows / macOS, Lazarus / Free Pascal: tFolderAudit, tVideoAuto…)
 - **Ô giới thiệu app tinsoftware ở góc phải thanh trạng thái** (bắt buộc với mọi app PC): giới thiệu app khác của tinsoftware.
-  - Trình bày **2 dòng** (mẫu tVideoAuto / tFolderAudit): logo ~28px bên trái · dòng 1 tên thật (chữ **t** đỏ `HexTLight`, phần còn lại xanh `HexBlue`, Chakra Petch đậm) · dòng 2 câu giới thiệu ngắn (chữ mờ, tự cắt "…"). Thanh trạng thái cao ~44px khi có ô (ẩn ô thì thấp lại). Rê chuột: nền đậm hơn + gạch chân câu giới thiệu; gợi ý (hint) ghi tên, câu giới thiệu, link.
+  - **Hai kiểu – chọn theo thanh trạng thái của từng app** (`TPromoSlot.Lines`):
+    - **1 dòng** – thanh trạng thái ít thông tin (cao ~28px, VD tFolderAudit): vạch ngăn · logo 16px · tên · " · câu giới thiệu" (chữ mờ, tự cắt "…") · biểu tượng Lucide `external-link`.
+    - **2 dòng** – thanh trạng thái nhiều thông tin trên 2 dòng (cao ~44px, VD tVideoAuto: dung lượng ổ + thanh % + nút thư mục): logo ~28px bên trái · dòng 1 tên · dòng 2 câu giới thiệu (chữ mờ, tự cắt "…").
+    - Cả hai: tên thật với chữ **t** đỏ `HexTLight`, phần còn lại xanh `HexBlue` (Chakra Petch đậm); rê chuột nền đậm hơn + gạch chân câu giới thiệu; gợi ý (hint) ghi tên, câu giới thiệu, link.
   - Bấm = mở trang giới thiệu trên trình duyệt (app không có tên miền riêng: section trên tinsoftware.net, VD `https://tinsoftware.net/#tvideoauto`). **Không gửi dữ liệu gì**, không tải quảng cáo từ mạng.
   - Không tự giới thiệu chính mình; nhiều app thì xoay vòng (30 giây). Bề rộng vừa nội dung, tối đa ~⅓ thanh trạng thái; phần trạng thái/thanh tiến trình nằm bên trái.
   - Chuột phải ô → *Ẩn ô giới thiệu app*; chuột phải thanh trạng thái → *Hiện ô giới thiệu app tinsoftware*; ghi nhớ trong cài đặt (`[app] ShowPromo`, mặc định hiện). Chuỗi có bản tiếng Anh.
-  - Mẫu chuẩn: `src/tfa_promo.pas` (`TPromoSlot`, danh sách `SISTER_APPS`: khoá logo, tên, câu giới thiệu VI/EN, link) trong `tinsoftware/tFolderAudit`. App PC mới: chép unit này, thêm dòng vào `SISTER_APPS` của **mọi** app PC + logo `assets/brand/apps/<khoá>.svg` (đóng gói thành tài nguyên `APP_<KHOÁ>_<cỡ>`).
+  - Mẫu chuẩn: `src/tfa_promo.pas` (`TPromoSlot` – có cả 2 kiểu, danh sách `SISTER_APPS`: khoá logo, tên, câu giới thiệu VI/EN, link) trong `tinsoftware/tFolderAudit`. App PC mới: chép unit này, thêm dòng vào `SISTER_APPS` của **mọi** app PC + logo `assets/brand/apps/<khoá>.svg` (đóng gói thành tài nguyên `APP_<KHOÁ>_<cỡ>`).
 - App PC portable (cài đặt cạnh exe nếu ghi được, nếu không thì `%APPDATA%\tinsoftware\<App>`), giao diện Tiếng Việt / English, biểu tượng Lucide đóng gói sẵn, phông Chakra Petch + Exo 2.
 
 ## 4. Thêm / đổi tính năng – cập nhật luôn

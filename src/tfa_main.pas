@@ -551,6 +551,7 @@ begin
   // ô giới thiệu app khác của tinsoftware (góc phải) – chuột phải để ẩn; chuột phải thanh trạng thái để hiện lại
   Promo := TPromoSlot.Create(Self);
   Promo.Parent := StatusBar;
+  Promo.Lines := 1;   // thanh trạng thái 1 dòng; app có thanh 2 dòng (tVideoAuto) dùng Lines := 2
   Promo.OnHideRequest := @PromoHide;
   Promo.Visible := FSettings.ShowPromo and Promo.HasApps;
   StatusBar.PopupMenu := TPopupMenu.Create(Self);
@@ -879,19 +880,13 @@ end;
 
 procedure TMainForm.LayoutStatus(Sender: TObject);
 var
-  pw, h: Integer;
+  pw: Integer;
 begin
   pw := 0;
-  // có ô giới thiệu app (2 dòng, mẫu chung app PC) thì thanh trạng thái cao hơn
-  if (Promo <> nil) and Promo.Visible then
-    h := S(44)
-  else
-    h := S(28);
-  if StatusBar.Height <> h then
-    StatusBar.Height := h;
+  // thanh trạng thái tFolderAudit ít thông tin → ô giới thiệu app 1 dòng (Promo.Lines = 1)
   if (Promo <> nil) and Promo.Visible then
   begin
-    pw := Promo.PreferredWidth(Max(S(220), StatusBar.Width div 3));
+    pw := Promo.PreferredWidth(Max(S(200), StatusBar.Width div 3));
     Promo.SetBounds(StatusBar.Width - pw, 0, pw, StatusBar.Height);
   end;
   Prog.SetBounds(StatusBar.Width - pw - S(190), (StatusBar.Height - S(14)) div 2, S(176), S(14));
