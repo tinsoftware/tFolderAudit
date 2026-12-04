@@ -5,6 +5,7 @@
                    [--units "Kế toán;Kinh doanh\*;Dự án\*"]
   tFolderAudit.exe --perm "D:\Data" --html "...html" [--xlsx "...xlsx"] [--csv "...csv"] [--depth 3] [--depth-at "Phong A=4"]
                    [--usermap "users.csv"] [--colors "1=#FCA5A5;2=#93C5FD"] [--show-admins]
+  tFolderAudit.exe --mkdirs "Năm mới theo phòng ban" --root "D:\Data" [--data "ds.csv"] [--dry-run] [--no-accent]
 
   Mẫu trong tên file: {name} tên thư mục · {date} yyyy-mm-dd · {time} hhnn · {host} tên máy.
   Mã thoát: 0 = xong · 1 = lỗi khi quét / ghi báo cáo · 2 = sai tham số. *)
@@ -22,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -88,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -361,6 +362,12 @@ begin
   Say(_('  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none'));
   Say(_('  --no-history        không lưu ảnh chụp quyền lần này'));
   Say('');
+  Say(_('Tạo thư mục hàng loạt – TaoThuMuc (chỉ tạo thư mục mới; không xoá / đổi tên / động tới file / phân quyền):'));
+  Say(_('  tFolderAudit.exe --mkdirs <tên mẫu | file mẫu> --root <thư mục gốc> [tuỳ chọn]'));
+  Say(_('  --data <file>       danh sách CSV / TXT (thay danh sách lưu trong mẫu)'));
+  Say(_('  --dry-run           chạy thử: in danh sách thư mục sẽ tạo (+ mới · = đã có · X lỗi), không tạo'));
+  Say(_('  --no-accent         bỏ dấu tiếng Việt trong tên thư mục · --no-header danh sách không có dòng tên cột'));
+  Say('');
   Say(_('Thông tin báo cáo (cả --scan và --perm; --scan mặc định lấy theo hồ sơ):'));
   Say(_('  --title <chữ>       tiêu đề · --subtitle <chữ> phụ đề / kỳ báo cáo'));
   Say(_('  --doc-no <chữ>      số hiệu, VD "BC-{year}-01/CNTT"'));
@@ -377,6 +384,74 @@ begin
   Say(_('VD: tFolderAudit.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"'));
   Say(_('Mã thoát: 0 xong · 1 lỗi · 2 sai tham số'));
   Say(_('Trong script / PowerShell nên dùng bản dòng lệnh tFolderAudit-cli.exe (chờ chạy xong, trả mã thoát).'));
+end;
+
+{ TaoThuMuc: tạo thư mục theo mẫu đã lưu (tên mẫu) hoặc file mẫu; --dry-run chỉ in kế hoạch }
+function RunMkdirs(const Tpl: string): Integer;
+var
+  root, data, tp, dt, log: string;
+  o: TMkOptions;
+  plan: TMkPlan;
+  i, n: Integer;
+  dry: Boolean;
+  lst: TStringList;
+begin
+  o := DefaultMkOptions;
+  MkEnsureSamples;
+  if not MkLoadTemplate(Tpl, tp, dt, o) then
+  begin
+    Say(_('Lỗi: không tìm thấy mẫu / file mẫu: ') + Tpl);
+    lst := TStringList.Create;
+    try
+      MkListTemplates(lst);
+      for i := 0 to lst.Count - 1 do
+        Say('  ' + lst[i]);
+    finally
+      lst.Free;
+    end;
+    Exit(2);
+  end;
+  if not ArgValue('--root', root) or (root = '') then
+  begin
+    Say(_('Lỗi: thiếu --root <thư mục gốc>'));
+    Exit(2);
+  end;
+  if ArgValue('--data', data) and (data <> '') then
+  begin
+    if not FileExists(data) then
+    begin
+      Say(_('Lỗi: không có file danh sách: ') + data);
+      Exit(2);
+    end;
+    dt := MkReadDataFile(data);
+  end;
+  if HasFlag('--no-accent') then
+    o.NoAccent := True;
+  if HasFlag('--no-header') then
+    o.HasHeader := False;
+  dry := HasFlag('--dry-run');
+  plan := MkBuildPlan(root, tp, dt, o);
+  for i := 0 to High(plan.Msgs) do
+    Say('! ' + plan.Msgs[i]);
+  for i := 0 to High(plan.Items) do
+    if dry or (plan.Items[i].Status = MK_ERROR) then
+      Say(Format('%s  %s%s', [IfThen(plan.Items[i].Status = MK_NEW, '+', IfThen(plan.Items[i].Status = MK_EXISTS, '=', 'X')),
+        plan.Items[i].Rel, IfThen(plan.Items[i].Note <> '', '   (' + plan.Items[i].Note + ')', '')]));
+  Say(Format(_('Sẽ tạo %d · đã có %d · lỗi %d'), [plan.NewCount, plan.ExistCount, plan.ErrCount]));
+  if (Length(plan.Msgs) > 0) and (Length(plan.Items) = 0) then
+    Exit(1);
+  if dry then
+  begin
+    Say(_('Chạy thử (--dry-run): chưa tạo thư mục nào.'));
+    Exit(0);
+  end;
+  n := MkExecute(plan, log);
+  Say(Format(_('Đã tạo %d thư mục.'), [n]));
+  if log <> '' then
+    Say(_('Nhật ký: ') + log);
+  if n < plan.NewCount then
+    Exit(1);
+  Result := 0;
 end;
 
 { TrungLap: tìm file trùng (chỉ báo cáo – dòng lệnh không xoá / dời file) }
@@ -515,6 +590,8 @@ begin
     end;
     if ArgValue('--perm', path) and not HasFlag('--help') then
       Exit(RunPerm(path));
+    if ArgValue('--mkdirs', path) and not HasFlag('--help') then
+      Exit(RunMkdirs(path));
     if not ArgValue('--scan', path) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') then
     begin
       Usage;

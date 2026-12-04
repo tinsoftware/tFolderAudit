@@ -236,6 +236,35 @@ jobs:
           if (@(Get-ChildItem out/TL -Recurse -File).Count -ne 7) { throw 'TrungLap: dòng lệnh không được xoá / dời file' }
           $t = Get-Content out/TL.html -Raw -Encoding utf8
           foreach ($k in 'Báo cáo file trùng lặp', 'Phòng B', 'Giữ lại') { if ($t -notmatch [regex]::Escape($k)) { throw "TrungLap HTML thiếu: $k" } }
+          # TaoThuMuc: mẫu + danh sách + điều kiện + vòng lặp; chạy thử không tạo; chạy lại không tạo thêm
+          New-Item -ItemType Directory -Force "out/TM/Kế toán" | Out-Null
+          $tpl = @(
+            '{ten}',
+            '  {yyyy}',
+            '    {t:00}_{t:thang}   [lặp: t = 1..12]',
+            '  Kho   [nếu: kho = có]',
+            'Hồ sơ',
+            '  {stt:000}_{ten:hoa}   [sắp: ten]',
+            'Sai: tên?',
+            'CON'
+          )
+          Set-Content out/TM.txt -Value $tpl -Encoding utf8
+          Set-Content out/TM.csv -Value @('Tên;Kho', 'Kế toán;có', 'Nhân sự;', 'Kinh doanh;Có') -Encoding utf8
+          ./bin/tFolderAudit-cli.exe --lang vi --mkdirs out/TM.txt --root out/TM --data out/TM.csv --dry-run
+          if ($LASTEXITCODE -ne 0) { throw "--mkdirs --dry-run mã thoát $LASTEXITCODE" }
+          if (@(Get-ChildItem out/TM -Recurse -Directory).Count -ne 1) { throw 'TaoThuMuc: chạy thử mà đã tạo thư mục' }
+          ./bin/tFolderAudit-cli.exe --lang vi --mkdirs out/TM.txt --root out/TM --data out/TM.csv
+          if ($LASTEXITCODE -ne 0) { throw "--mkdirs mã thoát $LASTEXITCODE" }
+          # 3 phòng × (thư mục phòng + năm + 12 tháng) + 2 Kho + Hồ sơ + 3 người + 2 tên sửa = 50 (Kế toán có sẵn)
+          $n = @(Get-ChildItem out/TM -Recurse -Directory).Count
+          if ($n -ne 50) { throw "TaoThuMuc: cần 50 thư mục, có $n" }
+          $y = (Get-Date).Year
+          foreach ($d in "Kế toán/$y/12_Tháng 12", 'Kinh doanh/Kho', 'Hồ sơ/001_KẾ TOÁN', 'Hồ sơ/003_NHÂN SỰ', 'Sai_ tên_', 'CON_') {
+            if (-not (Test-Path -LiteralPath "out/TM/$d" -PathType Container)) { throw "TaoThuMuc thiếu: $d" }
+          }
+          if (Test-Path -LiteralPath 'out/TM/Nhân sự/Kho') { throw 'TaoThuMuc: điều kiện [nếu] sai' }
+          ./bin/tFolderAudit-cli.exe --lang vi --mkdirs out/TM.txt --root out/TM --data out/TM.csv
+          if (@(Get-ChildItem out/TM -Recurse -Directory).Count -ne 50) { throw 'TaoThuMuc: chạy lại tạo thêm thư mục' }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit

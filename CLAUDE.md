@@ -62,6 +62,13 @@
   băm lại trước khi làm, bỏ qua file đổi / hệ thống / Windows, ghi `dup-log\*.csv`, cập nhật mô hình (`MarkFileDeleted`).
   Mô hình đổi cấu trúc (quét mới, quét lại nhánh, xoá thư mục) → `DupPanel.Reset`. Dòng lệnh chỉ báo cáo (`--dup-html/--dup-csv`).
   Giai đoạn sau: ảnh / video / âm thanh gần giống (pHash, ffmpeg, Chromaprint).
+- **TaoThuMuc – tạo thư mục hàng loạt** (thẻ Tạo thư mục): lõi `tfa_mkdir` (không LCL – dùng cả `--mkdirs`): mẫu cấu trúc
+  (thụt lề = con, `\`/`/` = nhiều cấp, `{biến:định dạng}`, `[lặp:]` `[nếu:]` `[sắp:]` – từ khoá Việt/Anh) + danh sách (tab/;/,,
+  dòng tên cột → khoá `MkNormKey`) → `MkBuildPlan` (CHỈ ĐỌC: đã có / lỗi / sẽ tạo, chuẩn hoá tên Windows, gộp trùng, tối đa 20.000)
+  → `MkExecute` (chỉ `CreateDirectoryW`, cha trước con, nhật ký `mkdir-log\*_tao-thu-muc.csv`) → `MkUndo` (chỉ xoá thư mục do lần
+  đó tạo **và vẫn rỗng**, con trước cha). Giữ dấu mặc định. KHÔNG xoá / đổi tên / động file / sửa ACL. Mẫu `mkdir\*.txt`
+  (`@mau` / `@danh_sach` / tuỳ chọn); 3 mẫu ví dụ tạo lần đầu (`MkEnsureSamples`, theo ngôn ngữ lúc đó). Thẻ `tfa_mkpanel`
+  (xem trước tự động, hỏi lại, >500 phải gõ số). GĐ sau: nguồn AD (OU/nhóm), sao chép cấu trúc từ thư mục mẫu, đọc .xlsx.
 - Đề xuất sau: thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã

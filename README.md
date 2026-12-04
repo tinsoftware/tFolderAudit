@@ -201,6 +201,39 @@ thư mục Windows / Program Files được bỏ qua; bản giữ lại không b
 Mọi thao tác ghi nhật ký CSV ở `dup-log\` (cạnh cài đặt). Dòng lệnh **không** xoá / dời file.
 Giai đoạn sau: ảnh / video / âm thanh **gần giống** (khác cỡ, khác chất lượng nén).
 
+## Giai đoạn 4 – Tạo thư mục hàng loạt (TaoThuMuc)
+
+Thẻ **Tạo thư mục**: dựng cả cây thư mục cho nhiều phòng ban / nhân viên / dự án / năm theo **mẫu cấu trúc** + **danh sách**
+(dán từ Excel, mở CSV hoặc lấy từ đơn vị báo cáo), có **biến**, **vòng lặp**, **điều kiện**, **sắp xếp** – xem trước rồi mới tạo.
+
+```text
+{ten}                                   ← mỗi dòng của danh sách một thư mục (cột đầu tiên)
+  {yyyy}                                ← năm hiện tại
+    {t:00}_{t:thang}   [lặp: t = 1..12] ← 01_Tháng 1 … 12_Tháng 12
+    Chung
+  Kho   [nếu: kho = có]                 ← chỉ phòng có cột Kho = "có"
+Hồ sơ nhân sự
+  {stt:000}_{ho_ten}   [sắp: ho_ten]    ← 001_, 002_… theo họ tên A→Z
+Báo cáo\{yyyy}                          ← "\" hoặc "/" trong một dòng = nhiều cấp
+```
+
+- **Mỗi dòng một thư mục, thụt lề = thư mục con**; `#` là ghi chú. Dòng dùng biến của danh sách sẽ lặp qua từng dòng
+  (thư mục con dùng lại dòng đó). Cột "Họ tên" → `{ho_ten}` (không phân biệt hoa thường, dấu); `{ten}` = cột đầu tiên.
+- Biến có sẵn `{yyyy} {yy} {mm} {dd} {quy} {ngay} {stt}`; định dạng `{tên:00}` thêm số 0 · `hoa` · `thuong` · `khongdau` ·
+  `thang` (Tháng 5) · `quy` (Quý 2). Cuối dòng: `[lặp: t = 1..12]` / `[lặp: x = A|B|C]` · `[nếu: …]` (`= != > < >= <= ~ ^=`,
+  nối "và" / "hoặc", so số theo giá trị) · `[sắp: cột]` (`-cột` = Z→A). Từ khoá tiếng Anh `loop` / `if` / `sort` cũng được.
+- **Giữ dấu tiếng Việt** mặc định (tuỳ chọn bỏ dấu cho phần mềm cũ). Ký tự Windows không cho (`\ / : * ? " < > |`) được thay
+  (mặc định `_`), bỏ dấu chấm / khoảng trắng cuối tên, tên dành riêng (CON, NUL, COM1…) được thêm ký tự thay; trùng tên thì gộp;
+  đường dẫn quá 247 ký tự được cảnh báo.
+- **Xem trước**: xanh = sẽ tạo · xám = đã có (bỏ qua) · đỏ = lỗi (đã có FILE trùng tên, biến sai…). Tạo hơn 500 thư mục phải gõ số
+  lượng để xác nhận; thư mục mạng được nhắc là mọi người có quyền ở thư mục cha sẽ thấy ngay.
+- **An toàn**: chỉ **tạo** thư mục mới – không xoá, không đổi tên, không động tới file, **không sửa phân quyền** (thư mục mới
+  kế thừa quyền thư mục cha). Nhật ký `mkdir-log\*.csv`; **Hoàn tác** lần tạo gần nhất = xoá các thư mục do lần đó tạo ra
+  **nếu vẫn rỗng** (đã có nội dung thì giữ).
+- **Mẫu đã lưu** (mẫu + danh sách + tuỳ chọn) ở `mkdir\*.txt` cạnh cài đặt; có sẵn 3 mẫu ví dụ: Năm mới theo phòng ban ·
+  Hồ sơ nhân sự · Dự án. Dòng lệnh: `--mkdirs <tên mẫu | file> --root <thư mục> [--data ds.csv] [--dry-run]`.
+- Giai đoạn sau: lấy danh sách từ Active Directory (OU / nhóm), sao chép cấu trúc từ một thư mục mẫu có sẵn, đọc .xlsx.
+
 ## Phím tắt
 
 F5 quét (đang chọn thư mục con → quét lại nhánh) · Esc dừng · Del / Shift+Del xoá · Enter mở · Ctrl+C sao chép đường dẫn ·
@@ -214,6 +247,7 @@ tFolderAudit-cli.exe --scan D:\ --html "D:\BaoCao\{host}_{name}_{date}.html" --c
 tFolderAudit-cli.exe --scan "\\fs01\Data" --units "Ke toan;Kinh doanh\*;Du an\2026\*" --pdf "D:\BaoCao\{name}_phongban.pdf" --csv "D:\BaoCao\{name}.csv"
 tFolderAudit-cli.exe --scan "\\fs01\Data" --units "Ke toan;Kinh doanh" --dup-html "D:\BaoCao\TrungLap_{name}_{date}.html" --dup-csv "D:\BaoCao\TrungLap_{name}.csv"
 tFolderAudit-cli.exe --list-profiles
+tFolderAudit-cli.exe --mkdirs "Năm mới theo phòng ban" --root "\\fs01\Data" --dry-run
 tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --usermap users.csv --html "D:\BaoCao\phanquyen_{name}_{date}.html" --xlsx "D:\BaoCao\phanquyen_{name}_{date}.xlsx" --csv "D:\BaoCao\phanquyen.csv"
 ```
 
@@ -223,6 +257,8 @@ Cách xem / hồ sơ: `--perm-profile <tên>` `--user-sort account|name` `--fold
 Báo cáo kết hợp: `--scan <thư mục> --units "…" --with-perm [--perm-depth 2] [--perm-profile <tên>]`.
 File trùng lặp (chỉ báo cáo): `--dup-html <file>` `--dup-csv <file>` `--dup-min 500KB` `--dup-types video;image;audio;doc;archive…`
 `--dup-keep oldest|newest|shortest|<thư mục ưu tiên>` `--no-dup-cache` – dùng cùng `--scan`, có thể không cần `--html` / `--pdf`.
+Tạo thư mục (TaoThuMuc – chỉ tạo mới): `--mkdirs <tên mẫu | file mẫu>` `--root <thư mục gốc>` `--data <csv>` `--dry-run`
+`--no-accent` `--no-header` – thiếu mẫu thì in danh sách mẫu đã lưu.
 Tách theo đơn vị: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
@@ -259,6 +295,8 @@ bọc, chưa dịch hoặc quên sinh lại file).
   lưu **ngay cạnh exe** (mang theo USB được). Ngược lại lưu ở `%APPDATA%\tinsoftware\tFolderAudit`.
 - Thẻ Trùng lặp lưu **bộ nhớ đệm mã băm** `dupcache.tsv` (đường dẫn, kích thước, ngày sửa, mã băm) và **nhật ký xử lý**
   `dup-log\*.csv` cùng chỗ với cài đặt – chỉ trên máy; xoá được bất cứ lúc nào (tắt bộ nhớ đệm: `[dup] Cache=0` hoặc `--no-dup-cache`).
+- Thẻ Tạo thư mục lưu **mẫu** `mkdir\*.txt` (mẫu đang soạn: `_dang-soan.txt`) và **nhật ký tạo** `mkdir-log\*.csv`
+  (đã hoàn tác: đuôi `-da-hoan-tac`) cùng chỗ với cài đặt.
 - Quét hoàn toàn trên máy, **không gửi** tên file, đường dẫn hay báo cáo lên mạng. Báo cáo HTML chỉ tải phông từ Google Fonts
   khi mở (không có mạng thì dùng phông hệ thống).
 
@@ -307,6 +345,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_exportform.pas`, `src/tfa_profileform.pas`, `src/tfa_aboutform.pas` | Hộp thoại |
 | `src/tfa_dup.pas`, `src/tfa_dupreport.pas` | TrungLap: tìm file trùng (xxHash64, lọc 3 tầng, hard link, bộ nhớ đệm) · báo cáo HTML / CSV |
 | `src/tfa_dupact.pas`, `src/tfa_dupwarn.pas`, `src/tfa_duppanel.pas` | Xử lý bản thừa (cách ly + hoàn tác, Thùng rác, hard link, xoá; nhật ký) · hộp thoại cảnh báo nghiêm trọng · thẻ Trùng lặp |
+| `src/tfa_mkdir.pas`, `src/tfa_mkpanel.pas` | TaoThuMuc: mẫu cấu trúc + danh sách → kế hoạch (biến, lặp, điều kiện, sắp xếp, chuẩn hoá tên Windows), tạo, nhật ký, hoàn tác · thẻ Tạo thư mục |
 | `src/tfa_promo.pas` | Ô giới thiệu app khác của tinsoftware (góc phải thanh trạng thái; logo ở `assets/brand/apps/`) |
 | `src/tfa_ui.pas`, `src/tfa_brand.pas` | Thương hiệu tinsoftware: màu, phông, biểu tượng Lucide, nút, thanh đầu |
 | `src/tfa_sys.pas` | Quyền Admin, ổ đĩa, Thùng rác, Explorer / CMD |

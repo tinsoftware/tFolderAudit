@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -61,9 +61,10 @@ type
     LblSum, LblSum2: TLabel;
     Usage: TTfaUsageBar;
     Pages: TPageControl;
-    TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsDup, TsPerm: TTabSheet;
+    TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsDup, TsPerm, TsMk: TTabSheet;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
+    MkPanel: TMkPanel;
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
     UnitsBar: TPanel;
     CbUnitProf: TComboBox;
@@ -95,6 +96,7 @@ type
     function SizeTree(out ScanTime: TDateTime): TDirNode;
     function DupUnits: TUnitRowArray;
     procedure DupModelChanged(Sender: TObject);
+    procedure PagesChange(Sender: TObject);
     procedure PromoShowClick(Sender: TObject);
     procedure UpdateAdminButton;
     // quét
@@ -357,7 +359,8 @@ begin
   AddIconToList(TabImages, 'triangle-alert', 'D'); // 4
   AddIconToList(TabImages, 'shield-check', 'D');   // 5
   AddIconToList(TabImages, 'copy', 'D');           // 6 trùng lặp
-  AddIconToList(TabImages, 'building-2', 'D');     // 6
+  AddIconToList(TabImages, 'building-2', 'D');     // 7
+  AddIconToList(TabImages, 'folder-plus', 'D');    // 8 tạo thư mục
 
   // ---------- thanh đầu ----------
   Header := TTfaHeader.Create(Self);
@@ -572,13 +575,14 @@ begin
   Pages.Images := TabImages;
   Pages.BorderSpacing.Around := S(8);
   Pages.BorderSpacing.Top := 0;
+  Pages.OnChange := @PagesChange;
 
   TsTree := Pages.AddTabSheet;
   TsTree.Caption := _('Cây thư mục');
   TsTree.ImageIndex := 0;
   TsUnits := Pages.AddTabSheet;
   TsUnits.Caption := _('Đơn vị báo cáo');
-  TsUnits.ImageIndex := 6;
+  TsUnits.ImageIndex := 7;
   TsFiles := Pages.AddTabSheet;
   TsFiles.Caption := _('File lớn nhất');
   TsFiles.ImageIndex := 1;
@@ -597,6 +601,9 @@ begin
   TsPerm := Pages.AddTabSheet;
   TsPerm.Caption := _('Phân quyền');
   TsPerm.ImageIndex := 5;
+  TsMk := Pages.AddTabSheet;
+  TsMk.Caption := _('Tạo thư mục');
+  TsMk.ImageIndex := 8;
 
   // thẻ cây
   TreeBar := TPanel.Create(Self);
@@ -782,6 +789,9 @@ begin
   // thẻ trùng lặp (TrungLap) – unit riêng tfa_duppanel
   DupPanel := TDupPanel.CreatePanel(Self, TsDup, FSettings, @DupRoot, @DupUnits);
   DupPanel.OnModelChanged := @DupModelChanged;
+
+  // thẻ tạo thư mục (TaoThuMuc) – unit riêng tfa_mkpanel
+  MkPanel := TMkPanel.CreatePanel(Self, TsMk, @PermRoot, @DupUnits);
 
   Pages.ActivePage := TsTree;
 
@@ -1186,6 +1196,11 @@ begin
     Pages.ActivePage := TsPerm;
     PermPanel.Run;
   end
+  else if d = 'mkdir' then
+  begin
+    Pages.ActivePage := TsMk;
+    MkPanel.Activated;
+  end
   else if (d = 'export') or (d = 'exportsplit') or (d = 'exportbook') then BtnExportClick(nil)
   else if d = 'profiles' then BtnProfilesClick(nil)
   else if (d = 'style') and (FProfiles.Count > 0) then EditReportStyle(Self, FProfiles[0], FRoot)
@@ -1278,6 +1293,12 @@ end;
 function TMainForm.DupUnits: TUnitRowArray;
 begin
   Result := FUnits;
+end;
+
+procedure TMainForm.PagesChange(Sender: TObject);
+begin
+  if (MkPanel <> nil) and (Pages.ActivePage = TsMk) then
+    MkPanel.Activated;   // lập lại xem trước (ổ có thể vừa thay đổi)
 end;
 
 procedure TMainForm.DupModelChanged(Sender: TObject);
