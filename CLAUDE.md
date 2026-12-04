@@ -69,6 +69,17 @@
   đó tạo **và vẫn rỗng**, con trước cha). Giữ dấu mặc định. KHÔNG xoá / đổi tên / động file / sửa ACL. Mẫu `mkdir\*.txt`
   (`@mau` / `@danh_sach` / tuỳ chọn); 3 mẫu ví dụ tạo lần đầu (`MkEnsureSamples`, theo ngôn ngữ lúc đó). Thẻ `tfa_mkpanel`
   (xem trước tự động, hỏi lại, >500 phải gõ số). GĐ sau: nguồn AD (OU/nhóm), sao chép cấu trúc từ thư mục mẫu, đọc .xlsx.
+- **GĐ5 – Bảo mật & tuân thủ (CHỈ ĐỌC)**: lõi `tfa_sec` (không LCL): `SecQuick` từ mô hình (thuộc tính Windows thô trong
+  `Attr`: ransomware – đuôi `RANSOM_EXTS`, tên ghi chú `IsRansomNote`, đuôi lạ hàng loạt sau đuôi tài liệu, giờ sửa dồn; EFS;
+  tên `.{GUID}`; file chạy được bị ẩn; >260 ký tự UTF-16; tên lỗi; liên kết / nén / mây gộp theo thư mục cấp 1) → `SecCollect`
+  (luồng giao diện) → `SecDeep` (luồng nền: ADS `FindFirstStreamW` + danh sách luồng vô hại, EFS user/DRA, desktop.ini CLSID,
+  `ReadOwner` → dung lượng theo chủ sở hữu, SID mồ côi). `tfa_vol`: WMI qua COM (BitLocker `MicrosoftVolumeEncryption`,
+  `Win32_ShadowCopy/ShadowStorage`, `Win32_QuotaSetting/DiskQuota`, FSRM `MSFT_FSRMQuota`), `NetShareEnum` 502 → quyền chia sẻ
+  (`AclFromSecurityDescriptor`, null DACL = Flags $FF) × NTFS gốc → `Effective` (theo SID ghi trực tiếp, không mở nhóm);
+  `DemoVolumes` = dữ liệu mẫu (Linux / ảnh chụp). Thẻ `tfa_secpanel` (TSecPanel, TVolPanel) – luồng xong KHÔNG giải phóng trong
+  OnTerminate (giữ `FOld`, giải phóng lần sau – tránh treo). Không làm "khoá thư mục bằng mật khẩu" / "đổi CLSID" (bảo mật giả, sửa dữ liệu).
+- **Thứ tự thẻ** (chuẩn): Dung lượng – Cây thư mục · Đơn vị báo cáo · Theo loại file · Theo tuổi file · File lớn nhất · Trùng lặp ·
+  Không đọc được → Bảo mật – Phân quyền · Bảo mật · Ổ đĩa & chia sẻ → Công cụ ghi dữ liệu – Tạo thư mục (luôn cuối).
 - Đề xuất sau: thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã
@@ -89,7 +100,7 @@
 
 ## Kiểm tra
 
-- Linux: `lazbuild --ws=gtk2 tfa.lpi`; chạy thử giao diện `xvfb-run` + `TFA_DEMO=units|files|types|ages|export|profiles|about`
+- Linux: `lazbuild --ws=gtk2 tfa.lpi`; chạy thử giao diện `xvfb-run` + `TFA_DEMO=units|files|types|ages|dup|perm|security|securitydeep|volume|mkdir|export|profiles|about`
   (quét xong tự mở thẻ / hộp thoại để chụp ảnh).
 - Windows (build chéo): `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi`; bản dòng lệnh
   `fpc -Twin64 -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr`.

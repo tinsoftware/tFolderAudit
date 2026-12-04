@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -61,10 +61,12 @@ type
     LblSum, LblSum2: TLabel;
     Usage: TTfaUsageBar;
     Pages: TPageControl;
-    TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsDup, TsPerm, TsMk: TTabSheet;
+    TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsDup, TsPerm, TsSec, TsVol, TsMk: TTabSheet;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
     MkPanel: TMkPanel;
+    SecPanel: TSecPanel;
+    VolPanel: TVolPanel;
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
     UnitsBar: TPanel;
     CbUnitProf: TComboBox;
@@ -95,6 +97,7 @@ type
     function DupRoot: TDirNode;
     function SizeTree(out ScanTime: TDateTime): TDirNode;
     function DupUnits: TUnitRowArray;
+    function VolPath: string;
     procedure DupModelChanged(Sender: TObject);
     procedure PagesChange(Sender: TObject);
     procedure PromoShowClick(Sender: TObject);
@@ -259,6 +262,8 @@ begin
   FreeAndNil(FRescanJob);
   if DupPanel <> nil then
     DupPanel.Reset;
+  if SecPanel <> nil then
+    SecPanel.Reset;
   ClearLists;
   Tree.Clear;
   FreeAndNil(FRoot);
@@ -361,6 +366,8 @@ begin
   AddIconToList(TabImages, 'copy', 'D');           // 6 trùng lặp
   AddIconToList(TabImages, 'building-2', 'D');     // 7
   AddIconToList(TabImages, 'folder-plus', 'D');    // 8 tạo thư mục
+  AddIconToList(TabImages, 'shield-alert', 'D');   // 9 bảo mật
+  AddIconToList(TabImages, 'hard-drive', 'D');     // 10 ổ đĩa & chia sẻ
 
   // ---------- thanh đầu ----------
   Header := TTfaHeader.Create(Self);
@@ -577,30 +584,37 @@ begin
   Pages.BorderSpacing.Top := 0;
   Pages.OnChange := @PagesChange;
 
+  // Thứ tự thẻ: DUNG LƯỢNG (tổng quan → chi tiết → ngoại lệ) · BẢO MẬT (quyền → dấu hiệu → ổ & chia sẻ) · CÔNG CỤ ghi dữ liệu
   TsTree := Pages.AddTabSheet;
   TsTree.Caption := _('Cây thư mục');
   TsTree.ImageIndex := 0;
   TsUnits := Pages.AddTabSheet;
   TsUnits.Caption := _('Đơn vị báo cáo');
   TsUnits.ImageIndex := 7;
-  TsFiles := Pages.AddTabSheet;
-  TsFiles.Caption := _('File lớn nhất');
-  TsFiles.ImageIndex := 1;
   TsTypes := Pages.AddTabSheet;
   TsTypes.Caption := _('Theo loại file');
   TsTypes.ImageIndex := 2;
   TsAges := Pages.AddTabSheet;
   TsAges.Caption := _('Theo tuổi file');
   TsAges.ImageIndex := 3;
-  TsDenied := Pages.AddTabSheet;
-  TsDenied.Caption := _('Không đọc được');
-  TsDenied.ImageIndex := 4;
+  TsFiles := Pages.AddTabSheet;
+  TsFiles.Caption := _('File lớn nhất');
+  TsFiles.ImageIndex := 1;
   TsDup := Pages.AddTabSheet;
   TsDup.Caption := _('Trùng lặp');
   TsDup.ImageIndex := 6;
+  TsDenied := Pages.AddTabSheet;
+  TsDenied.Caption := _('Không đọc được');
+  TsDenied.ImageIndex := 4;
   TsPerm := Pages.AddTabSheet;
   TsPerm.Caption := _('Phân quyền');
   TsPerm.ImageIndex := 5;
+  TsSec := Pages.AddTabSheet;
+  TsSec.Caption := _('Bảo mật');
+  TsSec.ImageIndex := 9;
+  TsVol := Pages.AddTabSheet;
+  TsVol.Caption := _('Ổ đĩa && chia sẻ');
+  TsVol.ImageIndex := 10;
   TsMk := Pages.AddTabSheet;
   TsMk.Caption := _('Tạo thư mục');
   TsMk.ImageIndex := 8;
@@ -792,6 +806,10 @@ begin
 
   // thẻ tạo thư mục (TaoThuMuc) – unit riêng tfa_mkpanel
   MkPanel := TMkPanel.CreatePanel(Self, TsMk, @PermRoot, @DupUnits);
+
+  // thẻ bảo mật, ổ đĩa & chia sẻ (giai đoạn 5) – unit riêng tfa_secpanel
+  SecPanel := TSecPanel.CreatePanel(Self, TsSec, FSettings, @DupRoot);
+  VolPanel := TVolPanel.CreatePanel(Self, TsVol, FSettings, @VolPath);
 
   Pages.ActivePage := TsTree;
 
@@ -1002,6 +1020,10 @@ begin
   FSettings.LastPath := CbPath.Text;
   if DupPanel <> nil then
     DupPanel.StopAndWait;
+  if SecPanel <> nil then
+    SecPanel.StopAndWait;
+  if VolPanel <> nil then
+    VolPanel.StopAndWait;
   if PermPanel <> nil then
     PermPanel.StopAndWait;
   FSettings.Save;
@@ -1039,6 +1061,10 @@ procedure TMainForm.ClearResults;
 begin
   if DupPanel <> nil then
     DupPanel.Reset;   // kết quả trùng lặp trỏ vào mô hình cũ
+  if SecPanel <> nil then
+    SecPanel.Reset;
+  if VolPanel <> nil then
+    VolPanel.Reset;
   ClearLists;
   Tree.Clear;
   FreeAndNil(FRoot);
@@ -1196,6 +1222,18 @@ begin
     Pages.ActivePage := TsPerm;
     PermPanel.Run;
   end
+  else if (d = 'security') or (d = 'securitydeep') then
+  begin
+    Pages.ActivePage := TsSec;
+    SecPanel.Activated;
+    if d = 'securitydeep' then
+      SecPanel.RunDeep;
+  end
+  else if d = 'volume' then
+  begin
+    Pages.ActivePage := TsVol;
+    VolPanel.Activated;
+  end
   else if d = 'mkdir' then
   begin
     Pages.ActivePage := TsMk;
@@ -1290,6 +1328,14 @@ begin
     Result := FRoot;
 end;
 
+function TMainForm.VolPath: string;
+begin
+  if DupRoot <> nil then
+    Result := FRoot.FullPath
+  else
+    Result := PermRoot;
+end;
+
 function TMainForm.DupUnits: TUnitRowArray;
 begin
   Result := FUnits;
@@ -1298,7 +1344,11 @@ end;
 procedure TMainForm.PagesChange(Sender: TObject);
 begin
   if (MkPanel <> nil) and (Pages.ActivePage = TsMk) then
-    MkPanel.Activated;   // lập lại xem trước (ổ có thể vừa thay đổi)
+    MkPanel.Activated;
+  if (SecPanel <> nil) and (Pages.ActivePage = TsSec) then
+    SecPanel.Activated;
+  if (VolPanel <> nil) and (Pages.ActivePage = TsVol) then
+    VolPanel.Activated;   // lập lại xem trước (ổ có thể vừa thay đổi)
 end;
 
 procedure TMainForm.DupModelChanged(Sender: TObject);
@@ -2320,6 +2370,8 @@ begin
         RemoveTreeNodesFor(nkDir, d, -1);
         if DupPanel <> nil then
           DupPanel.Reset;
+        if SecPanel <> nil then
+          SecPanel.Reset;
         d.Parent.RemoveChildDir(d);
         Inc(removed);
       end;
@@ -2390,6 +2442,8 @@ begin
   src := FRescanJob.Root;
   if DupPanel <> nil then
     DupPanel.Reset;
+  if SecPanel <> nil then
+    SecPanel.Reset;
   FRescanTarget.TakeContentFrom(src);
   FreeAndNil(FRescanJob);
   if vn <> nil then

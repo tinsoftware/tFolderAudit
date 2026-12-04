@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -341,6 +341,13 @@ begin
   Say(_('  --dup-keep <x>      bản giữ lại: oldest (mặc định) · newest · shortest · <thư mục ưu tiên>'));
   Say(_('  --no-dup-cache      không dùng bộ nhớ đệm mã băm'));
   Say('');
+  Say(_('Bảo mật & tuân thủ (chỉ đọc – dùng cùng --scan):'));
+  Say(_('  --sec-html <file>   báo cáo HTML: dấu hiệu mã độc tống tiền, EFS, CLSID, file ẩn, đường dẫn dài, tên lỗi,'));
+  Say(_('                      ổ đĩa (BitLocker, Shadow Copy, hạn mức) và chia sẻ SMB · --sec-csv <file> danh sách phát hiện'));
+  Say(_('  --sec-deep          kiểm tra sâu: luồng dữ liệu phụ (ADS), người dùng & tác nhân khôi phục EFS, desktop.ini,'));
+  Say(_('                      chủ sở hữu file (đọc thêm đĩa – chậm hơn)'));
+  Say(_('  --no-volume         không kiểm tra ổ đĩa & chia sẻ'));
+  Say('');
   Say(_('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):'));
   Say(_('  tFolderAudit.exe --perm <thư mục> --html <file> [--xlsx <file>] [--csv <file>] [tuỳ chọn]'));
   Say(_('  --xlsx <file>       Excel có màu: ma trận, chú giải, chi tiết, dữ liệu dạng dọc (lọc / pivot)'));
@@ -523,9 +530,63 @@ begin
   end;
 end;
 
+{ Bảo mật & tuân thủ (chỉ đọc) }
+function RunSecCli(Root: TDirNode; const OutHtml, OutCsv: string): Integer;
+var
+  opt: TSecOptions;
+  r: TSecResult;
+  vr: TVolResult;
+  items: TSecItemArray;
+  cancel: Boolean;
+  l: TSecLevel;
+  s: string;
+begin
+  Result := 0;
+  opt := DefaultSecOptions;
+  opt.Deep := HasFlag('--sec-deep');
+  Say(_('Đang kiểm tra bảo mật…'));
+  r := SecQuick(Root, opt);
+  vr := nil;
+  try
+    if opt.Deep then
+    begin
+      items := SecCollect(Root, opt);
+      Say(Format(_('Kiểm tra sâu %s mục…'), [FmtInt(Length(items))]));
+      cancel := False;
+      SecDeep(r, items, nil, cancel);
+    end;
+    if not HasFlag('--no-volume') then
+    begin
+      if GetEnvironmentVariable('TFA_DEMO_VOL') <> '' then
+        vr := DemoVolumes(Root.Name)
+      else
+        vr := CheckVolumes(Root.Name, nil);
+    end;
+    s := '';
+    for l := slHigh to slInfo do
+      s := s + IfThen(s <> '', ' · ') + SecLevelName(l) + ' ' + IntToStr(r.LevelCount(l));
+    Say(_('Bảo mật: ') + s + IfThen(vr <> nil, Format(_(' · ổ đĩa & chia sẻ: %d mục cần chú ý'), [Length(vr.Notes)])));
+    if OutHtml <> '' then
+    begin
+      ForceDirectories(ExtractFileDir(ExpandFileName(OutHtml)));
+      WriteSecHtml(r, vr, OutHtml);
+      Say('  → ' + OutHtml);
+    end;
+    if OutCsv <> '' then
+    begin
+      ForceDirectories(ExtractFileDir(ExpandFileName(OutCsv)));
+      WriteSecCsv(r, OutCsv);
+      Say('  → ' + OutCsv);
+    end;
+  finally
+    vr.Free;
+    r.Free;
+  end;
+end;
+
 function RunCli: Integer;
 var
-  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv: string;
+  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv: string;
   opt: TScanOptions;
   job: TScanJob;
   profiles: TProfileList;
@@ -605,9 +666,12 @@ begin
     ArgValue('--csv', outCsv);
     ArgValue('--dup-html', dupHtml);
     ArgValue('--dup-csv', dupCsv);
-    if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') then
+    ArgValue('--sec-html', secHtml);
+    ArgValue('--sec-csv', secCsv);
+    if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') and (secHtml = '') and
+      (secCsv = '') then
     begin
-      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --dup-html, --dup-csv'));
+      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --dup-html, --dup-csv, --sec-html, --sec-csv'));
       Exit(2);
     end;
     if prof = '' then
@@ -766,6 +830,13 @@ begin
               dupCsv := ExpandOutName(dupCsv, path);
             if (dupHtml <> '') or (dupCsv <> '') then
               if RunDupCli(root, unitRows, dupHtml, dupCsv, sayer) <> 0 then
+                Result := 2;
+            if secHtml <> '' then
+              secHtml := ExpandOutName(secHtml, path);
+            if secCsv <> '' then
+              secCsv := ExpandOutName(secCsv, path);
+            if (secHtml <> '') or (secCsv <> '') then
+              if RunSecCli(root, secHtml, secCsv) <> 0 then
                 Result := 2;
           finally
             sayer.Free;

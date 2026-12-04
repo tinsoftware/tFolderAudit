@@ -83,6 +83,12 @@ type
 { Đọc DACL + chủ sở hữu. Err = mã lỗi Win32 (0 = OK). }
 function ReadAcl(const Path: string; out Entries: TAclEntryArray; out OwnerSid: string; out Protected: Boolean;
   out Err: LongWord): Boolean;
+{ chỉ chủ sở hữu (nhanh hơn ReadAcl) – dùng cho thống kê dung lượng theo chủ sở hữu }
+function ReadOwner(const Path: string; out OwnerSid: string): Boolean;
+{ DACL trong một security descriptor tuyệt đối/tự tương đối (VD quyền chia sẻ SMB từ NetShareEnum mức 502) }
+function AclFromSecurityDescriptor(SD: Pointer): TAclEntryArray;
+{ SID nhị phân → chuỗi S-1-… ('' nếu lỗi / không phải Windows) }
+function SidPtrToStr(Sid: Pointer): string;
 function ResolveSid(const Sid, Server: string): TPrincipalInfo;
 { Thành viên TRỰC TIẾP (nhóm cục bộ) hoặc TẤT CẢ người dùng lồng nhau (nhóm domain qua LDAP).
   AllUsers = True nếu danh sách đã là người dùng cuối (không cần mở tiếp). }
@@ -260,6 +266,86 @@ begin
   end;
 end;
 
+function ParseDacl(Dacl: Pointer): TAclEntryArray;
+var
+  hdr: PAclHeader;
+  ace: PAceHeader;
+  i, n: Integer;
+begin
+  Result := nil;
+  if Dacl = nil then
+    Exit;
+  hdr := PAclHeader(Dacl);
+  ace := PAceHeader(PByte(Dacl) + SizeOf(TAclHeader));
+  n := 0;
+  SetLength(Result, hdr^.AceCount);
+  for i := 0 to hdr^.AceCount - 1 do
+  begin
+    // 0 = ACCESS_ALLOWED_ACE, 1 = ACCESS_DENIED_ACE (loại object ACE 5/6 không dùng cho file)
+    if ace^.AceType in [0, 1] then
+    begin
+      Result[n].Allow := ace^.AceType = 0;
+      Result[n].Flags := ace^.AceFlags;
+      Result[n].Mask := MapGeneric(PDWORD(PByte(ace) + 4)^);
+      Result[n].Sid := SidToStr(PByte(ace) + 8);
+      Inc(n);
+    end;
+    ace := PAceHeader(PByte(ace) + ace^.AceSize);
+  end;
+  SetLength(Result, n);
+end;
+
+function XGetSecurityDescriptorDacl(pSD: Pointer; var bPresent: BOOL; var pDacl: Pointer; var bDefaulted: BOOL): BOOL;
+  stdcall; external 'advapi32' name 'GetSecurityDescriptorDacl';
+
+function SidPtrToStr(Sid: Pointer): string;
+begin
+  Result := SidToStr(Sid);
+end;
+
+function AclFromSecurityDescriptor(SD: Pointer): TAclEntryArray;
+var
+  present, def: BOOL;
+  dacl: Pointer;
+begin
+  Result := nil;
+  if SD = nil then
+    Exit;
+  present := False;
+  def := False;
+  dacl := nil;
+  if not XGetSecurityDescriptorDacl(SD, present, dacl, def) then
+    Exit;
+  if not present or (dacl = nil) then
+  begin
+    SetLength(Result, 1);   // không có DACL = mọi người toàn quyền
+    Result[0].Sid := SID_EVERYONE;
+    Result[0].Allow := True;
+    Result[0].Mask := MASK_FULL;
+    Result[0].Flags := $FF;   // dấu hiệu "không có DACL" (null DACL)
+    Exit;
+  end;
+  Result := ParseDacl(dacl);
+end;
+
+function ReadOwner(const Path: string; out OwnerSid: string): Boolean;
+var
+  sd, owner: Pointer;
+  w: UnicodeString;
+begin
+  OwnerSid := '';
+  sd := nil;
+  owner := nil;
+  w := LongPath(Path);
+  Result := XGetNamedSecurityInfoW(PWideChar(w), SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION, @owner, nil, nil, nil, sd) = 0;
+  if Result then
+  try
+    OwnerSid := SidToStr(owner);
+  finally
+    LocalFree(HLOCAL(sd));
+  end;
+end;
+
 function ReadAcl(const Path: string; out Entries: TAclEntryArray; out OwnerSid: string; out Protected: Boolean;
   out Err: LongWord): Boolean;
 var
@@ -267,9 +353,6 @@ var
   w: UnicodeString;
   ctl: Word;
   rev: DWORD;
-  hdr: PAclHeader;
-  ace: PAceHeader;
-  i, n: Integer;
 begin
   Entries := nil;
   OwnerSid := '';
@@ -299,24 +382,7 @@ begin
       Entries[0].Flags := ACE_OBJECT_INHERIT or ACE_CONTAINER_INHERIT;
       Exit;
     end;
-    hdr := PAclHeader(dacl);
-    ace := PAceHeader(PByte(dacl) + SizeOf(TAclHeader));
-    n := 0;
-    SetLength(Entries, hdr^.AceCount);
-    for i := 0 to hdr^.AceCount - 1 do
-    begin
-      // 0 = ACCESS_ALLOWED_ACE, 1 = ACCESS_DENIED_ACE (loại object ACE 5/6 không dùng cho file)
-      if ace^.AceType in [0, 1] then
-      begin
-        Entries[n].Allow := ace^.AceType = 0;
-        Entries[n].Flags := ace^.AceFlags;
-        Entries[n].Mask := MapGeneric(PDWORD(PByte(ace) + 4)^);
-        Entries[n].Sid := SidToStr(PByte(ace) + 8);
-        Inc(n);
-      end;
-      ace := PAceHeader(PByte(ace) + ace^.AceSize);
-    end;
-    SetLength(Entries, n);
+    Entries := ParseDacl(dacl);
   finally
     LocalFree(HLOCAL(sd));
   end;
@@ -812,6 +878,26 @@ begin
     Result := Result or MASK_READEXEC;
   if (Mode shr Shift) and 2 <> 0 then
     Result := Result or MASK_MODIFY;
+end;
+
+function ReadOwner(const Path: string; out OwnerSid: string): Boolean;
+var
+  st: Stat;
+begin
+  OwnerSid := '';
+  Result := fpLStat(PChar(Path), st) = 0;
+  if Result then
+    OwnerSid := 'uid:' + IntToStr(st.st_uid);
+end;
+
+function SidPtrToStr(Sid: Pointer): string;
+begin
+  Result := '';
+end;
+
+function AclFromSecurityDescriptor(SD: Pointer): TAclEntryArray;
+begin
+  Result := nil;
 end;
 
 function ReadAcl(const Path: string; out Entries: TAclEntryArray; out OwnerSid: string; out Protected: Boolean;

@@ -234,6 +234,33 @@ Báo cáo\{yyyy}                          ← "\" hoặc "/" trong một dòng =
   Hồ sơ nhân sự · Dự án. Dòng lệnh: `--mkdirs <tên mẫu | file> --root <thư mục> [--data ds.csv] [--dry-run]`.
 - Giai đoạn sau: lấy danh sách từ Active Directory (OU / nhóm), sao chép cấu trúc từ một thư mục mẫu có sẵn, đọc .xlsx.
 
+## Giai đoạn 5 – Bảo mật & tuân thủ (chỉ đọc)
+
+tFolderAudit **chỉ đọc**: không đổi tên, không xoá, không đổi thuộc tính, không sửa quyền / ACL / AD. Không có chức năng
+"khoá thư mục bằng mật khẩu" hay "đổi CLSID thư mục" – đó là bảo mật giả (ai có quyền NTFS vẫn đọc được, phần mềm diệt virus
+hay chặn) và phải sửa dữ liệu; thay vào đó tFolderAudit **phát hiện** thư mục bị ngụy trang. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.
+
+**Thẻ Bảo mật** – kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); **Kiểm tra sâu** chạy nền:
+
+| Nhóm | Mức | Cách phát hiện |
+|---|---|---|
+| Dấu hiệu mã độc tống tiền (ransomware) | Cao / TB / Thấp | đuôi của các họ mã độc đã biết (`.lockbit`, `.wncry`, `.djvu`…) · tên file "hướng dẫn chuộc dữ liệu" (`HOW_TO_RECOVER_FILES.txt`, `_readme.txt`…) · ≥ 20 tài liệu cùng bị thêm một đuôi lạ (`baocao.docx.abcd`) · ≥ 1.000 file và ≥ 30% bị sửa trong cùng một giờ |
+| Mã hoá EFS | TB · **Cao nếu không có tác nhân khôi phục (DRA)** | thuộc tính Encrypted; sâu: `QueryUsersOnEncryptedFile` / `QueryRecoveryAgentsOnEncryptedFile` |
+| Thư mục ngụy trang (CLSID) | Cao | tên kết thúc bằng `.{GUID}`; sâu: `desktop.ini` có `CLSID` / `CLSID2` / `UICLSID` |
+| Luồng dữ liệu phụ (ADS) | TB · Cao nếu ≥ 1 MB | sâu: `FindFirstStreamW`, bỏ qua luồng thường gặp (`Zone.Identifier` – chỉ đếm, SmartScreen, Dropbox, macOS…) |
+| Chủ sở hữu (owner) | TB nếu SID mồ côi | sâu: dung lượng theo chủ sở hữu, chủ sở hữu là tài khoản đã xoá |
+| File / thư mục ẩn | TB / Thấp | file chạy được bị ẩn; file / thư mục ẩn + hệ thống (trừ `desktop.ini`, `thumbs.db`) |
+| Đường dẫn quá dài · tên lỗi | TB · Thấp | > 260 ký tự (UTF-16); tên kết thúc bằng dấu chấm / khoảng trắng, trùng tên thiết bị (`CON`, `NUL`, `COM1`…) |
+| Liên kết · nén / thưa · file trên mây | Thông tin | reparse point, NTFS compressed / sparse, offline / recall (OneDrive) – gộp theo thư mục cấp 1 |
+
+**Thẻ Ổ đĩa & chia sẻ** (ổ / máy chủ chứa thư mục đang chọn; thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó – cần quyền quản trị):
+**BitLocker** (WMI `Win32_EncryptableVolume`: trạng thái bảo vệ, tiến độ, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá,
+không có mật khẩu khôi phục) · **Shadow Copy / VSS** (số bản, cũ nhất / mới nhất, vùng lưu) · **hạn mức** NTFS và **FSRM** ·
+**chia sẻ SMB** (`NetShareEnum` mức 502) và **quyền thực tế = chặt hơn giữa quyền chia sẻ và quyền NTFS** ở gốc chia sẻ
+(cảnh báo Guests / Anonymous, chia sẻ không có DACL, mọi người dùng sửa / xoá được ở gốc chia sẻ, chia sẻ ẩn `$`).
+
+Xuất HTML (in / lưu PDF từ trình duyệt) và CSV. Dòng lệnh: `--scan <thư mục> --sec-html <file> [--sec-csv <file>] [--sec-deep] [--no-volume]`.
+
 ## Phím tắt
 
 F5 quét (đang chọn thư mục con → quét lại nhánh) · Esc dừng · Del / Shift+Del xoá · Enter mở · Ctrl+C sao chép đường dẫn ·
@@ -248,6 +275,7 @@ tFolderAudit-cli.exe --scan "\\fs01\Data" --units "Ke toan;Kinh doanh\*;Du an\20
 tFolderAudit-cli.exe --scan "\\fs01\Data" --units "Ke toan;Kinh doanh" --dup-html "D:\BaoCao\TrungLap_{name}_{date}.html" --dup-csv "D:\BaoCao\TrungLap_{name}.csv"
 tFolderAudit-cli.exe --list-profiles
 tFolderAudit-cli.exe --mkdirs "Năm mới theo phòng ban" --root "\\fs01\Data" --dry-run
+tFolderAudit-cli.exe --scan "\\fs01\Data" --sec-html "D:\BaoCao\BaoMat_{name}_{date}.html" --sec-csv "D:\BaoCao\BaoMat_{name}.csv" --sec-deep
 tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --usermap users.csv --html "D:\BaoCao\phanquyen_{name}_{date}.html" --xlsx "D:\BaoCao\phanquyen_{name}_{date}.xlsx" --csv "D:\BaoCao\phanquyen.csv"
 ```
 
@@ -259,6 +287,7 @@ File trùng lặp (chỉ báo cáo): `--dup-html <file>` `--dup-csv <file>` `--d
 `--dup-keep oldest|newest|shortest|<thư mục ưu tiên>` `--no-dup-cache` – dùng cùng `--scan`, có thể không cần `--html` / `--pdf`.
 Tạo thư mục (TaoThuMuc – chỉ tạo mới): `--mkdirs <tên mẫu | file mẫu>` `--root <thư mục gốc>` `--data <csv>` `--dry-run`
 `--no-accent` `--no-header` – thiếu mẫu thì in danh sách mẫu đã lưu.
+Bảo mật & tuân thủ (chỉ đọc): `--sec-html <file>` `--sec-csv <file>` `--sec-deep` (ADS, EFS, desktop.ini, chủ sở hữu) `--no-volume`.
 Tách theo đơn vị: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
@@ -323,7 +352,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
   `tFolderAudit-win64.zip` (link `releases/latest/download/…` luôn trỏ bản mới nhất).
 - Tài nguyên (biểu tượng Lucide, logo, phông) đóng gói sẵn trong `assets/tfa_assets.res`; dựng lại bằng
   `scripts/build-assets.sh` (cần python3 + cairosvg + pillow, npm, lazres).
-- Ảnh giao diện tự động: biến môi trường `TFA_DEMO=units|files|types|ages|denied|perm|export|profiles|about` – quét xong tự mở thẻ / hộp thoại.
+- Ảnh giao diện tự động: biến môi trường `TFA_DEMO=units|files|types|ages|denied|dup|perm|security|securitydeep|volume|mkdir|export|profiles|about` – quét xong tự mở thẻ / hộp thoại.
 
 ## Cấu trúc
 
@@ -346,6 +375,9 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_dup.pas`, `src/tfa_dupreport.pas` | TrungLap: tìm file trùng (xxHash64, lọc 3 tầng, hard link, bộ nhớ đệm) · báo cáo HTML / CSV |
 | `src/tfa_dupact.pas`, `src/tfa_dupwarn.pas`, `src/tfa_duppanel.pas` | Xử lý bản thừa (cách ly + hoàn tác, Thùng rác, hard link, xoá; nhật ký) · hộp thoại cảnh báo nghiêm trọng · thẻ Trùng lặp |
 | `src/tfa_mkdir.pas`, `src/tfa_mkpanel.pas` | TaoThuMuc: mẫu cấu trúc + danh sách → kế hoạch (biến, lặp, điều kiện, sắp xếp, chuẩn hoá tên Windows), tạo, nhật ký, hoàn tác · thẻ Tạo thư mục |
+| `src/tfa_sec.pas` | Bảo mật (chỉ đọc): kiểm tra nhanh từ mô hình (ransomware, EFS, CLSID, ẩn, đường dẫn dài, tên lỗi, liên kết, nén, mây) · kiểm tra sâu (ADS, EFS user/DRA, desktop.ini, chủ sở hữu) · CSV |
+| `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền thực tế chia sẻ × NTFS · báo cáo HTML / CSV |
+| `src/tfa_secpanel.pas` | Thẻ Bảo mật · thẻ Ổ đĩa & chia sẻ |
 | `src/tfa_promo.pas` | Ô giới thiệu app khác của tinsoftware (góc phải thanh trạng thái; logo ở `assets/brand/apps/`) |
 | `src/tfa_ui.pas`, `src/tfa_brand.pas` | Thương hiệu tinsoftware: màu, phông, biểu tượng Lucide, nút, thanh đầu |
 | `src/tfa_sys.pas` | Quyền Admin, ổ đĩa, Thùng rác, Explorer / CMD |
