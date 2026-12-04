@@ -26,6 +26,23 @@ const
   K_EDIT = 1;
   K_COMBO = 2;
   K_UPDOWN = 3;
+  K_TAB = 4;
+  K_CHECK = 5;
+  PROP_HOTTAB = 'tfaHotTab';
+  TCM_GETIMAGELIST_ = $1302;
+  TCM_GETITEMCOUNT_ = $1304;
+  TCM_GETITEMRECT_ = $130A;
+  TCM_GETCURSEL_ = $130B;
+  TCM_HITTEST_ = $130D;
+  TCM_GETITEMW_ = $133C;
+  TCIF_TEXT_ = 1;
+  TCIF_IMAGE_ = 2;
+  TCS_BOTTOM_ = 2;
+  TCS_VERTICAL_ = $80;
+  BS_PUSHLIKE_ = $1000;
+  BM_SETSTATE_ = $00F3;
+  BM_SETCHECK_ = $00F1;
+  WM_UPDATEUISTATE_ = $0128;
   WM_MOUSELEAVE_ = $02A3;
   CB_GETDROPPEDSTATE_ = $0157;
   UDM_GETBUDDY_ = WM_USER + 106;
@@ -39,6 +56,22 @@ function RemoveWindowSubclass(h: HWND; pfn: SUBCLASSPROC; uId: UINT_PTR): BOOL; 
   external 'comctl32.dll' name 'RemoveWindowSubclass';
 function DefSubclassProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM): LRESULT; stdcall;
   external 'comctl32.dll' name 'DefSubclassProc';
+function ImageList_Draw(himl: THandle; i: Integer; hdcDst: HDC; x, y: Integer; fStyle: UINT): BOOL; stdcall;
+  external 'comctl32.dll' name 'ImageList_Draw';
+function ImageList_GetIconSize(himl: THandle; var cx, cy: Integer): BOOL; stdcall;
+  external 'comctl32.dll' name 'ImageList_GetIconSize';
+
+type
+  TTCItemW = record
+    mask, dwState, dwStateMask: UINT;
+    pszText: PWideChar;
+    cchTextMax, iImage: Integer;
+    lParam: LPARAM;
+  end;
+  TTCHitTest = record
+    pt: TPoint;
+    flags: UINT;
+  end;
 
 type
   TWinAccess = class(TWinControl);
@@ -378,6 +411,26 @@ end;
 
 { ---------- nút tăng giảm của TSpinEdit ---------- }
 
+procedure FitUpDown(h: HWND; wp: PWindowPos);
+var
+  ed: HWND;
+  er: TRect;
+begin
+  if (wp^.flags and SWP_NOSIZE <> 0) and (wp^.flags and SWP_NOMOVE <> 0) then
+    Exit;
+  ed := HWND(SendMessage(h, UDM_GETBUDDY_, 0, 0));
+  if ed = 0 then
+    Exit;
+  GetWindowRect(ed, er);
+  MapWindowPoints(0, GetParent(h), er, 2);
+  if wp^.flags and SWP_NOMOVE = 0 then
+    wp^.y := er.Top
+  else
+    Exit;
+  if wp^.flags and SWP_NOSIZE = 0 then
+    wp^.cy := er.Bottom - er.Top;
+end;
+
 function UpDownProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM): LRESULT;
 var
   ps: TPaintStruct;
@@ -425,6 +478,12 @@ begin
       end;
     WM_ERASEBKGND:
       Result := 1;
+    WM_WINDOWPOSCHANGING:
+      begin
+        // nút cao bằng cả ô số (Lazarus đặt nút thấp hơn 1 px trên / dưới → khung bị hở)
+        FitUpDown(h, PWindowPos(lP));
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
     WM_MOUSEMOVE:
       begin
         TrackLeave(h);
@@ -445,6 +504,23 @@ begin
   else
     Result := DefSubclassProc(h, uMsg, wP, lP);
   end;
+end;
+
+procedure FitUpDownNow(h: HWND);
+var
+  ed: HWND;
+  er, ur: TRect;
+begin
+  ed := HWND(SendMessage(h, UDM_GETBUDDY_, 0, 0));
+  if ed = 0 then
+    Exit;
+  GetWindowRect(ed, er);
+  GetWindowRect(h, ur);
+  MapWindowPoints(0, GetParent(h), er, 2);
+  MapWindowPoints(0, GetParent(h), ur, 2);
+  SetWindowPos(h, 0, ur.Left, er.Top, ur.Right - ur.Left, er.Bottom - er.Top, SWP_NOZORDER or SWP_NOACTIVATE);
+  InvalidateRect(h, nil, True);
+  RedrawWindow(ed, nil, 0, RDW_FRAME or RDW_INVALIDATE);
 end;
 
 { ---------- ô chọn ---------- }
@@ -521,6 +597,284 @@ begin
   end;
 end;
 
+{ ---------- thẻ (TPageControl): kiểu gạch chân hiện đại ---------- }
+
+function TabProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM): LRESULT;
+var
+  ps: TPaintStruct;
+  dc: HDC;
+  cr, tr, strip: TRect;
+  n, i, cur, hot, ix, iy, isz, tx: Integer;
+  it: TTCItemW;
+  buf: array[0..255] of WideChar;
+  il: THandle;
+  f, oldF: HFONT;
+  ht: TTCHitTest;
+  br: HBRUSH;
+  pen, oldPen: HPEN;
+begin
+  case uMsg of
+    WM_PAINT:
+      begin
+        dc := BeginPaint(h, ps);
+        try
+          GetClientRect(h, cr);
+          FillBg(dc, cr, ParentBg(h));
+          n := SendMessage(h, TCM_GETITEMCOUNT_, 0, 0);
+          cur := SendMessage(h, TCM_GETCURSEL_, 0, 0);
+          hot := Integer(PtrInt(GetProp(h, PROP_HOTTAB))) - 1;
+          il := THandle(SendMessage(h, TCM_GETIMAGELIST_, 0, 0));
+          isz := 0;
+          if il <> 0 then
+            ImageList_GetIconSize(il, isz, iy);
+          f := HFONT(SendMessage(h, WM_GETFONT, 0, 0));
+          oldF := 0;
+          if f <> 0 then
+            oldF := SelectObject(dc, f);
+          SetBkMode(dc, TRANSPARENT);
+          strip := Rect(cr.Left, cr.Top, cr.Right, cr.Top);
+          for i := 0 to n - 1 do
+          begin
+            SendMessage(h, TCM_GETITEMRECT_, i, LPARAM(@tr));
+            if tr.Bottom > strip.Bottom then
+              strip.Bottom := tr.Bottom;
+            FillChar(it, SizeOf(it), 0);
+            it.mask := TCIF_TEXT_ or TCIF_IMAGE_;
+            it.pszText := @buf[0];
+            it.cchTextMax := Length(buf);
+            buf[0] := #0;
+            SendMessage(h, TCM_GETITEMW_, i, LPARAM(@it));
+            if (i = hot) and (i <> cur) then
+            begin
+              br := CreateSolidBrush(Rgb(ClrSoft));
+              FillRect(dc, Rect(tr.Left + 1, tr.Top + 2, tr.Right - 1, tr.Bottom - 2), br);
+              DeleteObject(br);
+            end;
+            tx := tr.Left + S(10);
+            if (il <> 0) and (it.iImage >= 0) then
+            begin
+              ix := tr.Left + S(10);
+              iy := (tr.Top + tr.Bottom - isz) div 2;
+              ImageList_Draw(il, it.iImage, dc, ix, iy, 1 {ILD_TRANSPARENT});
+              tx := ix + isz + S(6);
+            end;
+            if i = cur then
+              SetTextColor(dc, Rgb(ClrPrimary))
+            else if IsWindowEnabled(h) then
+              SetTextColor(dc, Rgb(ClrText))
+            else
+              SetTextColor(dc, Rgb(ClrMuted));
+            tr.Left := tx;
+            DrawTextW(dc, @buf[0], -1, tr, DT_SINGLELINE or DT_VCENTER or DT_LEFT or DT_HIDEPREFIX or DT_END_ELLIPSIS);
+            if i = cur then
+            begin
+              SendMessage(h, TCM_GETITEMRECT_, i, LPARAM(@tr));
+              br := CreateSolidBrush(Rgb(ClrPrimary));
+              FillRect(dc, Rect(tr.Left + S(4), tr.Bottom - S(3), tr.Right - S(4), tr.Bottom), br);
+              DeleteObject(br);
+            end;
+          end;
+          if oldF <> 0 then
+            SelectObject(dc, oldF);
+          // một đường kẻ mảnh dưới hàng thẻ
+          pen := CreatePen(PS_SOLID, 1, Rgb(ClrLine));
+          oldPen := SelectObject(dc, pen);
+          MoveToEx(dc, cr.Left, strip.Bottom, nil);
+          LineTo(dc, cr.Right, strip.Bottom);
+          SelectObject(dc, oldPen);
+          DeleteObject(pen);
+        finally
+          EndPaint(h, ps);
+        end;
+        Result := 0;
+      end;
+    WM_ERASEBKGND:
+      Result := 1;
+    WM_MOUSEMOVE:
+      begin
+        TrackLeave(h);
+        ht.pt := Point(SmallInt(LoWord(lP)), SmallInt(HiWord(lP)));
+        ht.flags := 0;
+        i := SendMessage(h, TCM_HITTEST_, 0, LPARAM(@ht));
+        if i + 1 <> Integer(PtrInt(GetProp(h, PROP_HOTTAB))) then
+        begin
+          SetProp(h, PROP_HOTTAB, THandle(i + 1));
+          InvalidateRect(h, nil, False);
+        end;
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+    WM_MOUSELEAVE_:
+      begin
+        RemoveProp(h, PROP_HOT);
+        SetProp(h, PROP_HOTTAB, 0);
+        InvalidateRect(h, nil, False);
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+  else
+    Result := DefSubclassProc(h, uMsg, wP, lP);
+  end;
+end;
+
+{ ---------- hộp kiểm & nút chọn một ---------- }
+
+procedure PaintCheck(h: HWND; dc: HDC);
+var
+  cr, br_, tr: TRect;
+  st, kind, chk, b, x, y: Integer;
+  radio, en, foc, hot: Boolean;
+  buf: array[0..511] of WideChar;
+  n: Integer;
+  f, oldF: HFONT;
+  pen, oldPen: HPEN;
+  brush, oldBr: HBRUSH;
+  lb: LOGBRUSH;
+  pts: array[0..2] of TPoint;
+  c: TWinControl;
+  border: COLORREF;
+begin
+  GetClientRect(h, cr);
+  FillBg(dc, cr, ParentBg(h));
+  st := GetWindowLong(h, GWL_STYLE);
+  kind := st and $F;
+  radio := (kind = BS_RADIOBUTTON) or (kind = BS_AUTORADIOBUTTON);
+  chk := SendMessage(h, BM_GETCHECK, 0, 0);
+  en := IsWindowEnabled(h);
+  foc := GetFocus = h;
+  hot := IsHot(h);
+  b := Max(13, MulDiv(GetSystemMetrics(SM_CXMENUCHECK), 100, 100));
+  x := cr.Left + 1;
+  y := (cr.Top + cr.Bottom - b) div 2;
+  br_ := Rect(x, y, x + b, y + b);
+  if not en then
+    border := Rgb(ClrLine)
+  else if (chk <> 0) or foc then
+    border := Rgb(ClrPrimary)
+  else if hot then
+    border := Rgb($B8A394)
+  else
+    border := Rgb($B8A394) ;
+  pen := CreatePen(PS_SOLID, 1, border);
+  if (chk = BST_CHECKED) and not radio and en then
+    brush := CreateSolidBrush(Rgb(ClrPrimary))
+  else if (chk = BST_CHECKED) and not radio then
+    brush := CreateSolidBrush(Rgb(ClrLine))
+  else if en then
+    brush := CreateSolidBrush(Rgb(clWhite))
+  else
+    brush := CreateSolidBrush(Rgb(ClrSoft));
+  oldPen := SelectObject(dc, pen);
+  oldBr := SelectObject(dc, brush);
+  if radio then
+    Ellipse(dc, br_.Left, br_.Top, br_.Right, br_.Bottom)
+  else
+    RoundRect(dc, br_.Left, br_.Top, br_.Right, br_.Bottom, S(5), S(5));
+  SelectObject(dc, oldBr);
+  DeleteObject(brush);
+  SelectObject(dc, oldPen);
+  DeleteObject(pen);
+  if radio and (chk = BST_CHECKED) then
+  begin
+    brush := CreateSolidBrush(IfThen(en, Rgb(ClrPrimary), Rgb(ClrMuted)));
+    pen := CreatePen(PS_SOLID, 1, IfThen(en, Rgb(ClrPrimary), Rgb(ClrMuted)));
+    oldPen := SelectObject(dc, pen);
+    oldBr := SelectObject(dc, brush);
+    InflateRect(br_, -(b div 4) - 1, -(b div 4) - 1);
+    Ellipse(dc, br_.Left, br_.Top, br_.Right, br_.Bottom);
+    SelectObject(dc, oldBr);
+    SelectObject(dc, oldPen);
+    DeleteObject(brush);
+    DeleteObject(pen);
+  end
+  else if chk = BST_CHECKED then
+  begin
+    // dấu tích trắng
+    lb.lbStyle := BS_SOLID;
+    lb.lbColor := Rgb(clWhite);
+    lb.lbHatch := 0;
+    pen := ExtCreatePen(PS_GEOMETRIC or PS_SOLID or PS_ENDCAP_ROUND or PS_JOIN_ROUND, Max(2, b div 7), lb, 0, nil);
+    oldPen := SelectObject(dc, pen);
+    pts[0] := Point(x + b * 25 div 100, y + b * 52 div 100);
+    pts[1] := Point(x + b * 43 div 100, y + b * 70 div 100);
+    pts[2] := Point(x + b * 76 div 100, y + b * 33 div 100);
+    Polyline(dc, pts, 3);
+    SelectObject(dc, oldPen);
+    DeleteObject(pen);
+  end
+  else if chk = BST_INDETERMINATE then
+  begin
+    brush := CreateSolidBrush(Rgb(ClrPrimary));
+    FillRect(dc, Rect(x + b div 4, y + b div 2 - 1, x + b - b div 4, y + b div 2 + 1), brush);
+    DeleteObject(brush);
+  end;
+  // chữ
+  n := GetWindowTextW(h, @buf[0], Length(buf));
+  f := HFONT(SendMessage(h, WM_GETFONT, 0, 0));
+  oldF := 0;
+  if f <> 0 then
+    oldF := SelectObject(dc, f);
+  SetBkMode(dc, TRANSPARENT);
+  c := FindControl(h);
+  if not en then
+    SetTextColor(dc, Rgb(ClrMuted))
+  else if (c <> nil) and (c.Font.Color <> clDefault) and (c.Font.Color <> clWindowText) then
+    SetTextColor(dc, Rgb(c.Font.Color))
+  else
+    SetTextColor(dc, Rgb(ClrText));
+  tr := Rect(x + b + MulDiv(b, 45, 100), cr.Top, cr.Right, cr.Bottom);
+  DrawTextW(dc, @buf[0], n, tr, DT_SINGLELINE or DT_VCENTER or DT_LEFT or DT_HIDEPREFIX);
+  if oldF <> 0 then
+    SelectObject(dc, oldF);
+end;
+
+function CheckProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM): LRESULT;
+var
+  ps: TPaintStruct;
+  dc: HDC;
+begin
+  case uMsg of
+    WM_PAINT:
+      begin
+        dc := BeginPaint(h, ps);
+        try
+          PaintCheck(h, dc);
+        finally
+          EndPaint(h, ps);
+        end;
+        Result := 0;
+      end;
+    WM_ERASEBKGND:
+      Result := 1;
+    WM_MOUSEMOVE:
+      begin
+        if not IsHot(h) then
+        begin
+          TrackLeave(h);
+          InvalidateRect(h, nil, False);
+        end;
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+    WM_MOUSELEAVE_:
+      begin
+        RemoveProp(h, PROP_HOT);
+        InvalidateRect(h, nil, False);
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+    // nút Windows tự vẽ ngay khi đổi trạng thái (không qua WM_PAINT) → vẽ lại kiểu mới ngay sau đó
+    BM_SETCHECK_, BM_SETSTATE_, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_LBUTTONDBLCLK, WM_KEYDOWN, WM_KEYUP,
+    WM_SETFOCUS, WM_KILLFOCUS, WM_ENABLE, WM_SETTEXT, WM_UPDATEUISTATE_, WM_CAPTURECHANGED:
+      begin
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+        if IsWindow(h) then
+        begin
+          InvalidateRect(h, nil, False);
+          UpdateWindow(h);
+        end;
+      end;
+  else
+    Result := DefSubclassProc(h, uMsg, wP, lP);
+  end;
+end;
+
 function SkinProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM; uId: UINT_PTR; dwRef: DWORD_PTR): LRESULT; stdcall;
 begin
   if uMsg = WM_NCDESTROY then
@@ -528,6 +882,7 @@ begin
     RemoveWindowSubclass(h, SUBCLASSPROC(@SkinProc), uId);
     RemoveProp(h, PROP_SKIN);
     RemoveProp(h, PROP_HOT);
+    RemoveProp(h, PROP_HOTTAB);
     Exit(DefSubclassProc(h, uMsg, wP, lP));
   end;
   try
@@ -535,6 +890,8 @@ begin
       K_EDIT: Result := EditProc(h, uMsg, wP, lP);
       K_COMBO: Result := ComboProc(h, uMsg, wP, lP);
       K_UPDOWN: Result := UpDownProc(h, uMsg, wP, lP);
+      K_TAB: Result := TabProc(h, uMsg, wP, lP);
+      K_CHECK: Result := CheckProc(h, uMsg, wP, lP);
     else
       Result := DefSubclassProc(h, uMsg, wP, lP);
     end;
@@ -553,6 +910,8 @@ begin
   SetWindowSubclass(h, SUBCLASSPROC(@SkinProc), 1, Kind);
   if Kind = K_EDIT then
     SetWindowPos(h, 0, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOZORDER or SWP_NOACTIVATE or SWP_FRAMECHANGED)
+  else if Kind = K_UPDOWN then
+    FitUpDownNow(h)
   else
     InvalidateRect(h, nil, True);
 end;
@@ -584,7 +943,15 @@ begin
       end;
     end
     else if (c is TCustomComboBox) and not InPlaceEditor(c) then
-      Attach(TWinControl(c).Handle, K_COMBO);
+      Attach(TWinControl(c).Handle, K_COMBO)
+    else if (c is TCustomTabControl) and
+      ((GetWindowLong(TWinControl(c).Handle, GWL_STYLE) and (TCS_BOTTOM_ or TCS_VERTICAL_)) = 0) then
+      Attach(TWinControl(c).Handle, K_TAB)
+    else if (c is TCustomCheckBox) and not InPlaceEditor(c) and
+      ((GetWindowLong(TWinControl(c).Handle, GWL_STYLE) and BS_PUSHLIKE_) = 0) and
+      ((GetWindowLong(TWinControl(c).Handle, GWL_STYLE) and $F) in [BS_CHECKBOX, BS_AUTOCHECKBOX, BS_3STATE, BS_AUTO3STATE,
+        BS_RADIOBUTTON, BS_AUTORADIOBUTTON]) then
+      Attach(TWinControl(c).Handle, K_CHECK);
     if TWinControl(c).ControlCount > 0 then
       SkinTree(TWinControl(c));
   end;
