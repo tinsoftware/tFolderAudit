@@ -770,7 +770,7 @@ msgstr "Find duplicates"
 msgid "Tìm file trùng nội dung trong kết quả quét hiện tại (chỉ đọc file)"
 msgstr "Find files with identical content in the current scan (reads files only)"
 
-#: src/tfa_duppanel.pas:359 src/tfa_main.pas:515 src/tfa_secpanel.pas:379 src/tfa_server.pas:1538
+#: src/tfa_duppanel.pas:359 src/tfa_main.pas:515 src/tfa_secpanel.pas:379 src/tfa_server.pas:1559
 msgid "Dừng"
 msgstr "Stop"
 
@@ -1350,7 +1350,7 @@ msgstr "Choose quarantine folder"
 msgid "Xuất báo cáo – "
 msgstr "Export report – "
 
-#: src/tfa_exportform.pas:100 src/tfa_server.pas:1695 src/tfa_server.pas:1767
+#: src/tfa_exportform.pas:100 src/tfa_server.pas:1716 src/tfa_server.pas:1788
 msgid "Thư mục báo cáo"
 msgstr "Report folder"
 
@@ -1358,7 +1358,7 @@ msgstr "Report folder"
 msgid "%s · %s file · %s thư mục"
 msgstr "%s · %s files · %s folders"
 
-#: src/tfa_exportform.pas:111 src/tfa_main.pas:450 src/tfa_server.pas:1127
+#: src/tfa_exportform.pas:111 src/tfa_main.pas:450 src/tfa_server.pas:1148
 msgid "Hồ sơ báo cáo"
 msgstr "Report profile"
 
@@ -1430,7 +1430,7 @@ msgstr "Preview:"
 msgid "Lưu vào thư mục"
 msgstr "Save to folder"
 
-#: src/tfa_exportform.pas:205 src/tfa_profileform.pas:204 src/tfa_server.pas:1130
+#: src/tfa_exportform.pas:205 src/tfa_profileform.pas:204 src/tfa_server.pas:1151
 msgid "Chọn…"
 msgstr "Browse…"
 
@@ -1502,7 +1502,7 @@ msgstr "Includes: "
 msgid "Hồ sơ này chưa có nhóm dữ liệu – thêm ở Sửa hồ sơ… › Nhóm dữ liệu"
 msgstr "This profile has no data groups – add them in Edit profile… › Data groups"
 
-#: src/tfa_exportform.pas:432 src/tfa_exportform.pas:449 src/tfa_mkdir.pas:1626 src/tfa_server.pas:944
+#: src/tfa_exportform.pas:432 src/tfa_exportform.pas:449 src/tfa_mkdir.pas:1626 src/tfa_server.pas:965
 msgid "Báo cáo"
 msgstr "Report"
 
@@ -1682,7 +1682,7 @@ msgstr "Unbranded report (no name, logo or footer of "
 msgid "Mẫu dùng được: "
 msgstr "Available placeholders: "
 
-#: src/tfa_headform.pas:162 src/tfa_server.pas:1084 src/tfa_server.pas:1149 src/tfa_server.pas:1690
+#: src/tfa_headform.pas:162 src/tfa_server.pas:1105 src/tfa_server.pas:1170 src/tfa_server.pas:1711
 msgid "Lưu"
 msgstr "Save"
 
@@ -2210,7 +2210,7 @@ msgstr "By file age"
 msgid "File lớn nhất"
 msgstr "Largest files"
 
-#: src/tfa_main.pas:604 src/tfa_server.pas:991
+#: src/tfa_main.pas:604 src/tfa_server.pas:1012
 msgid "Trùng lặp"
 msgstr "Duplicates"
 
@@ -2222,7 +2222,7 @@ msgstr "Inaccessible"
 msgid "Phân quyền"
 msgstr "Permissions"
 
-#: src/tfa_main.pas:613 src/tfa_server.pas:989 src/tfa_server.pas:1134
+#: src/tfa_main.pas:613 src/tfa_server.pas:1010 src/tfa_server.pas:1155
 msgid "Bảo mật"
 msgstr "Security"
 
@@ -2574,7 +2574,7 @@ msgstr "Created"
 msgid "Không tạo được"
 msgstr "Failed"
 
-#: src/tfa_mkdir.pas:220 src/tfa_server.pas:1363
+#: src/tfa_mkdir.pas:220 src/tfa_server.pas:1384
 msgid "Lỗi"
 msgstr "Error"
 
@@ -3454,7 +3454,7 @@ msgstr "no access"
 msgid "Toàn quyền"
 msgstr "Full control"
 
-#: src/tfa_perm.pas:282 src/tfa_server.pas:1589
+#: src/tfa_perm.pas:282 src/tfa_server.pas:1610
 msgid "Sửa"
 msgstr "Modify"
 
@@ -5194,7 +5194,7 @@ msgstr " (copy)"
 msgid "Cần giữ lại ít nhất một hồ sơ."
 msgstr "At least one profile must be kept."
 
-#: src/tfa_profileform.pas:809 src/tfa_server.pas:1590
+#: src/tfa_profileform.pas:809 src/tfa_server.pas:1611
 msgid "Xoá"
 msgstr "Delete"
 
@@ -5910,7 +5910,7 @@ msgstr "Read BitLocker, Shadow Copy, quotas and SMB shares of the volume / serve
 msgid "Chia sẻ && quyền thực tế"
 msgstr "Shares && effective access"
 
-#: src/tfa_secpanel.pas:1041 src/tfa_secpanel.pas:1254 src/tfa_server.pas:993 src/tfa_server.pas:1135
+#: src/tfa_secpanel.pas:1041 src/tfa_secpanel.pas:1254 src/tfa_server.pas:1014 src/tfa_server.pas:1156
 msgid "File đang mở"
 msgstr "Open files"
 
@@ -5922,7 +5922,7 @@ msgstr "SMB sessions"
 msgid "Ứng dụng giữ file"
 msgstr "Apps holding files"
 
-#: src/tfa_secpanel.pas:1061 src/tfa_secpanel.pas:1072 src/tfa_server.pas:1645 src/tfa_vol.pas:1847
+#: src/tfa_secpanel.pas:1061 src/tfa_secpanel.pas:1072 src/tfa_server.pas:1666 src/tfa_vol.pas:1847
 msgid "File"
 msgstr "File"
 
@@ -6058,7 +6058,7 @@ msgstr "none"
 msgid "%d bản · %s → %s · %s / %s"
 msgstr "%d copies · %s → %s · %s / %s"
 
-#: src/tfa_secpanel.pas:1306 src/tfa_server.pas:1694 src/tfa_server.pas:1766 src/tfa_vol.pas:1717
+#: src/tfa_secpanel.pas:1306 src/tfa_server.pas:1715 src/tfa_server.pas:1787 src/tfa_vol.pas:1717
 msgid "không giới hạn"
 msgstr "unlimited"
 
@@ -6186,423 +6186,423 @@ msgstr "Done"
 msgid "mã thoát"
 msgstr "exit code"
 
-#: src/tfa_server.pas:941
+#: src/tfa_server.pas:962
 msgid "Bản máy chủ · lịch quét & báo cáo qua web"
 msgstr "Server edition · scheduled scans & web reports"
 
-#: src/tfa_server.pas:943 src/tfa_server.pas:1527 src/tfa_server.pas:1565
+#: src/tfa_server.pas:964 src/tfa_server.pas:1548 src/tfa_server.pas:1586
 msgid "Tổng quan"
 msgstr "Overview"
 
-#: src/tfa_server.pas:943 src/tfa_server.pas:1450 src/tfa_server.pas:1540 src/tfa_server.pas:1545
+#: src/tfa_server.pas:964 src/tfa_server.pas:1471 src/tfa_server.pas:1561 src/tfa_server.pas:1566
 msgid "Công việc"
 msgstr "Jobs"
 
-#: src/tfa_server.pas:944 src/tfa_server.pas:1681 src/tfa_server.pas:1700
+#: src/tfa_server.pas:965 src/tfa_server.pas:1702 src/tfa_server.pas:1721
 msgid "Cài đặt"
 msgstr "Settings"
 
-#: src/tfa_server.pas:945
+#: src/tfa_server.pas:966
 msgid "Đăng xuất"
 msgstr "Sign out"
 
-#: src/tfa_server.pas:947
+#: src/tfa_server.pas:968
 msgid " · Nhà phát triển "
 msgstr " · Developer "
 
-#: src/tfa_server.pas:948
+#: src/tfa_server.pas:969
 msgid "Chỉ đọc vùng dữ liệu – không sửa, xoá hay đổi quyền file."
 msgstr "Read-only on data – never modifies, deletes or changes file permissions."
 
-#: src/tfa_server.pas:954 src/tfa_server.pas:1529
+#: src/tfa_server.pas:975 src/tfa_server.pas:1550
 msgid "đang chạy"
 msgstr "running"
 
-#: src/tfa_server.pas:956
+#: src/tfa_server.pas:977
 msgid "xong"
 msgstr "done"
 
-#: src/tfa_server.pas:958
+#: src/tfa_server.pas:979
 msgid "đã dừng"
 msgstr "stopped"
 
-#: src/tfa_server.pas:960
+#: src/tfa_server.pas:981
 msgid "chưa chạy"
 msgstr "not run yet"
 
-#: src/tfa_server.pas:962
+#: src/tfa_server.pas:983
 msgid "lỗi (mã %d)"
 msgstr "error (code %d)"
 
-#: src/tfa_server.pas:990
+#: src/tfa_server.pas:1011
 msgid "Bảo mật CSV"
 msgstr "Security CSV"
 
-#: src/tfa_server.pas:992
+#: src/tfa_server.pas:1013
 msgid "Trùng lặp CSV"
 msgstr "Duplicates CSV"
 
-#: src/tfa_server.pas:995
+#: src/tfa_server.pas:1016
 msgid "Nhật ký"
 msgstr "Log"
 
-#: src/tfa_server.pas:1070 src/tfa_server.pas:1070 src/tfa_server.pas:1074
+#: src/tfa_server.pas:1091 src/tfa_server.pas:1091 src/tfa_server.pas:1095
 msgid "Đăng nhập"
 msgstr "Sign in"
 
-#: src/tfa_server.pas:1072
+#: src/tfa_server.pas:1093
 msgid "Mật khẩu quản trị"
 msgstr "Admin password"
 
-#: src/tfa_server.pas:1079 src/tfa_server.pas:1079
+#: src/tfa_server.pas:1100 src/tfa_server.pas:1100
 msgid "Thiết lập lần đầu"
 msgstr "First-time setup"
 
-#: src/tfa_server.pas:1080
+#: src/tfa_server.pas:1101
 msgid "Đặt mật khẩu quản trị cho giao diện web (ít nhất 8 ký tự). Có thể đặt sẵn bằng biến môi trường TFA_PASSWORD."
 msgstr "Set the admin password for the web interface (at least 8 characters). It can also be preset with the TFA_PASSWORD environment variable."
 
-#: src/tfa_server.pas:1082
+#: src/tfa_server.pas:1103
 msgid "Mật khẩu"
 msgstr "Password"
 
-#: src/tfa_server.pas:1083
+#: src/tfa_server.pas:1104
 msgid "Nhập lại mật khẩu"
 msgstr "Confirm password"
 
-#: src/tfa_server.pas:1110
+#: src/tfa_server.pas:1131
 msgid "(mặc định)"
 msgstr "(default)"
 
-#: src/tfa_server.pas:1122
+#: src/tfa_server.pas:1143
 msgid "Thêm công việc quét"
 msgstr "Add scan job"
 
-#: src/tfa_server.pas:1122
+#: src/tfa_server.pas:1143
 msgid "Sửa công việc"
 msgstr "Edit job"
 
-#: src/tfa_server.pas:1126
+#: src/tfa_server.pas:1147
 msgid "Tên công việc"
 msgstr "Job name"
 
-#: src/tfa_server.pas:1128
+#: src/tfa_server.pas:1149
 msgid "Thư mục cần quét"
 msgstr "Folder to scan"
 
-#: src/tfa_server.pas:1131
+#: src/tfa_server.pas:1152
 msgid "Vùng dữ liệu được phép: "
 msgstr "Allowed data areas: "
 
-#: src/tfa_server.pas:1132
+#: src/tfa_server.pas:1153
 msgid "Báo cáo cần tạo"
 msgstr "Reports to create"
 
-#: src/tfa_server.pas:1133
+#: src/tfa_server.pas:1154
 msgid "Dung lượng HTML"
 msgstr "Storage HTML"
 
-#: src/tfa_server.pas:1134
+#: src/tfa_server.pas:1155
 msgid "kèm phân quyền"
 msgstr "with permissions"
 
-#: src/tfa_server.pas:1134
+#: src/tfa_server.pas:1155
 msgid "Bảo mật – kiểm tra sâu"
 msgstr "Security – deep check"
 
-#: src/tfa_server.pas:1135
+#: src/tfa_server.pas:1156
 msgid "File trùng lặp"
 msgstr "Duplicate files"
 
-#: src/tfa_server.pas:1136
+#: src/tfa_server.pas:1157
 msgid "Lịch chạy"
 msgstr "Schedule"
 
-#: src/tfa_server.pas:1137
+#: src/tfa_server.pas:1158
 msgid "Thủ công (bấm Chạy ngay)"
 msgstr "Manual (click Run now)"
 
-#: src/tfa_server.pas:1137
+#: src/tfa_server.pas:1158
 msgid "Mỗi giờ"
 msgstr "Hourly"
 
-#: src/tfa_server.pas:1137
+#: src/tfa_server.pas:1158
 msgid "Hằng ngày"
 msgstr "Daily"
 
-#: src/tfa_server.pas:1138
+#: src/tfa_server.pas:1159
 msgid "Hằng tuần"
 msgstr "Weekly"
 
-#: src/tfa_server.pas:1138
+#: src/tfa_server.pas:1159
 msgid "Hằng tháng"
 msgstr "Monthly"
 
-#: src/tfa_server.pas:1139
+#: src/tfa_server.pas:1160
 msgid "Giờ chạy"
 msgstr "Run time"
 
-#: src/tfa_server.pas:1140
+#: src/tfa_server.pas:1161
 msgid "Ngày trong tháng (hằng tháng)"
 msgstr "Day of month (monthly)"
 
-#: src/tfa_server.pas:1141
+#: src/tfa_server.pas:1162
 msgid "Thứ trong tuần (hằng tuần)"
 msgstr "Days of week (weekly)"
 
-#: src/tfa_server.pas:1144
+#: src/tfa_server.pas:1165
 msgid "Giữ lại (số lần chạy gần nhất)"
 msgstr "Keep (most recent runs)"
 
-#: src/tfa_server.pas:1146
+#: src/tfa_server.pas:1167
 msgid "Tham số dòng lệnh thêm (tuỳ chọn)"
 msgstr "Extra command-line options (optional)"
 
-#: src/tfa_server.pas:1148
+#: src/tfa_server.pas:1169
 msgid "Bật lịch chạy"
 msgstr "Schedule enabled"
 
-#: src/tfa_server.pas:1153
+#: src/tfa_server.pas:1174
 msgid "(vùng dữ liệu)"
 msgstr "(data areas)"
 
-#: src/tfa_server.pas:1183
+#: src/tfa_server.pas:1204
 msgid "Không có thư mục này"
 msgstr "Folder not found"
 
-#: src/tfa_server.pas:1269 src/tfa_server.pas:1500
+#: src/tfa_server.pas:1290 src/tfa_server.pas:1521
 msgid "Mật khẩu cần ít nhất 8 ký tự."
 msgstr "Password must be at least 8 characters."
 
-#: src/tfa_server.pas:1271 src/tfa_server.pas:1502
+#: src/tfa_server.pas:1292 src/tfa_server.pas:1523
 msgid "Hai lần nhập không khớp."
 msgstr "The two entries do not match."
 
-#: src/tfa_server.pas:1301
+#: src/tfa_server.pas:1322
 msgid "Sai mật khẩu."
 msgstr "Wrong password."
 
-#: src/tfa_server.pas:1363
+#: src/tfa_server.pas:1384
 msgid "Yêu cầu không hợp lệ (hết phiên?) – tải lại trang."
 msgstr "Invalid request (session expired?) – reload the page."
 
-#: src/tfa_server.pas:1443
+#: src/tfa_server.pas:1464
 msgid "Cần đặt tên công việc."
 msgstr "Please enter a job name."
 
-#: src/tfa_server.pas:1445
+#: src/tfa_server.pas:1466
 msgid "Thư mục phải nằm trong vùng dữ liệu được phép."
 msgstr "The folder must be inside an allowed data area."
 
-#: src/tfa_server.pas:1447
+#: src/tfa_server.pas:1468
 msgid "Không tìm thấy thư mục: "
 msgstr "Folder not found: "
 
-#: src/tfa_server.pas:1498
+#: src/tfa_server.pas:1519
 msgid "Mật khẩu hiện tại không đúng."
 msgstr "Current password is incorrect."
 
-#: src/tfa_server.pas:1528
+#: src/tfa_server.pas:1549
 msgid "công việc quét"
 msgstr "scan jobs"
 
-#: src/tfa_server.pas:1529
+#: src/tfa_server.pas:1550
 msgid "rảnh"
 msgstr "idle"
 
-#: src/tfa_server.pas:1530
+#: src/tfa_server.pas:1551
 msgid "trạng thái"
 msgstr "status"
 
-#: src/tfa_server.pas:1530
+#: src/tfa_server.pas:1551
 msgid "%d chờ"
 msgstr "%d queued"
 
-#: src/tfa_server.pas:1531
+#: src/tfa_server.pas:1552
 msgid "giờ máy chủ"
 msgstr "server time"
 
-#: src/tfa_server.pas:1536
+#: src/tfa_server.pas:1557
 msgid "Đang chạy: "
 msgstr "Running: "
 
-#: src/tfa_server.pas:1537
+#: src/tfa_server.pas:1558
 msgid "Bắt đầu "
 msgstr "Started "
 
-#: src/tfa_server.pas:1538
+#: src/tfa_server.pas:1559
 msgid "Dừng công việc đang chạy?"
 msgstr "Stop the running job?"
 
-#: src/tfa_server.pas:1542 src/tfa_server.pas:1593 src/tfa_server.pas:1669
+#: src/tfa_server.pas:1563 src/tfa_server.pas:1614 src/tfa_server.pas:1690
 msgid "Chưa có công việc nào."
 msgstr "No jobs yet."
 
-#: src/tfa_server.pas:1542 src/tfa_server.pas:1572
+#: src/tfa_server.pas:1563 src/tfa_server.pas:1593
 msgid "Thêm công việc"
 msgstr "Add job"
 
-#: src/tfa_server.pas:1545 src/tfa_server.pas:1574
+#: src/tfa_server.pas:1566 src/tfa_server.pas:1595
 msgid "Lịch"
 msgstr "Schedule"
 
-#: src/tfa_server.pas:1546
+#: src/tfa_server.pas:1567
 msgid "Lần chạy gần nhất"
 msgstr "Last run"
 
-#: src/tfa_server.pas:1546
+#: src/tfa_server.pas:1567
 msgid "Lần tới"
 msgstr "Next run"
 
-#: src/tfa_server.pas:1554 src/tfa_server.pas:1587
+#: src/tfa_server.pas:1575 src/tfa_server.pas:1608
 msgid "lịch đang tắt"
 msgstr "schedule off"
 
-#: src/tfa_server.pas:1555
+#: src/tfa_server.pas:1576
 msgid "đang chờ"
 msgstr "queued"
 
-#: src/tfa_server.pas:1557
+#: src/tfa_server.pas:1578
 msgid "Chạy ngay"
 msgstr "Run now"
 
-#: src/tfa_server.pas:1572
+#: src/tfa_server.pas:1593
 msgid "Công việc quét"
 msgstr "Scan jobs"
 
-#: src/tfa_server.pas:1574
+#: src/tfa_server.pas:1595
 msgid "Giữ"
 msgstr "Keep"
 
-#: src/tfa_server.pas:1582
+#: src/tfa_server.pas:1603
 msgid "phân quyền"
 msgstr "permissions"
 
-#: src/tfa_server.pas:1583
+#: src/tfa_server.pas:1604
 msgid "bảo mật"
 msgstr "security"
 
-#: src/tfa_server.pas:1583
+#: src/tfa_server.pas:1604
 msgid " (sâu)"
 msgstr " (deep)"
 
-#: src/tfa_server.pas:1584
+#: src/tfa_server.pas:1605
 msgid "trùng lặp"
 msgstr "duplicates"
 
-#: src/tfa_server.pas:1585
+#: src/tfa_server.pas:1606
 msgid "file đang mở"
 msgstr "open files"
 
-#: src/tfa_server.pas:1586
+#: src/tfa_server.pas:1607
 msgid "(hồ sơ mặc định)"
 msgstr "(default profile)"
 
-#: src/tfa_server.pas:1589
+#: src/tfa_server.pas:1610
 msgid "Lịch sử"
 msgstr "History"
 
-#: src/tfa_server.pas:1590
+#: src/tfa_server.pas:1611
 msgid "Xoá công việc này? (báo cáo đã tạo vẫn giữ)"
 msgstr "Delete this job? (existing reports are kept)"
 
-#: src/tfa_server.pas:1641
+#: src/tfa_server.pas:1662
 msgid "Chưa có lần chạy nào."
 msgstr "No runs yet."
 
-#: src/tfa_server.pas:1644
+#: src/tfa_server.pas:1665
 msgid "Lần chạy"
 msgstr "Run"
 
-#: src/tfa_server.pas:1644
+#: src/tfa_server.pas:1665
 msgid "Kết quả"
 msgstr "Result"
 
-#: src/tfa_server.pas:1645
+#: src/tfa_server.pas:1666
 msgid "Thời gian"
 msgstr "Duration"
 
-#: src/tfa_server.pas:1661
+#: src/tfa_server.pas:1682
 msgid "Xem cả %d lần chạy"
 msgstr "View all %d runs"
 
-#: src/tfa_server.pas:1682
+#: src/tfa_server.pas:1703
 msgid "Đã lưu."
 msgstr "Saved."
 
-#: src/tfa_server.pas:1685
+#: src/tfa_server.pas:1706
 msgid "Ngôn ngữ"
 msgstr "Language"
 
-#: src/tfa_server.pas:1687
+#: src/tfa_server.pas:1708
 msgid "Đổi mật khẩu"
 msgstr "Change password"
 
-#: src/tfa_server.pas:1687
+#: src/tfa_server.pas:1708
 msgid "Mật khẩu hiện tại"
 msgstr "Current password"
 
-#: src/tfa_server.pas:1688
+#: src/tfa_server.pas:1709
 msgid "Mật khẩu mới"
 msgstr "New password"
 
-#: src/tfa_server.pas:1689
+#: src/tfa_server.pas:1710
 msgid "Nhập lại"
 msgstr "Confirm"
 
-#: src/tfa_server.pas:1691
+#: src/tfa_server.pas:1712
 msgid "Máy chủ"
 msgstr "Server"
 
-#: src/tfa_server.pas:1692
+#: src/tfa_server.pas:1713
 msgid "Phiên bản"
 msgstr "Version"
 
-#: src/tfa_server.pas:1693
+#: src/tfa_server.pas:1714
 msgid "Vùng dữ liệu (chỉ đọc)"
 msgstr "Data areas (read-only)"
 
-#: src/tfa_server.pas:1696 src/tfa_server.pas:1768
+#: src/tfa_server.pas:1717 src/tfa_server.pas:1789
 msgid "Cấu hình"
 msgstr "Configuration"
 
-#: src/tfa_server.pas:1697
+#: src/tfa_server.pas:1718
 msgid "Chạy từ"
 msgstr "Running since"
 
-#: src/tfa_server.pas:1698
+#: src/tfa_server.pas:1719
 msgid "Truy cập từ Internet: đặt sau reverse proxy HTTPS của NAS (Synology: Control Panel › Login Portal › Advanced › Reverse Proxy)."
 msgstr "Access from the Internet: put it behind the NAS HTTPS reverse proxy (Synology: Control Panel › Login Portal › Advanced › Reverse Proxy)."
 
-#: src/tfa_server.pas:1703
+#: src/tfa_server.pas:1724
 msgid "Không có trang này."
 msgstr "Page not found."
 
-#: src/tfa_server.pas:1703
+#: src/tfa_server.pas:1724
 msgid "Về Tổng quan"
 msgstr "Back to Overview"
 
-#: src/tfa_server.pas:1764
+#: src/tfa_server.pas:1785
 msgid "bản máy chủ"
 msgstr "server edition"
 
-#: src/tfa_server.pas:1765
+#: src/tfa_server.pas:1786
 msgid "Giao diện web"
 msgstr "Web interface"
 
-#: src/tfa_server.pas:1765
+#: src/tfa_server.pas:1786
 msgid "máy chủ"
 msgstr "server"
 
-#: src/tfa_server.pas:1766
+#: src/tfa_server.pas:1787
 msgid "Vùng dữ liệu"
 msgstr "Data areas"
 
-#: src/tfa_server.pas:1770
+#: src/tfa_server.pas:1791
 msgid "Chưa có mật khẩu – mở giao diện web để đặt (hoặc đặt biến TFA_PASSWORD)."
 msgstr "No password yet – open the web interface to set one (or set TFA_PASSWORD)."
 
-#: src/tfa_server.pas:1784
+#: src/tfa_server.pas:1805
 msgid "Lỗi máy chủ web: "
 msgstr "Web server error: "
 

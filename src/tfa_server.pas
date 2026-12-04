@@ -912,7 +912,28 @@ const
     '.st{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;color:#fff;white-space:nowrap}' +
     '.st.ok{background:var(--ok)}.st.er{background:var(--dg)}.st.run{background:var(--pr)}.st.no{background:#94A3B8}.st.wn{background:var(--wn)}' +
     'label{display:block;font-weight:600;color:var(--ink);margin:12px 0 4px}input[type=text],input[type=password],input[type=number],input[type=time],select,textarea' +
-    '{width:100%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:8px;font:15px "Exo 2",sans-serif;background:#fff}' +
+    '{width:100%;height:42px;padding:8px 12px;border:1px solid #CBD5E1;border-radius:10px;font:15px "Exo 2",sans-serif;color:var(--ink);' +
+    'background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05);transition:border-color .15s,box-shadow .15s}' +
+    'textarea{height:auto}input:hover,select:hover,textarea:hover{border-color:#94A3B8}' +
+    'input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pr);box-shadow:0 0 0 3px rgba(37,99,235,.18)}' +
+    // ô chọn xổ xuống: bỏ kiểu mặc định của trình duyệt, mũi tên chevron mảnh cùng tông màu
+    'select{-webkit-appearance:none;-moz-appearance:none;appearance:none;cursor:pointer;padding-right:38px;' +
+    'background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 height=%2716%27 viewBox=%270 0 24 24%27 ' +
+    'fill=%27none%27 stroke=%27%2364748B%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27m6 9 6 6 6-6%27/%3E%3C/svg%3E")' +
+    ' no-repeat right 12px center}select:focus{background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2716%27 ' +
+    'height=%2716%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%232563EB%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 ' +
+    'stroke-linejoin=%27round%27%3E%3Cpath d=%27m18 15-6-6-6 6%27/%3E%3C/svg%3E")}select::-ms-expand{display:none}' +
+    'option{font:15px "Exo 2",sans-serif;color:var(--ink)}input[type=time]::-webkit-calendar-picker-indicator{opacity:.55;cursor:pointer}' +
+    'input[type=checkbox]{width:17px;height:17px;accent-color:var(--pr);cursor:pointer;margin:0}' +
+    // Chrome / Edge 135+: tự vẽ cả danh sách xổ xuống (trình duyệt khác giữ danh sách của hệ điều hành)
+    '@supports (appearance:base-select){select,::picker(select){appearance:base-select}select::picker-icon{display:none}' +
+    '::picker(select){border:1px solid var(--ln);border-radius:12px;padding:6px;margin-top:6px;background:#fff;' +
+    'box-shadow:0 12px 32px rgba(15,23,42,.16);max-height:320px}' +
+    'select option{padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--ink)}' +
+    'select option:hover,select option:focus-visible{background:var(--sf);outline:none}' +
+    'select option:checked{background:#EFF6FF;color:var(--pr);font-weight:600}select option::checkmark{display:none}' +
+    'select{display:flex;align-items:center}select selectedcontent{display:block;flex:1;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}' +
+    '.row .btn{height:42px}' +
     '.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1 1 220px}.chk{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}' +
     '.chk label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}.note{color:var(--mu);font-size:13px}' +
     '.err{background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;border-radius:8px;padding:8px 12px;margin-bottom:12px}' +
