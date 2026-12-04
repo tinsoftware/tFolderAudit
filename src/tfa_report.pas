@@ -185,6 +185,10 @@ function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldC
 function HasNestedUnits(const U: TUnitRowArray): Boolean;
 procedure WriteUnitsCsv(const U: TUnitRowArray; const FileName: string; Sep: Char);
 function BuildReport(Root: TDirNode; Prof: TReportProfile; const AInfo: TScanInfo): TReport;
+{ xuất nhiều báo cáo từ một lần quét (tách theo đơn vị): đọc quyền một lần cho mọi báo cáo kết hợp.
+  Begin trước báo cáo đầy đủ (đủ mọi đơn vị) – các báo cáo sau dùng lại, chỉ lọc theo phạm vi của mình. }
+procedure ComboCacheBegin;
+procedure ComboCacheEnd;
 { phân tích nhiều chiều: hàng = đơn vị (nếu có) hoặc thư mục cấp 1 }
 procedure ComputeCross(Root: TDirNode; const Units: TUnitRowArray; RefDate: TDateTime; MaxCols: Integer;
   out Cats, Ages: TCrossTab);
@@ -1524,6 +1528,46 @@ begin
   R.Combo := c;
 end;
 
+var
+  GCacheOn, GCacheHas: Boolean;
+  GCache: TComboData;
+
+procedure ComboCacheBegin;
+begin
+  GCacheOn := True;
+  GCacheHas := False;
+  GCache := Default(TComboData);
+end;
+
+procedure ComboCacheEnd;
+begin
+  GCacheOn := False;
+  GCacheHas := False;
+  GCache := Default(TComboData);
+end;
+
+{ bản sao từ bộ nhớ đệm: chỉ giữ đơn vị của báo cáo này (theo thứ tự bảng đơn vị) }
+function ComboFromCache(R: TReport): TComboData;
+var
+  i, k, n: Integer;
+begin
+  Result := GCache;
+  Result.Rows := Copy(GCache.Rows, 0, Length(GCache.Rows));
+  Result.Units := nil;
+  SetLength(Result.Units, Length(GCache.Units));
+  n := 0;
+  for i := 0 to High(R.Units) do
+    if (not R.Units[i].IsRest) and (not R.Units[i].Missing) and (R.Units[i].Dir <> nil) then
+      for k := 0 to High(GCache.Units) do
+        if SameText(GCache.Units[k].Rel, NormRel(R.Units[i].Name)) then
+        begin
+          Result.Units[n] := GCache.Units[k];
+          Inc(n);
+          Break;
+        end;
+  SetLength(Result.Units, n);
+end;
+
 procedure ComputeComboFor(R: TReport; Root: TDirNode; Prof: TReportProfile);
 var
   opt: TPermOptions;
@@ -1548,7 +1592,19 @@ begin
         rels.Add(R.Units[i].Name);
         titles.Add(UnitLabel(R.Units[i]));
       end;
-    R.Combo := BuildCombo(Root, Root.Name, Prof.PermDepth, rels, titles, opt);
+    if GCacheOn and GCacheHas then
+      R.Combo := ComboFromCache(R)
+    else
+    begin
+      R.Combo := BuildCombo(Root, Root.Name, Prof.PermDepth, rels, titles, opt);
+      if GCacheOn and R.Combo.Has then
+      begin
+        GCache := R.Combo;   // bản gốc (chưa lọc phạm vi) – mảng được sao khi dùng lại
+        GCache.Rows := Copy(R.Combo.Rows, 0, Length(R.Combo.Rows));
+        GCache.Units := Copy(R.Combo.Units, 0, Length(R.Combo.Units));
+        GCacheHas := True;
+      end;
+    end;
     R.Combo.ProfileName := nm;
     // dung lượng đơn vị lấy đúng như bảng đơn vị (đã trừ đơn vị con nếu bật)
     k := 0;

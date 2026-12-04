@@ -45,6 +45,10 @@
   Carlito / Caladea); HTML thêm `StyleCss`. **Xem trước** = cùng mã `TPdfOut` ở chế độ ghi lệnh vẽ (`BuildPdfPreview` → `TPdfPreview`,
   không tạo file) → `TPdfPreviewView` vẽ lại (Windows nạp phông riêng `AddFontResourceEx FR_PRIVATE`; GTK: tên phông tận cùng là số
   phải thêm `,`). Sửa bố cục PDF thì xem trước tự đúng theo. Ma trận phân quyền: `tfa_permpreview` dựng lệnh vẽ riêng.
+- **Tách báo cáo theo đơn vị** (`tfa_split`: `RunExport` – mọi lần xuất báo cáo dung lượng của giao diện & dòng lệnh đi qua đây):
+  mỗi phần = hồ sơ sao chép với bảng ánh xạ chỉ gồm đơn vị đó (+ đơn vị con) và `UnitScope` (`PartProfile`); quyền đọc một lần
+  nhờ bộ nhớ đệm `ComboCacheBegin/End` trong `tfa_report` (báo cáo đầy đủ dựng trước, các phần lọc lại bằng `ScopeCombo`).
+  Hồ sơ lưu `SplitBy` / `SplitSummary`; tên file `{unit}`.
 - Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã

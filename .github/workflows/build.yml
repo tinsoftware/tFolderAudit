@@ -197,6 +197,18 @@ jobs:
           foreach ($k in '@page{size:420mm 297mm;margin:10mm', '#16A34A', 'Arial') {
             if ($t -notmatch [regex]::Escape($k)) { throw "HTML trình bày thiếu: $k" }
           }
+          # tách theo đơn vị: tổng hợp + mỗi đơn vị một báo cáo (dung lượng & phân quyền chỉ của đơn vị đó)
+          ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán = Phòng Kế toán | Văn phòng;Chung = Thư mục chung | Văn phòng" --with-perm --perm-depth 3 --split unit --html "out/split/BC_{unit}.html" --pdf "out/split/BC_{unit}.pdf" --no-history
+          if ($LASTEXITCODE -ne 0) { throw "--split unit mã thoát $LASTEXITCODE" }
+          foreach ($f in 'BC_Tổng hợp.html', 'BC_Phòng Kế toán.html', 'BC_Phòng Kế toán.pdf', 'BC_Thư mục chung.html') {
+            if (-not (Test-Path "out/split/$f")) { throw "Thiếu file tách: $f" }
+          }
+          $t = Get-Content "out/split/BC_Phòng Kế toán.html" -Raw -Encoding utf8
+          if ($t -notmatch 'Dung lượng &amp; phân quyền|Dung lượng & phân quyền') { throw 'Báo cáo riêng thiếu phần phân quyền' }
+          if ($t -match 'Thư mục chung') { throw 'Báo cáo Phòng Kế toán lẫn đơn vị khác' }
+          ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán = Phòng Kế toán | Văn phòng;Chung = Thư mục chung | Văn phòng" --split group --no-summary --html "out/split2/BC.html" --no-history
+          if (-not (Test-Path "out/split2/BC_Văn phòng.html")) { throw 'Thiếu báo cáo theo nhóm' }
+          if (Test-Path "out/split2/BC.html") { throw '--no-summary mà vẫn có báo cáo tổng hợp' }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit

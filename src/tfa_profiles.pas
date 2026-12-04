@@ -36,6 +36,8 @@ type
     UnitsRest: Boolean;     // thêm dòng "Phần còn lại" (dữ liệu không thuộc đơn vị nào)
     UnitsNet: Boolean;      // đơn vị nằm trong đơn vị khác: trừ dung lượng đơn vị con khỏi đơn vị cha
     UnitScope: Boolean;     // phạm vi báo cáo = chỉ các đơn vị đã ánh xạ (False = toàn bộ thư mục đã quét)
+    SplitBy: Integer;       // xuất tách file: 0 không · 1 mỗi đơn vị · 2 mỗi nhóm đơn vị (tfa_split)
+    SplitSummary: Boolean;  // khi tách: kèm báo cáo tổng hợp
     SecCross: Boolean;      // phân tích nhiều chiều: đơn vị × loại file, đơn vị × tuổi file
     SecCompare: Boolean;    // so sánh với lần quét trước (lịch sử lưu trên máy)
     SecPerm: Boolean;       // kết hợp dung lượng × phân quyền (đọc quyền tới PermDepth level – chỉ đọc)
@@ -122,7 +124,7 @@ function DefaultProfile: TReportProfile;
 implementation
 
 uses
-  tfa_fmt, tfa_sys, tfa_i18n;
+  Math, tfa_fmt, tfa_sys, tfa_i18n;
 
 var
   GConfigDir: string = '';
@@ -217,6 +219,8 @@ begin
   UnitsRest := True;
   UnitsNet := True;
   UnitScope := False;
+  SplitBy := 0;
+  SplitSummary := True;
   SecPerm := False;
   PermDepth := 2;
   PermProfile := '';
@@ -266,6 +270,8 @@ begin
   UnitsRest := Src.UnitsRest;
   UnitsNet := Src.UnitsNet;
   UnitScope := Src.UnitScope;
+  SplitBy := Src.SplitBy;
+  SplitSummary := Src.SplitSummary;
   SecPerm := Src.SecPerm;
   PermDepth := Src.PermDepth;
   PermProfile := Src.PermProfile;
@@ -321,6 +327,8 @@ begin
     SameText(Name, _('Tóm tắt cho lãnh đạo')) or SameText(Name, 'Tóm tắt cho lãnh đạo')) then {noi18n}
     UnitScope := True;
   UnitScope := Ini.ReadBool(Sec, 'UnitScope', UnitScope);
+  SplitBy := Max(0, Min(2, Ini.ReadInteger(Sec, 'SplitBy', SplitBy)));
+  SplitSummary := Ini.ReadBool(Sec, 'SplitSummary', SplitSummary);
   SecPerm := Ini.ReadBool(Sec, 'SecPerm', SecPerm);
   PermDepth := Ini.ReadInteger(Sec, 'PermDepth', PermDepth);
   PermProfile := Ini.ReadString(Sec, 'PermProfile', PermProfile);
@@ -374,6 +382,8 @@ begin
   Ini.WriteBool(Sec, 'UnitsRest', UnitsRest);
   Ini.WriteBool(Sec, 'UnitsNet', UnitsNet);
   Ini.WriteBool(Sec, 'UnitScope', UnitScope);
+  Ini.WriteInteger(Sec, 'SplitBy', SplitBy);
+  Ini.WriteBool(Sec, 'SplitSummary', SplitSummary);
   Ini.WriteBool(Sec, 'SecPerm', SecPerm);
   Ini.WriteInteger(Sec, 'PermDepth', PermDepth);
   Ini.WriteString(Sec, 'PermProfile', PermProfile);

@@ -15,8 +15,8 @@ procedure ShowExportDialog(AOwner: TComponent; Root: TDirNode; const Info: TScan
 implementation
 
 uses
-  Math, tfa_brand, tfa_fmt, tfa_ui, tfa_sys, tfa_html, tfa_pdf, tfa_cli, tfa_profileform, tfa_snapshot, tfa_styleform,
-  tfa_pdfview, tfa_style, tfa_i18n;
+  Math, StrUtils, tfa_brand, tfa_fmt, tfa_ui, tfa_sys, tfa_html, tfa_pdf, tfa_cli, tfa_profileform, tfa_snapshot, tfa_styleform,
+  tfa_pdfview, tfa_style, tfa_split, tfa_i18n;
 
 type
   { TExportForm }
@@ -33,6 +33,13 @@ type
     BtnOk, BtnCancel, BtnEditProf, BtnDir, BtnStyle: TTfaButton;
     View: TPdfPreviewView;
     Timer: TTimer;
+    CbSplit, CbPrev: TComboBox;
+    ChkSummary: TCheckBox;
+    LblPrev: TLabel;
+    FParts: TSplitParts;
+    procedure SplitChange(Sender: TObject);
+    procedure PrevChange(Sender: TObject);
+    procedure RefreshParts;
     procedure SchedulePreview;
     procedure TimerTick(Sender: TObject);
     procedure StyleClick(Sender: TObject);
@@ -142,8 +149,32 @@ begin
   ChkCsv.Caption := _('CSV (toàn bộ cây – mở bằng Excel)');
   ChkCsv.SetBounds(S(20), y + S(70), S(300), S(22));
   ChkCsv.Checked := Settings.FmtCsv;
+  // tách file theo đơn vị báo cáo (mỗi đơn vị / nhóm một báo cáo riêng)
+  AddLabel(_('Tách theo đơn vị báo cáo'), S(300), y);
+  CbSplit := TComboBox.Create(Self);
+  CbSplit.Parent := Self;
+  CbSplit.Style := csDropDownList;
+  CbSplit.SetBounds(S(300), y + S(22), w - S(320), S(26));
+  CbSplit.Items.Add(_('Không tách – một báo cáo'));
+  CbSplit.Items.Add(_('Mỗi đơn vị một báo cáo'));
+  CbSplit.Items.Add(_('Mỗi nhóm đơn vị một báo cáo'));
+  CbSplit.ItemIndex := 0;
+  CbSplit.Hint := _('Mỗi báo cáo riêng chỉ gồm thư mục của đơn vị (kể cả đơn vị con bên trong): dung lượng & phân quyền của riêng đơn vị đó');
+  CbSplit.ShowHint := True;
+  CbSplit.OnChange := @SplitChange;
+  ChkSummary := TCheckBox.Create(Self);
+  ChkSummary.Parent := Self;
+  ChkSummary.Caption := _('Kèm báo cáo tổng hợp');
+  ChkSummary.SetBounds(S(300), y + S(52), w - S(320), S(22));
+  ChkSummary.OnChange := @SplitChange;
+  LblPrev := AddLabel(_('Xem trước:'), S(300), y + S(84), False);
+  CbPrev := TComboBox.Create(Self);
+  CbPrev.Parent := Self;
+  CbPrev.Style := csDropDownList;
+  CbPrev.SetBounds(S(300) + LblPrev.Width + S(8), y + S(80), w - S(328) - LblPrev.Width, S(26));
+  CbPrev.OnChange := @PrevChange;
 
-  y := y + S(104);
+  y := y + S(116);
   AddLabel(_('Lưu vào thư mục'), S(20), y);
   EdDir := TEdit.Create(Self);
   EdDir.Parent := Self;
@@ -164,7 +195,7 @@ begin
   EdName.Parent := Self;
   EdName.SetBounds(S(20), y + S(22), w - S(40), S(26));
   EdName.Text := 'tFolderAudit_{name}_{date}';
-  AddLabel(_('Mẫu: {name} tên thư mục · {date} ngày · {time} giờ · {host} tên máy'), S(20), y + S(52), False);
+  AddLabel(_('Mẫu: {name} thư mục · {date} ngày · {time} giờ · {host} máy · {unit} đơn vị (khi tách)'), S(20), y + S(52), False);
 
   y := y + S(80);
   ChkOpen := TCheckBox.Create(Self);
@@ -205,6 +236,13 @@ begin
   Timer.OnTimer := @TimerTick;
 
   FillProfiles(Settings.LastProfile);
+  if SameText(GetEnvironmentVariable('TFA_DEMO'), 'exportsplit') and CbSplit.Enabled then   // ảnh chụp tài liệu
+  begin
+    CbSplit.ItemIndex := 1;
+    SplitChange(nil);
+    if CbPrev.Items.Count > 1 then
+      CbPrev.ItemIndex := 1;
+  end;
 end;
 
 procedure TExportForm.SchedulePreview;
@@ -218,6 +256,7 @@ end;
 procedure TExportForm.TimerTick(Sender: TObject);
 var
   pv: TObject;
+  pp: TReportProfile;
   err: string;
   info: TScanInfo;
 begin
@@ -228,7 +267,17 @@ begin
   info.Path := FRoot.FullPath;
   Screen.Cursor := crHourGlass;
   try
-    pv := MakeReportPreview(FProfiles[CbProfile.ItemIndex], FRoot, @info, err);
+    if (CbPrev.ItemIndex > 0) and (CbPrev.ItemIndex <= Length(FParts)) then
+    begin
+      pp := PartProfile(FProfiles[CbProfile.ItemIndex], FParts[CbPrev.ItemIndex - 1]);
+      try
+        pv := MakeReportPreview(pp, FRoot, @info, err);
+      finally
+        pp.Free;
+      end;
+    end
+    else
+      pv := MakeReportPreview(FProfiles[CbProfile.ItemIndex], FRoot, @info, err);
   finally
     Screen.Cursor := crDefault;
   end;
@@ -314,6 +363,61 @@ begin
   if s <> '' then
     SetLength(s, Length(s) - 2);
   LblProfInfo.Caption := _('Gồm: ') + s + ' · ' + StyleSummary(p.Style, p.Landscape);
+  CbSplit.OnChange := nil;
+  ChkSummary.OnChange := nil;
+  CbSplit.ItemIndex := p.SplitBy;
+  ChkSummary.Checked := p.SplitSummary;
+  CbSplit.OnChange := @SplitChange;
+  ChkSummary.OnChange := @SplitChange;
+  RefreshParts;
+  SchedulePreview;
+end;
+
+procedure TExportForm.RefreshParts;
+var
+  p: TReportProfile;
+  i, keep: Integer;
+  hasUnits: Boolean;
+begin
+  FParts := nil;
+  CbPrev.Items.Clear;
+  if CbProfile.ItemIndex < 0 then
+    Exit;
+  p := FProfiles[CbProfile.ItemIndex];
+  hasUnits := Trim(p.Units) <> '';
+  CbSplit.Enabled := hasUnits;
+  if not hasUnits then
+  begin
+    CbSplit.Hint := _('Hồ sơ này chưa có đơn vị báo cáo – thêm ở Sửa hồ sơ… › Đơn vị báo cáo');
+    ChkSummary.Enabled := False;
+    CbPrev.Items.Add(_('Báo cáo'));
+    CbPrev.ItemIndex := 0;
+    CbPrev.Enabled := False;
+    Exit;
+  end;
+  FParts := SplitPartsFor(FRoot, p, CbSplit.ItemIndex);
+  ChkSummary.Enabled := CbSplit.ItemIndex > 0;
+  if CbSplit.ItemIndex = 0 then
+    CbPrev.Items.Add(_('Báo cáo'))
+  else
+    CbPrev.Items.Add(Format(_('Tổng hợp (%d báo cáo riêng)'), [Length(FParts)]));
+  for i := 0 to High(FParts) do
+    CbPrev.Items.Add(FParts[i].Title + IfThen(FParts[i].Count > 1, Format(_(' (%d đơn vị)'), [FParts[i].Count])));
+  CbPrev.Enabled := Length(FParts) > 0;
+  keep := 0;
+  if (CbSplit.ItemIndex > 0) and not ChkSummary.Checked and (Length(FParts) > 0) then
+    keep := 1;   // không kèm tổng hợp: xem trước báo cáo riêng đầu tiên
+  CbPrev.ItemIndex := keep;
+end;
+
+procedure TExportForm.SplitChange(Sender: TObject);
+begin
+  RefreshParts;
+  SchedulePreview;
+end;
+
+procedure TExportForm.PrevChange(Sender: TObject);
+begin
   SchedulePreview;
 end;
 
@@ -352,10 +456,12 @@ end;
 procedure TExportForm.OkClick(Sender: TObject);
 var
   p: TReportProfile;
-  rep: TReport;
-  base, fn, opened: string;
+  base, opened, msg: string;
   info: TScanInfo;
   done: TStringList;
+  job: TExportJob;
+  units: TUnitRowArray;
+  i: Integer;
 begin
   if CbProfile.ItemIndex < 0 then
     Exit;
@@ -372,51 +478,41 @@ begin
     Exit;
   end;
   p := FProfiles[CbProfile.ItemIndex];
+  // ghi nhớ cách tách vào hồ sơ
+  if CbSplit.Enabled and ((p.SplitBy <> CbSplit.ItemIndex) or (p.SplitSummary <> ChkSummary.Checked)) then
+  begin
+    p.SplitBy := CbSplit.ItemIndex;
+    p.SplitSummary := ChkSummary.Checked;
+    FProfiles.SaveAll;
+  end;
   base := IncludeTrailingPathDelimiter(EdDir.Text) + ExpandOutName(Trim(EdName.Text), FRoot.FullPath);
   info := FInfo;
   info.Path := FRoot.FullPath;
+  job := Default(TExportJob);
+  if ChkHtml.Checked then
+    job.HtmlFile := base + '.html';
+  if ChkPdf.Checked then
+    job.PdfFile := base + '.pdf';
+  if ChkCsv.Checked then
+    job.CsvFile := base + '.csv';
+  if CbSplit.Enabled then
+    job.Split := CbSplit.ItemIndex;
+  job.Summary := ChkSummary.Checked;
+  if p.SecCompare then
+    job.CmpFile := FindPrevSnapshot(FRoot.FullPath, info.ScanEnd);
   done := TStringList.Create;
   Screen.Cursor := crHourGlass;
   try
-    rep := BuildReport(FRoot, p, info);
-    if p.SecCompare then
-      AttachCompare(rep, FRoot, FindPrevSnapshot(FRoot.FullPath, info.ScanEnd));
     try
-      try
-        if ChkHtml.Checked then
-        begin
-          fn := base + '.html';
-          WriteHtmlReport(rep, fn);
-          done.Add(fn);
-        end;
-        if ChkPdf.Checked then
-        begin
-          fn := base + '.pdf';
-          WritePdfReport(rep, fn);
-          done.Add(fn);
-        end;
-        if ChkCsv.Checked then
-        begin
-          fn := base + '.csv';
-          WriteCsv(FRoot, fn, p.CsvSep);
-          done.Add(fn);
-          if Length(rep.Units) > 0 then
-          begin
-            fn := base + '_units.csv';
-            WriteUnitsCsv(rep.Units, fn, p.CsvSep);
-            done.Add(fn);
-          end;
-        end;
-      except
-        on E: Exception do
-        begin
-          Screen.Cursor := crDefault;
-          MessageDlg(AppName, _('Lỗi khi ghi ') + fn + ':' + LineEnding + E.Message, mtError, [mbOK], 0);
-          Exit;
-        end;
+      RunExport(FRoot, p, info, job, done, units);
+    except
+      on E: Exception do
+      begin
+        Screen.Cursor := crDefault;
+        MessageDlg(AppName, _('Lỗi khi ghi báo cáo:') + LineEnding + E.Message, mtError, [mbOK], 0);
+        done.Free;
+        Exit;
       end;
-    finally
-      rep.Free;
     end;
   finally
     Screen.Cursor := crDefault;
@@ -429,17 +525,22 @@ begin
     FSettings.Save;
   end;
   try
-    if ChkOpen.Checked and (done.Count > 0) then
+    if ChkOpen.Checked and (done.Count > 0) and (job.Split = SPLIT_NONE) then
     begin
       opened := done[0];
-      if ChkPdf.Checked and not ChkHtml.Checked then
-        opened := base + '.pdf';
       ShellOpen(opened);
     end
+    else if ChkOpen.Checked and (done.Count > 0) then
+      RevealInExplorer(done[0])   // tách nhiều file: mở thư mục
     else if done.Count > 0 then
     begin
-      if QuestionDlg(AppName, _('Đã xuất:') + LineEnding + done.Text, mtInformation,
-        [mrYes, _('Mở thư mục'), mrOk, _('Đóng'), 'IsDefault'], 0) = mrYes then
+      msg := '';
+      for i := 0 to Min(done.Count, 14) - 1 do
+        msg := msg + ExtractFileName(done[i]) + LineEnding;
+      if done.Count > 14 then
+        msg := msg + Format(_('… và %d file khác'), [done.Count - 14]) + LineEnding;
+      if QuestionDlg(AppName, Format(_('Đã xuất %d file vào %s:'), [done.Count, ExtractFileDir(done[0])]) + LineEnding +
+        msg, mtInformation, [mrYes, _('Mở thư mục'), mrOk, _('Đóng'), 'IsDefault'], 0) = mrYes then
         RevealInExplorer(done[0]);
     end;
   finally

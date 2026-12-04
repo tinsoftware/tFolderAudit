@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, Math, tfa_i18n;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n;
 
 var
   HasConsole: Boolean = False;
@@ -291,6 +291,8 @@ begin
   Say(_('                      đặt tên & nhóm: "Ke toan = Phòng Kế toán | Khối Văn phòng"'));
   Say(_('                      có --csv thì ghi thêm <tên>_units.csv'));
   Say(_('  --with-perm         thêm mục "Dung lượng & phân quyền" (đọc quyền – chỉ đọc; mặc định theo hồ sơ)'));
+  Say(_('  --split unit|group|none  mỗi đơn vị / mỗi nhóm đơn vị một báo cáo riêng (tên file: {unit} hoặc thêm _<đơn vị>)'));
+  Say(_('  --no-summary        khi tách: không xuất báo cáo tổng hợp'));
   Say(_('  --perm-depth <n>    số level đọc quyền cho mục đó (mặc định 2) · --perm-profile <tên> hồ sơ phân quyền'));
   Say(_('  --font <tên>        phông báo cáo (Exo 2, Chakra Petch, Arial, Calibri, Segoe UI, Tahoma, Verdana,'));
   Say(_('                      Times New Roman, Cambria) · --font-body / --font-head riêng · --font-size <pt>'));
@@ -349,8 +351,11 @@ var
   profiles: TProfileList;
   p: TReportProfile;
   hd: TReportHead;
-  rep: TReport;
   info: TScanInfo;
+  xj: TExportJob;
+  done: TStringList;
+  unitRows: TUnitRowArray;
+  sayer: TCliSay;
   root: TDirNode;
   i, k: Integer;
   fsDot: TFormatSettings;
@@ -521,47 +526,50 @@ begin
       info.ScanEnd := Now;
       Say(Format(_('Xong: %s · %s file · %s thư mục · %s'), [FmtSize(root.TotalSize), FmtInt(root.TotalFiles),
         FmtInt(root.TotalDirs), FmtDuration(info.ScanMs)]));
-      rep := BuildReport(root, p, info);
-      // so sánh với lần quét trước (lịch sử lưu trên máy), rồi lưu lần quét này
+      // so sánh với lần quét trước (lịch sử lưu trên máy)
       if not ArgValue('--compare', v) then
         v := 'last';
+      xj := Default(TExportJob);
       if p.SecCompare and not SameText(v, 'none') then
       begin
         if SameText(v, 'last') then
           v := FindPrevSnapshot(root.FullPath, info.ScanEnd);
-        if (v <> '') and AttachCompare(rep, root, v) then
-          Say(_('So với ') + FmtDate(rep.CmpTime) + ': ' + FmtSizeDelta(rep.TotalSize - rep.CmpSize));
+        xj.CmpFile := v;
       end;
-      if not HasFlag('--no-history') and not info.Partial then
-        SaveSnapshot(root, rep.Units, info.ScanEnd);
+      if outHtml <> '' then
+        xj.HtmlFile := ExpandOutName(outHtml, path);
+      if outPdf <> '' then
+        xj.PdfFile := ExpandOutName(outPdf, path);
+      if outCsv <> '' then
+        xj.CsvFile := ExpandOutName(outCsv, path);
+      xj.Split := p.SplitBy;
+      xj.Summary := p.SplitSummary;
+      if ArgValue('--split', v) then
+      begin
+        if SameText(v, 'unit') or SameText(v, 'units') then
+          xj.Split := SPLIT_UNIT
+        else if SameText(v, 'group') or SameText(v, 'groups') then
+          xj.Split := SPLIT_GROUP
+        else if SameText(v, 'none') then
+          xj.Split := SPLIT_NONE
+        else
+        begin
+          Say(_('Lỗi: --split phải là unit, group hoặc none'));
+          Exit(2);
+        end;
+      end;
+      if HasFlag('--no-summary') then
+        xj.Summary := False;
+      if (xj.Split <> SPLIT_NONE) and (Trim(p.Units) = '') then
+        Say(_('Lưu ý: hồ sơ chưa có đơn vị báo cáo (--units) – không tách được, xuất một báo cáo.'));
+      done := TStringList.Create;
       try
         try
-          if outHtml <> '' then
-          begin
-            outHtml := ExpandOutName(outHtml, path);
-            ForceDirectories(ExtractFileDir(ExpandFileName(outHtml)));
-            WriteHtmlReport(rep, outHtml);
-            Say('HTML: ' + outHtml);
-          end;
-          if outPdf <> '' then
-          begin
-            outPdf := ExpandOutName(outPdf, path);
-            ForceDirectories(ExtractFileDir(ExpandFileName(outPdf)));
-            WritePdfReport(rep, outPdf);
-            Say('PDF:  ' + outPdf);
-          end;
-          if outCsv <> '' then
-          begin
-            outCsv := ExpandOutName(outCsv, path);
-            ForceDirectories(ExtractFileDir(ExpandFileName(outCsv)));
-            WriteCsv(root, outCsv, p.CsvSep);
-            Say('CSV:  ' + outCsv);
-            if Length(rep.Units) > 0 then
-            begin
-              v := ChangeFileExt(outCsv, '') + '_units.csv';
-              WriteUnitsCsv(rep.Units, v, p.CsvSep);
-              Say('CSV:  ' + v);
-            end;
+          sayer := TCliSay.Create;
+          try
+            RunExport(root, p, info, xj, done, unitRows, @sayer.Msg);
+          finally
+            sayer.Free;
           end;
         except
           on E: Exception do
@@ -572,8 +580,10 @@ begin
             Result := 1;
           end;
         end;
+        if not HasFlag('--no-history') and not info.Partial then
+          SaveSnapshot(root, unitRows, info.ScanEnd);
       finally
-        rep.Free;
+        done.Free;
       end;
     finally
       job.Free;

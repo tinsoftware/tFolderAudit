@@ -128,6 +128,17 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - *Xuất ma trận phân quyền* cũng có xem trước bên phải: bảng ma trận theo cột / hàng / thư mục / các phần đang chọn
   (bản rút gọn nếu quá nhiều cột) + *Mở trên trình duyệt*.
 
+### Tách báo cáo theo đơn vị (gửi riêng từng phòng ban)
+
+*Xuất báo cáo* › **Tách theo đơn vị báo cáo** (dòng lệnh `--split unit|group`): một lần quét xuất ra
+**mỗi đơn vị (hoặc mỗi nhóm đơn vị) một báo cáo riêng** – phạm vi chỉ gồm thư mục của đơn vị đó (kèm các đơn vị con nằm
+bên trong), đủ các mục của hồ sơ: dung lượng, cây thư mục, loại / tuổi file, so sánh, **dung lượng & phân quyền của riêng
+đơn vị** – cộng **báo cáo tổng hợp** (bỏ được: *Kèm báo cáo tổng hợp* / `--no-summary`).
+- Tên file: `{unit}` trong mẫu tên (VD `BaoCao_{unit}_{date}` → `BaoCao_Phòng Kế toán_2026-12-04.pdf`); không có thì thêm `_<tên đơn vị>`.
+- Theo nhóm: các đơn vị cùng nhóm (cột *Nhóm* của bảng ánh xạ) vào chung một báo cáo; đơn vị chưa gán nhóm đứng riêng.
+- Quyền chỉ đọc **một lần** rồi dùng cho mọi báo cáo – không đọc lại quyền cho từng đơn vị.
+- *Xem trước* chọn được báo cáo tổng hợp hoặc từng báo cáo riêng. Cách tách được ghi nhớ vào hồ sơ báo cáo.
+
 ### Báo cáo kết hợp dung lượng × phân quyền
 
 Hồ sơ báo cáo › mục **Dung lượng & phân quyền** (độ sâu 2–6) hoặc dòng lệnh `--with-perm`: báo cáo dung lượng (HTML / PDF)
@@ -168,6 +179,7 @@ Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--skip-dirs` `--skip-u
 Cách xem / hồ sơ: `--perm-profile <tên>` `--user-sort account|name` `--folder-sort az|za` `--hide-cols name;dept;note`
 `--hide-users` `--hide-dirs` `--omit legend;includes;groups;changes;risks;details;data`.
 Báo cáo kết hợp: `--scan <thư mục> --units "…" --with-perm [--perm-depth 2] [--perm-profile <tên>]`.
+Tách theo đơn vị: `--split unit|group|none` `--no-summary` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
 
@@ -233,6 +245,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_model.pas` | Cây thư mục, tổng cộng, xoá / quét lại nhánh |
 | `src/tfa_report.pas` | Số liệu báo cáo, nhận xét & khuyến nghị, CSV |
 | `src/tfa_html.pas`, `src/tfa_pdf.pas` | Báo cáo HTML / PDF |
+| `src/tfa_split.pas` | Xuất báo cáo (dùng chung giao diện & dòng lệnh), tách theo đơn vị / nhóm đơn vị |
 | `src/tfa_style.pas`, `src/tfa_styleform.pas` | Trình bày theo hồ sơ (phông, cỡ chữ, khổ giấy, lề, màu) & hộp thoại |
 | `src/tfa_pdfview.pas`, `src/tfa_permpreview.pas` | Khung xem trước (vẽ lại lệnh vẽ PDF) · xem trước ma trận phân quyền |
 | `src/tfa_rephead.pas`, `src/tfa_headform.pas` | Thông tin đầu / cuối báo cáo (số hiệu, ngày, kính gửi…) & hộp thoại |
