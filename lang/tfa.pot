@@ -454,7 +454,7 @@ msgstr ""
 msgid "Đã tạo %d thư mục."
 msgstr ""
 
-#: src/tfa_cli.pas:451 src/tfa_duppanel.pas:1312 src/tfa_mkpanel.pas:840
+#: src/tfa_cli.pas:451 src/tfa_duppanel.pas:1312 src/tfa_mkpanel.pas:842
 msgid "Nhật ký: "
 msgstr ""
 
@@ -2158,7 +2158,7 @@ msgstr ""
 msgid "Phân quyền"
 msgstr ""
 
-#: src/tfa_main.pas:605 src/tfa_mkpanel.pas:200 src/tfa_mkpanel.pas:805 src/tfa_mkpanel.pas:818
+#: src/tfa_main.pas:605 src/tfa_mkpanel.pas:200 src/tfa_mkpanel.pas:807 src/tfa_mkpanel.pas:820
 msgid "Tạo thư mục"
 msgstr ""
 
@@ -2630,7 +2630,7 @@ msgstr ""
 msgid "mẫu TaoThuMuc (tạo thư mục)"
 msgstr ""
 
-#: src/tfa_mkdir.pas:1605
+#: src/tfa_mkdir.pas:1605 src/tfa_mkpanel.pas:546 src/tfa_mkpanel.pas:547
 msgid "Năm mới theo phòng ban"
 msgstr ""
 
@@ -2922,7 +2922,7 @@ msgstr ""
 msgid "Thay ký tự cấm \\ / : * ? \" < > | bằng"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:300 src/tfa_mkpanel.pas:976
+#: src/tfa_mkpanel.pas:300 src/tfa_mkpanel.pas:978
 msgid "Danh sách"
 msgstr ""
 
@@ -2958,155 +2958,155 @@ msgstr ""
 msgid "Nhấp đúp: mở thư mục (nếu đã có)"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:608
+#: src/tfa_mkpanel.pas:610
 msgid "  (+%d thông báo khác)"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:615
+#: src/tfa_mkpanel.pas:617
 msgid "Sẽ tạo %s thư mục mới · %s đã có (bỏ qua)"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:617
+#: src/tfa_mkpanel.pas:619
 msgid " · %s lỗi (không tạo)"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:619
+#: src/tfa_mkpanel.pas:621
 msgid " · %d trùng tên đã gộp"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:621
+#: src/tfa_mkpanel.pas:623
 msgid " · danh sách %d dòng"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:627
+#: src/tfa_mkpanel.pas:629
 msgid "Biến từ danh sách: "
 msgstr ""
 
-#: src/tfa_mkpanel.pas:628 src/tfa_mkpanel.pas:630
+#: src/tfa_mkpanel.pas:630 src/tfa_mkpanel.pas:632
 msgid "Có sẵn: {yyyy} {mm} {dd} {quy} {stt} · [lặp: t = 1..12] · [nếu: cột = giá trị] · [sắp: cột]"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:732
+#: src/tfa_mkpanel.pas:734
 msgid "Đã lưu mẫu \"%s\""
 msgstr ""
 
-#: src/tfa_mkpanel.pas:740
+#: src/tfa_mkpanel.pas:742
 msgid "Lưu mẫu"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:740
+#: src/tfa_mkpanel.pas:742
 msgid "Tên mẫu:"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:757
+#: src/tfa_mkpanel.pas:759
 msgid "Xoá mẫu"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:757
+#: src/tfa_mkpanel.pas:759
 msgid "Xoá mẫu \"%s\"? (chỉ xoá mẫu, không động tới thư mục nào)"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:772
+#: src/tfa_mkpanel.pas:774
 msgid "Chọn thư mục gốc để tạo thư mục"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:805
+#: src/tfa_mkpanel.pas:807
 msgid "Không có thư mục mới nào để tạo."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:808
+#: src/tfa_mkpanel.pas:810
 msgid "Tạo %s thư mục mới trong:"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:809
+#: src/tfa_mkpanel.pas:811
 msgid "Thư mục đã có được giữ nguyên; không xoá, không đổi tên, không động tới file."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:810
+#: src/tfa_mkpanel.pas:812
 msgid "Thư mục mới kế thừa phân quyền của thư mục cha."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:812
+#: src/tfa_mkpanel.pas:814
 msgid "%d thư mục lỗi sẽ bị bỏ qua."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:814
+#: src/tfa_mkpanel.pas:816
 msgid "Đây là thư mục mạng – mọi người có quyền ở thư mục cha sẽ thấy ngay các thư mục mới."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:819
+#: src/tfa_mkpanel.pas:821
 msgid "Số lượng lớn – gõ %d để xác nhận:"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:823
+#: src/tfa_mkpanel.pas:825
 msgid "Số không khớp – chưa tạo gì."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:836
+#: src/tfa_mkpanel.pas:838
 msgid "Đã tạo %s thư mục."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:838
+#: src/tfa_mkpanel.pas:840
 msgid "%d thư mục không tạo được – xem cột Ghi chú."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:841
+#: src/tfa_mkpanel.pas:843
 msgid "Hoàn tác được (xoá các thư mục vừa tạo nếu vẫn rỗng): Hoàn tác & nhật ký › Hoàn tác lần tạo gần nhất."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:842
+#: src/tfa_mkpanel.pas:844
 msgid "Đã tạo %s thư mục"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:865 src/tfa_mkpanel.pas:868 src/tfa_mkpanel.pas:881
+#: src/tfa_mkpanel.pas:867 src/tfa_mkpanel.pas:870 src/tfa_mkpanel.pas:883
 msgid "Hoàn tác"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:865
+#: src/tfa_mkpanel.pas:867
 msgid "Không có lần tạo thư mục nào để hoàn tác."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:868
+#: src/tfa_mkpanel.pas:870
 msgid "Lần tạo lúc %s: %d thư mục."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:869
+#: src/tfa_mkpanel.pas:871
 msgid "Xoá các thư mục do lần đó tạo ra – CHỈ những thư mục vẫn còn rỗng (đã có file / thư mục con khác thì giữ nguyên)."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:870
+#: src/tfa_mkpanel.pas:872
 msgid "Hoàn tác?"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:878
+#: src/tfa_mkpanel.pas:880
 msgid "Đã xoá %d thư mục rỗng."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:880
+#: src/tfa_mkpanel.pas:882
 msgid "Giữ lại %d thư mục vì đã có nội dung."
 msgstr ""
 
-#: src/tfa_mkpanel.pas:904
+#: src/tfa_mkpanel.pas:906
 msgid "Cú pháp mẫu – Tạo thư mục"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:931
+#: src/tfa_mkpanel.pas:933
 msgid "Mở danh sách"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:932
+#: src/tfa_mkpanel.pas:934
 msgid "Danh sách (*.csv;*.txt;*.tsv)|*.csv;*.txt;*.tsv|Mọi file|*.*"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:958
+#: src/tfa_mkpanel.pas:960
 msgid "Tên;Nhóm;Đường dẫn"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:960
+#: src/tfa_mkpanel.pas:962
 msgid "Tên;Đường dẫn"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:976
+#: src/tfa_mkpanel.pas:978
 msgid "Chưa có đơn vị báo cáo – khai báo ở thẻ Đơn vị báo cáo hoặc dán danh sách vào ô."
 msgstr ""
 

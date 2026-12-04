@@ -454,7 +454,7 @@ msgstr "Dry run (--dry-run): no folders were created."
 msgid "Đã tạo %d thư mục."
 msgstr "Created %d folders."
 
-#: src/tfa_cli.pas:451 src/tfa_duppanel.pas:1312 src/tfa_mkpanel.pas:840
+#: src/tfa_cli.pas:451 src/tfa_duppanel.pas:1312 src/tfa_mkpanel.pas:842
 msgid "Nhật ký: "
 msgstr "Log: "
 
@@ -2158,7 +2158,7 @@ msgstr "Duplicates"
 msgid "Phân quyền"
 msgstr "Permissions"
 
-#: src/tfa_main.pas:605 src/tfa_mkpanel.pas:200 src/tfa_mkpanel.pas:805 src/tfa_mkpanel.pas:818
+#: src/tfa_main.pas:605 src/tfa_mkpanel.pas:200 src/tfa_mkpanel.pas:807 src/tfa_mkpanel.pas:820
 msgid "Tạo thư mục"
 msgstr "Create folders"
 
@@ -2630,7 +2630,7 @@ msgstr "parent folder could not be created"
 msgid "mẫu TaoThuMuc (tạo thư mục)"
 msgstr "TaoThuMuc template (folder creation)"
 
-#: src/tfa_mkdir.pas:1605
+#: src/tfa_mkdir.pas:1605 src/tfa_mkpanel.pas:546 src/tfa_mkpanel.pas:547
 msgid "Năm mới theo phòng ban"
 msgstr "New year by department"
 
@@ -2922,7 +2922,7 @@ msgstr "Accents are kept by default (Windows fully supports them). Turn on for l
 msgid "Thay ký tự cấm \\ / : * ? \" < > | bằng"
 msgstr "Replace forbidden \\ / : * ? \" < > | with"
 
-#: src/tfa_mkpanel.pas:300 src/tfa_mkpanel.pas:976
+#: src/tfa_mkpanel.pas:300 src/tfa_mkpanel.pas:978
 msgid "Danh sách"
 msgstr "List"
 
@@ -2958,155 +2958,155 @@ msgstr "Notes"
 msgid "Nhấp đúp: mở thư mục (nếu đã có)"
 msgstr "Double-click: open the folder (if it exists)"
 
-#: src/tfa_mkpanel.pas:608
+#: src/tfa_mkpanel.pas:610
 msgid "  (+%d thông báo khác)"
 msgstr "  (+%d more messages)"
 
-#: src/tfa_mkpanel.pas:615
+#: src/tfa_mkpanel.pas:617
 msgid "Sẽ tạo %s thư mục mới · %s đã có (bỏ qua)"
 msgstr "%s new folders to create · %s existing (skipped)"
 
-#: src/tfa_mkpanel.pas:617
+#: src/tfa_mkpanel.pas:619
 msgid " · %s lỗi (không tạo)"
 msgstr " · %s errors (not created)"
 
-#: src/tfa_mkpanel.pas:619
+#: src/tfa_mkpanel.pas:621
 msgid " · %d trùng tên đã gộp"
 msgstr " · %d duplicate names merged"
 
-#: src/tfa_mkpanel.pas:621
+#: src/tfa_mkpanel.pas:623
 msgid " · danh sách %d dòng"
 msgstr " · list has %d rows"
 
-#: src/tfa_mkpanel.pas:627
+#: src/tfa_mkpanel.pas:629
 msgid "Biến từ danh sách: "
 msgstr "List variables: "
 
-#: src/tfa_mkpanel.pas:628 src/tfa_mkpanel.pas:630
+#: src/tfa_mkpanel.pas:630 src/tfa_mkpanel.pas:632
 msgid "Có sẵn: {yyyy} {mm} {dd} {quy} {stt} · [lặp: t = 1..12] · [nếu: cột = giá trị] · [sắp: cột]"
 msgstr "Built-in: {yyyy} {mm} {dd} {quarter} {no} · [loop: t = 1..12] · [if: column = value] · [sort: column]"
 
-#: src/tfa_mkpanel.pas:732
+#: src/tfa_mkpanel.pas:734
 msgid "Đã lưu mẫu \"%s\""
 msgstr "Template \"%s\" saved"
 
-#: src/tfa_mkpanel.pas:740
+#: src/tfa_mkpanel.pas:742
 msgid "Lưu mẫu"
 msgstr "Save template"
 
-#: src/tfa_mkpanel.pas:740
+#: src/tfa_mkpanel.pas:742
 msgid "Tên mẫu:"
 msgstr "Template name:"
 
-#: src/tfa_mkpanel.pas:757
+#: src/tfa_mkpanel.pas:759
 msgid "Xoá mẫu"
 msgstr "Delete template"
 
-#: src/tfa_mkpanel.pas:757
+#: src/tfa_mkpanel.pas:759
 msgid "Xoá mẫu \"%s\"? (chỉ xoá mẫu, không động tới thư mục nào)"
 msgstr "Delete template \"%s\"? (only the template; no folders are touched)"
 
-#: src/tfa_mkpanel.pas:772
+#: src/tfa_mkpanel.pas:774
 msgid "Chọn thư mục gốc để tạo thư mục"
 msgstr "Choose the root folder to create folders in"
 
-#: src/tfa_mkpanel.pas:805
+#: src/tfa_mkpanel.pas:807
 msgid "Không có thư mục mới nào để tạo."
 msgstr "There are no new folders to create."
 
-#: src/tfa_mkpanel.pas:808
+#: src/tfa_mkpanel.pas:810
 msgid "Tạo %s thư mục mới trong:"
 msgstr "Create %s new folders in:"
 
-#: src/tfa_mkpanel.pas:809
+#: src/tfa_mkpanel.pas:811
 msgid "Thư mục đã có được giữ nguyên; không xoá, không đổi tên, không động tới file."
 msgstr "Existing folders are left as they are; nothing is deleted, renamed or touched."
 
-#: src/tfa_mkpanel.pas:810
+#: src/tfa_mkpanel.pas:812
 msgid "Thư mục mới kế thừa phân quyền của thư mục cha."
 msgstr "New folders inherit the parent folder's permissions."
 
-#: src/tfa_mkpanel.pas:812
+#: src/tfa_mkpanel.pas:814
 msgid "%d thư mục lỗi sẽ bị bỏ qua."
 msgstr "%d folders with errors will be skipped."
 
-#: src/tfa_mkpanel.pas:814
+#: src/tfa_mkpanel.pas:816
 msgid "Đây là thư mục mạng – mọi người có quyền ở thư mục cha sẽ thấy ngay các thư mục mới."
 msgstr "This is a network folder – everyone with access to the parent will see the new folders immediately."
 
-#: src/tfa_mkpanel.pas:819
+#: src/tfa_mkpanel.pas:821
 msgid "Số lượng lớn – gõ %d để xác nhận:"
 msgstr "Large batch – type %d to confirm:"
 
-#: src/tfa_mkpanel.pas:823
+#: src/tfa_mkpanel.pas:825
 msgid "Số không khớp – chưa tạo gì."
 msgstr "Number does not match – nothing was created."
 
-#: src/tfa_mkpanel.pas:836
+#: src/tfa_mkpanel.pas:838
 msgid "Đã tạo %s thư mục."
 msgstr "Created %s folders."
 
-#: src/tfa_mkpanel.pas:838
+#: src/tfa_mkpanel.pas:840
 msgid "%d thư mục không tạo được – xem cột Ghi chú."
 msgstr "%d folders could not be created – see the Note column."
 
-#: src/tfa_mkpanel.pas:841
+#: src/tfa_mkpanel.pas:843
 msgid "Hoàn tác được (xoá các thư mục vừa tạo nếu vẫn rỗng): Hoàn tác & nhật ký › Hoàn tác lần tạo gần nhất."
 msgstr "Can be undone (removes the new folders that are still empty): Undo & log › Undo the most recent creation."
 
-#: src/tfa_mkpanel.pas:842
+#: src/tfa_mkpanel.pas:844
 msgid "Đã tạo %s thư mục"
 msgstr "Created %s folders"
 
-#: src/tfa_mkpanel.pas:865 src/tfa_mkpanel.pas:868 src/tfa_mkpanel.pas:881
+#: src/tfa_mkpanel.pas:867 src/tfa_mkpanel.pas:870 src/tfa_mkpanel.pas:883
 msgid "Hoàn tác"
 msgstr "Undo"
 
-#: src/tfa_mkpanel.pas:865
+#: src/tfa_mkpanel.pas:867
 msgid "Không có lần tạo thư mục nào để hoàn tác."
 msgstr "There is no folder creation to undo."
 
-#: src/tfa_mkpanel.pas:868
+#: src/tfa_mkpanel.pas:870
 msgid "Lần tạo lúc %s: %d thư mục."
 msgstr "Creation at %s: %d folders."
 
-#: src/tfa_mkpanel.pas:869
+#: src/tfa_mkpanel.pas:871
 msgid "Xoá các thư mục do lần đó tạo ra – CHỈ những thư mục vẫn còn rỗng (đã có file / thư mục con khác thì giữ nguyên)."
 msgstr "Remove the folders created that time – ONLY those still empty (folders that now hold files / other subfolders are kept)."
 
-#: src/tfa_mkpanel.pas:870
+#: src/tfa_mkpanel.pas:872
 msgid "Hoàn tác?"
 msgstr "Undo?"
 
-#: src/tfa_mkpanel.pas:878
+#: src/tfa_mkpanel.pas:880
 msgid "Đã xoá %d thư mục rỗng."
 msgstr "Removed %d empty folders."
 
-#: src/tfa_mkpanel.pas:880
+#: src/tfa_mkpanel.pas:882
 msgid "Giữ lại %d thư mục vì đã có nội dung."
 msgstr "Kept %d folders because they now have content."
 
-#: src/tfa_mkpanel.pas:904
+#: src/tfa_mkpanel.pas:906
 msgid "Cú pháp mẫu – Tạo thư mục"
 msgstr "Template syntax – Create folders"
 
-#: src/tfa_mkpanel.pas:931
+#: src/tfa_mkpanel.pas:933
 msgid "Mở danh sách"
 msgstr "Open list"
 
-#: src/tfa_mkpanel.pas:932
+#: src/tfa_mkpanel.pas:934
 msgid "Danh sách (*.csv;*.txt;*.tsv)|*.csv;*.txt;*.tsv|Mọi file|*.*"
 msgstr "Lists (*.csv;*.txt;*.tsv)|*.csv;*.txt;*.tsv|All files|*.*"
 
-#: src/tfa_mkpanel.pas:958
+#: src/tfa_mkpanel.pas:960
 msgid "Tên;Nhóm;Đường dẫn"
 msgstr "Name;Group;Path"
 
-#: src/tfa_mkpanel.pas:960
+#: src/tfa_mkpanel.pas:962
 msgid "Tên;Đường dẫn"
 msgstr "Name;Path"
 
-#: src/tfa_mkpanel.pas:976
+#: src/tfa_mkpanel.pas:978
 msgid "Chưa có đơn vị báo cáo – khai báo ở thẻ Đơn vị báo cáo hoặc dán danh sách vào ô."
 msgstr "No report units yet – declare them on the Report units tab or paste a list into the box."
 
