@@ -1,0 +1,591 @@
+(* tFolderAudit – "khoác áo" cho ô nhập & ô chọn của Windows cho đồng bộ với nút TTfaButton / giao diện web:
+  nền trắng, viền mảnh xám bo góc, di chuột viền đậm hơn, đang nhập viền xanh (màu chính), mũi tên chevron mảnh,
+  chữ canh giữa theo chiều dọc. KHÔNG đổi vị trí / kích thước điều khiển – chỉ vẽ lại phần khung:
+  • TEdit / TMemo / TSpinEdit: WM_NCCALCSIZE (thêm lề trong) + WM_NCPAINT (vẽ khung bo góc); nút tăng giảm của
+    TSpinEdit (cửa sổ msctls_updown32 riêng) vẽ lại thành hai chevron.
+  • TComboBox: tự vẽ WM_PAINT (khung, chữ mục đang chọn, chevron); kiểu gõ được (csDropDown) giữ ô nhập bên trong.
+  Áp tự động cho mọi cửa sổ đang hiện (quét lúc rảnh – SkinInit), bỏ qua ô không viền (ô sửa tại chỗ trong lưới, cây).
+  Linux / macOS: không làm gì (giao diện của hệ thống). *)
+unit tfa_skin;
+
+{$mode objfpc}{$H+}
+
+interface
+
+procedure SkinInit;
+
+implementation
+
+{$IFDEF WINDOWS}
+uses
+  Windows, Classes, SysUtils, Controls, StdCtrls, Forms, Graphics, ComCtrls, Grids, Spin, Math, tfa_ui;
+
+const
+  PROP_SKIN = 'tfaSkin';
+  PROP_HOT = 'tfaHot';
+  K_EDIT = 1;
+  K_COMBO = 2;
+  K_UPDOWN = 3;
+  WM_MOUSELEAVE_ = $02A3;
+  CB_GETDROPPEDSTATE_ = $0157;
+  UDM_GETBUDDY_ = WM_USER + 106;
+
+type
+  SUBCLASSPROC = function(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM; uId: UINT_PTR; dwRef: DWORD_PTR): LRESULT; stdcall;
+
+function SetWindowSubclass(h: HWND; pfn: SUBCLASSPROC; uId: UINT_PTR; dwRef: DWORD_PTR): BOOL; stdcall;
+  external 'comctl32.dll' name 'SetWindowSubclass';
+function RemoveWindowSubclass(h: HWND; pfn: SUBCLASSPROC; uId: UINT_PTR): BOOL; stdcall;
+  external 'comctl32.dll' name 'RemoveWindowSubclass';
+function DefSubclassProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM): LRESULT; stdcall;
+  external 'comctl32.dll' name 'DefSubclassProc';
+
+type
+  TWinAccess = class(TWinControl);
+
+  TSkinIdle = class
+    procedure Idle(Sender: TObject; var Done: Boolean);
+  end;
+
+var
+  GIdle: TSkinIdle = nil;
+  GLastScan: QWord = 0;
+  GLastFocus: HWND = 0;
+
+{ ---------- màu & vẽ ---------- }
+
+function Rgb(C: TColor): COLORREF;
+begin
+  Result := ColorToRGB(C);
+end;
+
+function ParentBg(h: HWND): COLORREF;
+var
+  c: TWinControl;
+  p: HWND;
+begin
+  p := GetParent(h);
+  c := FindControl(p);
+  if c <> nil then
+    Result := Rgb(c.GetRGBColorResolvingParent)
+  else
+    Result := GetSysColor(COLOR_BTNFACE);
+end;
+
+function IsHot(h: HWND): Boolean;
+begin
+  Result := GetProp(h, PROP_HOT) <> 0;
+end;
+
+function HasFocusIn(h: HWND): Boolean;
+var
+  f: HWND;
+begin
+  f := GetFocus;
+  Result := (f <> 0) and ((f = h) or IsChild(h, f));
+end;
+
+{ khung bo góc: R = khung trong toạ độ DC (có thể tràn ra ngoài vùng vẽ – dùng cho nút tăng giảm) }
+procedure DrawFrame(dc: HDC; const R: TRect; Focused, Hot, Enabled: Boolean);
+var
+  pen, oldPen: HPEN;
+  br, oldBr: HBRUSH;
+  rad: Integer;
+  clr: COLORREF;
+begin
+  rad := S(10);
+  if not Enabled then
+    clr := Rgb(ClrLine)
+  else if Focused then
+    clr := Rgb(ClrPrimary)
+  else if Hot then
+    clr := Rgb($B8A394)          // #94A3B8
+  else
+    clr := Rgb($E1D5CB);         // #CBD5E1
+  pen := CreatePen(PS_SOLID, 1, clr);
+  if Enabled then
+    br := CreateSolidBrush(Rgb(clWhite))
+  else
+    br := CreateSolidBrush(Rgb(ClrSoft));
+  oldPen := SelectObject(dc, pen);
+  oldBr := SelectObject(dc, br);
+  RoundRect(dc, R.Left, R.Top, R.Right, R.Bottom, rad, rad);
+  if Focused and Enabled then
+  begin
+    // viền xanh dày 2 px: thêm một vòng bên trong
+    SelectObject(dc, GetStockObject(NULL_BRUSH));
+    RoundRect(dc, R.Left + 1, R.Top + 1, R.Right - 1, R.Bottom - 1, rad - 2, rad - 2);
+  end;
+  SelectObject(dc, oldPen);
+  SelectObject(dc, oldBr);
+  DeleteObject(pen);
+  DeleteObject(br);
+end;
+
+procedure FillBg(dc: HDC; const R: TRect; C: COLORREF);
+var
+  br: HBRUSH;
+begin
+  br := CreateSolidBrush(C);
+  FillRect(dc, R, br);
+  DeleteObject(br);
+end;
+
+{ chevron mảnh (2 px), tâm (Cx, Cy), nửa bề ngang W }
+procedure DrawChevron(dc: HDC; Cx, Cy, W: Integer; Up: Boolean; C: COLORREF);
+var
+  pen, oldPen: HPEN;
+  lb: LOGBRUSH;
+  pts: array[0..2] of TPoint;
+  hh: Integer;
+begin
+  hh := Max(2, W div 2);
+  if Up then
+  begin
+    pts[0] := Point(Cx - W, Cy + hh);
+    pts[1] := Point(Cx, Cy - hh);
+    pts[2] := Point(Cx + W, Cy + hh);
+  end
+  else
+  begin
+    pts[0] := Point(Cx - W, Cy - hh);
+    pts[1] := Point(Cx, Cy + hh);
+    pts[2] := Point(Cx + W, Cy - hh);
+  end;
+  lb.lbStyle := BS_SOLID;
+  lb.lbColor := C;
+  lb.lbHatch := 0;
+  pen := ExtCreatePen(PS_GEOMETRIC or PS_SOLID or PS_ENDCAP_ROUND or PS_JOIN_ROUND, Max(2, S(2) - 1), lb, 0, nil);
+  oldPen := SelectObject(dc, pen);
+  Polyline(dc, pts, 3);
+  SelectObject(dc, oldPen);
+  DeleteObject(pen);
+end;
+
+function ChevronColor(Focused, Enabled: Boolean): COLORREF;
+begin
+  if not Enabled then
+    Result := Rgb(ClrLine)
+  else if Focused then
+    Result := Rgb(ClrPrimary)
+  else
+    Result := Rgb($8B7464);       // #64748B
+end;
+
+function UpDownOf(Edit: HWND): HWND;
+var
+  u: HWND;
+begin
+  Result := 0;
+  u := FindWindowExW(GetParent(Edit), 0, 'msctls_updown32', nil);
+  while u <> 0 do
+  begin
+    if HWND(SendMessage(u, UDM_GETBUDDY_, 0, 0)) = Edit then
+      Exit(u);
+    u := FindWindowExW(GetParent(Edit), u, 'msctls_updown32', nil);
+  end;
+end;
+
+procedure TrackLeave(h: HWND);
+var
+  t: TTrackMouseEvent;
+begin
+  if IsHot(h) then
+    Exit;
+  SetProp(h, PROP_HOT, 1);
+  t.cbSize := SizeOf(t);
+  t.dwFlags := TME_LEAVE;
+  t.hwndTrack := h;
+  t.dwHoverTime := 0;
+  TrackMouseEvent(t);
+end;
+
+procedure RedrawSkin(h: HWND);
+var
+  k: PtrUInt;
+  u: HWND;
+begin
+  k := PtrUInt(GetProp(h, PROP_SKIN));
+  if k = K_EDIT then
+  begin
+    RedrawWindow(h, nil, 0, RDW_FRAME or RDW_INVALIDATE);
+    u := UpDownOf(h);
+    if u <> 0 then
+      InvalidateRect(u, nil, False);
+  end
+  else if k <> 0 then
+    InvalidateRect(h, nil, False);
+end;
+
+{ ---------- ô nhập ---------- }
+
+function EditProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM): LRESULT;
+var
+  p: PNCCalcSizeParams;
+  r, wr, cr: TRect;
+  dc: HDC;
+  f: HFONT;
+  tm: TTextMetric;
+  ex, ey, ch, rightExtra: Integer;
+  multi, scroll: Boolean;
+  u: HWND;
+  pt: TPoint;
+begin
+  multi := (GetWindowLong(h, GWL_STYLE) and ES_MULTILINE) <> 0;
+  case uMsg of
+    WM_NCCALCSIZE:
+      begin
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+        if wP = 0 then
+          Exit;
+        p := PNCCalcSizeParams(lP);
+        r := p^.rgrc[0];
+        ex := Max(0, S(9) - 2);
+        rightExtra := 0;
+        u := UpDownOf(h);
+        if u <> 0 then
+        begin
+          GetWindowRect(u, wr);
+          rightExtra := wr.Right - wr.Left;
+        end;
+        if multi then
+          ey := S(3)
+        else
+        begin
+          dc := GetDC(h);
+          f := HFONT(SendMessage(h, WM_GETFONT, 0, 0));
+          if f <> 0 then
+            SelectObject(dc, f);
+          GetTextMetrics(dc, tm);
+          ReleaseDC(h, dc);
+          ch := r.Bottom - r.Top;
+          ey := Max(0, (ch - tm.tmHeight) div 2);
+        end;
+        Inc(r.Left, ex);
+        Dec(r.Right, ex + rightExtra);
+        Inc(r.Top, ey);
+        Dec(r.Bottom, ey);
+        if r.Right < r.Left then
+          r.Right := r.Left;
+        if r.Bottom < r.Top then
+          r.Bottom := r.Top;
+        p^.rgrc[0] := r;
+      end;
+    WM_NCPAINT:
+      begin
+        scroll := (GetWindowLong(h, GWL_STYLE) and (WS_VSCROLL or WS_HSCROLL)) <> 0;
+        if scroll then
+          DefSubclassProc(h, uMsg, wP, lP);   // thanh cuộn của TMemo
+        GetWindowRect(h, wr);
+        GetClientRect(h, cr);
+        pt := Point(0, 0);
+        ClientToScreen(h, pt);
+        OffsetRect(cr, pt.X - wr.Left, pt.Y - wr.Top);
+        OffsetRect(wr, -wr.Left, -wr.Top);
+        dc := GetWindowDC(h);
+        try
+          ExcludeClipRect(dc, cr.Left, cr.Top, cr.Right, cr.Bottom);
+          if scroll then
+          begin
+            // chừa thanh cuộn (nằm sát mép phải / dưới vùng nhập)
+            if (GetWindowLong(h, GWL_STYLE) and WS_VSCROLL) <> 0 then
+              ExcludeClipRect(dc, cr.Right, cr.Top, cr.Right + GetSystemMetrics(SM_CXVSCROLL), cr.Bottom);
+            if (GetWindowLong(h, GWL_STYLE) and WS_HSCROLL) <> 0 then
+              ExcludeClipRect(dc, cr.Left, cr.Bottom, cr.Right, cr.Bottom + GetSystemMetrics(SM_CYHSCROLL));
+          end;
+          FillBg(dc, wr, ParentBg(h));
+          DrawFrame(dc, wr, HasFocusIn(h), IsHot(h), IsWindowEnabled(h));
+        finally
+          ReleaseDC(h, dc);
+        end;
+        Result := 0;
+      end;
+    WM_SETFOCUS, WM_KILLFOCUS, WM_ENABLE:
+      begin
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+        RedrawSkin(h);
+      end;
+    WM_MOUSEMOVE:
+      begin
+        if not IsHot(h) then
+        begin
+          TrackLeave(h);
+          RedrawSkin(h);
+        end;
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+    WM_MOUSELEAVE_:
+      begin
+        RemoveProp(h, PROP_HOT);
+        RedrawSkin(h);
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+  else
+    Result := DefSubclassProc(h, uMsg, wP, lP);
+  end;
+end;
+
+{ ---------- nút tăng giảm của TSpinEdit ---------- }
+
+function UpDownProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM): LRESULT;
+var
+  ps: TPaintStruct;
+  dc: HDC;
+  cr, er, ur, fr: TRect;
+  ed: HWND;
+  pt: TPoint;
+  hotUp, hotDn, foc, en: Boolean;
+  cx, half: Integer;
+begin
+  case uMsg of
+    WM_PAINT:
+      begin
+        dc := BeginPaint(h, ps);
+        try
+          GetClientRect(h, cr);
+          ed := HWND(SendMessage(h, UDM_GETBUDDY_, 0, 0));
+          en := IsWindowEnabled(h);
+          foc := (ed <> 0) and HasFocusIn(ed);
+          FillBg(dc, cr, ParentBg(h));
+          // vẽ lại đúng phần khung của ô nhập nằm dưới nút (để góc bo khớp)
+          if ed <> 0 then
+          begin
+            GetWindowRect(ed, er);
+            GetWindowRect(h, ur);
+            fr := er;
+            OffsetRect(fr, -ur.Left, -ur.Top);
+            DrawFrame(dc, fr, foc, IsHot(ed) or IsHot(h), en);
+          end;
+          GetCursorPos(pt);
+          ScreenToClient(h, pt);
+          half := (cr.Bottom - cr.Top) div 2;
+          hotUp := IsHot(h) and PtInRect(cr, pt) and (pt.Y < half);
+          hotDn := IsHot(h) and PtInRect(cr, pt) and (pt.Y >= half);
+          if hotUp then
+            FillBg(dc, Rect(cr.Left + 2, cr.Top + 2, cr.Right - S(3), half), Rgb(ClrSoft));
+          if hotDn then
+            FillBg(dc, Rect(cr.Left + 2, half, cr.Right - S(3), cr.Bottom - 2), Rgb(ClrSoft));
+          cx := (cr.Left + cr.Right) div 2 - 1;
+          DrawChevron(dc, cx, half div 2 + 1, S(3), True, ChevronColor(foc or hotUp, en));
+          DrawChevron(dc, cx, half + (cr.Bottom - half) div 2 - 1, S(3), False, ChevronColor(foc or hotDn, en));
+        finally
+          EndPaint(h, ps);
+        end;
+        Result := 0;
+      end;
+    WM_ERASEBKGND:
+      Result := 1;
+    WM_MOUSEMOVE:
+      begin
+        TrackLeave(h);
+        InvalidateRect(h, nil, False);
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+    WM_MOUSELEAVE_:
+      begin
+        RemoveProp(h, PROP_HOT);
+        InvalidateRect(h, nil, False);
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+    WM_LBUTTONDOWN, WM_LBUTTONUP:
+      begin
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+        InvalidateRect(h, nil, False);
+      end;
+  else
+    Result := DefSubclassProc(h, uMsg, wP, lP);
+  end;
+end;
+
+{ ---------- ô chọn ---------- }
+
+function ComboProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM): LRESULT;
+var
+  ps: TPaintStruct;
+  dc: HDC;
+  cr, tr: TRect;
+  en, foc, dropped, editable: Boolean;
+  buf: array[0..1023] of WideChar;
+  n: Integer;
+  f, oldF: HFONT;
+begin
+  case uMsg of
+    WM_PAINT:
+      begin
+        dc := BeginPaint(h, ps);
+        try
+          GetClientRect(h, cr);
+          en := IsWindowEnabled(h);
+          foc := HasFocusIn(h);
+          dropped := SendMessage(h, CB_GETDROPPEDSTATE_, 0, 0) <> 0;
+          editable := (GetWindowLong(h, GWL_STYLE) and 3) = CBS_DROPDOWN;
+          FillBg(dc, cr, ParentBg(h));
+          DrawFrame(dc, cr, foc or dropped, IsHot(h), en);
+          if not editable then
+          begin
+            n := GetWindowTextW(h, @buf[0], Length(buf));
+            tr := Rect(cr.Left + S(10), cr.Top, cr.Right - S(30), cr.Bottom);
+            f := HFONT(SendMessage(h, WM_GETFONT, 0, 0));
+            oldF := 0;
+            if f <> 0 then
+              oldF := SelectObject(dc, f);
+            SetBkMode(dc, TRANSPARENT);
+            if en then
+              SetTextColor(dc, Rgb(ClrInk))
+            else
+              SetTextColor(dc, Rgb(ClrMuted));
+            DrawTextW(dc, @buf[0], n, tr, DT_SINGLELINE or DT_VCENTER or DT_LEFT or DT_END_ELLIPSIS or DT_NOPREFIX);
+            if oldF <> 0 then
+              SelectObject(dc, oldF);
+          end;
+          DrawChevron(dc, cr.Right - S(15), (cr.Top + cr.Bottom) div 2, S(4), dropped, ChevronColor(foc or dropped, en));
+        finally
+          EndPaint(h, ps);
+        end;
+        Result := 0;
+      end;
+    WM_ERASEBKGND:
+      Result := 1;
+    WM_SETFOCUS, WM_KILLFOCUS, WM_ENABLE:
+      begin
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+        InvalidateRect(h, nil, False);
+      end;
+    WM_MOUSEMOVE:
+      begin
+        if not IsHot(h) then
+        begin
+          TrackLeave(h);
+          InvalidateRect(h, nil, False);
+        end;
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+    WM_MOUSELEAVE_:
+      begin
+        RemoveProp(h, PROP_HOT);
+        InvalidateRect(h, nil, False);
+        Result := DefSubclassProc(h, uMsg, wP, lP);
+      end;
+  else
+    Result := DefSubclassProc(h, uMsg, wP, lP);
+  end;
+end;
+
+function SkinProc(h: HWND; uMsg: UINT; wP: WPARAM; lP: LPARAM; uId: UINT_PTR; dwRef: DWORD_PTR): LRESULT; stdcall;
+begin
+  if uMsg = WM_NCDESTROY then
+  begin
+    RemoveWindowSubclass(h, SUBCLASSPROC(@SkinProc), uId);
+    RemoveProp(h, PROP_SKIN);
+    RemoveProp(h, PROP_HOT);
+    Exit(DefSubclassProc(h, uMsg, wP, lP));
+  end;
+  try
+    case dwRef of
+      K_EDIT: Result := EditProc(h, uMsg, wP, lP);
+      K_COMBO: Result := ComboProc(h, uMsg, wP, lP);
+      K_UPDOWN: Result := UpDownProc(h, uMsg, wP, lP);
+    else
+      Result := DefSubclassProc(h, uMsg, wP, lP);
+    end;
+  except
+    Result := DefSubclassProc(h, uMsg, wP, lP);
+  end;
+end;
+
+{ ---------- gắn vào điều khiển ---------- }
+
+procedure Attach(h: HWND; Kind: PtrUInt);
+begin
+  if (h = 0) or (GetProp(h, PROP_SKIN) <> 0) then
+    Exit;
+  SetProp(h, PROP_SKIN, Kind);
+  SetWindowSubclass(h, SUBCLASSPROC(@SkinProc), 1, Kind);
+  if Kind = K_EDIT then
+    SetWindowPos(h, 0, 0, 0, 0, 0, SWP_NOMOVE or SWP_NOSIZE or SWP_NOZORDER or SWP_NOACTIVATE or SWP_FRAMECHANGED)
+  else
+    InvalidateRect(h, nil, True);
+end;
+
+function InPlaceEditor(C: TControl): Boolean;
+begin
+  Result := (C.Parent is TCustomGrid) or (C.Parent is TCustomListView) or (C.Parent is TCustomTreeView);
+end;
+
+procedure SkinTree(W: TWinControl);
+var
+  i: Integer;
+  c: TControl;
+  u: HWND;
+begin
+  for i := 0 to W.ControlCount - 1 do
+  begin
+    c := W.Controls[i];
+    if not (c is TWinControl) or not c.Visible or not TWinControl(c).HandleAllocated then
+      Continue;
+    if (c is TCustomEdit) and (TWinAccess(c).BorderStyle <> bsNone) and not InPlaceEditor(c) then
+    begin
+      Attach(TWinControl(c).Handle, K_EDIT);
+      if c is TCustomFloatSpinEdit then
+      begin
+        u := UpDownOf(TWinControl(c).Handle);
+        if u <> 0 then
+          Attach(u, K_UPDOWN);
+      end;
+    end
+    else if (c is TCustomComboBox) and not InPlaceEditor(c) then
+      Attach(TWinControl(c).Handle, K_COMBO);
+    if TWinControl(c).ControlCount > 0 then
+      SkinTree(TWinControl(c));
+  end;
+end;
+
+function SkinnedAncestor(h: HWND): HWND;
+begin
+  Result := h;
+  while (Result <> 0) and (GetProp(Result, PROP_SKIN) = 0) do
+    Result := GetParent(Result);
+end;
+
+procedure TSkinIdle.Idle(Sender: TObject; var Done: Boolean);
+var
+  i: Integer;
+  f, a: HWND;
+begin
+  // đổi tiêu điểm: vẽ lại khung ô cũ & ô mới (ô chọn gõ được – tiêu điểm nằm ở ô nhập con)
+  f := GetFocus;
+  if f <> GLastFocus then
+  begin
+    a := SkinnedAncestor(GLastFocus);
+    if a <> 0 then
+      RedrawSkin(a);
+    a := SkinnedAncestor(f);
+    if a <> 0 then
+      RedrawSkin(a);
+    GLastFocus := f;
+  end;
+  if GetTickCount64 - GLastScan < 300 then
+    Exit;
+  GLastScan := GetTickCount64;
+  for i := 0 to Screen.FormCount - 1 do
+    if Screen.Forms[i].Visible and Screen.Forms[i].HandleAllocated then
+      SkinTree(Screen.Forms[i]);
+end;
+
+procedure SkinInit;
+begin
+  if GIdle <> nil then
+    Exit;
+  GIdle := TSkinIdle.Create;
+  Application.AddOnIdleHandler(@GIdle.Idle);
+end;
+
+{$ELSE}
+
+procedure SkinInit;
+begin
+end;
+
+{$ENDIF}
+
+end.

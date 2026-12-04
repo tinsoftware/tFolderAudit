@@ -202,7 +202,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn;
+  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin;
 
 const
   // ảnh trong cây
@@ -242,6 +242,7 @@ begin
   FProfiles.LoadAll;
   FDenied := TStringList.Create;
   FPendingCheck := TStringList.Create;
+  SkinInit;   // ô nhập & ô chọn: viền mảnh bo góc, chevron (Windows)
   if IsElevated then
     EnableBackupPrivilege;
   BuildUI;

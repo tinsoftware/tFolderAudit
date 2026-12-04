@@ -88,6 +88,7 @@ function UIFontHead: string;
 const
   UI_ZOOMS: array[0..6] of Integer = (90, 100, 110, 120, 135, 150, 175);
   UI_ZOOM_DEFAULT = 110;
+  UI_FONT_PLUS = 1;
 
 var
   UiZoom: Integer = UI_ZOOM_DEFAULT;   // cỡ chữ & giao diện (%) – đặt trước khi dựng cửa sổ
@@ -111,7 +112,8 @@ end;
 
 function FS(Pt: Integer): Integer;
 begin
-  Result := Max(6, Round(Pt * UiZoom / 100));
+  // UI_FONT_PLUS: chữ mặc định lớn hơn 1 pt so với thiết kế gốc (dễ đọc hơn) – rồi nhân tỉ lệ cỡ chữ & giao diện
+  Result := Max(6, Round((Pt + UI_FONT_PLUS) * UiZoom / 100));
 end;
 
 function HexToColor(const Hex: string): TColor;
