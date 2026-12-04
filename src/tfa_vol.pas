@@ -462,7 +462,7 @@ var
 begin
   Result := False;
   try
-    coll := Svc.ExecQuery(WideString(Q), 'WQL', 48);   // wbemFlagForwardOnly or wbemFlagReturnImmediately
+    coll := Svc.ExecQuery(WideString(Q));   // mặc định WQL, trả về ngay (bán đồng bộ)
     en := IUnknown(coll._NewEnum) as IEnumVARIANT;
     while en.Next(1, item, fetched) = S_OK do
     begin
@@ -480,22 +480,36 @@ begin
 end;
 
 function WmiConnect(const Server, NS: string; out Svc: OleVariant): Boolean;
+// Kết nối bằng moniker "winmgmts:" (như GetObject trong VBScript): mức xác thực packet privacy
+// (bắt buộc với BitLocker) nằm sẵn trong chuỗi, không phải truyền nhiều tham số qua late binding.
 var
-  loc: OleVariant;
+  bc: IBindCtx;
+  mk: IMoniker;
+  eaten: LongWord;
+  disp: IDispatch;
+  name: WideString;
+  hr: HRESULT;
 begin
   Result := False;
+  Svc := Unassigned;
+  name := WideString('winmgmts:{impersonationLevel=impersonate,authenticationLevel=pktPrivacy}!\\' +
+    IfThen(Server = '', '.', Server) + '\' + NS);
   try
-    loc := CreateOleObject('WbemScripting.SWbemLocator');
-    Svc := loc.ConnectServer(WideString(IfThen(Server = '', '.', Server)), WideString(NS));
-    Svc.Security_.ImpersonationLevel := 3;   // impersonate
-    Svc.Security_.AuthenticationLevel := 6;  // packet privacy (bắt buộc với BitLocker)
+    hr := CreateBindCtx(0, bc);
+    if Succeeded(hr) then
+      hr := MkParseDisplayName(bc, PWideChar(name), eaten, mk);
+    if Succeeded(hr) then
+      hr := mk.BindToObject(bc, nil, IDispatch, disp);
+    if Failed(hr) or (disp = nil) then
+    begin
+      WmiLastErr := Format('HRESULT $%.8x – %s', [LongWord(hr), SysErrorMessage(hr)]);
+      Exit;
+    end;
+    Svc := disp;
     Result := True;
   except
     on E: Exception do
-    begin
       WmiLastErr := E.ClassName + ': ' + E.Message;
-      Result := False;
-    end;
   end;
 end;
 
