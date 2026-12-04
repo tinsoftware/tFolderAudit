@@ -145,7 +145,7 @@ bên trong), đủ các mục của hồ sơ: dung lượng, cây thư mục, lo
 
 ### Báo cáo kết hợp dung lượng × phân quyền
 
-Hồ sơ báo cáo › mục **Dung lượng & phân quyền** (độ sâu 2–6) hoặc dòng lệnh `--with-perm`: báo cáo dung lượng (HTML / PDF)
+Xuất báo cáo › ô **Kèm phân quyền** (lưu vào hồ sơ đang chọn; cũng có ở Hồ sơ báo cáo › **Dung lượng & phân quyền**, chỉnh độ sâu 2–6) hoặc dòng lệnh `--with-perm`: báo cáo dung lượng (HTML / PDF)
 có thêm phần ghép hai chiều – mỗi đơn vị báo cáo: dung lượng, **ai ghi được / ai đọc được**; mỗi thư mục: dung lượng riêng,
 số tài khoản đọc / ghi, nhóm chung có quyền, cấp trực tiếp, chặn kế thừa, rủi ro; **dữ liệu phơi nhiễm** = bao nhiêu GB
 nhóm chung (Everyone, Domain Users…) ghi / đọc được, bao nhiêu GB có cấp quyền trực tiếp cho người dùng. Dung lượng riêng

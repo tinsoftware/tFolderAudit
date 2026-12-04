@@ -34,11 +34,12 @@ type
     View: TPdfPreviewView;
     Timer: TTimer;
     CbSplit, CbSplitOut, CbPrev: TComboBox;
-    ChkSummary: TCheckBox;
+    ChkSummary, ChkPermX: TCheckBox;
     LblPrev: TLabel;
     FParts: TSplitParts;
     procedure SplitChange(Sender: TObject);
     procedure PrevChange(Sender: TObject);
+    procedure PermXChange(Sender: TObject);
     procedure RefreshParts;
     procedure SchedulePreview;
     procedure TimerTick(Sender: TObject);
@@ -149,6 +150,15 @@ begin
   ChkCsv.Caption := _('CSV (toàn bộ cây – mở bằng Excel)');
   ChkCsv.SetBounds(S(20), y + S(70), S(300), S(22));
   ChkCsv.Checked := Settings.FmtCsv;
+  // phần kết hợp dung lượng × phân quyền – lưu vào hồ sơ đang chọn (cùng ô ở Sửa hồ sơ…)
+  ChkPermX := TCheckBox.Create(Self);
+  ChkPermX.Parent := Self;
+  ChkPermX.Caption := _('Kèm phân quyền (dung lượng × phân quyền)');
+  ChkPermX.SetBounds(S(20), y + S(100), S(270), S(22));
+  ChkPermX.Hint := _('Thêm phần kết hợp dung lượng × phân quyền vào báo cáo (chỉ đọc quyền, không sửa gì):') + LineEnding +
+    _('dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng đơn vị, số tài khoản đọc / ghi từng thư mục.') + LineEnding +
+    _('Dùng hồ sơ phân quyền đang chọn ở thẻ Phân quyền; độ sâu đọc quyền chỉnh ở Sửa hồ sơ…');
+  ChkPermX.ShowHint := True;
   // tách file theo đơn vị báo cáo (mỗi đơn vị / nhóm một báo cáo riêng)
   AddLabel(_('Tách theo đơn vị báo cáo'), S(300), y);
   CbSplit := TComboBox.Create(Self);
@@ -372,12 +382,16 @@ begin
   if p.SecAge then s := s + _('tuổi file, ');
   if p.SecDenied then s := s + _('thư mục không đọc được, ');
   if p.SecUnits then s := s + _('đơn vị báo cáo (') + StringReplace(p.Units, ';', ', ', [rfReplaceAll]) + '), ';
+  if p.SecPerm then s := s + Format(_('phân quyền tới level %d, '), [p.PermDepth]);
   if s <> '' then
     SetLength(s, Length(s) - 2);
   LblProfInfo.Caption := _('Gồm: ') + s + ' · ' + StyleSummary(p.Style, p.Landscape);
   CbSplit.OnChange := nil;
   CbSplitOut.OnChange := nil;
   ChkSummary.OnChange := nil;
+  ChkPermX.OnChange := nil;
+  ChkPermX.Checked := p.SecPerm;
+  ChkPermX.OnChange := @PermXChange;
   CbSplit.ItemIndex := p.SplitBy;
   CbSplitOut.ItemIndex := Ord(p.SplitOneFile);
   ChkSummary.Checked := p.SplitSummary;
@@ -386,6 +400,15 @@ begin
   ChkSummary.OnChange := @SplitChange;
   RefreshParts;
   SchedulePreview;
+end;
+
+procedure TExportForm.PermXChange(Sender: TObject);
+begin
+  if CbProfile.ItemIndex < 0 then
+    Exit;
+  FProfiles[CbProfile.ItemIndex].SecPerm := ChkPermX.Checked;
+  FProfiles.SaveAll;
+  ProfileChange(nil);   // cập nhật dòng "Gồm:" và xem trước
 end;
 
 procedure TExportForm.RefreshParts;

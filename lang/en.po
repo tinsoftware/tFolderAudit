@@ -62,7 +62,7 @@ msgstr "Command line: tFolderAudit-cli.exe --help"
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
 msgstr "Fonts Chakra Petch, Exo 2 (SIL OFL) · Lucide icons (ISC)."
 
-#: src/tfa_aboutform.pas:98 src/tfa_exportform.pas:571
+#: src/tfa_aboutform.pas:98 src/tfa_exportform.pas:594
 msgid "Đóng"
 msgstr "Close"
 
@@ -650,7 +650,7 @@ msgstr "Find files with identical content in the current scan (reads files only)
 msgid "Dừng"
 msgstr "Stop"
 
-#: src/tfa_duppanel.pas:360 src/tfa_exportform.pas:225 src/tfa_main.pas:430
+#: src/tfa_duppanel.pas:360 src/tfa_exportform.pas:235 src/tfa_main.pas:430
 msgid "Xuất báo cáo"
 msgstr "Export report"
 
@@ -1226,183 +1226,203 @@ msgstr "This action CHANGES data on disk – think carefully before continuing"
 msgid "Chọn thư mục cách ly"
 msgstr "Choose quarantine folder"
 
-#: src/tfa_exportform.pas:88
+#: src/tfa_exportform.pas:89
 msgid "Xuất báo cáo – "
 msgstr "Export report – "
 
-#: src/tfa_exportform.pas:99
+#: src/tfa_exportform.pas:100
 msgid "Thư mục báo cáo"
 msgstr "Report folder"
 
-#: src/tfa_exportform.pas:106
+#: src/tfa_exportform.pas:107
 msgid "%s · %s file · %s thư mục"
 msgstr "%s · %s files · %s folders"
 
-#: src/tfa_exportform.pas:110 src/tfa_main.pas:439
+#: src/tfa_exportform.pas:111 src/tfa_main.pas:439
 msgid "Hồ sơ báo cáo"
 msgstr "Report profile"
 
-#: src/tfa_exportform.pas:119
+#: src/tfa_exportform.pas:120
 msgid "Sửa hồ sơ…"
 msgstr "Edit profile…"
 
-#: src/tfa_exportform.pas:125 src/tfa_profileform.pas:271
+#: src/tfa_exportform.pas:126 src/tfa_profileform.pas:271
 msgid "Trình bày…"
 msgstr "Layout…"
 
-#: src/tfa_exportform.pas:126
+#: src/tfa_exportform.pas:127
 msgid "Phông chữ, cỡ chữ, khổ giấy, lề, màu của hồ sơ này"
 msgstr "Fonts, sizes, paper, margins and colour of this profile"
 
-#: src/tfa_exportform.pas:136 src/tfa_permexport.pas:109
+#: src/tfa_exportform.pas:137 src/tfa_permexport.pas:109
 msgid "Định dạng"
 msgstr "Formats"
 
-#: src/tfa_exportform.pas:139
+#: src/tfa_exportform.pas:140
 msgid "HTML (xem trên trình duyệt, gửi email)"
 msgstr "HTML (view in a browser, send by email)"
 
-#: src/tfa_exportform.pas:144
+#: src/tfa_exportform.pas:145
 msgid "PDF (in, lưu hồ sơ)"
 msgstr "PDF (print, file a record)"
 
-#: src/tfa_exportform.pas:149
+#: src/tfa_exportform.pas:150
 msgid "CSV (toàn bộ cây – mở bằng Excel)"
 msgstr "CSV (entire tree – open in Excel)"
 
-#: src/tfa_exportform.pas:153
+#: src/tfa_exportform.pas:156
+msgid "Kèm phân quyền (dung lượng × phân quyền)"
+msgstr "Include permissions (capacity × permissions)"
+
+#: src/tfa_exportform.pas:158
+msgid "Thêm phần kết hợp dung lượng × phân quyền vào báo cáo (chỉ đọc quyền, không sửa gì):"
+msgstr "Add the combined capacity × permissions section to the report (permissions are only read, nothing is changed):"
+
+#: src/tfa_exportform.pas:159 src/tfa_profileform.pas:381
+msgid "dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng đơn vị, số tài khoản đọc / ghi từng thư mục."
+msgstr "data writable / readable by broad groups (Everyone…), who can write to each unit's folder, accounts that can read / write each folder."
+
+#: src/tfa_exportform.pas:160
+msgid "Dùng hồ sơ phân quyền đang chọn ở thẻ Phân quyền; độ sâu đọc quyền chỉnh ở Sửa hồ sơ…"
+msgstr "Uses the permission profile selected on the Permissions tab; set the reading depth in Edit profile…"
+
+#: src/tfa_exportform.pas:163
 msgid "Tách theo đơn vị báo cáo"
 msgstr "Split by reporting unit"
 
-#: src/tfa_exportform.pas:160
+#: src/tfa_exportform.pas:170
 msgid "Mỗi báo cáo riêng chỉ gồm thư mục của đơn vị (kể cả đơn vị con bên trong): dung lượng & phân quyền của riêng đơn vị đó"
 msgstr "Each separate report covers only that unit's folders (including nested units): storage & permissions of that unit only"
 
-#: src/tfa_exportform.pas:169 src/tfa_profileform.pas:367
+#: src/tfa_exportform.pas:179 src/tfa_profileform.pas:367
 msgid "Một file: phần tổng quan có mục lục kèm số trang; mỗi đơn vị bắt đầu ở trang mới – in / gửi riêng từng phần được"
 msgstr "One file: the overview has a contents table with page numbers; each unit starts on a new page – each part can be printed / sent on its own"
 
-#: src/tfa_exportform.pas:174 src/tfa_profileform.pas:358
+#: src/tfa_exportform.pas:184 src/tfa_profileform.pas:358
 msgid "Kèm báo cáo tổng hợp"
 msgstr "Also export the summary report"
 
-#: src/tfa_exportform.pas:177
+#: src/tfa_exportform.pas:187
 msgid "Xem trước:"
 msgstr "Preview:"
 
-#: src/tfa_exportform.pas:185
+#: src/tfa_exportform.pas:195
 msgid "Lưu vào thư mục"
 msgstr "Save to folder"
 
-#: src/tfa_exportform.pas:195 src/tfa_profileform.pas:204
+#: src/tfa_exportform.pas:205 src/tfa_profileform.pas:204
 msgid "Chọn…"
 msgstr "Browse…"
 
-#: src/tfa_exportform.pas:200
+#: src/tfa_exportform.pas:210
 msgid "Tên file (không cần đuôi)"
 msgstr "File name (without extension)"
 
-#: src/tfa_exportform.pas:205
+#: src/tfa_exportform.pas:215
 msgid "Mẫu: {name} thư mục · {date} ngày · {time} giờ · {host} máy · {unit} đơn vị (khi tách)"
 msgstr "Pattern: {name} folder · {date} date · {time} time · {host} computer · {unit} unit (when splitting)"
 
-#: src/tfa_exportform.pas:210
+#: src/tfa_exportform.pas:220
 msgid "Mở báo cáo sau khi xuất"
 msgstr "Open the report after export"
 
-#: src/tfa_exportform.pas:217 src/tfa_folderpick.pas:122 src/tfa_headform.pas:154 src/tfa_main.pas:2143
+#: src/tfa_exportform.pas:227 src/tfa_folderpick.pas:122 src/tfa_headform.pas:154 src/tfa_main.pas:2143
 msgid "Huỷ"
 msgstr "Cancel"
 
-#: src/tfa_exportform.pas:299 src/tfa_permexport.pas:261 src/tfa_styleform.pas:440
+#: src/tfa_exportform.pas:309 src/tfa_permexport.pas:261 src/tfa_styleform.pas:440
 msgid "Không dựng được bản xem trước: "
 msgstr "Could not build the preview: "
 
-#: src/tfa_exportform.pas:365
+#: src/tfa_exportform.pas:375
 msgid "ổ đĩa, "
 msgstr "drive, "
 
-#: src/tfa_exportform.pas:366
+#: src/tfa_exportform.pas:376
 msgid "tóm tắt, "
 msgstr "summary, "
 
-#: src/tfa_exportform.pas:367
+#: src/tfa_exportform.pas:377
 msgid "khuyến nghị, "
 msgstr "recommendations, "
 
-#: src/tfa_exportform.pas:368
+#: src/tfa_exportform.pas:378
 msgid "cây %d cấp, "
 msgstr "%d-level tree, "
 
-#: src/tfa_exportform.pas:369
+#: src/tfa_exportform.pas:379
 msgid "top %d thư mục, "
 msgstr "top %d folders, "
 
-#: src/tfa_exportform.pas:371
+#: src/tfa_exportform.pas:381
 msgid "loại file, "
 msgstr "file types, "
 
-#: src/tfa_exportform.pas:372
+#: src/tfa_exportform.pas:382
 msgid "tuổi file, "
 msgstr "file age, "
 
-#: src/tfa_exportform.pas:373
+#: src/tfa_exportform.pas:383
 msgid "thư mục không đọc được, "
 msgstr "inaccessible folders, "
 
-#: src/tfa_exportform.pas:374
+#: src/tfa_exportform.pas:384
 msgid "đơn vị báo cáo ("
 msgstr "reporting units ("
 
-#: src/tfa_exportform.pas:377
+#: src/tfa_exportform.pas:385
+msgid "phân quyền tới level %d, "
+msgstr "permissions to level %d, "
+
+#: src/tfa_exportform.pas:388
 msgid "Gồm: "
 msgstr "Includes: "
 
-#: src/tfa_exportform.pas:406
+#: src/tfa_exportform.pas:429
 msgid "Hồ sơ này chưa có đơn vị báo cáo – thêm ở Sửa hồ sơ… › Đơn vị báo cáo"
 msgstr "This profile has no reporting units – add them in Edit profile… › Reporting units"
 
-#: src/tfa_exportform.pas:409 src/tfa_exportform.pas:426
+#: src/tfa_exportform.pas:432 src/tfa_exportform.pas:449
 msgid "Báo cáo"
 msgstr "Report"
 
-#: src/tfa_exportform.pas:420
+#: src/tfa_exportform.pas:443
 msgid "Cả file (tổng quan + %d đơn vị)"
 msgstr "Whole file (overview + %d units)"
 
-#: src/tfa_exportform.pas:428
+#: src/tfa_exportform.pas:451
 msgid "Tổng hợp (%d báo cáo riêng)"
 msgstr "Summary (%d separate reports)"
 
-#: src/tfa_exportform.pas:430
+#: src/tfa_exportform.pas:453
 msgid " (%d đơn vị)"
 msgstr " (%d units)"
 
-#: src/tfa_exportform.pas:466
+#: src/tfa_exportform.pas:489
 msgid "Chọn thư mục lưu báo cáo"
 msgstr "Choose a folder to save reports"
 
-#: src/tfa_exportform.pas:495
+#: src/tfa_exportform.pas:518
 msgid "Chọn ít nhất một định dạng (HTML, PDF hoặc CSV)."
 msgstr "Select at least one format (HTML, PDF or CSV)."
 
-#: src/tfa_exportform.pas:502
+#: src/tfa_exportform.pas:525
 msgid "Không tạo / ghi được thư mục:"
 msgstr "Cannot create / write to folder:"
 
-#: src/tfa_exportform.pas:540
+#: src/tfa_exportform.pas:563
 msgid "Lỗi khi ghi báo cáo:"
 msgstr "Error writing the report:"
 
-#: src/tfa_exportform.pas:569
+#: src/tfa_exportform.pas:592
 msgid "… và %d file khác"
 msgstr "… and %d more files"
 
-#: src/tfa_exportform.pas:570
+#: src/tfa_exportform.pas:593
 msgid "Đã xuất %d file vào %s:"
 msgstr "Exported %d files to %s:"
 
-#: src/tfa_exportform.pas:571 src/tfa_main.pas:1921 src/tfa_permpanel.pas:1528
+#: src/tfa_exportform.pas:594 src/tfa_main.pas:1921 src/tfa_permpanel.pas:1528
 msgid "Mở thư mục"
 msgstr "Open folder"
 
@@ -4373,10 +4393,6 @@ msgstr "Storage && permissions"
 #: src/tfa_profileform.pas:380
 msgid "Đọc danh sách quyền (chỉ đọc) theo hồ sơ phân quyền đang chọn ở thẻ Phân quyền, ghép với dung lượng:"
 msgstr "Reads the permissions (read-only) using the permission profile selected in the Permissions tab and joins them with storage:"
-
-#: src/tfa_profileform.pas:381
-msgid "dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng đơn vị, số tài khoản đọc / ghi từng thư mục."
-msgstr "data writable / readable by broad groups (Everyone…), who can write to each unit's folder, accounts that can read / write each folder."
 
 #: src/tfa_profileform.pas:383
 msgid "Đọc quyền tới (level)"

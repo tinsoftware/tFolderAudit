@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..2407] of string = (
+  EMB_EN: array[0..2415] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một đơn vị; --units-net)',
@@ -982,6 +982,8 @@ const
     '"Includes" row (subfolders not shown)',
     'Dòng lệnh: tFolderAudit-cli.exe --help',
     'Command line: tFolderAudit-cli.exe --help',
+    'Dùng hồ sơ phân quyền đang chọn ở thẻ Phân quyền; độ sâu đọc quyền chỉnh ở Sửa hồ sơ…',
+    'Uses the permission profile selected on the Permissions tab; set the reading depth in Edit profile…',
     'Dưới 30 ngày',
     'Under 30 days',
     'Dấu phân cách CSV',
@@ -1230,6 +1232,8 @@ const
     'Date style',
     'Kèm báo cáo tổng hợp',
     'Also export the summary report',
+    'Kèm phân quyền (dung lượng × phân quyền)',
+    'Include permissions (capacity × permissions)',
     'Kèm theo: ',
     'Also included: ',
     'Kính gửi',
@@ -1756,6 +1760,8 @@ const
     'Add a "Remainder" row',
     'Thêm phần "Theo đơn vị báo cáo"',
     'Add the "By reporting unit" section',
+    'Thêm phần kết hợp dung lượng × phân quyền vào báo cáo (chỉ đọc quyền, không sửa gì):',
+    'Add the combined capacity × permissions section to the report (permissions are only read, nothing is changed):',
     'Thông tin',
     'Info',
     'Thông tin báo cáo',
@@ -2122,6 +2128,8 @@ const
     'group – members unreadable or the group is empty',
     'nội dung đã thay đổi từ lúc tìm',
     'content changed since the search',
+    'phân quyền tới level %d, ',
+    'permissions to level %d, ',
     'phạm vi: các thư mục trong ma trận.</p>',
     'scope: the folders in the matrix.</p>',
     'phần riêng của từng thư mục trong bảng (không cộng trùng); thư mục sâu hơn tính theo thư mục cha gần nhất trong bảng.',
