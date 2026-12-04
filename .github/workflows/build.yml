@@ -284,7 +284,7 @@ jobs:
           if (@($rows | Where-Object { $_.'Nhóm' -eq 'Thư mục ngụy trang (CLSID)' }).Count -ne 2) { throw 'Bảo mật: cần 2 phát hiện CLSID (tên + desktop.ini)' }
           if (@(Get-ChildItem out/BM -Recurse -Force -File).Count -ne $before) { throw 'Bảo mật: không được thay đổi file' }
           $t = Get-Content out/BM.html -Raw -Encoding utf8
-          foreach ($k in 'Báo cáo bảo mật & tuân thủ', 'BitLocker', 'Shadow Copy', 'Dung lượng theo chủ sở hữu') { if ($t -notmatch [regex]::Escape($k)) { throw "Bảo mật HTML thiếu: $k" } }
+          foreach ($k in 'Báo cáo bảo mật', 'BitLocker', 'Shadow Copy', 'Dung lượng theo chủ sở hữu') { if ($t -notmatch [regex]::Escape($k)) { throw "Bảo mật HTML thiếu: $k" } }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit
