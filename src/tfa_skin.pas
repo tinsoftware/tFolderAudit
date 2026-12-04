@@ -172,18 +172,43 @@ begin
     Result := Rgb($8B7464);       // #64748B
 end;
 
+type
+  TUdFind = record
+    Edit: HWND;
+    Ctl: Pointer;
+    Found: HWND;
+  end;
+  PUdFind = ^TUdFind;
+
+function UdEnum(h: HWND; lp: LPARAM): BOOL; stdcall;
+var
+  f: PUdFind;
+  cls: array[0..63] of WideChar;
+begin
+  Result := True;
+  f := PUdFind(lp);
+  GetClassNameW(h, @cls[0], 64);
+  if WideString(PWideChar(@cls[0])) <> 'msctls_updown32' then
+    Exit;
+  // LCL gắn nút với ô nhập bằng UDM_SETBUDDY và thuộc tính "WinControl" (tuỳ phiên bản Lazarus)
+  if (HWND(SendMessage(h, UDM_GETBUDDY_, 0, 0)) = f^.Edit) or
+    ((f^.Ctl <> nil) and (Pointer(GetProp(h, 'WinControl')) = f^.Ctl)) then
+  begin
+    f^.Found := h;
+    Result := False;
+  end;
+end;
+
+{ nút tăng giảm của TSpinEdit: cửa sổ anh em (hoặc con) của ô nhập }
 function UpDownOf(Edit: HWND): HWND;
 var
-  u: HWND;
+  f: TUdFind;
 begin
-  Result := 0;
-  u := FindWindowExW(GetParent(Edit), 0, 'msctls_updown32', nil);
-  while u <> 0 do
-  begin
-    if HWND(SendMessage(u, UDM_GETBUDDY_, 0, 0)) = Edit then
-      Exit(u);
-    u := FindWindowExW(GetParent(Edit), u, 'msctls_updown32', nil);
-  end;
+  f.Edit := Edit;
+  f.Ctl := FindControl(Edit);
+  f.Found := 0;
+  EnumChildWindows(GetAncestor(Edit, GA_ROOT), @UdEnum, LPARAM(@f));
+  Result := f.Found;
 end;
 
 procedure TrackLeave(h: HWND);
