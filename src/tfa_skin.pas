@@ -211,6 +211,23 @@ begin
   Result := f.Found;
 end;
 
+{ khung chung của ô số = ô nhập ∪ nút tăng giảm (Lazarus 4: nút nằm cạnh ô; Lazarus 3: nút nằm trong ô),
+  trả về theo toạ độ cửa sổ W }
+function SpinFrame(Edit, Ud, W: HWND): TRect;
+var
+  er, ur, wr: TRect;
+begin
+  GetWindowRect(Edit, er);
+  if Ud <> 0 then
+  begin
+    GetWindowRect(Ud, ur);
+    UnionRect(er, er, ur);
+  end;
+  GetWindowRect(W, wr);
+  Result := er;
+  OffsetRect(Result, -wr.Left, -wr.Top);
+end;
+
 procedure TrackLeave(h: HWND);
 var
   t: TTrackMouseEvent;
@@ -251,7 +268,7 @@ var
   dc: HDC;
   f: HFONT;
   tm: TTextMetric;
-  ex, ey, ch, rightExtra: Integer;
+  ex, ey, ch, rightExtra, winRight: Integer;
   multi, scroll: Boolean;
   u: HWND;
   pt: TPoint;
@@ -260,6 +277,9 @@ begin
   case uMsg of
     WM_NCCALCSIZE:
       begin
+        winRight := 0;
+        if wP <> 0 then
+          winRight := PNCCalcSizeParams(lP)^.rgrc[0].Right;   // mép phải cửa sổ (toạ độ cửa sổ cha)
         Result := DefSubclassProc(h, uMsg, wP, lP);
         if wP = 0 then
           Exit;
@@ -270,8 +290,10 @@ begin
         u := UpDownOf(h);
         if u <> 0 then
         begin
+          // chỉ chừa phần nút nằm đè lên ô nhập
           GetWindowRect(u, wr);
-          rightExtra := wr.Right - wr.Left;
+          MapWindowPoints(0, GetParent(h), wr, 2);
+          rightExtra := Max(0, winRight - wr.Left - 2);
         end;
         if multi then
           ey := S(3)
@@ -319,7 +341,11 @@ begin
               ExcludeClipRect(dc, cr.Left, cr.Bottom, cr.Right, cr.Bottom + GetSystemMetrics(SM_CYHSCROLL));
           end;
           FillBg(dc, wr, ParentBg(h));
-          DrawFrame(dc, wr, HasFocusIn(h), IsHot(h), IsWindowEnabled(h));
+          u := UpDownOf(h);
+          if u <> 0 then
+            DrawFrame(dc, SpinFrame(h, u, h), HasFocusIn(h), IsHot(h) or IsHot(u), IsWindowEnabled(h))
+          else
+            DrawFrame(dc, wr, HasFocusIn(h), IsHot(h), IsWindowEnabled(h));
         finally
           ReleaseDC(h, dc);
         end;
@@ -375,12 +401,11 @@ begin
           // vẽ lại đúng phần khung của ô nhập nằm dưới nút (để góc bo khớp)
           if ed <> 0 then
           begin
-            GetWindowRect(ed, er);
-            GetWindowRect(h, ur);
-            fr := er;
-            OffsetRect(fr, -ur.Left, -ur.Top);
+            fr := SpinFrame(ed, h, h);
             DrawFrame(dc, fr, foc, IsHot(ed) or IsHot(h), en);
-          end;
+          end
+          else
+            fr := cr;
           GetCursorPos(pt);
           ScreenToClient(h, pt);
           half := (cr.Bottom - cr.Top) div 2;
@@ -390,7 +415,7 @@ begin
             FillBg(dc, Rect(cr.Left + 2, cr.Top + 2, cr.Right - S(3), half), Rgb(ClrSoft));
           if hotDn then
             FillBg(dc, Rect(cr.Left + 2, half, cr.Right - S(3), cr.Bottom - 2), Rgb(ClrSoft));
-          cx := (cr.Left + cr.Right) div 2 - 1;
+          cx := Min((cr.Left + cr.Right) div 2, fr.Right - S(10));
           DrawChevron(dc, cx, half div 2 + 1, S(3), True, ChevronColor(foc or hotUp, en));
           DrawChevron(dc, cx, half + (cr.Bottom - half) div 2 - 1, S(3), False, ChevronColor(foc or hotDn, en));
         finally
