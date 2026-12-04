@@ -741,8 +741,9 @@ begin
   en := IsWindowEnabled(h);
   foc := GetFocus = h;
   hot := IsHot(h);
-  b := Max(13, MulDiv(GetSystemMetrics(SM_CXMENUCHECK), 100, 100));
-  x := cr.Left + 1;
+  // kích thước như ô gốc của Windows (13 px ở 96 DPI) để chữ không bị cắt khi tự co
+  b := MulDiv(13, GetDeviceCaps(dc, LOGPIXELSX), 96);
+  x := cr.Left;
   y := (cr.Top + cr.Bottom - b) div 2;
   br_ := Rect(x, y, x + b, y + b);
   if not en then
@@ -820,7 +821,7 @@ begin
     SetTextColor(dc, Rgb(c.Font.Color))
   else
     SetTextColor(dc, Rgb(ClrText));
-  tr := Rect(x + b + MulDiv(b, 45, 100), cr.Top, cr.Right, cr.Bottom);
+  tr := Rect(x + b + MulDiv(b, 3, 13), cr.Top, cr.Right, cr.Bottom);
   DrawTextW(dc, @buf[0], n, tr, DT_SINGLELINE or DT_VCENTER or DT_LEFT or DT_HIDEPREFIX);
   if oldF <> 0 then
     SelectObject(dc, oldF);
