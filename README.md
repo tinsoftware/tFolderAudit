@@ -272,11 +272,12 @@ không có mật khẩu khôi phục) · **Shadow Copy / VSS** (số bản, cũ 
 
 Xuất HTML (in / lưu PDF từ trình duyệt) và CSV. Dòng lệnh: `--scan <thư mục> --sec-html <file> [--sec-csv <file>] [--sec-deep] [--no-volume] [--open-csv <file>]`.
 
-## Giai đoạn 6 – Bản máy chủ: NAS · Docker · web (GĐ6a, 6b đã làm)
+## Giai đoạn 6 – Bản máy chủ: NAS · Docker · web (đã làm)
 
 `tFolderAudit-cli --serve` chạy như một ứng dụng trên **Synology / QNAP / TrueNAS / Docker** hoặc Windows Server:
 quét theo lịch (mỗi giờ / ngày / tuần / tháng), giữ N lần gần nhất, xem & tải báo cáo qua **giao diện web** có đăng nhập.
-Chỉ đọc vùng dữ liệu (Docker gắn `/data` ở chế độ `:ro`). Có sẵn `Dockerfile` và `docker-compose.yml`.
+Chỉ đọc vùng dữ liệu (Docker gắn `/data` ở chế độ `:ro`). Có sẵn `Dockerfile`, `docker-compose.yml` và gói **Synology SPK**.
+Phân quyền trên NAS: Synology ACL, NFSv4 ACL, POSIX ACL; ADS của Samba (xattr) trong kiểm tra sâu.
 Chi tiết, cài trên Synology Container Manager, bảo mật: [docs/gd6-nas.md](docs/gd6-nas.md).
 
 ## Phím tắt

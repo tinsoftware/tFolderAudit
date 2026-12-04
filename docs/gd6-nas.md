@@ -5,7 +5,7 @@ hoặc như dịch vụ trên Windows Server: quét theo lịch, xem và tải b
 
 | | GĐ6a – lịch quét | GĐ6b – giao diện web | GĐ6c – quyền trên NAS |
 |---|---|---|---|
-| Trạng thái | **đã làm** | **đã làm** | dự kiến |
+| Trạng thái | **đã làm** | **đã làm** | **đã làm** (gói SPK x86_64) |
 | Nội dung | `--serve`: công việc quét, lịch, giữ N lần, nhật ký | Tổng quan, Công việc, Báo cáo, Cài đặt, đăng nhập | ACL POSIX / NFSv4 / Synology ACL, xattr, gói SPK |
 
 ## Cách hoạt động
@@ -58,15 +58,39 @@ tFolderAudit-cli --serve --port 8080 --data "D:\Shares" --reports "E:\BaoCao"
 Biến môi trường: `TFA_PORT`, `TFA_DATA` (nhiều vùng cách nhau `;`), `TFA_REPORTS`, `TFA_CONFIG` (thư mục cấu hình cố định),
 `TFA_PASSWORD`, `TFA_LANG` (`vi` / `en`). Trên Windows Server chạy như dịch vụ bằng Task Scheduler (*At startup*) hoặc NSSM.
 
+## Phân quyền trên NAS / Linux (GĐ6c – chỉ đọc)
+
+Ma trận phân quyền (`--perm`, thẻ Phân quyền) đọc quyền theo thứ tự:
+
+| Nguồn | Ở đâu | Cách đọc |
+|---|---|---|
+| **Synology ACL** (kiểu Windows) | DSM – chạy bằng gói SPK trên NAS | `synoacltool -get` (r w x p d D a A R W c C o · cờ f d i n · level > 0 = kế thừa) |
+| **NFSv4 ACL** | TrueNAS / ZFS, NFS 4 | xattr `system.nfs4_acl` – mặt nạ quyền NFSv4 trùng mã quyền NTFS, có allow / deny, kế thừa |
+| **POSIX ACL** | ext4 / XFS / btrfs (`setfacl`) | xattr `system.posix_acl_access` – có tính `mask` |
+| Chủ / nhóm / người khác | mọi hệ thống | `stat` (rwx) |
+
+Tên người dùng & nhóm lấy từ `/etc/passwd`, `/etc/group` (thành viên nhóm phụ + nhóm chính). Tên từ NFSv4 / Synology ACL
+không có trên máy quét (người dùng miền, LDAP của NAS) vẫn hiện đúng tên. Trong Docker, mã số người dùng (uid) của NAS
+thường không có tên – nên chạy bằng gói SPK hoặc gắn `/etc/passwd:/etc/passwd:ro`, `/etc/group:/etc/group:ro` của NAS.
+
+**Luồng dữ liệu phụ (ADS) trên NAS**: khi Windows ghi ADS vào thư mục chia sẻ Samba (`vfs_streams_xattr`), dữ liệu nằm trong
+xattr `user.DosStream.<tên>:$DATA` – kiểm tra sâu (Bảo mật) phát hiện như trên Windows; các xattr `user.*` lạ khác cũng được liệt kê
+(bỏ qua loại thông thường: DOSATTRIB, macOS, Synology, xdg).
+
+## Gói Synology (SPK)
+
+`sh scripts/spk/build.sh` → `pkg/tFolderAudit-x86_64-<phiên bản>.spk` (CI tự build, có trong Release).
+
+1. *Package Center › Manual Install* → chọn file `.spk` (gói chưa ký – DSM hỏi xác nhận).
+2. DSM 7 chạy gói bằng tài khoản riêng **tFolderAudit** (không phải root): vào *Control Panel › Shared Folder › Edit ›
+   Permissions*, chọn *System internal user* → cấp **Read only** cho `tFolderAudit` ở các thư mục cần kiểm tra.
+3. Mở `http://<NAS>:8090/` (hoặc biểu tượng trong menu chính), đặt mật khẩu quản trị, thêm công việc quét.
+
+Vùng dữ liệu = các `/volume*`; cấu hình, báo cáo, nhật ký ở `/var/packages/tFolderAudit/var`.
+Bản ARM (aarch64 – dòng j/play) dự kiến sau; hiện dùng Docker trên các NAS hỗ trợ Container Manager.
+
 ## Giới hạn trên NAS / Linux
 
-Những phần chỉ có trên Windows sẽ ghi chú trong báo cáo: phân quyền NTFS & Active Directory, BitLocker, Shadow Copy,
+Những phần chỉ có trên Windows sẽ ghi chú trong báo cáo: Active Directory, Auditing (SACL), BitLocker, Shadow Copy,
 FSRM, chia sẻ SMB và file đang mở (Windows API). Trên NAS, báo cáo dung lượng, nhóm dữ liệu, file trùng lặp và phần lớn
 kiểm tra bảo mật (file nguy hiểm, đường dẫn dài, tên lỗi, thư mục trống…) hoạt động đầy đủ.
-
-## GĐ6c – dự kiến
-
-- Đọc **ACL POSIX** (`system.posix_acl_access`), **NFSv4 ACL** (`system.nfs4_acl`) và **Synology ACL** (`synoacltool -get`)
-  → ma trận phân quyền như bản Windows.
-- Thuộc tính mở rộng (xattr) trong kiểm tra bảo mật.
-- Gói cài **SPK** cho Synology Package Center (không cần Docker).

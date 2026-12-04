@@ -1226,7 +1226,7 @@ msgstr ""
 msgid "Đường dẫn"
 msgstr ""
 
-#: src/tfa_dupreport.pas:177 src/tfa_report.pas:1245 src/tfa_report.pas:1925 src/tfa_sec.pas:1249
+#: src/tfa_dupreport.pas:177 src/tfa_report.pas:1245 src/tfa_report.pas:1925 src/tfa_sec.pas:1317
 msgid "Dung lượng (byte)"
 msgstr ""
 
@@ -4170,7 +4170,7 @@ msgstr ""
 msgid "An toàn: chỉ ĐỌC danh sách quyền và thông tin tài khoản; không gọi bất kỳ lệnh sửa quyền hay sửa Active Directory nào."
 msgstr ""
 
-#: src/tfa_permpanel.pas:750 src/tfa_permxlsx.pas:457 src/tfa_sec.pas:1249 src/tfa_secpanel.pas:469
+#: src/tfa_permpanel.pas:750 src/tfa_permxlsx.pas:457 src/tfa_sec.pas:1317 src/tfa_secpanel.pas:469
 msgid "Mức"
 msgstr ""
 
@@ -5744,55 +5744,55 @@ msgstr ""
 msgid "%s file chỉ có trên mây / offline"
 msgstr ""
 
-#: src/tfa_sec.pas:1033
+#: src/tfa_sec.pas:1101
 msgid "Không đọc được Auditing (SACL) – cần chạy quyền Admin (SeSecurityPrivilege)."
 msgstr ""
 
-#: src/tfa_sec.pas:1046
+#: src/tfa_sec.pas:1114
 msgid " (kế thừa)"
 msgstr ""
 
-#: src/tfa_sec.pas:1117
+#: src/tfa_sec.pas:1184
 msgid "luồng phụ: "
 msgstr ""
 
-#: src/tfa_sec.pas:1150
+#: src/tfa_sec.pas:1218
 msgid "KHÔNG có tác nhân khôi phục (DRA) – mất chứng chỉ của người mã hoá là mất file"
 msgstr ""
 
-#: src/tfa_sec.pas:1151
+#: src/tfa_sec.pas:1219
 msgid " · người mở được: "
 msgstr ""
 
-#: src/tfa_sec.pas:1154
+#: src/tfa_sec.pas:1222
 msgid "người mở được: "
 msgstr ""
 
-#: src/tfa_sec.pas:1154
+#: src/tfa_sec.pas:1222
 msgid " · tác nhân khôi phục: "
 msgstr ""
 
-#: src/tfa_sec.pas:1164
+#: src/tfa_sec.pas:1232
 msgid "desktop.ini đổi cách Explorer hiển thị thư mục: "
 msgstr ""
 
-#: src/tfa_sec.pas:1183
+#: src/tfa_sec.pas:1251
 msgid "Có đặt Auditing nhưng chính sách \"Audit File System\" đang TẮT – Windows không ghi nhật ký. Bật bằng auditpol /set /subcategory:\"File System\" /success:enable /failure:enable hoặc Group Policy › Advanced Audit Policy › Object Access."
 msgstr ""
 
-#: src/tfa_sec.pas:1186
+#: src/tfa_sec.pas:1254
 msgid "Chưa đặt Auditing cho thư mục – không truy được ai đã xoá / sửa / đổi quyền file"
 msgstr ""
 
-#: src/tfa_sec.pas:1187
+#: src/tfa_sec.pas:1255
 msgid " · chính sách Audit File System: "
 msgstr ""
 
-#: src/tfa_sec.pas:1204
+#: src/tfa_sec.pas:1272
 msgid "%s là chủ sở hữu của %s file, %s thư mục – tài khoản đã bị xoá"
 msgstr ""
 
-#: src/tfa_sec.pas:1249 src/tfa_secpanel.pas:472
+#: src/tfa_sec.pas:1317 src/tfa_secpanel.pas:472
 msgid "Số mục"
 msgstr ""
 

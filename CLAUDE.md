@@ -83,7 +83,9 @@
   `--scan …` → `<reports>/<tên>_<id>/<yyyy-mm-dd_hhnnss>/` + run.log/run.ini, giữ `Keep` lần. Cấu hình `ConfigDir/server.ini`
   (+ `server-state.ini`), `TFA_CONFIG` cố định thư mục cấu hình. Web: đăng nhập PBKDF2-HMAC-SHA1, cookie HttpOnly SameSite=Strict,
   CSRF, chỉ phục vụ file trong thư mục báo cáo, cây chọn thư mục chỉ trong vùng dữ liệu (`TFA_DATA`). `Dockerfile` (fpc bookworm,
-  2 tầng) + `docker-compose.yml` (dữ liệu `:ro`). GĐ6c còn chờ: ACL POSIX / NFSv4 / Synology, xattr, gói SPK.
+  2 tầng) + `docker-compose.yml` (dữ liệu `:ro`). GĐ6c: `tfa_acl` (Unix) ReadAcl = Synology ACL (`synoacltool`) → NFSv4
+  (`system.nfs4_acl`, XDR) → POSIX ACL (`system.posix_acl_access`) → mode; chủ thể `uid:`/`gid:`/`un:`/`gn:`. `tfa_sec` ListStreams
+  Unix = xattr `user.DosStream.*` (Samba). Gói SPK: `scripts/spk/build.sh` (x86_64, DSM 7 run-as package, cổng 8090). CI job `linux`.
 - **Thứ tự thẻ** (chuẩn): Dung lượng – Cây thư mục · Nhóm dữ liệu · Theo loại file · Theo tuổi file · File lớn nhất · Trùng lặp ·
   Không đọc được → Bảo mật – Phân quyền · Bảo mật · Ổ đĩa & chia sẻ → Công cụ ghi dữ liệu – Tạo thư mục (luôn cuối).
 - Đề xuất sau: thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.

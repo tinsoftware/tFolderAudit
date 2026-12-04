@@ -127,7 +127,7 @@ uses
   Windows, tfa_sys;
 {$ELSE}
 uses
-  BaseUnix, tfa_sys;
+  BaseUnix, Process, tfa_sys;
 {$ENDIF}
 
 function MapGeneric(Mask: LongWord): LongWord;
@@ -1000,6 +1000,295 @@ begin
   Result := nil;
 end;
 
+{ ---------- ACL trên Linux / NAS (chỉ đọc) ----------
+  Thứ tự ưu tiên: Synology ACL (synoacltool – chạy trực tiếp trên DSM) → NFSv4 ACL (xattr system.nfs4_acl – TrueNAS, NFS 4)
+  → POSIX ACL (xattr system.posix_acl_access – setfacl) → quyền chủ / nhóm / người khác (mode).
+  Mã chủ thể: "uid:<số>", "gid:<số>", "un:<tên người dùng>", "gn:<tên nhóm>", Everyone = S-1-1-0. }
+
+function XLGetXattr(Path, Name: PChar; Value: Pointer; Size: PtrUInt): PtrInt; cdecl; external 'c' name 'lgetxattr';
+
+function GetXattr(const Path, Name: string; out Data: TBytes): Boolean;
+var
+  n: PtrInt;
+begin
+  Data := nil;
+  n := XLGetXattr(PChar(Path), PChar(Name), nil, 0);
+  if n <= 0 then
+    Exit(False);
+  SetLength(Data, n + 16);
+  n := XLGetXattr(PChar(Path), PChar(Name), @Data[0], Length(Data));
+  Result := n > 0;
+  if Result then
+    SetLength(Data, n);
+end;
+
+function U16LE(const D: TBytes; P: Integer): Cardinal;
+begin
+  Result := D[P] or (D[P + 1] shl 8);
+end;
+
+function U32LE(const D: TBytes; P: Integer): Cardinal;
+begin
+  Result := Cardinal(D[P]) or (Cardinal(D[P + 1]) shl 8) or (Cardinal(D[P + 2]) shl 16) or (Cardinal(D[P + 3]) shl 24);
+end;
+
+function U32BE(const D: TBytes; P: Integer): Cardinal;
+begin
+  Result := (Cardinal(D[P]) shl 24) or (Cardinal(D[P + 1]) shl 16) or (Cardinal(D[P + 2]) shl 8) or Cardinal(D[P + 3]);
+end;
+
+{ rwx → quyền kiểu NTFS (r → đọc & duyệt; w → sửa) }
+function RwxMask(Perm: Cardinal): LongWord;
+begin
+  Result := 0;
+  if Perm and 4 <> 0 then
+    Result := Result or MASK_READ;
+  if Perm and 1 <> 0 then
+    Result := Result or FILE_EXECUTE_ or SYNCHRONIZE_ or READ_CONTROL_ or FILE_READ_ATTRIBUTES_;
+  if Perm and 2 <> 0 then
+    Result := Result or MASK_MODIFY and not (FILE_READ_DATA_ or FILE_EXECUTE_ or FILE_READ_EA_);
+  if (Perm and 6 = 6) then
+    Result := Result or MASK_READ;
+end;
+
+procedure AddEntry(var E: TAclEntryArray; const ASid: string; AAllow: Boolean; AMask: LongWord; AFlags: Byte);
+var
+  n: Integer;
+begin
+  if AMask = 0 then
+    Exit;
+  n := Length(E);
+  SetLength(E, n + 1);
+  E[n].Sid := ASid;
+  E[n].Allow := AAllow;
+  E[n].Mask := AMask;
+  E[n].Flags := AFlags;
+end;
+
+function IfThenC(B: Boolean; T, F: Cardinal): Cardinal;
+begin
+  if B then
+    Result := T
+  else
+    Result := F;
+end;
+
+{ POSIX ACL (system.posix_acl_access, phiên bản 2): u32 version; {u16 tag, u16 perm, u32 id}… }
+function ReadPosixAcl(const Path: string; const St: Stat; out E: TAclEntryArray): Boolean;
+const
+  T_USER_OBJ = $01; T_USER = $02; T_GROUP_OBJ = $04; T_GROUP = $08; T_MASK = $10; T_OTHER = $20;
+var
+  d: TBytes;
+  i, cnt: Integer;
+  tag, perm, mask: Cardinal;
+  hasMask: Boolean;
+  fl: Byte;
+begin
+  E := nil;
+  Result := GetXattr(Path, 'system.posix_acl_access', d) and (Length(d) >= 4) and (U32LE(d, 0) = 2);
+  if not Result then
+    Exit;
+  cnt := (Length(d) - 4) div 8;
+  mask := 7;
+  hasMask := False;
+  for i := 0 to cnt - 1 do
+    if U16LE(d, 4 + i * 8) = T_MASK then
+    begin
+      mask := U16LE(d, 4 + i * 8 + 2);
+      hasMask := True;
+    end;
+  fl := ACE_OBJECT_INHERIT or ACE_CONTAINER_INHERIT;
+  for i := 0 to cnt - 1 do
+  begin
+    tag := U16LE(d, 4 + i * 8);
+    perm := U16LE(d, 4 + i * 8 + 2) and 7;
+    case tag of
+      T_USER_OBJ: AddEntry(E, 'uid:' + IntToStr(St.st_uid), True, RwxMask(perm), fl);
+      T_USER: AddEntry(E, 'uid:' + IntToStr(U32LE(d, 4 + i * 8 + 4)), True, RwxMask(perm and mask), fl);
+      T_GROUP_OBJ: AddEntry(E, 'gid:' + IntToStr(St.st_gid), True, RwxMask(IfThenC(hasMask, perm and mask, perm)), fl);
+      T_GROUP: AddEntry(E, 'gid:' + IntToStr(U32LE(d, 4 + i * 8 + 4)), True, RwxMask(perm and mask), fl);
+      T_OTHER: AddEntry(E, SID_EVERYONE, True, RwxMask(perm), fl);
+    end;
+  end;
+end;
+
+{ tên (user@miền / tên) → mã chủ thể }
+function PrincipalOfName(const Who: string; IsGroup: Boolean; const St: Stat): string;
+var
+  nm, ln: string;
+  k: Integer;
+begin
+  if (Who = 'OWNER@') or SameText(Who, 'owner') then
+    Exit('uid:' + IntToStr(St.st_uid));
+  if (Who = 'GROUP@') or SameText(Who, 'group') then
+    Exit('gid:' + IntToStr(St.st_gid));
+  if (Who = 'EVERYONE@') or SameText(Who, 'everyone') then
+    Exit(SID_EVERYONE);
+  nm := Who;
+  k := Pos('@', nm);
+  if k > 1 then
+    nm := Copy(nm, 1, k - 1);
+  if (nm <> '') and (nm[1] in ['0'..'9']) and (StrToIntDef(nm, -1) >= 0) then
+  begin
+    if IsGroup then
+      Exit('gid:' + nm);
+    Exit('uid:' + nm);
+  end;
+  LoadDb;
+  if IsGroup then
+  begin
+    ln := FindLine(GGroup, 0, nm);
+    if ln <> '' then
+      Exit('gid:' + Field(ln, 2));
+    Result := 'gn:' + nm;
+  end
+  else
+  begin
+    ln := FindLine(GPasswd, 0, nm);
+    if ln <> '' then
+      Exit('uid:' + Field(ln, 2));
+    Result := 'un:' + nm;
+  end;
+end;
+
+{ cờ NFSv4 / Synology → cờ kế thừa kiểu NTFS (4 bit thấp trùng nhau; 0x80 = kế thừa) }
+function Nfs4Flags(F: Cardinal): Byte;
+begin
+  Result := F and $0F;
+  if F and $80 <> 0 then
+    Result := Result or ACE_INHERITED;
+end;
+
+{ NFSv4 ACL (system.nfs4_acl, XDR big-endian): u32 số mục; {u32 loại, u32 cờ, u32 quyền, u32 độ dài, tên + đệm 4}…
+  Mặt nạ quyền NFSv4 trùng mã quyền NTFS. }
+function ReadNfs4Acl(const Path: string; const St: Stat; out E: TAclEntryArray): Boolean;
+var
+  d: TBytes;
+  i, cnt, p, l: Integer;
+  typ, fl, mask: Cardinal;
+  who: string;
+begin
+  E := nil;
+  Result := GetXattr(Path, 'system.nfs4_acl', d) and (Length(d) >= 4);
+  if not Result then
+    Exit;
+  cnt := U32BE(d, 0);
+  p := 4;
+  for i := 0 to cnt - 1 do
+  begin
+    if p + 16 > Length(d) then
+      Break;
+    typ := U32BE(d, p);
+    fl := U32BE(d, p + 4);
+    mask := U32BE(d, p + 8);
+    l := U32BE(d, p + 12);
+    Inc(p, 16);
+    if p + l > Length(d) then
+      Break;
+    SetString(who, PChar(@d[p]), l);
+    Inc(p, (l + 3) and not 3);
+    if typ > 1 then
+      Continue;             // 2 = audit, 3 = alarm (không phải quyền truy cập)
+    AddEntry(E, PrincipalOfName(who, (fl and $40) <> 0, St), typ = 0, mask and $001F01FF, Nfs4Flags(fl));
+  end;
+end;
+
+{ Synology ACL: "synoacltool -get <đường dẫn>" (chỉ có khi chạy trực tiếp trên DSM – gói SPK)
+     [0] user:admin:allow:rwxpdDaARWcCo:fd-- (level:0)
+  r đọc · w ghi · x duyệt · p thêm · d xoá · D xoá con · a/A đọc/ghi thuộc tính · R/W đọc/ghi thuộc tính mở rộng
+  c đọc quyền · C đổi quyền · o chiếm quyền sở hữu; cờ f file con · d thư mục con · i chỉ kế thừa · n không lan tiếp }
+var
+  SynoTool: string = '?';
+
+function SynoAvailable: Boolean;
+begin
+  if SynoTool = '?' then
+  begin
+    SynoTool := '';
+    if FileExists('/usr/syno/bin/synoacltool') then
+      SynoTool := '/usr/syno/bin/synoacltool'
+    else if FileExists('/usr/syno/sbin/synoacltool') then
+      SynoTool := '/usr/syno/sbin/synoacltool';
+  end;
+  Result := SynoTool <> '';
+end;
+
+function SynoPerm(const S: string): LongWord;
+const
+  L: string = 'rwxpdDaARWcCo';
+  M: array[1..13] of LongWord = (FILE_READ_DATA_, FILE_WRITE_DATA_, FILE_EXECUTE_, FILE_APPEND_DATA_, DELETE_,
+    FILE_DELETE_CHILD_, FILE_READ_ATTRIBUTES_, FILE_WRITE_ATTRIBUTES_, FILE_READ_EA_, FILE_WRITE_EA_, READ_CONTROL_,
+    WRITE_DAC_, WRITE_OWNER_);
+var
+  i, k: Integer;
+begin
+  Result := 0;
+  for i := 1 to Length(S) do
+  begin
+    k := Pos(S[i], L);
+    if k > 0 then
+      Result := Result or M[k];
+  end;
+  if Result <> 0 then
+    Result := Result or SYNCHRONIZE_;
+end;
+
+function ReadSynoAcl(const Path: string; const St: Stat; out E: TAclEntryArray): Boolean;
+var
+  outp, ln, body, kind, who, perm, inh: string;
+  lines: TStringList;
+  a: TStringArray;
+  i, k: Integer;
+  fl: Byte;
+begin
+  E := nil;
+  Result := False;
+  if not SynoAvailable then
+    Exit;
+  if not RunCommand(SynoTool, ['-get', Path], outp, [poNoConsole]) then
+    Exit;
+  lines := TStringList.Create;
+  try
+    lines.Text := outp;
+    for i := 0 to lines.Count - 1 do
+    begin
+      ln := Trim(lines[i]);
+      if (ln = '') or (ln[1] <> '[') then
+        Continue;
+      k := Pos(']', ln);
+      body := Trim(Copy(ln, k + 1, MaxInt));
+      k := Pos(' ', body);
+      if k > 0 then
+        body := Copy(body, 1, k - 1);
+      a := body.Split([':']);
+      if Length(a) < 5 then
+        Continue;
+      kind := a[0];
+      who := a[1];
+      perm := a[3];
+      inh := a[4];
+      fl := 0;
+      if Pos('f', inh) > 0 then fl := fl or ACE_OBJECT_INHERIT;
+      if Pos('d', inh) > 0 then fl := fl or ACE_CONTAINER_INHERIT;
+      if Pos('n', inh) > 0 then fl := fl or ACE_NO_PROPAGATE;
+      if Pos('i', inh) > 0 then fl := fl or ACE_INHERIT_ONLY;
+      if (Pos('(level:', ln) > 0) and (Pos('(level:0)', ln) = 0) then
+        fl := fl or ACE_INHERITED;
+      if kind = 'everyone' then
+        who := 'everyone'
+      else if kind = 'owner' then
+        who := 'owner'
+      else if kind = 'authenticated_user' then
+        who := 'everyone';
+      AddEntry(E, PrincipalOfName(who, kind = 'group', St), a[2] = 'allow', SynoPerm(perm), fl);
+      Result := True;
+    end;
+    // Archive: is_inherit – có kế thừa từ thư mục cha
+  finally
+    lines.Free;
+  end;
+end;
+
 function ReadAcl(const Path: string; out Entries: TAclEntryArray; out OwnerSid: string; out Protected: Boolean;
   out Err: LongWord): Boolean;
 var
@@ -1018,6 +1307,8 @@ begin
     Exit;
   end;
   OwnerSid := 'uid:' + IntToStr(st.st_uid);
+  if ReadSynoAcl(Path, st, Entries) or ReadNfs4Acl(Path, st, Entries) or ReadPosixAcl(Path, st, Entries) then
+    Exit;
   n := 0;
   SetLength(Entries, 3);
   m := PosixBits(st.st_mode, 6);
@@ -1082,6 +1373,17 @@ begin
     Result.Resolved := ln <> '';
     Result.Name := Field(ln, 0);
     Result.Account := Result.Name;
+  end
+  else if (Copy(Sid, 1, 3) = 'un:') or (Copy(Sid, 1, 3) = 'gn:') then
+  begin
+    // tên từ NFSv4 / Synology ACL (người dùng miền, LDAP của NAS – không có trong /etc/passwd của máy quét)
+    Result.Name := Copy(Sid, 4, MaxInt);
+    Result.Account := Result.Name;
+    if Sid[1] = 'g' then
+      Result.Kind := pkGroup
+    else
+      Result.Kind := pkUser;
+    Result.Resolved := True;
   end;
 end;
 

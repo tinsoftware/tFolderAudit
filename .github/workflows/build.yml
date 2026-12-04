@@ -403,3 +403,74 @@ jobs:
           name: tFolderAudit-anh-chup
           path: shots/
           if-no-files-found: ignore
+
+  # Bản máy chủ (NAS / Docker): build Linux x86_64, thử ACL POSIX + xattr, máy chủ web, gói Synology SPK, ảnh Docker
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài Free Pascal & công cụ ACL
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fpc acl attr
+
+      - name: Build tfolderaudit (Linux – dòng lệnh + máy chủ)
+        run: mkdir -p lib/cli bin && fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr
+
+      - name: Chạy thử ACL POSIX, xattr, máy chủ web
+        env:
+          TFA_LANG: vi
+        run: |
+          set -e
+          T=$PWD/t; mkdir -p $T/data/KeToan $T/data/Chung $T/cfg $T/rep
+          echo a > $T/data/KeToan/a.txt; echo b > $T/data/Chung/b.txt
+          setfacl -m u:nobody:rx -m o::- $T/data/KeToan
+          setfattr -n 'user.DosStream.an-du-lieu.txt:$DATA' -v 0123456789 $T/data/KeToan/a.txt
+          ./bin/tfacli --perm $T/data --depth 2 --csv $T/perm.csv
+          grep -q 'KeToan;2;nobody' $T/perm.csv || { echo 'ACL POSIX: thiếu nobody ở KeToan'; cat $T/perm.csv; exit 1; }
+          ./bin/tfacli --scan $T/data --sec-csv $T/sec.csv --sec-deep
+          grep -q 'an-du-lieu.txt' $T/sec.csv || { echo 'xattr (luồng phụ Samba) không phát hiện'; exit 1; }
+          TFA_CONFIG=$T/cfg TFA_PASSWORD=matkhau123 ./bin/tfacli --serve --port 8099 --data $T/data --reports $T/rep > $T/srv.log 2>&1 &
+          sleep 2
+          B=http://127.0.0.1:8099; C=$T/cj
+          test "$(curl -s -o /dev/null -w '%{http_code}' -c $C -d password=sai $B/login)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' -c $C -d password=matkhau123 $B/login)" = 303
+          CS=$(curl -s -b $C $B/job | grep -o 'name="csrf" value="[^"]*"' | head -1 | cut -d'"' -f4)
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b $C --data-urlencode "csrf=$CS" -d name=KeToan --data-urlencode "path=$T/data" -d html=1 -d sec=1 -d dup=1 -d kind=daily -d time=02:00 -d keep=2 -d enabled=1 $B/job/save)" = 303
+          curl -s -b $C -d name=x -d path=/etc --data-urlencode "csrf=$CS" $B/job/save | grep -q 'vùng dữ liệu' || { echo 'thiếu chặn thư mục ngoài vùng dữ liệu'; exit 1; }
+          ID=$(curl -s -b $C $B/api/status | grep -o '"id":"[^"]*"' | cut -d'"' -f4)
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b $C -d x=1 "$B/run?id=$ID")" = 400   # thiếu mã CSRF
+          for i in 1 2 3; do curl -s -o /dev/null -b $C -d "csrf=$CS" "$B/run?id=$ID"; sleep 3; done
+          cat $T/srv.log
+          test "$(ls $T/rep/*/ | wc -l)" = 2   # giữ 2 lần gần nhất
+          R=$(ls $T/rep/*/ | tail -1); D=$(basename $T/rep/*)
+          grep -q 'Code=0' $T/rep/$D/$R/run.ini
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b $C "$B/files/$D/$R/report.html")" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b $C "$B/files/$D/..%2F..%2Fcfg/server.ini")" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$B/files/$D/$R/report.html")" = 303   # chưa đăng nhập
+          kill %1
+
+      - name: Gói Synology (SPK) & ảnh Docker
+        run: |
+          set -e
+          sh scripts/spk/build.sh
+          docker build -t tfolderaudit .
+          docker run -d --name tfa -p 8098:8080 -e TFA_PASSWORD=matkhau123 -v $PWD/t/data:/data/CongTy:ro tfolderaudit
+          sleep 3; docker logs tfa
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8098/login)" = 200
+          docker rm -f tfa
+          cp bin/tfacli pkg/tfolderaudit-linux-x86_64
+
+      - name: GitHub Release (thêm bản Linux & SPK)
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag='${{ inputs.release }}'; [ -n "$tag" ] || tag='${{ github.ref_name }}'
+          for i in $(seq 1 60); do gh release view "$tag" >/dev/null 2>&1 && break; sleep 30; done   # chờ bản Windows tạo Release
+          gh release upload "$tag" pkg/*.spk pkg/tfolderaudit-linux-x86_64 --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tFolderAudit-linux-nas
+          path: |
+            pkg/*.spk
+            pkg/tfolderaudit-linux-x86_64

@@ -916,6 +916,72 @@ begin
       Result := Result + IfThen(Result <> '', ', ') + nm;
   end;
 end;
+{$ELSE}
+
+function XLListXattr(Path: PChar; List: PChar; Size: PtrUInt): PtrInt; cdecl; external 'c' name 'llistxattr';
+function XLGetXattr(Path, Name: PChar; Value: Pointer; Size: PtrUInt): PtrInt; cdecl; external 'c' name 'lgetxattr';
+
+{ Linux / NAS: luồng phụ Windows lưu thành thuộc tính mở rộng (xattr) khi chia sẻ qua Samba (vfs_streams_xattr:
+  "user.DosStream.<tên>:$DATA") + các xattr "user.*" khác ngoài loại thông thường (DOSATTRIB, macOS, Synology…) }
+function ListStreams(const Path: string; out Names: string; out Bytes: Int64; out Zone: Boolean): Integer;
+var
+  buf: array of Char;
+  n, sz: PtrInt;
+  p: PChar;
+  s, l, shown: string;
+begin
+  Result := 0;
+  Names := '';
+  Bytes := 0;
+  Zone := False;
+  n := XLListXattr(PChar(Path), nil, 0);
+  if n <= 0 then
+    Exit;
+  SetLength(buf, n + 1);
+  n := XLListXattr(PChar(Path), @buf[0], n);
+  if n <= 0 then
+    Exit;
+  buf[n] := #0;
+  p := @buf[0];
+  while p < @buf[n] do
+  begin
+    s := StrPas(p);
+    Inc(p, Length(s) + 1);
+    if Copy(s, 1, 5) <> 'user.' then
+      Continue;            // system.* / security.* / trusted.* = ACL, SELinux… – không phải dữ liệu
+    l := LowerCase(s);
+    if Copy(l, 1, 15) = 'user.dosstream.' then
+    begin
+      shown := Copy(s, 16, MaxInt);
+      if RightStr(shown, 6) = ':$DATA' then
+        SetLength(shown, Length(shown) - 6);
+      l := LowerCase(shown);
+      if l = 'zone.identifier' then
+      begin
+        Zone := True;
+        Continue;
+      end;
+      if (l = 'smartscreen') or (Copy(l, 1, 12) = 'com.dropbox.') or (l = 'afp_afpinfo') or (l = 'afp_resource') or
+        (l = 'ms-properties') or (l = 'encryptable') or (l = 'favicon') then
+        Continue;
+    end
+    else
+    begin
+      if (l = 'user.dosattrib') or (Copy(l, 1, 14) = 'user.com.apple') or (Copy(l, 1, 9) = 'user.xdg.') or
+        (Copy(l, 1, 9) = 'user.syno') or (l = 'user.mime_type') or (Copy(l, 1, 13) = 'user.org.netatalk') or
+        (Copy(l, 1, 13) = 'user.baloo.') or (l = 'user.checksum') then
+        Continue;
+      shown := 'xattr ' + Copy(s, 6, MaxInt);
+    end;
+    sz := XLGetXattr(PChar(Path), PChar(s), nil, 0);
+    Inc(Result);
+    if sz > 0 then
+      Inc(Bytes, sz);
+    if Length(Names) < 200 then
+      Names := Names + IfThen(Names <> '', ', ') + shown + ' (' + FmtSize(Max(0, sz)) + ')';
+  end;
+end;
+
 {$ENDIF}
 
 function ReadDesktopIniClsid(const Path: string): string;
@@ -985,11 +1051,13 @@ var
   sid, server, s: string;
   info: TPrincipalInfo;
   tmp: TSecOwner;
-  {$IFDEF WINDOWS}
-  names, users, agents: string;
+  names: string;
   bytes: Int64;
   zone: Boolean;
-  cnt, noName: Integer;
+  cnt: Integer;
+  {$IFDEF WINDOWS}
+  users, agents: string;
+  noName: Integer;
   pl: PEncCertHashList;
   w: UnicodeString;
   efsDirs: TStringList;
@@ -1104,8 +1172,7 @@ begin
         last := GetTickCount64;
         Progress(i, Length(Items), Items[i].Path);
       end;
-      {$IFDEF WINDOWS}
-      // ADS
+      // ADS (Windows: luồng NTFS · Linux / NAS: xattr của Samba)
       if R.Opt.Ads then
       begin
         Inc(R.AdsChecked);
@@ -1116,6 +1183,7 @@ begin
           R.Add(SC_ADS, TSecLevel(IfThen(bytes >= 1024 * 1024, Ord(slHigh), Ord(slMedium))), Items[i].Rel, Items[i].IsDir,
             cnt, bytes, _('luồng phụ: ') + names);
       end;
+      {$IFDEF WINDOWS}
       // EFS: người mở được & tác nhân khôi phục
       if (not Items[i].IsDir) and ((Items[i].Attr and FA_ENCRYPTED) <> 0) and (R.EfsChecked < 5000) then
       begin
