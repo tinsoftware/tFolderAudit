@@ -41,6 +41,7 @@ type
     procedure Tick(Sender: TObject);
     procedure HideClick(Sender: TObject);
     function Tagline: string;
+    function LogoSize: Integer;
   protected
     procedure Paint; override;
     procedure MouseEnter; override;
@@ -116,7 +117,7 @@ begin
   FLogo.Clear;
   if FIdx < 0 then
     Exit;
-  rs := ResStream('APP_' + SISTER_APPS[FIdx].Key + '_' + IntToStr(IfThen(S(16) > 20, 32, IfThen(S(16) > 16, 20, 16))));
+  rs := ResStream('APP_' + SISTER_APPS[FIdx].Key + '_' + IntToStr(IfThen(LogoSize > 32, 40, 32)));
   if rs = nil then
     Exit;
   try
@@ -164,6 +165,7 @@ end;
 function TPromoSlot.PreferredWidth(MaxW: Integer): Integer;
 var
   bmp: TBitmap;
+  w1, w2: Integer;
 begin
   if FIdx < 0 then
     Exit(0);
@@ -172,22 +174,29 @@ begin
     bmp.SetSize(4, 4);
     bmp.Canvas.Font.Name := UIFontHead;
     bmp.Canvas.Font.Style := [fsBold];
-    bmp.Canvas.Font.Size := FS(9);
-    Result := S(10) + S(16) + S(6) + bmp.Canvas.TextWidth(SISTER_APPS[FIdx].Name);
+    bmp.Canvas.Font.Size := FS(10);
+    w1 := bmp.Canvas.TextWidth(SISTER_APPS[FIdx].Name);
     bmp.Canvas.Font.Name := UIFontBody;
     bmp.Canvas.Font.Style := [fsUnderline];
     bmp.Canvas.Font.Size := FS(8);
-    Result := Result + bmp.Canvas.TextWidth(' · ' + Tagline) + S(8) + S(14) + S(14);
+    w2 := bmp.Canvas.TextWidth(Tagline);
   finally
     bmp.Free;
   end;
+  Result := S(12) + LogoSize + S(10) + Max(w1, w2) + S(14);
   if Result > MaxW then
     Result := MaxW;
 end;
 
+function TPromoSlot.LogoSize: Integer;
+begin
+  Result := S(28);
+end;
+
+{ Mẫu chung app PC (giống tVideoAuto): logo bên trái, 2 dòng – tên app (t đỏ, phần còn lại xanh) / câu giới thiệu mờ }
 procedure TPromoSlot.Paint;
 var
-  x, ty, lg, rx: Integer;
+  x, lg, rx, h1, h2, ty: Integer;
   nm, tg: string;
   u: UnicodeString;
 begin
@@ -197,41 +206,51 @@ begin
   else
     Canvas.Brush.Color := HexToColor('#E2E8F0');
   Canvas.FillRect(ClientRect);
-  // vạch ngăn với phần trạng thái
-  Canvas.Pen.Color := HexToColor('#CBD5E1');
-  Canvas.Line(0, S(5), 0, Height - S(5));
   if FIdx < 0 then
     Exit;
   Canvas.Brush.Style := bsClear;
-  x := S(10);
-  lg := S(16);
+  x := S(12);
+  lg := LogoSize;
   if FLogo.Graphic <> nil then
     Canvas.StretchDraw(Types.Rect(x, (Height - lg) div 2, x + lg, (Height - lg) div 2 + lg), FLogo.Graphic);
-  x := x + lg + S(6);
+  x := x + lg + S(10);
+  rx := Width - S(10);
+  // đo 2 dòng để canh giữa theo chiều dọc
+  Canvas.Font.Name := UIFontHead;
+  Canvas.Font.Style := [fsBold];
+  Canvas.Font.Size := FS(10);
+  h1 := Canvas.TextHeight('Ag');
+  Canvas.Font.Name := UIFontBody;
+  Canvas.Font.Style := [];
+  Canvas.Font.Size := FS(8);
+  h2 := Canvas.TextHeight('Ag');
+  ty := (Height - h1 - h2 - S(1)) div 2;
+  // dòng 1: tên app
   nm := SISTER_APPS[FIdx].Name;
   Canvas.Font.Name := UIFontHead;
   Canvas.Font.Style := [fsBold];
-  Canvas.Font.Size := FS(9);
-  ty := (Height - Canvas.TextHeight('Ag')) div 2;
+  Canvas.Font.Size := FS(10);
   if Copy(nm, 1, 1) = 't' then
   begin
     Canvas.Font.Color := HexToColor(HexTLight);
     Canvas.TextOut(x, ty, 't');
-    x := x + Canvas.TextWidth('t');
     nm := Copy(nm, 2, MaxInt);
+    Canvas.Font.Color := HexToColor(HexBlue);
+    Canvas.TextOut(x + Canvas.TextWidth('t'), ty, nm);
+  end
+  else
+  begin
+    Canvas.Font.Color := HexToColor(HexBlue);
+    Canvas.TextOut(x, ty, nm);
   end;
-  Canvas.Font.Color := HexToColor(HexBlue);
-  Canvas.TextOut(x, ty, nm);
-  x := x + Canvas.TextWidth(nm);
-  // câu giới thiệu (cắt cho vừa) + biểu tượng mở liên kết
-  rx := Width - S(10) - S(14) - S(6);
+  // dòng 2: câu giới thiệu (cắt cho vừa)
   Canvas.Font.Name := UIFontBody;
   Canvas.Font.Style := [];
-  Canvas.Font.Size := FS(8);
-  Canvas.Font.Color := ClrMuted;
   if FHover then
     Canvas.Font.Style := [fsUnderline];
-  tg := ' · ' + Tagline;
+  Canvas.Font.Size := FS(8);
+  Canvas.Font.Color := ClrMuted;
+  tg := Tagline;
   if x + Canvas.TextWidth(tg) > rx then
   begin
     u := UTF8Decode(tg);
@@ -240,8 +259,7 @@ begin
     tg := IfThen(Length(u) > 4, UTF8Encode(u) + '…', '');
   end;
   if tg <> '' then
-    Canvas.TextOut(x, (Height - Canvas.TextHeight('Ag')) div 2, tg);
-  DrawIcon(Canvas, 'external-link', 'D', Width - S(10) - S(14), (Height - S(14)) div 2, S(14));
+    Canvas.TextOut(x, ty + h1 + S(1), tg);
 end;
 
 procedure TPromoSlot.MouseEnter;

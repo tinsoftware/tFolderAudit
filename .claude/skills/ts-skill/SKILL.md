@@ -64,6 +64,15 @@ tkara ≠ tKaraokeList trong tviet: khi người dùng nói "tkara" là nói b�
 - **Nền trời & hiệu ứng tự động** (tVietCalendar): lõi `src/core/sky.ts` (cảnh trời: ngày/đêm/mùa, thời tiết, ưu tiên hiệu ứng Công giáo → Lễ Tết → Sinh nhật, quy tắc qtN), vẽ `src/app/sky.ts` + `src/styles-sky.css`, điều khiển `src/app/skyctl.ts`; quản trị ở Quản trị › Thương hiệu › Trang chủ (`src/app/pages/qtsky.ts`, có xem trước), người dùng tắt ở Cài đặt › Giao diện (`skyAuto`).
 - **Phông chữ**: Quản trị › Thương hiệu › Phông chữ mặc định (`branding.font`, áp cho tVietCalendar & tKaraokeList khi người dùng chưa tự chọn); tinsoftware.net có phông riêng (Quản trị › Trang chủ tinsoftware.net › Phông chữ, `ThomeCfg.font`).
 
+## 3b. App máy tính (PC – Windows / macOS, Lazarus / Free Pascal: tFolderAudit, tVideoAuto…)
+- **Ô giới thiệu app tinsoftware ở góc phải thanh trạng thái** (bắt buộc với mọi app PC): giới thiệu app khác của tinsoftware.
+  - Trình bày **2 dòng** (mẫu tVideoAuto / tFolderAudit): logo ~28px bên trái · dòng 1 tên thật (chữ **t** đỏ `HexTLight`, phần còn lại xanh `HexBlue`, Chakra Petch đậm) · dòng 2 câu giới thiệu ngắn (chữ mờ, tự cắt "…"). Thanh trạng thái cao ~44px khi có ô (ẩn ô thì thấp lại). Rê chuột: nền đậm hơn + gạch chân câu giới thiệu; gợi ý (hint) ghi tên, câu giới thiệu, link.
+  - Bấm = mở trang giới thiệu trên trình duyệt (app không có tên miền riêng: section trên tinsoftware.net, VD `https://tinsoftware.net/#tvideoauto`). **Không gửi dữ liệu gì**, không tải quảng cáo từ mạng.
+  - Không tự giới thiệu chính mình; nhiều app thì xoay vòng (30 giây). Bề rộng vừa nội dung, tối đa ~⅓ thanh trạng thái; phần trạng thái/thanh tiến trình nằm bên trái.
+  - Chuột phải ô → *Ẩn ô giới thiệu app*; chuột phải thanh trạng thái → *Hiện ô giới thiệu app tinsoftware*; ghi nhớ trong cài đặt (`[app] ShowPromo`, mặc định hiện). Chuỗi có bản tiếng Anh.
+  - Mẫu chuẩn: `src/tfa_promo.pas` (`TPromoSlot`, danh sách `SISTER_APPS`: khoá logo, tên, câu giới thiệu VI/EN, link) trong `tinsoftware/tFolderAudit`. App PC mới: chép unit này, thêm dòng vào `SISTER_APPS` của **mọi** app PC + logo `assets/brand/apps/<khoá>.svg` (đóng gói thành tài nguyên `APP_<KHOÁ>_<cỡ>`).
+- App PC portable (cài đặt cạnh exe nếu ghi được, nếu không thì `%APPDATA%\tinsoftware\<App>`), giao diện Tiếng Việt / English, biểu tượng Lucide đóng gói sẵn, phông Chakra Petch + Exo 2.
+
 ## 4. Thêm / đổi tính năng – cập nhật luôn
 - **Tư vấn / làm tool mới: rà toàn bộ app trước** – tìm trong `src/core/panels.ts` (tên + mô tả mọi tool), `src/data/`, `public/data/`, `src/core/` xem đã có tool / dữ liệu tương tự chưa → tránh trùng; trong tư vấn nêu rõ cái đã có và đề xuất **gộp vào tool cũ, kết hợp (dùng lại dữ liệu/hàm)** hay **tách tool riêng**.
 

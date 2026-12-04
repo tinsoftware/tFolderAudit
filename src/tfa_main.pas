@@ -879,15 +879,22 @@ end;
 
 procedure TMainForm.LayoutStatus(Sender: TObject);
 var
-  pw: Integer;
+  pw, h: Integer;
 begin
   pw := 0;
+  // có ô giới thiệu app (2 dòng, mẫu chung app PC) thì thanh trạng thái cao hơn
+  if (Promo <> nil) and Promo.Visible then
+    h := S(44)
+  else
+    h := S(28);
+  if StatusBar.Height <> h then
+    StatusBar.Height := h;
   if (Promo <> nil) and Promo.Visible then
   begin
-    pw := Promo.PreferredWidth(Max(S(200), StatusBar.Width div 3));
+    pw := Promo.PreferredWidth(Max(S(220), StatusBar.Width div 3));
     Promo.SetBounds(StatusBar.Width - pw, 0, pw, StatusBar.Height);
   end;
-  Prog.SetBounds(StatusBar.Width - pw - S(190), S(7), S(176), S(14));
+  Prog.SetBounds(StatusBar.Width - pw - S(190), (StatusBar.Height - S(14)) div 2, S(176), S(14));
   LblStatus.SetBounds(S(14), (StatusBar.Height - LblStatus.Height) div 2, StatusBar.Width - pw - S(220), LblStatus.Height);
 end;
 
