@@ -3,6 +3,7 @@
 Công cụ **portable** cho IT hệ thống (Windows 7 / Server 2008 R2 trở lên, kể cả Windows Server Core qua dòng lệnh),
 viết bằng **Lazarus / Free Pascal** – một file exe, không cần cài, không cần .NET / runtime.
 Phát triển bởi **tinsoftware** · https://tinsoftware.net · tinsoftware89@gmail.com
+Trang giới thiệu: https://tinsoftware.net/app/tfolderaudit (link ngắn `F.tinsoftware.net`)
 
 ## Tải về & chạy
 
