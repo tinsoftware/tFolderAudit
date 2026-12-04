@@ -107,8 +107,8 @@ begin
       for g := 0 to High(R.Groups) do
         if R.Groups[g].CrossUnit then
           Inc(i);
-      StatTable(_('Theo đơn vị báo cáo'), _('Đơn vị'), R.ByUnit,
-        _('<p class="note" style="margin:8px 0 0">Lãng phí tính cho đơn vị chứa bản thừa (bản giữ lại không tính). Nhóm nằm ở nhiều đơn vị: ') +
+      StatTable(_('Theo nhóm dữ liệu'), _('Nhóm dữ liệu'), R.ByUnit,
+        _('<p class="note" style="margin:8px 0 0">Lãng phí tính cho nhóm dữ liệu chứa bản thừa (bản giữ lại không tính). Nhóm nằm ở nhiều nhóm dữ liệu: ') +
         FmtInt(i) + '</p>');
     end;
     st := R.ByCat;
@@ -127,7 +127,7 @@ begin
       w := R.GroupWasted(g);
       A('<div class="grp"><div class="gh"><b>#' + IntToStr(g + 1) + '</b><span>' + FmtInt(Length(R.Groups[g].Files)) +
         _(' bản × ') + FmtSize(R.Groups[g].Size) + '</span><span>' + HtmlEsc(R.Groups[g].Cat) + '</span><span>' +
-        _('lãng phí <b>') + FmtSize(w) + '</b></span>' + IfThen(R.Groups[g].CrossUnit, _('<span class="tag">nhiều đơn vị</span>')) +
+        _('lãng phí <b>') + FmtSize(w) + '</b></span>' + IfThen(R.Groups[g].CrossUnit, _('<span class="tag">nhiều nhóm dữ liệu</span>')) +
         IfThen(R.Groups[g].Reparse, _('<span class="tag">có file reparse – có thể đã được Windows khử trùng</span>')) +
         '<span class="mu">xxh64 ' + HashHex(R.Groups[g].Hash) + '</span></div><div class="tw"><table><tbody>');
       for i := 0 to High(R.Groups[g].Files) do
@@ -175,7 +175,7 @@ begin
   try
     h.Add(CsvField(_('Nhóm'), Sep) + Sep + CsvField(_('Vai trò'), Sep) + Sep + CsvField(_('Đường dẫn'), Sep) + Sep +
       CsvField(_('Dung lượng (byte)'), Sep) + Sep + CsvField(_('Ngày sửa'), Sep) + Sep + CsvField(_('Loại'), Sep) + Sep +
-      CsvField(_('Đơn vị'), Sep) + Sep + CsvField(_('Số bản trong nhóm'), Sep) + Sep +
+      CsvField(_('Nhóm dữ liệu'), Sep) + Sep + CsvField(_('Số bản trong nhóm'), Sep) + Sep +
       CsvField(_('Lãng phí của nhóm (byte)'), Sep) + Sep + 'xxh64' + Sep + CsvField(_('Trạng thái'), Sep));
     for g := 0 to High(R.Groups) do
       for i := 0 to High(R.Groups[g].Files) do

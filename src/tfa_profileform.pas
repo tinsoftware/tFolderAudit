@@ -277,14 +277,14 @@ begin
   ChkCompare.Hint := _('Mỗi lần quét xong, tFolderAudit lưu một bản tóm tắt trên máy này để lần sau so sánh tăng / giảm.');
   ChkCompare.ShowHint := True;
 
-  // đơn vị báo cáo
+  // nhóm dữ liệu
   Inc(y, S(40));
-  Lbl(_('Đơn vị báo cáo (phòng ban…)'), x0, y, True);
-  ChkUnits := Chk(_('Thêm phần "Theo đơn vị báo cáo"'), x2, y - S(2));
+  Lbl(_('Nhóm dữ liệu (phòng ban…)'), x0, y, True);
+  ChkUnits := Chk(_('Thêm phần "Theo nhóm dữ liệu"'), x2, y - S(2));
   Inc(y, S(24));
   Lbl(_('Bảng ánh xạ: thư mục (tính từ thư mục được quét, * = mọi thư mục con) → tên hiển thị trên báo cáo → nhóm.'), x0, y).Font.Color := ClrMuted;
   Inc(y, S(18));
-  Lbl(_('Tên và nhóm không bắt buộc. Các đơn vị cùng nhóm được gom thêm một bảng (VD Khối Văn phòng).'), x0, y).Font.Color := ClrMuted;
+  Lbl(_('Tên và khối không bắt buộc. Các nhóm dữ liệu cùng khối được gom thêm một bảng (VD Khối Văn phòng).'), x0, y).Font.Color := ClrMuted;
   Inc(y, S(22));
   GrUnits := TStringGrid.Create(Self);
   GrUnits.Parent := Self;
@@ -292,7 +292,7 @@ begin
   GrUnits.Columns.Add.Title.Caption := _('Thư mục (VD Kế toán, Kinh doanh\*) – bấm … để chọn');
   GrUnits.Columns[0].ButtonStyle := cbsEllipsis;
   GrUnits.Columns.Add.Title.Caption := _('Tên hiển thị');
-  GrUnits.Columns.Add.Title.Caption := _('Nhóm');
+  GrUnits.Columns.Add.Title.Caption := _('Khối');
   GrUnits.RowCount := 2;
   GrUnits.FixedRows := 1;
   GrUnits.Options := GrUnits.Options + [goEditing, goTabs, goAlwaysShowEditor, goColSizing] - [goRangeSelect];
@@ -325,11 +325,11 @@ begin
   BtnPick.SetBounds(x0 + S(246), y, S(150), S(28));
   BtnPick.OnClick := @PickClick;
   ChkUnitsRest := Chk(_('Thêm dòng "Phần còn lại"'), x0 + S(410), y + S(4));
-  ChkUnitsRest.Hint := _('Dữ liệu không thuộc đơn vị nào – để tổng các dòng = 100%');
+  ChkUnitsRest.Hint := _('Dữ liệu không thuộc nhóm dữ liệu nào – để tổng các dòng = 100%');
   ChkUnitsRest.ShowHint := True;
   Inc(y, S(34));
-  ChkUnitsNet := Chk(_('Trừ đơn vị con khỏi đơn vị cha (VD HR và HR\Đăng ký SP)'), x0, y);
-  ChkUnitsNet.Hint := _('Bật: mỗi byte chỉ tính cho một đơn vị – tổng các dòng = 100%. Tắt: đơn vị cha tính cả thư mục như Properties của Windows.');
+  ChkUnitsNet := Chk(_('Trừ nhóm con khỏi nhóm cha (VD HR và HR\Đăng ký SP)'), x0, y);
+  ChkUnitsNet.Hint := _('Bật: mỗi byte chỉ tính cho một nhóm dữ liệu – tổng các dòng = 100%. Tắt: nhóm cha tính cả thư mục như Properties của Windows.');
   ChkUnitsNet.ShowHint := True;
   Inc(y, S(30));
   Lbl(_('Phạm vi báo cáo'), x0, y + S(3), True);
@@ -337,22 +337,22 @@ begin
   CbScope.Parent := Self;
   CbScope.Style := csDropDownList;
   CbScope.Items.Add(_('Toàn bộ thư mục đã quét'));
-  CbScope.Items.Add(_('Chỉ các đơn vị đã ánh xạ'));
+  CbScope.Items.Add(_('Chỉ các nhóm dữ liệu đã ánh xạ'));
   CbScope.SetBounds(x0 + S(150), y, S(260), S(26));
-  CbScope.Hint := _('Chỉ các đơn vị: mọi mục của báo cáo (tóm tắt, cây thư mục, file lớn, loại / tuổi file, nhận xét…) chỉ tính') +
-    LineEnding + _('trên thư mục của các đơn vị, đường dẫn ghi theo tên hiển thị; phần ngoài phạm vi chỉ ghi một dòng đối chiếu.') +
+  CbScope.Hint := _('Chỉ các nhóm dữ liệu: mọi mục của báo cáo (tóm tắt, cây thư mục, file lớn, loại / tuổi file, nhận xét…) chỉ tính') +
+    LineEnding + _('trên thư mục của các nhóm dữ liệu, đường dẫn ghi theo tên hiển thị; phần ngoài phạm vi chỉ ghi một dòng đối chiếu.') +
     LineEnding + _('Màn hình sau khi quét vẫn hiện đầy đủ.');
   CbScope.ShowHint := True;
   CbScope.OnChange := @ScopeChange;
   Inc(y, S(32));
-  // xuất tách theo đơn vị báo cáo
+  // xuất tách theo nhóm dữ liệu
   Lbl(_('Tách báo cáo'), x0, y + S(3), True);
   CbSplit := TComboBox.Create(Self);
   CbSplit.Parent := Self;
   CbSplit.Style := csDropDownList;
   SplitModeItems(CbSplit.Items);
   CbSplit.SetBounds(x0 + S(150), y, S(260), S(26));
-  CbSplit.Hint := _('Mỗi phần chỉ gồm thư mục của đơn vị (kể cả đơn vị con bên trong): dung lượng & phân quyền của riêng đơn vị đó');
+  CbSplit.Hint := _('Mỗi phần chỉ gồm thư mục của nhóm dữ liệu (kể cả nhóm con bên trong): dung lượng & phân quyền của riêng nhóm dữ liệu đó');
   CbSplit.ShowHint := True;
   CbSplit.OnChange := @SplitChange;
   ChkSplitSum := Chk(_('Kèm báo cáo tổng hợp'), x0 + S(420), y + S(4));
@@ -364,12 +364,12 @@ begin
   CbSplitOut.Style := csDropDownList;
   SplitOutItems(CbSplitOut.Items);
   CbSplitOut.SetBounds(x0 + S(150), y, S(500), S(26));
-  CbSplitOut.Hint := _('Một file: phần tổng quan có mục lục kèm số trang; mỗi đơn vị bắt đầu ở trang mới – in / gửi riêng từng phần được');
+  CbSplitOut.Hint := _('Một file: phần tổng quan có mục lục kèm số trang; mỗi nhóm dữ liệu bắt đầu ở trang mới – in / gửi riêng từng phần được');
   CbSplitOut.ShowHint := True;
   CbSplitOut.OnChange := @SplitChange;
   Inc(y, S(32));
   ChkCross := Chk(_('Phân tích nhiều chiều (× loại file, × tuổi file)'), x0, y);
-  ChkCross.Hint := _('Bảng chéo: đơn vị (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file');
+  ChkCross.Hint := _('Bảng chéo: nhóm dữ liệu (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file');
   ChkCross.ShowHint := True;
   ChkClean := Chk(_('Báo cáo sạch (không ghi tên, logo tFolderAudit)'), x2, y);
   ChkClean.Hint := _('Bỏ logo, tên, khẩu hiệu và chân trang "Tạo bởi tFolderAudit" – chỉ giữ logo & tên đơn vị của bạn.');
@@ -378,7 +378,7 @@ begin
   ChkPerm := Chk(_('Dung lượng && phân quyền'), x0, y);
   ChkPerm.Width := S(300);
   ChkPerm.Hint := _('Đọc danh sách quyền (chỉ đọc) theo hồ sơ phân quyền đang chọn ở thẻ Phân quyền, ghép với dung lượng:') + LineEnding +
-    _('dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng đơn vị, số tài khoản đọc / ghi từng thư mục.');
+    _('dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng nhóm dữ liệu, số tài khoản đọc / ghi từng thư mục.');
   ChkPerm.ShowHint := True;
   Lbl(_('Đọc quyền tới (level)'), x2, y + S(3));
   SpPermDepth := Sp(x2 + S(220), y, 2, 6);
@@ -459,7 +459,7 @@ var
 begin
   t := CleanUnitPath(P);
   if (Length(t) >= 1) and (t[Length(t)] = '*') then
-    Exit('');   // đơn vị "X\*" = nhiều thư mục con, tên lấy theo từng thư mục
+    Exit('');   // nhóm dữ liệu "X\*" = nhiều thư mục con, tên lấy theo từng thư mục
   k := LastDelimiter('\', t);
   Result := Copy(t, k + 1, MaxInt);
 end;
@@ -523,7 +523,7 @@ end;
 
 procedure TProfileForm.ScopeChange(Sender: TObject);
 begin
-  // phạm vi = chỉ các đơn vị: phần ngoài đơn vị chỉ ghi một dòng đối chiếu, không có dòng "Phần còn lại"
+  // phạm vi = chỉ các nhóm dữ liệu: phần ngoài nhóm dữ liệu chỉ ghi một dòng đối chiếu, không có dòng "Phần còn lại"
   ChkUnitsRest.Enabled := CbScope.ItemIndex = 0;
 end;
 

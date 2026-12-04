@@ -210,7 +210,7 @@ var
       _('</div><div class="l">Rủi ro cao / tổng phát hiện</div></div></div>'));
     if Length(c.Units) > 0 then
     begin
-      A(_('<h3>Theo đơn vị báo cáo – ai ghi được, ai chỉ đọc</h3><div class="tw"><table><thead><tr>') + Th(_('Đơn vị')) +
+      A(_('<h3>Theo nhóm dữ liệu – ai ghi được, ai chỉ đọc</h3><div class="tw"><table><thead><tr>') + Th(_('Nhóm dữ liệu')) +
         Th(_('Dung lượng'), True) + Th(_('% tổng'), True) + Th(_('Ghi được'), True) + Th(_('Người ghi được')) +
         Th(_('Chỉ đọc'), True) + Th(_('Người chỉ đọc')) + Th(_('Nhóm chung')) + '</tr></thead><tbody>');
       for k := 0 to High(c.Units) do
@@ -259,7 +259,7 @@ var
         hasDelta := True;
     end;
     A('<section class="card"><h2>' + HtmlEsc(Title) + '</h2><div class="tw"><table><thead><tr>' + Th('#', True) +
-      Th(IfThen(IsGroup, _('Nhóm'), _('Đơn vị'))) + IfThen(hasGrp, Th(_('Nhóm'))) + Th(_('Dung lượng'), True));
+      Th(IfThen(IsGroup, _('Khối'), _('Nhóm dữ liệu'))) + IfThen(hasGrp, Th(_('Khối'))) + Th(_('Dung lượng'), True));
     if R.P.ShowAlloc then
       A(Th(_('Trên đĩa'), True));
     if hasDelta then
@@ -270,7 +270,7 @@ var
       with U[k] do
       begin
         if IsRest and not IsGroup then
-          t := _('<tr><td class="n"></td><td class="u"><i>Phần còn lại (không thuộc đơn vị nào)</i></td>')
+          t := _('<tr><td class="n"></td><td class="u"><i>Phần còn lại (không thuộc nhóm dữ liệu nào)</i></td>')
         else if IsRest then
           t := _('<tr><td class="n"></td><td class="u"><i>Phần còn lại</i></td>')
         else if Missing then
@@ -284,11 +284,11 @@ var
           else if Title <> '' then
             t := t + '<div class="sub">' + HtmlEsc(Name) + '</div>';
           if Net and (NetExcl <> '') and not IsGroup then
-            t := t + _('<div class="sub">không gồm đơn vị con: ') + HtmlEsc(NetExcl) + '</div>';
+            t := t + _('<div class="sub">không gồm nhóm con: ') + HtmlEsc(NetExcl) + '</div>';
           if Nested and Net and not IsGroup then
             t := t + _('<div class="sub">đã trừ khỏi ') + HtmlEsc(ParentLabel) + '</div>'
           else if Nested and not IsGroup then
-            t := t + _('<div class="sub">nằm trong đơn vị khác – không cộng trùng khi gom nhóm</div>');
+            t := t + _('<div class="sub">nằm trong nhóm dữ liệu khác – không cộng trùng khi gom nhóm</div>');
           if Denied > 0 then
             t := t + ' <span class="dn">(' + FmtInt(Denied) + _(' thư mục không đọc được)</span>');
           t := t + '</td>';
@@ -395,7 +395,7 @@ begin
     A(HeadHtmlTop(hd, R.RootPath, R.Info.ScanEnd));
     s := '<div class="meta">' + HeadHtmlMeta(hd, R.RootPath, R.Info.ScanEnd) +
       _('<span>Thư mục: <b>') + HtmlEsc(R.RootPath) + '</b></span>' +
-      IfThen(R.ScopeOn, _('<span>Phạm vi: <b>') + Format(_('%d đơn vị'), [R.ScopeCount]) + '</b></span>');
+      IfThen(R.ScopeOn, _('<span>Phạm vi: <b>') + Format(_('%d nhóm dữ liệu'), [R.ScopeCount]) + '</b></span>');
     if not hd.HideTech then
     begin
       s := s + _('<span>Máy: <b>') + HtmlEsc(R.Machine) + '</b> (' + HtmlEsc(R.OSName) + ')</span>' +
@@ -425,18 +425,18 @@ begin
       A('</div>');
     end;
 
-    // ---- phạm vi báo cáo (chỉ các đơn vị) + dòng đối chiếu ----
+    // ---- phạm vi báo cáo (chỉ các nhóm dữ liệu) + dòng đối chiếu ----
     if R.ScopeOn then
     begin
       A(_('<section class="card"><h2>Phạm vi báo cáo</h2>') + '<p style="margin:0 0 6px">' +
-        HtmlEsc(Format(_('Báo cáo chỉ gồm %d đơn vị đã ánh xạ: %s, %s file (%s dữ liệu đã quét).'),
+        HtmlEsc(Format(_('Báo cáo chỉ gồm %d nhóm dữ liệu đã ánh xạ: %s, %s file (%s dữ liệu đã quét).'),
         [R.ScopeCount, FmtSize(R.TotalSize), FmtInt(R.TotalFiles), FmtPct(R.ScopePct, 0)])) + '</p>');
       if (R.OutSize > 0) or (R.OutFiles > 0) then
         A('<p style="margin:0 0 6px;color:#64748B">' + HtmlEsc(Format(_('Ngoài phạm vi báo cáo: %s, %s file – không phân tích trong báo cáo này.'),
           [FmtSize(R.OutSize), FmtInt(R.OutFiles)])) + '</p>');
       if not hd.HideTech then
       begin
-        A('<div class="tw"><table><thead><tr>' + Th(_('Đơn vị')) + Th(_('Thư mục')) + Th(_('Dung lượng'), True) + '</tr></thead><tbody>');
+        A('<div class="tw"><table><thead><tr>' + Th(_('Nhóm dữ liệu')) + Th(_('Thư mục')) + Th(_('Dung lượng'), True) + '</tr></thead><tbody>');
         for i := 0 to High(R.Units) do
           with R.Units[i] do
             if not IsRest then
@@ -509,11 +509,11 @@ begin
       A('</section>');
     end;
 
-    // ---- theo đơn vị báo cáo (phòng ban…) ----
+    // ---- theo nhóm dữ liệu (phòng ban…) ----
     if R.P.SecUnits and (Length(R.UnitGroups) > 0) then
-      UnitsTable(R.UnitGroups, _('Theo nhóm đơn vị (') + IntToStr(Length(R.UnitGroups)) + ')', True);
+      UnitsTable(R.UnitGroups, _('Theo khối (') + IntToStr(Length(R.UnitGroups)) + ')', True);
     if R.P.SecUnits and (Length(R.Units) > 0) then
-      UnitsTable(R.Units, _('Theo đơn vị báo cáo (') + IntToStr(Length(R.Units)) + ')', False);
+      UnitsTable(R.Units, _('Theo nhóm dữ liệu (') + IntToStr(Length(R.Units)) + ')', False);
 
     // ---- phân tích nhiều chiều ----
     if R.P.SecCross then
@@ -684,9 +684,9 @@ begin
     WriteHtmlReport(Main, FileName);
     Exit;
   end;
-  toc := _('<section class="card"><h2>Chi tiết từng đơn vị</h2><p style="margin:0 0 8px;color:#64748B;font-size:13px">') +
-    _('Mỗi đơn vị có phần riêng ở các trang sau (khi in, mỗi phần bắt đầu ở trang mới).</p>') +
-    '<div class="tw"><table><thead><tr><th class="n">#</th><th>' + _('Đơn vị') + '</th><th class="n">' + _('Dung lượng') +
+  toc := _('<section class="card"><h2>Chi tiết từng nhóm dữ liệu</h2><p style="margin:0 0 8px;color:#64748B;font-size:13px">') +
+    _('Mỗi nhóm dữ liệu có phần riêng ở các trang sau (khi in, mỗi phần bắt đầu ở trang mới).</p>') +
+    '<div class="tw"><table><thead><tr><th class="n">#</th><th>' + _('Nhóm dữ liệu') + '</th><th class="n">' + _('Dung lượng') +
     '</th><th class="n">' + _('Số file') + '</th></tr></thead><tbody>';
   for i := 0 to High(Parts) do
     toc := toc + '<tr><td class="n">' + IntToStr(i + 1) + '</td><td><a href="#u' + IntToStr(i + 1) + '">' +

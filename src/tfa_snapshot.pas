@@ -1,7 +1,7 @@
 { tFolderAudit – lịch sử quét & so sánh giữa các lần quét.
-  Sau mỗi lần quét xong lưu một "ảnh chụp" (snapshot) gọn: tổng, các thư mục tới cấp 3, các đơn vị báo cáo.
+  Sau mỗi lần quét xong lưu một "ảnh chụp" (snapshot) gọn: tổng, các thư mục tới cấp 3, các nhóm dữ liệu.
   Lưu TRÊN MÁY NÀY trong thư mục cấu hình (history\<thư mục>\yyyymmdd-hhnnss.tfs), không gửi đi đâu.
-  Báo cáo so sánh với lần quét trước: tổng thay đổi, thay đổi từng đơn vị, thư mục tăng / giảm nhiều nhất. }
+  Báo cáo so sánh với lần quét trước: tổng thay đổi, thay đổi từng nhóm dữ liệu, thư mục tăng / giảm nhiều nhất. }
 unit tfa_snapshot;
 
 {$mode objfpc}{$H+}
@@ -40,9 +40,9 @@ function ListSnapshots(const RootPath: string; const Ext: string = SnapExt): TSt
 { ảnh chụp gần nhất TRƯỚC thời điểm Before ('' nếu chưa có) }
 function FindPrevSnapshot(const RootPath: string; Before: TDateTime; const Ext: string = SnapExt): string;
 function SnapshotTime(const FileName: string): TDateTime;
-{ điền Delta cho từng đơn vị theo ảnh chụp cũ (dùng cho thẻ Đơn vị báo cáo) }
+{ điền Delta cho từng nhóm dữ liệu theo ảnh chụp cũ (dùng cho thẻ Nhóm dữ liệu) }
 function ApplyUnitDeltas(var U: TUnitRowArray; const PrevFile: string): Boolean;
-{ so sánh báo cáo với ảnh chụp cũ: điền R.Cmp*, R.Units[].Delta, gom lại nhóm đơn vị }
+{ so sánh báo cáo với ảnh chụp cũ: điền R.Cmp*, R.Units[].Delta, gom lại khối }
 function AttachCompare(R: TReport; Root: TDirNode; const PrevFile: string): Boolean;
 
 implementation
@@ -297,7 +297,7 @@ var
   i, k: Integer;
   g: TUnitRowArray;
 begin
-  // ảnh chụp lưu dung lượng cả thư mục (Gross) → so sánh Gross, rồi trừ phần đơn vị con nếu đang ở chế độ trừ
+  // ảnh chụp lưu dung lượng cả thư mục (Gross) → so sánh Gross, rồi trừ phần nhóm con nếu đang ở chế độ trừ
   for i := 0 to High(U) do
   begin
     U[i].HasDelta := False;
@@ -313,7 +313,7 @@ begin
     end
     else if not U[i].Missing and not U[i].IsRest then
     begin
-      // đơn vị mới khai báo: lấy theo thư mục cùng tên trong ảnh chụp (nếu có)
+      // nhóm dữ liệu mới khai báo: lấy theo thư mục cùng tên trong ảnh chụp (nếu có)
       k := Snap.DirNames.IndexOf(U[i].Name);
       if k >= 0 then
       begin
@@ -322,7 +322,7 @@ begin
       end;
     end;
   end;
-  // chế độ trừ đơn vị con: thay đổi của đơn vị cha = thay đổi cả thư mục − thay đổi của đơn vị con
+  // chế độ trừ nhóm con: thay đổi của nhóm cha = thay đổi cả thư mục − thay đổi của nhóm con
   g := Copy(U);
   for i := 0 to High(U) do
     if U[i].Net and (U[i].ParentDir <> nil) then
@@ -409,7 +409,7 @@ begin
     R.CmpDirs := snap.Dirs;
     if R.ScopeOn then
     begin
-      // phạm vi = các đơn vị: lần trước cũng chỉ tính các đơn vị ngoài cùng
+      // phạm vi = các nhóm dữ liệu: lần trước cũng chỉ tính các nhóm dữ liệu ngoài cùng
       R.CmpSize := 0;
       R.CmpFiles := 0;
       R.CmpDirs := -1;    // ảnh chụp không lưu số thư mục từng nhánh

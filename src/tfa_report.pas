@@ -48,7 +48,7 @@ type
   end;
   TFileRowArray = array of TFileRow;
 
-  { một đơn vị báo cáo (phòng ban…): thư mục chọn làm "khoá" của báo cáo }
+  { một nhóm dữ liệu (phòng ban…): thư mục chọn làm "khoá" của báo cáo }
   TUnitRow = record
     Name: string;       // đường dẫn tương đối so với gốc, VD A\A1 (dòng "Phần còn lại": rỗng)
     Path: string;
@@ -61,24 +61,24 @@ type
     IsRest: Boolean;    // dòng "Phần còn lại"
     Title: string;      // tên hiển thị (bảng ánh xạ) – rỗng thì dùng Name
     Group: string;      // nhóm (khối, phòng ban…) – gom báo cáo theo nhóm
-    Nested: Boolean;    // nằm trong một đơn vị khác (không cộng trùng khi gom nhóm)
-    Net: Boolean;       // chế độ trừ đơn vị con: Size… của đơn vị cha đã trừ phần đơn vị con nằm trong nó
-    Gross: Int64;       // dung lượng cả thư mục (chưa trừ đơn vị con) – dùng cho ảnh chụp / so sánh
-    ParentDir: TDirNode; // đơn vị cha gần nhất (nil = không lồng)
-    ParentLabel: string; // tên đơn vị cha (ghi chú "đã trừ khỏi …")
-    NetExcl: string;    // các đơn vị con đã trừ ra (ghi chú "không gồm …")
+    Nested: Boolean;    // nằm trong một nhóm dữ liệu khác (không cộng trùng khi gom nhóm)
+    Net: Boolean;       // chế độ trừ nhóm con: Size… của nhóm cha đã trừ phần nhóm con nằm trong nó
+    Gross: Int64;       // dung lượng cả thư mục (chưa trừ nhóm con) – dùng cho ảnh chụp / so sánh
+    ParentDir: TDirNode; // nhóm cha gần nhất (nil = không lồng)
+    ParentLabel: string; // tên nhóm cha (ghi chú "đã trừ khỏi …")
+    NetExcl: string;    // các nhóm con đã trừ ra (ghi chú "không gồm …")
     Delta: Int64;       // thay đổi dung lượng so với lần quét trước
     HasDelta: Boolean;
   end;
   TUnitRowArray = array of TUnitRow;
 
-  { một dòng bảng ánh xạ đơn vị: thư mục (được dùng * ?) → tên hiển thị, nhóm }
+  { một dòng bảng ánh xạ nhóm dữ liệu: thư mục (được dùng * ?) → tên hiển thị, nhóm }
   TUnitMapEntry = record
     Path, Title, Group: string;
   end;
   TUnitMapArray = array of TUnitMapEntry;
 
-  { bảng chéo (phân tích nhiều chiều): hàng = đơn vị / thư mục, cột = loại file hoặc nhóm tuổi; giá trị = dung lượng }
+  { bảng chéo (phân tích nhiều chiều): hàng = nhóm dữ liệu / thư mục, cột = loại file hoặc nhóm tuổi; giá trị = dung lượng }
   TCrossTab = record
     Title, RowHead: string;
     Cols, Rows: array of string;
@@ -136,23 +136,23 @@ type
     CmpRows: TCompareRowArray;
     OldCount, OldSize: Int64;
     Combo: TComboData;      // kết hợp dung lượng × phân quyền (P.SecPerm)
-    PartTitle: string;      // báo cáo một đơn vị / nhóm khi xuất tách (tên đơn vị) – '' = báo cáo thường
-    // phạm vi báo cáo = chỉ các đơn vị đã ánh xạ (P.UnitScope): mọi số liệu tính trên thư mục của các đơn vị
+    PartTitle: string;      // báo cáo một nhóm dữ liệu / nhóm khi xuất tách (tên nhóm dữ liệu) – '' = báo cáo thường
+    // phạm vi báo cáo = chỉ các nhóm dữ liệu đã ánh xạ (P.UnitScope): mọi số liệu tính trên thư mục của các nhóm dữ liệu
     ScopeOn: Boolean;
-    ScopeCount: Integer;                 // số đơn vị cấp ngoài cùng (không lồng) tạo nên phạm vi
+    ScopeCount: Integer;                 // số nhóm dữ liệu cấp ngoài cùng (không lồng) tạo nên phạm vi
     ScanSize, ScanFiles, ScanDirs: Int64; // toàn bộ thư mục đã quét (để đối chiếu)
     OutSize, OutFiles: Int64;            // ngoài phạm vi báo cáo
-    ScopePaths, ScopeTitles: TStringList; // đường dẫn đầy đủ của đơn vị → tên hiển thị (dài trước)
+    ScopePaths, ScopeTitles: TStringList; // đường dẫn đầy đủ của nhóm dữ liệu → tên hiển thị (dài trước)
     constructor Create;
     destructor Destroy; override;
     function DriveUsedPct: Double;
-    { đường dẫn hiển thị: .\a\b; khi phạm vi = đơn vị: "Tên đơn vị › a › b" }
+    { đường dẫn hiển thị: .\a\b; khi phạm vi = nhóm dữ liệu: "Tên nhóm dữ liệu › a › b" }
     function RelPath(const Path: string): string;
     { đường dẫn nằm trong phạm vi báo cáo (luôn True khi phạm vi = toàn bộ) }
     function InScope(const Path: string): Boolean;
     { phạm vi chiếm bao nhiêu % dữ liệu đã quét }
     function ScopePct: Double;
-    { tên hiển thị của đúng thư mục đơn vị ('' nếu không phải đơn vị) }
+    { tên hiển thị của đúng thư mục nhóm dữ liệu ('' nếu không phải nhóm dữ liệu) }
     function ScopeTitle(const Path: string): string;
   end;
 
@@ -167,30 +167,30 @@ function ComputeTypes(Root: TDirNode; out Cats: TStatRowArray): TStatRowArray;
 function ComputeAges(Root: TDirNode; RefDate: TDateTime): TStatRowArray;
 procedure CollectDenied(Root: TDirNode; L: TStrings; Max: Integer);
 function ErrorText(Code: LongWord): string;
-{ Đơn vị báo cáo: Spec = danh sách thư mục tương đối so với gốc, ngăn cách ";" hoặc xuống dòng,
+{ Nhóm dữ liệu: Spec = danh sách thư mục tương đối so với gốc, ngăn cách ";" hoặc xuống dòng,
   được dùng * ? – VD "Kế toán;Kinh doanh\*;Dự án\2026\*". "*" = mọi thư mục cấp 1.
-  Thư mục nằm trong đơn vị khác vẫn được liệt kê nhưng không tính trùng vào "Phần còn lại". }
+  Thư mục nằm trong nhóm dữ liệu khác vẫn được liệt kê nhưng không tính trùng vào "Phần còn lại". }
 function SplitUnitSpec(const Spec: string): TStringList;
 { Bảng ánh xạ: mỗi mục "thư mục = Tên hiển thị | Nhóm" (tên & nhóm không bắt buộc) }
 function CleanUnitPath(const P: string): string;
 function ParseUnitSpec(const Spec: string): TUnitMapArray;
 function BuildUnitSpec(const Map: TUnitMapArray): string;
 function UnitLabel(const U: TUnitRow): string;
-{ gom các đơn vị cùng nhóm (không cộng trùng đơn vị lồng nhau); rỗng nếu không đơn vị nào có nhóm }
+{ gom các nhóm dữ liệu cùng nhóm (không cộng trùng nhóm dữ liệu lồng nhau); rỗng nếu không nhóm dữ liệu nào có nhóm }
 function ComputeUnitGroups(const U: TUnitRowArray; RootSize: Int64): TUnitRowArray;
-{ NetNested: đơn vị chứa đơn vị khác (VD HR và HR\Đăng ký SP) thì trừ phần đơn vị con khỏi đơn vị cha →
-  mỗi byte chỉ tính cho một đơn vị, tổng các dòng (kèm "Phần còn lại") = 100% }
+{ NetNested: nhóm dữ liệu chứa nhóm dữ liệu khác (VD HR và HR\Đăng ký SP) thì trừ phần nhóm con khỏi nhóm cha →
+  mỗi byte chỉ tính cho một nhóm dữ liệu, tổng các dòng (kèm "Phần còn lại") = 100% }
 function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldCutoff: TDateTime;
   NetNested: Boolean = True): TUnitRowArray;
-{ có đơn vị nằm trong đơn vị khác không (để hiện tuỳ chọn trừ đơn vị con) }
+{ có nhóm dữ liệu nằm trong nhóm dữ liệu khác không (để hiện tuỳ chọn trừ nhóm con) }
 function HasNestedUnits(const U: TUnitRowArray): Boolean;
 procedure WriteUnitsCsv(const U: TUnitRowArray; const FileName: string; Sep: Char);
 function BuildReport(Root: TDirNode; Prof: TReportProfile; const AInfo: TScanInfo): TReport;
-{ xuất nhiều báo cáo từ một lần quét (tách theo đơn vị): đọc quyền một lần cho mọi báo cáo kết hợp.
-  Begin trước báo cáo đầy đủ (đủ mọi đơn vị) – các báo cáo sau dùng lại, chỉ lọc theo phạm vi của mình. }
+{ xuất nhiều báo cáo từ một lần quét (tách theo nhóm dữ liệu): đọc quyền một lần cho mọi báo cáo kết hợp.
+  Begin trước báo cáo đầy đủ (đủ mọi nhóm dữ liệu) – các báo cáo sau dùng lại, chỉ lọc theo phạm vi của mình. }
 procedure ComboCacheBegin;
 procedure ComboCacheEnd;
-{ phân tích nhiều chiều: hàng = đơn vị (nếu có) hoặc thư mục cấp 1 }
+{ phân tích nhiều chiều: hàng = nhóm dữ liệu (nếu có) hoặc thư mục cấp 1 }
 procedure ComputeCross(Root: TDirNode; const Units: TUnitRowArray; RefDate: TDateTime; MaxCols: Integer;
   out Cats, Ages: TCrossTab);
 procedure WriteCsv(Root: TDirNode; const FileName: string; Sep: Char);
@@ -791,7 +791,7 @@ var
   i: Integer;
 begin
   if ScopeOn then
-    for i := 0 to ScopePaths.Count - 1 do   // dài trước → đơn vị lồng bên trong được ưu tiên
+    for i := 0 to ScopePaths.Count - 1 do   // dài trước → nhóm dữ liệu lồng bên trong được ưu tiên
       if UnderPath(Path, ScopePaths[i]) then
       begin
         Result := ScopeTitles[i] + StringReplace(Copy(ExcludeTrailingPathDelimiter(Path), Length(ScopePaths[i]) + 1, MaxInt),
@@ -807,7 +807,7 @@ begin
     Result := Path;
 end;
 
-{ ---------- đơn vị báo cáo ---------- }
+{ ---------- nhóm dữ liệu ---------- }
 
 function CleanUnitPath(const P: string): string;
 begin
@@ -1122,7 +1122,7 @@ begin
       WalkDirs(d, @VisitOldCount, @oc);
       Result[i].OldCount := oc.Count;
       Result[i].OldSize := oc.Size;
-      // chỉ trừ vào "phần còn lại" nếu không nằm trong một đơn vị khác
+      // chỉ trừ vào "phần còn lại" nếu không nằm trong một nhóm dữ liệu khác
       isTop := True;
       rel := '';
       d := d.Parent;
@@ -1135,7 +1135,7 @@ begin
       Result[i].Nested := not isTop;
       Result[i].Net := NetNested;
       Result[i].Gross := Result[i].Size;
-      // đơn vị cha gần nhất
+      // nhóm cha gần nhất
       d := found[i].Parent;
       while (d <> nil) and not InFound(d) do
         d := d.Parent;
@@ -1148,7 +1148,7 @@ begin
         Dec(restDirs, Result[i].Dirs + 1);
       end;
     end;
-    // trừ đơn vị con khỏi đơn vị cha (dùng số liệu cả thư mục của đơn vị con)
+    // trừ nhóm con khỏi nhóm cha (dùng số liệu cả thư mục của nhóm con)
     if NetNested then
     begin
       gross := Copy(Result, 0, n);
@@ -1242,7 +1242,7 @@ begin
   f := TFileStream.Create(FileName, fmCreate);
   try
     W(#$EF#$BB#$BF);
-    W(_('Đơn vị') + Sep + _('Tên hiển thị') + Sep + _('Nhóm') + Sep + _('Đường dẫn') + Sep + _('Dung lượng (byte)') + Sep + _('Trên đĩa (byte)') + Sep + _('Dung lượng') + Sep +
+    W(_('Nhóm dữ liệu') + Sep + _('Tên hiển thị') + Sep + _('Khối') + Sep + _('Đường dẫn') + Sep + _('Dung lượng (byte)') + Sep + _('Trên đĩa (byte)') + Sep + _('Dung lượng') + Sep +
       _('% tổng') + Sep + _('Số file') + Sep + _('Số thư mục') + Sep + _('Sửa gần nhất') + Sep + _('File cũ (byte)') + Sep +
       _('Thư mục không đọc được') + Sep + _('Ghi chú') + Sep + _('So với lần trước (byte)') + #13#10);
     for i := 0 to High(U) do
@@ -1252,12 +1252,12 @@ begin
       if U[i].IsRest then
       begin
         nm := _('Phần còn lại');
-        note := _('Dữ liệu không thuộc đơn vị nào');
+        note := _('Dữ liệu không thuộc nhóm dữ liệu nào');
       end;
       if U[i].Missing then
         note := _('Không tìm thấy thư mục');
       if U[i].Net and (U[i].NetExcl <> '') then
-        note := _('Không gồm đơn vị con: ') + U[i].NetExcl
+        note := _('Không gồm nhóm con: ') + U[i].NetExcl
       else if U[i].Nested and U[i].Net then
         note := _('Đã trừ khỏi ') + U[i].ParentLabel
       else if U[i].Nested then
@@ -1378,7 +1378,7 @@ begin
     for k := 0 to 5 do
       ageVals[i][k] := ctx.Age[k];
   end;
-  // chế độ trừ đơn vị con: hàng của đơn vị cha trừ phần của đơn vị con
+  // chế độ trừ nhóm con: hàng của nhóm cha trừ phần của nhóm con
   if useUnits then
   begin
     gCat := Copy(catVals);
@@ -1415,8 +1415,8 @@ begin
   for k := 0 to High(order) do
     if (tot[order[k]] > 0) and (order[k] <= High(CatDefs)) and (nc < Max(2, MaxCols) - 1) then
       Inc(nc);
-  Cats.Title := _('Dung lượng theo ') + IfThen(useUnits, _('đơn vị'), _('thư mục')) + _(' × loại file');
-  Cats.RowHead := IfThen(useUnits, _('Đơn vị'), _('Thư mục'));
+  Cats.Title := _('Dung lượng theo ') + IfThen(useUnits, _('nhóm dữ liệu'), _('thư mục')) + _(' × loại file');
+  Cats.RowHead := IfThen(useUnits, _('Nhóm dữ liệu'), _('Thư mục'));
   SetLength(Cats.Cols, nc + 1);
   j := 0;
   for k := 0 to High(order) do
@@ -1447,7 +1447,7 @@ begin
     end;
   end;
   // tuổi file
-  Ages.Title := _('Dung lượng theo ') + IfThen(useUnits, _('đơn vị'), _('thư mục')) + _(' × tuổi file (lần sửa cuối)');
+  Ages.Title := _('Dung lượng theo ') + IfThen(useUnits, _('nhóm dữ liệu'), _('thư mục')) + _(' × tuổi file (lần sửa cuối)');
   Ages.RowHead := Cats.RowHead;
   SetLength(Ages.Cols, 6);
   for k := 0 to 5 do
@@ -1469,8 +1469,8 @@ begin
   end;
 end;
 
-{ kết hợp dung lượng × phân quyền: đọc quyền (chỉ đọc) theo hồ sơ phân quyền, ghép với cây dung lượng & đơn vị }
-{ phạm vi = đơn vị: chỉ giữ thư mục thuộc các đơn vị, level tính lại từ thư mục đơn vị, tên theo tên hiển thị,
+{ kết hợp dung lượng × phân quyền: đọc quyền (chỉ đọc) theo hồ sơ phân quyền, ghép với cây dung lượng & nhóm dữ liệu }
+{ phạm vi = nhóm dữ liệu: chỉ giữ thư mục thuộc các nhóm dữ liệu, level tính lại từ thư mục nhóm dữ liệu, tên theo tên hiển thị,
   số liệu phơi nhiễm / rủi ro tính lại trên phần còn giữ }
 procedure ScopeCombo(R: TReport);
 var
@@ -1490,7 +1490,7 @@ begin
   begin
     if (c.Rows[i].Rel = '') or not R.InScope(c.Rows[i].Path) then
       Continue;
-    // thư mục đơn vị ngoài cùng chứa dòng này → level tương đối
+    // thư mục nhóm dữ liệu ngoài cùng chứa dòng này → level tương đối
     best := '';
     for k := 0 to R.ScopePaths.Count - 1 do
       if UnderPath(c.Rows[i].Path, R.ScopePaths[k]) and ((best = '') or (Length(R.ScopePaths[k]) < Length(best))) then
@@ -1547,7 +1547,7 @@ begin
   GCache := Default(TComboData);
 end;
 
-{ bản sao từ bộ nhớ đệm: chỉ giữ đơn vị của báo cáo này (theo thứ tự bảng đơn vị) }
+{ bản sao từ bộ nhớ đệm: chỉ giữ nhóm dữ liệu của báo cáo này (theo thứ tự bảng nhóm dữ liệu) }
 function ComboFromCache(R: TReport): TComboData;
 var
   i, k, n: Integer;
@@ -1607,7 +1607,7 @@ begin
       end;
     end;
     R.Combo.ProfileName := nm;
-    // dung lượng đơn vị lấy đúng như bảng đơn vị (đã trừ đơn vị con nếu bật)
+    // dung lượng nhóm dữ liệu lấy đúng như bảng nhóm dữ liệu (đã trừ nhóm con nếu bật)
     k := 0;
     for i := 0 to High(R.Units) do
       if (not R.Units[i].IsRest) and (not R.Units[i].Missing) and (R.Units[i].Dir <> nil) then
@@ -1627,7 +1627,7 @@ begin
   end;
 end;
 
-{ nút gốc ảo của phạm vi báo cáo: con = thư mục các đơn vị ngoài cùng (dùng chung, không sở hữu) }
+{ nút gốc ảo của phạm vi báo cáo: con = thư mục các nhóm dữ liệu ngoài cùng (dùng chung, không sở hữu) }
 function MakeScopeRoot(Root: TDirNode; R: TReport): TDirNode;
 var
   i, j, n: Integer;
@@ -1643,7 +1643,7 @@ begin
     begin
       if IsRest or Missing or (Dir = nil) then
         Continue;
-      // tên hiển thị cho mọi đơn vị (kể cả lồng nhau) – dùng ở đường dẫn
+      // tên hiển thị cho mọi nhóm dữ liệu (kể cả lồng nhau) – dùng ở đường dẫn
       R.ScopePaths.Add(ExcludeTrailingPathDelimiter(Dir.FullPath));
       R.ScopeTitles.Add(UnitLabel(R.Units[i]));
       if Nested or (Dir = Root) then
@@ -1672,7 +1672,7 @@ begin
     if d.NewestMTime > Result.NewestMTime then
       Result.NewestMTime := d.NewestMTime;
   end;
-  // đường dẫn dài trước: đơn vị lồng bên trong được nhận trước đơn vị cha
+  // đường dẫn dài trước: nhóm dữ liệu lồng bên trong được nhận trước nhóm cha
   for i := 1 to R.ScopePaths.Count - 1 do
   begin
     j := i;
@@ -1725,7 +1725,7 @@ begin
   r.HasDrive := GetDiskSpace(r.RootPath, r.DriveTotal, r.DriveFree);
   oc.Cutoff := r.Generated - Max(1, Prof.OldYears) * 365.25;
 
-  // đơn vị báo cáo – tính trước vì phạm vi báo cáo có thể là "chỉ các đơn vị"
+  // nhóm dữ liệu – tính trước vì phạm vi báo cáo có thể là "chỉ các nhóm dữ liệu"
   if (Prof.SecUnits or Prof.UnitScope) and (Trim(Prof.Units) <> '') then
     r.Units := ComputeUnits(Root, Prof.Units, Prof.UnitsRest and not Prof.UnitScope, oc.Cutoff, Prof.UnitsNet);
   sr := nil;
@@ -1740,7 +1740,7 @@ begin
       r.ScopeCount := sr.DirCount;
       r.OutSize := Max(0, Root.TotalSize - sr.TotalSize);
       r.OutFiles := Max(0, Root.TotalFiles - sr.TotalFiles);
-      // % của từng đơn vị tính trên phạm vi báo cáo
+      // % của từng nhóm dữ liệu tính trên phạm vi báo cáo
       for i := 0 to High(r.Units) do
         if sr.TotalSize > 0 then
           r.Units[i].Pct := r.Units[i].Size * 100.0 / sr.TotalSize
@@ -1768,7 +1768,7 @@ begin
       for i := 0 to High(r.Tree) do
         with r.Tree[i] do
           if Depth = 0 then
-            Name := Format(_('Phạm vi báo cáo (%d đơn vị)'), [r.ScopeCount])
+            Name := Format(_('Phạm vi báo cáo (%d nhóm dữ liệu)'), [r.ScopeCount])
           else
           begin
             t := r.ScopeTitle(Path);

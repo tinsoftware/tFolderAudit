@@ -156,18 +156,18 @@ begin
   ChkPermX.Caption := _('Kèm phân quyền (dung lượng × phân quyền)');
   ChkPermX.SetBounds(S(20), y + S(100), S(270), S(22));
   ChkPermX.Hint := _('Thêm phần kết hợp dung lượng × phân quyền vào báo cáo (chỉ đọc quyền, không sửa gì):') + LineEnding +
-    _('dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng đơn vị, số tài khoản đọc / ghi từng thư mục.') + LineEnding +
+    _('dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng nhóm dữ liệu, số tài khoản đọc / ghi từng thư mục.') + LineEnding +
     _('Dùng hồ sơ phân quyền đang chọn ở thẻ Phân quyền; độ sâu đọc quyền chỉnh ở Sửa hồ sơ…');
   ChkPermX.ShowHint := True;
-  // tách file theo đơn vị báo cáo (mỗi đơn vị / nhóm một báo cáo riêng)
-  AddLabel(_('Tách theo đơn vị báo cáo'), S(300), y);
+  // tách file theo nhóm dữ liệu (mỗi nhóm dữ liệu / nhóm một báo cáo riêng)
+  AddLabel(_('Tách theo nhóm dữ liệu'), S(300), y);
   CbSplit := TComboBox.Create(Self);
   CbSplit.Parent := Self;
   CbSplit.Style := csDropDownList;
   CbSplit.SetBounds(S(300), y + S(22), w - S(320), S(26));
   SplitModeItems(CbSplit.Items);
   CbSplit.ItemIndex := 0;
-  CbSplit.Hint := _('Mỗi báo cáo riêng chỉ gồm thư mục của đơn vị (kể cả đơn vị con bên trong): dung lượng & phân quyền của riêng đơn vị đó');
+  CbSplit.Hint := _('Mỗi báo cáo riêng chỉ gồm thư mục của nhóm dữ liệu (kể cả nhóm con bên trong): dung lượng & phân quyền của riêng nhóm dữ liệu đó');
   CbSplit.ShowHint := True;
   CbSplit.OnChange := @SplitChange;
   CbSplitOut := TComboBox.Create(Self);
@@ -176,7 +176,7 @@ begin
   SplitOutItems(CbSplitOut.Items);
   CbSplitOut.ItemIndex := 0;
   CbSplitOut.SetBounds(S(300), y + S(52), w - S(320), S(26));
-  CbSplitOut.Hint := _('Một file: phần tổng quan có mục lục kèm số trang; mỗi đơn vị bắt đầu ở trang mới – in / gửi riêng từng phần được');
+  CbSplitOut.Hint := _('Một file: phần tổng quan có mục lục kèm số trang; mỗi nhóm dữ liệu bắt đầu ở trang mới – in / gửi riêng từng phần được');
   CbSplitOut.ShowHint := True;
   CbSplitOut.OnChange := @SplitChange;
   ChkSummary := TCheckBox.Create(Self);
@@ -212,7 +212,7 @@ begin
   EdName.Parent := Self;
   EdName.SetBounds(S(20), y + S(22), w - S(40), S(26));
   EdName.Text := 'tFolderAudit_{name}_{date}';
-  AddLabel(_('Mẫu: {name} thư mục · {date} ngày · {time} giờ · {host} máy · {unit} đơn vị (khi tách)'), S(20), y + S(52), False);
+  AddLabel(_('Mẫu: {name} thư mục · {date} ngày · {time} giờ · {host} máy · {unit} nhóm dữ liệu (khi tách)'), S(20), y + S(52), False);
 
   y := y + S(80);
   ChkOpen := TCheckBox.Create(Self);
@@ -381,7 +381,7 @@ begin
   if p.SecTypes then s := s + _('loại file, ');
   if p.SecAge then s := s + _('tuổi file, ');
   if p.SecDenied then s := s + _('thư mục không đọc được, ');
-  if p.SecUnits then s := s + _('đơn vị báo cáo (') + StringReplace(p.Units, ';', ', ', [rfReplaceAll]) + '), ';
+  if p.SecUnits then s := s + _('nhóm dữ liệu (') + StringReplace(p.Units, ';', ', ', [rfReplaceAll]) + '), ';
   if p.SecPerm then s := s + Format(_('phân quyền tới level %d, '), [p.PermDepth]);
   if s <> '' then
     SetLength(s, Length(s) - 2);
@@ -426,7 +426,7 @@ begin
   CbSplit.Enabled := hasUnits;
   if not hasUnits then
   begin
-    CbSplit.Hint := _('Hồ sơ này chưa có đơn vị báo cáo – thêm ở Sửa hồ sơ… › Đơn vị báo cáo');
+    CbSplit.Hint := _('Hồ sơ này chưa có nhóm dữ liệu – thêm ở Sửa hồ sơ… › Nhóm dữ liệu');
     ChkSummary.Enabled := False;
     CbSplitOut.Enabled := False;
     CbPrev.Items.Add(_('Báo cáo'));
@@ -439,8 +439,8 @@ begin
   ChkSummary.Enabled := (CbSplit.ItemIndex > 0) and (CbSplitOut.ItemIndex = 0);
   if (CbSplit.ItemIndex > 0) and (CbSplitOut.ItemIndex = 1) and (Length(FParts) > 0) then
   begin
-    // một file: xem trước cả file (tổng quan + chi tiết từng đơn vị)
-    CbPrev.Items.Add(Format(_('Cả file (tổng quan + %d đơn vị)'), [Length(FParts)]));
+    // một file: xem trước cả file (tổng quan + chi tiết từng nhóm dữ liệu)
+    CbPrev.Items.Add(Format(_('Cả file (tổng quan + %d nhóm dữ liệu)'), [Length(FParts)]));
     CbPrev.ItemIndex := 0;
     CbPrev.Enabled := False;
     Exit;
@@ -450,7 +450,7 @@ begin
   else
     CbPrev.Items.Add(Format(_('Tổng hợp (%d báo cáo riêng)'), [Length(FParts)]));
   for i := 0 to High(FParts) do
-    CbPrev.Items.Add(FParts[i].Title + IfThen(FParts[i].Count > 1, Format(_(' (%d đơn vị)'), [FParts[i].Count])));
+    CbPrev.Items.Add(FParts[i].Title + IfThen(FParts[i].Count > 1, Format(_(' (%d nhóm dữ liệu)'), [FParts[i].Count])));
   CbPrev.Enabled := Length(FParts) > 0;
   keep := 0;
   if (CbSplit.ItemIndex > 0) and not ChkSummary.Checked and (Length(FParts) > 0) then

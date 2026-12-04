@@ -1,6 +1,6 @@
-{ tFolderAudit – xuất báo cáo tách theo đơn vị báo cáo / nhóm đơn vị.
-  Một lần quét → báo cáo tổng hợp (tuỳ chọn) + mỗi đơn vị (hoặc mỗi nhóm) một báo cáo riêng: phạm vi = chỉ thư mục
-  của đơn vị đó (gồm cả đơn vị con nằm trong nó), dung lượng & phân quyền chỉ của đơn vị đó – gửi riêng từng phòng ban.
+{ tFolderAudit – xuất báo cáo tách theo nhóm dữ liệu / khối.
+  Một lần quét → báo cáo tổng hợp (tuỳ chọn) + mỗi nhóm dữ liệu (hoặc mỗi nhóm) một báo cáo riêng: phạm vi = chỉ thư mục
+  của nhóm dữ liệu đó (gồm cả nhóm con nằm trong nó), dung lượng & phân quyền chỉ của nhóm dữ liệu đó – gửi riêng từng phòng ban.
   Quyền chỉ đọc một lần (bộ nhớ đệm trong tfa_report) rồi lọc cho từng báo cáo. }
 unit tfa_split;
 
@@ -18,9 +18,9 @@ const
 
 type
   TSplitPart = record
-    Title: string;      // tên đơn vị / nhóm – ghi vào tiêu đề & tên file
-    Spec: string;       // bảng ánh xạ chỉ gồm các đơn vị của phần này
-    Count: Integer;     // số đơn vị
+    Title: string;      // tên nhóm dữ liệu / nhóm – ghi vào tiêu đề & tên file
+    Spec: string;       // bảng ánh xạ chỉ gồm các nhóm dữ liệu của phần này
+    Count: Integer;     // số nhóm dữ liệu
   end;
   TSplitParts = array of TSplitPart;
 
@@ -28,18 +28,18 @@ type
 
   TExportJob = record
     HtmlFile, PdfFile, CsvFile: string;   // file báo cáo ('' = không xuất) – đã thay {name} {date}…;
-                                          // {unit} thay theo từng phần, không có thì thêm _<tên đơn vị>
+                                          // {unit} thay theo từng phần, không có thì thêm _<tên nhóm dữ liệu>
     Split: Integer;          // SPLIT_*
     Summary: Boolean;        // khi tách: kèm báo cáo tổng hợp
     OneFile: Boolean;        // khi tách: một file – tổng quan trước, chi tiết từng phần ở các trang sau
     CmpFile: string;         // ảnh chụp lần quét trước để so sánh ('' = không)
   end;
 
-{ các phần khi tách (đọc từ bảng đơn vị của báo cáo đầy đủ) }
+{ các phần khi tách (đọc từ bảng nhóm dữ liệu của báo cáo đầy đủ) }
 function SplitParts(R: TReport; Mode: Integer): TSplitParts;
 { tên file của một phần: thay {unit}, không có thì thêm _<tên> vào cuối }
 function SplitOutName(const Base, Title: string): string;
-{ xuất theo Job; Done nhận danh sách file đã ghi; Units = bảng đơn vị của báo cáo đầy đủ (để lưu lịch sử).
+{ xuất theo Job; Done nhận danh sách file đã ghi; Units = bảng nhóm dữ liệu của báo cáo đầy đủ (để lưu lịch sử).
   Lỗi ghi file → ngoại lệ (đã ghi được gì vẫn có trong Done). }
 procedure RunExport(Root: TDirNode; Prof: TReportProfile; const Info: TScanInfo; const Job: TExportJob;
   Done: TStrings; out Units: TUnitRowArray; Say: TSplitSay = nil);
@@ -63,8 +63,8 @@ uses
 function SplitModeName(Mode: Integer): string;
 begin
   case Mode of
-    SPLIT_UNIT: Result := _('mỗi đơn vị một file');
-    SPLIT_GROUP: Result := _('mỗi nhóm đơn vị một file');
+    SPLIT_UNIT: Result := _('mỗi nhóm dữ liệu một file');
+    SPLIT_GROUP: Result := _('mỗi khối một file');
   else
     Result := _('không tách');
   end;
@@ -74,15 +74,15 @@ procedure SplitModeItems(L: TStrings);
 begin
   L.Clear;
   L.Add(_('Không tách – một báo cáo'));
-  L.Add(_('Theo từng đơn vị'));
-  L.Add(_('Theo nhóm đơn vị'));
+  L.Add(_('Theo từng nhóm dữ liệu'));
+  L.Add(_('Theo khối'));
 end;
 
 procedure SplitOutItems(L: TStrings);
 begin
   L.Clear;
-  L.Add(_('Mỗi đơn vị một file riêng'));
-  L.Add(_('Một file: tổng quan trước, chi tiết từng đơn vị ở các trang sau'));
+  L.Add(_('Mỗi nhóm dữ liệu một file riêng'));
+  L.Add(_('Một file: tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau'));
 end;
 
 function UnderDir(const Path, Dir: string): Boolean;
@@ -128,7 +128,7 @@ begin
         Result[n].Title := UnitLabel(R.Units[i]);
         Result[n].Spec := SpecEntry(R.Units[i]);
         Result[n].Count := 1;
-        // đơn vị con nằm trong đơn vị này: đi kèm (báo cáo phòng gồm cả các bộ phận bên trong)
+        // nhóm con nằm trong nhóm dữ liệu này: đi kèm (báo cáo phòng gồm cả các bộ phận bên trong)
         for j := 0 to High(R.Units) do
           if (j <> i) and Usable(R.Units[j]) and UnderDir(R.Units[j].Path, R.Units[i].Path) and
             not SameText(IncludeTrailingPathDelimiter(R.Units[j].Path), IncludeTrailingPathDelimiter(R.Units[i].Path)) then
@@ -350,12 +350,12 @@ var
       Note(_('So với ') + FmtDate(R.CmpTime) + ': ' + FmtSizeDelta(R.TotalSize - R.CmpSize));
   end;
 
-  { báo cáo một phần (đơn vị / nhóm) }
+  { báo cáo một phần (nhóm dữ liệu / nhóm) }
   function PartReport(const Part: TSplitPart): TReport;
   begin
     pp := PartProfile(Prof, Part);
     try
-      Note(Format(_('Báo cáo riêng: %s (%d đơn vị)'), [Part.Title, Part.Count]));
+      Note(Format(_('Báo cáo riêng: %s (%d nhóm dữ liệu)'), [Part.Title, Part.Count]));
       Result := BuildReport(Root, pp, Info);
       Result.PartTitle := Part.Title;
       Cmp(Result, False);
@@ -430,7 +430,7 @@ begin
         end;
         Exit;
       end;
-      // tổng hợp: khi không tách, khi chọn kèm, hoặc khi không có đơn vị nào để tách
+      // tổng hợp: khi không tách, khi chọn kèm, hoặc khi không có nhóm dữ liệu nào để tách
       if (Job.Split = SPLIT_NONE) or Job.Summary or (Length(parts) = 0) then
         WriteOne(full, '', True)
       else if Job.CsvFile <> '' then

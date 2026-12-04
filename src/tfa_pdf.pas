@@ -10,7 +10,7 @@ uses
   Classes, SysUtils, tfa_report;
 
 type
-  { bản xem trước: các lệnh vẽ của từng trang (đơn vị mm, gốc trên-trái) – khung xem trước vẽ lại lên màn hình }
+  { bản xem trước: các lệnh vẽ của từng trang (nhóm dữ liệu mm, gốc trên-trái) – khung xem trước vẽ lại lên màn hình }
   TPvKind = (pvText, pvBox, pvFrame, pvLine, pvImage);
   TPvOp = record
     Kind: TPvKind;
@@ -108,7 +108,7 @@ type
       BarCol: Integer = -1; BarPct: Double = 0; BarColor: LongWord = 0; RowColor: LongWord = $334155);
     procedure Footers;
   public
-    Parts: array of TReport;  // chi tiết từng đơn vị (một file)
+    Parts: array of TReport;  // chi tiết từng nhóm dữ liệu (một file)
     procedure Build;
     procedure Save(const FileName: string);
   end;
@@ -436,7 +436,7 @@ function TPdfOut.TW(const S: string; F: TFontKind; Size: Double): Double;
 begin
   if S = '' then
     Exit(0);
-  // TextWidth(…, 0) trả về đơn vị font (không cần danh sách phông chung) → đổi sang mm
+  // TextWidth(…, 0) trả về nhóm dữ liệu font (không cần danh sách phông chung) → đổi sang mm
   // PDF chỉ nhận cỡ chữ nguyên (SetFont làm tròn) → đo theo đúng cỡ đó
   Result := FontMeas[F].TextWidth(S, 0) * Max(1, Round(Size * CurK)) / FontMeas[F].FontData.Head.UnitsPerEm * PtToMm;
 end;
@@ -780,13 +780,13 @@ begin
   BuildBody;
   if Length(Parts) > 0 then
   begin
-    // mục lục: chi tiết từng đơn vị ở các trang sau (số trang điền sau khi dựng xong)
+    // mục lục: chi tiết từng nhóm dữ liệu ở các trang sau (số trang điền sau khi dựng xong)
     Ensure(40);
-    Heading(_('Chi tiết từng đơn vị'));
-    Para(_('Mỗi đơn vị có phần riêng, bắt đầu ở trang mới (in / gửi riêng được).'), CMuted);
-    cols := MkCols(['#', _('Đơn vị'), _('Dung lượng'), _('Số file'), _('Trang')], [6, 52, 16, 14, 12],
+    Heading(_('Chi tiết từng nhóm dữ liệu'));
+    Para(_('Mỗi nhóm dữ liệu có phần riêng, bắt đầu ở trang mới (in / gửi riêng được).'), CMuted);
+    cols := MkCols(['#', _('Nhóm dữ liệu'), _('Dung lượng'), _('Số file'), _('Trang')], [6, 52, 16, 14, 12],
       [True, False, True, True, True], CW);
-    CurTableTitle := _('Chi tiết từng đơn vị');
+    CurTableTitle := _('Chi tiết từng nhóm dữ liệu');
     TableHead(cols);
     SetLength(tocPg, Length(Parts));
     SetLength(tocY, Length(Parts));
@@ -881,10 +881,10 @@ var
     Heading(Title);
     CurTableTitle := Title;
     if hasDelta then
-      cols := MkCols(['#', IfThen(IsGroup, _('Nhóm'), _('Đơn vị')), _('Dung lượng'), _('Lần trước'), _('% tổng'), '', _('Số file'), _('File cũ')],
+      cols := MkCols(['#', IfThen(IsGroup, _('Khối'), _('Nhóm dữ liệu')), _('Dung lượng'), _('Lần trước'), _('% tổng'), '', _('Số file'), _('File cũ')],
         [5, 33, 12, 12, 8, 11, 9, 10], [True, False, True, True, True, False, True, True], CW)
     else
-      cols := MkCols(['#', IfThen(IsGroup, _('Nhóm'), _('Đơn vị')), _('Dung lượng'), _('% tổng'), '', _('Số file'), _('File cũ'), _('Sửa gần nhất')],
+      cols := MkCols(['#', IfThen(IsGroup, _('Khối'), _('Nhóm dữ liệu')), _('Dung lượng'), _('% tổng'), '', _('Số file'), _('File cũ'), _('Sửa gần nhất')],
         [5, 34, 12, 8, 12, 9, 10, 12], [True, False, True, True, False, True, True, True], CW);
     Ensure(14);
     TableHead(cols);
@@ -892,7 +892,7 @@ var
       with U[k] do
       begin
         if IsRest and not IsGroup then
-          nm := _('Phần còn lại (không thuộc đơn vị nào)')
+          nm := _('Phần còn lại (không thuộc nhóm dữ liệu nào)')
         else if Missing then
           nm := UnitLabel(U[k]) + _(' (không tìm thấy)')
         else
@@ -921,7 +921,7 @@ var
     if netNote <> '' then
     begin
       Ensure(10);
-      Para(_('* Đã trừ dung lượng đơn vị con khỏi đơn vị cha (mỗi byte chỉ tính một lần): ') + netNote, CMuted);
+      Para(_('* Đã trừ dung lượng nhóm con khỏi nhóm cha (mỗi byte chỉ tính một lần): ') + netNote, CMuted);
     end;
   end;
 
@@ -958,10 +958,10 @@ var
       IfThen(c.RisksHigh > 0, CWarn, CText), True);
     if Length(c.Units) > 0 then
     begin
-      CurTableTitle := _('Theo đơn vị báo cáo – ai ghi được, ai chỉ đọc');
+      CurTableTitle := _('Theo nhóm dữ liệu – ai ghi được, ai chỉ đọc');
       Ensure(24);
       Para(CurTableTitle, CInk);
-      cols := MkCols([_('Đơn vị'), _('Dung lượng'), _('% tổng'), _('Ghi'), _('Người ghi được'), _('Đọc'), _('Nhóm chung')],
+      cols := MkCols([_('Nhóm dữ liệu'), _('Dung lượng'), _('% tổng'), _('Ghi'), _('Người ghi được'), _('Đọc'), _('Nhóm chung')],
         [20, 11, 8, 6, 31, 6, 18], [False, True, True, True, False, True, False], CW);
       Ensure(14);
       TableHead(cols);
@@ -1130,7 +1130,7 @@ begin
     Para(_('Kính gửi: ') + HeadExpand(hd.Recipient, R.RootPath, T0), CText);
   meta := _('Ngày báo cáo: ') + HeadDate(hd, R.RootPath, T0) + IfThen(hd.Author <> '', _(' · Người lập: ') + hd.Author);
   Para(meta, CText);
-  meta := _('Thư mục: ') + R.RootPath + IfThen(R.ScopeOn, _(' · Phạm vi: ') + Format(_('%d đơn vị'), [R.ScopeCount]));
+  meta := _('Thư mục: ') + R.RootPath + IfThen(R.ScopeOn, _(' · Phạm vi: ') + Format(_('%d nhóm dữ liệu'), [R.ScopeCount]));
   Para(meta, CText);
   if not hd.HideTech then
   begin
@@ -1177,11 +1177,11 @@ begin
     Y := Y + 20;
   end;
 
-  // ---- phạm vi báo cáo (chỉ các đơn vị) + dòng đối chiếu ----
+  // ---- phạm vi báo cáo (chỉ các nhóm dữ liệu) + dòng đối chiếu ----
   if R.ScopeOn then
   begin
     Heading(_('Phạm vi báo cáo'));
-    Para(Format(_('Báo cáo chỉ gồm %d đơn vị đã ánh xạ: %s, %s file (%s dữ liệu đã quét).'),
+    Para(Format(_('Báo cáo chỉ gồm %d nhóm dữ liệu đã ánh xạ: %s, %s file (%s dữ liệu đã quét).'),
       [R.ScopeCount, FmtSize(R.TotalSize), FmtInt(R.TotalFiles), FmtPct(R.ScopePct, 0)]), CText);
     if (R.OutSize > 0) or (R.OutFiles > 0) then
       Para(Format(_('Ngoài phạm vi báo cáo: %s, %s file – không phân tích trong báo cáo này.'),
@@ -1189,7 +1189,7 @@ begin
     if not hd.HideTech then
     begin
       CurTableTitle := _('Phạm vi báo cáo');
-      cols := MkCols([_('Đơn vị'), _('Thư mục'), _('Dung lượng')], [34, 50, 16], [False, False, True], CW);
+      cols := MkCols([_('Nhóm dữ liệu'), _('Thư mục'), _('Dung lượng')], [34, 50, 16], [False, False, True], CW);
       Ensure(14);
       TableHead(cols);
       n := 0;
@@ -1279,11 +1279,11 @@ begin
     end;
   end;
 
-  // ---- theo nhóm đơn vị & đơn vị báo cáo ----
+  // ---- theo khối & nhóm dữ liệu ----
   if R.P.SecUnits and (Length(R.UnitGroups) > 0) then
-    PdfUnits(R.UnitGroups, Format(_('Theo nhóm đơn vị (%d)'), [Length(R.UnitGroups)]), True);
+    PdfUnits(R.UnitGroups, Format(_('Theo khối (%d)'), [Length(R.UnitGroups)]), True);
   if R.P.SecUnits and (Length(R.Units) > 0) then
-    PdfUnits(R.Units, Format(_('Theo đơn vị báo cáo (%d)'), [Length(R.Units)]), False);
+    PdfUnits(R.Units, Format(_('Theo nhóm dữ liệu (%d)'), [Length(R.Units)]), False);
 
   // ---- phân tích nhiều chiều ----
   if R.P.SecCross then

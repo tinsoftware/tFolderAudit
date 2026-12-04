@@ -455,14 +455,14 @@ function UniLen(const S: string): Integer;
 var
   i: Integer;
 begin
-  // số ký tự UTF-16 (giới hạn MAX_PATH tính theo đơn vị UTF-16) – đếm byte không phải byte nối tiếp
+  // số ký tự UTF-16 (giới hạn MAX_PATH tính theo nhóm dữ liệu UTF-16) – đếm byte không phải byte nối tiếp
   Result := 0;
   for i := 1 to Length(S) do
     if (Ord(S[i]) and $C0) <> $80 then
     begin
       Inc(Result);
       if Ord(S[i]) >= $F0 then
-        Inc(Result);   // ký tự ngoài BMP = 2 đơn vị UTF-16
+        Inc(Result);   // ký tự ngoài BMP = 2 nhóm dữ liệu UTF-16
     end;
 end;
 

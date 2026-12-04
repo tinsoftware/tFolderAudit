@@ -171,8 +171,8 @@ msgid "  --exclude <mẫu>     bỏ qua thư mục, VD \"node_modules;.git;$RECY
 msgstr "  --exclude <mask>    skip folders, e.g. \"node_modules;.git;$RECYCLE.BIN\""
 
 #: src/tfa_cli.pas:317
-msgid "  --units <danh sách> đơn vị báo cáo (phòng ban…), thư mục tương đối so với gốc, ngăn cách \";\""
-msgstr "  --units <list>      reporting units (departments…), folders relative to the root, separated by \";\""
+msgid "  --units <danh sách> nhóm dữ liệu (phòng ban…), thư mục tương đối so với gốc, ngăn cách \";\""
+msgstr "  --units <list>      data groups (departments…), folders relative to the root, separated by \";\""
 
 #: src/tfa_cli.pas:318
 msgid "                      * = mọi thư mục con. VD \"Ke toan;Kinh doanh\\*;Du an\\2026\\*\""
@@ -191,16 +191,16 @@ msgid "  --with-perm         thêm mục \"Dung lượng & phân quyền\" (đ�
 msgstr "  --with-perm         add the \"Storage & permissions\" section (reads permissions – read-only; default: per profile)"
 
 #: src/tfa_cli.pas:322
-msgid "  --split unit|group|none  mỗi đơn vị / mỗi nhóm đơn vị một báo cáo riêng (tên file: {unit} hoặc thêm _<đơn vị>)"
-msgstr "  --split unit|group|none  a separate report per unit / per unit group (file name: {unit} or _<unit> appended)"
+msgid "  --split unit|group|none  mỗi nhóm dữ liệu / mỗi khối một báo cáo riêng (tên file: {unit} hoặc thêm _<nhóm dữ liệu>)"
+msgstr "  --split unit|group|none  a separate report per data group / per division (file name: {unit} or _<unit> appended)"
 
 #: src/tfa_cli.pas:323
 msgid "  --no-summary        khi tách: không xuất báo cáo tổng hợp"
 msgstr "  --no-summary        when splitting: skip the summary report"
 
 #: src/tfa_cli.pas:324
-msgid "  --one-file          khi tách: một file – tổng quan trước, chi tiết từng đơn vị ở các trang sau (--separate-files = nhiều file)"
-msgstr "  --one-file          when splitting: one file – overview first, each unit's details on the following pages (--separate-files = many files)"
+msgid "  --one-file          khi tách: một file – tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau (--separate-files = nhiều file)"
+msgstr "  --one-file          when splitting: one file – overview first, each data group's details on the following pages (--separate-files = many files)"
 
 #: src/tfa_cli.pas:325
 msgid "  --perm-depth <n>    số level đọc quyền cho mục đó (mặc định 2) · --perm-profile <tên> hồ sơ phân quyền"
@@ -219,19 +219,19 @@ msgid "  --paper A4|A3|A5|Letter · --landscape · --margin <mm> · --color #RRG
 msgstr "  --paper A4|A3|A5|Letter · --landscape · --margin <mm> · --color #RRGGBB  (default: from profile)"
 
 #: src/tfa_cli.pas:329
-msgid "  --scope <x>         phạm vi báo cáo: all (toàn bộ thư mục đã quét) · units (chỉ các đơn vị đã ánh xạ –"
-msgstr "  --scope <x>         report scope: all (the whole scanned folder) · units (mapped units only –"
+msgid "  --scope <x>         phạm vi báo cáo: all (toàn bộ thư mục đã quét) · units (chỉ các nhóm dữ liệu đã ánh xạ –"
+msgstr "  --scope <x>         report scope: all (the whole scanned folder) · units (mapped data groups only –"
 
 #: src/tfa_cli.pas:330
-msgid "                      mọi mục tính trên thư mục đơn vị, đường dẫn ghi theo tên hiển thị); mặc định theo hồ sơ"
-msgstr "                      every section covers the unit folders only, paths use display names); default from profile"
+msgid "                      mọi mục tính trên thư mục nhóm dữ liệu, đường dẫn ghi theo tên hiển thị); mặc định theo hồ sơ"
+msgstr "                      every section covers the data group folders only, paths use display names); default from profile"
 
 #: src/tfa_cli.pas:331
-msgid "  --units-gross       đơn vị nằm trong đơn vị khác: KHÔNG trừ dung lượng đơn vị con khỏi đơn vị cha"
-msgstr "  --units-gross       nested units: do NOT subtract a nested unit's size from its parent unit"
+msgid "  --units-gross       nhóm dữ liệu nằm trong nhóm dữ liệu khác: KHÔNG trừ dung lượng nhóm con khỏi nhóm cha"
+msgstr "  --units-gross       nested groups: do NOT subtract a nested group's size from its parent group"
 
 #: src/tfa_cli.pas:332
-msgid "                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một đơn vị; --units-net)"
+msgid "                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)"
 msgstr "                      (default from the profile – normally subtracted so each byte counts once; --units-net)"
 
 #: src/tfa_cli.pas:333
@@ -543,8 +543,8 @@ msgid "Lỗi: --split phải là unit, group hoặc none"
 msgstr "Error: --split must be unit, group or none"
 
 #: src/tfa_cli.pas:817
-msgid "Lưu ý: hồ sơ chưa có đơn vị báo cáo (--units) – không tách được, xuất một báo cáo."
-msgstr "Note: the profile has no reporting units (--units) – cannot split, writing one report."
+msgid "Lưu ý: hồ sơ chưa có nhóm dữ liệu (--units) – không tách được, xuất một báo cáo."
+msgstr "Note: the profile has no data groups (--units) – cannot split, writing one report."
 
 #: src/tfa_cli.pas:847
 msgid "Lỗi khi ghi báo cáo: "
@@ -635,8 +635,8 @@ msgid "Bỏ qua"
 msgstr "Skipped"
 
 #: src/tfa_dup.pas:691
-msgid "Ngoài các đơn vị"
-msgstr "Outside all units"
+msgid "Ngoài các nhóm dữ liệu"
+msgstr "Outside all data groups"
 
 #: src/tfa_dupact.pas:63
 msgid "Dời vào thư mục cách ly"
@@ -799,12 +799,12 @@ msgid "Mặc định chỉ báo cáo – không đụng tới file. Xử lý b�
 msgstr "Report only by default – files are not touched. Processing extra copies (Process…) changes data: it warns first, re-checks content before acting and keeps a log. Back up first."
 
 #: src/tfa_duppanel.pas:421 src/tfa_duppanel.pas:791 src/tfa_dupreport.pas:110
-msgid "Theo đơn vị báo cáo"
-msgstr "By report unit"
+msgid "Theo nhóm dữ liệu"
+msgstr "By data group"
 
 #: src/tfa_duppanel.pas:434 src/tfa_duppanel.pas:478 src/tfa_dupreport.pas:110 src/tfa_dupreport.pas:178
-msgid "Đơn vị"
-msgstr "Unit"
+msgid "Nhóm dữ liệu"
+msgstr "Data groups"
 
 #: src/tfa_duppanel.pas:435 src/tfa_duppanel.pas:449 src/tfa_dupreport.pas:187
 msgid "Bản thừa"
@@ -891,8 +891,8 @@ msgid "Bước 1/3 – so kích thước: %s file cùng cỡ với file khác"
 msgstr "Step 1/3 – comparing sizes: %s files share a size with another file"
 
 #: src/tfa_duppanel.pas:796
-msgid "Theo đơn vị báo cáo (chưa đặt – xem thẻ Đơn vị báo cáo)"
-msgstr "By report unit (not set – see the Report units tab)"
+msgid "Theo nhóm dữ liệu (chưa đặt – xem thẻ Nhóm dữ liệu)"
+msgstr "By data group (not set – see the Data groups tab)"
 
 #: src/tfa_duppanel.pas:811
 msgid "Tìm file TRÙNG NỘI DUNG (giống từng byte, không xét tên) trong kết quả quét: so kích thước → phần đầu/giữa/cuối → toàn bộ (xxHash64). Bấm Tìm trùng."
@@ -931,8 +931,8 @@ msgid "%d bản – %s"
 msgstr "%d copies – %s"
 
 #: src/tfa_duppanel.pas:928
-msgid "nhiều đơn vị"
-msgstr "several units"
+msgid "nhiều nhóm dữ liệu"
+msgstr "several data groups"
 
 #: src/tfa_duppanel.pas:929
 msgid "có file reparse"
@@ -1135,8 +1135,8 @@ msgid " file không đọc được (đang khoá / không có quyền).</li>"
 msgstr " files could not be read (locked / access denied).</li>"
 
 #: src/tfa_dupreport.pas:111
-msgid "<p class=\"note\" style=\"margin:8px 0 0\">Lãng phí tính cho đơn vị chứa bản thừa (bản giữ lại không tính). Nhóm nằm ở nhiều đơn vị: "
-msgstr "<p class=\"note\" style=\"margin:8px 0 0\">Waste is counted for the unit holding the extra copy (the kept copy is not counted). Groups spanning several units: "
+msgid "<p class=\"note\" style=\"margin:8px 0 0\">Lãng phí tính cho nhóm dữ liệu chứa bản thừa (bản giữ lại không tính). Nhóm nằm ở nhiều nhóm dữ liệu: "
+msgstr "<p class=\"note\" style=\"margin:8px 0 0\">Waste is counted for the data group holding the extra copy (the kept copy is not counted). Groups spanning several data groups: "
 
 #: src/tfa_dupreport.pas:117
 msgid "<section class=\"card\"><h2>Các nhóm trùng (lãng phí nhiều nhất trước)</h2>"
@@ -1159,8 +1159,8 @@ msgid "lãng phí <b>"
 msgstr "wasted <b>"
 
 #: src/tfa_dupreport.pas:130
-msgid "<span class=\"tag\">nhiều đơn vị</span>"
-msgstr "<span class=\"tag\">several units</span>"
+msgid "<span class=\"tag\">nhiều nhóm dữ liệu</span>"
+msgstr "<span class=\"tag\">several data groups</span>"
 
 #: src/tfa_dupreport.pas:131
 msgid "<span class=\"tag\">có file reparse – có thể đã được Windows khử trùng</span>"
@@ -1190,7 +1190,7 @@ msgstr "</b> at "
 msgid " · Nhà phát triển <a class=\"tin\" href=\""
 msgstr " · Developer <a class=\"tin\" href=\""
 
-#: src/tfa_dupreport.pas:176 src/tfa_html.pas:262 src/tfa_html.pas:262 src/tfa_html.pas:566
+#: src/tfa_dupreport.pas:176 src/tfa_html.pas:566 src/tfa_html.pas:573 src/tfa_main.pas:758
 msgid "Nhóm"
 msgstr "Group"
 
@@ -1375,24 +1375,24 @@ msgid "Thêm phần kết hợp dung lượng × phân quyền vào báo cáo (c
 msgstr "Add the combined capacity × permissions section to the report (permissions are only read, nothing is changed):"
 
 #: src/tfa_exportform.pas:159 src/tfa_profileform.pas:381
-msgid "dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng đơn vị, số tài khoản đọc / ghi từng thư mục."
-msgstr "data writable / readable by broad groups (Everyone…), who can write to each unit's folder, accounts that can read / write each folder."
+msgid "dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng nhóm dữ liệu, số tài khoản đọc / ghi từng thư mục."
+msgstr "data writable / readable by broad groups (Everyone…), who can write to each data group's folder, accounts that can read / write each folder."
 
 #: src/tfa_exportform.pas:160
 msgid "Dùng hồ sơ phân quyền đang chọn ở thẻ Phân quyền; độ sâu đọc quyền chỉnh ở Sửa hồ sơ…"
 msgstr "Uses the permission profile selected on the Permissions tab; set the reading depth in Edit profile…"
 
 #: src/tfa_exportform.pas:163
-msgid "Tách theo đơn vị báo cáo"
-msgstr "Split by reporting unit"
+msgid "Tách theo nhóm dữ liệu"
+msgstr "Split by data group"
 
 #: src/tfa_exportform.pas:170
-msgid "Mỗi báo cáo riêng chỉ gồm thư mục của đơn vị (kể cả đơn vị con bên trong): dung lượng & phân quyền của riêng đơn vị đó"
-msgstr "Each separate report covers only that unit's folders (including nested units): storage & permissions of that unit only"
+msgid "Mỗi báo cáo riêng chỉ gồm thư mục của nhóm dữ liệu (kể cả nhóm con bên trong): dung lượng & phân quyền của riêng nhóm dữ liệu đó"
+msgstr "Each separate report covers only that data group's folders (including nested groups): storage & permissions of that data group only"
 
 #: src/tfa_exportform.pas:179 src/tfa_profileform.pas:367
-msgid "Một file: phần tổng quan có mục lục kèm số trang; mỗi đơn vị bắt đầu ở trang mới – in / gửi riêng từng phần được"
-msgstr "One file: the overview has a contents table with page numbers; each unit starts on a new page – each part can be printed / sent on its own"
+msgid "Một file: phần tổng quan có mục lục kèm số trang; mỗi nhóm dữ liệu bắt đầu ở trang mới – in / gửi riêng từng phần được"
+msgstr "One file: the overview has a contents table with page numbers; each data group starts on a new page – each part can be printed / sent on its own"
 
 #: src/tfa_exportform.pas:184 src/tfa_profileform.pas:358
 msgid "Kèm báo cáo tổng hợp"
@@ -1415,8 +1415,8 @@ msgid "Tên file (không cần đuôi)"
 msgstr "File name (without extension)"
 
 #: src/tfa_exportform.pas:215
-msgid "Mẫu: {name} thư mục · {date} ngày · {time} giờ · {host} máy · {unit} đơn vị (khi tách)"
-msgstr "Pattern: {name} folder · {date} date · {time} time · {host} computer · {unit} unit (when splitting)"
+msgid "Mẫu: {name} thư mục · {date} ngày · {time} giờ · {host} máy · {unit} nhóm dữ liệu (khi tách)"
+msgstr "Pattern: {name} folder · {date} date · {time} time · {host} computer · {unit} data group (when splitting)"
 
 #: src/tfa_exportform.pas:220
 msgid "Mở báo cáo sau khi xuất"
@@ -1463,8 +1463,8 @@ msgid "thư mục không đọc được, "
 msgstr "inaccessible folders, "
 
 #: src/tfa_exportform.pas:384
-msgid "đơn vị báo cáo ("
-msgstr "reporting units ("
+msgid "nhóm dữ liệu ("
+msgstr "data groups ("
 
 #: src/tfa_exportform.pas:385
 msgid "phân quyền tới level %d, "
@@ -1475,24 +1475,24 @@ msgid "Gồm: "
 msgstr "Includes: "
 
 #: src/tfa_exportform.pas:429
-msgid "Hồ sơ này chưa có đơn vị báo cáo – thêm ở Sửa hồ sơ… › Đơn vị báo cáo"
-msgstr "This profile has no reporting units – add them in Edit profile… › Reporting units"
+msgid "Hồ sơ này chưa có nhóm dữ liệu – thêm ở Sửa hồ sơ… › Nhóm dữ liệu"
+msgstr "This profile has no data groups – add them in Edit profile… › Data groups"
 
 #: src/tfa_exportform.pas:432 src/tfa_exportform.pas:449 src/tfa_mkdir.pas:1626
 msgid "Báo cáo"
 msgstr "Report"
 
 #: src/tfa_exportform.pas:443
-msgid "Cả file (tổng quan + %d đơn vị)"
-msgstr "Whole file (overview + %d units)"
+msgid "Cả file (tổng quan + %d nhóm dữ liệu)"
+msgstr "Whole file (overview + %d data groups)"
 
 #: src/tfa_exportform.pas:451
 msgid "Tổng hợp (%d báo cáo riêng)"
 msgstr "Summary (%d separate reports)"
 
 #: src/tfa_exportform.pas:453
-msgid " (%d đơn vị)"
-msgstr " (%d units)"
+msgid " (%d nhóm dữ liệu)"
+msgstr " (%d data groups)"
 
 #: src/tfa_exportform.pas:489
 msgid "Chọn thư mục lưu báo cáo"
@@ -1535,12 +1535,12 @@ msgid "%d giờ %d phút"
 msgstr "%d h %d min"
 
 #: src/tfa_folderpick.pas:67
-msgid "Chọn các thư mục làm đơn vị báo cáo"
-msgstr "Select folders as reporting units"
+msgid "Chọn các thư mục làm nhóm dữ liệu"
+msgstr "Select folders as data groups"
 
 #: src/tfa_folderpick.pas:67
-msgid "Chọn thư mục đơn vị báo cáo"
-msgstr "Select a reporting unit folder"
+msgid "Chọn thư mục nhóm dữ liệu"
+msgstr "Select a data group folder"
 
 #: src/tfa_folderpick.pas:85
 msgid "Thư mục gốc (thư mục được quét):"
@@ -1551,8 +1551,8 @@ msgid "Đổi…"
 msgstr "Change…"
 
 #: src/tfa_folderpick.pas:112
-msgid "Lấy từng thư mục con của thư mục đã chọn làm đơn vị (\\*)"
-msgstr "Use each subfolder of the selected folder as a unit (\\*)"
+msgid "Lấy từng thư mục con của thư mục đã chọn làm nhóm dữ liệu (\\*)"
+msgstr "Use each subfolder of the selected folder as a data group (\\*)"
 
 #: src/tfa_folderpick.pas:117
 msgid "Giữ Ctrl / Shift để chọn nhiều. Tên hiển thị tự lấy theo tên thư mục."
@@ -1727,8 +1727,8 @@ msgid "</div><div class=\"l\">Rủi ro cao / tổng phát hiện</div></div></di
 msgstr "</div><div class=\"l\">High risks / total findings</div></div></div>"
 
 #: src/tfa_html.pas:213
-msgid "<h3>Theo đơn vị báo cáo – ai ghi được, ai chỉ đọc</h3><div class=\"tw\"><table><thead><tr>"
-msgstr "<h3>By reporting unit – who can write, who can only read</h3><div class=\"tw\"><table><thead><tr>"
+msgid "<h3>Theo nhóm dữ liệu – ai ghi được, ai chỉ đọc</h3><div class=\"tw\"><table><thead><tr>"
+msgstr "<h3>By data group – who can write, who can only read</h3><div class=\"tw\"><table><thead><tr>"
 
 #: src/tfa_html.pas:214 src/tfa_html.pas:229 src/tfa_html.pas:267 src/tfa_html.pas:537
 msgid "% tổng"
@@ -1790,6 +1790,10 @@ msgstr "The \"writable / readable by broad groups\" and \"direct grants\" sizes 
 msgid "thư mục sâu hơn được tính theo thư mục cha gần nhất trong bảng. Chi tiết từng ô quyền: xuất ma trận ở thẻ Phân quyền.</p></section>"
 msgstr "deeper folders are counted with their nearest parent in the table. For per-cell details, export the matrix from the Permissions tab.</p></section>"
 
+#: src/tfa_html.pas:262 src/tfa_html.pas:262 src/tfa_main.pas:727 src/tfa_pdf.pas:884
+msgid "Khối"
+msgstr "Division"
+
 #: src/tfa_html.pas:264 src/tfa_html.pas:536 src/tfa_main.pas:658 src/tfa_main.pas:744
 msgid "Trên đĩa"
 msgstr "On disk"
@@ -1815,8 +1819,8 @@ msgid "Sửa gần nhất"
 msgstr "Last modified"
 
 #: src/tfa_html.pas:273
-msgid "<tr><td class=\"n\"></td><td class=\"u\"><i>Phần còn lại (không thuộc đơn vị nào)</i></td>"
-msgstr "<tr><td class=\"n\"></td><td class=\"u\"><i>Remainder (not in any unit)</i></td>"
+msgid "<tr><td class=\"n\"></td><td class=\"u\"><i>Phần còn lại (không thuộc nhóm dữ liệu nào)</i></td>"
+msgstr "<tr><td class=\"n\"></td><td class=\"u\"><i>Remainder (not in any data group)</i></td>"
 
 #: src/tfa_html.pas:275
 msgid "<tr><td class=\"n\"></td><td class=\"u\"><i>Phần còn lại</i></td>"
@@ -1827,16 +1831,16 @@ msgid " (không tìm thấy "
 msgstr " (not found: "
 
 #: src/tfa_html.pas:287
-msgid "<div class=\"sub\">không gồm đơn vị con: "
-msgstr "<div class=\"sub\">excludes nested unit: "
+msgid "<div class=\"sub\">không gồm nhóm con: "
+msgstr "<div class=\"sub\">excludes nested group: "
 
 #: src/tfa_html.pas:289
 msgid "<div class=\"sub\">đã trừ khỏi "
 msgstr "<div class=\"sub\">subtracted from "
 
 #: src/tfa_html.pas:291
-msgid "<div class=\"sub\">nằm trong đơn vị khác – không cộng trùng khi gom nhóm</div>"
-msgstr "<div class=\"sub\">inside another unit – not double-counted in group totals</div>"
+msgid "<div class=\"sub\">nằm trong nhóm dữ liệu khác – không cộng trùng khi gom nhóm</div>"
+msgstr "<div class=\"sub\">inside another data group – not double-counted in division totals</div>"
 
 #: src/tfa_html.pas:293
 msgid " thư mục không đọc được)</span>"
@@ -1871,8 +1875,8 @@ msgid "<span>Phạm vi: <b>"
 msgstr "<span>Scope: <b>"
 
 #: src/tfa_html.pas:398 src/tfa_pdf.pas:1133
-msgid "%d đơn vị"
-msgstr "%d units"
+msgid "%d nhóm dữ liệu"
+msgstr "%d data groups"
 
 #: src/tfa_html.pas:402
 msgid "<span>Thời điểm quét: <b>"
@@ -1923,8 +1927,8 @@ msgid "<section class=\"card\"><h2>Phạm vi báo cáo</h2>"
 msgstr "<section class=\"card\"><h2>Report scope</h2>"
 
 #: src/tfa_html.pas:432 src/tfa_pdf.pas:1184
-msgid "Báo cáo chỉ gồm %d đơn vị đã ánh xạ: %s, %s file (%s dữ liệu đã quét)."
-msgstr "This report covers only the %d mapped units: %s, %s files (%s of the scanned data)."
+msgid "Báo cáo chỉ gồm %d nhóm dữ liệu đã ánh xạ: %s, %s file (%s dữ liệu đã quét)."
+msgstr "This report covers only the %d mapped data groups: %s, %s files (%s of the scanned data)."
 
 #: src/tfa_html.pas:435 src/tfa_pdf.pas:1187
 msgid "Ngoài phạm vi báo cáo: %s, %s file – không phân tích trong báo cáo này."
@@ -2011,12 +2015,12 @@ msgid "<p style=\"margin:0;color:#64748B\">Không có thư mục nào thay đổ
 msgstr "<p style=\"margin:0;color:#64748B\">No folders changed significantly.</p>"
 
 #: src/tfa_html.pas:514
-msgid "Theo nhóm đơn vị ("
-msgstr "By unit group ("
+msgid "Theo khối ("
+msgstr "By division ("
 
 #: src/tfa_html.pas:516
-msgid "Theo đơn vị báo cáo ("
-msgstr "By reporting unit ("
+msgid "Theo nhóm dữ liệu ("
+msgstr "By data group ("
 
 #: src/tfa_html.pas:532
 msgid "<section class=\"card\"><h2>Cây thư mục ("
@@ -2091,12 +2095,12 @@ msgid "Lập lúc "
 msgstr "Generated "
 
 #: src/tfa_html.pas:687
-msgid "<section class=\"card\"><h2>Chi tiết từng đơn vị</h2><p style=\"margin:0 0 8px;color:#64748B;font-size:13px\">"
-msgstr "<section class=\"card\"><h2>Details by unit</h2><p style=\"margin:0 0 8px;color:#64748B;font-size:13px\">"
+msgid "<section class=\"card\"><h2>Chi tiết từng nhóm dữ liệu</h2><p style=\"margin:0 0 8px;color:#64748B;font-size:13px\">"
+msgstr "<section class=\"card\"><h2>Details by data group</h2><p style=\"margin:0 0 8px;color:#64748B;font-size:13px\">"
 
 #: src/tfa_html.pas:688
-msgid "Mỗi đơn vị có phần riêng ở các trang sau (khi in, mỗi phần bắt đầu ở trang mới).</p>"
-msgstr "Each unit has its own part on the following pages (when printed, each part starts on a new page).</p>"
+msgid "Mỗi nhóm dữ liệu có phần riêng ở các trang sau (khi in, mỗi phần bắt đầu ở trang mới).</p>"
+msgstr "Each data group has its own part on the following pages (when printed, each part starts on a new page).</p>"
 
 #: src/tfa_main.pas:384
 msgid "Giới thiệu, phím tắt, quyền riêng tư"
@@ -2174,10 +2178,6 @@ msgstr "Show tinsoftware app spotlight"
 msgid "Cây thư mục"
 msgstr "Folder tree"
 
-#: src/tfa_main.pas:592 src/tfa_main.pas:2549
-msgid "Đơn vị báo cáo"
-msgstr "Reporting units"
-
 #: src/tfa_main.pas:598 src/tfa_pdf.pas:1369 src/tfa_profileform.pas:253
 msgid "Theo tuổi file"
 msgstr "By file age"
@@ -2239,24 +2239,24 @@ msgid "Hồ sơ"
 msgstr "Profile"
 
 #: src/tfa_main.pas:698
-msgid "Sửa đơn vị…"
-msgstr "Edit units…"
+msgid "Sửa nhóm dữ liệu…"
+msgstr "Edit data groups…"
 
 #: src/tfa_main.pas:703
-msgid "Trừ đơn vị con khỏi đơn vị cha"
-msgstr "Exclude nested units from parent"
+msgid "Trừ nhóm con khỏi nhóm cha"
+msgstr "Exclude nested groups from parent"
 
 #: src/tfa_main.pas:704
-msgid "Có đơn vị nằm trong đơn vị khác (VD HR và HR\\Đăng ký SP)."
-msgstr "Some units are inside other units (e.g. HR and HR\\Product Registration)."
+msgid "Có nhóm dữ liệu nằm trong nhóm dữ liệu khác (VD HR và HR\\Đăng ký SP)."
+msgstr "Some data groups are inside other data groups (e.g. HR and HR\\Product Registration)."
 
 #: src/tfa_main.pas:705
-msgid "Bật: dung lượng đơn vị cha không gồm phần của đơn vị con – mỗi byte chỉ tính một lần, tổng các dòng = 100%."
-msgstr "On: the parent unit excludes its nested units – each byte is counted once and the rows add up to 100%."
+msgid "Bật: dung lượng nhóm cha không gồm phần của nhóm con – mỗi byte chỉ tính một lần, tổng các dòng = 100%."
+msgstr "On: the parent group excludes its nested groups – each byte is counted once and the rows add up to 100%."
 
 #: src/tfa_main.pas:706
-msgid "Tắt: đơn vị cha tính cả thư mục (như Properties của Windows); đơn vị con không cộng trùng khi gom nhóm."
-msgstr "Off: the parent unit counts the whole folder (like Windows Properties); nested units are not double-counted in group totals."
+msgid "Tắt: nhóm cha tính cả thư mục (như Properties của Windows); nhóm con không cộng trùng khi gom nhóm."
+msgstr "Off: the parent group counts the whole folder (like Windows Properties); nested groups are not double-counted in division totals."
 
 #: src/tfa_main.pas:725 src/tfa_pdf.pas:884 src/tfa_pdf.pas:887
 msgid "File cũ"
@@ -2383,8 +2383,8 @@ msgid "  (liên kết – bỏ qua)"
 msgstr "  (link – skipped)"
 
 #: src/tfa_main.pas:1792 src/tfa_pdf.pas:895
-msgid "Phần còn lại (không thuộc đơn vị nào)"
-msgstr "Remainder (not in any unit)"
+msgid "Phần còn lại (không thuộc nhóm dữ liệu nào)"
+msgstr "Remainder (not in any data group)"
 
 #: src/tfa_main.pas:1794
 msgid "  (không tìm thấy "
@@ -2423,12 +2423,12 @@ msgid "Xuất báo cáo thư mục này…"
 msgstr "Export report for this folder…"
 
 #: src/tfa_main.pas:2018
-msgid "Đặt làm đơn vị báo cáo"
-msgstr "Set as reporting unit"
+msgid "Đặt làm nhóm dữ liệu"
+msgstr "Set as data group"
 
 #: src/tfa_main.pas:2020
-msgid "Đặt các thư mục con làm đơn vị"
-msgstr "Set subfolders as units"
+msgid "Đặt các thư mục con làm nhóm dữ liệu"
+msgstr "Set subfolders as data groups"
 
 #: src/tfa_main.pas:2023
 msgid "Mở CMD tại đây"
@@ -2475,32 +2475,32 @@ msgid "Đã quét lại "
 msgstr "Rescanned "
 
 #: src/tfa_main.pas:2528
-msgid "Hồ sơ này chưa có đơn vị báo cáo – bấm \"Sửa đơn vị…\" hoặc chuột phải thư mục › Đặt làm đơn vị báo cáo."
-msgstr "This profile has no reporting units – click \"Edit units…\" or right-click a folder › Set as reporting unit."
+msgid "Hồ sơ này chưa có nhóm dữ liệu – bấm \"Sửa nhóm dữ liệu…\" hoặc chuột phải thư mục › Đặt làm nhóm dữ liệu."
+msgstr "This profile has no data groups – click \"Edit data groups…\" or right-click a folder › Set as data group."
 
 #: src/tfa_main.pas:2536
 msgid "* (mọi thư mục cấp 1)"
 msgstr "* (every level-1 folder)"
 
 #: src/tfa_main.pas:2545
-msgid "Đơn vị: "
-msgstr "Units: "
+msgid "Nhóm dữ liệu: "
+msgstr "Data groups: "
 
 #: src/tfa_main.pas:2545
 msgid "   (chưa bật trong báo cáo)"
 msgstr "   (not enabled in the report)"
 
 #: src/tfa_main.pas:2560
-msgid "Đơn vị báo cáo (%d)"
-msgstr "Reporting units (%d)"
+msgid "Nhóm dữ liệu (%d)"
+msgstr "Data groups (%d)"
 
 #: src/tfa_main.pas:2599 src/tfa_main.pas:2645 src/tfa_profileform.pas:877
 msgid "Không lưu được hồ sơ: "
 msgstr "Cannot save profile: "
 
 #: src/tfa_main.pas:2648
-msgid "Đã thêm \"%s\" vào đơn vị báo cáo của hồ sơ \"%s\"."
-msgstr "Added \"%s\" to the reporting units of profile \"%s\"."
+msgid "Đã thêm \"%s\" vào nhóm dữ liệu của hồ sơ \"%s\"."
+msgstr "Added \"%s\" to the data groups of profile \"%s\"."
 
 #: src/tfa_main.pas:2669
 msgid "Chọn thư mục cần quét"
@@ -2983,12 +2983,12 @@ msgid "Đọc danh sách từ file CSV / TXT (Excel: Lưu thành CSV UTF-8)"
 msgstr "Read the list from a CSV / TXT file (Excel: Save as CSV UTF-8)"
 
 #: src/tfa_mkpanel.pas:303
-msgid "Lấy từ đơn vị báo cáo"
-msgstr "From report units"
+msgid "Lấy từ nhóm dữ liệu"
+msgstr "From data groups"
 
 #: src/tfa_mkpanel.pas:304
-msgid "Điền danh sách bằng các đơn vị báo cáo đang khai báo (cột Tên, Nhóm)"
-msgstr "Fill the list with the declared report units (Name, Group columns)"
+msgid "Điền danh sách bằng các nhóm dữ liệu đang khai báo (cột Tên, Nhóm)"
+msgstr "Fill the list with the declared data groups (Name, Group columns)"
 
 #: src/tfa_mkpanel.pas:313
 msgid "Dán từ Excel (Ctrl+V) hoặc gõ: mỗi dòng một mục, các cột cách nhau bằng tab, ; hoặc ,"
@@ -3155,8 +3155,8 @@ msgid "Tên;Đường dẫn"
 msgstr "Name;Path"
 
 #: src/tfa_mkpanel.pas:978
-msgid "Chưa có đơn vị báo cáo – khai báo ở thẻ Đơn vị báo cáo hoặc dán danh sách vào ô."
-msgstr "No report units yet – declare them on the Report units tab or paste a list into the box."
+msgid "Chưa có nhóm dữ liệu – khai báo ở thẻ Nhóm dữ liệu hoặc dán danh sách vào ô."
+msgstr "No data groups yet – declare them on the Data groups tab or paste a list into the box."
 
 #: src/tfa_pdf.pas:244
 msgid "Thiếu phông chữ nhúng cho PDF ("
@@ -3175,12 +3175,12 @@ msgid "Trang %d/%d"
 msgstr "Page %d/%d"
 
 #: src/tfa_pdf.pas:785 src/tfa_pdf.pas:789
-msgid "Chi tiết từng đơn vị"
-msgstr "Details by unit"
+msgid "Chi tiết từng nhóm dữ liệu"
+msgstr "Details by data group"
 
 #: src/tfa_pdf.pas:786
-msgid "Mỗi đơn vị có phần riêng, bắt đầu ở trang mới (in / gửi riêng được)."
-msgstr "Each unit has its own part starting on a new page (can be printed / sent separately)."
+msgid "Mỗi nhóm dữ liệu có phần riêng, bắt đầu ở trang mới (in / gửi riêng được)."
+msgstr "Each data group has its own part starting on a new page (can be printed / sent separately)."
 
 #: src/tfa_pdf.pas:787 src/tfa_styleform.pas:277
 msgid "Trang"
@@ -3195,8 +3195,8 @@ msgid " (%s thư mục không đọc được)"
 msgstr " (%s inaccessible folders)"
 
 #: src/tfa_pdf.pas:924
-msgid "* Đã trừ dung lượng đơn vị con khỏi đơn vị cha (mỗi byte chỉ tính một lần): "
-msgstr "* Nested units subtracted from their parent unit (each byte counted once): "
+msgid "* Đã trừ dung lượng nhóm con khỏi nhóm cha (mỗi byte chỉ tính một lần): "
+msgstr "* Nested data groups subtracted from their parent group (each byte counted once): "
 
 #: src/tfa_pdf.pas:936
 msgid "Dung lượng & phân quyền"
@@ -3231,8 +3231,8 @@ msgid "Rủi ro cao / tổng phát hiện: "
 msgstr "High risks / total findings: "
 
 #: src/tfa_pdf.pas:961
-msgid "Theo đơn vị báo cáo – ai ghi được, ai chỉ đọc"
-msgstr "By reporting unit – who can write, who can only read"
+msgid "Theo nhóm dữ liệu – ai ghi được, ai chỉ đọc"
+msgstr "By data group – who can write, who can only read"
 
 #: src/tfa_pdf.pas:964 src/tfa_pdf.pas:978
 msgid "Ghi"
@@ -3355,12 +3355,12 @@ msgid "đã xoá"
 msgstr "deleted"
 
 #: src/tfa_pdf.pas:1284
-msgid "Theo nhóm đơn vị (%d)"
-msgstr "By unit group (%d)"
+msgid "Theo khối (%d)"
+msgstr "By division (%d)"
 
 #: src/tfa_pdf.pas:1286
-msgid "Theo đơn vị báo cáo (%d)"
-msgstr "By reporting unit (%d)"
+msgid "Theo nhóm dữ liệu (%d)"
+msgstr "By data group (%d)"
 
 #: src/tfa_pdf.pas:1302
 msgid "Cây thư mục (%d cấp, từ %s%% tổng trở lên)"
@@ -5043,20 +5043,20 @@ msgid "Mỗi lần quét xong, tFolderAudit lưu một bản tóm tắt trên m�
 msgstr "After each scan, tFolderAudit saves a summary on this computer to compare growth / shrinkage next time."
 
 #: src/tfa_profileform.pas:282
-msgid "Đơn vị báo cáo (phòng ban…)"
-msgstr "Reporting units (departments…)"
+msgid "Nhóm dữ liệu (phòng ban…)"
+msgstr "Data groups (departments…)"
 
 #: src/tfa_profileform.pas:283
-msgid "Thêm phần \"Theo đơn vị báo cáo\""
-msgstr "Add the \"By reporting unit\" section"
+msgid "Thêm phần \"Theo nhóm dữ liệu\""
+msgstr "Add the \"By data group\" section"
 
 #: src/tfa_profileform.pas:285
 msgid "Bảng ánh xạ: thư mục (tính từ thư mục được quét, * = mọi thư mục con) → tên hiển thị trên báo cáo → nhóm."
 msgstr "Mapping table: folder (relative to the scanned folder, * = every subfolder) → display name in the report → group."
 
 #: src/tfa_profileform.pas:287
-msgid "Tên và nhóm không bắt buộc. Các đơn vị cùng nhóm được gom thêm một bảng (VD Khối Văn phòng)."
-msgstr "Name and group are optional. Units in the same group get an extra summary table (e.g. Back Office)."
+msgid "Tên và khối không bắt buộc. Các nhóm dữ liệu cùng khối được gom thêm một bảng (VD Khối Văn phòng)."
+msgstr "Name and division are optional. Data groups in the same division get an extra summary table (e.g. Back Office)."
 
 #: src/tfa_profileform.pas:292
 msgid "Thư mục (VD Kế toán, Kinh doanh\\*) – bấm … để chọn"
@@ -5083,32 +5083,32 @@ msgid "Thêm dòng \"Phần còn lại\""
 msgstr "Add a \"Remainder\" row"
 
 #: src/tfa_profileform.pas:328
-msgid "Dữ liệu không thuộc đơn vị nào – để tổng các dòng = 100%"
-msgstr "Data not in any unit – so the rows add up to 100%"
+msgid "Dữ liệu không thuộc nhóm dữ liệu nào – để tổng các dòng = 100%"
+msgstr "Data not in any data group – so the rows add up to 100%"
 
 #: src/tfa_profileform.pas:331
-msgid "Trừ đơn vị con khỏi đơn vị cha (VD HR và HR\\Đăng ký SP)"
-msgstr "Exclude nested units from parent (e.g. HR and HR\\Product Registration)"
+msgid "Trừ nhóm con khỏi nhóm cha (VD HR và HR\\Đăng ký SP)"
+msgstr "Exclude nested groups from parent (e.g. HR and HR\\Product Registration)"
 
 #: src/tfa_profileform.pas:332
-msgid "Bật: mỗi byte chỉ tính cho một đơn vị – tổng các dòng = 100%. Tắt: đơn vị cha tính cả thư mục như Properties của Windows."
-msgstr "On: each byte counts for one unit only – rows add up to 100%. Off: the parent unit counts the whole folder, like Windows Properties."
+msgid "Bật: mỗi byte chỉ tính cho một nhóm dữ liệu – tổng các dòng = 100%. Tắt: nhóm cha tính cả thư mục như Properties của Windows."
+msgstr "On: each byte counts for one data group only – rows add up to 100%. Off: the parent group counts the whole folder, like Windows Properties."
 
 #: src/tfa_profileform.pas:339
 msgid "Toàn bộ thư mục đã quét"
 msgstr "The whole scanned folder"
 
 #: src/tfa_profileform.pas:340
-msgid "Chỉ các đơn vị đã ánh xạ"
-msgstr "Mapped units only"
+msgid "Chỉ các nhóm dữ liệu đã ánh xạ"
+msgstr "Mapped data groups only"
 
 #: src/tfa_profileform.pas:342
-msgid "Chỉ các đơn vị: mọi mục của báo cáo (tóm tắt, cây thư mục, file lớn, loại / tuổi file, nhận xét…) chỉ tính"
-msgstr "Mapped units only: every report section (summary, folder tree, largest files, file types / ages, findings…) covers"
+msgid "Chỉ các nhóm dữ liệu: mọi mục của báo cáo (tóm tắt, cây thư mục, file lớn, loại / tuổi file, nhận xét…) chỉ tính"
+msgstr "Mapped data groups only: every report section (summary, folder tree, largest files, file types / ages, findings…) covers"
 
 #: src/tfa_profileform.pas:343
-msgid "trên thư mục của các đơn vị, đường dẫn ghi theo tên hiển thị; phần ngoài phạm vi chỉ ghi một dòng đối chiếu."
-msgstr "only the unit folders, paths use display names; data out of scope is shown as one reconciliation line."
+msgid "trên thư mục của các nhóm dữ liệu, đường dẫn ghi theo tên hiển thị; phần ngoài phạm vi chỉ ghi một dòng đối chiếu."
+msgstr "only the data group folders, paths use display names; data out of scope is shown as one reconciliation line."
 
 #: src/tfa_profileform.pas:344
 msgid "Màn hình sau khi quét vẫn hiện đầy đủ."
@@ -5119,8 +5119,8 @@ msgid "Tách báo cáo"
 msgstr "Split report"
 
 #: src/tfa_profileform.pas:355
-msgid "Mỗi phần chỉ gồm thư mục của đơn vị (kể cả đơn vị con bên trong): dung lượng & phân quyền của riêng đơn vị đó"
-msgstr "Each part covers only that unit's folders (including nested units): storage & permissions of that unit only"
+msgid "Mỗi phần chỉ gồm thư mục của nhóm dữ liệu (kể cả nhóm con bên trong): dung lượng & phân quyền của riêng nhóm dữ liệu đó"
+msgstr "Each part covers only that data group's folders (including nested groups): storage & permissions of that data group only"
 
 #: src/tfa_profileform.pas:361
 msgid "Cách xuất khi tách"
@@ -5131,8 +5131,8 @@ msgid "Phân tích nhiều chiều (× loại file, × tuổi file)"
 msgstr "Cross-tab analysis (× file type, × file age)"
 
 #: src/tfa_profileform.pas:372
-msgid "Bảng chéo: đơn vị (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file"
-msgstr "Cross-tab: unit (or level-1 folder) × file category, × file age band"
+msgid "Bảng chéo: nhóm dữ liệu (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file"
+msgstr "Cross-tab: data group (or level-1 folder) × file category, × file age band"
 
 #: src/tfa_profileform.pas:374
 msgid "Báo cáo sạch (không ghi tên, logo tFolderAudit)"
@@ -5219,8 +5219,8 @@ msgid "Báo cáo dữ liệu cần dọn dẹp, lưu trữ"
 msgstr "Data cleanup & archiving report"
 
 #: src/tfa_profiles.pas:546
-msgid "Báo cáo dung lượng theo phòng ban / đơn vị"
-msgstr "Storage report by department / unit"
+msgid "Báo cáo dung lượng theo phòng ban / nhóm dữ liệu"
+msgstr "Storage report by department / data group"
 
 #: src/tfa_promo.pas:25
 msgid "Tải video HD & tự ghi livestream"
@@ -5339,16 +5339,16 @@ msgid "So với lần trước (byte)"
 msgstr "vs. previous (bytes)"
 
 #: src/tfa_report.pas:1255
-msgid "Dữ liệu không thuộc đơn vị nào"
-msgstr "Data not in any unit"
+msgid "Dữ liệu không thuộc nhóm dữ liệu nào"
+msgstr "Data not in any data group"
 
 #: src/tfa_report.pas:1258
 msgid "Không tìm thấy thư mục"
 msgstr "Folder not found"
 
 #: src/tfa_report.pas:1260
-msgid "Không gồm đơn vị con: "
-msgstr "Excludes nested unit: "
+msgid "Không gồm nhóm con: "
+msgstr "Excludes nested group: "
 
 #: src/tfa_report.pas:1262
 msgid "Đã trừ khỏi "
@@ -5363,8 +5363,8 @@ msgid "Dung lượng theo "
 msgstr "Size by "
 
 #: src/tfa_report.pas:1418 src/tfa_report.pas:1450
-msgid "đơn vị"
-msgstr "unit"
+msgid "nhóm dữ liệu"
+msgstr "data group"
 
 #: src/tfa_report.pas:1418 src/tfa_report.pas:1450
 msgid "thư mục"
@@ -5379,8 +5379,8 @@ msgid " × tuổi file (lần sửa cuối)"
 msgstr " × file age (last modified)"
 
 #: src/tfa_report.pas:1771
-msgid "Phạm vi báo cáo (%d đơn vị)"
-msgstr "Report scope (%d units)"
+msgid "Phạm vi báo cáo (%d nhóm dữ liệu)"
+msgstr "Report scope (%d data groups)"
 
 #: src/tfa_report.pas:1839
 msgid "Quét bị dừng giữa chừng – số liệu trong báo cáo chưa đầy đủ."
@@ -5883,12 +5883,12 @@ msgid "Xuất ổ đĩa & chia sẻ"
 msgstr "Export volumes & shares"
 
 #: src/tfa_split.pas:66
-msgid "mỗi đơn vị một file"
-msgstr "one file per unit"
+msgid "mỗi nhóm dữ liệu một file"
+msgstr "one file per data group"
 
 #: src/tfa_split.pas:67
-msgid "mỗi nhóm đơn vị một file"
-msgstr "one file per unit group"
+msgid "mỗi khối một file"
+msgstr "one file per division"
 
 #: src/tfa_split.pas:69
 msgid "không tách"
@@ -5899,28 +5899,28 @@ msgid "Không tách – một báo cáo"
 msgstr "Don't split – one report"
 
 #: src/tfa_split.pas:77
-msgid "Theo từng đơn vị"
-msgstr "By unit"
+msgid "Theo từng nhóm dữ liệu"
+msgstr "By data group"
 
 #: src/tfa_split.pas:78
-msgid "Theo nhóm đơn vị"
-msgstr "By unit group"
+msgid "Theo khối"
+msgstr "By division"
 
 #: src/tfa_split.pas:84
-msgid "Mỗi đơn vị một file riêng"
-msgstr "A separate file per unit"
+msgid "Mỗi nhóm dữ liệu một file riêng"
+msgstr "A separate file per data group"
 
 #: src/tfa_split.pas:85
-msgid "Một file: tổng quan trước, chi tiết từng đơn vị ở các trang sau"
-msgstr "One file: overview first, each unit's details on the following pages"
+msgid "Một file: tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau"
+msgstr "One file: overview first, each data group's details on the following pages"
 
 #: src/tfa_split.pas:300
 msgid "Tổng hợp"
 msgstr "Summary"
 
 #: src/tfa_split.pas:358
-msgid "Báo cáo riêng: %s (%d đơn vị)"
-msgstr "Separate report: %s (%d units)"
+msgid "Báo cáo riêng: %s (%d nhóm dữ liệu)"
+msgstr "Separate report: %s (%d data groups)"
 
 #: src/tfa_style.pas:340
 msgid "ngang"
@@ -6446,6 +6446,9 @@ msgstr " – orphaned SID</span>"
 msgid "<p class=\"note\">tFolderAudit chỉ đọc: không đổi tên, không xoá, không đổi thuộc tính hay quyền. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.</p>"
 msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete, or change attributes or permissions. Indicators are hints to investigate – false positives are possible.</p>"
 
+#~ msgid "   ·   Nhóm dữ liệu: "
+#~ msgstr "   ·   Organization: "
+
 #~ msgid "  --omit <ds>         bỏ phần: legend;groups;changes;risks;details;data"
 #~ msgstr "  --omit <list>       omit sections: legend;groups;changes;risks;details;data"
 
@@ -6460,6 +6463,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 
 #~ msgid "</b></span><span>Thư mục: <b>"
 #~ msgstr "</b></span><span>Folders: <b>"
+
+#~ msgid "<span>Nhóm dữ liệu: <b>"
+#~ msgstr "<span>Organization: <b>"
 
 #~ msgid "<tr><th class=\"fx\">#</th><th>Tài khoản</th><th>Họ tên</th><th>Phòng ban</th><th>Ghi chú</th>"
 #~ msgstr "<tr><th class=\"fx\">#</th><th>Account</th><th>Full name</th><th>Department</th><th>Notes</th>"
@@ -6493,6 +6499,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 
 #~ msgid "PDF khổ ngang (A4 ngang)"
 #~ msgstr "PDF landscape (A4 landscape)"
+
+#~ msgid "Tên và nhóm không bắt buộc. Các nhóm dữ liệu cùng nhóm được gom thêm một bảng (VD Khối Văn phòng)."
+#~ msgstr "Name and division are optional. Data groups in the same division get an extra summary table (e.g. Back Office)."
 
 #~ msgid "Đã xuất:"
 #~ msgstr "Exported:"

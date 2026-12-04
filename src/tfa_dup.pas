@@ -5,7 +5,7 @@
     3. mã băm toàn bộ xxHash64 (có bộ nhớ đệm theo đường dẫn + kích thước + ngày sửa).
   Hard link (cùng File ID) là MỘT file – không tính trùng. File chỉ có trên mây (OneDrive / SharePoint chưa tải về –
   cờ offline / recall) bỏ qua để không kéo dữ liệu về. File hệ thống bỏ qua.
-  Đơn vị này CHỈ ĐỌC; xử lý file (cách ly, Thùng rác, hard link, xoá) ở tfa_dupact. }
+  Nhóm dữ liệu này CHỈ ĐỌC; xử lý file (cách ly, Thùng rác, hard link, xoá) ở tfa_dupact. }
 unit tfa_dup;
 
 {$mode objfpc}{$H+}
@@ -68,7 +68,7 @@ type
     Size: Int64;
     MTime: TDateTime;
     Attr: LongWord;
-    UnitIdx: Integer;    // chỉ số trong TDupResult.Units, -1 = không thuộc đơn vị nào
+    UnitIdx: Integer;    // chỉ số trong TDupResult.Units, -1 = không thuộc nhóm dữ liệu nào
     Keep: Boolean;       // bản giữ lại
     Mark: Boolean;       // chọn để xử lý (bản thừa)
     Status: Integer;     // DS_*
@@ -82,7 +82,7 @@ type
     Cat: string;
     Files: TDupFileArray;
     Reparse: Boolean;    // có file reparse (ổ bật Data Deduplication…) – dung lượng thật có thể đã được khử
-    CrossUnit: Boolean;  // nằm ở nhiều đơn vị
+    CrossUnit: Boolean;  // nằm ở nhiều nhóm dữ liệu
   end;
   TDupGroupArray = array of TDupGroup;
 
@@ -101,7 +101,7 @@ type
   public
     Root: string;
     Opt: TDupOptions;
-    Units: array of string;      // tên hiển thị đơn vị báo cáo
+    Units: array of string;      // tên hiển thị nhóm dữ liệu
     Groups: TDupGroupArray;
     Considered: Int64;           // số file ≥ cỡ tối thiểu, đúng loại
     ConsideredBytes: Int64;
@@ -678,8 +678,8 @@ var
   g, i, k, n: Integer;
   seen: array of Integer;
 begin
-  // mỗi đơn vị: lãng phí = tổng dung lượng các bản thừa (không phải bản giữ lại) nằm trong đơn vị
-  n := Length(Units) + 1;   // phần tử cuối: ngoài các đơn vị
+  // mỗi nhóm dữ liệu: lãng phí = tổng dung lượng các bản thừa (không phải bản giữ lại) nằm trong nhóm dữ liệu
+  n := Length(Units) + 1;   // phần tử cuối: ngoài các nhóm dữ liệu
   Result := nil;
   SetLength(Result, n);
   for i := 0 to n - 1 do
@@ -688,7 +688,7 @@ begin
     if i < Length(Units) then
       Result[i].Name := Units[i]
     else
-      Result[i].Name := _('Ngoài các đơn vị');
+      Result[i].Name := _('Ngoài các nhóm dữ liệu');
   end;
   SetLength(seen, n);
   for g := 0 to High(Groups) do
@@ -770,7 +770,7 @@ function UnitOf(const C: TCollectCtx; D: TDirNode): Integer;
 var
   i: Integer;
 begin
-  // đơn vị trong cùng (gần nhất) chứa thư mục D
+  // nhóm dữ liệu trong cùng (gần nhất) chứa thư mục D
   while D <> nil do
   begin
     for i := 0 to High(C.UnitDirs) do

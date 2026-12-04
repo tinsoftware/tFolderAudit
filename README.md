@@ -31,20 +31,20 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - **Menu chuột phải**: mục riêng của tFolderAudit (Mở, Hiện trong Explorer, Sao chép đường dẫn, Quét thư mục này,
   Quét lại nhánh, Xuất báo cáo thư mục này, CMD / PowerShell tại đây, Xoá…) **+ chính menu chuột phải của Windows Explorer**
   (Mở bằng, Gửi tới, 7-Zip, quét virus, Thuộc tính…). Shift + chuột phải: thêm lệnh mở rộng như Explorer.
-- **Đơn vị báo cáo** (phòng ban, dự án…): chọn thư mục ở bất kỳ cấp nào làm "khoá" của báo cáo – VD thư mục gốc có
-  `A` (`A1`, `A2`, `A3`), `B`, `C` thì khai `A\*;B;C` → báo cáo 5 đơn vị A1, A2, A3, B, C (+ dòng *Phần còn lại* để tổng = 100%).
-  Chuột phải thư mục › *Đặt làm đơn vị báo cáo* / *Đặt các thư mục con làm đơn vị*; xem trước ở thẻ **Đơn vị báo cáo**.
-  **Đơn vị lồng nhau** (VD chọn cả `HR` và `HR\7.Dang Ky San Pham`): tự nhận diện, mặc định **trừ dung lượng đơn vị con
-  khỏi đơn vị cha** – mỗi byte chỉ tính cho một đơn vị, tổng các dòng = 100% (ghi chú "không gồm / đã trừ khỏi" trên báo cáo,
-  nhóm, bảng chéo, so sánh đều nhất quán). Bỏ chọn *Trừ đơn vị con khỏi đơn vị cha* (thẻ Đơn vị báo cáo / hồ sơ, `--units-gross`)
-  để đơn vị cha tính cả thư mục như Properties của Windows.
+- **Nhóm dữ liệu** (phòng ban, dự án…): chọn thư mục ở bất kỳ cấp nào làm "khoá" của báo cáo – VD thư mục gốc có
+  `A` (`A1`, `A2`, `A3`), `B`, `C` thì khai `A\*;B;C` → báo cáo 5 nhóm dữ liệu A1, A2, A3, B, C (+ dòng *Phần còn lại* để tổng = 100%).
+  Chuột phải thư mục › *Đặt làm nhóm dữ liệu* / *Đặt các thư mục con làm nhóm dữ liệu*; xem trước ở thẻ **Nhóm dữ liệu**.
+  **Nhóm dữ liệu lồng nhau** (VD chọn cả `HR` và `HR\7.Dang Ky San Pham`): tự nhận diện, mặc định **trừ dung lượng nhóm con
+  khỏi nhóm cha** – mỗi byte chỉ tính cho một nhóm dữ liệu, tổng các dòng = 100% (ghi chú "không gồm / đã trừ khỏi" trên báo cáo,
+  nhóm, bảng chéo, so sánh đều nhất quán). Bỏ chọn *Trừ nhóm con khỏi nhóm cha* (thẻ Nhóm dữ liệu / hồ sơ, `--units-gross`)
+  để nhóm cha tính cả thư mục như Properties của Windows.
   Hồ sơ báo cáo có **lưới ánh xạ** *Thư mục → Tên hiển thị → Nhóm* (chọn thư mục bằng nút **…** trong ô hoặc
   **Chọn thư mục…** – chọn nhiều từ cây; tên hiển thị tự lấy theo tên thư mục) (VD `Ke toan` → *Phòng Kế toán* → *Khối Văn phòng*);
-  các đơn vị cùng nhóm được gom thêm một bảng. Dòng lệnh: `Ke toan = Phòng Kế toán | Khối Văn phòng;Kinh doanh\*`.
-- **Phân tích nhiều chiều**: bảng chéo đơn vị (hoặc thư mục cấp 1) × nhóm loại file và × tuổi file, tô màu theo mức.
+  các nhóm dữ liệu cùng nhóm được gom thêm một bảng. Dòng lệnh: `Ke toan = Phòng Kế toán | Khối Văn phòng;Kinh doanh\*`.
+- **Phân tích nhiều chiều**: bảng chéo nhóm dữ liệu (hoặc thư mục cấp 1) × nhóm loại file và × tuổi file, tô màu theo mức.
 - **Cỡ chữ** chỉnh được (nút **Aa** trên thanh đầu, 90–175 %, mặc định 110 %).
 - **So sánh giữa các lần quét**: mỗi lần quét xong lưu một bản tóm tắt nhỏ (`history\`, giữ 60 lần / thư mục) →
-  thẻ Đơn vị báo cáo có cột *So với lần trước*, báo cáo có phần tăng / giảm, thư mục mới / mất. Tắt lưu: `--no-history`.
+  thẻ Nhóm dữ liệu có cột *So với lần trước*, báo cáo có phần tăng / giảm, thư mục mới / mất. Tắt lưu: `--no-history`.
 - **Báo cáo theo bộ hồ sơ tuỳ chỉnh** (*Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo):
   chọn phần báo cáo, số cấp cây, top N, ngưỡng file cũ, ngưỡng cảnh báo ổ đầy, tên đơn vị, người lập, logo, khổ PDF.
 - **Thông tin báo cáo** (hồ sơ báo cáo › *Số hiệu, ngày…*; thẻ Phân quyền › *Thông tin báo cáo…*; dòng lệnh `--subtitle`,
@@ -56,7 +56,7 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   VD tiêu đề "Báo cáo dung lượng tháng {month}/{year}", số hiệu "BC-{year}-01/CNTT" tự đổi theo lần quét.
 - **Báo cáo sạch** (hồ sơ báo cáo › *Báo cáo sạch*; thẻ Phân quyền › ô *Báo cáo sạch*; dòng lệnh `--clean`) –
   file xuất không ghi tên, logo, khẩu hiệu, chân trang, metadata của tFolderAudit; vẫn giữ logo & tên đơn vị của bạn,
-  chân trang chỉ còn "Lập lúc …". Dùng khi nộp báo cáo cho lãnh đạo / khách hàng như tài liệu của đơn vị.
+  chân trang chỉ còn "Lập lúc …". Dùng khi nộp báo cáo cho lãnh đạo / khách hàng như tài liệu của nhóm dữ liệu.
 - **Xuất HTML / PDF / CSV** – PDF tạo trực tiếp (nhúng phông Chakra Petch + Exo 2 đủ dấu tiếng Việt),
   không cần trình duyệt hay máy in ảo.
 
@@ -108,16 +108,16 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   → dưới tên từng thư mục ở tiêu đề ghi **dung lượng cả nhánh**; xuất HTML / Excel / CSV giữ nguyên (CSV thêm cột dung lượng byte,
   HTML thêm ô *Dung lượng thư mục gốc*). Bật/tắt ở *Sắp xếp & ẩn › Cột* và hộp Xuất…; dòng lệnh `--perm <thư mục> --with-size`.
 
-### Phạm vi báo cáo & đơn vị báo cáo
+### Phạm vi báo cáo & nhóm dữ liệu
 
-- **Đơn vị báo cáo** (bảng ánh xạ trong hồ sơ báo cáo): thư mục → **tên hiển thị** → nhóm – cách gom & gọi tên dữ liệu.
+- **Nhóm dữ liệu** (bảng ánh xạ trong hồ sơ báo cáo): thư mục → **tên hiển thị** → nhóm – cách gom & gọi tên dữ liệu.
 - **Phạm vi báo cáo** (hồ sơ báo cáo, dòng lệnh `--scope all|units`):
-  - *Toàn bộ thư mục đã quét* – như bản quét, có thể thêm dòng "Phần còn lại" để bảng đơn vị cộng đủ 100%.
-  - *Chỉ các đơn vị đã ánh xạ* – mọi mục (tóm tắt, cây thư mục, thư mục / file lớn, loại / tuổi file, nhận xét, so sánh,
-    dung lượng & phân quyền) chỉ tính trên thư mục các đơn vị; đường dẫn ghi theo tên hiển thị (`Phòng Kế toán › Hợp đồng`);
-    mục **Phạm vi báo cáo** ghi rõ số đơn vị và **dòng đối chiếu** *"Ngoài phạm vi báo cáo: … – không phân tích"* (chuẩn kiểm toán:
-    nêu rõ phạm vi & phần loại trừ); bảng đơn vị → thư mục thật ẩn khi bật *Ẩn chi tiết kỹ thuật*.
-  - Mặc định: *Theo phòng ban*, *Tóm tắt cho lãnh đạo* = chỉ các đơn vị; *Chi tiết cho IT*, *Dọn dẹp & lưu trữ* = toàn bộ.
+  - *Toàn bộ thư mục đã quét* – như bản quét, có thể thêm dòng "Phần còn lại" để bảng nhóm dữ liệu cộng đủ 100%.
+  - *Chỉ các nhóm dữ liệu đã ánh xạ* – mọi mục (tóm tắt, cây thư mục, thư mục / file lớn, loại / tuổi file, nhận xét, so sánh,
+    dung lượng & phân quyền) chỉ tính trên thư mục các nhóm dữ liệu; đường dẫn ghi theo tên hiển thị (`Phòng Kế toán › Hợp đồng`);
+    mục **Phạm vi báo cáo** ghi rõ số nhóm dữ liệu và **dòng đối chiếu** *"Ngoài phạm vi báo cáo: … – không phân tích"* (chuẩn kiểm toán:
+    nêu rõ phạm vi & phần loại trừ); bảng nhóm dữ liệu → thư mục thật ẩn khi bật *Ẩn chi tiết kỹ thuật*.
+  - Mặc định: *Theo phòng ban*, *Tóm tắt cho lãnh đạo* = chỉ các nhóm dữ liệu; *Chi tiết cho IT*, *Dọn dẹp & lưu trữ* = toàn bộ.
   - Chỉ áp cho báo cáo xuất ra – màn hình sau khi quét vẫn hiện đầy đủ.
 
 ### Trình bày báo cáo & xem trước
@@ -131,17 +131,17 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - *Xuất ma trận phân quyền* cũng có xem trước bên phải: bảng ma trận theo cột / hàng / thư mục / các phần đang chọn
   (bản rút gọn nếu quá nhiều cột) + *Mở trên trình duyệt*.
 
-### Tách báo cáo theo đơn vị (gửi riêng từng phòng ban)
+### Tách báo cáo theo nhóm dữ liệu (gửi riêng từng phòng ban)
 
-*Xuất báo cáo* › **Tách theo đơn vị báo cáo** (dòng lệnh `--split unit|group`): một lần quét xuất ra
-**mỗi đơn vị (hoặc mỗi nhóm đơn vị) một báo cáo riêng** – phạm vi chỉ gồm thư mục của đơn vị đó (kèm các đơn vị con nằm
+*Xuất báo cáo* › **Tách theo nhóm dữ liệu** (dòng lệnh `--split unit|group`): một lần quét xuất ra
+**mỗi nhóm dữ liệu (hoặc mỗi khối) một báo cáo riêng** – phạm vi chỉ gồm thư mục của nhóm dữ liệu đó (kèm các nhóm con nằm
 bên trong), đủ các mục của hồ sơ: dung lượng, cây thư mục, loại / tuổi file, so sánh, **dung lượng & phân quyền của riêng
-đơn vị** – cộng **báo cáo tổng hợp** (bỏ được: *Kèm báo cáo tổng hợp* / `--no-summary`).
-- Tên file: `{unit}` trong mẫu tên (VD `BaoCao_{unit}_{date}` → `BaoCao_Phòng Kế toán_2026-12-04.pdf`); không có thì thêm `_<tên đơn vị>`.
-- Theo nhóm: các đơn vị cùng nhóm (cột *Nhóm* của bảng ánh xạ) vào chung một báo cáo; đơn vị chưa gán nhóm đứng riêng.
-- Quyền chỉ đọc **một lần** rồi dùng cho mọi báo cáo – không đọc lại quyền cho từng đơn vị.
-- **Cách xuất khi tách**: *mỗi đơn vị một file riêng*, hoặc **một file: tổng quan trước, chi tiết từng đơn vị ở các trang sau**
-  (phần tổng quan có bảng *Chi tiết từng đơn vị* kèm số trang; mỗi đơn vị bắt đầu ở trang mới – in / gửi riêng từng phần được;
+nhóm dữ liệu** – cộng **báo cáo tổng hợp** (bỏ được: *Kèm báo cáo tổng hợp* / `--no-summary`).
+- Tên file: `{unit}` trong mẫu tên (VD `BaoCao_{unit}_{date}` → `BaoCao_Phòng Kế toán_2026-12-04.pdf`); không có thì thêm `_<tên nhóm dữ liệu>`.
+- Theo nhóm: các nhóm dữ liệu cùng nhóm (cột *Nhóm* của bảng ánh xạ) vào chung một báo cáo; nhóm dữ liệu chưa gán nhóm đứng riêng.
+- Quyền chỉ đọc **một lần** rồi dùng cho mọi báo cáo – không đọc lại quyền cho từng nhóm dữ liệu.
+- **Cách xuất khi tách**: *mỗi nhóm dữ liệu một file riêng*, hoặc **một file: tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau**
+  (phần tổng quan có bảng *Chi tiết từng nhóm dữ liệu* kèm số trang; mỗi nhóm dữ liệu bắt đầu ở trang mới – in / gửi riêng từng phần được;
   bản HTML có liên kết tới từng phần). Dòng lệnh `--one-file` (`--separate-files` = nhiều file).
 - Đặt trong *Sửa hồ sơ…* (Tách báo cáo · Cách xuất khi tách · Kèm báo cáo tổng hợp) hoặc ngay trong *Xuất báo cáo* (ghi nhớ vào hồ sơ).
 - *Xem trước* chọn được báo cáo tổng hợp hoặc từng báo cáo riêng (một file: xem cả file).
@@ -152,7 +152,7 @@ bên trong), đủ các mục của hồ sơ: dung lượng, cây thư mục, lo
 > (mục trên). Phần dưới đây là bản **tóm tắt** nằm trong báo cáo dung lượng.
 
 Xuất báo cáo › ô **Kèm phân quyền** (lưu vào hồ sơ đang chọn; cũng có ở Hồ sơ báo cáo › **Dung lượng & phân quyền**, chỉnh độ sâu 2–6) hoặc dòng lệnh `--with-perm`: báo cáo dung lượng (HTML / PDF)
-có thêm phần ghép hai chiều – mỗi đơn vị báo cáo: dung lượng, **ai ghi được / ai đọc được**; mỗi thư mục: dung lượng riêng,
+có thêm phần ghép hai chiều – mỗi nhóm dữ liệu: dung lượng, **ai ghi được / ai đọc được**; mỗi thư mục: dung lượng riêng,
 số tài khoản đọc / ghi, nhóm chung có quyền, cấp trực tiếp, chặn kế thừa, rủi ro; **dữ liệu phơi nhiễm** = bao nhiêu GB
 nhóm chung (Everyone, Domain Users…) ghi / đọc được, bao nhiêu GB có cấp quyền trực tiếp cho người dùng. Dung lượng riêng
 không cộng trùng; thư mục sâu hơn độ sâu đã chọn tính theo thư mục cha (giả định cùng quyền – ghi rõ trên báo cáo).
@@ -180,8 +180,8 @@ Thẻ **Trùng lặp**: tìm file **trùng chính xác** – nội dung giống 
   (OneDrive / SharePoint chưa tải về) bỏ qua để không kéo dữ liệu về; file hệ thống bỏ qua; ổ bật *Data Deduplication*
   được ghi chú.
 - Mặc định bỏ file **< 500 KB** (đổi được), lọc theo loại file (video, ảnh, âm thanh, tài liệu, nén & sao lưu…).
-- **Dung lượng lãng phí** của nhóm = (số bản − 1) × kích thước, xem **theo đơn vị báo cáo** (phòng nào giữ bản thừa)
-  và theo loại file; đánh dấu nhóm nằm ở nhiều đơn vị.
+- **Dung lượng lãng phí** của nhóm = (số bản − 1) × kích thước, xem **theo nhóm dữ liệu** (phòng nào giữ bản thừa)
+  và theo loại file; đánh dấu nhóm nằm ở nhiều nhóm dữ liệu.
 - **Bản giữ lại** theo quy tắc: cũ nhất (bản gốc – mặc định) · mới nhất · đường dẫn ngắn nhất · trong thư mục ưu tiên;
   tên kiểu "Copy", "(1)", "Bản sao" luôn bị ưu tiên thấp. Chuột phải › *Giữ lại bản này* để chọn tay.
 - **Xuất báo cáo**: HTML (in / lưu PDF từ trình duyệt) và CSV đủ mọi nhóm. Dòng lệnh: `--dup-html`, `--dup-csv`.
@@ -204,7 +204,7 @@ Giai đoạn sau: ảnh / video / âm thanh **gần giống** (khác cỡ, khác
 ## Giai đoạn 4 – Tạo thư mục hàng loạt (TaoThuMuc)
 
 Thẻ **Tạo thư mục**: dựng cả cây thư mục cho nhiều phòng ban / nhân viên / dự án / năm theo **mẫu cấu trúc** + **danh sách**
-(dán từ Excel, mở CSV hoặc lấy từ đơn vị báo cáo), có **biến**, **vòng lặp**, **điều kiện**, **sắp xếp** – xem trước rồi mới tạo.
+(dán từ Excel, mở CSV hoặc lấy từ nhóm dữ liệu), có **biến**, **vòng lặp**, **điều kiện**, **sắp xếp** – xem trước rồi mới tạo.
 
 ```text
 {ten}                                   ← mỗi dòng của danh sách một thư mục (cột đầu tiên)
@@ -288,12 +288,12 @@ File trùng lặp (chỉ báo cáo): `--dup-html <file>` `--dup-csv <file>` `--d
 Tạo thư mục (TaoThuMuc – chỉ tạo mới): `--mkdirs <tên mẫu | file mẫu>` `--root <thư mục gốc>` `--data <csv>` `--dry-run`
 `--no-accent` `--no-header` – thiếu mẫu thì in danh sách mẫu đã lưu.
 Bảo mật & tuân thủ (chỉ đọc): `--sec-html <file>` `--sec-csv <file>` `--sec-deep` (ADS, EFS, desktop.ini, chủ sở hữu) `--no-volume`.
-Tách theo đơn vị: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
+Tách theo nhóm dữ liệu: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
 
 Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
-Có đơn vị báo cáo và `--csv` thì ghi thêm `<tên>_units.csv`.
+Có nhóm dữ liệu và `--csv` thì ghi thêm `<tên>_units.csv`.
 Mẫu tên file `{name}` `{date}` `{time}` `{host}`. Mã thoát: 0 xong · 1 lỗi · 2 sai tham số.
 `tFolderAudit.exe --scan …` (bản giao diện) cũng chạy được, nhưng trong CMD phải dùng `start /wait` mới chờ xong –
 trong script nên dùng `tFolderAudit-cli.exe`.
@@ -364,7 +364,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_model.pas` | Cây thư mục, tổng cộng, xoá / quét lại nhánh |
 | `src/tfa_report.pas` | Số liệu báo cáo, nhận xét & khuyến nghị, CSV |
 | `src/tfa_html.pas`, `src/tfa_pdf.pas` | Báo cáo HTML / PDF |
-| `src/tfa_split.pas` | Xuất báo cáo (dùng chung giao diện & dòng lệnh), tách theo đơn vị / nhóm đơn vị |
+| `src/tfa_split.pas` | Xuất báo cáo (dùng chung giao diện & dòng lệnh), tách theo nhóm dữ liệu / khối |
 | `src/tfa_style.pas`, `src/tfa_styleform.pas` | Trình bày theo hồ sơ (phông, cỡ chữ, khổ giấy, lề, màu) & hộp thoại |
 | `src/tfa_pdfview.pas`, `src/tfa_permpreview.pas` | Khung xem trước (vẽ lại lệnh vẽ PDF) · xem trước ma trận phân quyền |
 | `src/tfa_rephead.pas`, `src/tfa_headform.pas` | Thông tin đầu / cuối báo cáo (số hiệu, ngày, kính gửi…) & hộp thoại |
@@ -387,7 +387,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_permhtml.pas` | Xuất HTML ma trận – bố cục đăng ký được (hiện có: `bang`) |
 | `src/tfa_xlsx.pas`, `src/tfa_permxlsx.pas` | Ghi .xlsx tối giản (không thư viện ngoài) · xuất ma trận ra Excel |
 | `src/tfa_permrisk.pas`, `src/tfa_permsnap.pas` | Ngoại lệ & rủi ro · ảnh chụp quyền & so sánh giữa các lần kiểm tra |
-| `src/tfa_folderpick.pas` | Hộp thoại chọn thư mục đơn vị (cây, chọn nhiều) |
+| `src/tfa_folderpick.pas` | Hộp thoại chọn thư mục nhóm dữ liệu (cây, chọn nhiều) |
 | `src/tfa_permpanel.pas` | Thẻ Phân quyền (lưới ma trận, luồng nền) |
 | `src/tfa_snapshot.pas` | Lịch sử quét (`history\*.tfs`), so sánh giữa các lần quét |
 

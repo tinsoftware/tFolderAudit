@@ -314,22 +314,22 @@ begin
   Say(_('  --csv <file>        xuất CSV (toàn bộ cây thư mục)'));
   Say(_('  --threads <n>       số luồng quét (mặc định: ổ mạng 12, ổ cục bộ 4)'));
   Say(_('  --exclude <mẫu>     bỏ qua thư mục, VD "node_modules;.git;$RECYCLE.BIN"'));
-  Say(_('  --units <danh sách> đơn vị báo cáo (phòng ban…), thư mục tương đối so với gốc, ngăn cách ";"'));
+  Say(_('  --units <danh sách> nhóm dữ liệu (phòng ban…), thư mục tương đối so với gốc, ngăn cách ";"'));
   Say(_('                      * = mọi thư mục con. VD "Ke toan;Kinh doanh\*;Du an\2026\*"'));
   Say(_('                      đặt tên & nhóm: "Ke toan = Phòng Kế toán | Khối Văn phòng"'));
   Say(_('                      có --csv thì ghi thêm <tên>_units.csv'));
   Say(_('  --with-perm         thêm mục "Dung lượng & phân quyền" (đọc quyền – chỉ đọc; mặc định theo hồ sơ)'));
-  Say(_('  --split unit|group|none  mỗi đơn vị / mỗi nhóm đơn vị một báo cáo riêng (tên file: {unit} hoặc thêm _<đơn vị>)'));
+  Say(_('  --split unit|group|none  mỗi nhóm dữ liệu / mỗi khối một báo cáo riêng (tên file: {unit} hoặc thêm _<nhóm dữ liệu>)'));
   Say(_('  --no-summary        khi tách: không xuất báo cáo tổng hợp'));
-  Say(_('  --one-file          khi tách: một file – tổng quan trước, chi tiết từng đơn vị ở các trang sau (--separate-files = nhiều file)'));
+  Say(_('  --one-file          khi tách: một file – tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau (--separate-files = nhiều file)'));
   Say(_('  --perm-depth <n>    số level đọc quyền cho mục đó (mặc định 2) · --perm-profile <tên> hồ sơ phân quyền'));
   Say(_('  --font <tên>        phông báo cáo (Exo 2, Chakra Petch, Arial, Calibri, Segoe UI, Tahoma, Verdana,'));
   Say(_('                      Times New Roman, Cambria) · --font-body / --font-head riêng · --font-size <pt>'));
   Say(_('  --paper A4|A3|A5|Letter · --landscape · --margin <mm> · --color #RRGGBB  (mặc định theo hồ sơ)'));
-  Say(_('  --scope <x>         phạm vi báo cáo: all (toàn bộ thư mục đã quét) · units (chỉ các đơn vị đã ánh xạ –'));
-  Say(_('                      mọi mục tính trên thư mục đơn vị, đường dẫn ghi theo tên hiển thị); mặc định theo hồ sơ'));
-  Say(_('  --units-gross       đơn vị nằm trong đơn vị khác: KHÔNG trừ dung lượng đơn vị con khỏi đơn vị cha'));
-  Say(_('                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một đơn vị; --units-net)'));
+  Say(_('  --scope <x>         phạm vi báo cáo: all (toàn bộ thư mục đã quét) · units (chỉ các nhóm dữ liệu đã ánh xạ –'));
+  Say(_('                      mọi mục tính trên thư mục nhóm dữ liệu, đường dẫn ghi theo tên hiển thị); mặc định theo hồ sơ'));
+  Say(_('  --units-gross       nhóm dữ liệu nằm trong nhóm dữ liệu khác: KHÔNG trừ dung lượng nhóm con khỏi nhóm cha'));
+  Say(_('                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)'));
   Say(_('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none'));
   Say(_('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)'));
   Say(_('  --list-profiles     liệt kê hồ sơ báo cáo'));
@@ -814,7 +814,7 @@ begin
       if HasFlag('--no-summary') then
         xj.Summary := False;
       if (xj.Split <> SPLIT_NONE) and (Trim(p.Units) = '') then
-        Say(_('Lưu ý: hồ sơ chưa có đơn vị báo cáo (--units) – không tách được, xuất một báo cáo.'));
+        Say(_('Lưu ý: hồ sơ chưa có nhóm dữ liệu (--units) – không tách được, xuất một báo cáo.'));
       done := TStringList.Create;
       try
         try

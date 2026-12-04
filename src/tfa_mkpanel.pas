@@ -300,8 +300,8 @@ begin
   LblData := MkLbl(DataHead, _('Danh sách'));
   BtnCsv := MkBtn(DataHead, bkLight, _('Mở CSV…'), 'file-spreadsheet', @CsvClick);
   BtnCsv.Hint := _('Đọc danh sách từ file CSV / TXT (Excel: Lưu thành CSV UTF-8)');
-  BtnUnits := MkBtn(DataHead, bkLight, _('Lấy từ đơn vị báo cáo'), 'building-2', @UnitsClick);
-  BtnUnits.Hint := _('Điền danh sách bằng các đơn vị báo cáo đang khai báo (cột Tên, Nhóm)');
+  BtnUnits := MkBtn(DataHead, bkLight, _('Lấy từ nhóm dữ liệu'), 'building-2', @UnitsClick);
+  BtnUnits.Hint := _('Điền danh sách bằng các nhóm dữ liệu đang khai báo (cột Tên, Nhóm)');
   MemoData := TMemo.Create(Self);
   MemoData.Parent := DataP;
   MemoData.Align := alClient;
@@ -975,7 +975,7 @@ begin
     end;
     if L.Count <= 1 then
     begin
-      MessageDlg(_('Danh sách'), _('Chưa có đơn vị báo cáo – khai báo ở thẻ Đơn vị báo cáo hoặc dán danh sách vào ô.'),
+      MessageDlg(_('Danh sách'), _('Chưa có nhóm dữ liệu – khai báo ở thẻ Nhóm dữ liệu hoặc dán danh sách vào ô.'),
         mtInformation, [mbOK], 0);
       Exit;
     end;

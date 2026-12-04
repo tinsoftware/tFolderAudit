@@ -1,4 +1,4 @@
-{ tFolderAudit – hộp thoại chọn thư mục đơn vị báo cáo: cây thư mục con của thư mục gốc (tải dần khi mở nhánh),
+{ tFolderAudit – hộp thoại chọn thư mục nhóm dữ liệu: cây thư mục con của thư mục gốc (tải dần khi mở nhánh),
   chọn một hoặc nhiều (Ctrl / Shift), tuỳ chọn "lấy các thư mục con (\*)". Trả về đường dẫn tương đối so với gốc. }
 unit tfa_folderpick;
 
@@ -64,7 +64,7 @@ var
 begin
   inherited CreateNew(AOwner, 1);
   FRoot := ExcludeTrailingPathDelimiter(ARoot);
-  Caption := IfThen(Multi, _('Chọn các thư mục làm đơn vị báo cáo'), _('Chọn thư mục đơn vị báo cáo'));
+  Caption := IfThen(Multi, _('Chọn các thư mục làm nhóm dữ liệu'), _('Chọn thư mục nhóm dữ liệu'));
   Font.Name := UIFontBody;
   Font.Size := FS(9);
   Color := ClrBg;
@@ -109,7 +109,7 @@ begin
   ChkKids := TCheckBox.Create(Self);
   ChkKids.Parent := pnl;
   ChkKids.SetBounds(S(14), S(8), S(480), S(22));
-  ChkKids.Caption := _('Lấy từng thư mục con của thư mục đã chọn làm đơn vị (\*)');
+  ChkKids.Caption := _('Lấy từng thư mục con của thư mục đã chọn làm nhóm dữ liệu (\*)');
   lbl := TLabel.Create(Self);
   lbl.Parent := pnl;
   lbl.SetBounds(S(14), S(32), S(480), S(18));

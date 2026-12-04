@@ -31,15 +31,15 @@ type
     SecTypes: Boolean;      // theo loại file
     SecAge: Boolean;        // theo tuổi file
     SecDenied: Boolean;     // thư mục không đọc được
-    SecUnits: Boolean;      // theo đơn vị báo cáo (phòng ban…)
-    Units: string;          // thư mục làm đơn vị, tương đối so với gốc, ngăn cách ";" – "*" = mọi thư mục con, VD: A\*;B;C
-    UnitsRest: Boolean;     // thêm dòng "Phần còn lại" (dữ liệu không thuộc đơn vị nào)
-    UnitsNet: Boolean;      // đơn vị nằm trong đơn vị khác: trừ dung lượng đơn vị con khỏi đơn vị cha
-    UnitScope: Boolean;     // phạm vi báo cáo = chỉ các đơn vị đã ánh xạ (False = toàn bộ thư mục đã quét)
-    SplitBy: Integer;       // xuất tách file: 0 không · 1 mỗi đơn vị · 2 mỗi nhóm đơn vị (tfa_split)
+    SecUnits: Boolean;      // theo nhóm dữ liệu (phòng ban…)
+    Units: string;          // thư mục làm nhóm dữ liệu, tương đối so với gốc, ngăn cách ";" – "*" = mọi thư mục con, VD: A\*;B;C
+    UnitsRest: Boolean;     // thêm dòng "Phần còn lại" (dữ liệu không thuộc nhóm dữ liệu nào)
+    UnitsNet: Boolean;      // nhóm dữ liệu nằm trong nhóm dữ liệu khác: trừ dung lượng nhóm con khỏi nhóm cha
+    UnitScope: Boolean;     // phạm vi báo cáo = chỉ các nhóm dữ liệu đã ánh xạ (False = toàn bộ thư mục đã quét)
+    SplitBy: Integer;       // xuất tách file: 0 không · 1 mỗi nhóm dữ liệu · 2 mỗi khối (tfa_split)
     SplitSummary: Boolean;  // khi tách: kèm báo cáo tổng hợp
-    SplitOneFile: Boolean;  // khi tách: một file – tổng quan trước, chi tiết từng đơn vị ở các trang sau
-    SecCross: Boolean;      // phân tích nhiều chiều: đơn vị × loại file, đơn vị × tuổi file
+    SplitOneFile: Boolean;  // khi tách: một file – tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau
+    SecCross: Boolean;      // phân tích nhiều chiều: nhóm dữ liệu × loại file, nhóm dữ liệu × tuổi file
     SecCompare: Boolean;    // so sánh với lần quét trước (lịch sử lưu trên máy)
     SecPerm: Boolean;       // kết hợp dung lượng × phân quyền (đọc quyền tới PermDepth level – chỉ đọc)
     PermDepth: Integer;     // số level đọc quyền cho mục kết hợp (thư mục gốc = 1)
@@ -319,7 +319,7 @@ begin
   SecAge := Ini.ReadBool(Sec, 'SecAge', SecAge);
   SecDenied := Ini.ReadBool(Sec, 'SecDenied', SecDenied);
   SecUnits := Ini.ReadBool(Sec, 'SecUnits', SecUnits);
-  SecCross := Ini.ReadBool(Sec, 'SecCross', SecCross or SecUnits);   // hồ sơ cũ có đơn vị → bật sẵn
+  SecCross := Ini.ReadBool(Sec, 'SecCross', SecCross or SecUnits);   // hồ sơ cũ có nhóm dữ liệu → bật sẵn
   SecCompare := Ini.ReadBool(Sec, 'SecCompare', SecCompare);
   Clean := Ini.ReadBool(Sec, 'Clean', Clean);
   Subtitle := Ini.ReadString(Sec, 'Subtitle', '');
@@ -333,7 +333,7 @@ begin
   Units := Ini.ReadString(Sec, 'Units', Units);
   UnitsRest := Ini.ReadBool(Sec, 'UnitsRest', UnitsRest);
   UnitsNet := Ini.ReadBool(Sec, 'UnitsNet', UnitsNet);
-  // hồ sơ mặc định đã lưu từ bản trước (chưa có khoá): "Theo phòng ban" / "Tóm tắt cho lãnh đạo" → chỉ các đơn vị
+  // hồ sơ mặc định đã lưu từ bản trước (chưa có khoá): "Theo phòng ban" / "Tóm tắt cho lãnh đạo" → chỉ các nhóm dữ liệu
   if not Ini.ValueExists(Sec, 'UnitScope') and (SameText(Name, _('Theo phòng ban')) or SameText(Name, 'Theo phòng ban') or {noi18n}
     SameText(Name, _('Tóm tắt cho lãnh đạo')) or SameText(Name, 'Tóm tắt cho lãnh đạo')) then {noi18n}
     UnitScope := True;
@@ -525,7 +525,7 @@ begin
   p.SecDenied := False;
   p.TopTypes := 8;
   p.ShowAlloc := False;
-  p.UnitScope := True;   // lãnh đạo: chỉ các đơn vị (mặc định * = mọi thư mục cấp 1)
+  p.UnitScope := True;   // lãnh đạo: chỉ các nhóm dữ liệu (mặc định * = mọi thư mục cấp 1)
   Add(p);
 
   p := TReportProfile.Create;
@@ -543,7 +543,7 @@ begin
 
   p := TReportProfile.Create;
   p.Name := _('Theo phòng ban');
-  p.Title := _('Báo cáo dung lượng theo phòng ban / đơn vị');
+  p.Title := _('Báo cáo dung lượng theo phòng ban / nhóm dữ liệu');
   p.SecUnits := True;
   p.SecCross := True;
   p.Units := '*';

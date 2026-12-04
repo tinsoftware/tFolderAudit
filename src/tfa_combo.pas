@@ -1,8 +1,8 @@
 { tFolderAudit – báo cáo kết hợp DUNG LƯỢNG × PHÂN QUYỀN (chỉ đọc quyền, không thay đổi gì).
-  Đọc ma trận phân quyền tới độ sâu N (thêm các thư mục đơn vị báo cáo) rồi ghép với cây dung lượng đã quét:
+  Đọc ma trận phân quyền tới độ sâu N (thêm các thư mục nhóm dữ liệu) rồi ghép với cây dung lượng đã quét:
     • mỗi thư mục: dung lượng, số tài khoản đọc được / ghi được, nhóm chung (Everyone…) có quyền gì, cấp trực tiếp,
       chặn kế thừa, số rủi ro;
-    • mỗi đơn vị báo cáo (phòng ban): ai ghi được, ai đọc được;
+    • mỗi nhóm dữ liệu (phòng ban): ai ghi được, ai đọc được;
     • "dữ liệu phơi nhiễm": bao nhiêu GB nhóm chung ghi / đọc được, bao nhiêu GB có cấp quyền trực tiếp cho người dùng.
   Dung lượng "riêng" của một thư mục trong bảng = dung lượng cả nhánh trừ các thư mục con cũng có trong bảng,
   nên cộng các phần riêng không bị trùng; thư mục sâu hơn độ sâu đã chọn được tính theo thư mục cha trong bảng
@@ -35,7 +35,7 @@ type
   TComboUnit = record
     Title, Rel: string;
     Found: Boolean;
-    Size: Int64;               // điền từ bảng đơn vị của báo cáo (theo chế độ trừ đơn vị con)
+    Size: Int64;               // điền từ bảng nhóm dữ liệu của báo cáo (theo chế độ trừ nhóm con)
     Pct: Double;
     Readers, Writers: Integer;
     WriterNames, ReaderNames: string;   // họ tên (tối đa vài người, "+N")
@@ -58,7 +58,7 @@ type
     ProfileName: string;
   end;
 
-{ UnitRels / UnitTitles: thư mục đơn vị (tương đối so với gốc) và tên hiển thị (có thể rỗng) }
+{ UnitRels / UnitTitles: thư mục nhóm dữ liệu (tương đối so với gốc) và tên hiển thị (có thể rỗng) }
 function BuildCombo(Root: TDirNode; const RootPath: string; Depth: Integer; UnitRels, UnitTitles: TStrings;
   const Opt: TPermOptions): TComboData;
 function ComboNamesShort(L: TStrings; MaxN: Integer): string;
@@ -173,8 +173,8 @@ begin
   t0 := GetTickCount64;
   o := Opt;
   o.Depth := Result.Depth;
-  // các thư mục đơn vị phải có trong ma trận: thêm độ sâu riêng cho từng nhánh
-  // (nhánh cha của đơn vị ở level k được mở tới level k+1; độ sâu riêng người dùng đặt trước vẫn được ưu tiên)
+  // các thư mục nhóm dữ liệu phải có trong ma trận: thêm độ sâu riêng cho từng nhánh
+  // (nhánh cha của nhóm dữ liệu ở level k được mở tới level k+1; độ sâu riêng người dùng đặt trước vẫn được ưu tiên)
   if UnitRels <> nil then
     for i := 0 to UnitRels.Count - 1 do
       if (Trim(UnitRels[i]) <> '') and (Pos('*', UnitRels[i]) + Pos('?', UnitRels[i]) = 0) then
@@ -283,7 +283,7 @@ begin
         if Protected then
           Inc(Result.ExpProtected, Size);
       end;
-    // đơn vị báo cáo
+    // nhóm dữ liệu
     if UnitRels <> nil then
     begin
       SetLength(Result.Units, UnitRels.Count);

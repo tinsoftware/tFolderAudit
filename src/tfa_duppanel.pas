@@ -1,5 +1,5 @@
 { tFolderAudit – thẻ "Trùng lặp" (TrungLap): tìm file trùng chính xác trong kết quả quét (chạy nền), xem theo nhóm,
-  theo đơn vị báo cáo, theo loại file; chọn bản giữ lại; xuất báo cáo HTML / CSV (bậc 1 – mặc định, chỉ đọc).
+  theo nhóm dữ liệu, theo loại file; chọn bản giữ lại; xuất báo cáo HTML / CSV (bậc 1 – mặc định, chỉ đọc).
   Xử lý bản thừa (bậc 2–5: cách ly, Thùng rác, hard link, xoá) qua hộp thoại cảnh báo nghiêm trọng (tfa_dupwarn). }
 unit tfa_duppanel;
 
@@ -407,7 +407,7 @@ begin
   Note.BorderSpacing.InnerBorder := S(8);
   Note.Caption := '   ' + _('Mặc định chỉ báo cáo – không đụng tới file. Xử lý bản thừa (Xử lý…) thay đổi dữ liệu: có cảnh báo, kiểm tra lại nội dung trước khi làm và ghi nhật ký. Nên sao lưu trước.');
 
-  // ---- bên phải: theo đơn vị, theo loại ----
+  // ---- bên phải: theo nhóm dữ liệu, theo loại ----
   Side := TPanel.Create(Self);
   Side.Parent := Self;
   Side.Align := alRight;
@@ -418,7 +418,7 @@ begin
   sp.Parent := Self;
   sp.Align := alRight;
   sp.Width := S(5);
-  LblUnit := MkLbl(Side, _('Theo đơn vị báo cáo'));
+  LblUnit := MkLbl(Side, _('Theo nhóm dữ liệu'));
   LblUnit.Top := 0;
   LblUnit.Align := alTop;
   LblUnit.BorderSpacing.Around := S(6);
@@ -431,7 +431,7 @@ begin
   LvUnit.ReadOnly := True;
   LvUnit.RowSelect := True;
   LvUnit.BorderStyle := bsNone;
-  AddCol(LvUnit, _('Đơn vị'), S(150), False);
+  AddCol(LvUnit, _('Nhóm dữ liệu'), S(150), False);
   AddCol(LvUnit, _('Bản thừa'), S(64), True);
   AddCol(LvUnit, _('Lãng phí'), S(84), True);
   LblCat := MkLbl(Side, _('Theo loại file'));
@@ -475,7 +475,7 @@ begin
   AddTreeCol(_('Thư mục'), S(220), False);
   AddTreeCol(_('Dung lượng'), S(90), True);
   AddTreeCol(_('Ngày sửa'), S(120), False);
-  AddTreeCol(_('Đơn vị'), S(140), False);
+  AddTreeCol(_('Nhóm dữ liệu'), S(140), False);
   AddTreeCol(_('Trạng thái'), S(170), False);
   Tree.OnInitNode := @TreeInitNode;
   Tree.OnInitChildren := @TreeInitChildren;
@@ -788,12 +788,12 @@ begin
     st := FR.ByUnit;
     Fill(LvUnit, st);
     i := 0;
-    LblUnit.Caption := _('Theo đơn vị báo cáo');
+    LblUnit.Caption := _('Theo nhóm dữ liệu');
   end
   else
   begin
     LvUnit.Items.Clear;
-    LblUnit.Caption := _('Theo đơn vị báo cáo (chưa đặt – xem thẻ Đơn vị báo cáo)');
+    LblUnit.Caption := _('Theo nhóm dữ liệu (chưa đặt – xem thẻ Nhóm dữ liệu)');
   end;
   Fill(LvCat, FR.ByCat);
 end;
@@ -925,7 +925,7 @@ begin
   if d^.F < 0 then
     case Column of
       0: CellText := Format(_('%d bản – %s'), [Length(g^.Files), ExtractFileName(g^.Files[0].Path)]);
-      1: CellText := g^.Cat + IfThen(g^.CrossUnit, ' · ' + _('nhiều đơn vị')) +
+      1: CellText := g^.Cat + IfThen(g^.CrossUnit, ' · ' + _('nhiều nhóm dữ liệu')) +
            IfThen(g^.Reparse, ' · ' + _('có file reparse'));
       2: CellText := FmtSize(g^.Size);
       5: CellText := _('lãng phí ') + FmtSize(FR.GroupWasted(d^.G));

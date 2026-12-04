@@ -72,8 +72,8 @@ jobs:
           Set-Content "out/Thư mục thử/Phòng Kế toán/Báo cáo.txt" ('x' * 5000)
           ./bin/tFolderAudit-cli.exe --scan "out/Thư mục thử" --units "Phòng Kế toán" --csv "out/{name}.csv"
           if ($LASTEXITCODE -ne 0) { throw "Mã thoát $LASTEXITCODE" }
-          if (-not (Test-Path "out/Thư mục thử_units.csv")) { throw 'Thiếu CSV đơn vị (đường dẫn có dấu)' }
-          if (-not (Select-String -Path "out/Thư mục thử_units.csv" -Pattern 'Phòng Kế toán' -Encoding utf8)) { throw 'CSV không có đơn vị' }
+          if (-not (Test-Path "out/Thư mục thử_units.csv")) { throw 'Thiếu CSV nhóm dữ liệu (đường dẫn có dấu)' }
+          if (-not (Select-String -Path "out/Thư mục thử_units.csv" -Pattern 'Phòng Kế toán' -Encoding utf8)) { throw 'CSV không có nhóm dữ liệu' }
           # ánh xạ tên & nhóm, so sánh giữa 2 lần quét, phân tích nhiều chiều
           New-Item -ItemType Directory -Force "out/SS/Ke toan", "out/SS/Nhan su" | Out-Null
           Set-Content "out/SS/Ke toan/a.txt" ('x' * 3000000)
@@ -87,16 +87,16 @@ jobs:
           Write-Host $o
           if ($o -notmatch 'So với') { throw 'Thiếu dòng so sánh lần trước' }
           $u = Get-Content out/ss2_units.csv -Encoding utf8 | Out-String
-          if ($u -notmatch 'Khối Văn phòng' -or $u -notmatch 'So với lần trước') { throw 'CSV đơn vị thiếu nhóm / cột so sánh' }
+          if ($u -notmatch 'Khối Văn phòng' -or $u -notmatch 'So với lần trước') { throw 'CSV nhóm dữ liệu thiếu nhóm / cột so sánh' }
           $h = Get-Content out/ss2.html -Encoding utf8 | Out-String
-          if ($h -notmatch 'Khối Văn phòng') { throw 'HTML thiếu bảng nhóm đơn vị' }
-          # đơn vị lồng nhau (HR chứa HR\DKSP): mặc định trừ đơn vị con khỏi đơn vị cha; --units-gross thì không
+          if ($h -notmatch 'Khối Văn phòng') { throw 'HTML thiếu bảng khối' }
+          # nhóm dữ liệu lồng nhau (HR chứa HR\DKSP): mặc định trừ nhóm con khỏi nhóm cha; --units-gross thì không
           New-Item -ItemType Directory -Force out/LN/HR/DKSP | Out-Null
           fsutil file createnew out/LN/HR/a.bin 3000000 | Out-Null
           fsutil file createnew out/LN/HR/DKSP/b.bin 2000000 | Out-Null
           ./bin/tFolderAudit-cli.exe --scan out/LN --units "HR;HR\DKSP" --csv out/ln.csv --no-history | Out-Null
           $u = Get-Content out/ln_units.csv -Encoding utf8
-          if (-not ($u -match '^HR;[^;]*;[^;]*;[^;]*;3000000;')) { throw "Đơn vị cha chưa trừ đơn vị con: $u" }
+          if (-not ($u -match '^HR;[^;]*;[^;]*;[^;]*;3000000;')) { throw "Nhóm cha chưa trừ nhóm con: $u" }
           ./bin/tFolderAudit-cli.exe --scan out/LN --units "HR;HR\DKSP" --units-gross --csv out/ln2.csv --no-history | Out-Null
           if (-not ((Get-Content out/ln2_units.csv -Encoding utf8) -match '^HR;[^;]*;[^;]*;[^;]*;5000000;')) { throw '--units-gross phải tính cả thư mục' }
           # bản giao diện cũng chạy được chế độ dòng lệnh
@@ -179,14 +179,14 @@ jobs:
           foreach ($k in 'Dung lượng &amp; phân quyền', 'Nhóm chung (Everyone…) GHI được', 'Người ghi được', 'Nguyen Van A') {
             if ($t -notmatch [regex]::Escape($k)) { throw "Báo cáo kết hợp thiếu: $k" }
           }
-          # phạm vi báo cáo = chỉ các đơn vị đã ánh xạ: có mục Phạm vi + dòng đối chiếu, không có "Phần còn lại"
+          # phạm vi báo cáo = chỉ các nhóm dữ liệu đã ánh xạ: có mục Phạm vi + dòng đối chiếu, không có "Phần còn lại"
           ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán = Phòng Kế toán" --scope units --html out/scope.html --pdf out/scope.pdf --no-history
           if ($LASTEXITCODE -ne 0) { throw "--scope units mã thoát $LASTEXITCODE" }
           $t = Get-Content out/scope.html -Raw -Encoding utf8
-          foreach ($k in '<h2>Phạm vi báo cáo</h2>', 'Phạm vi: <b>1 đơn vị', 'Phòng Kế toán') {
+          foreach ($k in '<h2>Phạm vi báo cáo</h2>', 'Phạm vi: <b>1 nhóm dữ liệu', 'Phòng Kế toán') {
             if ($t -notmatch [regex]::Escape($k)) { throw "Phạm vi báo cáo thiếu: $k" }
           }
-          if ($t -match 'Phần còn lại') { throw 'Phạm vi = đơn vị mà vẫn có dòng Phần còn lại' }
+          if ($t -match 'Phần còn lại') { throw 'Phạm vi = nhóm dữ liệu mà vẫn có dòng Phần còn lại' }
           # trình bày: phông hệ thống nhúng vào PDF, khổ A3 ngang (1191 x 842 pt), @page trong HTML
           ./bin/tFolderAudit-cli.exe --scan out/PQ --font Arial --paper A3 --landscape --margin 10 --color "#16A34A" --html out/style.html --pdf out/style.pdf --no-history
           if ($LASTEXITCODE -ne 0) { throw "tuỳ chọn trình bày mã thoát $LASTEXITCODE" }
@@ -197,7 +197,7 @@ jobs:
           foreach ($k in '@page{size:420mm 297mm;margin:10mm', '#16A34A', 'Arial') {
             if ($t -notmatch [regex]::Escape($k)) { throw "HTML trình bày thiếu: $k" }
           }
-          # tách theo đơn vị: tổng hợp + mỗi đơn vị một báo cáo (dung lượng & phân quyền chỉ của đơn vị đó)
+          # tách theo nhóm dữ liệu: tổng hợp + mỗi nhóm dữ liệu một báo cáo (dung lượng & phân quyền chỉ của nhóm dữ liệu đó)
           ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán = Phòng Kế toán | Văn phòng;Chung = Thư mục chung | Văn phòng" --with-perm --perm-depth 3 --split unit --html "out/split/BC_{unit}.html" --pdf "out/split/BC_{unit}.pdf" --no-history
           if ($LASTEXITCODE -ne 0) { throw "--split unit mã thoát $LASTEXITCODE" }
           foreach ($f in 'BC_Tổng hợp.html', 'BC_Phòng Kế toán.html', 'BC_Phòng Kế toán.pdf', 'BC_Thư mục chung.html') {
@@ -205,16 +205,16 @@ jobs:
           }
           $t = Get-Content "out/split/BC_Phòng Kế toán.html" -Raw -Encoding utf8
           if ($t -notmatch 'Dung lượng &amp; phân quyền|Dung lượng & phân quyền') { throw 'Báo cáo riêng thiếu phần phân quyền' }
-          if ($t -match 'Thư mục chung') { throw 'Báo cáo Phòng Kế toán lẫn đơn vị khác' }
+          if ($t -match 'Thư mục chung') { throw 'Báo cáo Phòng Kế toán lẫn nhóm dữ liệu khác' }
           ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán = Phòng Kế toán | Văn phòng;Chung = Thư mục chung | Văn phòng" --split group --no-summary --html "out/split2/BC.html" --no-history
           if (-not (Test-Path "out/split2/BC_Văn phòng.html")) { throw 'Thiếu báo cáo theo nhóm' }
           if (Test-Path "out/split2/BC.html") { throw '--no-summary mà vẫn có báo cáo tổng hợp' }
-          # một file: tổng quan + chi tiết từng đơn vị ở các trang sau (mục lục, mỗi phần sang trang mới)
+          # một file: tổng quan + chi tiết từng nhóm dữ liệu ở các trang sau (mục lục, mỗi phần sang trang mới)
           ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán = Phòng Kế toán | Văn phòng;Chung = Thư mục chung | Văn phòng" --with-perm --split unit --one-file --html "out/book/BC.html" --pdf "out/book/BC.pdf" --no-history
           if ($LASTEXITCODE -ne 0) { throw "--one-file mã thoát $LASTEXITCODE" }
           if (@(Get-ChildItem out/book).Count -ne 2) { throw 'Một file mà lại ra nhiều file' }
           $t = Get-Content out/book/BC.html -Raw -Encoding utf8
-          foreach ($k in '<h2>Chi tiết từng đơn vị</h2>', 'href="#u2"', 'class="page part" id="u1"', 'Phòng Kế toán', 'Thư mục chung') {
+          foreach ($k in '<h2>Chi tiết từng nhóm dữ liệu</h2>', 'href="#u2"', 'class="page part" id="u1"', 'Phòng Kế toán', 'Thư mục chung') {
             if ($t -notmatch [regex]::Escape($k)) { throw "Báo cáo một file thiếu: $k" }
           }
           # TrungLap: file trùng nội dung (bỏ hard link, bỏ file < cỡ tối thiểu; dòng lệnh không xoá / dời file)

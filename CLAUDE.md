@@ -23,9 +23,9 @@
 - Tool desktop **portable** cho IT hệ thống: Windows 7 / Server 2008 R2 trở lên (kể cả Server Core qua dòng lệnh), Mac sau.
   Lazarus / Free Pascal, một file exe, không runtime.
 - **GĐ1 – Dung lượng** (đã làm): quét đa luồng (SeBackupPrivilege khi chạy Admin), cây kiểu TreeSize, xoá (Thùng rác /
-  vĩnh viễn), menu chuột phải riêng + menu Explorer thật (`IContextMenu`), **đơn vị báo cáo** (thư mục làm "khoá" của báo cáo,
+  vĩnh viễn), menu chuột phải riêng + menu Explorer thật (`IContextMenu`), **nhóm dữ liệu** (thư mục làm "khoá" của báo cáo,
   VD từng phòng ban: `Kế toán = Phòng Kế toán | Khối Văn phòng;Kinh doanh\*` – lưới ánh xạ thư mục → tên → nhóm trong hồ sơ),
-  phân tích nhiều chiều (đơn vị × loại / tuổi file), so sánh giữa các lần quét (`tfa_snapshot.pas`, `history\*.tfs`), bộ hồ sơ báo cáo, xuất HTML / PDF / CSV, bản dòng lệnh.
+  phân tích nhiều chiều (nhóm dữ liệu × loại / tuổi file), so sánh giữa các lần quét (`tfa_snapshot.pas`, `history\*.tfs`), bộ hồ sơ báo cáo, xuất HTML / PDF / CSV, bản dòng lệnh.
 - **GĐ2 – Phân quyền** (đang làm – đã có ma trận: thẻ Phân quyền + `--perm`): **`docs/gd2-phan-quyen.md`** – ma trận người dùng / nhóm × thư mục theo Level,
   ô tô màu theo *nguồn cấp quyền* (level nơi quyền được đặt), bảng ánh xạ người dùng (tài khoản → họ tên), bảng kiểu quyền
   tuỳ chỉnh (R / RW chỉ là ví dụ), phạm vi xem theo từng nhánh, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra.
@@ -36,7 +36,7 @@
   Hồ sơ phân quyền (`tfa_permprof`, `perm_profiles.ini`) ghi nhớ cả cách xem; cách xem = lớp riêng trên ma trận đầy đủ
   (`tfa_permview`: sắp xếp / đổi vị trí / tạm ẩn – không đụng ảnh chụp quyền), hộp thoại tuỳ chỉnh xuất (`tfa_permexport`),
   báo cáo kết hợp dung lượng × phân quyền (`tfa_combo`, hồ sơ báo cáo `SecPerm`, `--with-perm`).
-- **Phạm vi báo cáo ≠ đơn vị báo cáo**: `UnitScope` (hồ sơ báo cáo, `--scope units`) = báo cáo chỉ tính trên thư mục các đơn vị
+- **Phạm vi báo cáo ≠ nhóm dữ liệu**: `UnitScope` (hồ sơ báo cáo, `--scope units`) = báo cáo chỉ tính trên thư mục các nhóm dữ liệu
   (gốc ảo `MakeScopeRoot` trong `tfa_report`, `TReport.RelPath` đổi đường dẫn sang tên hiển thị, `OutSize/OutFiles` = dòng đối chiếu
   "Ngoài phạm vi"); luôn ghi rõ phạm vi trên báo cáo. Lập lại chỉ vì đổi cách xem → không lưu ảnh chụp.
   AD: chỉ API đọc, LDAP ký & mã hoá, giới hạn thời gian / số kết quả, tắt được (`--no-ldap`) – giữ nguyên nguyên tắc này.
@@ -45,8 +45,8 @@
   Carlito / Caladea); HTML thêm `StyleCss`. **Xem trước** = cùng mã `TPdfOut` ở chế độ ghi lệnh vẽ (`BuildPdfPreview` → `TPdfPreview`,
   không tạo file) → `TPdfPreviewView` vẽ lại (Windows nạp phông riêng `AddFontResourceEx FR_PRIVATE`; GTK: tên phông tận cùng là số
   phải thêm `,`). Sửa bố cục PDF thì xem trước tự đúng theo. Ma trận phân quyền: `tfa_permpreview` dựng lệnh vẽ riêng.
-- **Tách báo cáo theo đơn vị** (`tfa_split`: `RunExport` – mọi lần xuất báo cáo dung lượng của giao diện & dòng lệnh đi qua đây):
-  mỗi phần = hồ sơ sao chép với bảng ánh xạ chỉ gồm đơn vị đó (+ đơn vị con) và `UnitScope` (`PartProfile`); quyền đọc một lần
+- **Tách báo cáo theo nhóm dữ liệu** (`tfa_split`: `RunExport` – mọi lần xuất báo cáo dung lượng của giao diện & dòng lệnh đi qua đây):
+  mỗi phần = hồ sơ sao chép với bảng ánh xạ chỉ gồm nhóm dữ liệu đó (+ nhóm con) và `UnitScope` (`PartProfile`); quyền đọc một lần
   nhờ bộ nhớ đệm `ComboCacheBegin/End` trong `tfa_report` (báo cáo đầy đủ dựng trước, các phần lọc lại bằng `ScopeCombo`).
   Hồ sơ lưu `SplitBy` / `SplitSummary` / `SplitOneFile`; tên file `{unit}`. Một file: `WritePdfReportBook` (`TPdfOut.Parts`,
   `Build` = `BuildBody` tổng quan + mục lục, rồi `BuildBody` từng phần sang trang mới, số trang điền ngược) · `WriteHtmlReportBook` (`GenHtml` theo phần).
@@ -78,7 +78,7 @@
   (`AclFromSecurityDescriptor`, null DACL = Flags $FF) × NTFS gốc → `Effective` (theo SID ghi trực tiếp, không mở nhóm);
   `DemoVolumes` = dữ liệu mẫu (Linux / ảnh chụp). Thẻ `tfa_secpanel` (TSecPanel, TVolPanel) – luồng xong KHÔNG giải phóng trong
   OnTerminate (giữ `FOld`, giải phóng lần sau – tránh treo). Không làm "khoá thư mục bằng mật khẩu" / "đổi CLSID" (bảo mật giả, sửa dữ liệu).
-- **Thứ tự thẻ** (chuẩn): Dung lượng – Cây thư mục · Đơn vị báo cáo · Theo loại file · Theo tuổi file · File lớn nhất · Trùng lặp ·
+- **Thứ tự thẻ** (chuẩn): Dung lượng – Cây thư mục · Nhóm dữ liệu · Theo loại file · Theo tuổi file · File lớn nhất · Trùng lặp ·
   Không đọc được → Bảo mật – Phân quyền · Bảo mật · Ổ đĩa & chia sẻ → Công cụ ghi dữ liệu – Tạo thư mục (luôn cuối).
 - Đề xuất sau: thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 

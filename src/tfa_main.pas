@@ -72,7 +72,7 @@ type
     CbUnitProf: TComboBox;
     LblUnits: TLabel;
     BtnUnitEdit: TTfaButton;
-    ChkUnitsNet: TCheckBox;   // hiện khi có đơn vị nằm trong đơn vị khác
+    ChkUnitsNet: TCheckBox;   // hiện khi có nhóm dữ liệu nằm trong nhóm dữ liệu khác
     LvUnits: TLazVirtualStringTree;
     FUnits: TUnitRowArray;
     TreeBar: TPanel;
@@ -589,7 +589,7 @@ begin
   TsTree.Caption := _('Cây thư mục');
   TsTree.ImageIndex := 0;
   TsUnits := Pages.AddTabSheet;
-  TsUnits.Caption := _('Đơn vị báo cáo');
+  TsUnits.Caption := _('Nhóm dữ liệu');
   TsUnits.ImageIndex := 7;
   TsTypes := Pages.AddTabSheet;
   TsTypes.Caption := _('Theo loại file');
@@ -673,7 +673,7 @@ begin
   Tree.OnPaintText := @TreePaintText;
   Tree.OnGetHint := @TreeGetHint;
 
-  // thẻ đơn vị báo cáo (phòng ban…)
+  // thẻ nhóm dữ liệu (phòng ban…)
   UnitsBar := TPanel.Create(Self);
   UnitsBar.Parent := TsUnits;
   UnitsBar.Align := alTop;
@@ -695,15 +695,15 @@ begin
   BtnUnitEdit := TTfaButton.Create(Self);
   BtnUnitEdit.Parent := UnitsBar;
   BtnUnitEdit.Icon := 'pencil';
-  BtnUnitEdit.Caption := _('Sửa đơn vị…');
+  BtnUnitEdit.Caption := _('Sửa nhóm dữ liệu…');
   BtnUnitEdit.SetBounds(S(290), S(5), S(130), S(30));
   BtnUnitEdit.OnClick := @UnitEditClick;
   ChkUnitsNet := TCheckBox.Create(Self);
   ChkUnitsNet.Parent := UnitsBar;
-  ChkUnitsNet.Caption := _('Trừ đơn vị con khỏi đơn vị cha');
-  ChkUnitsNet.Hint := _('Có đơn vị nằm trong đơn vị khác (VD HR và HR\Đăng ký SP).') + LineEnding +
-    _('Bật: dung lượng đơn vị cha không gồm phần của đơn vị con – mỗi byte chỉ tính một lần, tổng các dòng = 100%.') + LineEnding +
-    _('Tắt: đơn vị cha tính cả thư mục (như Properties của Windows); đơn vị con không cộng trùng khi gom nhóm.');
+  ChkUnitsNet.Caption := _('Trừ nhóm con khỏi nhóm cha');
+  ChkUnitsNet.Hint := _('Có nhóm dữ liệu nằm trong nhóm dữ liệu khác (VD HR và HR\Đăng ký SP).') + LineEnding +
+    _('Bật: dung lượng nhóm cha không gồm phần của nhóm con – mỗi byte chỉ tính một lần, tổng các dòng = 100%.') + LineEnding +
+    _('Tắt: nhóm cha tính cả thư mục (như Properties của Windows); nhóm con không cộng trùng khi gom nhóm.');
   ChkUnitsNet.ShowHint := True;
   ChkUnitsNet.Visible := False;
   ChkUnitsNet.OnClick := @UnitsNetClick;
@@ -717,14 +717,14 @@ begin
   LvUnits := NewTree(TsUnits, False);
   LvUnits.Tag := 5;
   LvUnits.Images := TreeImages;
-  AddCol(LvUnits, _('Đơn vị'), 300, False);
+  AddCol(LvUnits, _('Nhóm dữ liệu'), 300, False);
   AddCol(LvUnits, _('Dung lượng'), 100, True);
   AddCol(LvUnits, _('% tổng'), 170, True);
   AddCol(LvUnits, _('Số file'), 90, True);
   AddCol(LvUnits, _('Thư mục con'), 92, True);
   AddCol(LvUnits, _('File cũ'), 110, True);
   AddCol(LvUnits, _('Sửa gần nhất'), 128, True);
-  AddCol(LvUnits, _('Nhóm'), 130, False);
+  AddCol(LvUnits, _('Khối'), 130, False);
   AddCol(LvUnits, _('So với lần trước'), 120, True);
   LvUnits.Header.SortColumn := 1;
   LvUnits.OnInitNode := @ListInitNode;
@@ -1789,7 +1789,7 @@ begin
       case Column of
         0:
           if IsRest then
-            CellText := _('Phần còn lại (không thuộc đơn vị nào)')
+            CellText := _('Phần còn lại (không thuộc nhóm dữ liệu nào)')
           else if Missing then
             CellText := UnitLabel(FUnits[i]) + _('  (không tìm thấy ') + Name + ')'
           else if Denied > 0 then
@@ -2015,9 +2015,9 @@ begin
     AddSpec(spec, cmReport, _('Xuất báo cáo thư mục này…'), 'file-down');
     if (items[0].Dir.Parent <> nil) and (Src = Tree) then
     begin
-      AddSpec(spec, cmUnitAdd, _('Đặt làm đơn vị báo cáo'), 'building-2');
+      AddSpec(spec, cmUnitAdd, _('Đặt làm nhóm dữ liệu'), 'building-2');
       if items[0].Dir.DirCount > 0 then
-        AddSpec(spec, cmUnitChildren, _('Đặt các thư mục con làm đơn vị'), 'network');
+        AddSpec(spec, cmUnitChildren, _('Đặt các thư mục con làm nhóm dữ liệu'), 'network');
     end;
     {$IFDEF WINDOWS}
     AddSpec(spec, cmCmd, _('Mở CMD tại đây'), 'terminal');
@@ -2472,7 +2472,7 @@ begin
   ShowExportDialog(Self, D, FInfo, FProfiles, FSettings);
 end;
 
-{ ---------------- đơn vị báo cáo ---------------- }
+{ ---------------- nhóm dữ liệu ---------------- }
 
 function TMainForm.UnitProfile: TReportProfile;
 begin
@@ -2499,7 +2499,7 @@ begin
     if SameText(FProfiles[i].Name, cur) then
       k := i;
   end;
-  // chưa chọn: ưu tiên hồ sơ đã có đơn vị báo cáo
+  // chưa chọn: ưu tiên hồ sơ đã có nhóm dữ liệu
   if k < 0 then
     for i := 0 to FProfiles.Count - 1 do
       if FProfiles[i].SecUnits then
@@ -2525,7 +2525,7 @@ begin
   if p = nil then
     Exit;
   if Trim(p.Units) = '' then
-    LblUnits.Caption := _('Hồ sơ này chưa có đơn vị báo cáo – bấm "Sửa đơn vị…" hoặc chuột phải thư mục › Đặt làm đơn vị báo cáo.')
+    LblUnits.Caption := _('Hồ sơ này chưa có nhóm dữ liệu – bấm "Sửa nhóm dữ liệu…" hoặc chuột phải thư mục › Đặt làm nhóm dữ liệu.')
   else
   begin
     map := ParseUnitSpec(p.Units);
@@ -2542,11 +2542,11 @@ begin
         u := u + ' [' + map[k].Group + ']';
       t := t + IfThen(t <> '', '  ·  ') + u;
     end;
-    LblUnits.Caption := _('Đơn vị: ') + t + IfThen(p.SecUnits, '', _('   (chưa bật trong báo cáo)'));
+    LblUnits.Caption := _('Nhóm dữ liệu: ') + t + IfThen(p.SecUnits, '', _('   (chưa bật trong báo cáo)'));
   end;
   if (FRoot = nil) or (Trim(p.Units) = '') then
   begin
-    TsUnits.Caption := _('Đơn vị báo cáo');
+    TsUnits.Caption := _('Nhóm dữ liệu');
     Exit;
   end;
   FUnits := ComputeUnits(FRoot, p.Units, p.UnitsRest, Now - Max(1, p.OldYears) * 365.25, p.UnitsNet);
@@ -2557,7 +2557,7 @@ begin
   LayoutUnitsBar(nil);
   ApplyUnitDeltas(FUnits, FPrevSnap);
   LvUnits.RootNodeCount := Length(FUnits);
-  TsUnits.Caption := Format(_('Đơn vị báo cáo (%d)'), [Length(FUnits)]);
+  TsUnits.Caption := Format(_('Nhóm dữ liệu (%d)'), [Length(FUnits)]);
 end;
 
 procedure TMainForm.UnitProfChange(Sender: TObject);
@@ -2645,7 +2645,7 @@ begin
       MessageDlg(AppName, _('Không lưu được hồ sơ: ') + E.Message, mtError, [mbOK], 0);
   end;
   RefreshUnits;
-  LblStatus.Caption := Format(_('Đã thêm "%s" vào đơn vị báo cáo của hồ sơ "%s".'), [rel, p.Name]);
+  LblStatus.Caption := Format(_('Đã thêm "%s" vào nhóm dữ liệu của hồ sơ "%s".'), [rel, p.Name]);
 end;
 
 { ---------------- nút ---------------- }

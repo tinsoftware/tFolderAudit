@@ -63,15 +63,15 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | kho lưu trữ | archive storage | |
 | file tạm & nhật ký | temporary & log files | |
 | nén & sao lưu | archives & backups | |
-| phần còn lại | remainder | dữ liệu ngoài các đơn vị |
-| đơn vị lồng nhau / trừ đơn vị con khỏi đơn vị cha | nested unit / exclude nested units from parent | |
+| phần còn lại | remainder | dữ liệu ngoài các nhóm dữ liệu |
+| nhóm dữ liệu lồng nhau / trừ nhóm con khỏi nhóm cha | nested unit / exclude nested units from parent | |
 
 ## Báo cáo
 
 | Tiếng Việt | English |
 |---|---|
 | hồ sơ báo cáo | report profile |
-| đơn vị báo cáo | reporting unit |
+| nhóm dữ liệu | reporting unit |
 | phòng ban | department |
 | khối | division |
 | phân tích nhiều chiều / bảng chéo | cross-tab analysis / cross-tab |
@@ -84,7 +84,7 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | ngày báo cáo | report date |
 | kính gửi | to (attention) |
 | mức độ mật: Nội bộ / Hạn chế / Mật | classification: Internal / Restricted / Confidential |
-| đơn vị (tổ chức) | organization |
+| nhóm dữ liệu (tổ chức) | organization |
 | người lập | prepared by |
 | chân trang | footer |
 | ẩn thông tin kỹ thuật | hide technical details |
@@ -95,4 +95,4 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 - Tiếng Việt: `1.234,56 GB`, `03/12/2026 10:04`.
 - Tiếng Anh: `1,234.56 GB`, ngày **ISO 8601** `2026-12-03 10:04` (không nhầm tháng/ngày giữa Mỹ và Anh); kiểu ngày
   đầy đủ `December 3, 2026`.
-- Đơn vị dung lượng: B, KB, MB, GB, TB (cơ số 1024, như Windows Explorer).
+- Nhóm dữ liệu dung lượng: B, KB, MB, GB, TB (cơ số 1024, như Windows Explorer).
