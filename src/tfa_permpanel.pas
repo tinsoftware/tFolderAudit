@@ -8,10 +8,12 @@ interface
 
 uses
   Classes, SysUtils, Controls, ExtCtrls, StdCtrls, ComCtrls, Spin, Grids, Graphics, Dialogs, Forms, Types, Menus,
-  tfa_perm, tfa_profiles, tfa_ui, tfa_permview, tfa_permprof, tfa_permexport;
+  tfa_perm, tfa_profiles, tfa_ui, tfa_permview, tfa_permprof, tfa_permexport, tfa_model;
 
 type
   TGetRootFunc = function: string of object;
+  { cây dung lượng đã quét (nil = chưa có / đang quét) và thời điểm quét – để ghi dung lượng ở tiêu đề thư mục }
+  TGetSizeTreeFunc = function(out ScanTime: TDateTime): TDirNode of object;
 
   TPermThread = class(TThread)
   private
@@ -35,6 +37,7 @@ type
   private
     FSettings: TAppSettings;
     FGetRoot: TGetRootFunc;
+    FGetTree: TGetSizeTreeFunc;
     FMatrix: TPermMatrix;    // bản đang hiển thị (đã sắp xếp, bỏ mục ẩn)
     FFull: TPermMatrix;      // bản đầy đủ của lần đọc quyền
     FOpt: TPermOptions;      // cách hiển thị (thứ tự, cột / mục ẩn, phần không xuất) của hồ sơ đang dùng
@@ -128,7 +131,11 @@ type
     procedure MoveFolder(F, Delta: Integer);
     procedure SortByCol(C: Integer);
     procedure ToggleCol(const Key: string);
+    procedure AttachSizes;
+    procedure UpdateHeadHeights;
   public
+    procedure SizesChanged;
+    property OnGetSizeTree: TGetSizeTreeFunc read FGetTree write FGetTree;
     constructor CreatePanel(AOwner: TComponent; ASettings: TAppSettings; AGetRoot: TGetRootFunc);
     destructor Destroy; override;
     procedure RootChanged;
@@ -140,7 +147,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLType, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform, tfa_i18n;
+  Math, StrUtils, LCLType, tfa_combo, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform, tfa_i18n;
 
 const
   FIXEDCOLS = 3;
@@ -1012,6 +1019,7 @@ begin
     FreeAndNil(FFull);
     FFull := t.Matrix;
     t.Matrix := nil;
+    AttachSizes;
     ApplyEdits;
     RebuildView;
   end;
@@ -1030,6 +1038,7 @@ begin
   Grid.RowCount := Max(FMatrix.MaxLevel + 1, FMatrix.MaxLevel + Length(FMatrix.Rows));
   Grid.FixedCols := FIXEDCOLS;
   Grid.FixedRows := FMatrix.MaxLevel;
+  UpdateHeadHeights;
   Grid.ColWidths[0] := S(150);
   Grid.ColWidths[1] := IfThen(PermHidesCol(FOpt, 'name'), 0, S(170));
   Grid.ColWidths[2] := IfThen(PermHidesCol(FOpt, 'dept'), 0, S(110));
@@ -1157,7 +1166,18 @@ begin
       txt := txt + '  !';
     if FMatrix.Folders[a].HiddenCount > 0 then
       txt := txt + '  ▸' + IntToStr(FMatrix.Folders[a].HiddenCount);
-    cv.TextRect(aRect, x + S(6), aRect.Top + (aRect.Height - cv.TextHeight(txt)) div 2, txt);
+    if FMatrix.SizeText(a) <> '' then
+    begin
+      // 2 dòng: tên thư mục + dung lượng cả nhánh
+      k := cv.TextHeight('Ag');
+      tw := aRect.Top + (aRect.Height - 2 * k - S(1)) div 2;
+      cv.TextRect(aRect, x + S(6), tw, txt);
+      cv.Font.Style := [];
+      cv.Font.Color := ClrMuted;
+      cv.TextRect(aRect, x + S(6), tw + k + S(1), FMatrix.SizeText(a));
+    end
+    else
+      cv.TextRect(aRect, x + S(6), aRect.Top + (aRect.Height - cv.TextHeight(txt)) div 2, txt);
     // đường ngăn: chỉ ở cuối dải
     cv.Pen.Color := HexToColor('#94A3B8');
     if (f = High(FMatrix.Folders)) or (Ancestor(f + 1, L) <> a) then
@@ -2234,6 +2254,42 @@ begin
   end;
 end;
 
+{ ghép dung lượng từ lần quét dung lượng (cùng thư mục gốc) vào tiêu đề thư mục }
+procedure TPermPanel.AttachSizes;
+var
+  tree: TDirNode;
+  t: TDateTime;
+begin
+  if FFull = nil then
+    Exit;
+  tree := nil;
+  t := 0;
+  if Assigned(FGetTree) then
+    tree := FGetTree(t);
+  AttachPermSizes(FFull, tree, t);
+end;
+
+{ quét dung lượng xong / xoá kết quả: cập nhật dung lượng ở tiêu đề }
+procedure TPermPanel.SizesChanged;
+begin
+  if (FFull = nil) or Busy then
+    Exit;
+  AttachSizes;
+  RebuildView;
+end;
+
+{ dải tiêu đề cao hơn khi có dòng dung lượng (2 dòng: tên + dung lượng) }
+procedure TPermPanel.UpdateHeadHeights;
+var
+  i: Integer;
+begin
+  if FMatrix = nil then
+    Exit;
+  for i := 0 to FMatrix.MaxLevel - 1 do
+    if i < Grid.RowCount then
+      Grid.RowHeights[i] := IfThen(FMatrix.ShowsSize, S(40), Grid.DefaultRowHeight);
+end;
+
 procedure TPermPanel.ToggleCol(const Key: string);
 begin
   if ListHas(FOpt.HideCols, Key) then
@@ -2246,7 +2302,7 @@ end;
 const
   MV_USORT0 = 101; MV_USORT1 = 102; MV_USORT2 = 103; MV_UCUSTOM = 104;
   MV_FSORT0 = 111; MV_FSORT1 = 112; MV_FSORT2 = 113; MV_FCLEAR = 114;
-  MV_COLNAME = 121; MV_COLDEPT = 122; MV_SHOWALL = 131;
+  MV_COLNAME = 121; MV_COLDEPT = 122; MV_COLSIZE = 123; MV_SHOWALL = 131;
   MV_SHOWUSER = 2000; MV_SHOWDIR = 3000;
 
 procedure TPermPanel.ViewBtnClick(Sender: TObject);
@@ -2281,6 +2337,8 @@ begin
   Head(_('— Cột —'));
   Item(_('Họ tên'), MV_COLNAME, not PermHidesCol(FOpt, 'name'));
   Item(_('Phòng ban'), MV_COLDEPT, not PermHidesCol(FOpt, 'dept'));
+  Item(_('Dung lượng ở tiêu đề thư mục (từ lần quét dung lượng)'), MV_COLSIZE, not PermHidesCol(FOpt, 'size'),
+    (FFull <> nil) and FFull.HasSize);
   if HiddenCount(FOpt) > 0 then
   begin
     Head(_('— Đang ẩn khỏi bảng (vẫn được kiểm tra) —'));
@@ -2348,6 +2406,7 @@ begin
       end;
     MV_COLNAME: ToggleCol('name');
     MV_COLDEPT: ToggleCol('dept');
+    MV_COLSIZE: ToggleCol('size');
     MV_SHOWALL:
       begin
         FOpt.HiddenUsers := '';

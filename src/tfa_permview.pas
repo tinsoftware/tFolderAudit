@@ -76,6 +76,8 @@ begin
   Result.CmpTime := M.CmpTime;
   Result.CmpFile := M.CmpFile;
   Result.Changes := Copy(M.Changes);
+  Result.HasSize := M.HasSize;
+  Result.SizeTime := M.SizeTime;
 end;
 
 { ---------- danh sách ";" ---------- }

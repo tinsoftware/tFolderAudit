@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo;
 
 var
   HasConsole: Boolean = False;
@@ -138,6 +138,31 @@ begin
     H.Clean := True;
 end;
 
+{ --with-size: quét dung lượng thư mục gốc rồi ghi dung lượng (cả nhánh) dưới tên từng thư mục của ma trận }
+procedure PermAttachScan(M: TPermMatrix);
+var
+  job: TScanJob;
+  sopt: TScanOptions;
+  v: string;
+begin
+  sopt := DefaultScanOptions;
+  if ArgValue('--threads', v) then
+    sopt.Threads := StrToIntDef(v, 0);
+  ArgSet('--exclude', sopt.Excludes);
+  Say(_('Đang quét dung lượng ') + M.Root + ' …');
+  job := TScanJob.Create(M.Root, sopt);
+  try
+    job.Start;
+    while not job.Done do
+      Sleep(100);
+    if AttachPermSizes(M, job.Root, Now) then
+      Say(_('Dung lượng: ') + FmtSize(job.Root.TotalSize) + ' · ' + FmtDuration(job.ElapsedMs));
+    // M chỉ giữ số liệu – cây quét được giải phóng cùng job
+  finally
+    job.Free;
+  end;
+end;
+
 function RunPerm(const Path: string): Integer;
 var
   opt: TPermOptions;
@@ -229,6 +254,8 @@ begin
         Say(_('So với ') + FmtDate(m.CmpTime) + ': ' + ChangeSummary(m));
       if not HasFlag('--no-history') then
         SavePermSnapshot(m);
+      if HasFlag('--with-size') then
+        PermAttachScan(m);
       // bản xuất: theo thứ tự đã đặt, bỏ tài khoản / thư mục đang ẩn
       view := BuildPermView(m, opt, True);
       FreeAndNil(m);
@@ -325,6 +352,7 @@ begin
   Say(_('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…'));
   Say(_('  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)'));
   Say(_('  --perm-profile <tên> dùng hồ sơ phân quyền đã lưu trong giao diện (tham số khác ghi đè lên)'));
+  Say(_('  --with-size         quét dung lượng rồi ghi dung lượng (cả nhánh) dưới tên từng thư mục'));
   Say(_('  --user-sort <x>     sắp xếp tài khoản: account · name (mặc định: nhóm chung → phòng ban → họ tên)'));
   Say(_('  --folder-sort <x>   sắp xếp thư mục trong cùng thư mục cha: az · za'));
   Say(_('  --hide-cols <ds>    bỏ cột: name;dept;note'));

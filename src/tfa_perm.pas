@@ -67,6 +67,7 @@ type
     Src: array of Integer;   // level nguồn của từng mục quyền
     HiddenKids: string;      // tên thư mục con không hiển thị (vượt độ sâu)
     HiddenCount: Integer;
+    Size, Files: Int64;      // dung lượng cả nhánh (từ lần quét dung lượng cùng thư mục gốc) – -1 = chưa biết
   end;
 
   TPermRowKind = (rkUser, rkImplicit, rkGroup, rkOrphan);
@@ -140,6 +141,9 @@ type
     CmpTime: TDateTime;
     CmpFile: string;
     Changes: array of TPermChange;
+    // dung lượng ghép từ lần quét dung lượng (AttachPermSizes – tfa_combo); chỉ để hiển thị ở tiêu đề thư mục
+    HasSize: Boolean;
+    SizeTime: TDateTime;
     constructor Create;
     destructor Destroy; override;
     function Principal(const Sid: string; out Info: TPrincipalInfo): Boolean;
@@ -147,6 +151,9 @@ type
     function LevelColor(L: Integer): string;
     function GroupNote(const Sid: string): Integer;
     function RowName(const R: TPermRow): string;
+    { dung lượng thư mục F để ghi ở tiêu đề ('' = không hiện: chưa quét dung lượng, hoặc ẩn cột 'size') }
+    function SizeText(F: Integer): string;
+    function ShowsSize: Boolean;
   end;
 
   TPermProgress = procedure(const Msg: string) of object;
@@ -512,6 +519,8 @@ procedure TBuilder.Walk;
     M.Folders[Result].Parent := Parent;
     M.Folders[Result].HiddenKids := '';
     M.Folders[Result].HiddenCount := 0;
+    M.Folders[Result].Size := -1;
+    M.Folders[Result].Files := -1;
     if not ReadAcl(Path, M.Folders[Result].Entries, M.Folders[Result].Owner, M.Folders[Result].Protected,
       M.Folders[Result].Err) then
       Inc(M.ErrCount);
@@ -1168,6 +1177,18 @@ begin
 end;
 
 { CSV dạng dọc (mỗi dòng = 1 người × 1 thư mục có quyền) – dễ lọc / pivot trong Excel }
+function TPermMatrix.ShowsSize: Boolean;
+begin
+  Result := HasSize and not PermHidesCol(Opt, 'size');
+end;
+
+function TPermMatrix.SizeText(F: Integer): string;
+begin
+  Result := '';
+  if ShowsSize and (F >= 0) and (F <= High(Folders)) and (Folders[F].Size >= 0) then
+    Result := FmtSize(Folders[F].Size);
+end;
+
 procedure WritePermCsv(M: TPermMatrix; const FileName: string; Sep: Char);
 var
   L: TStringList;
@@ -1186,7 +1207,7 @@ begin
   try
     L.Add(Q(_('Thư mục')) + Sep + Q('Level') + Sep + Q(_('Tài khoản')) + Sep + Q(_('Họ tên')) + Sep + Q(_('Phòng ban')) + Sep +
       Q(_('Loại')) + Sep + Q(_('Mã quyền')) + Sep + Q(_('Chi tiết')) + Sep + Q(_('Level nguồn')) + Sep + Q(_('Trực tiếp')) + Sep +
-      Q(_('Qua nhóm')) + Sep + Q(_('Ghi chú')));
+      Q(_('Qua nhóm')) + Sep + Q(_('Ghi chú')) + IfThen(M.ShowsSize, Sep + Q(_('Dung lượng thư mục (byte)'))));
     for r := 0 to High(M.Rows) do
       for f := 0 to High(M.Folders) do
       begin
@@ -1202,7 +1223,8 @@ begin
           Q(IfThen(M.Rows[r].Kind = rkImplicit, _('nhóm chung'), IfThen(M.Rows[r].Kind = rkGroup, _('nhóm'),
           IfThen(M.Rows[r].Kind = rkOrphan, _('SID mồ côi'), _('người dùng'))))) + Sep +
           Q(c.Code) + Sep + Q(c.Detail) + Sep + IfThen(c.Level >= 0, IntToStr(c.Level), '') + Sep +
-          IfThen(c.Direct, _('có'), '') + Sep + Q(s) + Sep + Q(M.Rows[r].Note));
+          IfThen(c.Direct, _('có'), '') + Sep + Q(s) + Sep + Q(M.Rows[r].Note) +
+          IfThen(M.ShowsSize, Sep + IfThen(M.Folders[f].Size >= 0, IntToStr(M.Folders[f].Size), '')));
       end;
     fs := TFileStream.Create(FileName, fmCreate);
     try

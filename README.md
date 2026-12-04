@@ -104,6 +104,9 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - **Xuất Excel (.xlsx) có màu**: sheet *Ma trận* (giống bảng HTML, cố định tiêu đề, bộ lọc theo cột, in A3 ngang vừa trang),
   *Chú giải*, *Rủi ro*, *Thay đổi*, *Chi tiết* (ô `*` / ✕, lỗi đọc quyền), *Dữ liệu* dạng dọc để lọc / PivotTable.
 - Xuất HTML (bố cục "bảng" như mẫu Excel – bố cục là trình cắm, sẽ thêm kiểu khác) và CSV dạng dọc để lọc / pivot.
+- **Ma trận phân quyền kèm dung lượng**: quét dung lượng **cùng thư mục gốc** (nút QUÉT) rồi LẬP MA TRẬN (thứ tự nào cũng được)
+  → dưới tên từng thư mục ở tiêu đề ghi **dung lượng cả nhánh**; xuất HTML / Excel / CSV giữ nguyên (CSV thêm cột dung lượng byte,
+  HTML thêm ô *Dung lượng thư mục gốc*). Bật/tắt ở *Sắp xếp & ẩn › Cột* và hộp Xuất…; dòng lệnh `--perm <thư mục> --with-size`.
 
 ### Phạm vi báo cáo & đơn vị báo cáo
 
@@ -144,6 +147,9 @@ bên trong), đủ các mục của hồ sơ: dung lượng, cây thư mục, lo
 - *Xem trước* chọn được báo cáo tổng hợp hoặc từng báo cáo riêng (một file: xem cả file).
 
 ### Báo cáo kết hợp dung lượng × phân quyền
+
+> Cần **bảng ma trận** (hàng = tài khoản, cột = thư mục) có dung lượng ở tiêu đề thư mục → dùng thẻ **Phân quyền › Xuất…**
+> (mục trên). Phần dưới đây là bản **tóm tắt** nằm trong báo cáo dung lượng.
 
 Xuất báo cáo › ô **Kèm phân quyền** (lưu vào hồ sơ đang chọn; cũng có ở Hồ sơ báo cáo › **Dung lượng & phân quyền**, chỉnh độ sâu 2–6) hoặc dòng lệnh `--with-perm`: báo cáo dung lượng (HTML / PDF)
 có thêm phần ghép hai chiều – mỗi đơn vị báo cáo: dung lượng, **ai ghi được / ai đọc được**; mỗi thư mục: dung lượng riêng,

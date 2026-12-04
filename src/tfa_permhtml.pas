@@ -40,6 +40,7 @@ const
     '.pm td.c{text-align:center;font:400 12px "Chakra Petch","Exo 2",sans-serif;color:#475569;min-width:34px;white-space:nowrap}' +
     '.pm td.c b{font-weight:700;color:#0F172A;text-decoration:underline;text-underline-offset:2px}.pm td.c sup{font:400 9px "Exo 2",sans-serif;color:#334155}' +
     '.pm td.u{white-space:nowrap}.pm td.nt{font-size:11px;color:#64748B;max-width:220px}' +
+    '.pm thead th .sz{display:block;font:400 10.5px/1.3 "Exo 2",sans-serif;color:#334155;white-space:nowrap}' +
     '.pm tr.imp td{background:#F8FAFC;font-style:italic}.pm tr.orp td.u{color:#DC2626}' +
     '.pm tr:hover td{outline:1px solid #94A3B8}' +
     '.pm td.chg{box-shadow:inset 0 0 0 2px #EAB308}.pm tr.new td.u{background:#FEF9C3}' +
@@ -165,7 +166,8 @@ begin
         s := s + '<th class="' + cls + '"' + IfThen(span > 1, ' colspan="' + IntToStr(span) + '"') +
           ' style="background:' + M.LevelColor(L) + '" title="' + HtmlEsc(tip) + '">' + HtmlEsc(M.Folders[a].Name) +
           IfThen(M.Folders[a].Protected, _(' <span title="chặn kế thừa">⛔</span>')) +
-          IfThen(M.Folders[a].Err <> 0, ' <span class="dn">!</span>') + '</th>';
+          IfThen(M.Folders[a].Err <> 0, ' <span class="dn">!</span>') +
+          IfThen(M.SizeText(a) <> '', '<span class="sz">' + M.SizeText(a) + '</span>') + '</th>';
       end;
       c := c2;
     end;
@@ -274,7 +276,9 @@ begin
       '<span>Active Directory: <b>' + IfThen(not M.Opt.UseLdap, _('không tra'), IfThen(M.LdapUsed > 0,
       IntToStr(M.LdapUsed) + _(' truy vấn chỉ đọc'), _('không dùng'))) + '</b></span>';
     h.Add(s + _('<span>Độ sâu: <b>') + IntToStr(M.Opt.Depth) + _(' level</b>') + IfThen(M.Opt.DepthAt <> '', _(' (có nhánh riêng)')) +
-      '</span>' + IfThen(ScopeNote(M.Opt) <> '', '<span><b>' + HtmlEsc(ScopeNote(M.Opt)) + '</b></span>') + '</div>');
+      '</span>' + IfThen(ScopeNote(M.Opt) <> '', '<span><b>' + HtmlEsc(ScopeNote(M.Opt)) + '</b></span>') +
+      IfThen(M.ShowsSize, _('<span>Dung lượng: <b>theo lần quét ') + FmtDate(M.SizeTime) + _('</b> (cả nhánh, ghi dưới tên thư mục)</span>')) +
+      '</div>');
 
     nStar := 0;
     for r := 0 to High(M.Rows) do
@@ -294,6 +298,8 @@ begin
       _('</div><div class="l">Không đọc được quyền</div></div>')) +
       '<div class="kpi"><div class="v' + IfThen(RiskCount(M, rlHigh) > 0, ' dn') + '">' + FmtInt(RiskCount(M, rlHigh)) +
       ' / ' + FmtInt(Length(M.Risks)) + _('</div><div class="l">Rủi ro cao / tổng phát hiện</div></div>') +
+      IfThen(M.SizeText(0) <> '', '<div class="kpi"><div class="v">' + M.SizeText(0) +
+      _('</div><div class="l">Dung lượng thư mục gốc</div></div>')) +
       IfThen(M.CmpHas, '<div class="kpi"><div class="v">' + FmtInt(Length(M.Changes)) +
       _('</div><div class="l">Thay đổi so với ') + FmtDate(M.CmpTime) + '</div></div>') + '</div>');
 

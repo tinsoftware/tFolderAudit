@@ -197,7 +197,8 @@ begin
       _('   ·   Tài khoản chạy: ') + M.UserName + '   ·   Active Directory: ' +
       IfThen(not M.Opt.UseLdap, _('không tra'), IfThen(M.LdapUsed > 0, IntToStr(M.LdapUsed) + _(' truy vấn chỉ đọc'), _('không dùng')));
     sh.Text(1, 0, s + '   ·   ' + IntToStr(Length(M.Folders)) + _(' thư mục, ') + IntToStr(Length(M.Rows)) + _(' tài khoản') +
-      IfThen(ScopeNote(M.Opt) <> '', '   ·   ' + ScopeNote(M.Opt)), sMeta);
+      IfThen(ScopeNote(M.Opt) <> '', '   ·   ' + ScopeNote(M.Opt)) +
+      IfThen(M.ShowsSize, _('   ·   Dung lượng (cả nhánh, dưới tên thư mục): theo lần quét ') + FmtDate(M.SizeTime)), sMeta);
     // chú giải nhanh: màu level + mã
     sh.Text(2, 0, _('Màu ô = level nơi quyền được đặt · R chỉ đọc · RW đọc & ghi · * khác chuẩn (sheet Chi tiết) · ✕ bị từ chối · ') +
       _('chữ đậm gạch chân = phân quyền trực tiếp · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ chặn kế thừa') +
@@ -250,11 +251,17 @@ begin
             s := s + ' ⛔';
           if M.Folders[a].Err <> 0 then
             s := s + ' (!)';
-          sh.Text(row, FIXED + c, s, sBand[Min(L, MAX_LEVEL_COLORS - 1)]);
+          if M.SizeText(a) <> '' then
+            sh.Rich(row, FIXED + c, XlsxRun(s, True) + XlsxRun(#10 + M.SizeText(a), False, False, False, 9, '#334155'),
+              sBand[Min(L, MAX_LEVEL_COLORS - 1)])
+          else
+            sh.Text(row, FIXED + c, s, sBand[Min(L, MAX_LEVEL_COLORS - 1)]);
           for k := c + 1 to c2 - 1 do
             sh.Text(row, FIXED + k, '', sBand[Min(L, MAX_LEVEL_COLORS - 1)]);
           sh.Merge(row, FIXED + c, row, FIXED + c2 - 1);
           lines := (Length(UTF8Decode(s)) div Max(1, (c2 - c) * (FOLDER_W - 1))) + 1;
+          if M.SizeText(a) <> '' then
+            Inc(lines);
           if lines > maxLines[L] then
             maxLines[L] := lines;
         end;

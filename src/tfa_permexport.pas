@@ -20,7 +20,7 @@ function PermExportDialog(AOwner: TComponent; Full: TPermMatrix; var Opt: TPermO
 implementation
 
 uses
-  Math, StrUtils, tfa_ui, tfa_permview, tfa_permpreview, tfa_permhtml, tfa_sys, tfa_i18n;
+  Math, StrUtils, tfa_ui, tfa_permview, tfa_permpreview, tfa_permhtml, tfa_sys, tfa_fmt, tfa_i18n;
 
 const
   PARTS: array[0..6] of string = ('legend', 'includes', 'groups', 'changes', 'risks', 'details', 'data');
@@ -31,7 +31,7 @@ type
     FFull: TPermMatrix;
     FOpt: TPermOptions;
     RgFmt, RgScope: TRadioGroup;
-    ChkName, ChkDept, ChkNote, ChkRemember: TCheckBox;
+    ChkName, ChkDept, ChkNote, ChkSize, ChkRemember: TCheckBox;
     ClUsers, ClDirs: TCheckListBox;
     ChkParts: array[0..6] of TCheckBox;
     LblCount: TLabel;
@@ -124,7 +124,14 @@ begin
   ChkName := MkChk(Self, _('Họ tên'), x2, y + S(22), w, not PermHidesCol(Opt, 'name'));
   ChkDept := MkChk(Self, _('Phòng ban'), x2, y + S(46), w, not PermHidesCol(Opt, 'dept'));
   ChkNote := MkChk(Self, _('Ghi chú (loại tài khoản, đã khoá…)'), x2, y + S(70), w, not PermHidesCol(Opt, 'note'));
-  Inc(y, S(112));
+  ChkSize := MkChk(Self, _('Dung lượng ở tiêu đề thư mục'), x2, y + S(94), w, Full.HasSize and not PermHidesCol(Opt, 'size'));
+  ChkSize.Enabled := Full.HasSize;
+  if Full.HasSize then
+    ChkSize.Hint := _('Dung lượng cả nhánh của từng thư mục, theo lần quét dung lượng lúc ') + FmtDate(Full.SizeTime)
+  else
+    ChkSize.Hint := _('Quét dung lượng cùng thư mục gốc này (nút QUÉT) để ghi dung lượng dưới tên từng thư mục');
+  ChkSize.ShowHint := True;
+  Inc(y, S(124));
 
   MkLbl(Self, _('Tài khoản (hàng) – bỏ chọn để không xuất'), x0, y, True);
   MkLbl(Self, _('Thư mục (cột) – bỏ chọn = bỏ cả nhánh'), x1, y, True);
@@ -225,6 +232,7 @@ begin
   ChkName.OnClick := @OptChange;
   ChkDept.OnClick := @OptChange;
   ChkNote.OnClick := @OptChange;
+  ChkSize.OnClick := @OptChange;
   for i := 0 to High(ChkParts) do
     ChkParts[i].OnClick := @OptChange;
   LoadLists(True);
@@ -423,6 +431,10 @@ begin
     s := ListAdd(s, 'dept');
   if not ChkNote.Checked then
     s := ListAdd(s, 'note');
+  if FFull.HasSize and not ChkSize.Checked then
+    s := ListAdd(s, 'size')
+  else if not FFull.HasSize and PermHidesCol(FOpt, 'size') then
+    s := ListAdd(s, 'size');   // giữ lựa chọn ẩn của người dùng
   Result.HideCols := s;
   s := '';
   for i := 0 to High(PARTS) do

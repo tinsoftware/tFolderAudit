@@ -62,6 +62,9 @@ type
 function BuildCombo(Root: TDirNode; const RootPath: string; Depth: Integer; UnitRels, UnitTitles: TStrings;
   const Opt: TPermOptions): TComboData;
 function ComboNamesShort(L: TStrings; MaxN: Integer): string;
+{ ghép dung lượng (cả nhánh) từ cây đã quét vào tiêu đề thư mục của ma trận phân quyền – chỉ khi cùng thư mục gốc.
+  Root = nil hoặc khác gốc → bỏ dung lượng (HasSize = False). Trả về True nếu đã ghép. }
+function AttachPermSizes(M: TPermMatrix; Root: TDirNode; ScanTime: TDateTime): Boolean;
 
 implementation
 
@@ -105,6 +108,42 @@ begin
     Result := Result + IfThen(Result <> '', ', ') + L[i];
   if L.Count > MaxN then
     Result := Result + Format(_(' và %d người khác'), [L.Count - MaxN]);
+end;
+
+function SameRootPath(const A, B: string): Boolean;
+begin
+  Result := SameText(ExcludeTrailingPathDelimiter(StringReplace(Trim(A), '/', PathDelim, [rfReplaceAll])),
+    ExcludeTrailingPathDelimiter(StringReplace(Trim(B), '/', PathDelim, [rfReplaceAll])));
+end;
+
+function AttachPermSizes(M: TPermMatrix; Root: TDirNode; ScanTime: TDateTime): Boolean;
+var
+  f: Integer;
+  node: TDirNode;
+begin
+  Result := False;
+  if M = nil then
+    Exit;
+  M.HasSize := False;
+  for f := 0 to High(M.Folders) do
+  begin
+    M.Folders[f].Size := -1;
+    M.Folders[f].Files := -1;
+  end;
+  if (Root = nil) or not SameRootPath(M.Root, Root.FullPath) then
+    Exit;
+  for f := 0 to High(M.Folders) do
+  begin
+    node := FindNode(Root, M.Folders[f].Rel);
+    if node <> nil then
+    begin
+      M.Folders[f].Size := node.TotalSize;
+      M.Folders[f].Files := node.TotalFiles;
+    end;
+  end;
+  M.HasSize := True;
+  M.SizeTime := ScanTime;
+  Result := True;
 end;
 
 function IsWrite(const Code: string): Boolean;

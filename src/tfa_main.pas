@@ -92,6 +92,7 @@ type
     procedure LayoutStatus(Sender: TObject);
     procedure PromoHide(Sender: TObject);
     function DupRoot: TDirNode;
+    function SizeTree(out ScanTime: TDateTime): TDirNode;
     function DupUnits: TUnitRowArray;
     procedure DupModelChanged(Sender: TObject);
     procedure PromoShowClick(Sender: TObject);
@@ -774,6 +775,7 @@ begin
 
   // thẻ phân quyền (giai đoạn 2) – unit riêng tfa_permpanel
   PermPanel := TPermPanel.CreatePanel(Self, FSettings, @PermRoot);
+  PermPanel.OnGetSizeTree := @SizeTree;
   PermPanel.Parent := TsPerm;
   PermPanel.Align := alClient;
 
@@ -1034,6 +1036,8 @@ begin
   FCats := nil;
   FAges := nil;
   FDenied.Clear;
+  if (PermPanel <> nil) and not (csDestroying in ComponentState) then
+    PermPanel.SizesChanged;   // bỏ dung lượng cũ ở tiêu đề ma trận phân quyền
 end;
 
 procedure TMainForm.StartScan(const APath: string);
@@ -1253,6 +1257,14 @@ begin
   RefreshUnits;
   if DupPanel <> nil then
     DupPanel.ModelRefreshed;
+  if PermPanel <> nil then
+    PermPanel.SizesChanged;   // dung lượng ở tiêu đề ma trận phân quyền
+end;
+
+function TMainForm.SizeTree(out ScanTime: TDateTime): TDirNode;
+begin
+  ScanTime := FInfo.ScanEnd;
+  Result := DupRoot;
 end;
 
 function TMainForm.DupRoot: TDirNode;

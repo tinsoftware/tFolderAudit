@@ -231,8 +231,8 @@ var
           Inc(c2);
         b.Box(ColX(c), y, (c2 - c) * cw, RH, HexToRgb(M.LevelColor(L), $E5E7EB));
         b.Frame(ColX(c), y, (c2 - c) * cw, RH, $FFFFFF, 0.3);
-        b.TxtIn(ColX(c), y + 0.6, (c2 - c) * cw, M.Folders[a].Name + IfThen(M.Folders[a].Protected, ' ⛔'), 6.5, 1, CText,
-          c2 - c > 1);
+        b.TxtIn(ColX(c), y + 0.6, (c2 - c) * cw, M.Folders[a].Name + IfThen(M.Folders[a].Protected, ' ⛔') +
+          IfThen((c2 - c > 1) and (M.SizeText(a) <> ''), ' · ' + M.SizeText(a)), 6.5, 1, CText, c2 - c > 1);
         c := c2;
       end;
       y := y + RH;
@@ -252,6 +252,10 @@ var
       b.TxtIn(hx, y + 0.6, fx[k].W, fx[k].Cap, FSZ, 1, CText);
       hx := hx + fx[k].W;
     end;
+    // dung lượng cả nhánh của từng cột (thư mục) – từ lần quét dung lượng
+    for k := 0 to nFit - 1 do
+      if M.SizeText(k) <> '' then
+        b.TxtIn(ColX(k), y + 0.6, cw, M.SizeText(k), 5.5, 0, CText, True);
     y := y + RH;
   end;
 
