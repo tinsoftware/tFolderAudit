@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -348,6 +348,10 @@ begin
   Say(_('                      chủ sở hữu file (đọc thêm đĩa – chậm hơn)'));
   Say(_('  --no-volume         không kiểm tra ổ đĩa & chia sẻ'));
   Say(_('  --open-csv <file>   danh sách file đang mở trong thư mục (ai mở, chế độ đọc / ghi) – chỉ liệt kê, không đóng file'));
+  Say('');
+  Say(_('Bản máy chủ (NAS / Docker / Windows Server) – lịch quét & giao diện web:'));
+  Say(_('  tFolderAudit-cli --serve [--port 8080] [--reports <thư mục báo cáo>] [--data <vùng dữ liệu;…>]'));
+  Say(_('  (biến môi trường: TFA_PORT, TFA_REPORTS, TFA_DATA, TFA_CONFIG, TFA_PASSWORD – mật khẩu quản trị ban đầu)'));
   Say('');
   Say(_('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):'));
   Say(_('  tFolderAudit.exe --perm <thư mục> --html <file> [--xlsx <file>] [--csv <file>] [tuỳ chọn]'));
@@ -677,6 +681,13 @@ begin
       Exit(RunPerm(path));
     if ArgValue('--mkdirs', path) and not HasFlag('--help') then
       Exit(RunMkdirs(path));
+    if HasFlag('--serve') and not HasFlag('--help') then
+    begin
+      ArgValue('--port', v);
+      ArgValue('--reports', outHtml);
+      ArgValue('--data', outCsv);
+      Exit(RunServer(v, outHtml, outCsv));
+    end;
     if not ArgValue('--scan', path) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') then
     begin
       Usage;

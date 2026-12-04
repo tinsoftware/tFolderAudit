@@ -163,6 +163,14 @@ procedure ResolveConfigDir;
 var
   exe, pf, pf86, app: string;
 begin
+  // TFA_CONFIG: thư mục cấu hình cố định (bản máy chủ / Docker: /config)
+  if GetEnvironmentVariable('TFA_CONFIG') <> '' then
+  begin
+    GConfigDir := IncludeTrailingPathDelimiter(GetEnvironmentVariable('TFA_CONFIG'));
+    GPortable := False;
+    ForceDirectories(GConfigDir);
+    Exit;
+  end;
   exe := ExeDir;
   pf := LowerCase(GetEnvironmentVariable('ProgramFiles'));
   pf86 := LowerCase(GetEnvironmentVariable('ProgramFiles(x86)'));

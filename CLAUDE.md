@@ -78,6 +78,12 @@
   (`AclFromSecurityDescriptor`, null DACL = Flags $FF) × NTFS gốc → `Effective` (theo SID ghi trực tiếp, không mở nhóm);
   `DemoVolumes` = dữ liệu mẫu (Linux / ảnh chụp). Thẻ `tfa_secpanel` (TSecPanel, TVolPanel) – luồng xong KHÔNG giải phóng trong
   OnTerminate (giữ `FOld`, giải phóng lần sau – tránh treo). Không làm "khoá thư mục bằng mật khẩu" / "đổi CLSID" (bảo mật giả, sửa dữ liệu).
+- **GĐ6 – Bản máy chủ** (`tfa_server`, `--serve`; **`docs/gd6-nas.md`**): TFPHttpServer (fcl-web) + luồng `TRunner` lịch
+  (`daily HH:MM` / `weekly mon,thu HH:MM` / `monthly N HH:MM` / `hourly` / '' thủ công); mỗi lần chạy = tiến trình con chính nó
+  `--scan …` → `<reports>/<tên>_<id>/<yyyy-mm-dd_hhnnss>/` + run.log/run.ini, giữ `Keep` lần. Cấu hình `ConfigDir/server.ini`
+  (+ `server-state.ini`), `TFA_CONFIG` cố định thư mục cấu hình. Web: đăng nhập PBKDF2-HMAC-SHA1, cookie HttpOnly SameSite=Strict,
+  CSRF, chỉ phục vụ file trong thư mục báo cáo, cây chọn thư mục chỉ trong vùng dữ liệu (`TFA_DATA`). `Dockerfile` (fpc bookworm,
+  2 tầng) + `docker-compose.yml` (dữ liệu `:ro`). GĐ6c còn chờ: ACL POSIX / NFSv4 / Synology, xattr, gói SPK.
 - **Thứ tự thẻ** (chuẩn): Dung lượng – Cây thư mục · Nhóm dữ liệu · Theo loại file · Theo tuổi file · File lớn nhất · Trùng lặp ·
   Không đọc được → Bảo mật – Phân quyền · Bảo mật · Ổ đĩa & chia sẻ → Công cụ ghi dữ liệu – Tạo thư mục (luôn cuối).
 - Đề xuất sau: thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.

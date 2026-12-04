@@ -1,0 +1,6 @@
+bin/
+lib/
+out/
+shots/
+pkg/
+.git/
