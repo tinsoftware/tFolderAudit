@@ -5,6 +5,8 @@
   • Hạn mức: hạn mức đĩa NTFS (Win32_QuotaSetting, Win32_DiskQuota) và FSRM (root\Microsoft\Windows\FSRM – MSFT_FSRMQuota).
   • Chia sẻ SMB (NetShareEnum mức 502): đường dẫn, quyền chia sẻ; quyền THỰC TẾ = phần chung của quyền chia sẻ và
     quyền NTFS ở gốc chia sẻ (theo từng tài khoản / nhóm ghi trực tiếp trong ACL).
+  • File đang mở (NetFileEnum mức 3 – như Computer Management › Shared Folders › Open Files), phiên SMB
+    (NetSessionEnum mức 502/10) và ứng dụng trên máy đang giữ file (Restart Manager – RmGetList). Chỉ liệt kê, KHÔNG đóng file.
   Thư mục trên máy chủ khác (\\máy\chia sẻ\…) thì hỏi máy chủ đó (WMI từ xa + NetShareEnum) – cần quyền quản trị trên máy chủ. *)
 unit tfa_vol;
 
@@ -54,6 +56,33 @@ type
     Users: Integer;                     // số phiên đang mở
   end;
 
+  TOpenFile = record
+    Path, User: string;         // Path: đường dẫn trên máy chủ
+    Perms: LongWord;            // 1 đọc, 2 ghi, 4 tạo
+    Locks: Integer;
+    Id: LongWord;
+  end;
+
+  TSmbSession = record
+    Client, User: string;
+    Opens: Integer;             // -1 không rõ
+    Secs, IdleSecs: LongWord;
+    Guest: Boolean;
+  end;
+
+  TLockProc = record
+    Pid: LongWord;
+    App, Service: string;
+    AppType: Integer;           // 1 cửa sổ, 2 ứng dụng khác, 3 dịch vụ, 4 Explorer, 5 console, 1000 quan trọng
+  end;
+
+  TOpenFolder = record
+    Folder: string;
+    Files, Users, Writes: Integer;
+    UserList: string;
+  end;
+  TOpenFolderArray = array of TOpenFolder;
+
   TEffRow = record
     Sid, Account, Share, Ntfs, Eff: string;
     EffMask: LongWord;
@@ -76,12 +105,22 @@ type
     Vols: array of TVolInfo;
     Fsrm: array of TFsrmQuota;
     Shares: array of TShareInfo;
+    OpenOk, SessOk, RmOk: Boolean;
+    OpenOther: Integer;                 // file đang mở ngoài thư mục đang kiểm tra (không liệt kê)
+    OpenFiles: array of TOpenFile;
+    Sessions: array of TSmbSession;
+    LockProcs: array of TLockProc;
+    RmFiles: Integer;                   // số file đã hỏi Restart Manager
     Notes: array of TVolNote;
     Msgs: array of string;
     procedure Msg(const S: string);
     procedure Note(L: TSecLevel; const AArea, ATitle, ADetail, AAdvice: string);
     function Account(const Sid: string): string;
     function Effective(ShareIdx: Integer): TEffRowArray;
+    { đường dẫn file đang mở hiển thị theo thư mục đang kiểm tra (tương đối nếu nằm trong) }
+    function OpenRel(const P: string): string;
+    { gom file đang mở theo thư mục chứa (nhiều file trước) }
+    function OpenByFolder: TOpenFolderArray;
     destructor Destroy; override;
   private
     FNames: TStringList;
@@ -95,6 +134,10 @@ function DemoVolumes(const Root: string): TVolResult;
 function BlConversionText(C, Pct: Integer): string;
 function BlProtectionText(P: Integer): string;
 function QuotaStateText(S: Integer): string;
+function OpenPermText(P: LongWord): string;
+function DurText(Secs: LongWord): string;
+function LockAppTypeText(T: Integer): string;
+procedure WriteOpenCsv(R: TVolResult; const FileName: string; Sep: Char = ';');
 procedure WriteVolHtml(R: TVolResult; const FileName: string);
 procedure WriteVolCsv(R: TVolResult; const FileName: string; Sep: Char = ';');
 procedure WriteSecHtml(R: TSecResult; V: TVolResult; const FileName: string);
@@ -138,6 +181,45 @@ begin
     2: Result := _('Áp dụng (chặn khi vượt)');
   else
     Result := _('Không rõ');
+  end;
+end;
+
+function OpenPermText(P: LongWord): string;
+begin
+  Result := '';
+  if P and 1 <> 0 then
+    Result := _('đọc');
+  if P and 2 <> 0 then
+    Result := Result + IfThen(Result <> '', ' + ') + _('ghi');
+  if P and 4 <> 0 then
+    Result := Result + IfThen(Result <> '', ' + ') + _('tạo');
+  if Result = '' then
+    Result := '–';
+end;
+
+function DurText(Secs: LongWord): string;
+begin
+  if Secs < 60 then
+    Result := Format(_('%d giây'), [Secs])
+  else if Secs < 3600 then
+    Result := Format(_('%d phút'), [Secs div 60])
+  else if Secs < 86400 then
+    Result := Format(_('%d giờ %d phút'), [Secs div 3600, (Secs mod 3600) div 60])
+  else
+    Result := Format(_('%d ngày %d giờ'), [Secs div 86400, (Secs mod 86400) div 3600]);
+end;
+
+function LockAppTypeText(T: Integer): string;
+begin
+  case T of
+    1: Result := _('ứng dụng có cửa sổ');
+    2: Result := _('ứng dụng');
+    3: Result := _('dịch vụ');
+    4: Result := 'Explorer';
+    5: Result := _('cửa sổ lệnh');
+    1000: Result := _('tiến trình hệ thống quan trọng');
+  else
+    Result := _('khác');
   end;
 end;
 
@@ -332,6 +414,156 @@ begin
   Result := (p <> PathDelim) and (Copy(c, 1, Length(p)) = p);
 end;
 
+{ đường dẫn Windows (dùng '\' cả khi chạy dữ liệu mẫu trên Linux) }
+function WinUnder(const Child, Parent: string): Boolean;
+var
+  c, p: string;
+begin
+  c := LowerCase(Child);
+  p := LowerCase(Parent);
+  if (p <> '') and (p[Length(p)] <> '\') then
+    p := p + '\';
+  Result := (p <> '\') and (p <> '') and ((Copy(c, 1, Length(p)) = p) or (c + '\' = p));
+end;
+
+function WinDir(const P: string): string;
+var
+  i: Integer;
+begin
+  i := LastDelimiter('\', P);
+  if i > 0 then
+    Result := Copy(P, 1, i - 1)
+  else
+    Result := '';
+end;
+
+function TVolResult.OpenRel(const P: string): string;
+var
+  base: string;
+begin
+  if Server <> '' then
+    base := LocalPath
+  else
+    base := Root;
+  if (base <> '') and WinUnder(P, base) then
+  begin
+    if base[Length(base)] <> '\' then
+      base := base + '\';
+    Result := Copy(P, Length(base) + 1, MaxInt);
+    if Result = '' then
+      Result := '.';
+  end
+  else
+    Result := P;
+end;
+
+function TVolResult.OpenByFolder: TOpenFolderArray;
+var
+  i, j, n: Integer;
+  f, u: string;
+  t: TOpenFolder;
+begin
+  Result := nil;
+  for i := 0 to High(OpenFiles) do
+  begin
+    f := WinDir(OpenRel(OpenFiles[i].Path));
+    if f = '' then
+      f := '.';
+    n := -1;
+    for j := 0 to High(Result) do
+      if SameText(Result[j].Folder, f) then
+      begin
+        n := j;
+        Break;
+      end;
+    if n < 0 then
+    begin
+      n := Length(Result);
+      SetLength(Result, n + 1);
+      Result[n] := Default(TOpenFolder);
+      Result[n].Folder := f;
+    end;
+    Inc(Result[n].Files);
+    if OpenFiles[i].Perms and 6 <> 0 then
+      Inc(Result[n].Writes);
+    u := OpenFiles[i].User;
+    if Pos(';' + LowerCase(u) + ';', ';' + LowerCase(StringReplace(Result[n].UserList, '; ', ';', [rfReplaceAll])) + ';') = 0 then
+    begin
+      Result[n].UserList := Result[n].UserList + IfThen(Result[n].UserList <> '', '; ') + u;
+      Inc(Result[n].Users);
+    end;
+  end;
+  // nhiều file trước
+  for i := 1 to High(Result) do
+  begin
+    t := Result[i];
+    j := i - 1;
+    while (j >= 0) and (Result[j].Files < t.Files) do
+    begin
+      Result[j + 1] := Result[j];
+      Dec(j);
+    end;
+    Result[j + 1] := t;
+  end;
+end;
+
+procedure AnalyzeOpen(R: TVolResult);
+var
+  i, n, cnt: Integer;
+  users: TStringList;
+  fo: TOpenFolderArray;
+  s: string;
+begin
+  if Length(R.OpenFiles) > 0 then
+  begin
+    users := TStringList.Create;
+    try
+      users.Sorted := True;
+      users.Duplicates := dupIgnore;
+      users.CaseSensitive := False;
+      for i := 0 to High(R.OpenFiles) do
+        users.Add(R.OpenFiles[i].User);
+      fo := R.OpenByFolder;
+      s := '';
+      for i := 0 to Min(High(fo), 2) do
+        s := s + IfThen(s <> '', ' · ') + IfThen(fo[i].Folder = '.', _('(thư mục gốc)'), fo[i].Folder) + ' (' + IntToStr(fo[i].Files) + ')';
+      R.Note(slInfo, _('File đang mở'), Format(_('%d file đang mở trong thư mục đang kiểm tra – %d người dùng'),
+        [Length(R.OpenFiles), users.Count]), s,
+        _('Thư mục có file đang mở thì không đổi tên, di chuyển hay xoá được. Báo người dùng đóng file trước khi bảo trì – tFolderAudit chỉ liệt kê, không đóng file.'));
+    finally
+      users.Free;
+    end;
+  end;
+  cnt := 0;
+  for i := 0 to High(R.Sessions) do
+    with R.Sessions[i] do
+    begin
+      if Guest then
+        R.Note(slMedium, _('File đang mở'), Format(_('Phiên khách (Guest) đang kết nối từ %s'), [Client]), User,
+          _('Truy cập không cần đăng nhập – tắt tài khoản Guest và quyền chia sẻ cho Everyone / Guests.'));
+      if (Opens > 0) and (IdleSecs >= 8 * 3600) and (cnt < 10) then
+      begin
+        Inc(cnt);
+        R.Note(slLow, _('File đang mở'), Format(_('Phiên của %s từ %s không hoạt động %s nhưng còn mở %d file'),
+          [User, Client, DurText(IdleSecs), Opens]), _('kết nối được ') + DurText(Secs),
+          _('File có thể bị khoá lâu (máy để qua đêm, ngủ đông). Nhắc người dùng đóng file / đăng xuất; Windows tự ngắt phiên rảnh theo autodisconnect.'));
+      end;
+    end;
+  if Length(R.LockProcs) > 0 then
+  begin
+    s := '';
+    n := 0;
+    for i := 0 to High(R.LockProcs) do
+      if n < 8 then
+      begin
+        s := s + IfThen(s <> '', ', ') + R.LockProcs[i].App + ' (PID ' + IntToStr(R.LockProcs[i].Pid) + ')';
+        Inc(n);
+      end;
+    R.Note(slInfo, _('File đang mở'), Format(_('%d ứng dụng trên máy này đang giữ file trong thư mục'), [Length(R.LockProcs)]), s,
+      _('Đóng các ứng dụng này trước khi di chuyển / đổi tên thư mục.'));
+  end;
+end;
+
 procedure Analyze(R: TVolResult);
 var
   i, k: Integer;
@@ -412,6 +644,7 @@ begin
     R.Msg(_('Không liệt kê được chia sẻ trên máy chủ (cần quyền quản trị trên máy chủ).'));
   if not anyVss and R.WmiOk and not R.VssOk then
     R.Msg(_('Không đọc được Shadow Copy (cần quyền quản trị).'));
+  AnalyzeOpen(R);
 end;
 
 {$IFDEF WINDOWS}
@@ -633,6 +866,278 @@ begin
         own := R.Shares[i].Path;
       R.Shares[i].NtfsRead := ReadAcl(own, R.Shares[i].Ntfs, own, prot, err);
     end;
+end;
+
+{ ---------- file đang mở & phiên SMB ---------- }
+
+type
+  TFileInfo3 = record
+    id, permissions, num_locks: DWORD;
+    pathname, username: PWideChar;
+  end;
+  PFileInfo3 = ^TFileInfo3;
+  TSessionInfo502 = record
+    cname, username: PWideChar;
+    num_opens, time, idle_time, user_flags: DWORD;
+    cltype_name, transport: PWideChar;
+  end;
+  PSessionInfo502 = ^TSessionInfo502;
+  TSessionInfo10 = record
+    cname, username: PWideChar;
+    time, idle_time: DWORD;
+  end;
+  PSessionInfo10 = ^TSessionInfo10;
+
+function XNetFileEnum(servername, basepath, username: PWideChar; level: DWORD; var bufptr: Pointer; prefmaxlen: DWORD;
+  var entriesread, totalentries: DWORD; resume_handle: PPtrUInt): DWORD; stdcall; external 'netapi32' name 'NetFileEnum';
+function XNetSessionEnum(servername, UncClientName, username: PWideChar; level: DWORD; var bufptr: Pointer;
+  prefmaxlen: DWORD; var entriesread, totalentries: DWORD; resume_handle: PDWORD): DWORD; stdcall;
+  external 'netapi32' name 'NetSessionEnum';
+
+const
+  MAX_OPEN_LIST = 20000;
+
+procedure ReadOpenFiles(R: TVolResult; const Base: string);
+var
+  buf: Pointer;
+  rd, tot, rc, rh: DWORD;
+  resume: PtrUInt;
+  ws: UnicodeString;
+  sp: PWideChar;
+  i, n: Integer;
+  f: PFileInfo3;
+  s5: PSessionInfo502;
+  s1: PSessionInfo10;
+  path: string;
+  first: Boolean;
+begin
+  ws := UnicodeString(R.Server);
+  if R.Server <> '' then
+    sp := PWideChar(ws)
+  else
+    sp := nil;
+  resume := 0;
+  first := True;
+  repeat
+    buf := nil;
+    rc := XNetFileEnum(sp, nil, nil, 3, buf, 64 * 1024, rd, tot, @resume);
+    if first then
+    begin
+      first := False;
+      R.OpenOk := (rc = 0) or (rc = ERROR_MORE_DATA);
+      if rc = ERROR_ACCESS_DENIED then
+        R.Msg(_('Không xem được file đang mở – cần quyền quản trị (thành viên Administrators / Server Operators) trên máy chủ.'))
+      else if not R.OpenOk and (rc <> 2114) then   // 2114: máy không chạy dịch vụ Server (không chia sẻ)
+        R.Msg(Format(_('Không xem được file đang mở (mã lỗi %d).'), [rc]));
+    end;
+    if ((rc = 0) or (rc = ERROR_MORE_DATA)) and (buf <> nil) then
+    begin
+      f := buf;
+      for i := 0 to Integer(rd) - 1 do
+      begin
+        path := UTF8Encode(UnicodeString(f^.pathname));
+        if (path <> '') and (path[1] <> '\') then   // bỏ named pipe (\PIPE\…)
+        begin
+          if (Base = '') or WinUnder(path, Base) then
+          begin
+            if Length(R.OpenFiles) < MAX_OPEN_LIST then
+            begin
+              n := Length(R.OpenFiles);
+              SetLength(R.OpenFiles, n + 1);
+              R.OpenFiles[n].Path := path;
+              R.OpenFiles[n].User := UTF8Encode(UnicodeString(f^.username));
+              R.OpenFiles[n].Perms := f^.permissions;
+              R.OpenFiles[n].Locks := f^.num_locks;
+              R.OpenFiles[n].Id := f^.id;
+            end;
+          end
+          else
+            Inc(R.OpenOther);
+        end;
+        Inc(f);
+      end;
+    end;
+    if buf <> nil then
+      XNetApiBufferFree(buf);
+  until rc <> ERROR_MORE_DATA;
+  // phiên
+  buf := nil;
+  rh := 0;
+  rc := XNetSessionEnum(sp, nil, nil, 502, buf, DWORD(-1), rd, tot, @rh);
+  if (rc = 0) and (buf <> nil) then
+  begin
+    R.SessOk := True;
+    s5 := buf;
+    SetLength(R.Sessions, rd);
+    for i := 0 to Integer(rd) - 1 do
+    begin
+      R.Sessions[i].Client := UTF8Encode(UnicodeString(s5^.cname));
+      R.Sessions[i].User := UTF8Encode(UnicodeString(s5^.username));
+      R.Sessions[i].Opens := s5^.num_opens;
+      R.Sessions[i].Secs := s5^.time;
+      R.Sessions[i].IdleSecs := s5^.idle_time;
+      R.Sessions[i].Guest := (s5^.user_flags and 1) <> 0;
+      Inc(s5);
+    end;
+  end
+  else
+  begin
+    if buf <> nil then
+      XNetApiBufferFree(buf);
+    buf := nil;
+    rh := 0;
+    rc := XNetSessionEnum(sp, nil, nil, 10, buf, DWORD(-1), rd, tot, @rh);
+    if (rc = 0) and (buf <> nil) then
+    begin
+      R.SessOk := True;
+      s1 := buf;
+      SetLength(R.Sessions, rd);
+      for i := 0 to Integer(rd) - 1 do
+      begin
+        R.Sessions[i].Client := UTF8Encode(UnicodeString(s1^.cname));
+        R.Sessions[i].User := UTF8Encode(UnicodeString(s1^.username));
+        R.Sessions[i].Opens := -1;
+        R.Sessions[i].Secs := s1^.time;
+        R.Sessions[i].IdleSecs := s1^.idle_time;
+        Inc(s1);
+      end;
+    end;
+  end;
+  if buf <> nil then
+    XNetApiBufferFree(buf);
+end;
+
+{ ---------- ứng dụng trên máy đang giữ file (Restart Manager) ---------- }
+
+type
+  TRmUniqueProcess = record
+    dwProcessId: DWORD;
+    ProcessStartTime: TFileTime;
+  end;
+  TRmProcessInfo = record
+    Process: TRmUniqueProcess;
+    strAppName: array[0..255] of WideChar;
+    strServiceShortName: array[0..63] of WideChar;
+    ApplicationType: DWORD;
+    AppStatus: ULONG;
+    TSSessionId: DWORD;
+    bRestartable: BOOL;
+  end;
+  PRmProcessInfo = ^TRmProcessInfo;
+
+function RmStartSession(var pSessionHandle: DWORD; dwSessionFlags: DWORD; strSessionKey: PWideChar): DWORD; stdcall;
+  external 'rstrtmgr' name 'RmStartSession';
+function RmEndSession(dwSessionHandle: DWORD): DWORD; stdcall; external 'rstrtmgr' name 'RmEndSession';
+function RmRegisterResources(dwSessionHandle: DWORD; nFiles: UINT; rgsFilenames: PPWideChar; nApplications: UINT;
+  rgApplications: Pointer; nServices: UINT; rgsServiceNames: PPWideChar): DWORD; stdcall;
+  external 'rstrtmgr' name 'RmRegisterResources';
+function RmGetList(dwSessionHandle: DWORD; var pnProcInfoNeeded: UINT; var pnProcInfo: UINT; rgAffectedApps: Pointer;
+  var lpdwRebootReasons: DWORD): DWORD; stdcall; external 'rstrtmgr' name 'RmGetList';
+
+const
+  MAX_RM_FILES = 5000;
+  RM_BATCH = 500;
+
+procedure ReadLockProcs(R: TVolResult; const Root: string);
+var
+  files: array of UnicodeString;
+
+  procedure Walk(const Dir: UnicodeString; Depth: Integer);
+  var
+    h: THandle;
+    fd: TWin32FindDataW;
+    nm: UnicodeString;
+  begin
+    if (Length(files) >= MAX_RM_FILES) or (Depth > 30) then
+      Exit;
+    h := FindFirstFileW(PWideChar(Dir + '\*'), fd);
+    if h = INVALID_HANDLE_VALUE then
+      Exit;
+    try
+      repeat
+        nm := PWideChar(@fd.cFileName[0]);
+        if (nm = '.') or (nm = '..') then
+          Continue;
+        if fd.dwFileAttributes and FILE_ATTRIBUTE_REPARSE_POINT <> 0 then
+          Continue;
+        if fd.dwFileAttributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
+          Walk(Dir + '\' + nm, Depth + 1)
+        else
+        begin
+          SetLength(files, Length(files) + 1);
+          files[High(files)] := Dir + '\' + nm;
+        end;
+      until (Length(files) >= MAX_RM_FILES) or not FindNextFileW(h, fd);
+    finally
+      Windows.FindClose(h);
+    end;
+  end;
+
+  procedure AddProc(const P: TRmProcessInfo);
+  var
+    j, n: Integer;
+  begin
+    if P.Process.dwProcessId = GetCurrentProcessId then
+      Exit;
+    for j := 0 to High(R.LockProcs) do
+      if R.LockProcs[j].Pid = P.Process.dwProcessId then
+        Exit;
+    n := Length(R.LockProcs);
+    SetLength(R.LockProcs, n + 1);
+    R.LockProcs[n].Pid := P.Process.dwProcessId;
+    R.LockProcs[n].App := UTF8Encode(UnicodeString(PWideChar(@P.strAppName[0])));
+    R.LockProcs[n].Service := UTF8Encode(UnicodeString(PWideChar(@P.strServiceShortName[0])));
+    R.LockProcs[n].AppType := P.ApplicationType;
+  end;
+
+var
+  i, k, cnt: Integer;
+  h, reasons, rc: DWORD;
+  key: array[0..32] of WideChar;
+  ptrs: array of PWideChar;
+  need, have: UINT;
+  info: array of TRmProcessInfo;
+  wroot: UnicodeString;
+begin
+  wroot := LongPath(ExcludeTrailingPathDelimiter(Root));
+  Walk(wroot, 0);
+  R.RmFiles := Length(files);
+  if Length(files) = 0 then
+    Exit;
+  i := 0;
+  while i < Length(files) do
+  begin
+    cnt := Min(RM_BATCH, Length(files) - i);
+    FillChar(key, SizeOf(key), 0);
+    h := 0;
+    if RmStartSession(h, 0, @key[0]) <> 0 then
+      Exit;
+    try
+      SetLength(ptrs, cnt);
+      for k := 0 to cnt - 1 do
+        ptrs[k] := PWideChar(files[i + k]);
+      if RmRegisterResources(h, cnt, @ptrs[0], 0, nil, 0, nil) = 0 then
+      begin
+        R.RmOk := True;
+        need := 0;
+        have := 0;
+        reasons := 0;
+        rc := RmGetList(h, need, have, nil, reasons);
+        if (rc = ERROR_MORE_DATA) and (need > 0) then
+        begin
+          SetLength(info, need + 4);
+          have := Length(info);
+          rc := RmGetList(h, need, have, @info[0], reasons);
+          if rc = 0 then
+            for k := 0 to Integer(have) - 1 do
+              AddProc(info[k]);
+        end;
+      end;
+    finally
+      RmEndSession(h);
+    end;
+    Inc(i, cnt);
+  end;
 end;
 {$ENDIF}
 
@@ -874,6 +1379,16 @@ begin
           Covers := SameText(Name, shareName) or ((Path <> '') and (V.LocalPath <> '') and UnderPath(V.LocalPath, Path))
         else
           Covers := (Path <> '') and UnderPath(Root, Path);
+    Prog(_('Đang đọc file đang mở…'));
+    if V.Server <> '' then
+      ReadOpenFiles(Result, V.LocalPath)
+    else
+      ReadOpenFiles(Result, Root);
+    if V.Server = '' then
+    begin
+      Prog(_('Đang tìm ứng dụng giữ file…'));
+      ReadLockProcs(Result, Root);
+    end;
     Prog(_('Đang đọc ổ đĩa (WMI)…'));
     if WmiConnect(V.Server, 'root\cimv2', svc) then
     begin
@@ -935,6 +1450,33 @@ var
     A[High(A)].Allow := True;
     A[High(A)].Mask := Mask;
     A[High(A)].Flags := Flags;
+  end;
+
+  procedure OpenF(const P, U: string; Perm: LongWord; Locks: Integer);
+  var
+    n: Integer;
+  begin
+    n := Length(Result.OpenFiles);
+    SetLength(Result.OpenFiles, n + 1);
+    Result.OpenFiles[n].Path := P;
+    Result.OpenFiles[n].User := U;
+    Result.OpenFiles[n].Perms := Perm;
+    Result.OpenFiles[n].Locks := Locks;
+    Result.OpenFiles[n].Id := 1000 + n;
+  end;
+
+  procedure Sess(const C, U: string; Opens: Integer; Secs, Idle: LongWord);
+  var
+    n: Integer;
+  begin
+    n := Length(Result.Sessions);
+    SetLength(Result.Sessions, n + 1);
+    Result.Sessions[n] := Default(TSmbSession);
+    Result.Sessions[n].Client := C;
+    Result.Sessions[n].User := U;
+    Result.Sessions[n].Opens := Opens;
+    Result.Sessions[n].Secs := Secs;
+    Result.Sessions[n].IdleSecs := Idle;
   end;
 
 begin
@@ -1016,6 +1558,27 @@ begin
   begin
     Name := 'D$'; Path := 'D:\'; Special := True; Hidden := True; Remark := 'Default share';
   end;
+  // file đang mở & phiên (tài khoản mẫu)
+  Result.OpenOk := True;
+  Result.SessOk := True;
+  Result.OpenOther := 23;
+  OpenF('D:\Data\KeToan\2026\So cai T11.xlsx', 'ketoan01', 3, 1);
+  OpenF('D:\Data\KeToan\2026\So cai T11.xlsx', 'ketoan02', 1, 0);
+  OpenF('D:\Data\KeToan\2026\Bang luong T11.xlsx', 'ketoan01', 3, 0);
+  OpenF('D:\Data\KeToan\2026\~$Bang luong T11.xlsx', 'ketoan01', 3, 0);
+  OpenF('D:\Data\KeToan\Hoa don\HD-0412.pdf', 'ketoan03', 1, 0);
+  OpenF('D:\Data\KinhDoanh\Bao gia\Bao gia Q4.docx', 'kinhdoanh05', 3, 0);
+  OpenF('D:\Data\KinhDoanh\Khach hang.accdb', 'kinhdoanh05', 7, 4);
+  OpenF('D:\Data\KinhDoanh\Khach hang.accdb', 'kinhdoanh02', 3, 2);
+  OpenF('D:\Data\KinhDoanh\Khach hang.laccdb', 'kinhdoanh02', 3, 0);
+  OpenF('D:\Data\Chung\Lich hop.xlsx', 'hanhchinh01', 1, 0);
+  OpenF('D:\Data\Chung', 'hanhchinh01', 1, 0);
+  Sess('PC-KT01', 'ketoan01', 3, 6 * 3600, 120);
+  Sess('PC-KT02', 'ketoan02', 1, 2 * 3600, 900);
+  Sess('LAP-KT03', 'ketoan03', 1, 30 * 3600, 26 * 3600);
+  Sess('PC-KD05', 'kinhdoanh05', 2, 4 * 3600, 60);
+  Sess('PC-KD02', 'kinhdoanh02', 2, 9 * 3600, 10 * 3600);
+  Sess('PC-HC01', 'hanhchinh01', 2, 3600, 300);
   Analyze(Result);
 end;
 
@@ -1059,6 +1622,58 @@ begin
     _(' · Nhà phát triển <a class="tin" href="') + DeveloperUrl + '"><b>tin</b><span>software</span></a><br>' +
     HtmlEsc(_(PrivacyNote)) + '</footer>');
   h.Add('</div></body></html>');
+end;
+
+procedure OpenSections(h: TStrings; V: TVolResult);
+var
+  i: Integer;
+  fo: TOpenFolderArray;
+begin
+  if not V.OpenOk and not V.SessOk and (Length(V.LockProcs) = 0) then
+    Exit;
+  h.Add(_('<section class="card"><h2>File đang mở</h2>') +
+    _('<p class="note">Ảnh chụp tại thời điểm kiểm tra (như Computer Management › Shared Folders › Open Files). ') +
+    _('tFolderAudit chỉ liệt kê – không đóng file, không ngắt phiên.</p>'));
+  if V.OpenOk then
+  begin
+    h.Add('<p>' + Format(_('<b>%d</b> file đang mở trong thư mục đang kiểm tra'), [Length(V.OpenFiles)]) +
+      IfThen(V.OpenOther > 0, Format(_(' · %d file khác trên máy chủ (ngoài phạm vi)'), [V.OpenOther])) + '</p>');
+    fo := V.OpenByFolder;
+    if Length(fo) > 0 then
+    begin
+      h.Add(_('<h3>Theo thư mục</h3><div class="tw"><table><thead><tr><th>Thư mục</th><th class="n">File</th><th class="n">Mở để ghi</th><th>Người dùng</th></tr></thead><tbody>'));
+      for i := 0 to High(fo) do
+        h.Add('<tr><td class="p">' + HtmlEsc(IfThen(fo[i].Folder = '.', _('(thư mục gốc)'), fo[i].Folder)) + '</td><td class="n">' + IntToStr(fo[i].Files) + '</td><td class="n">' +
+          IntToStr(fo[i].Writes) + '</td><td>' + HtmlEsc(fo[i].UserList) + '</td></tr>');
+      h.Add('</tbody></table></div>');
+      h.Add(_('<h3>Danh sách file</h3><div class="tw"><table><thead><tr><th>File</th><th>Người dùng</th><th>Chế độ mở</th><th class="n">Khoá</th></tr></thead><tbody>'));
+      for i := 0 to Min(High(V.OpenFiles), 2999) do
+        with V.OpenFiles[i] do
+          h.Add('<tr><td class="p">' + HtmlEsc(V.OpenRel(Path)) + '</td><td>' + HtmlEsc(User) + '</td><td>' +
+            HtmlEsc(OpenPermText(Perms)) + '</td><td class="n">' + IfThen(Locks > 0, IntToStr(Locks)) + '</td></tr>');
+      h.Add('</tbody></table></div>');
+    end;
+  end;
+  if Length(V.Sessions) > 0 then
+  begin
+    h.Add(_('<h3>Phiên kết nối SMB</h3><div class="tw"><table><thead><tr><th>Máy</th><th>Người dùng</th><th class="n">File mở</th><th class="n">Đã kết nối</th><th class="n">Không hoạt động</th></tr></thead><tbody>'));
+    for i := 0 to High(V.Sessions) do
+      with V.Sessions[i] do
+        h.Add('<tr><td>' + HtmlEsc(Client) + '</td><td>' + HtmlEsc(User) + IfThen(Guest, ' <span class="bad">Guest</span>') +
+          '</td><td class="n">' + IfThen(Opens >= 0, IntToStr(Opens)) + '</td><td class="n">' + DurText(Secs) +
+          '</td><td class="n">' + DurText(IdleSecs) + '</td></tr>');
+    h.Add('</tbody></table></div>');
+  end;
+  if Length(V.LockProcs) > 0 then
+  begin
+    h.Add(_('<h3>Ứng dụng trên máy này đang giữ file</h3><div class="tw"><table><thead><tr><th>Ứng dụng</th><th class="n">PID</th><th>Loại</th></tr></thead><tbody>'));
+    for i := 0 to High(V.LockProcs) do
+      with V.LockProcs[i] do
+        h.Add('<tr><td>' + HtmlEsc(App) + IfThen(Service <> '', ' <span class="small">(' + HtmlEsc(Service) + ')</span>') +
+          '</td><td class="n">' + IntToStr(Pid) + '</td><td>' + HtmlEsc(LockAppTypeText(AppType)) + '</td></tr>');
+    h.Add('</tbody></table></div>');
+  end;
+  h.Add('</section>');
 end;
 
 procedure VolSections(h: TStrings; V: TVolResult);
@@ -1144,6 +1759,7 @@ begin
       end;
     h.Add('</section>');
   end;
+  OpenSections(h, V);
   if Length(V.Msgs) > 0 then
   begin
     h.Add('<section class="card warn"><ul class="adv">');
@@ -1205,9 +1821,35 @@ begin
         h.Add(CsvField(_('Chia sẻ'), Sep) + Sep + CsvField(R.Shares[i].Name, Sep) + Sep + CsvField(e[k].Account, Sep) + Sep +
           CsvField(_('chia sẻ: ') + e[k].Share + ' · NTFS: ' + e[k].Ntfs + _(' · thực tế: ') + e[k].Eff, Sep));
     end;
+    for i := 0 to High(R.OpenFiles) do
+      h.Add(CsvField(_('File đang mở'), Sep) + Sep + CsvField(R.OpenRel(R.OpenFiles[i].Path), Sep) + Sep +
+        CsvField(R.OpenFiles[i].User, Sep) + Sep + CsvField(OpenPermText(R.OpenFiles[i].Perms), Sep));
+    for i := 0 to High(R.Sessions) do
+      h.Add(CsvField(_('Phiên SMB'), Sep) + Sep + CsvField(R.Sessions[i].Client, Sep) + Sep + CsvField(R.Sessions[i].User, Sep) +
+        Sep + CsvField(Format(_('%d file mở · không hoạt động %s'), [R.Sessions[i].Opens, DurText(R.Sessions[i].IdleSecs)]), Sep));
     for i := 0 to High(R.Notes) do
       h.Add(CsvField(_('Cần chú ý'), Sep) + Sep + CsvField(SecLevelName(R.Notes[i].Level), Sep) + Sep +
         CsvField(R.Notes[i].Title, Sep) + Sep + CsvField(R.Notes[i].Detail, Sep));
+    h[0] := #$EF#$BB#$BF + h[0];
+    h.SaveToFile(FileName);
+  finally
+    h.Free;
+  end;
+end;
+
+procedure WriteOpenCsv(R: TVolResult; const FileName: string; Sep: Char);
+var
+  h: TStringList;
+  i: Integer;
+begin
+  h := TStringList.Create;
+  try
+    h.Add(CsvField(_('File'), Sep) + Sep + CsvField(_('Đường dẫn trên máy chủ'), Sep) + Sep + CsvField(_('Người dùng'), Sep) + Sep +
+      CsvField(_('Chế độ mở'), Sep) + Sep + CsvField(_('Khoá'), Sep) + Sep + CsvField(_('Thời điểm'), Sep));
+    for i := 0 to High(R.OpenFiles) do
+      with R.OpenFiles[i] do
+        h.Add(CsvField(R.OpenRel(Path), Sep) + Sep + CsvField(Path, Sep) + Sep + CsvField(User, Sep) + Sep +
+          CsvField(OpenPermText(Perms), Sep) + Sep + IntToStr(Locks) + Sep + FormatDateTime('yyyy-mm-dd hh:nn:ss', R.When));
     h[0] := #$EF#$BB#$BF + h[0];
     h.SaveToFile(FileName);
   finally

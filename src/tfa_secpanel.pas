@@ -112,7 +112,11 @@ type
     BtnRun, BtnExport: TTfaButton;
     LblInfo, LblNotes, LblVols, LblShares, LblEff: TLabel;
     LvNotes, LvVols, LvShares, LvEff: TListView;
+    LvOpenDirs, LvOpen, LvSess, LvProcs: TListView;
     BotPanel: TPanel;
+    BotPages: TPageControl;
+    TsShares, TsOpen, TsSess, TsProcs: TTabSheet;
+    FOpenDirs: TOpenFolderArray;
     PopExport: TPopupMenu;
     Timer: TTimer;
     procedure BuildUI;
@@ -124,6 +128,8 @@ type
     procedure ExportHtmlClick(Sender: TObject);
     procedure ExportCsvClick(Sender: TObject);
     procedure ShareSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+    procedure OpenDirSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+    procedure FillOpen(const Folder: string);
     procedure NotesDraw(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState;
       var DefaultDraw: Boolean);
     procedure ShowResult;
@@ -133,6 +139,7 @@ type
     procedure Reset;
     procedure StopAndWait;
     procedure Activated;
+    procedure ShowOpenTab;
     property Result_: TVolResult read FR;
   end;
 
@@ -1019,17 +1026,67 @@ begin
   NewMi(PopExport, _('Báo cáo HTML (in / lưu PDF từ trình duyệt)…'), 'file-text', @ExportHtmlClick);
   NewMi(PopExport, _('Danh sách CSV (Excel)…'), 'sheet', @ExportCsvClick);
 
-  // dưới: chia sẻ | quyền thực tế
-  BotPanel := TPanel.Create(Self);
-  BotPanel.Parent := Self;
-  BotPanel.Align := alBottom;
-  BotPanel.Height := S(210);
-  BotPanel.BevelOuter := bvNone;
-  BotPanel.Color := clWhite;
+  // dưới: thẻ Chia sẻ & quyền thực tế | File đang mở | Phiên SMB | Ứng dụng giữ file
+  BotPages := TPageControl.Create(Self);
+  BotPages.Parent := Self;
+  BotPages.Align := alBottom;
+  BotPages.Height := S(240);
   sp := TSplitter.Create(Self);
   sp.Parent := Self;
   sp.Align := alBottom;
   sp.Height := S(5);
+  TsShares := BotPages.AddTabSheet;
+  TsShares.Caption := _('Chia sẻ && quyền thực tế');
+  TsOpen := BotPages.AddTabSheet;
+  TsOpen.Caption := _('File đang mở');
+  TsSess := BotPages.AddTabSheet;
+  TsSess.Caption := _('Phiên SMB');
+  TsProcs := BotPages.AddTabSheet;
+  TsProcs.Caption := _('Ứng dụng giữ file');
+  BotPanel := TPanel.Create(Self);
+  BotPanel.Parent := TsShares;
+  BotPanel.Align := alClient;
+  BotPanel.BevelOuter := bvNone;
+  BotPanel.Color := clWhite;
+  // File đang mở: theo thư mục | danh sách file
+  side := TPanel.Create(Self);
+  side.Parent := TsOpen;
+  side.Align := alLeft;
+  side.Width := S(430);
+  side.BevelOuter := bvNone;
+  side.Color := clWhite;
+  LvOpenDirs := MkLv(Self, side);
+  LvOpenDirs.Align := alClient;
+  AddCol(LvOpenDirs, _('Thư mục'), S(230));
+  AddCol(LvOpenDirs, _('File'), S(50), True);
+  AddCol(LvOpenDirs, _('Ghi'), S(46), True);
+  AddCol(LvOpenDirs, _('Người dùng'), S(200));
+  LvOpenDirs.OnSelectItem := @OpenDirSelect;
+  sp := TSplitter.Create(Self);
+  sp.Parent := TsOpen;
+  sp.Align := alLeft;
+  sp.Left := side.Width + 1;
+  sp.Width := S(5);
+  LvOpen := MkLv(Self, TsOpen);
+  LvOpen.Align := alClient;
+  AddCol(LvOpen, _('File'), S(360));
+  AddCol(LvOpen, _('Người dùng'), S(150));
+  AddCol(LvOpen, _('Chế độ mở'), S(110));
+  AddCol(LvOpen, _('Khoá'), S(56), True);
+  LvSess := MkLv(Self, TsSess);
+  LvSess.Align := alClient;
+  AddCol(LvSess, _('Máy'), S(180));
+  AddCol(LvSess, _('Người dùng'), S(200));
+  AddCol(LvSess, _('File mở'), S(70), True);
+  AddCol(LvSess, _('Đã kết nối'), S(130), True);
+  AddCol(LvSess, _('Không hoạt động'), S(140), True);
+  LvProcs := MkLv(Self, TsProcs);
+  LvProcs.Align := alClient;
+  AddCol(LvProcs, _('Ứng dụng'), S(300));
+  AddCol(LvProcs, 'PID', S(70), True);
+  AddCol(LvProcs, _('Dịch vụ'), S(140));
+  AddCol(LvProcs, _('Loại'), S(200));
+
   side := TPanel.Create(Self);
   side.Parent := BotPanel;
   side.Align := alLeft;
@@ -1061,7 +1118,7 @@ begin
   LvNotes := MkLv(Self, Self);
   LvNotes.Top := S(80);
   LvNotes.Align := alTop;
-  LvNotes.Height := S(150);
+  LvNotes.Height := S(124);
   AddCol(LvNotes, _('Mức'), S(96));
   AddCol(LvNotes, _('Mục'), S(110));
   AddCol(LvNotes, _('Phát hiện'), S(360));
@@ -1102,6 +1159,11 @@ procedure TVolPanel.Activated;
 begin
   if not FDone and (FThread = nil) then
     RunClick(nil);
+end;
+
+procedure TVolPanel.ShowOpenTab;
+begin
+  BotPages.ActivePage := TsOpen;
 end;
 
 procedure TVolPanel.RunClick(Sender: TObject);
@@ -1184,6 +1246,14 @@ begin
     LvVols.Items.Clear;
     LvShares.Items.Clear;
     LvEff.Items.Clear;
+    LvOpenDirs.Items.Clear;
+    LvOpen.Items.Clear;
+    LvSess.Items.Clear;
+    LvProcs.Items.Clear;
+    FOpenDirs := nil;
+    TsOpen.Caption := _('File đang mở');
+    TsSess.Caption := _('Phiên SMB');
+    TsProcs.Caption := _('Ứng dụng giữ file');
     if FR = nil then
     begin
       if FThread = nil then
@@ -1260,6 +1330,51 @@ begin
         it.SubItems.Add(IfThen(Users > 0, IntToStr(Users)));
         it.Data := Pointer(PtrInt(i));
       end;
+    // file đang mở
+    FOpenDirs := FR.OpenByFolder;
+    TsOpen.Caption := Format(_('File đang mở (%d)'), [Length(FR.OpenFiles)]);
+    it := LvOpenDirs.Items.Add;
+    it.Caption := _('(tất cả)');
+    it.SubItems.Add(IntToStr(Length(FR.OpenFiles)));
+    it.SubItems.Add('');
+    it.SubItems.Add(IfThen(not FR.OpenOk, _('không đọc được – cần quyền quản trị trên máy chủ'),
+      IfThen(FR.OpenOther > 0, Format(_('+ %d file ngoài phạm vi'), [FR.OpenOther]))));
+    it.Data := Pointer(PtrInt(-1));
+    for i := 0 to High(FOpenDirs) do
+    begin
+      it := LvOpenDirs.Items.Add;
+      it.Caption := IfThen(FOpenDirs[i].Folder = '.', _('(thư mục gốc)'), FOpenDirs[i].Folder);
+      it.SubItems.Add(IntToStr(FOpenDirs[i].Files));
+      it.SubItems.Add(IfThen(FOpenDirs[i].Writes > 0, IntToStr(FOpenDirs[i].Writes)));
+      it.SubItems.Add(FOpenDirs[i].UserList);
+      it.Data := Pointer(PtrInt(i));
+    end;
+    TsSess.Caption := Format(_('Phiên SMB (%d)'), [Length(FR.Sessions)]);
+    for i := 0 to High(FR.Sessions) do
+      with FR.Sessions[i] do
+      begin
+        it := LvSess.Items.Add;
+        it.Caption := Client;
+        it.SubItems.Add(User + IfThen(Guest, ' – Guest'));
+        it.SubItems.Add(IfThen(Opens >= 0, IntToStr(Opens)));
+        it.SubItems.Add(DurText(Secs));
+        it.SubItems.Add(DurText(IdleSecs));
+      end;
+    TsProcs.Caption := Format(_('Ứng dụng giữ file (%d)'), [Length(FR.LockProcs)]);
+    for i := 0 to High(FR.LockProcs) do
+      with FR.LockProcs[i] do
+      begin
+        it := LvProcs.Items.Add;
+        it.Caption := App;
+        it.SubItems.Add(IntToStr(Pid));
+        it.SubItems.Add(Service);
+        it.SubItems.Add(LockAppTypeText(AppType));
+      end;
+    if (FR.Server <> '') and (Length(FR.LockProcs) = 0) then
+    begin
+      it := LvProcs.Items.Add;
+      it.Caption := _('Chỉ kiểm tra được trên máy chứa thư mục (xem File đang mở để biết ai mở qua mạng)');
+    end;
   finally
     LvNotes.Items.EndUpdate;
     LvVols.Items.EndUpdate;
@@ -1272,6 +1387,54 @@ begin
       ShareSelect(LvShares, LvShares.Items[i], True);
       Break;
     end;
+  FillOpen('');
+end;
+
+procedure TVolPanel.FillOpen(const Folder: string);
+var
+  i: Integer;
+  it: TListItem;
+  rel, d: string;
+begin
+  LvOpen.Items.BeginUpdate;
+  try
+    LvOpen.Items.Clear;
+    if FR = nil then
+      Exit;
+    for i := 0 to High(FR.OpenFiles) do
+      with FR.OpenFiles[i] do
+      begin
+        rel := FR.OpenRel(Path);
+        if Folder <> '' then
+        begin
+          d := Copy(rel, 1, Max(0, LastDelimiter('\', rel) - 1));
+          if d = '' then
+            d := '.';
+          if not SameText(d, Folder) then
+            Continue;
+        end;
+        it := LvOpen.Items.Add;
+        it.Caption := rel;
+        it.SubItems.Add(User);
+        it.SubItems.Add(OpenPermText(Perms));
+        it.SubItems.Add(IfThen(Locks > 0, IntToStr(Locks)));
+      end;
+  finally
+    LvOpen.Items.EndUpdate;
+  end;
+end;
+
+procedure TVolPanel.OpenDirSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
+var
+  k: PtrInt;
+begin
+  if not Selected or (Item = nil) or (FR = nil) then
+    Exit;
+  k := PtrInt(Item.Data);
+  if (k >= 0) and (k <= High(FOpenDirs)) then
+    FillOpen(FOpenDirs[k].Folder)
+  else
+    FillOpen('');
 end;
 
 procedure TVolPanel.ShareSelect(Sender: TObject; Item: TListItem; Selected: Boolean);

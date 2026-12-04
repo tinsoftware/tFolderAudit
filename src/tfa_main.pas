@@ -1229,10 +1229,12 @@ begin
     if d = 'securitydeep' then
       SecPanel.RunDeep;
   end
-  else if d = 'volume' then
+  else if (d = 'volume') or (d = 'volopen') then
   begin
     Pages.ActivePage := TsVol;
     VolPanel.Activated;
+    if d = 'volopen' then
+      VolPanel.ShowOpenTab;
   end
   else if d = 'mkdir' then
   begin

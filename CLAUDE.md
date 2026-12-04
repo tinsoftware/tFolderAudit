@@ -100,7 +100,7 @@
 
 ## Kiểm tra
 
-- Linux: `lazbuild --ws=gtk2 tfa.lpi`; chạy thử giao diện `xvfb-run` + `TFA_DEMO=units|files|types|ages|dup|perm|security|securitydeep|volume|mkdir|export|profiles|about`
+- Linux: `lazbuild --ws=gtk2 tfa.lpi`; chạy thử giao diện `xvfb-run` + `TFA_DEMO=units|files|types|ages|dup|perm|security|securitydeep|volume|volopen|mkdir|export|profiles|about`
   (quét xong tự mở thẻ / hộp thoại để chụp ảnh).
 - Windows (build chéo): `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi`; bản dòng lệnh
   `fpc -Twin64 -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr`.

@@ -285,6 +285,15 @@ jobs:
           if (@(Get-ChildItem out/BM -Recurse -Force -File).Count -ne $before) { throw 'Bảo mật: không được thay đổi file' }
           $t = Get-Content out/BM.html -Raw -Encoding utf8
           foreach ($k in 'Báo cáo bảo mật', 'BitLocker', 'Shadow Copy', 'Dung lượng theo chủ sở hữu') { if ($t -notmatch [regex]::Escape($k)) { throw "Bảo mật HTML thiếu: $k" } }
+          # File đang mở: giữ một file bằng PowerShell → Restart Manager phải thấy; CSV file đang mở phải có
+          $fs = [IO.File]::Open("$PWD/out/BM/Chung/ghichu.txt", 'Open', 'Read', 'None')
+          ./bin/tFolderAudit-cli.exe --lang vi --scan out/BM --sec-html out/BM2.html --open-csv out/BM_open.csv --no-history
+          $code = $LASTEXITCODE
+          $fs.Close()
+          if ($code -ne 0) { throw "--open-csv mã thoát $code" }
+          if (-not (Test-Path out/BM_open.csv)) { throw 'Thiếu out/BM_open.csv' }
+          $t = Get-Content out/BM2.html -Raw -Encoding utf8
+          if ($t -notmatch 'Ứng dụng trên máy này đang giữ file') { throw 'Restart Manager không thấy PowerShell giữ file' }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit

@@ -347,6 +347,7 @@ begin
   Say(_('  --sec-deep          kiểm tra sâu: luồng dữ liệu phụ (ADS), người dùng & tác nhân khôi phục EFS, desktop.ini,'));
   Say(_('                      chủ sở hữu file (đọc thêm đĩa – chậm hơn)'));
   Say(_('  --no-volume         không kiểm tra ổ đĩa & chia sẻ'));
+  Say(_('  --open-csv <file>   danh sách file đang mở trong thư mục (ai mở, chế độ đọc / ghi) – chỉ liệt kê, không đóng file'));
   Say('');
   Say(_('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):'));
   Say(_('  tFolderAudit.exe --perm <thư mục> --html <file> [--xlsx <file>] [--csv <file>] [tuỳ chọn]'));
@@ -588,9 +589,28 @@ begin
   end;
 end;
 
+procedure RunOpenCli(const Root, OutCsv: string);
+var
+  vr: TVolResult;
+begin
+  Say(_('Đang đọc file đang mở…'));
+  if GetEnvironmentVariable('TFA_DEMO_VOL') <> '' then
+    vr := DemoVolumes(Root)
+  else
+    vr := CheckVolumes(Root, nil);
+  try
+    Say(Format(_('File đang mở: %d trong thư mục · %d phiên SMB'), [Length(vr.OpenFiles), Length(vr.Sessions)]));
+    ForceDirectories(ExtractFileDir(ExpandFileName(OutCsv)));
+    WriteOpenCsv(vr, OutCsv);
+    Say('  → ' + OutCsv);
+  finally
+    vr.Free;
+  end;
+end;
+
 function RunCli: Integer;
 var
-  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv: string;
+  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv: string;
   opt: TScanOptions;
   job: TScanJob;
   profiles: TProfileList;
@@ -672,10 +692,11 @@ begin
     ArgValue('--dup-csv', dupCsv);
     ArgValue('--sec-html', secHtml);
     ArgValue('--sec-csv', secCsv);
+    ArgValue('--open-csv', openCsv);
     if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') and (secHtml = '') and
-      (secCsv = '') then
+      (secCsv = '') and (openCsv = '') then
     begin
-      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --dup-html, --dup-csv, --sec-html, --sec-csv'));
+      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv'));
       Exit(2);
     end;
     if prof = '' then
@@ -842,6 +863,8 @@ begin
             if (secHtml <> '') or (secCsv <> '') then
               if RunSecCli(root, secHtml, secCsv) <> 0 then
                 Result := 2;
+            if openCsv <> '' then
+              RunOpenCli(root.Name, ExpandOutName(openCsv, path));
           finally
             sayer.Free;
           end;

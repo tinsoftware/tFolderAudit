@@ -259,7 +259,17 @@ không có mật khẩu khôi phục) · **Shadow Copy / VSS** (số bản, cũ 
 **chia sẻ SMB** (`NetShareEnum` mức 502) và **quyền thực tế = chặt hơn giữa quyền chia sẻ và quyền NTFS** ở gốc chia sẻ
 (cảnh báo Guests / Anonymous, chia sẻ không có DACL, mọi người dùng sửa / xoá được ở gốc chia sẻ, chia sẻ ẩn `$`).
 
-Xuất HTML (in / lưu PDF từ trình duyệt) và CSV. Dòng lệnh: `--scan <thư mục> --sec-html <file> [--sec-csv <file>] [--sec-deep] [--no-volume]`.
+**File đang mở** (thẻ con của Ổ đĩa & chia sẻ – chỉ liệt kê, **không đóng file, không ngắt phiên**):
+- **File đang mở qua mạng** (`NetFileEnum` mức 3 – cùng nguồn với *Computer Management › Shared Folders › Open Files*):
+  file nào trong thư mục đang kiểm tra đang mở, ai mở, chế độ đọc / ghi / tạo, số khoá; gom **theo thư mục**
+  (chọn thư mục để lọc danh sách file). Thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó; file ngoài phạm vi chỉ đếm.
+- **Phiên SMB** (`NetSessionEnum` mức 502 / 10): máy, người dùng, số file mở, thời gian kết nối / không hoạt động –
+  cảnh báo phiên Guest và phiên rảnh ≥ 8 giờ nhưng còn giữ file.
+- **Ứng dụng trên máy đang giữ file** (Restart Manager `RmGetList`, tối đa 5.000 file đầu của thư mục): Word, Excel,
+  dịch vụ… đang giữ file – chỉ với thư mục trên chính máy đang chạy.
+- Cần quyền quản trị trên máy chủ (Administrators / Server Operators). Dòng lệnh: `--open-csv <file>`.
+
+Xuất HTML (in / lưu PDF từ trình duyệt) và CSV. Dòng lệnh: `--scan <thư mục> --sec-html <file> [--sec-csv <file>] [--sec-deep] [--no-volume] [--open-csv <file>]`.
 
 ## Phím tắt
 
@@ -287,7 +297,7 @@ File trùng lặp (chỉ báo cáo): `--dup-html <file>` `--dup-csv <file>` `--d
 `--dup-keep oldest|newest|shortest|<thư mục ưu tiên>` `--no-dup-cache` – dùng cùng `--scan`, có thể không cần `--html` / `--pdf`.
 Tạo thư mục (TaoThuMuc – chỉ tạo mới): `--mkdirs <tên mẫu | file mẫu>` `--root <thư mục gốc>` `--data <csv>` `--dry-run`
 `--no-accent` `--no-header` – thiếu mẫu thì in danh sách mẫu đã lưu.
-Bảo mật & tuân thủ (chỉ đọc): `--sec-html <file>` `--sec-csv <file>` `--sec-deep` (ADS, EFS, desktop.ini, chủ sở hữu) `--no-volume`.
+Bảo mật & tuân thủ (chỉ đọc): `--sec-html <file>` `--sec-csv <file>` `--sec-deep` (ADS, EFS, desktop.ini, chủ sở hữu) `--no-volume` · `--open-csv <file>` (file đang mở).
 Tách theo nhóm dữ liệu: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
@@ -352,7 +362,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
   `tFolderAudit-win64.zip` (link `releases/latest/download/…` luôn trỏ bản mới nhất).
 - Tài nguyên (biểu tượng Lucide, logo, phông) đóng gói sẵn trong `assets/tfa_assets.res`; dựng lại bằng
   `scripts/build-assets.sh` (cần python3 + cairosvg + pillow, npm, lazres).
-- Ảnh giao diện tự động: biến môi trường `TFA_DEMO=units|files|types|ages|denied|dup|perm|security|securitydeep|volume|mkdir|export|profiles|about` – quét xong tự mở thẻ / hộp thoại.
+- Ảnh giao diện tự động: biến môi trường `TFA_DEMO=units|files|types|ages|denied|dup|perm|security|securitydeep|volume|volopen|mkdir|export|profiles|about` – quét xong tự mở thẻ / hộp thoại.
 
 ## Cấu trúc
 
@@ -376,7 +386,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_dupact.pas`, `src/tfa_dupwarn.pas`, `src/tfa_duppanel.pas` | Xử lý bản thừa (cách ly + hoàn tác, Thùng rác, hard link, xoá; nhật ký) · hộp thoại cảnh báo nghiêm trọng · thẻ Trùng lặp |
 | `src/tfa_mkdir.pas`, `src/tfa_mkpanel.pas` | TaoThuMuc: mẫu cấu trúc + danh sách → kế hoạch (biến, lặp, điều kiện, sắp xếp, chuẩn hoá tên Windows), tạo, nhật ký, hoàn tác · thẻ Tạo thư mục |
 | `src/tfa_sec.pas` | Bảo mật (chỉ đọc): kiểm tra nhanh từ mô hình (ransomware, EFS, CLSID, ẩn, đường dẫn dài, tên lỗi, liên kết, nén, mây) · kiểm tra sâu (ADS, EFS user/DRA, desktop.ini, chủ sở hữu) · CSV |
-| `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền thực tế chia sẻ × NTFS · báo cáo HTML / CSV |
+| `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền thực tế chia sẻ × NTFS, file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |
 | `src/tfa_secpanel.pas` | Thẻ Bảo mật · thẻ Ổ đĩa & chia sẻ |
 | `src/tfa_promo.pas` | Ô giới thiệu app khác của tinsoftware (góc phải thanh trạng thái; logo ở `assets/brand/apps/`) |
 | `src/tfa_ui.pas`, `src/tfa_brand.pas` | Thương hiệu tinsoftware: màu, phông, biểu tượng Lucide, nút, thanh đầu |
