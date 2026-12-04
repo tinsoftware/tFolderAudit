@@ -220,6 +220,12 @@ bọc, chưa dịch hoặc quên sinh lại file).
 - Quét hoàn toàn trên máy, **không gửi** tên file, đường dẫn hay báo cáo lên mạng. Báo cáo HTML chỉ tải phông từ Google Fonts
   khi mở (không có mạng thì dùng phông hệ thống).
 
+## Ứng dụng khác của tinsoftware
+
+Góc phải thanh trạng thái có ô nhỏ giới thiệu app khác của tinsoftware (hiện là **tVideoAuto** – tải video HD & tự ghi livestream).
+Bấm để mở trang giới thiệu trên trình duyệt; tFolderAudit không gửi dữ liệu gì. Không muốn thấy: chuột phải ô (hoặc thanh trạng thái)
+› *Ẩn ô giới thiệu app* – bật lại cũng bằng chuột phải thanh trạng thái.
+
 ## Build
 
 Cần Lazarus 3.x (kèm FPC 3.2.2, gói `laz.virtualtreeview_package` có sẵn trong Lazarus).
@@ -257,6 +263,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_main.pas` | Cửa sổ chính |
 | `src/tfa_shellmenu.pas` | Menu chuột phải (mục riêng + menu Windows qua `IContextMenu`) |
 | `src/tfa_exportform.pas`, `src/tfa_profileform.pas`, `src/tfa_aboutform.pas` | Hộp thoại |
+| `src/tfa_promo.pas` | Ô giới thiệu app khác của tinsoftware (góc phải thanh trạng thái; logo ở `assets/brand/apps/`) |
 | `src/tfa_ui.pas`, `src/tfa_brand.pas` | Thương hiệu tinsoftware: màu, phông, biểu tượng Lucide, nút, thanh đầu |
 | `src/tfa_sys.pas` | Quyền Admin, ổ đĩa, Thùng rác, Explorer / CMD |
 | `src/tfa_cli.pas` | Chế độ dòng lệnh |

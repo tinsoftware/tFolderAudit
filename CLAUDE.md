@@ -50,6 +50,10 @@
   nhờ bộ nhớ đệm `ComboCacheBegin/End` trong `tfa_report` (báo cáo đầy đủ dựng trước, các phần lọc lại bằng `ScopeCombo`).
   Hồ sơ lưu `SplitBy` / `SplitSummary` / `SplitOneFile`; tên file `{unit}`. Một file: `WritePdfReportBook` (`TPdfOut.Parts`,
   `Build` = `BuildBody` tổng quan + mục lục, rồi `BuildBody` từng phần sang trang mới, số trang điền ngược) · `WriteHtmlReportBook` (`GenHtml` theo phần).
+- **Ô giới thiệu app tinsoftware** (góc phải thanh trạng thái – quy ước chung app PC trong TS-SKILL): `tfa_promo` (`TPromoSlot`,
+  danh sách `SISTER_APPS`: khoá logo, tên thật, câu giới thiệu VI/EN, link). Logo `assets/brand/apps/<khoá>.svg` → tài nguyên
+  `APP_<KHOÁ>_<cỡ>` (`scripts/build-assets.sh`). Không tự giới thiệu chính mình; nhiều app thì xoay vòng 30 giây;
+  chuột phải thanh trạng thái ẩn / hiện (`[app] ShowPromo`). Chỉ mở link khi bấm – không gửi dữ liệu.
 - Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã

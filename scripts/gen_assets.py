@@ -82,6 +82,16 @@ def write_ico(path, src_svg, sizes):
         body += data
     open(path, 'wb').write(out + body)
 
+# logo các app tinsoftware khác (ô giới thiệu ở thanh trạng thái – tfa_promo): assets/brand/apps/<khoá>.svg → APP_<KHOÁ>_<cỡ>
+APPS = os.path.join(ASSETS, 'brand', 'apps')
+for f in sorted(os.listdir(APPS)):
+    if f.endswith('.svg'):
+        key = f[:-4].upper()
+        for s in (16, 20, 24, 32, 40):
+            fn = os.path.join(OUT, 'app_%s_%d.png' % (key.lower(), s))
+            cairosvg.svg2png(url=os.path.join(APPS, f), write_to=fn, output_width=s, output_height=s)
+            entries.append((fn, 'APP_%s_%d' % (key, s)))
+
 write_ico(os.path.join(ASSETS, 'brand', 'tfa.ico'), logo, [16, 20, 24, 32, 40, 48, 64, 128, 256])
 
 fonts = os.path.join(ASSETS, 'fonts')

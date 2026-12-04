@@ -109,6 +109,7 @@ type
     PermLdap, PermAdmins: Boolean;
     PermHead: TReportHead;  // thông tin đầu / cuối báo cáo phân quyền (gồm Báo cáo sạch)
     UiZoom: Integer;        // cỡ chữ & giao diện (%), mặc định 110
+    ShowPromo: Boolean;     // ô giới thiệu app khác của tinsoftware ở thanh trạng thái (tfa_promo)
     Lang: string;           // ngôn ngữ giao diện & báo cáo: auto (theo Windows) | vi | en | mã có file .po
     History: Boolean;       // lưu lịch sử quét trên máy để so sánh giữa các lần quét
     constructor Create;
@@ -647,6 +648,7 @@ begin
   PermHead.Title := _('Ma trận phân quyền thư mục');
   History := True;
   UiZoom := 110;
+  ShowPromo := True;
   Lang := 'auto';
 end;
 
@@ -682,6 +684,7 @@ begin
     WinMax := ini.ReadBool('window', 'Max', WinMax);
     History := ini.ReadBool('app', 'History', History);
     UiZoom := ini.ReadInteger('app', 'UiZoom', UiZoom);
+    ShowPromo := ini.ReadBool('app', 'ShowPromo', ShowPromo);
     Lang := ini.ReadString('app', 'Lang', Lang);
     if (UiZoom < 80) or (UiZoom > 200) then
       UiZoom := 110;
@@ -747,6 +750,7 @@ begin
       ini.WriteBool('window', 'Max', WinMax);
       ini.WriteBool('app', 'History', History);
       ini.WriteInteger('app', 'UiZoom', UiZoom);
+      ini.WriteBool('app', 'ShowPromo', ShowPromo);
       ini.WriteString('app', 'Lang', Lang);
       ini.WriteInteger('perm', 'Depth', PermDepth);
       ini.WriteString('perm', 'DepthAt', PermDepthAt);

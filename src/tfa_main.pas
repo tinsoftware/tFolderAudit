@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -77,6 +77,7 @@ type
     Tree, LvFiles, LvTypes, LvAges, LvDenied: TLazVirtualStringTree;
     StatusBar: TPanel;
     LblStatus: TLabel;
+    Promo: TPromoSlot;
     Prog: TProgressBar;
     Timer, CheckTimer: TTimer;
     TreeImages, TabImages: TImageList;
@@ -88,6 +89,8 @@ type
     procedure LayoutTool(Sender: TObject);
     procedure LayoutInfo(Sender: TObject);
     procedure LayoutStatus(Sender: TObject);
+    procedure PromoHide(Sender: TObject);
+    procedure PromoShowClick(Sender: TObject);
     procedure UpdateAdminButton;
     // quét
     procedure StartScan(const APath: string);
@@ -545,6 +548,14 @@ begin
   Prog.Style := pbstMarquee;
   Prog.Visible := False;
 
+  // ô giới thiệu app khác của tinsoftware (góc phải) – chuột phải để ẩn; chuột phải thanh trạng thái để hiện lại
+  Promo := TPromoSlot.Create(Self);
+  Promo.Parent := StatusBar;
+  Promo.OnHideRequest := @PromoHide;
+  Promo.Visible := FSettings.ShowPromo and Promo.HasApps;
+  StatusBar.PopupMenu := TPopupMenu.Create(Self);
+  StatusBar.PopupMenu.Items.Add(NewItem(_('Hiện ô giới thiệu app tinsoftware'), 0, False, True, @PromoShowClick, 0, ''));
+
   // ---------- các thẻ ----------
   Pages := TPageControl.Create(Self);
   Pages.Parent := Self;
@@ -867,9 +878,33 @@ begin
 end;
 
 procedure TMainForm.LayoutStatus(Sender: TObject);
+var
+  pw: Integer;
 begin
-  Prog.SetBounds(StatusBar.Width - S(190), S(7), S(176), S(14));
-  LblStatus.SetBounds(S(14), (StatusBar.Height - LblStatus.Height) div 2, StatusBar.Width - S(220), LblStatus.Height);
+  pw := 0;
+  if (Promo <> nil) and Promo.Visible then
+  begin
+    pw := Promo.PreferredWidth(Max(S(200), StatusBar.Width div 3));
+    Promo.SetBounds(StatusBar.Width - pw, 0, pw, StatusBar.Height);
+  end;
+  Prog.SetBounds(StatusBar.Width - pw - S(190), S(7), S(176), S(14));
+  LblStatus.SetBounds(S(14), (StatusBar.Height - LblStatus.Height) div 2, StatusBar.Width - pw - S(220), LblStatus.Height);
+end;
+
+procedure TMainForm.PromoHide(Sender: TObject);
+begin
+  Promo.Visible := False;
+  FSettings.ShowPromo := False;
+  FSettings.Save;
+  LayoutStatus(nil);
+end;
+
+procedure TMainForm.PromoShowClick(Sender: TObject);
+begin
+  Promo.Visible := Promo.HasApps;
+  FSettings.ShowPromo := True;
+  FSettings.Save;
+  LayoutStatus(nil);
 end;
 
 procedure TMainForm.FormShowHandler(Sender: TObject);
