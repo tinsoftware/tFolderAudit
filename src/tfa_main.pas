@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -61,8 +61,9 @@ type
     LblSum, LblSum2: TLabel;
     Usage: TTfaUsageBar;
     Pages: TPageControl;
-    TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsPerm: TTabSheet;
+    TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsDup, TsPerm: TTabSheet;
     PermPanel: TPermPanel;
+    DupPanel: TDupPanel;
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
     UnitsBar: TPanel;
     CbUnitProf: TComboBox;
@@ -90,6 +91,9 @@ type
     procedure LayoutInfo(Sender: TObject);
     procedure LayoutStatus(Sender: TObject);
     procedure PromoHide(Sender: TObject);
+    function DupRoot: TDirNode;
+    function DupUnits: TUnitRowArray;
+    procedure DupModelChanged(Sender: TObject);
     procedure PromoShowClick(Sender: TObject);
     procedure UpdateAdminButton;
     // quét
@@ -192,7 +196,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform;
+  Math, StrUtils, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn;
 
 const
   // ảnh trong cây
@@ -250,6 +254,8 @@ begin
   CheckTimer.Enabled := False;
   FreeAndNil(FJob);
   FreeAndNil(FRescanJob);
+  if DupPanel <> nil then
+    DupPanel.Reset;
   ClearLists;
   Tree.Clear;
   FreeAndNil(FRoot);
@@ -349,6 +355,7 @@ begin
   AddIconToList(TabImages, 'calendar-clock', 'D'); // 3
   AddIconToList(TabImages, 'triangle-alert', 'D'); // 4
   AddIconToList(TabImages, 'shield-check', 'D');   // 5
+  AddIconToList(TabImages, 'copy', 'D');           // 6 trùng lặp
   AddIconToList(TabImages, 'building-2', 'D');     // 6
 
   // ---------- thanh đầu ----------
@@ -583,6 +590,9 @@ begin
   TsDenied := Pages.AddTabSheet;
   TsDenied.Caption := _('Không đọc được');
   TsDenied.ImageIndex := 4;
+  TsDup := Pages.AddTabSheet;
+  TsDup.Caption := _('Trùng lặp');
+  TsDup.ImageIndex := 6;
   TsPerm := Pages.AddTabSheet;
   TsPerm.Caption := _('Phân quyền');
   TsPerm.ImageIndex := 5;
@@ -766,6 +776,10 @@ begin
   PermPanel := TPermPanel.CreatePanel(Self, FSettings, @PermRoot);
   PermPanel.Parent := TsPerm;
   PermPanel.Align := alClient;
+
+  // thẻ trùng lặp (TrungLap) – unit riêng tfa_duppanel
+  DupPanel := TDupPanel.CreatePanel(Self, TsDup, FSettings, @DupRoot, @DupUnits);
+  DupPanel.OnModelChanged := @DupModelChanged;
 
   Pages.ActivePage := TsTree;
 
@@ -974,6 +988,8 @@ begin
     FSettings.WinHeight := Height;
   end;
   FSettings.LastPath := CbPath.Text;
+  if DupPanel <> nil then
+    DupPanel.StopAndWait;
   if PermPanel <> nil then
     PermPanel.StopAndWait;
   FSettings.Save;
@@ -1009,6 +1025,8 @@ end;
 
 procedure TMainForm.ClearResults;
 begin
+  if DupPanel <> nil then
+    DupPanel.Reset;   // kết quả trùng lặp trỏ vào mô hình cũ
   ClearLists;
   Tree.Clear;
   FreeAndNil(FRoot);
@@ -1149,6 +1167,16 @@ begin
   else if d = 'types' then Pages.ActivePage := TsTypes
   else if d = 'ages' then Pages.ActivePage := TsAges
   else if d = 'denied' then Pages.ActivePage := TsDenied
+  else if (d = 'dup') or (d = 'dupwarn') then
+  begin
+    Pages.ActivePage := TsDup;
+    DupPanel.Run;
+    if d = 'dupwarn' then
+    begin
+      r := 'D:	FolderAudit-CachLy';
+      ConfirmDupAction(Self, 2, 3, 4900000, r, PermRoot);
+    end;
+  end
   else if (d = 'perm') or (d = 'permexport') then
   begin
     Pages.ActivePage := TsPerm;
@@ -1223,6 +1251,27 @@ begin
   TsFiles.Caption := Format(_('File lớn nhất (%s)'), [FmtInt(Length(FTopRefs))]);
   TsDenied.Caption := Format(_('Không đọc được (%s)'), [FmtInt(FDenied.Count)]);
   RefreshUnits;
+  if DupPanel <> nil then
+    DupPanel.ModelRefreshed;
+end;
+
+function TMainForm.DupRoot: TDirNode;
+begin
+  if (FJob <> nil) or (FRescanJob <> nil) then
+    Result := nil   // đang quét
+  else
+    Result := FRoot;
+end;
+
+function TMainForm.DupUnits: TUnitRowArray;
+begin
+  Result := FUnits;
+end;
+
+procedure TMainForm.DupModelChanged(Sender: TObject);
+begin
+  // thẻ Trùng lặp vừa dời / xoá file → dựng lại cây & số liệu
+  FillResults;
 end;
 
 procedure TMainForm.UpdateSummary;
@@ -2236,6 +2285,8 @@ begin
       else if d.Parent <> nil then
       begin
         RemoveTreeNodesFor(nkDir, d, -1);
+        if DupPanel <> nil then
+          DupPanel.Reset;
         d.Parent.RemoveChildDir(d);
         Inc(removed);
       end;
@@ -2304,6 +2355,8 @@ begin
   if vn <> nil then
     Tree.DeleteChildren(vn, True);
   src := FRescanJob.Root;
+  if DupPanel <> nil then
+    DupPanel.Reset;
   FRescanTarget.TakeContentFrom(src);
   FreeAndNil(FRescanJob);
   if vn <> nil then

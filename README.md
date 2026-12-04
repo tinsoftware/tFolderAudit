@@ -164,6 +164,37 @@ Sắp tới: PDF, quyền Share (`NetShareGetInfo`), tra một người, nhiều
 - Tắt tra AD: bỏ chọn *Tra Active Directory* (giao diện) hoặc `--no-ldap` – khi đó chỉ mở nhóm cục bộ.
 
 
+## Giai đoạn 3 – File trùng lặp (TrungLap)
+
+Thẻ **Trùng lặp**: tìm file **trùng chính xác** – nội dung giống nhau từng byte, không xét tên hay ngày sửa – trong kết quả quét.
+
+- **Cách tìm** (đọc đĩa ít nhất): cùng kích thước (lấy từ lần quét, chưa đọc gì) → mã băm 64 KB đầu + giữa + cuối →
+  mã băm **xxHash64** toàn bộ file. Có **bộ nhớ đệm mã băm** (đường dẫn + kích thước + ngày sửa) – lần sau chỉ băm file đã đổi.
+- **Không tính nhầm**: hard link (cùng File ID – một file trên đĩa) không là trùng; file **chỉ có trên mây**
+  (OneDrive / SharePoint chưa tải về) bỏ qua để không kéo dữ liệu về; file hệ thống bỏ qua; ổ bật *Data Deduplication*
+  được ghi chú.
+- Mặc định bỏ file **< 500 KB** (đổi được), lọc theo loại file (video, ảnh, âm thanh, tài liệu, nén & sao lưu…).
+- **Dung lượng lãng phí** của nhóm = (số bản − 1) × kích thước, xem **theo đơn vị báo cáo** (phòng nào giữ bản thừa)
+  và theo loại file; đánh dấu nhóm nằm ở nhiều đơn vị.
+- **Bản giữ lại** theo quy tắc: cũ nhất (bản gốc – mặc định) · mới nhất · đường dẫn ngắn nhất · trong thư mục ưu tiên;
+  tên kiểu "Copy", "(1)", "Bản sao" luôn bị ưu tiên thấp. Chuột phải › *Giữ lại bản này* để chọn tay.
+- **Xuất báo cáo**: HTML (in / lưu PDF từ trình duyệt) và CSV đủ mọi nhóm. Dòng lệnh: `--dup-html`, `--dup-csv`.
+
+**Xử lý bản thừa** – mặc định **chỉ báo cáo** (bậc 1), không đụng tới file. Nút *Xử lý…* (chỉ các bản thừa đã tích chọn –
+mặc định không tích sẵn bản nào), mỗi bậc có hộp thoại **cảnh báo nghiêm trọng** ghi rõ hậu quả, phải tích xác nhận:
+
+| Bậc | Thao tác | Ghi chú |
+|---|---|---|
+| 2 | Dời vào **thư mục cách ly** | giữ cấu trúc thư mục, **hoàn tác được** bằng nhật ký `_tFolderAudit-cach-ly.csv`; nên đặt cùng ổ (giữ quyền NTFS) |
+| 3 | Chuyển vào **Thùng rác** | chỉ ổ trên máy – ổ mạng không có Thùng rác |
+| 4 | Thay bằng **hard link** | cùng ổ NTFS; sửa một nơi là đổi mọi nơi, quyền NTFS thành một – **không khuyên dùng** cho tài liệu; phải gõ số file để xác nhận |
+| 5 | **Xoá vĩnh viễn** | không khôi phục được; phải gõ số file để xác nhận |
+
+Ngay trước khi xử lý, tFolderAudit **băm lại** bản giữ lại và từng bản thừa: file đã đổi, đang khoá, file hệ thống,
+thư mục Windows / Program Files được bỏ qua; bản giữ lại không bao giờ bị đụng tới; không vượt quyền (thiếu quyền → bỏ qua).
+Mọi thao tác ghi nhật ký CSV ở `dup-log\` (cạnh cài đặt). Dòng lệnh **không** xoá / dời file.
+Giai đoạn sau: ảnh / video / âm thanh **gần giống** (khác cỡ, khác chất lượng nén).
+
 ## Phím tắt
 
 F5 quét (đang chọn thư mục con → quét lại nhánh) · Esc dừng · Del / Shift+Del xoá · Enter mở · Ctrl+C sao chép đường dẫn ·
@@ -175,6 +206,7 @@ Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải.
 tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"
 tFolderAudit-cli.exe --scan D:\ --html "D:\BaoCao\{host}_{name}_{date}.html" --csv "D:\BaoCao\{name}.csv" --exclude "node_modules;.git"
 tFolderAudit-cli.exe --scan "\\fs01\Data" --units "Ke toan;Kinh doanh\*;Du an\2026\*" --pdf "D:\BaoCao\{name}_phongban.pdf" --csv "D:\BaoCao\{name}.csv"
+tFolderAudit-cli.exe --scan "\\fs01\Data" --units "Ke toan;Kinh doanh" --dup-html "D:\BaoCao\TrungLap_{name}_{date}.html" --dup-csv "D:\BaoCao\TrungLap_{name}.csv"
 tFolderAudit-cli.exe --list-profiles
 tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --depth-at "Ke toan=4" --usermap users.csv --html "D:\BaoCao\phanquyen_{name}_{date}.html" --xlsx "D:\BaoCao\phanquyen_{name}_{date}.xlsx" --csv "D:\BaoCao\phanquyen.csv"
 ```
@@ -183,6 +215,8 @@ Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--skip-dirs` `--skip-u
 Cách xem / hồ sơ: `--perm-profile <tên>` `--user-sort account|name` `--folder-sort az|za` `--hide-cols name;dept;note`
 `--hide-users` `--hide-dirs` `--omit legend;includes;groups;changes;risks;details;data`.
 Báo cáo kết hợp: `--scan <thư mục> --units "…" --with-perm [--perm-depth 2] [--perm-profile <tên>]`.
+File trùng lặp (chỉ báo cáo): `--dup-html <file>` `--dup-csv <file>` `--dup-min 500KB` `--dup-types video;image;audio;doc;archive…`
+`--dup-keep oldest|newest|shortest|<thư mục ưu tiên>` `--no-dup-cache` – dùng cùng `--scan`, có thể không cần `--html` / `--pdf`.
 Tách theo đơn vị: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
@@ -217,6 +251,8 @@ bọc, chưa dịch hoặc quên sinh lại file).
 
 - Nếu thư mục chứa exe ghi được (và không nằm trong Program Files): cài đặt `tFolderAudit.ini` + hồ sơ `profiles\*.ini`
   lưu **ngay cạnh exe** (mang theo USB được). Ngược lại lưu ở `%APPDATA%\tinsoftware\tFolderAudit`.
+- Thẻ Trùng lặp lưu **bộ nhớ đệm mã băm** `dupcache.tsv` (đường dẫn, kích thước, ngày sửa, mã băm) và **nhật ký xử lý**
+  `dup-log\*.csv` cùng chỗ với cài đặt – chỉ trên máy; xoá được bất cứ lúc nào (tắt bộ nhớ đệm: `[dup] Cache=0` hoặc `--no-dup-cache`).
 - Quét hoàn toàn trên máy, **không gửi** tên file, đường dẫn hay báo cáo lên mạng. Báo cáo HTML chỉ tải phông từ Google Fonts
   khi mở (không có mạng thì dùng phông hệ thống).
 
@@ -263,6 +299,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_main.pas` | Cửa sổ chính |
 | `src/tfa_shellmenu.pas` | Menu chuột phải (mục riêng + menu Windows qua `IContextMenu`) |
 | `src/tfa_exportform.pas`, `src/tfa_profileform.pas`, `src/tfa_aboutform.pas` | Hộp thoại |
+| `src/tfa_dup.pas`, `src/tfa_dupreport.pas` | TrungLap: tìm file trùng (xxHash64, lọc 3 tầng, hard link, bộ nhớ đệm) · báo cáo HTML / CSV |
+| `src/tfa_dupact.pas`, `src/tfa_dupwarn.pas`, `src/tfa_duppanel.pas` | Xử lý bản thừa (cách ly + hoàn tác, Thùng rác, hard link, xoá; nhật ký) · hộp thoại cảnh báo nghiêm trọng · thẻ Trùng lặp |
 | `src/tfa_promo.pas` | Ô giới thiệu app khác của tinsoftware (góc phải thanh trạng thái; logo ở `assets/brand/apps/`) |
 | `src/tfa_ui.pas`, `src/tfa_brand.pas` | Thương hiệu tinsoftware: màu, phông, biểu tượng Lucide, nút, thanh đầu |
 | `src/tfa_sys.pas` | Quyền Admin, ổ đĩa, Thùng rác, Explorer / CMD |

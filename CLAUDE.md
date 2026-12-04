@@ -54,7 +54,15 @@
   danh sách `SISTER_APPS`: khoá logo, tên thật, câu giới thiệu VI/EN, link). Logo `assets/brand/apps/<khoá>.svg` → tài nguyên
   `APP_<KHOÁ>_<cỡ>` (`scripts/build-assets.sh`). Không tự giới thiệu chính mình; nhiều app thì xoay vòng 30 giây;
   chuột phải thanh trạng thái ẩn / hiện (`[app] ShowPromo`). Chỉ mở link khi bấm – không gửi dữ liệu.
-- Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
+- **TrungLap – file trùng lặp** (thẻ Trùng lặp): lõi `tfa_dup` (CHỈ ĐỌC – `DupCollect` ở luồng giao diện lấy ứng viên từ mô hình,
+  `DupFind` ở luồng nền: cùng cỡ → băm 64 KB đầu/giữa/cuối → xxHash64 toàn bộ; File ID để bỏ hard link; bỏ file offline/recall
+  (chỉ trên mây) & file hệ thống; bộ nhớ đệm `dupcache.tsv`), báo cáo `tfa_dupreport` (HTML/CSV), thẻ `tfa_duppanel`.
+  Xử lý bản thừa `tfa_dupact` – bậc 1 chỉ báo cáo (mặc định, không tích sẵn bản nào); bậc 2 cách ly (hoàn tác bằng nhật ký) ·
+  3 Thùng rác · 4 hard link · 5 xoá – luôn qua `tfa_dupwarn` (cảnh báo nghiêm trọng, tích xác nhận; bậc 4–5 gõ số file),
+  băm lại trước khi làm, bỏ qua file đổi / hệ thống / Windows, ghi `dup-log\*.csv`, cập nhật mô hình (`MarkFileDeleted`).
+  Mô hình đổi cấu trúc (quét mới, quét lại nhánh, xoá thư mục) → `DupPanel.Reset`. Dòng lệnh chỉ báo cáo (`--dup-html/--dup-csv`).
+  Giai đoạn sau: ảnh / video / âm thanh gần giống (pHash, ffmpeg, Chromaprint).
+- Đề xuất sau: thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã
 

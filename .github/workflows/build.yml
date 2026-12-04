@@ -217,6 +217,25 @@ jobs:
           foreach ($k in '<h2>Chi tiết từng đơn vị</h2>', 'href="#u2"', 'class="page part" id="u1"', 'Phòng Kế toán', 'Thư mục chung') {
             if ($t -notmatch [regex]::Escape($k)) { throw "Báo cáo một file thiếu: $k" }
           }
+          # TrungLap: file trùng nội dung (bỏ hard link, bỏ file < cỡ tối thiểu; dòng lệnh không xoá / dời file)
+          New-Item -ItemType Directory -Force out/TL/A, out/TL/B, out/TL/C | Out-Null
+          $rnd = New-Object byte[] 1200000; (New-Object System.Random 7).NextBytes($rnd)
+          [IO.File]::WriteAllBytes("$PWD/out/TL/A/bao cao.xlsx", $rnd)
+          Copy-Item "out/TL/A/bao cao.xlsx" "out/TL/B/bao cao - Copy.xlsx"
+          Copy-Item "out/TL/A/bao cao.xlsx" "out/TL/C/bao cao (1).xlsx"
+          New-Item -ItemType HardLink -Path "out/TL/C/lien ket.xlsx" -Target "out/TL/A/bao cao.xlsx" | Out-Null
+          $rnd[600000] = $rnd[600000] -bxor 1; [IO.File]::WriteAllBytes("$PWD/out/TL/B/khac giua.xlsx", $rnd)
+          $nb = $rnd[0..99999]; [IO.File]::WriteAllBytes("$PWD/out/TL/A/nho.bin", $nb); [IO.File]::WriteAllBytes("$PWD/out/TL/B/nho.bin", $nb)
+          ./bin/tFolderAudit-cli.exe --lang vi --scan out/TL --units "A = Phòng A;B = Phòng B" --dup-html out/TL.html --dup-csv out/TL.csv --no-history
+          if ($LASTEXITCODE -ne 0) { throw "--dup-csv mã thoát $LASTEXITCODE" }
+          $rows = Import-Csv out/TL.csv -Delimiter ';' -Encoding utf8
+          if ($rows.Count -ne 3) { throw "TrungLap: cần 3 dòng (1 giữ + 2 bản thừa), có $($rows.Count)" }
+          if (@($rows | Where-Object { $_.'Vai trò' -eq 'Giữ lại' }).Count -ne 1) { throw 'TrungLap: phải đúng 1 bản giữ lại' }
+          $keep = ($rows | Where-Object { $_.'Vai trò' -eq 'Giữ lại' }).'Đường dẫn'
+          if ($keep -match 'Copy|\(1\)') { throw "TrungLap: giữ nhầm bản sao $keep" }
+          if (@(Get-ChildItem out/TL -Recurse -File).Count -ne 7) { throw 'TrungLap: dòng lệnh không được xoá / dời file' }
+          $t = Get-Content out/TL.html -Raw -Encoding utf8
+          foreach ($k in 'Báo cáo file trùng lặp', 'Phòng B', 'Giữ lại') { if ($t -notmatch [regex]::Escape($k)) { throw "TrungLap HTML thiếu: $k" } }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit

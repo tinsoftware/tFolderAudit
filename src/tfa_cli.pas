@@ -22,7 +22,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport;
 
 var
   HasConsole: Boolean = False;
@@ -306,6 +306,13 @@ begin
   Say(_('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)'));
   Say(_('  --list-profiles     liệt kê hồ sơ báo cáo'));
   Say('');
+  Say(_('File trùng lặp – TrungLap (chỉ báo cáo; dòng lệnh không xoá / dời file):'));
+  Say(_('  --dup-html <file>   báo cáo HTML file trùng · --dup-csv <file> danh sách đầy đủ (dùng cùng --scan)'));
+  Say(_('  --dup-min <cỡ>      cỡ tối thiểu, VD 500KB (mặc định), 1MB'));
+  Say(_('  --dup-types <ds>    loại file: video;image;audio;doc;email;archive;db;software;code;temp;font;other'));
+  Say(_('  --dup-keep <x>      bản giữ lại: oldest (mặc định) · newest · shortest · <thư mục ưu tiên>'));
+  Say(_('  --no-dup-cache      không dùng bộ nhớ đệm mã băm'));
+  Say('');
   Say(_('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):'));
   Say(_('  tFolderAudit.exe --perm <thư mục> --html <file> [--xlsx <file>] [--csv <file>] [tuỳ chọn]'));
   Say(_('  --xlsx <file>       Excel có màu: ma trận, chú giải, chi tiết, dữ liệu dạng dọc (lọc / pivot)'));
@@ -344,9 +351,78 @@ begin
   Say(_('Trong script / PowerShell nên dùng bản dòng lệnh tFolderAudit-cli.exe (chờ chạy xong, trả mã thoát).'));
 end;
 
+{ TrungLap: tìm file trùng (chỉ báo cáo – dòng lệnh không xoá / dời file) }
+function RunDupCli(Root: TDirNode; const UnitRows: TUnitRowArray; const OutHtml, OutCsv: string; Sayer: TCliSay): Integer;
+var
+  opt: TDupOptions;
+  st: TAppSettings;
+  v: string;
+  r: TDupResult;
+  i: Integer;
+begin
+  Result := 0;
+  st := TAppSettings.Create;
+  try
+    st.Load;
+    opt.MinSize := st.DupMinSize;
+    opt.Cats := st.DupCat;
+    opt.Keep := st.DupKeep;
+    opt.PreferDir := st.DupPreferDir;
+    opt.UseCache := st.DupCache;
+  finally
+    st.Free;
+  end;
+  if ArgValue('--dup-min', v) then
+  begin
+    opt.MinSize := ParseSizeText(v, -1);
+    if opt.MinSize < 0 then
+    begin
+      Say(_('Lỗi: --dup-min không hợp lệ, VD 500KB, 1MB, 2GB'));
+      Exit(2);
+    end;
+  end;
+  ArgSet('--dup-types', opt.Cats);
+  if ArgValue('--dup-keep', v) then
+  begin
+    if SameText(v, 'newest') then opt.Keep := KEEP_NEWEST
+    else if SameText(v, 'shortest') then opt.Keep := KEEP_SHORT
+    else if SameText(v, 'oldest') then opt.Keep := KEEP_OLDEST
+    else
+    begin
+      opt.Keep := KEEP_PREFER;
+      opt.PreferDir := v;
+    end;
+  end;
+  if HasFlag('--no-dup-cache') then
+    opt.UseCache := False;
+  Say(Format(_('Đang tìm file trùng (≥ %s)…'), [FmtSize(opt.MinSize)]));
+  r := DupRun(Root, opt, UnitRows, nil);
+  try
+    Say(Format(_('Trùng lặp: %s nhóm · %s bản thừa · lãng phí %s · đọc %s · %s'), [FmtInt(Length(r.Groups)),
+      FmtInt(r.ExtraFiles), FmtSize(r.Wasted), FmtSize(r.BytesRead), FmtDuration(r.ElapsedMs)]));
+    if OutHtml <> '' then
+    begin
+      ForceDirectories(ExtractFileDir(ExpandFileName(OutHtml)));
+      WriteDupHtml(r, OutHtml);
+      Say('  → ' + OutHtml);
+    end;
+    if OutCsv <> '' then
+    begin
+      ForceDirectories(ExtractFileDir(ExpandFileName(OutCsv)));
+      WriteDupCsv(r, OutCsv);
+      Say('  → ' + OutCsv);
+    end;
+    i := r.ReadErrors;
+    if i > 0 then
+      Say(Format(_('  %d file không đọc được (đang khoá / không có quyền)'), [i]));
+  finally
+    r.Free;
+  end;
+end;
+
 function RunCli: Integer;
 var
-  path, prof, outHtml, outPdf, outCsv, v, units: string;
+  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv: string;
   opt: TScanOptions;
   job: TScanJob;
   profiles: TProfileList;
@@ -422,9 +498,11 @@ begin
     ArgValue('--html', outHtml);
     ArgValue('--pdf', outPdf);
     ArgValue('--csv', outCsv);
-    if (outHtml = '') and (outPdf = '') and (outCsv = '') then
+    ArgValue('--dup-html', dupHtml);
+    ArgValue('--dup-csv', dupCsv);
+    if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') then
     begin
-      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv'));
+      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --dup-html, --dup-csv'));
       Exit(2);
     end;
     if prof = '' then
@@ -573,7 +651,17 @@ begin
         try
           sayer := TCliSay.Create;
           try
-            RunExport(root, p, info, xj, done, unitRows, @sayer.Msg);
+            if (xj.HtmlFile <> '') or (xj.PdfFile <> '') or (xj.CsvFile <> '') then
+              RunExport(root, p, info, xj, done, unitRows, @sayer.Msg)
+            else
+              unitRows := ComputeUnits(root, p.Units, False, 0, p.UnitsNet);
+            if dupHtml <> '' then
+              dupHtml := ExpandOutName(dupHtml, path);
+            if dupCsv <> '' then
+              dupCsv := ExpandOutName(dupCsv, path);
+            if (dupHtml <> '') or (dupCsv <> '') then
+              if RunDupCli(root, unitRows, dupHtml, dupCsv, sayer) <> 0 then
+                Result := 2;
           finally
             sayer.Free;
           end;

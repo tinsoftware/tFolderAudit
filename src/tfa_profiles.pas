@@ -112,6 +112,13 @@ type
     ShowPromo: Boolean;     // ô giới thiệu app khác của tinsoftware ở thanh trạng thái (tfa_promo)
     Lang: string;           // ngôn ngữ giao diện & báo cáo: auto (theo Windows) | vi | en | mã có file .po
     History: Boolean;       // lưu lịch sử quét trên máy để so sánh giữa các lần quét
+    // thẻ Trùng lặp (TrungLap – tfa_dup)
+    DupMinSize: Int64;      // byte, mặc định 500 KB
+    DupCat: string;         // khoá loại file (rỗng = tất cả) – DUP_CATS
+    DupKeep: Integer;       // quy tắc chọn bản giữ lại – KEEP_*
+    DupPreferDir: string;   // thư mục ưu tiên giữ (quy tắc KEEP_PREFER)
+    DupQuarDir: string;     // thư mục cách ly (rỗng = <ổ>\tFolderAudit-CachLy)
+    DupCache: Boolean;      // bộ nhớ đệm mã băm
     constructor Create;
     destructor Destroy; override;
     procedure Load;
@@ -650,6 +657,8 @@ begin
   UiZoom := 110;
   ShowPromo := True;
   Lang := 'auto';
+  DupMinSize := 500 * 1024;
+  DupCache := True;
 end;
 
 destructor TAppSettings.Destroy;
@@ -686,6 +695,12 @@ begin
     UiZoom := ini.ReadInteger('app', 'UiZoom', UiZoom);
     ShowPromo := ini.ReadBool('app', 'ShowPromo', ShowPromo);
     Lang := ini.ReadString('app', 'Lang', Lang);
+    DupMinSize := ini.ReadInt64('dup', 'MinSize', DupMinSize);
+    DupCat := ini.ReadString('dup', 'Cat', DupCat);
+    DupKeep := ini.ReadInteger('dup', 'Keep', DupKeep);
+    DupPreferDir := ini.ReadString('dup', 'PreferDir', DupPreferDir);
+    DupQuarDir := ini.ReadString('dup', 'QuarDir', DupQuarDir);
+    DupCache := ini.ReadBool('dup', 'Cache', DupCache);
     if (UiZoom < 80) or (UiZoom > 200) then
       UiZoom := 110;
     PermDepth := ini.ReadInteger('perm', 'Depth', PermDepth);
@@ -752,6 +767,12 @@ begin
       ini.WriteInteger('app', 'UiZoom', UiZoom);
       ini.WriteBool('app', 'ShowPromo', ShowPromo);
       ini.WriteString('app', 'Lang', Lang);
+      ini.WriteInt64('dup', 'MinSize', DupMinSize);
+      ini.WriteString('dup', 'Cat', DupCat);
+      ini.WriteInteger('dup', 'Keep', DupKeep);
+      ini.WriteString('dup', 'PreferDir', DupPreferDir);
+      ini.WriteString('dup', 'QuarDir', DupQuarDir);
+      ini.WriteBool('dup', 'Cache', DupCache);
       ini.WriteInteger('perm', 'Depth', PermDepth);
       ini.WriteString('perm', 'DepthAt', PermDepthAt);
       ini.WriteString('perm', 'UserMap', PermUserMap);
