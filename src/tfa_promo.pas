@@ -24,7 +24,7 @@ const
     (Key: 'TVIDEOAUTO'; Name: 'tVideoAuto';
      TagVi: 'Tải video HD & tự ghi livestream';
      TagEn: 'HD video downloader & auto livestream recorder';
-     Url: 'https://tinsoftware.net/#tvideoauto')
+     Url: 'https://tinsoftware.net/app/tvideoauto')
   );
 
 type
