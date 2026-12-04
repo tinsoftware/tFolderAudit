@@ -491,7 +491,11 @@ begin
     Svc.Security_.AuthenticationLevel := 6;  // packet privacy (bắt buộc với BitLocker)
     Result := True;
   except
-    Result := False;
+    on E: Exception do
+    begin
+      WmiLastErr := E.ClassName + ': ' + E.Message;
+      Result := False;
+    end;
   end;
 end;
 
@@ -872,7 +876,7 @@ begin
       svc := Unassigned;
     end
     else
-      V.Msg(_('Không kết nối được WMI') + IfThen(V.Server <> '', ' (' + V.Server + ')') + '.');
+      V.Msg(_('Không kết nối được WMI') + IfThen(V.Server <> '', ' (' + V.Server + ')') + ': ' + WmiLastErr);
     Prog('BitLocker…');
     if WmiConnect(V.Server, 'root\CIMV2\Security\MicrosoftVolumeEncryption', svc) then
     begin

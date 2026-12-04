@@ -1054,7 +1054,7 @@ msgstr ""
 msgid "<span>Thư mục: <b>"
 msgstr ""
 
-#: src/tfa_dupreport.pas:80 src/tfa_html.pas:401 src/tfa_permhtml.pas:273 src/tfa_vol.pas:1148
+#: src/tfa_dupreport.pas:80 src/tfa_html.pas:401 src/tfa_permhtml.pas:273 src/tfa_vol.pas:1152
 msgid "<span>Máy: <b>"
 msgstr ""
 
@@ -1178,15 +1178,15 @@ msgstr ""
 msgid "<p>Không tìm thấy file trùng lặp với điều kiện đã chọn.</p>"
 msgstr ""
 
-#: src/tfa_dupreport.pas:158 src/tfa_html.pas:653 src/tfa_permhtml.pas:414 src/tfa_vol.pas:1040
+#: src/tfa_dupreport.pas:158 src/tfa_html.pas:653 src/tfa_permhtml.pas:414 src/tfa_vol.pas:1044
 msgid "Tạo bởi <b>"
 msgstr ""
 
-#: src/tfa_dupreport.pas:158 src/tfa_html.pas:653 src/tfa_permhtml.pas:414 src/tfa_vol.pas:1040
+#: src/tfa_dupreport.pas:158 src/tfa_html.pas:653 src/tfa_permhtml.pas:414 src/tfa_vol.pas:1044
 msgid "</b> lúc "
 msgstr ""
 
-#: src/tfa_dupreport.pas:159 src/tfa_html.pas:654 src/tfa_vol.pas:1041
+#: src/tfa_dupreport.pas:159 src/tfa_html.pas:654 src/tfa_vol.pas:1045
 msgid " · Nhà phát triển <a class=\"tin\" href=\""
 msgstr ""
 
@@ -2138,7 +2138,7 @@ msgstr ""
 msgid "Gõ hoặc dán đường dẫn (VD D:\\Data, \\\\maychu\\share) rồi Enter"
 msgstr ""
 
-#: src/tfa_main.pas:491 src/tfa_vol.pas:1170 src/tfa_vol.pas:1173 src/tfa_vol.pas:1175
+#: src/tfa_main.pas:491 src/tfa_vol.pas:1174 src/tfa_vol.pas:1177 src/tfa_vol.pas:1179
 msgid "Ổ đĩa"
 msgstr ""
 
@@ -2222,7 +2222,7 @@ msgstr ""
 msgid "Chuột phải: công cụ + menu Windows · Shift+chuột phải: thêm lệnh · Del: xoá vào Thùng rác · F5: quét lại"
 msgstr ""
 
-#: src/tfa_main.pas:656 src/tfa_vol.pas:1166
+#: src/tfa_main.pas:656 src/tfa_vol.pas:1170
 msgid "Tên"
 msgstr ""
 
@@ -5776,11 +5776,11 @@ msgstr ""
 msgid "Quyền thực tế"
 msgstr ""
 
-#: src/tfa_secpanel.pas:1059 src/tfa_vol.pas:1191
+#: src/tfa_secpanel.pas:1059 src/tfa_vol.pas:1195
 msgid "Cần chú ý"
 msgstr ""
 
-#: src/tfa_secpanel.pas:1066 src/tfa_vol.pas:1166
+#: src/tfa_secpanel.pas:1066 src/tfa_vol.pas:1170
 msgid "Mục"
 msgstr ""
 
@@ -5836,11 +5836,11 @@ msgstr ""
 msgid "Không có mục cần chú ý"
 msgstr ""
 
-#: src/tfa_secpanel.pas:1229 src/tfa_secpanel.pas:1231 src/tfa_vol.pas:1077 src/tfa_vol.pas:1081
+#: src/tfa_secpanel.pas:1229 src/tfa_secpanel.pas:1231 src/tfa_vol.pas:1081 src/tfa_vol.pas:1085
 msgid "không rõ"
 msgstr ""
 
-#: src/tfa_secpanel.pas:1233 src/tfa_vol.pas:1082
+#: src/tfa_secpanel.pas:1233 src/tfa_vol.pas:1086
 msgid "không có"
 msgstr ""
 
@@ -5848,7 +5848,7 @@ msgstr ""
 msgid "%d bản · %s → %s · %s / %s"
 msgstr ""
 
-#: src/tfa_secpanel.pas:1236 src/tfa_vol.pas:1084
+#: src/tfa_secpanel.pas:1236 src/tfa_vol.pas:1088
 msgid "không giới hạn"
 msgstr ""
 
@@ -5856,15 +5856,15 @@ msgstr ""
 msgid " · %d người dùng chạm / vượt"
 msgstr ""
 
-#: src/tfa_secpanel.pas:1251 src/tfa_vol.pas:1097
+#: src/tfa_secpanel.pas:1251 src/tfa_vol.pas:1101
 msgid "tắt"
 msgstr ""
 
-#: src/tfa_secpanel.pas:1251 src/tfa_vol.pas:1097
+#: src/tfa_secpanel.pas:1251 src/tfa_vol.pas:1101
 msgid "mềm (chỉ cảnh báo)"
 msgstr ""
 
-#: src/tfa_secpanel.pas:1251 src/tfa_vol.pas:1097
+#: src/tfa_secpanel.pas:1251 src/tfa_vol.pas:1101
 msgid "cứng (chặn)"
 msgstr ""
 
@@ -6100,7 +6100,7 @@ msgstr ""
 msgid "Áp dụng (chặn khi vượt)"
 msgstr ""
 
-#: src/tfa_vol.pas:147 src/tfa_vol.pas:949
+#: src/tfa_vol.pas:147 src/tfa_vol.pas:953
 msgid "chưa mã hoá"
 msgstr ""
 
@@ -6112,7 +6112,7 @@ msgstr ""
 msgid "khoá ngoài (USB)"
 msgstr ""
 
-#: src/tfa_vol.pas:165 src/tfa_vol.pas:358 src/tfa_vol.pas:942
+#: src/tfa_vol.pas:165 src/tfa_vol.pas:358 src/tfa_vol.pas:946
 msgid "mật khẩu khôi phục 48 số"
 msgstr ""
 
@@ -6244,207 +6244,207 @@ msgstr ""
 msgid "Không đọc được Shadow Copy (cần quyền quản trị)."
 msgstr ""
 
-#: src/tfa_vol.pas:605
+#: src/tfa_vol.pas:609
 msgid "Chỉ đọc được tên chia sẻ – cần quyền quản trị để xem đường dẫn và quyền chia sẻ."
 msgstr ""
 
-#: src/tfa_vol.pas:845
+#: src/tfa_vol.pas:849
 msgid "Đang đọc danh sách chia sẻ…"
 msgstr ""
 
-#: src/tfa_vol.pas:859
+#: src/tfa_vol.pas:863
 msgid "Đang đọc ổ đĩa (WMI)…"
 msgstr ""
 
-#: src/tfa_vol.pas:864
+#: src/tfa_vol.pas:868
 msgid "Không đọc được danh sách ổ đĩa (WMI Win32_Volume): "
 msgstr ""
 
-#: src/tfa_vol.pas:865
+#: src/tfa_vol.pas:869
 msgid "Đang đọc Shadow Copy…"
 msgstr ""
 
-#: src/tfa_vol.pas:869
+#: src/tfa_vol.pas:873
 msgid "Đang đọc hạn mức đĩa…"
 msgstr ""
 
-#: src/tfa_vol.pas:875
+#: src/tfa_vol.pas:879
 msgid "Không kết nối được WMI"
 msgstr ""
 
-#: src/tfa_vol.pas:889
+#: src/tfa_vol.pas:893
 msgid "tFolderAudit không chạy với quyền quản trị – BitLocker, Shadow Copy, quyền chia sẻ có thể không đọc được."
 msgstr ""
 
-#: src/tfa_vol.pas:904
+#: src/tfa_vol.pas:908
 msgid "BitLocker, Shadow Copy, hạn mức và chia sẻ SMB chỉ kiểm tra được trên Windows."
 msgstr ""
 
-#: src/tfa_vol.pas:1056
+#: src/tfa_vol.pas:1060
 msgid "<section class=\"card\"><h2>Ổ đĩa & chia sẻ – cần chú ý</h2><div class=\"tw\"><table><thead><tr><th>Mức</th><th>Mục</th><th>Phát hiện</th></tr></thead><tbody>"
 msgstr ""
 
-#: src/tfa_vol.pas:1066
+#: src/tfa_vol.pas:1070
 msgid "<section class=\"card\"><h2>Ổ đĩa: BitLocker · Shadow Copy · hạn mức</h2><div class=\"tw\"><table><thead><tr>"
 msgstr ""
 
-#: src/tfa_vol.pas:1067
+#: src/tfa_vol.pas:1071
 msgid "<th>Ổ</th><th class=\"n\">Dung lượng</th><th class=\"n\">Còn trống</th><th>BitLocker</th><th>Shadow Copy</th><th>Hạn mức NTFS</th></tr></thead><tbody>"
 msgstr ""
 
-#: src/tfa_vol.pas:1074
+#: src/tfa_vol.pas:1078
 msgid "khoá: "
 msgstr ""
 
-#: src/tfa_vol.pas:1079 src/tfa_vol.pas:1113
+#: src/tfa_vol.pas:1083 src/tfa_vol.pas:1117
 msgid " · chứa thư mục đang kiểm tra"
 msgstr ""
 
-#: src/tfa_vol.pas:1083
+#: src/tfa_vol.pas:1087
 msgid " bản</b><div class=\"small\">"
 msgstr ""
 
-#: src/tfa_vol.pas:1084
+#: src/tfa_vol.pas:1088
 msgid "vùng lưu: "
 msgstr ""
 
-#: src/tfa_vol.pas:1085
+#: src/tfa_vol.pas:1089
 msgid " trên "
 msgstr ""
 
-#: src/tfa_vol.pas:1087
+#: src/tfa_vol.pas:1091
 msgid " người dùng chạm / vượt"
 msgstr ""
 
-#: src/tfa_vol.pas:1093
+#: src/tfa_vol.pas:1097
 msgid "<section class=\"card\"><h2>Hạn mức FSRM</h2><div class=\"tw\"><table><thead><tr><th>Thư mục</th><th>Loại</th><th class=\"n\">Hạn mức</th><th class=\"n\">Đã dùng</th><th class=\"n\">%</th><th>Mẫu</th></tr></thead><tbody>"
 msgstr ""
 
-#: src/tfa_vol.pas:1104
+#: src/tfa_vol.pas:1108
 msgid "<section class=\"card\"><h2>Chia sẻ SMB & quyền thực tế</h2>"
 msgstr ""
 
-#: src/tfa_vol.pas:1105
+#: src/tfa_vol.pas:1109
 msgid "<p class=\"note\">Quyền thực tế khi truy cập qua mạng = phần chung của quyền chia sẻ và quyền NTFS (lấy mức chặt hơn). "
 msgstr ""
 
-#: src/tfa_vol.pas:1106
+#: src/tfa_vol.pas:1110
 msgid "Bảng tính theo tài khoản / nhóm ghi trực tiếp trong ACL ở gốc chia sẻ (Everyone & Authenticated Users của quyền chia sẻ áp cho mọi người) – chưa mở rộng thành viên nhóm; xem thẻ Phân quyền để có đủ từng người dùng.</p>"
 msgstr ""
 
-#: src/tfa_vol.pas:1114
+#: src/tfa_vol.pas:1118
 msgid " phiên đang mở"
 msgstr ""
 
-#: src/tfa_vol.pas:1118
+#: src/tfa_vol.pas:1122
 msgid "không đọc được quyền chia sẻ"
 msgstr ""
 
-#: src/tfa_vol.pas:1121
+#: src/tfa_vol.pas:1125
 msgid "<div class=\"tw\"><table><thead><tr><th>Tài khoản / nhóm</th><th>Quyền chia sẻ</th><th>Quyền NTFS (gốc)</th><th>Quyền thực tế</th></tr></thead><tbody>"
 msgstr ""
 
-#: src/tfa_vol.pas:1144
+#: src/tfa_vol.pas:1148
 msgid "Báo cáo ổ đĩa & chia sẻ"
 msgstr ""
 
-#: src/tfa_vol.pas:1146
+#: src/tfa_vol.pas:1150
 msgid "<span>Máy chủ: <b>"
 msgstr ""
 
-#: src/tfa_vol.pas:1147
+#: src/tfa_vol.pas:1151
 msgid "<span>Trên máy chủ: <b>"
 msgstr ""
 
-#: src/tfa_vol.pas:1149 src/tfa_vol.pas:1221
+#: src/tfa_vol.pas:1153 src/tfa_vol.pas:1225
 msgid "<span>Thời điểm: <b>"
 msgstr ""
 
-#: src/tfa_vol.pas:1166
+#: src/tfa_vol.pas:1170
 msgid "Phần"
 msgstr ""
 
-#: src/tfa_vol.pas:1166
+#: src/tfa_vol.pas:1170
 msgid "Giá trị"
 msgstr ""
 
-#: src/tfa_vol.pas:1175
+#: src/tfa_vol.pas:1179
 msgid "Hạn mức NTFS"
 msgstr ""
 
-#: src/tfa_vol.pas:1179
+#: src/tfa_vol.pas:1183
 msgid "Đã dùng / hạn mức (byte)"
 msgstr ""
 
-#: src/tfa_vol.pas:1188
+#: src/tfa_vol.pas:1192
 msgid "chia sẻ: "
 msgstr ""
 
-#: src/tfa_vol.pas:1188
+#: src/tfa_vol.pas:1192
 msgid " · thực tế: "
 msgstr ""
 
-#: src/tfa_vol.pas:1218
+#: src/tfa_vol.pas:1222
 msgid "Báo cáo bảo mật & tuân thủ"
 msgstr ""
 
-#: src/tfa_vol.pas:1222
+#: src/tfa_vol.pas:1226
 msgid "<span>Kiểm tra: <b>"
 msgstr ""
 
-#: src/tfa_vol.pas:1222
+#: src/tfa_vol.pas:1226
 msgid "nhanh + sâu"
 msgstr ""
 
-#: src/tfa_vol.pas:1222
+#: src/tfa_vol.pas:1226
 msgid "sâu (dừng giữa chừng)"
 msgstr ""
 
-#: src/tfa_vol.pas:1222
+#: src/tfa_vol.pas:1226
 msgid "nhanh"
 msgstr ""
 
-#: src/tfa_vol.pas:1223
+#: src/tfa_vol.pas:1227
 msgid "<span>File đã xét: <b>"
 msgstr ""
 
-#: src/tfa_vol.pas:1229
+#: src/tfa_vol.pas:1233
 msgid "<section class=\"card\"><h2>Tóm tắt theo nhóm</h2><div class=\"tw\"><table><thead><tr><th>Nhóm</th><th class=\"n\">Phát hiện</th><th>Ý nghĩa & khuyến nghị</th></tr></thead><tbody>"
 msgstr ""
 
-#: src/tfa_vol.pas:1235
+#: src/tfa_vol.pas:1239
 msgid "<tr><td colspan=\"3\">Không có phát hiện nào.</td></tr>"
 msgstr ""
 
-#: src/tfa_vol.pas:1238
+#: src/tfa_vol.pas:1242
 msgid "<p class=\"note\">Chưa kiểm tra sâu: luồng dữ liệu phụ (ADS), người dùng & tác nhân khôi phục EFS, desktop.ini, chủ sở hữu file.</p>"
 msgstr ""
 
-#: src/tfa_vol.pas:1242
+#: src/tfa_vol.pas:1246
 msgid "<section class=\"card\"><h2>Chi tiết (mức cao trước)</h2><div class=\"tw\"><table><thead><tr><th>Mức</th><th>Nhóm</th><th>Đường dẫn</th><th class=\"n\">Số mục</th><th class=\"n\">Dung lượng</th><th>Chi tiết</th></tr></thead><tbody>"
 msgstr ""
 
-#: src/tfa_vol.pas:1248
+#: src/tfa_vol.pas:1252
 msgid "… còn "
 msgstr ""
 
-#: src/tfa_vol.pas:1248
+#: src/tfa_vol.pas:1252
 msgid " dòng – xem đủ trong file CSV."
 msgstr ""
 
-#: src/tfa_vol.pas:1257
+#: src/tfa_vol.pas:1261
 msgid "<p class=\"note\">Quá nhiều phát hiện – chỉ giữ phần đầu.</p>"
 msgstr ""
 
-#: src/tfa_vol.pas:1261
+#: src/tfa_vol.pas:1265
 msgid "<section class=\"card\"><h2>Dung lượng theo chủ sở hữu</h2><div class=\"tw\"><table><thead><tr><th>Chủ sở hữu</th><th class=\"n\">File</th><th class=\"n\">Thư mục</th><th class=\"n\">Dung lượng</th><th class=\"n\">%</th></tr></thead><tbody>"
 msgstr ""
 
-#: src/tfa_vol.pas:1264
+#: src/tfa_vol.pas:1268
 msgid " – SID mồ côi</span>"
 msgstr ""
 
-#: src/tfa_vol.pas:1277
+#: src/tfa_vol.pas:1281
 msgid "<p class=\"note\">tFolderAudit chỉ đọc: không đổi tên, không xoá, không đổi thuộc tính hay quyền. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.</p>"
 msgstr ""
 
