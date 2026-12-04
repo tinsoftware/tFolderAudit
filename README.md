@@ -137,7 +137,11 @@ bên trong), đủ các mục của hồ sơ: dung lượng, cây thư mục, lo
 - Tên file: `{unit}` trong mẫu tên (VD `BaoCao_{unit}_{date}` → `BaoCao_Phòng Kế toán_2026-12-04.pdf`); không có thì thêm `_<tên đơn vị>`.
 - Theo nhóm: các đơn vị cùng nhóm (cột *Nhóm* của bảng ánh xạ) vào chung một báo cáo; đơn vị chưa gán nhóm đứng riêng.
 - Quyền chỉ đọc **một lần** rồi dùng cho mọi báo cáo – không đọc lại quyền cho từng đơn vị.
-- *Xem trước* chọn được báo cáo tổng hợp hoặc từng báo cáo riêng. Cách tách được ghi nhớ vào hồ sơ báo cáo.
+- **Cách xuất khi tách**: *mỗi đơn vị một file riêng*, hoặc **một file: tổng quan trước, chi tiết từng đơn vị ở các trang sau**
+  (phần tổng quan có bảng *Chi tiết từng đơn vị* kèm số trang; mỗi đơn vị bắt đầu ở trang mới – in / gửi riêng từng phần được;
+  bản HTML có liên kết tới từng phần). Dòng lệnh `--one-file` (`--separate-files` = nhiều file).
+- Đặt trong *Sửa hồ sơ…* (Tách báo cáo · Cách xuất khi tách · Kèm báo cáo tổng hợp) hoặc ngay trong *Xuất báo cáo* (ghi nhớ vào hồ sơ).
+- *Xem trước* chọn được báo cáo tổng hợp hoặc từng báo cáo riêng (một file: xem cả file).
 
 ### Báo cáo kết hợp dung lượng × phân quyền
 
@@ -179,7 +183,7 @@ Ma trận phân quyền: `--perm` `--depth` `--depth-at` `--skip-dirs` `--skip-u
 Cách xem / hồ sơ: `--perm-profile <tên>` `--user-sort account|name` `--folder-sort az|za` `--hide-cols name;dept;note`
 `--hide-users` `--hide-dirs` `--omit legend;includes;groups;changes;risks;details;data`.
 Báo cáo kết hợp: `--scan <thư mục> --units "…" --with-perm [--perm-depth 2] [--perm-profile <tên>]`.
-Tách theo đơn vị: `--split unit|group|none` `--no-summary` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
+Tách theo đơn vị: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
 

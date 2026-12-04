@@ -293,6 +293,7 @@ begin
   Say(_('  --with-perm         thêm mục "Dung lượng & phân quyền" (đọc quyền – chỉ đọc; mặc định theo hồ sơ)'));
   Say(_('  --split unit|group|none  mỗi đơn vị / mỗi nhóm đơn vị một báo cáo riêng (tên file: {unit} hoặc thêm _<đơn vị>)'));
   Say(_('  --no-summary        khi tách: không xuất báo cáo tổng hợp'));
+  Say(_('  --one-file          khi tách: một file – tổng quan trước, chi tiết từng đơn vị ở các trang sau (--separate-files = nhiều file)'));
   Say(_('  --perm-depth <n>    số level đọc quyền cho mục đó (mặc định 2) · --perm-profile <tên> hồ sơ phân quyền'));
   Say(_('  --font <tên>        phông báo cáo (Exo 2, Chakra Petch, Arial, Calibri, Segoe UI, Tahoma, Verdana,'));
   Say(_('                      Times New Roman, Cambria) · --font-body / --font-head riêng · --font-size <pt>'));
@@ -544,6 +545,11 @@ begin
         xj.CsvFile := ExpandOutName(outCsv, path);
       xj.Split := p.SplitBy;
       xj.Summary := p.SplitSummary;
+      xj.OneFile := p.SplitOneFile;
+      if HasFlag('--one-file') then
+        xj.OneFile := True
+      else if HasFlag('--separate-files') then
+        xj.OneFile := False;
       if ArgValue('--split', v) then
       begin
         if SameText(v, 'unit') or SameText(v, 'units') then

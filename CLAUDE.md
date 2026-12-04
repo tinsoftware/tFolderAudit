@@ -48,7 +48,8 @@
 - **Tách báo cáo theo đơn vị** (`tfa_split`: `RunExport` – mọi lần xuất báo cáo dung lượng của giao diện & dòng lệnh đi qua đây):
   mỗi phần = hồ sơ sao chép với bảng ánh xạ chỉ gồm đơn vị đó (+ đơn vị con) và `UnitScope` (`PartProfile`); quyền đọc một lần
   nhờ bộ nhớ đệm `ComboCacheBegin/End` trong `tfa_report` (báo cáo đầy đủ dựng trước, các phần lọc lại bằng `ScopeCombo`).
-  Hồ sơ lưu `SplitBy` / `SplitSummary`; tên file `{unit}`.
+  Hồ sơ lưu `SplitBy` / `SplitSummary` / `SplitOneFile`; tên file `{unit}`. Một file: `WritePdfReportBook` (`TPdfOut.Parts`,
+  `Build` = `BuildBody` tổng quan + mục lục, rồi `BuildBody` từng phần sang trang mới, số trang điền ngược) · `WriteHtmlReportBook` (`GenHtml` theo phần).
 - Đề xuất sau: tìm file trùng (hash), thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã

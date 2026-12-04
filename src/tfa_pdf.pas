@@ -36,6 +36,9 @@ type
   end;
 
 procedure WritePdfReport(R: TReport; const FileName: string);
+{ một file: tổng quan trước, rồi chi tiết từng phần – mỗi phần bắt đầu ở trang mới, mục lục ghi số trang }
+procedure WritePdfReportBook(Main: TReport; const Parts: array of TReport; const FileName: string);
+function BuildPdfPreviewBook(Main: TReport; const Parts: array of TReport): TPdfPreview;
 { dựng báo cáo như khi xuất PDF nhưng chỉ ghi lại lệnh vẽ (không tạo file) }
 function BuildPdfPreview(R: TReport): TPdfPreview;
 
@@ -80,6 +83,8 @@ type
     Prev: TPdfPreview;
     PvPage: Integer;
     LogoFile, OrgLogoFile: string;
+    NoContHead: Boolean;     // trang mới của phần tiếp theo: không vẽ đầu trang phụ
+    procedure BuildBody;
     procedure AddOp(const Op: TPvOp);
     procedure Img(X, YTop, W, H: Double; Which: Integer);
   public
@@ -102,6 +107,8 @@ type
     procedure TableRow(const Cols: TCols; const Cells: array of string; Zebra: Boolean;
       BarCol: Integer = -1; BarPct: Double = 0; BarColor: LongWord = 0; RowColor: LongWord = $334155);
     procedure Footers;
+  public
+    Parts: array of TReport;  // chi tiết từng đơn vị (một file)
     procedure Build;
     procedure Save(const FileName: string);
   end;
@@ -389,7 +396,7 @@ begin
   Y := MT;
   k := CurK;
   CurK := 1;
-  if Pages.Count > 1 then
+  if (Pages.Count > 1) and not NoContHead then
   begin
     // đầu trang phụ: tên app (báo cáo sạch: tên đơn vị) + thư mục
     if R.P.Clean then
@@ -415,6 +422,7 @@ begin
       TableHead(CurCols);
     end;
   end;
+  NoContHead := False;
   CurK := k;
 end;
 
@@ -761,6 +769,74 @@ begin
 end;
 
 procedure TPdfOut.Build;
+var
+  main: TReport;
+  i: Integer;
+  cols: TCols;
+  tocPg, startPg: array of Integer;
+  tocY: array of Double;
+begin
+  main := R;
+  BuildBody;
+  if Length(Parts) > 0 then
+  begin
+    // mục lục: chi tiết từng đơn vị ở các trang sau (số trang điền sau khi dựng xong)
+    Ensure(40);
+    Heading(_('Chi tiết từng đơn vị'));
+    Para(_('Mỗi đơn vị có phần riêng, bắt đầu ở trang mới (in / gửi riêng được).'), CMuted);
+    cols := MkCols(['#', _('Đơn vị'), _('Dung lượng'), _('Số file'), _('Trang')], [6, 52, 16, 14, 12],
+      [True, False, True, True, True], CW);
+    CurTableTitle := _('Chi tiết từng đơn vị');
+    TableHead(cols);
+    SetLength(tocPg, Length(Parts));
+    SetLength(tocY, Length(Parts));
+    SetLength(startPg, Length(Parts));
+    for i := 0 to High(Parts) do
+    begin
+      Ensure(5.6 * KTab);
+      tocPg[i] := Pages.Count - 1;
+      tocY[i] := Y;
+      TableRow(cols, [IntToStr(i + 1), Parts[i].PartTitle, FmtSize(Parts[i].TotalSize), FmtInt(Parts[i].TotalFiles), ''],
+        Odd(i), -1, 0, 0, CText);
+    end;
+    CurCols := nil;
+    CurTableTitle := '';
+    for i := 0 to High(Parts) do
+    begin
+      R := Parts[i];
+      NoContHead := True;
+      startPg[i] := Pages.Count + 1;
+      BuildBody;
+      CurCols := nil;
+      CurTableTitle := '';
+    end;
+    R := main;
+    // điền số trang vào mục lục
+    CurK := KTab;
+    for i := 0 to High(Parts) do
+    begin
+      if Prev <> nil then
+        PvPage := tocPg[i]
+      else
+        Page := TPDFPage(Pages[tocPg[i]]);
+      TxtR(ML + CW - 1.5, tocY[i] + 1.3 * KTab, IntToStr(startPg[i]), fkBold, 8.5, CPrimary);
+    end;
+    if Prev <> nil then
+      PvPage := Pages.Count - 1
+    else
+      Page := TPDFPage(Pages[Pages.Count - 1]);
+    CurK := KBody;
+  end;
+  if not main.P.Clean then
+  begin
+    Ensure(12);
+    Y := Y + 4;
+    Para(_(PrivacyNote), CMuted);
+  end;
+  Footers;
+end;
+
+procedure TPdfOut.BuildBody;
 var
   i, j, n: Integer;
   x, w, h, kw, used: Double;
@@ -1351,13 +1427,6 @@ begin
       Para(Trim(s), CText);
   end;
 
-  if not R.P.Clean then
-  begin
-    Ensure(12);
-    Y := Y + 4;
-    Para(_(PrivacyNote), CMuted);
-  end;
-  Footers;
 end;
 
 procedure TPdfOut.Save(const FileName: string);
@@ -1382,6 +1451,45 @@ begin
     o.Save(FileName);
   finally
     o.Free;
+  end;
+end;
+
+procedure WritePdfReportBook(Main: TReport; const Parts: array of TReport; const FileName: string);
+var
+  o: TPdfOut;
+  i: Integer;
+begin
+  o := TPdfOut.Create(Main);
+  try
+    SetLength(o.Parts, Length(Parts));
+    for i := 0 to High(Parts) do
+      o.Parts[i] := Parts[i];
+    o.Build;
+    o.Save(FileName);
+  finally
+    o.Free;
+  end;
+end;
+
+function BuildPdfPreviewBook(Main: TReport; const Parts: array of TReport): TPdfPreview;
+var
+  o: TPdfOut;
+  i: Integer;
+begin
+  Result := TPdfPreview.Create;
+  try
+    o := TPdfOut.Create(Main, Result);
+    try
+      SetLength(o.Parts, Length(Parts));
+      for i := 0 to High(Parts) do
+        o.Parts[i] := Parts[i];
+      o.Build;
+    finally
+      o.Free;
+    end;
+  except
+    FreeAndNil(Result);
+    raise;
   end;
 end;
 

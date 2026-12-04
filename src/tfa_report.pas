@@ -136,6 +136,7 @@ type
     CmpRows: TCompareRowArray;
     OldCount, OldSize: Int64;
     Combo: TComboData;      // kết hợp dung lượng × phân quyền (P.SecPerm)
+    PartTitle: string;      // báo cáo một đơn vị / nhóm khi xuất tách (tên đơn vị) – '' = báo cáo thường
     // phạm vi báo cáo = chỉ các đơn vị đã ánh xạ (P.UnitScope): mọi số liệu tính trên thư mục của các đơn vị
     ScopeOn: Boolean;
     ScopeCount: Integer;                 // số đơn vị cấp ngoài cùng (không lồng) tạo nên phạm vi

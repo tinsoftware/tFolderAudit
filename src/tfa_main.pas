@@ -1117,7 +1117,7 @@ begin
     Pages.ActivePage := TsPerm;
     PermPanel.Run;
   end
-  else if (d = 'export') or (d = 'exportsplit') then BtnExportClick(nil)
+  else if (d = 'export') or (d = 'exportsplit') or (d = 'exportbook') then BtnExportClick(nil)
   else if d = 'profiles' then BtnProfilesClick(nil)
   else if (d = 'style') and (FProfiles.Count > 0) then EditReportStyle(Self, FProfiles[0], FRoot)
   else if d = 'about' then BtnAboutClick(nil)

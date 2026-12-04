@@ -33,7 +33,7 @@ type
     BtnOk, BtnCancel, BtnEditProf, BtnDir, BtnStyle: TTfaButton;
     View: TPdfPreviewView;
     Timer: TTimer;
-    CbSplit, CbPrev: TComboBox;
+    CbSplit, CbSplitOut, CbPrev: TComboBox;
     ChkSummary: TCheckBox;
     LblPrev: TLabel;
     FParts: TSplitParts;
@@ -155,26 +155,33 @@ begin
   CbSplit.Parent := Self;
   CbSplit.Style := csDropDownList;
   CbSplit.SetBounds(S(300), y + S(22), w - S(320), S(26));
-  CbSplit.Items.Add(_('Không tách – một báo cáo'));
-  CbSplit.Items.Add(_('Mỗi đơn vị một báo cáo'));
-  CbSplit.Items.Add(_('Mỗi nhóm đơn vị một báo cáo'));
+  SplitModeItems(CbSplit.Items);
   CbSplit.ItemIndex := 0;
   CbSplit.Hint := _('Mỗi báo cáo riêng chỉ gồm thư mục của đơn vị (kể cả đơn vị con bên trong): dung lượng & phân quyền của riêng đơn vị đó');
   CbSplit.ShowHint := True;
   CbSplit.OnChange := @SplitChange;
+  CbSplitOut := TComboBox.Create(Self);
+  CbSplitOut.Parent := Self;
+  CbSplitOut.Style := csDropDownList;
+  SplitOutItems(CbSplitOut.Items);
+  CbSplitOut.ItemIndex := 0;
+  CbSplitOut.SetBounds(S(300), y + S(52), w - S(320), S(26));
+  CbSplitOut.Hint := _('Một file: phần tổng quan có mục lục kèm số trang; mỗi đơn vị bắt đầu ở trang mới – in / gửi riêng từng phần được');
+  CbSplitOut.ShowHint := True;
+  CbSplitOut.OnChange := @SplitChange;
   ChkSummary := TCheckBox.Create(Self);
   ChkSummary.Parent := Self;
   ChkSummary.Caption := _('Kèm báo cáo tổng hợp');
-  ChkSummary.SetBounds(S(300), y + S(52), w - S(320), S(22));
+  ChkSummary.SetBounds(S(300), y + S(84), w - S(320), S(22));
   ChkSummary.OnChange := @SplitChange;
-  LblPrev := AddLabel(_('Xem trước:'), S(300), y + S(84), False);
+  LblPrev := AddLabel(_('Xem trước:'), S(300), y + S(114), False);
   CbPrev := TComboBox.Create(Self);
   CbPrev.Parent := Self;
   CbPrev.Style := csDropDownList;
-  CbPrev.SetBounds(S(300) + LblPrev.Width + S(8), y + S(80), w - S(328) - LblPrev.Width, S(26));
+  CbPrev.SetBounds(S(300) + LblPrev.Width + S(8), y + S(110), w - S(328) - LblPrev.Width, S(26));
   CbPrev.OnChange := @PrevChange;
 
-  y := y + S(116);
+  y := y + S(146);
   AddLabel(_('Lưu vào thư mục'), S(20), y);
   EdDir := TEdit.Create(Self);
   EdDir.Parent := Self;
@@ -236,9 +243,12 @@ begin
   Timer.OnTimer := @TimerTick;
 
   FillProfiles(Settings.LastProfile);
-  if SameText(GetEnvironmentVariable('TFA_DEMO'), 'exportsplit') and CbSplit.Enabled then   // ảnh chụp tài liệu
+  if (SameText(GetEnvironmentVariable('TFA_DEMO'), 'exportsplit') or SameText(GetEnvironmentVariable('TFA_DEMO'), 'exportbook'))
+    and CbSplit.Enabled then   // ảnh chụp tài liệu
   begin
     CbSplit.ItemIndex := 1;
+    if SameText(GetEnvironmentVariable('TFA_DEMO'), 'exportbook') then
+      CbSplitOut.ItemIndex := 1;
     SplitChange(nil);
     if CbPrev.Items.Count > 1 then
       CbPrev.ItemIndex := 1;
@@ -267,7 +277,9 @@ begin
   info.Path := FRoot.FullPath;
   Screen.Cursor := crHourGlass;
   try
-    if (CbPrev.ItemIndex > 0) and (CbPrev.ItemIndex <= Length(FParts)) then
+    if (CbSplit.ItemIndex > 0) and (CbSplitOut.ItemIndex = 1) and (Length(FParts) > 0) then
+      pv := MakeBookPreview(FProfiles[CbProfile.ItemIndex], FRoot, info, CbSplit.ItemIndex, err)
+    else if (CbPrev.ItemIndex > 0) and (CbPrev.ItemIndex <= Length(FParts)) then
     begin
       pp := PartProfile(FProfiles[CbProfile.ItemIndex], FParts[CbPrev.ItemIndex - 1]);
       try
@@ -364,10 +376,13 @@ begin
     SetLength(s, Length(s) - 2);
   LblProfInfo.Caption := _('Gồm: ') + s + ' · ' + StyleSummary(p.Style, p.Landscape);
   CbSplit.OnChange := nil;
+  CbSplitOut.OnChange := nil;
   ChkSummary.OnChange := nil;
   CbSplit.ItemIndex := p.SplitBy;
+  CbSplitOut.ItemIndex := Ord(p.SplitOneFile);
   ChkSummary.Checked := p.SplitSummary;
   CbSplit.OnChange := @SplitChange;
+  CbSplitOut.OnChange := @SplitChange;
   ChkSummary.OnChange := @SplitChange;
   RefreshParts;
   SchedulePreview;
@@ -390,13 +405,23 @@ begin
   begin
     CbSplit.Hint := _('Hồ sơ này chưa có đơn vị báo cáo – thêm ở Sửa hồ sơ… › Đơn vị báo cáo');
     ChkSummary.Enabled := False;
+    CbSplitOut.Enabled := False;
     CbPrev.Items.Add(_('Báo cáo'));
     CbPrev.ItemIndex := 0;
     CbPrev.Enabled := False;
     Exit;
   end;
   FParts := SplitPartsFor(FRoot, p, CbSplit.ItemIndex);
-  ChkSummary.Enabled := CbSplit.ItemIndex > 0;
+  CbSplitOut.Enabled := CbSplit.ItemIndex > 0;
+  ChkSummary.Enabled := (CbSplit.ItemIndex > 0) and (CbSplitOut.ItemIndex = 0);
+  if (CbSplit.ItemIndex > 0) and (CbSplitOut.ItemIndex = 1) and (Length(FParts) > 0) then
+  begin
+    // một file: xem trước cả file (tổng quan + chi tiết từng đơn vị)
+    CbPrev.Items.Add(Format(_('Cả file (tổng quan + %d đơn vị)'), [Length(FParts)]));
+    CbPrev.ItemIndex := 0;
+    CbPrev.Enabled := False;
+    Exit;
+  end;
   if CbSplit.ItemIndex = 0 then
     CbPrev.Items.Add(_('Báo cáo'))
   else
@@ -479,10 +504,12 @@ begin
   end;
   p := FProfiles[CbProfile.ItemIndex];
   // ghi nhớ cách tách vào hồ sơ
-  if CbSplit.Enabled and ((p.SplitBy <> CbSplit.ItemIndex) or (p.SplitSummary <> ChkSummary.Checked)) then
+  if CbSplit.Enabled and ((p.SplitBy <> CbSplit.ItemIndex) or (p.SplitSummary <> ChkSummary.Checked) or
+    (p.SplitOneFile <> (CbSplitOut.ItemIndex = 1))) then
   begin
     p.SplitBy := CbSplit.ItemIndex;
     p.SplitSummary := ChkSummary.Checked;
+    p.SplitOneFile := CbSplitOut.ItemIndex = 1;
     FProfiles.SaveAll;
   end;
   base := IncludeTrailingPathDelimiter(EdDir.Text) + ExpandOutName(Trim(EdName.Text), FRoot.FullPath);
@@ -498,6 +525,7 @@ begin
   if CbSplit.Enabled then
     job.Split := CbSplit.ItemIndex;
   job.Summary := ChkSummary.Checked;
+  job.OneFile := CbSplitOut.ItemIndex = 1;
   if p.SecCompare then
     job.CmpFile := FindPrevSnapshot(FRoot.FullPath, info.ScanEnd);
   done := TStringList.Create;
@@ -525,7 +553,7 @@ begin
     FSettings.Save;
   end;
   try
-    if ChkOpen.Checked and (done.Count > 0) and (job.Split = SPLIT_NONE) then
+    if ChkOpen.Checked and (done.Count > 0) and ((job.Split = SPLIT_NONE) or job.OneFile) then
     begin
       opened := done[0];
       ShellOpen(opened);

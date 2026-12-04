@@ -209,6 +209,14 @@ jobs:
           ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán = Phòng Kế toán | Văn phòng;Chung = Thư mục chung | Văn phòng" --split group --no-summary --html "out/split2/BC.html" --no-history
           if (-not (Test-Path "out/split2/BC_Văn phòng.html")) { throw 'Thiếu báo cáo theo nhóm' }
           if (Test-Path "out/split2/BC.html") { throw '--no-summary mà vẫn có báo cáo tổng hợp' }
+          # một file: tổng quan + chi tiết từng đơn vị ở các trang sau (mục lục, mỗi phần sang trang mới)
+          ./bin/tFolderAudit-cli.exe --scan out/PQ --units "Kế toán = Phòng Kế toán | Văn phòng;Chung = Thư mục chung | Văn phòng" --with-perm --split unit --one-file --html "out/book/BC.html" --pdf "out/book/BC.pdf" --no-history
+          if ($LASTEXITCODE -ne 0) { throw "--one-file mã thoát $LASTEXITCODE" }
+          if (@(Get-ChildItem out/book).Count -ne 2) { throw 'Một file mà lại ra nhiều file' }
+          $t = Get-Content out/book/BC.html -Raw -Encoding utf8
+          foreach ($k in '<h2>Chi tiết từng đơn vị</h2>', 'href="#u2"', 'class="page part" id="u1"', 'Phòng Kế toán', 'Thư mục chung') {
+            if ($t -notmatch [regex]::Escape($k)) { throw "Báo cáo một file thiếu: $k" }
+          }
           ./bin/tFolderAudit-cli.exe --perm "C:\Program Files" --depth 2 --html out/perm_ProgramFiles.html
           if ($LASTEXITCODE -ne 0) { throw "--perm Program Files mã thoát $LASTEXITCODE" }
           # báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit

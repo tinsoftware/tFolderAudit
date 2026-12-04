@@ -38,6 +38,7 @@ type
     UnitScope: Boolean;     // phạm vi báo cáo = chỉ các đơn vị đã ánh xạ (False = toàn bộ thư mục đã quét)
     SplitBy: Integer;       // xuất tách file: 0 không · 1 mỗi đơn vị · 2 mỗi nhóm đơn vị (tfa_split)
     SplitSummary: Boolean;  // khi tách: kèm báo cáo tổng hợp
+    SplitOneFile: Boolean;  // khi tách: một file – tổng quan trước, chi tiết từng đơn vị ở các trang sau
     SecCross: Boolean;      // phân tích nhiều chiều: đơn vị × loại file, đơn vị × tuổi file
     SecCompare: Boolean;    // so sánh với lần quét trước (lịch sử lưu trên máy)
     SecPerm: Boolean;       // kết hợp dung lượng × phân quyền (đọc quyền tới PermDepth level – chỉ đọc)
@@ -221,6 +222,7 @@ begin
   UnitScope := False;
   SplitBy := 0;
   SplitSummary := True;
+  SplitOneFile := False;
   SecPerm := False;
   PermDepth := 2;
   PermProfile := '';
@@ -272,6 +274,7 @@ begin
   UnitScope := Src.UnitScope;
   SplitBy := Src.SplitBy;
   SplitSummary := Src.SplitSummary;
+  SplitOneFile := Src.SplitOneFile;
   SecPerm := Src.SecPerm;
   PermDepth := Src.PermDepth;
   PermProfile := Src.PermProfile;
@@ -329,6 +332,7 @@ begin
   UnitScope := Ini.ReadBool(Sec, 'UnitScope', UnitScope);
   SplitBy := Max(0, Min(2, Ini.ReadInteger(Sec, 'SplitBy', SplitBy)));
   SplitSummary := Ini.ReadBool(Sec, 'SplitSummary', SplitSummary);
+  SplitOneFile := Ini.ReadBool(Sec, 'SplitOneFile', SplitOneFile);
   SecPerm := Ini.ReadBool(Sec, 'SecPerm', SecPerm);
   PermDepth := Ini.ReadInteger(Sec, 'PermDepth', PermDepth);
   PermProfile := Ini.ReadString(Sec, 'PermProfile', PermProfile);
@@ -384,6 +388,7 @@ begin
   Ini.WriteBool(Sec, 'UnitScope', UnitScope);
   Ini.WriteInteger(Sec, 'SplitBy', SplitBy);
   Ini.WriteBool(Sec, 'SplitSummary', SplitSummary);
+  Ini.WriteBool(Sec, 'SplitOneFile', SplitOneFile);
   Ini.WriteBool(Sec, 'SecPerm', SecPerm);
   Ini.WriteInteger(Sec, 'PermDepth', PermDepth);
   Ini.WriteString(Sec, 'PermProfile', PermProfile);

@@ -16,7 +16,7 @@ function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Cur
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_report, tfa_folderpick, tfa_headform, tfa_styleform, tfa_i18n;
+  Math, tfa_brand, tfa_ui, tfa_report, tfa_folderpick, tfa_headform, tfa_styleform, tfa_split, tfa_i18n;
 
 type
   { TProfileForm }
@@ -40,7 +40,9 @@ type
       ChkAlloc, ChkLandscape: TCheckBox;
     SpDepth, SpTopDirs, SpTopFiles, SpTopTypes, SpOld, SpWarn: TSpinEdit;
     FsMinPct: TFloatSpinEdit;
-    CbSep, CbScope: TComboBox;
+    CbSep, CbScope, CbSplit, CbSplitOut: TComboBox;
+    ChkSplitSum: TCheckBox;
+    procedure SplitChange(Sender: TObject);
     function Lbl(const Cap: string; X, Y: Integer; Bold: Boolean = False; AParent: TWinControl = nil): TLabel;
     function Ed(X, Y, W: Integer): TEdit;
     function Chk(const Cap: string; X, Y: Integer): TCheckBox;
@@ -343,6 +345,29 @@ begin
   CbScope.ShowHint := True;
   CbScope.OnChange := @ScopeChange;
   Inc(y, S(32));
+  // xuất tách theo đơn vị báo cáo
+  Lbl(_('Tách báo cáo'), x0, y + S(3), True);
+  CbSplit := TComboBox.Create(Self);
+  CbSplit.Parent := Self;
+  CbSplit.Style := csDropDownList;
+  SplitModeItems(CbSplit.Items);
+  CbSplit.SetBounds(x0 + S(150), y, S(260), S(26));
+  CbSplit.Hint := _('Mỗi phần chỉ gồm thư mục của đơn vị (kể cả đơn vị con bên trong): dung lượng & phân quyền của riêng đơn vị đó');
+  CbSplit.ShowHint := True;
+  CbSplit.OnChange := @SplitChange;
+  ChkSplitSum := Chk(_('Kèm báo cáo tổng hợp'), x0 + S(420), y + S(4));
+  ChkSplitSum.Width := S(230);
+  Inc(y, S(32));
+  Lbl(_('Cách xuất khi tách'), x0, y + S(3));
+  CbSplitOut := TComboBox.Create(Self);
+  CbSplitOut.Parent := Self;
+  CbSplitOut.Style := csDropDownList;
+  SplitOutItems(CbSplitOut.Items);
+  CbSplitOut.SetBounds(x0 + S(150), y, S(500), S(26));
+  CbSplitOut.Hint := _('Một file: phần tổng quan có mục lục kèm số trang; mỗi đơn vị bắt đầu ở trang mới – in / gửi riêng từng phần được');
+  CbSplitOut.ShowHint := True;
+  CbSplitOut.OnChange := @SplitChange;
+  Inc(y, S(32));
   ChkCross := Chk(_('Phân tích nhiều chiều (× loại file, × tuổi file)'), x0, y);
   ChkCross.Hint := _('Bảng chéo: đơn vị (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file');
   ChkCross.ShowHint := True;
@@ -489,6 +514,13 @@ begin
   end;
 end;
 
+procedure TProfileForm.SplitChange(Sender: TObject);
+begin
+  CbSplitOut.Enabled := CbSplit.ItemIndex > 0;
+  // một file: phần tổng quan luôn có
+  ChkSplitSum.Enabled := (CbSplit.ItemIndex > 0) and (CbSplitOut.ItemIndex = 0);
+end;
+
 procedure TProfileForm.ScopeChange(Sender: TObject);
 begin
   // phạm vi = chỉ các đơn vị: phần ngoài đơn vị chỉ ghi một dòng đối chiếu, không có dòng "Phần còn lại"
@@ -573,6 +605,10 @@ begin
     ChkUnitsNet.Checked := p.UnitsNet;
     CbScope.ItemIndex := Ord(p.UnitScope);
     ScopeChange(nil);
+    CbSplit.ItemIndex := p.SplitBy;
+    CbSplitOut.ItemIndex := Ord(p.SplitOneFile);
+    ChkSplitSum.Checked := p.SplitSummary;
+    SplitChange(nil);
     ChkCross.Checked := p.SecCross;
     ChkPerm.Checked := p.SecPerm;
     SpPermDepth.Value := p.PermDepth;   // ô số tự giới hạn 2..6
@@ -642,6 +678,9 @@ begin
   p.UnitsRest := ChkUnitsRest.Checked;
   p.UnitsNet := ChkUnitsNet.Checked;
   p.UnitScope := CbScope.ItemIndex = 1;
+  p.SplitBy := Max(0, CbSplit.ItemIndex);
+  p.SplitOneFile := CbSplitOut.ItemIndex = 1;
+  p.SplitSummary := ChkSplitSum.Checked;
   p.SecCross := ChkCross.Checked;
   p.SecPerm := ChkPerm.Checked;
   p.PermDepth := SpPermDepth.Value;

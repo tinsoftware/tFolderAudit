@@ -31,6 +31,7 @@ type
                                           // {unit} thay theo từng phần, không có thì thêm _<tên đơn vị>
     Split: Integer;          // SPLIT_*
     Summary: Boolean;        // khi tách: kèm báo cáo tổng hợp
+    OneFile: Boolean;        // khi tách: một file – tổng quan trước, chi tiết từng phần ở các trang sau
     CmpFile: string;         // ảnh chụp lần quét trước để so sánh ('' = không)
   end;
 
@@ -43,15 +44,21 @@ function SplitOutName(const Base, Title: string): string;
 procedure RunExport(Root: TDirNode; Prof: TReportProfile; const Info: TScanInfo; const Job: TExportJob;
   Done: TStrings; out Units: TUnitRowArray; Say: TSplitSay = nil);
 function SplitModeName(Mode: Integer): string;
+{ danh sách lựa chọn cho hộp thoại (theo thứ tự SPLIT_* / cách xuất: 0 nhiều file · 1 một file) }
+procedure SplitModeItems(L: TStrings);
+procedure SplitOutItems(L: TStrings);
 { các phần tính nhanh từ cây (không dựng báo cáo) – cho hộp thoại xuất }
 function SplitPartsFor(Root: TDirNode; Prof: TReportProfile; Mode: Integer): TSplitParts;
 { hồ sơ của một phần (người gọi giải phóng) }
 function PartProfile(Prof: TReportProfile; const Part: TSplitPart): TReportProfile;
+{ xem trước một file (tổng quan + chi tiết từng phần) – không đọc quyền; trả về TPdfPreview }
+function MakeBookPreview(Prof: TReportProfile; Root: TDirNode; const Info: TScanInfo; Mode: Integer;
+  out Err: string): TObject;
 
 implementation
 
 uses
-  StrUtils, tfa_html, tfa_pdf, tfa_snapshot, tfa_fmt, tfa_i18n;
+  StrUtils, tfa_combo, tfa_html, tfa_pdf, tfa_snapshot, tfa_fmt, tfa_i18n;
 
 function SplitModeName(Mode: Integer): string;
 begin
@@ -61,6 +68,21 @@ begin
   else
     Result := _('không tách');
   end;
+end;
+
+procedure SplitModeItems(L: TStrings);
+begin
+  L.Clear;
+  L.Add(_('Không tách – một báo cáo'));
+  L.Add(_('Theo từng đơn vị'));
+  L.Add(_('Theo nhóm đơn vị'));
+end;
+
+procedure SplitOutItems(L: TStrings);
+begin
+  L.Clear;
+  L.Add(_('Mỗi đơn vị một file riêng'));
+  L.Add(_('Một file: tổng quan trước, chi tiết từng đơn vị ở các trang sau'));
 end;
 
 function UnderDir(const Path, Dir: string): Boolean;
@@ -178,6 +200,68 @@ begin
     Result.Title := Part.Title;
 end;
 
+{ báo cáo cho xem trước: bỏ phần đọc quyền / so sánh (chậm), giữ chỗ ghi chú "lập khi xuất" }
+function PreviewReport(Prof: TReportProfile; Root: TDirNode; const Info: TScanInfo): TReport;
+var
+  p: TReportProfile;
+begin
+  p := TReportProfile.Create;
+  try
+    p.Assign(Prof);
+    p.SecPerm := False;
+    p.SecCompare := False;
+    Result := BuildReport(Root, p, Info);
+    if Prof.SecPerm then
+    begin
+      Result.P.SecPerm := True;
+      Result.Combo := Default(TComboData);
+      Result.Combo.Skipped := True;
+    end;
+  finally
+    p.Free;
+  end;
+end;
+
+function MakeBookPreview(Prof: TReportProfile; Root: TDirNode; const Info: TScanInfo; Mode: Integer;
+  out Err: string): TObject;
+var
+  full: TReport;
+  reps: array of TReport;
+  parts: TSplitParts;
+  pp: TReportProfile;
+  i: Integer;
+begin
+  Result := nil;
+  Err := '';
+  full := nil;
+  reps := nil;
+  try
+    try
+      full := PreviewReport(Prof, Root, Info);
+      parts := SplitParts(full, Mode);
+      for i := 0 to High(parts) do
+      begin
+        pp := PartProfile(Prof, parts[i]);
+        try
+          SetLength(reps, i + 1);
+          reps[i] := PreviewReport(pp, Root, Info);
+          reps[i].PartTitle := parts[i].Title;
+        finally
+          pp.Free;
+        end;
+      end;
+      Result := BuildPdfPreviewBook(full, reps);
+    except
+      on E: Exception do
+        Err := E.Message;
+    end;
+  finally
+    for i := 0 to High(reps) do
+      reps[i].Free;
+    full.Free;
+  end;
+end;
+
 function SplitOutName(const Base, Title: string): string;
 var
   t, ext: string;
@@ -266,6 +350,58 @@ var
       Note(_('So với ') + FmtDate(R.CmpTime) + ': ' + FmtSizeDelta(R.TotalSize - R.CmpSize));
   end;
 
+  { báo cáo một phần (đơn vị / nhóm) }
+  function PartReport(const Part: TSplitPart): TReport;
+  begin
+    pp := PartProfile(Prof, Part);
+    try
+      Note(Format(_('Báo cáo riêng: %s (%d đơn vị)'), [Part.Title, Part.Count]));
+      Result := BuildReport(Root, pp, Info);
+      Result.PartTitle := Part.Title;
+      Cmp(Result, False);
+    finally
+      pp.Free;
+    end;
+  end;
+
+  procedure WriteBook(Main: TReport; const Reps: array of TReport);
+  begin
+    if Job.HtmlFile <> '' then
+    begin
+      fn := Summ(Job.HtmlFile);
+      Put(fn);
+      WriteHtmlReportBook(Main, Reps, fn);
+      Done.Add(fn);
+      Note('HTML: ' + fn);
+    end;
+    if Job.PdfFile <> '' then
+    begin
+      fn := Summ(Job.PdfFile);
+      Put(fn);
+      WritePdfReportBook(Main, Reps, fn);
+      Done.Add(fn);
+      Note('PDF:  ' + fn);
+    end;
+    if Job.CsvFile <> '' then
+    begin
+      fn := Summ(Job.CsvFile);
+      Put(fn);
+      WriteCsv(Root, fn, Prof.CsvSep);
+      Done.Add(fn);
+      Note('CSV:  ' + fn);
+      if Length(Main.Units) > 0 then
+      begin
+        fn := ChangeFileExt(fn, '') + '_units.csv';
+        WriteUnitsCsv(Main.Units, fn, Prof.CsvSep);
+        Done.Add(fn);
+        Note('CSV:  ' + fn);
+      end;
+    end;
+  end;
+
+var
+  reps: array of TReport;
+  k: Integer;
 begin
   Units := nil;
   parts := nil;
@@ -277,6 +413,23 @@ begin
       Units := Copy(full.Units, 0, Length(full.Units));
       if Job.Split <> SPLIT_NONE then
         parts := SplitParts(full, Job.Split);
+      if Job.OneFile and (Length(parts) > 0) then
+      begin
+        // một file: tổng quan + chi tiết từng phần
+        reps := nil;
+        try
+          for i := 0 to High(parts) do
+          begin
+            SetLength(reps, i + 1);
+            reps[i] := PartReport(parts[i]);
+          end;
+          WriteBook(full, reps);
+        finally
+          for k := 0 to High(reps) do
+            reps[k].Free;
+        end;
+        Exit;
+      end;
       // tổng hợp: khi không tách, khi chọn kèm, hoặc khi không có đơn vị nào để tách
       if (Job.Split = SPLIT_NONE) or Job.Summary or (Length(parts) = 0) then
         WriteOne(full, '', True)
@@ -293,18 +446,11 @@ begin
     end;
     for i := 0 to High(parts) do
     begin
-      pp := PartProfile(Prof, parts[i]);
+      rep := PartReport(parts[i]);
       try
-        Note(Format(_('Báo cáo riêng: %s (%d đơn vị)'), [parts[i].Title, parts[i].Count]));
-        rep := BuildReport(Root, pp, Info);
-        try
-          Cmp(rep, False);
-          WriteOne(rep, parts[i].Title, False);
-        finally
-          rep.Free;
-        end;
+        WriteOne(rep, parts[i].Title, False);
       finally
-        pp.Free;
+        rep.Free;
       end;
     end;
   finally

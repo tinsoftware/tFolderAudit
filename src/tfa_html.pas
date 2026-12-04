@@ -10,6 +10,8 @@ uses
   Classes, SysUtils, tfa_report, tfa_combo;
 
 procedure WriteHtmlReport(R: TReport; const FileName: string);
+{ một file: báo cáo tổng quan trước, rồi chi tiết từng phần (mỗi phần sang trang mới khi in), có mục lục }
+procedure WriteHtmlReportBook(Main: TReport; const Parts: array of TReport; const FileName: string);
 function ChartColor(I: Integer): string;
 function ReportCss: string;
 
@@ -136,9 +138,9 @@ begin
   Result := Css + HeadCss;
 end;
 
-procedure WriteHtmlReport(R: TReport; const FileName: string);
+{ Mode: 0 trọn file · 1 phần đầu của file nhiều phần (không đóng thẻ) · 2 phần sau (chỉ thân, sang trang mới) }
+procedure GenHtml(R: TReport; h: TStringList; Mode: Integer; const Anchor, Toc: string);
 var
-  h: TStringList;
   i, j: Integer;
   s, logo, col: string;
   hd: TReportHead;
@@ -351,20 +353,27 @@ var
   end;
 
 begin
-  h := TStringList.Create;
-  try
+  hd := R.P.Head;
+  if Mode = 2 then
+    A('<div class="page part" id="' + Anchor + '">')
+  else
+  begin
     A('<!doctype html>');
     A('<html lang="' + CurLang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
     if not R.P.Clean then
       A('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
-    hd := R.P.Head;
     A('<title>' + HtmlEsc(HeadExpand(R.P.Title, R.RootPath, R.Info.ScanEnd)) + ' – ' + HtmlEsc(R.RootPath) + '</title>');
     if StyleUsesBundled(R.P.Style) then
     begin
       A('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
       A('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
     end;
-    A('<style>' + ReportCss + StyleCss(R.P.Style, R.P.Landscape) + '</style></head><body><div class="page">');
+    A('<style>' + ReportCss + StyleCss(R.P.Style, R.P.Landscape) +
+      '.part{break-before:page;page-break-before:always;border-top:3px dashed #CBD5E1;margin-top:28px}' +
+      '@media print{.part{border-top:0;margin-top:0}}</style></head><body><div class="page"' +
+      IfThen(Anchor <> '', ' id="' + Anchor + '"') + '>');
+  end;
+  begin
 
     // ---- đầu trang ----
     logo := ImageDataUri(R.P.LogoFile);
@@ -634,6 +643,8 @@ begin
       A(_('<section class="card"><h2>Ghi chú</h2><p>') + StringReplace(HtmlEsc(R.P.Notes), LineEnding, '<br>', [rfReplaceAll]) +
         '</p></section>');
 
+    if Toc <> '' then
+      A(Toc);
     s := HeadFooterText(hd, R.RootPath, R.Info.ScanEnd);
     if R.P.Clean then
       A('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s), _('Lập lúc ') + FmtDate(R.Generated) +
@@ -642,7 +653,52 @@ begin
       A('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s) + '<br>') + _('Tạo bởi <b>') + AppName + ' ' + AppVersion + _('</b> lúc ') + FmtDate(R.Generated) +
         _(' · Nhà phát triển <a class="tin" href="') + DeveloperUrl + '"><b>tin</b><span>software</span></a><br>' +
         HtmlEsc(_(PrivacyNote)) + '</footer>');
-    A('</div></body></html>');
+    A('</div>');
+    if Mode = 0 then
+      A('</body></html>');
+  end;
+end;
+
+procedure WriteHtmlReport(R: TReport; const FileName: string);
+var
+  h: TStringList;
+begin
+  h := TStringList.Create;
+  try
+    GenHtml(R, h, 0, '', '');
+    h.WriteBOM := False;
+    h.SaveToFile(FileName);
+  finally
+    h.Free;
+  end;
+end;
+
+procedure WriteHtmlReportBook(Main: TReport; const Parts: array of TReport; const FileName: string);
+var
+  h: TStringList;
+  toc: string;
+  i: Integer;
+begin
+  if Length(Parts) = 0 then
+  begin
+    WriteHtmlReport(Main, FileName);
+    Exit;
+  end;
+  toc := _('<section class="card"><h2>Chi tiết từng đơn vị</h2><p style="margin:0 0 8px;color:#64748B;font-size:13px">') +
+    _('Mỗi đơn vị có phần riêng ở các trang sau (khi in, mỗi phần bắt đầu ở trang mới).</p>') +
+    '<div class="tw"><table><thead><tr><th class="n">#</th><th>' + _('Đơn vị') + '</th><th class="n">' + _('Dung lượng') +
+    '</th><th class="n">' + _('Số file') + '</th></tr></thead><tbody>';
+  for i := 0 to High(Parts) do
+    toc := toc + '<tr><td class="n">' + IntToStr(i + 1) + '</td><td><a href="#u' + IntToStr(i + 1) + '">' +
+      HtmlEsc(Parts[i].PartTitle) + '</a></td><td class="n">' + FmtSize(Parts[i].TotalSize) + '</td><td class="n">' +
+      FmtInt(Parts[i].TotalFiles) + '</td></tr>';
+  toc := toc + '</tbody></table></div></section>';
+  h := TStringList.Create;
+  try
+    GenHtml(Main, h, 1, 'tong-quan', toc);
+    for i := 0 to High(Parts) do
+      GenHtml(Parts[i], h, 2, 'u' + IntToStr(i + 1), '');
+    h.Add('</body></html>');
     h.WriteBOM := False;
     h.SaveToFile(FileName);
   finally
