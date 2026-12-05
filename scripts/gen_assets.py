@@ -23,7 +23,8 @@ ICONS = {
           'file-text file-down sheet chart-pie list-tree files calendar-clock triangle-alert arrow-up-from-line '
           'eye eye-off settings-2 info x folder-input folder-tree hard-drive shield-check shield-alert scan-search file '
           'folder-cog folder-x building-2 network pencil plus image save users palette git-compare table-2 tags user-search a-large-small folder-plus history ellipsis list-checks languages arrow-up-down archive link undo-2 octagon-alert '
-          'copy-plus circle-help file-spreadsheet'),
+          'copy-plus circle-help file-spreadsheet arrow-up arrow-down arrow-up-to-line arrow-down-to-line arrow-left arrow-right '
+          'arrow-left-to-line arrow-right-to-line user-x user-check chevrons-down-up rotate-ccw usb disc server'),
     'G': 'folder folder-open',
     'R': 'trash-2 folder-lock triangle-alert archive link octagon-alert folder-x',
     'M': 'file folder-symlink hard-drive folder',

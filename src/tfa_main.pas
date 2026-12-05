@@ -518,6 +518,7 @@ begin
   BtnStop.OnClick := @BtnStopClick;
 
   DrivesMenu := TPopupMenu.Create(Self);
+  DrivesMenu.Images := MakeImageList(Self, S(16));
 
   // ---------- thanh tóm tắt ----------
   InfoBar := TPanel.Create(Self);
@@ -574,7 +575,9 @@ begin
   Promo.OnHideRequest := @PromoHide;
   Promo.Visible := FSettings.ShowPromo and Promo.HasApps;
   StatusBar.PopupMenu := TPopupMenu.Create(Self);
+  StatusBar.PopupMenu.Images := MakeImageList(Self, S(16));
   StatusBar.PopupMenu.Items.Add(NewItem(_('Hiện ô giới thiệu app tinsoftware'), 0, False, True, @PromoShowClick, 0, ''));
+  StatusBar.PopupMenu.Items[0].ImageIndex := AddIconToList(StatusBar.PopupMenu.Images, 'eye', 'D');
 
   // ---------- các thẻ ----------
   Pages := TPageControl.Create(Self);
@@ -2682,6 +2685,18 @@ begin
   end;
 end;
 
+function DriveIcon(const Kind: string): string;
+begin
+  if Kind = _('USB / thẻ nhớ') then
+    Result := 'usb'
+  else if Kind = _('Ổ mạng') then
+    Result := 'server'
+  else if Kind = 'CD / DVD' then
+    Result := 'disc'
+  else
+    Result := 'hard-drive';
+end;
+
 procedure TMainForm.BtnDrivesClick(Sender: TObject);
 var
   drives: TDriveInfoArray;
@@ -2691,6 +2706,7 @@ var
   s: string;
 begin
   DrivesMenu.Items.Clear;
+  DrivesMenu.Images.Clear;
   drives := ListDrives;
   for i := 0 to High(drives) do
   begin
@@ -2706,6 +2722,7 @@ begin
     mi.Hint := drives[i].Path;
     mi.Tag := i;
     mi.OnClick := @DriveItemClick;
+    mi.ImageIndex := AddIconToList(DrivesMenu.Images, DriveIcon(drives[i].Kind), 'D');
     DrivesMenu.Items.Add(mi);
   end;
   p := BtnDrives.ClientToScreen(Point(0, BtnDrives.Height));

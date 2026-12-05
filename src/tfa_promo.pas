@@ -90,8 +90,10 @@ begin
   Cursor := crHandPoint;
   ShowHint := True;
   FMenu := TPopupMenu.Create(Self);
+  FMenu.Images := MakeImageList(Self, S(16));
   mi := TMenuItem.Create(FMenu);
   mi.Caption := _('Ẩn ô giới thiệu app');
+  mi.ImageIndex := AddIconToList(FMenu.Images, 'eye-off', 'D');
   mi.OnClick := @HideClick;
   FMenu.Items.Add(mi);
   PopupMenu := FMenu;

@@ -77,7 +77,8 @@ type
     procedure GridMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure GridDblClick(Sender: TObject);
     procedure GridKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
-    procedure PopItem(Pop: TPopupMenu; const Cap: string; ATag: Integer; AEnabled: Boolean; Handler: TNotifyEvent);
+    procedure PopItem(Pop: TPopupMenu; const Cap: string; ATag: Integer; AEnabled: Boolean; Handler: TNotifyEvent;
+      const AIcon: string = ''; AColor: Char = 'D');
     procedure FolderMenuClick(Sender: TObject);
     procedure RowMenuClick(Sender: TObject);
     procedure ScopeClick(Sender: TObject);
@@ -307,6 +308,7 @@ begin
   BtnProfile.ShowHint := True;
   BtnProfile.OnClick := @ProfileBtnClick;
   PopProfile := TPopupMenu.Create(Self);
+  PopProfile.Images := MakeImageList(Self, S(16));
   lbl := MkLabel(Bar1, _('Độ sâu'), True);
   lbl.Tag := 1;
   SpDepth := TSpinEdit.Create(Self);
@@ -468,6 +470,7 @@ begin
   BtnScope.ShowHint := True;
   BtnScope.OnClick := @ScopeClick;
   PopScope := TPopupMenu.Create(Self);
+  PopScope.Images := MakeImageList(Self, S(16));
   BtnView := TTfaButton.Create(Self);
   BtnView.Parent := ViewBar;
   BtnView.Kind := bkLight;
@@ -479,6 +482,7 @@ begin
   BtnView.OnClick := @ViewBtnClick;
   PopView := TPopupMenu.Create(Self);
   PopGrid := TPopupMenu.Create(Self);
+  PopGrid.Images := MakeImageList(Self, S(16));
   ChkClean := TCheckBox.Create(Self);
   ChkClean.Parent := ViewBar;
   ChkClean.Caption := _('Báo cáo sạch');
@@ -1419,12 +1423,14 @@ begin
 end;
 
 procedure TPermPanel.PopItem(Pop: TPopupMenu; const Cap: string; ATag: Integer; AEnabled: Boolean;
-  Handler: TNotifyEvent);
+  Handler: TNotifyEvent; const AIcon: string; AColor: Char);
 var
   mi: TMenuItem;
 begin
   mi := TMenuItem.Create(Pop);
   mi.Caption := Cap;
+  if (AIcon <> '') and (Pop.Images <> nil) then
+    mi.ImageIndex := AddIconToList(Pop.Images, AIcon, AColor);
   mi.Tag := ATag;
   mi.Enabled := AEnabled;
   mi.OnClick := Handler;
@@ -1503,49 +1509,50 @@ begin
     Exit;
   EndEdit(True);
   PopGrid.Items.Clear;
+  PopGrid.Images.Clear;
   row := r - FMatrix.MaxLevel;
   f := FolderAt(c, r);
   if (c >= 0) and (c < FIXEDCOLS) and (r >= 0) and (r < FMatrix.MaxLevel) then
   begin
     FPopRow := c;
-    PopItem(PopGrid, _('Sắp xếp theo cột này'), MI_SORTCOL, True, @RowMenuClick);
-    PopItem(PopGrid, _('Ẩn cột này'), MI_HIDECOL, c > 0, @RowMenuClick);
+    PopItem(PopGrid, _('Sắp xếp theo cột này'), MI_SORTCOL, True, @RowMenuClick, 'arrow-up-down');
+    PopItem(PopGrid, _('Ẩn cột này'), MI_HIDECOL, c > 0, @RowMenuClick, 'eye-off');
   end
   else if (c < FIXEDCOLS) and (row >= 0) and (row <= High(FMatrix.Rows)) then
   begin
     FPopRow := row;
     Grid.Col := c;
     Grid.Row := r;
-    PopItem(PopGrid, _('Sửa họ tên…') + #9'F2', MI_EDITNAME, True, @RowMenuClick);
-    PopItem(PopGrid, _('Sửa phòng ban…'), MI_EDITDEPT, True, @RowMenuClick);
+    PopItem(PopGrid, _('Sửa họ tên…') + #9'F2', MI_EDITNAME, True, @RowMenuClick, 'pencil');
+    PopItem(PopGrid, _('Sửa phòng ban…'), MI_EDITDEPT, True, @RowMenuClick, 'building-2');
     PopItem(PopGrid, '-', 0, True, nil);
-    PopItem(PopGrid, _('Lên trên') + #9'Alt+↑', MI_UP, row > 0, @RowMenuClick);
-    PopItem(PopGrid, _('Xuống dưới') + #9'Alt+↓', MI_DOWN, row < High(FMatrix.Rows), @RowMenuClick);
-    PopItem(PopGrid, _('Lên đầu'), MI_TOP, row > 0, @RowMenuClick);
-    PopItem(PopGrid, _('Xuống cuối'), MI_BOTTOM, row < High(FMatrix.Rows), @RowMenuClick);
+    PopItem(PopGrid, _('Lên trên') + #9'Alt+↑', MI_UP, row > 0, @RowMenuClick, 'arrow-up');
+    PopItem(PopGrid, _('Xuống dưới') + #9'Alt+↓', MI_DOWN, row < High(FMatrix.Rows), @RowMenuClick, 'arrow-down');
+    PopItem(PopGrid, _('Lên đầu'), MI_TOP, row > 0, @RowMenuClick, 'arrow-up-to-line');
+    PopItem(PopGrid, _('Xuống cuối'), MI_BOTTOM, row < High(FMatrix.Rows), @RowMenuClick, 'arrow-down-to-line');
     PopItem(PopGrid, '-', 0, True, nil);
-    PopItem(PopGrid, _('Ẩn tài khoản này khỏi bảng (vẫn kiểm tra)'), MI_HIDEUSER, True, @RowMenuClick);
-    PopItem(PopGrid, _('Đưa tài khoản ra ngoài phạm vi kiểm tra: ') + RowKey(row), MI_SKIPUSER, True, @RowMenuClick);
+    PopItem(PopGrid, _('Ẩn tài khoản này khỏi bảng (vẫn kiểm tra)'), MI_HIDEUSER, True, @RowMenuClick, 'eye-off');
+    PopItem(PopGrid, _('Đưa tài khoản ra ngoài phạm vi kiểm tra: ') + RowKey(row), MI_SKIPUSER, True, @RowMenuClick, 'user-x');
   end
   else if f >= 0 then
   begin
     FPopFolder := f;
     rel := FMatrix.Folders[f].Rel;
     PopItem(PopGrid, Format(_('Xem sâu thêm 1 level ở nhánh "%s"'), [FMatrix.Folders[f].Name]), MI_DEEPER,
-      FMatrix.Folders[f].HiddenCount > 0, @FolderMenuClick);
+      FMatrix.Folders[f].HiddenCount > 0, @FolderMenuClick, 'list-tree');
     PopItem(PopGrid, _('Thu gọn nhánh này (ẩn thư mục con)'), MI_COLLAPSE,
-      (rel <> '') and (f < High(FMatrix.Folders)) and (FMatrix.Folders[f + 1].Parent = f), @FolderMenuClick);
+      (rel <> '') and (f < High(FMatrix.Folders)) and (FMatrix.Folders[f + 1].Parent = f), @FolderMenuClick, 'chevrons-down-up');
     PopItem(PopGrid, _('Bỏ độ sâu riêng của nhánh (theo Độ sâu chung)'), MI_RESETBRANCH, BranchDepth(rel) > 0,
-      @FolderMenuClick);
+      @FolderMenuClick, 'undo-2');
     PopItem(PopGrid, '-', 0, True, nil);
-    PopItem(PopGrid, _('Dời sang trái') + #9'Alt+←', MI_LEFT, rel <> '', @FolderMenuClick);
-    PopItem(PopGrid, _('Dời sang phải') + #9'Alt+→', MI_RIGHT, rel <> '', @FolderMenuClick);
-    PopItem(PopGrid, _('Dời lên đầu nhóm'), MI_FIRST, rel <> '', @FolderMenuClick);
-    PopItem(PopGrid, _('Dời xuống cuối nhóm'), MI_LAST, rel <> '', @FolderMenuClick);
+    PopItem(PopGrid, _('Dời sang trái') + #9'Alt+←', MI_LEFT, rel <> '', @FolderMenuClick, 'arrow-left');
+    PopItem(PopGrid, _('Dời sang phải') + #9'Alt+→', MI_RIGHT, rel <> '', @FolderMenuClick, 'arrow-right');
+    PopItem(PopGrid, _('Dời lên đầu nhóm'), MI_FIRST, rel <> '', @FolderMenuClick, 'arrow-left-to-line');
+    PopItem(PopGrid, _('Dời xuống cuối nhóm'), MI_LAST, rel <> '', @FolderMenuClick, 'arrow-right-to-line');
     PopItem(PopGrid, '-', 0, True, nil);
-    PopItem(PopGrid, _('Ẩn thư mục khỏi bảng (cả nhánh con, vẫn kiểm tra)'), MI_HIDEDIR, rel <> '', @FolderMenuClick);
-    PopItem(PopGrid, _('Đưa thư mục ra ngoài phạm vi kiểm tra (cả nhánh con)'), MI_SKIPDIR, rel <> '', @FolderMenuClick);
-    PopItem(PopGrid, _('Mở thư mục'), MI_OPENDIR, True, @FolderMenuClick);
+    PopItem(PopGrid, _('Ẩn thư mục khỏi bảng (cả nhánh con, vẫn kiểm tra)'), MI_HIDEDIR, rel <> '', @FolderMenuClick, 'eye-off');
+    PopItem(PopGrid, _('Đưa thư mục ra ngoài phạm vi kiểm tra (cả nhánh con)'), MI_SKIPDIR, rel <> '', @FolderMenuClick, 'folder-x');
+    PopItem(PopGrid, _('Mở thư mục'), MI_OPENDIR, True, @FolderMenuClick, 'folder-open');
   end
   else
     Exit;
@@ -1709,11 +1716,12 @@ var
   pt: TPoint;
 begin
   PopScope.Items.Clear;
+  PopScope.Images.Clear;
   L := SplitList(FSkipDirs);
   try
     for i := 0 to L.Count - 1 do
       if Trim(L[i]) <> '' then
-        PopItem(PopScope, _('Đưa lại thư mục: ') + Trim(L[i]), 1000 + i, True, @ScopeItemClick);
+        PopItem(PopScope, _('Đưa lại thư mục: ') + Trim(L[i]), 1000 + i, True, @ScopeItemClick, 'folder-input');
   finally
     L.Free;
   end;
@@ -1721,12 +1729,12 @@ begin
   try
     for i := 0 to L.Count - 1 do
       if Trim(L[i]) <> '' then
-        PopItem(PopScope, _('Đưa lại tài khoản: ') + Trim(L[i]), 2000 + i, True, @ScopeItemClick);
+        PopItem(PopScope, _('Đưa lại tài khoản: ') + Trim(L[i]), 2000 + i, True, @ScopeItemClick, 'user-check');
   finally
     L.Free;
   end;
   PopItem(PopScope, '-', 0, True, nil);
-  PopItem(PopScope, _('Đưa lại tất cả'), MI_RESTOREALL, True, @ScopeItemClick);
+  PopItem(PopScope, _('Đưa lại tất cả'), MI_RESTOREALL, True, @ScopeItemClick, 'undo-2');
   pt := BtnScope.ClientToScreen(Point(0, BtnScope.Height));
   PopScope.PopUp(pt.X, pt.Y);
 end;
@@ -2069,11 +2077,12 @@ var
   pt: TPoint;
 begin
   PopProfile.Items.Clear;
-  PopItem(PopProfile, _('Lưu thành hồ sơ mới…'), MP_SAVEAS, True, @ProfileMenuClick);
-  PopItem(PopProfile, _('Đổi tên hồ sơ…'), MP_RENAME, True, @ProfileMenuClick);
-  PopItem(PopProfile, _('Xoá hồ sơ "') + FProfile + '"', MP_DELETE, CbProfile.Items.Count > 1, @ProfileMenuClick);
+  PopProfile.Images.Clear;
+  PopItem(PopProfile, _('Lưu thành hồ sơ mới…'), MP_SAVEAS, True, @ProfileMenuClick, 'save');
+  PopItem(PopProfile, _('Đổi tên hồ sơ…'), MP_RENAME, True, @ProfileMenuClick, 'pencil');
+  PopItem(PopProfile, _('Xoá hồ sơ "') + FProfile + '"', MP_DELETE, CbProfile.Items.Count > 1, @ProfileMenuClick, 'trash-2', 'R');
   PopItem(PopProfile, '-', 0, True, nil);
-  PopItem(PopProfile, _('Đặt lại cách hiển thị (thứ tự, cột / mục ẩn)'), MP_RESETVIEW, True, @ProfileMenuClick);
+  PopItem(PopProfile, _('Đặt lại cách hiển thị (thứ tự, cột / mục ẩn)'), MP_RESETVIEW, True, @ProfileMenuClick, 'rotate-ccw');
   pt := BtnProfile.ClientToScreen(Point(0, BtnProfile.Height));
   PopProfile.PopUp(pt.X, pt.Y);
 end;
