@@ -583,13 +583,13 @@ begin
   begin
     if i < FFirst then
     begin
-      FRects[i] := Rect(0, 0, 0, 0);
+      FRects[i] := Types.Rect(0, 0, 0, 0);
       Continue;
     end;
     if (i = FFirst) and (FFirst > 0) then
       Inc(x, ell);
     w := ws[i];
-    FRects[i] := Rect(x, 0, Min(x + w, ClientWidth), ClientHeight);
+    FRects[i] := Types.Rect(x, 0, Min(x + w, ClientWidth), ClientHeight);
     Inc(x, w + sep);
   end;
 end;
