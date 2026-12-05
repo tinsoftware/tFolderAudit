@@ -79,7 +79,13 @@ type
     ChkFiles, ChkShell: TCheckBox;
     LblHint: TLabel;
     // điều hướng cây: lùi / tiến / cha, đường dẫn, mở rộng theo cấp, tìm (Ctrl+F)
-    BtnBack, BtnFwd, BtnParent, BtnExpand, BtnView: TTfaButton;
+    BtnBack, BtnFwd, BtnParent, BtnExpand, BtnView, BtnFilter: TTfaButton;
+    FilterMenu: TPopupMenu;
+    FHideEmpty: Boolean;
+    FFilterPat: string;           // mẫu lọc file (VD *.mp4;*.mkv) – rỗng = không lọc
+    FFilterMasks: TStringArray;
+    FFilterHits: TFPList;         // thư mục có file khớp mẫu (đã sắp xếp theo con trỏ)
+    FFilterFiles, FFilterSize: Int64;
     Crumbs: TTfaCrumbs;
     EdFind: TEdit;
     LblFind: TLabel;
@@ -107,6 +113,13 @@ type
     procedure BtnViewClick(Sender: TObject);
     procedure ViewItemClick(Sender: TObject);
     procedure LoadViewOptions;
+    procedure BtnFilterClick(Sender: TObject);
+    procedure FilterItemClick(Sender: TObject);
+    procedure FilterRecompute;
+    procedure FilterApply;
+    function FileMatches(const AName: string): Boolean;
+    function NodePasses(d: PNodeData): Boolean;
+    procedure UpdateFilterButton;
     procedure ApplyViewOptions;
     procedure AttachColumnMenu(T: TLazVirtualStringTree; const Key: string);
     procedure ColMenuPopup(Sender: TObject);
@@ -1352,6 +1365,7 @@ var
   hd: TReportHead;
   n: PVirtualNode;
   rc: TRect;
+  mi: TMenuItem;
 begin
   TTimer(Sender).Enabled := False;
   d := LowerCase(GetEnvironmentVariable('TFA_DEMO'));
@@ -1367,6 +1381,23 @@ begin
   end
   else if d = 'expand' then
     ExpandToLevel(2)
+  else if d = 'filter' then
+  begin
+    // lọc: chỉ ảnh + ẩn thư mục rỗng
+    mi := TMenuItem.Create(nil);
+    try
+      mi.Tag := 11;
+      FilterItemClick(mi);
+      if not FHideEmpty then
+      begin
+        mi.Tag := 1;
+        FilterItemClick(mi);
+      end;
+    finally
+      mi.Free;
+    end;
+    ExpandToLevel(2);
+  end
   else if d = 'viewmenu' then
     BtnViewClick(nil)
   else if d = 'menu' then
@@ -1471,6 +1502,7 @@ end;
 procedure TMainForm.FillResults;
 begin
   FExclCount := 0;
+  FilterRecompute;
   UpdateExclLabel;
   Tree.BeginUpdate;
   try
@@ -1496,6 +1528,8 @@ end;
 
 procedure TMainForm.RefreshDerived;
 begin
+  FilterRecompute;
+  FilterApply;
   ClearLists;
   FDenied.Clear;
   if FRoot = nil then
@@ -1641,6 +1675,8 @@ begin
   end;
   if (d^.Kind = nkDir) and ((d^.Dir.DirCount > 0) or (ChkFiles.Checked and (d^.Dir.LiveFileCount > 0))) then
     Include(InitialStates, ivsHasChildren);
+  if (ParentNode <> nil) and not NodePasses(d) then
+    Sender.IsFiltered[Node] := True;
 end;
 
 procedure TMainForm.TreeInitChildren(Sender: TBaseVirtualTree; Node: PVirtualNode; var ChildCount: Cardinal);
@@ -2070,6 +2106,9 @@ begin
   BtnParent := NewBtn('arrow-up-from-line', '', _('Lên thư mục cha (Alt+↑ / Backspace)'), @BtnParentClick, True);
   BtnExpand := NewBtn('chevrons-up-down', _('Mở rộng'), _('Mở rộng cây đến cấp…'), @BtnExpandClick, False);
   BtnView := NewBtn('sliders-horizontal', _('Hiển thị'), _('Tuỳ chọn hiển thị cây'), @BtnViewClick, False);
+  BtnFilter := NewBtn('funnel', _('Lọc'), _('Ẩn thư mục rỗng, lọc file theo mẫu (VD *.mp4;*.mkv)'), @BtnFilterClick, False);
+  FilterMenu := TPopupMenu.Create(Self);
+  FFilterHits := TFPList.Create;
 
   Crumbs := TTfaCrumbs.Create(Self);
   Crumbs.Parent := TreeBar;
@@ -2402,6 +2441,7 @@ begin
   FNameBar := FSettings.VBool('v.namebar', False);
   FSizeFirst := FSettings.VBool('v.sizefirst', False);
   FAttrColor := FSettings.VBool('v.attrcolor', True);
+  FHideEmpty := FSettings.VBool('v.hideempty', False);
   GPctMode := EnsureRange(FSettings.VInt('v.pct', 0), 0, 2);
   UiSizeUnit := EnsureRange(FSettings.VInt('v.unit', 0), 0, 4);
   UiSizeDec := EnsureRange(FSettings.VInt('v.dec', -1), -1, 3);
@@ -2489,6 +2529,223 @@ begin
     end;
   FSettings.SetV('cols.' + T.HelpKeyword, hidden);
   FSettings.Save;
+end;
+
+{ ---------------- lọc cây ---------------- }
+
+function PtrCompare(A, B: Pointer): Integer;
+begin
+  if PtrUInt(A) < PtrUInt(B) then
+    Result := -1
+  else if PtrUInt(A) > PtrUInt(B) then
+    Result := 1
+  else
+    Result := 0;
+end;
+
+function TMainForm.FileMatches(const AName: string): Boolean;
+var
+  i: Integer;
+begin
+  for i := 0 to High(FFilterMasks) do
+    if WildMatch(FFilterMasks[i], AName) then
+      Exit(True);
+  Result := False;
+end;
+
+function TMainForm.NodePasses(d: PNodeData): Boolean;
+var
+  lo, hi, mid, c: Integer;
+begin
+  Result := True;
+  if (d = nil) or (d^.Dir = nil) then
+    Exit;
+  if d^.Kind = nkFile then
+  begin
+    if FFilterPat <> '' then
+      Result := (d^.Idx >= 0) and FileMatches(d^.Dir.Files[d^.Idx].Name);
+    Exit;
+  end;
+  if d^.Dir.Parent = nil then
+    Exit;
+  if FHideEmpty and (d^.Dir.TotalFiles = 0) then
+    Exit(False);
+  if FFilterPat <> '' then
+  begin
+    // tìm nhị phân trong danh sách thư mục có file khớp
+    lo := 0;
+    hi := FFilterHits.Count - 1;
+    while lo <= hi do
+    begin
+      mid := (lo + hi) div 2;
+      c := PtrCompare(FFilterHits[mid], d^.Dir);
+      if c = 0 then
+        Exit(True);
+      if c < 0 then
+        lo := mid + 1
+      else
+        hi := mid - 1;
+    end;
+    Result := False;
+  end;
+end;
+
+{ đánh dấu mọi thư mục có (trong nhánh) file khớp mẫu; đếm số file & dung lượng khớp }
+procedure TMainForm.FilterRecompute;
+
+  function Walk(D: TDirNode): Boolean;
+  var
+    i: Integer;
+  begin
+    Result := False;
+    for i := 0 to D.FileCount - 1 do
+      if (not D.Files[i].Deleted) and FileMatches(D.Files[i].Name) then
+      begin
+        Result := True;
+        Inc(FFilterFiles);
+        Inc(FFilterSize, D.Files[i].Size);
+      end;
+    for i := 0 to D.DirCount - 1 do
+      if Walk(D.Dirs[i]) then
+        Result := True;
+    if Result then
+      FFilterHits.Add(D);
+  end;
+
+begin
+  FFilterHits.Clear;
+  FFilterFiles := 0;
+  FFilterSize := 0;
+  if (FFilterPat = '') or (FRoot = nil) then
+    Exit;
+  Walk(FRoot);
+  FFilterHits.Sort(@PtrCompare);
+end;
+
+{ áp lại lọc cho các nút đã khởi tạo (nút mới khởi tạo tự xét trong TreeInitNode) }
+procedure TMainForm.FilterApply;
+var
+  n: PVirtualNode;
+begin
+  if Tree = nil then
+    Exit;
+  Tree.BeginUpdate;
+  try
+    n := Tree.GetFirstNoInit;
+    while n <> nil do
+    begin
+      if (vsInitialized in n^.States) and (n^.Parent <> Tree.RootNode) then
+        Tree.IsFiltered[n] := not NodePasses(Tree.GetNodeData(n));
+      n := Tree.GetNextNoInit(n);
+    end;
+  finally
+    Tree.EndUpdate;
+  end;
+  UpdateFilterButton;
+end;
+
+procedure TMainForm.UpdateFilterButton;
+begin
+  if BtnFilter = nil then
+    Exit;
+  if (FFilterPat <> '') or FHideEmpty then
+    BtnFilter.Kind := bkWarn
+  else
+    BtnFilter.Kind := bkLight;
+  if FFilterPat <> '' then
+    BtnFilter.Hint := Format(_('Đang lọc %s: %s file · %s'), [FFilterPat, FmtInt(FFilterFiles), FmtSize(FFilterSize)])
+  else
+    BtnFilter.Hint := _('Ẩn thư mục rỗng, lọc file theo mẫu (VD *.mp4;*.mkv)');
+  BtnFilter.Invalidate;
+end;
+
+procedure TMainForm.BtnFilterClick(Sender: TObject);
+
+  procedure Item(const Cap: string; ATag: Integer; AChecked: Boolean; AEnabled: Boolean = True);
+  var
+    mi: TMenuItem;
+  begin
+    mi := TMenuItem.Create(FilterMenu);
+    mi.Caption := Cap;
+    mi.Tag := ATag;
+    mi.Checked := AChecked;
+    mi.Enabled := AEnabled;
+    if Cap <> '-' then
+      mi.OnClick := @FilterItemClick;
+    FilterMenu.Items.Add(mi);
+  end;
+
+var
+  p: TPoint;
+begin
+  FilterMenu.Items.Clear;
+  Item(_('Ẩn thư mục rỗng (không có file)'), 1, FHideEmpty);
+  Item('-', 0, False);
+  if FFilterPat <> '' then
+    Item(Format(_('Lọc theo mẫu: %s…'), [FFilterPat]), 2, True)
+  else
+    Item(_('Lọc file theo mẫu…'), 2, False);
+  Item(_('Chỉ video (*.mp4;*.mkv;*.avi;*.mov…)'), 10, False);
+  Item(_('Chỉ ảnh (*.jpg;*.png;*.heic…)'), 11, False);
+  Item(_('Chỉ file nén / sao lưu (*.zip;*.rar;*.7z;*.bak…)'), 12, False);
+  Item(_('Chỉ ảnh đĩa / máy ảo (*.iso;*.vhdx;*.vmdk…)'), 13, False);
+  Item('-', 0, False);
+  Item(_('Bỏ lọc'), 3, False, (FFilterPat <> '') or FHideEmpty);
+  p := BtnFilter.ClientToScreen(Point(0, BtnFilter.Height));
+  FilterMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.FilterItemClick(Sender: TObject);
+var
+  v: string;
+  parts: TStringArray;
+  i, n: Integer;
+begin
+  v := FFilterPat;
+  case TMenuItem(Sender).Tag of
+    1: FHideEmpty := not FHideEmpty;
+    2:
+      if not InputQuery(AppName, _('Mẫu tên file, ngăn cách bằng dấu ; (VD: *.mp4;*.mkv · bao*cao* · không có * thì tìm chứa chuỗi)'), v) then
+        Exit;
+    3:
+      begin
+        FHideEmpty := False;
+        v := '';
+      end;
+    10: v := '*.mp4;*.mkv;*.avi;*.mov;*.wmv;*.m4v;*.flv;*.webm;*.mpg;*.mpeg;*.ts';
+    11: v := '*.jpg;*.jpeg;*.png;*.gif;*.bmp;*.tif;*.tiff;*.heic;*.webp;*.raw;*.cr2;*.nef;*.arw;*.dng';
+    12: v := '*.zip;*.rar;*.7z;*.tar;*.gz;*.bz2;*.xz;*.bak;*.tib;*.vbk;*.wbcat';
+    13: v := '*.iso;*.img;*.vhd;*.vhdx;*.vmdk;*.vdi;*.qcow2;*.ova';
+  end;
+  v := Trim(v);
+  FFilterPat := v;
+  parts := v.Split([';', ',', '|']);
+  SetLength(FFilterMasks, Length(parts));
+  n := 0;
+  for i := 0 to High(parts) do
+    if Trim(parts[i]) <> '' then
+    begin
+      FFilterMasks[n] := Trim(parts[i]);
+      if (Pos('*', FFilterMasks[n]) = 0) and (Pos('?', FFilterMasks[n]) = 0) then
+        FFilterMasks[n] := '*' + FFilterMasks[n] + '*';
+      Inc(n);
+    end;
+  SetLength(FFilterMasks, n);
+  if n = 0 then
+    FFilterPat := '';
+  FSettings.SetVBool('v.hideempty', FHideEmpty);
+  FSettings.Save;
+  FilterRecompute;
+  // lọc theo mẫu file → bật hiện file trong cây để thấy file khớp
+  if (FFilterPat <> '') and not ChkFiles.Checked then
+    ChkFiles.Checked := True;
+  FilterApply;
+  if FFilterPat <> '' then
+    LblStatus.Caption := Format(_('Đang lọc %s: %s file · %s'), [FFilterPat, FmtInt(FFilterFiles), FmtSize(FFilterSize)])
+  else if FHideEmpty then
+    LblStatus.Caption := _('Đang ẩn thư mục rỗng.')
+  else
+    LblStatus.Caption := _('Đã bỏ lọc.');
 end;
 
 { ---------------- tìm trong cây ---------------- }
@@ -3075,6 +3332,7 @@ begin
   narrow := TreeBar.ClientWidth < S(900);
   PlaceRight(BtnMap);
   PlaceRight(BtnView);
+  PlaceRight(BtnFilter);
   PlaceRight(BtnExpand);
   Dec(r, S(4));
   fw := S(220);
