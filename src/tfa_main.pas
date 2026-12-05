@@ -103,7 +103,7 @@ type
     procedure BtnParentClick(Sender: TObject);
     procedure BtnExpandClick(Sender: TObject);
     procedure ExpandItemClick(Sender: TObject);
-    procedure ExpandToLevel(Level: Integer);
+    procedure ExpandToLevel(Level: Integer; Start: PVirtualNode = nil);
     procedure BtnViewClick(Sender: TObject);
     procedure ViewItemClick(Sender: TObject);
     procedure EdFindChange(Sender: TObject);
@@ -116,7 +116,8 @@ type
   private
     Tree, LvFiles, LvTypes, LvAges, LvDenied: TLazVirtualStringTree;
     StatusBar: TPanel;
-    LblStatus: TLabel;
+    LblStatus, LblExcl: TLabel;
+    FExclCount: Integer;
     Promo: TPromoSlot;
     Prog: TProgressBar;
     Timer, CheckTimer: TTimer;
@@ -214,6 +215,11 @@ type
     procedure RunCommand(Id: Integer; const Items: TSelItems);
     procedure DeleteItems(const Items: TSelItems; Permanent: Boolean);
     procedure RemoveMissing(Paths: TStrings);
+    function RemoveFromResult(Paths: TStrings; OnlyMissing: Boolean): Integer;
+    procedure ExcludeItems(const Items: TSelItems; Always: Boolean);
+    procedure UpdateExclLabel;
+    procedure LblExclClick(Sender: TObject);
+    procedure EditExcludes;
     procedure RemoveTreeNodesFor(Kind: TNodeKind; D: TDirNode; Idx: Integer);
     function FindByPath(const P: string; out D: TDirNode; out Idx: Integer): Boolean;
     function FindVNode(D: TDirNode): PVirtualNode;
@@ -288,6 +294,12 @@ const
   cmExpandAll = 12;
   cmUnitAdd = 13;
   cmUnitChildren = 14;
+  cmExclTemp = 15;
+  cmExclAlways = 16;
+  cmExpand1 = 17;
+  cmExpand2 = 18;
+  cmExpand3 = 19;
+  cmCollapse = 20;
 
 { TMainForm }
 
@@ -575,7 +587,7 @@ begin
   BtnScan.Upper := True;
   BtnScan.Icon := 'play';
   BtnScan.Caption := _('Quét');
-  BtnScan.Hint := _('Quét dung lượng (F5)');
+  BtnScan.Hint := _('Quét dung lượng (F5 · Shift+F5: quét lại nhánh đang chọn)');
   BtnScan.ShowHint := True;
   BtnScan.OnClick := @BtnScanClick;
 
@@ -631,6 +643,18 @@ begin
   LblStatus.Parent := StatusBar;
   LblStatus.Font.Color := ClrText;
   LblStatus.Caption := _('Sẵn sàng');
+
+  // số mục đang loại tạm khỏi kết quả – bấm để quét lại cho đủ
+  LblExcl := TLabel.Create(Self);
+  LblExcl.ShowAccelChar := False;
+  LblExcl.Parent := StatusBar;
+  LblExcl.Font.Color := HexToColor('#B45309');
+  LblExcl.Font.Style := [fsUnderline];
+  LblExcl.Cursor := crHandPoint;
+  LblExcl.Hint := _('Bấm để quét lại và hiện lại các mục đã loại');
+  LblExcl.ShowHint := True;
+  LblExcl.Visible := False;
+  LblExcl.OnClick := @LblExclClick;
 
   Prog := TProgressBar.Create(Self);
   Prog.Parent := StatusBar;
@@ -994,7 +1018,7 @@ end;
 
 procedure TMainForm.LayoutStatus(Sender: TObject);
 var
-  pw: Integer;
+  pw, ew: Integer;
 begin
   pw := 0;
   // thanh trạng thái tFolderAudit ít thông tin → ô giới thiệu app 1 dòng (Promo.Lines = 1)
@@ -1004,7 +1028,16 @@ begin
     Promo.SetBounds(StatusBar.Width - pw, 0, pw, StatusBar.Height);
   end;
   Prog.SetBounds(StatusBar.Width - pw - S(190), (StatusBar.Height - S(14)) div 2, S(176), S(14));
-  LblStatus.SetBounds(S(14), (StatusBar.Height - LblStatus.Height) div 2, StatusBar.Width - pw - S(220), LblStatus.Height);
+  ew := 0;
+  if (LblExcl <> nil) and LblExcl.Visible then
+  begin
+    ew := LblExcl.Canvas.TextWidth(LblExcl.Caption) + S(4);
+    LblExcl.SetBounds(StatusBar.Width - pw - S(206) - ew, (StatusBar.Height - LblExcl.Height) div 2, ew,
+      LblExcl.Height);
+    Inc(ew, S(16));
+  end;
+  LblStatus.SetBounds(S(14), (StatusBar.Height - LblStatus.Height) div 2,
+    Max(S(40), StatusBar.Width - pw - S(220) - ew), LblStatus.Height);
 end;
 
 procedure TMainForm.PromoHide(Sender: TObject);
@@ -1043,20 +1076,18 @@ procedure TMainForm.FormKeyDownHandler(Sender: TObject; var Key: Word; Shift: TS
 var
   items: TSelItems;
 begin
-  if (Key = VK_F5) and (Shift = []) then
+  if (Key = VK_F5) and (Shift - [ssShift] = []) then
   begin
     Key := 0;
     if (FJob <> nil) or (FRescanJob <> nil) then
       Exit;
-    // đang ở cây và chọn một thư mục con → quét lại nhánh đó; ngược lại quét lại cả gốc
-    if (ActiveControl = Tree) and (FRoot <> nil) then
+    // F5 = quét lại cả gốc · Shift+F5 = quét lại nhánh đang chọn trong cây (file → thư mục chứa nó)
+    if (ssShift in Shift) and (FRoot <> nil) then
     begin
       items := GatherSelection(Tree, Tree.FocusedNode);
-      if (Length(items) = 1) and (items[0].Kind = nkDir) then
-      begin
+      if Length(items) >= 1 then
         RescanBranch(items[0].Dir);
-        Exit;
-      end;
+      Exit;
     end;
     StartScan(CbPath.Text);
   end
@@ -1298,6 +1329,8 @@ var
   d, r: string;
   sl: TStringList;
   hd: TReportHead;
+  n: PVirtualNode;
+  rc: TRect;
 begin
   TTimer(Sender).Enabled := False;
   d := LowerCase(GetEnvironmentVariable('TFA_DEMO'));
@@ -1313,6 +1346,28 @@ begin
   end
   else if d = 'expand' then
     ExpandToLevel(2)
+  else if d = 'menu' then
+  begin
+    // menu chuột phải: loại tạm 1 thư mục (hiện số đếm ở thanh trạng thái) rồi mở menu ở thư mục kế
+    ExpandToLevel(1);
+    n := Tree.GetFirstChild(Tree.GetFirst);
+    if n <> nil then
+    begin
+      Tree.ClearSelection;
+      Tree.FocusedNode := n;
+      Tree.Selected[n] := True;
+      ExcludeItems(GatherSelection(Tree, n), False);
+      n := Tree.GetFirstChild(Tree.GetFirst);
+      if n <> nil then
+      begin
+        Tree.ClearSelection;
+        Tree.FocusedNode := n;
+        Tree.Selected[n] := True;
+        rc := Tree.GetDisplayRect(n, 0, True);
+        ShowContextMenu(Tree, Tree.ClientToScreen(Point(rc.Left + S(40), rc.Bottom)));
+      end;
+    end;
+  end
   else if d = 'units' then Pages.ActivePage := TsUnits
   else if d = 'files' then Pages.ActivePage := TsFiles
   else if d = 'types' then Pages.ActivePage := TsTypes
@@ -1392,6 +1447,8 @@ end;
 
 procedure TMainForm.FillResults;
 begin
+  FExclCount := 0;
+  UpdateExclLabel;
   Tree.BeginUpdate;
   try
     Tree.Clear;
@@ -2074,7 +2131,7 @@ begin
   ExpandToLevel(TMenuItem(Sender).Tag);
 end;
 
-procedure TMainForm.ExpandToLevel(Level: Integer);
+procedure TMainForm.ExpandToLevel(Level: Integer; Start: PVirtualNode);
 
   procedure Walk(N: PVirtualNode; Lvl: Integer);
   var
@@ -2101,17 +2158,21 @@ procedure TMainForm.ExpandToLevel(Level: Integer);
 var
   root: PVirtualNode;
 begin
-  root := Tree.GetFirst;
+  root := Start;
+  if root = nil then
+    root := Tree.GetFirst;
   if root = nil then
     Exit;
   Screen.Cursor := crHourGlass;
   Tree.BeginUpdate;
   try
-    if Level = 0 then
+    if (Level = 0) and (Start = nil) then
     begin
       Tree.FullCollapse(nil);
       Tree.Expanded[root] := True;
     end
+    else if Level = 0 then
+      Tree.FullCollapse(root)
     else
       Walk(root, 0);
   finally
@@ -2145,6 +2206,8 @@ begin
   Item(_('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2, ChkShell.Checked);
   {$ENDIF}
   Item(_('Bản đồ dung lượng'), 3, TmPanel.Visible);
+  Item('-', 0, False);
+  Item(_('Thư mục luôn bỏ qua khi quét…'), 4, False);
   p := BtnView.ClientToScreen(Point(0, BtnView.Height));
   ViewMenu.PopUp(p.X, p.Y);
 end;
@@ -2155,6 +2218,7 @@ begin
     1: ChkFiles.Checked := not ChkFiles.Checked;
     2: ChkShell.Checked := not ChkShell.Checked;
     3: BtnMapClick(nil);
+    4: EditExcludes;
   end;
 end;
 
@@ -3079,7 +3143,8 @@ var
   spec: TMenuSpecArray;
   paths: TStringList;
   i: Integer;
-  oneDir, hasRoot, anyFile: Boolean;
+  oneDir, hasRoot, anyFile, allDirs, useSub: Boolean;
+  cap: string;
   r: TShellMenuResult;
 begin
   items := GatherSelection(Src, Src.FocusedNode);
@@ -3088,14 +3153,19 @@ begin
   oneDir := (Length(items) = 1) and (items[0].Kind = nkDir);
   hasRoot := False;
   anyFile := False;
+  allDirs := True;
   for i := 0 to High(items) do
   begin
+    if items[i].Kind <> nkDir then
+      allDirs := False;
     if (items[i].Kind = nkDir) and (items[i].Dir.Parent = nil) then
       hasRoot := True;
     if items[i].Kind = nkFile then
       anyFile := True;
   end;
   spec := nil;
+  // menu Windows đang bật → gom lệnh tFolderAudit vào menu con "tFolderAudit ▸" cho gọn (giống TreeSize)
+  useSub := ChkShell.Checked {$IFNDEF WINDOWS} and False {$ENDIF};
   if Length(items) = 1 then
   begin
     if oneDir then
@@ -3106,10 +3176,26 @@ begin
   end;
   AddSpec(spec, cmCopyPath, _('Sao chép đường dẫn'), 'copy');
   AddSep(spec);
+  if Length(items) >= 1 then
+    AddSpec(spec, cmRescan, _('Quét lại nhánh này') + #9 + 'Shift+F5', 'refresh-cw', 'D', FRescanJob = nil);
+  if oneDir and (Src = Tree) and (items[0].Dir.DirCount > 0) then
+  begin
+    AddSubBegin(spec, _('Mở rộng'), 'chevrons-up-down');
+    AddSpec(spec, cmExpand1, _('1 cấp'), '');
+    AddSpec(spec, cmExpand2, _('2 cấp'), '');
+    AddSpec(spec, cmExpand3, _('3 cấp'), '');
+    AddSpec(spec, cmExpandAll, _('Tất cả'), '');
+    AddSep(spec);
+    AddSpec(spec, cmCollapse, _('Thu gọn'), '');
+    AddSubEnd(spec);
+  end;
+  if useSub then
+    AddSubBegin(spec, AppName, 'hard-drive')
+  else
+    AddSep(spec);
   if oneDir then
   begin
     AddSpec(spec, cmScanHere, _('Quét thư mục này (làm gốc)'), 'scan-search');
-    AddSpec(spec, cmRescan, _('Quét lại nhánh này'), 'refresh-cw', 'D', FRescanJob = nil);
     AddSpec(spec, cmReport, _('Xuất báo cáo thư mục này…'), 'file-down');
     if (items[0].Dir.Parent <> nil) and (Src = Tree) then
     begin
@@ -3117,17 +3203,36 @@ begin
       if items[0].Dir.DirCount > 0 then
         AddSpec(spec, cmUnitChildren, _('Đặt các thư mục con làm nhóm dữ liệu'), 'network');
     end;
-    {$IFDEF WINDOWS}
-    AddSpec(spec, cmCmd, _('Mở CMD tại đây'), 'terminal');
-    AddSpec(spec, cmPowerShell, _('Mở PowerShell tại đây'), 'square-terminal');
-    {$ENDIF}
     AddSep(spec);
   end;
+  if Src <> LvDenied then
+  begin
+    AddSpec(spec, cmExclTemp, _('Loại khỏi kết quả (lần quét này)'), 'eye-off', 'D', not hasRoot);
+    if allDirs then
+    begin
+      if Length(items) = 1 then
+        cap := Format(_('Luôn bỏ qua thư mục tên "%s" khi quét…'), [items[0].Dir.Name])
+      else
+        cap := _('Luôn bỏ qua các thư mục cùng tên này khi quét…');
+      AddSpec(spec, cmExclAlways, cap, 'ban', 'D', not hasRoot);
+    end;
+    AddSep(spec);
+  end;
+  {$IFDEF WINDOWS}
+  if oneDir then
+  begin
+    AddSpec(spec, cmCmd, _('Mở CMD tại đây'), 'terminal');
+    AddSpec(spec, cmPowerShell, _('Mở PowerShell tại đây'), 'square-terminal');
+    AddSep(spec);
+  end;
+  {$ENDIF}
   if Src <> LvDenied then
   begin
     AddSpec(spec, cmRecycle, _('Xoá vào Thùng rác') + #9 + 'Del', 'trash-2', 'D', not hasRoot);
     AddSpec(spec, cmDelete, _('Xoá vĩnh viễn…') + #9 + 'Shift+Del', 'trash-2', 'R', not hasRoot);
   end;
+  if useSub then
+    AddSubEnd(spec);
   if anyFile then; // (để dành: mục riêng cho file)
   paths := TStringList.Create;
   try
@@ -3188,6 +3293,21 @@ begin
     cmProps: ShowProperties(Items[0].Path, Handle);
     cmUnitAdd: AddUnit(Items[0].Dir, False);
     cmUnitChildren: AddUnit(Items[0].Dir, True);
+    cmExclTemp: ExcludeItems(Items, False);
+    cmExclAlways: ExcludeItems(Items, True);
+    cmExpand1, cmExpand2, cmExpand3, cmExpandAll, cmCollapse:
+      if FMenuSource = Tree then
+      begin
+        case Id of
+          cmExpand1: i := 1;
+          cmExpand2: i := 2;
+          cmExpand3: i := 3;
+          cmExpandAll: i := 99;
+        else
+          i := 0;
+        end;
+        ExpandToLevel(i, Tree.FocusedNode);
+      end;
   end;
 end;
 
@@ -3450,16 +3570,26 @@ end;
 
 procedure TMainForm.RemoveMissing(Paths: TStrings);
 var
-  i, idx, removed: Integer;
+  removed: Integer;
+begin
+  removed := RemoveFromResult(Paths, True);
+  if removed > 0 then
+    LblStatus.Caption := Format(_('Đã xoá %d mục khỏi kết quả.'), [removed]);
+end;
+
+{ bỏ các đường dẫn khỏi kết quả (cây, bản đồ, tổng) – OnlyMissing: chỉ những mục không còn trên đĩa }
+function TMainForm.RemoveFromResult(Paths: TStrings; OnlyMissing: Boolean): Integer;
+var
+  i, idx: Integer;
   d: TDirNode;
 begin
-  removed := 0;
+  Result := 0;
   ClearLists; // danh sách giữ tham chiếu tới file/thư mục – xoá trước khi giải phóng
   Tree.BeginUpdate;
   try
     for i := 0 to Paths.Count - 1 do
     begin
-      if PathExists(Paths[i]) then
+      if OnlyMissing and PathExists(Paths[i]) then
         Continue;
       if not FindByPath(Paths[i], d, idx) then
         Continue;
@@ -3467,7 +3597,7 @@ begin
       begin
         RemoveTreeNodesFor(nkFile, d, idx);
         d.MarkFileDeleted(idx);
-        Inc(removed);
+        Inc(Result);
       end
       else if d.Parent <> nil then
       begin
@@ -3478,7 +3608,7 @@ begin
           SecPanel.Reset;
         TmDetach(d, False);
         d.Parent.RemoveChildDir(d);
-        Inc(removed);
+        Inc(Result);
       end;
     end;
   finally
@@ -3490,8 +3620,90 @@ begin
   UpdateSummary;
   UpdateDrive(CbPath.Text);
   Tree.Invalidate;
-  if removed > 0 then
-    LblStatus.Caption := Format(_('Đã xoá %d mục khỏi kết quả.'), [removed]);
+end;
+
+{ Loại khỏi kết quả: chỉ ẩn trong lần quét này (KHÔNG đụng tới file trên đĩa).
+  Always = thêm tên thư mục vào danh sách luôn bỏ qua khi quét (sửa ở Hiển thị › Thư mục luôn bỏ qua). }
+procedure TMainForm.ExcludeItems(const Items: TSelItems; Always: Boolean);
+var
+  paths, names: TStringList;
+  i, n: Integer;
+  cur, msg: string;
+begin
+  if (Length(Items) = 0) or (FJob <> nil) or (FRescanJob <> nil) then
+    Exit;
+  paths := TStringList.Create;
+  names := TStringList.Create;
+  try
+    names.CaseSensitive := False;
+    for i := 0 to High(Items) do
+    begin
+      if (Items[i].Kind = nkDir) and (Items[i].Dir.Parent = nil) then
+        Continue; // không loại thư mục gốc
+      paths.Add(Items[i].Path);
+      if Always and (Items[i].Kind = nkDir) and (names.IndexOf(Items[i].Dir.Name) < 0) then
+        names.Add(Items[i].Dir.Name);
+    end;
+    if paths.Count = 0 then
+      Exit;
+    if Always then
+    begin
+      msg := _('Các lần quét sau sẽ luôn bỏ qua mọi thư mục có tên:') + LineEnding + LineEnding;
+      for i := 0 to names.Count - 1 do
+        msg := msg + '  • ' + names[i] + LineEnding;
+      msg := msg + LineEnding + _('Bỏ lại ở nút Hiển thị › Thư mục luôn bỏ qua khi quét.');
+      if MessageDlg(AppName, msg, mtConfirmation, [mbOK, mbCancel], 0) <> mrOK then
+        Exit;
+      cur := FSettings.Excludes;
+      for i := 0 to names.Count - 1 do
+        if Pos(';' + LowerCase(names[i]) + ';', ';' + LowerCase(cur) + ';') = 0 then
+        begin
+          if cur <> '' then
+            cur := cur + ';';
+          cur := cur + names[i];
+        end;
+      FSettings.Excludes := cur;
+      FSettings.Save;
+    end;
+    n := RemoveFromResult(paths, False);
+    Inc(FExclCount, n);
+    UpdateExclLabel;
+    if Always then
+      LblStatus.Caption := Format(_('Đã loại %d mục; thêm vào danh sách luôn bỏ qua khi quét.'), [n])
+    else
+      LblStatus.Caption := Format(_('Đã loại %d mục khỏi kết quả (file trên đĩa không bị đụng tới).'), [n]);
+  finally
+    names.Free;
+    paths.Free;
+  end;
+end;
+
+procedure TMainForm.UpdateExclLabel;
+begin
+  if LblExcl = nil then
+    Exit;
+  LblExcl.Visible := FExclCount > 0;
+  if FExclCount > 0 then
+    LblExcl.Caption := Format(_('Đang loại %d mục · Quét lại'), [FExclCount]);
+  LayoutStatus(nil);
+end;
+
+procedure TMainForm.LblExclClick(Sender: TObject);
+begin
+  if (FRoot <> nil) and (FJob = nil) and (FRescanJob = nil) then
+    StartScan(FRoot.FullPath);
+end;
+
+procedure TMainForm.EditExcludes;
+var
+  v: string;
+begin
+  v := FSettings.Excludes;
+  if not InputQuery(AppName, _('Tên thư mục luôn bỏ qua khi quét, ngăn cách bằng dấu ; (có thể dùng * ?, VD: node_modules;.git;*.tmp)'), v) then
+    Exit;
+  FSettings.Excludes := Trim(v);
+  FSettings.Save;
+  LblStatus.Caption := _('Đã lưu. Áp dụng từ lần quét sau (F5).');
 end;
 
 procedure TMainForm.CheckTimerTick(Sender: TObject);

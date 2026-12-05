@@ -12,7 +12,7 @@ uses
 
 type
   TMenuSpec = record
-    Id: Integer;        // > 0; 0 = đường kẻ ngăn
+    Id: Integer;        // > 0; 0 = đường kẻ ngăn; -1 = mở menu con (Caption, Icon); -2 = đóng menu con
     Caption: string;
     Icon: string;       // tên Lucide
     IconColor: Char;    // 'D' xám đậm, 'R' đỏ …
@@ -33,6 +33,8 @@ type
 procedure AddSpec(var A: TMenuSpecArray; AId: Integer; const ACaption, AIcon: string; AColor: Char = 'D';
   AEnabled: Boolean = True; ABold: Boolean = False);
 procedure AddSep(var A: TMenuSpecArray);
+procedure AddSubBegin(var A: TMenuSpecArray; const ACaption, AIcon: string; AColor: Char = 'D');
+procedure AddSubEnd(var A: TMenuSpecArray);
 
 { Hiện menu tại điểm màn hình Pt. WithShell = thêm menu Windows. Trả về lựa chọn. }
 function ShowItemMenu(OwnerWnd: THandle; Paths: TStrings; const Pt: TPoint; const Items: TMenuSpecArray;
@@ -66,6 +68,16 @@ end;
 procedure AddSep(var A: TMenuSpecArray);
 begin
   AddSpec(A, 0, '', '');
+end;
+
+procedure AddSubBegin(var A: TMenuSpecArray; const ACaption, AIcon: string; AColor: Char);
+begin
+  AddSpec(A, -1, ACaption, AIcon, AColor);
+end;
+
+procedure AddSubEnd(var A: TMenuSpecArray);
+begin
+  AddSpec(A, -2, '', '');
 end;
 
 {$IFDEF WINDOWS}
@@ -208,7 +220,8 @@ end;
 function ShowItemMenu(OwnerWnd: THandle; Paths: TStrings; const Pt: TPoint; const Items: TMenuSpecArray;
   WithShell, Extended: Boolean; AsyncPick: TMenuPickEvent): TShellMenuResult;
 var
-  menu: HMENU;
+  menu, cur, sub: HMENU;
+  stack: array of HMENU;
   i, n, cmd: Integer;
   pidls: array of PItemIDList;
   childs: array of PItemIDList;
@@ -232,26 +245,47 @@ begin
   cm := nil;
   pidls := nil;
   try
-    // --- mục riêng của tFolderAudit ---
+    // --- mục riêng của tFolderAudit (có thể lồng menu con) ---
+    SetLength(stack, 1);
+    stack[0] := menu;
     for i := 0 to High(Items) do
-      if Items[i].Id = 0 then
-        AppendMenuW(menu, MF_SEPARATOR, 0, nil)
+    begin
+      cur := stack[High(stack)];
+      case Items[i].Id of
+        0: AppendMenuW(cur, MF_SEPARATOR, 0, nil);
+        -1:
+          begin
+            sub := CreatePopupMenu;
+            ws := UnicodeString(Items[i].Caption);
+            AppendMenuW(cur, MF_STRING or MF_POPUP, UINT_PTR(sub), PWideChar(ws));
+            FillChar(mii, SizeOf(mii), 0);
+            mii.cbSize := SizeOf(mii);
+            mii.fMask := MIIM_BITMAP_;
+            mii.hbmpItem := IconBitmap(Items[i].Icon, Items[i].IconColor);
+            if mii.hbmpItem <> 0 then
+              XSetMenuItemInfoW(cur, GetMenuItemCount(cur) - 1, True, mii);
+            SetLength(stack, Length(stack) + 1);
+            stack[High(stack)] := sub;
+          end;
+        -2:
+          if Length(stack) > 1 then
+            SetLength(stack, Length(stack) - 1);
       else
-      begin
         ws := UnicodeString(Items[i].Caption);
         flags := MF_STRING;
         if not Items[i].Enabled then
           flags := flags or MF_GRAYED;
-        AppendMenuW(menu, flags, Items[i].Id, PWideChar(ws));
+        AppendMenuW(cur, flags, Items[i].Id, PWideChar(ws));
         FillChar(mii, SizeOf(mii), 0);
         mii.cbSize := SizeOf(mii);
         mii.fMask := MIIM_BITMAP_;
         mii.hbmpItem := IconBitmap(Items[i].Icon, Items[i].IconColor);
         if mii.hbmpItem <> 0 then
-          XSetMenuItemInfoW(menu, Items[i].Id, False, mii);
+          XSetMenuItemInfoW(cur, Items[i].Id, False, mii);
         if Items[i].Bold then
-          SetMenuDefaultItem(menu, Items[i].Id, 0);
+          SetMenuDefaultItem(cur, Items[i].Id, 0);
       end;
+    end;
 
     // --- menu của Windows Explorer ---
     if WithShell and (Paths <> nil) and (Paths.Count > 0) then
@@ -389,6 +423,7 @@ function ShowItemMenu(OwnerWnd: THandle; Paths: TStrings; const Pt: TPoint; cons
   WithShell, Extended: Boolean; AsyncPick: TMenuPickEvent): TShellMenuResult;
 var
   mi: TMenuItem;
+  stack: array of TMenuItem;
   i: Integer;
 begin
   Result.Kind := smNone;
@@ -399,11 +434,21 @@ begin
     GCatcher := TMenuCatcher.Create;
   GCatcher.OnPick := AsyncPick;
   GPopup := TPopupMenu.Create(nil);
+  SetLength(stack, 1);
+  stack[0] := GPopup.Items;
   for i := 0 to High(Items) do
   begin
+    if Items[i].Id = -2 then
+    begin
+      if Length(stack) > 1 then
+        SetLength(stack, Length(stack) - 1);
+      Continue;
+    end;
     mi := TMenuItem.Create(GPopup);
     if Items[i].Id = 0 then
       mi.Caption := '-'
+    else if Items[i].Id = -1 then
+      mi.Caption := Items[i].Caption
     else
     begin
       mi.Caption := Items[i].Caption;
@@ -412,7 +457,12 @@ begin
       mi.Default := Items[i].Bold;
       mi.OnClick := @GCatcher.Click;
     end;
-    GPopup.Items.Add(mi);
+    stack[High(stack)].Add(mi);
+    if Items[i].Id = -1 then
+    begin
+      SetLength(stack, Length(stack) + 1);
+      stack[High(stack)] := mi;
+    end;
   end;
   GPopup.PopUp(Pt.X, Pt.Y);
 end;
