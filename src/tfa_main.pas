@@ -342,11 +342,17 @@ begin
   if IsElevated then
     EnableBackupPrivilege;
   BuildUI;
+  ExplorerMenuRefresh(_('Quét bằng tFolderAudit')); // bản portable dời chỗ → cập nhật đường dẫn exe
   // tham số dòng lệnh: tFolderAudit.exe "D:\Thư mục" → quét luôn
   for i := 1 to ArgCount do
     if (Copy(ArgStr(i), 1, 1) <> '-') {$IFDEF WINDOWS}and (Copy(ArgStr(i), 1, 1) <> '/'){$ENDIF} then
     begin
       FAutoScanPath := ArgStr(i);
+      // Explorer truyền "C:\" → Windows tách thành C:" (dấu \" bị hiểu là ngoặc kép) – sửa lại
+      while (FAutoScanPath <> '') and (FAutoScanPath[Length(FAutoScanPath)] = '"') do
+        SetLength(FAutoScanPath, Length(FAutoScanPath) - 1);
+      if (Length(FAutoScanPath) = 2) and (FAutoScanPath[2] = ':') then
+        FAutoScanPath := FAutoScanPath + PathDelim;
       Break;
     end;
 end;
@@ -2395,6 +2401,9 @@ begin
     Item(sub, IntToStr(i), 301 + i, UiSizeDec = i, True);
   Item(nil, '-', 0, False);
   Item(nil, _('Thư mục luôn bỏ qua khi quét…'), 4, False);
+  {$IFDEF WINDOWS}
+  Item(nil, _('Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer'), 5, ExplorerMenuInstalled);
+  {$ENDIF}
   p := BtnView.ClientToScreen(Point(0, BtnView.Height));
   ViewMenu.PopUp(p.X, p.Y);
 end;
@@ -2409,6 +2418,24 @@ begin
     2: ChkShell.Checked := not ChkShell.Checked;
     3: BtnMapClick(nil);
     4: EditExcludes;
+    5:
+      if ExplorerMenuInstalled then
+      begin
+        ExplorerMenuSet(False, '');
+        LblStatus.Caption := _('Đã gỡ "Quét bằng tFolderAudit" khỏi menu Explorer.');
+      end
+      else if MessageDlg(AppName, _('Thêm mục "Quét bằng tFolderAudit" vào menu chuột phải của thư mục và ổ đĩa trong Explorer?') +
+        LineEnding + LineEnding +
+        _('• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền Admin, gỡ được bất cứ lúc nào ở đây.') + LineEnding +
+        _('• Windows 11: nằm trong "Hiện thêm tuỳ chọn" (Shift+F10).') + LineEnding +
+        _('• Bản portable: nếu dời thư mục chứa tFolderAudit, mở app một lần để tự cập nhật đường dẫn.'),
+        mtConfirmation, [mbOK, mbCancel], 0) = mrOK then
+      begin
+        if ExplorerMenuSet(True, _('Quét bằng tFolderAudit')) then
+          LblStatus.Caption := _('Đã thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer.')
+        else
+          MessageDlg(AppName, _('Không ghi được vào registry (HKCU).'), mtError, [mbOK], 0);
+      end;
     10: UiSizeColors := not UiSizeColors;
     11: FBoldBig := not FBoldBig;
     12: FNameBar := not FNameBar;

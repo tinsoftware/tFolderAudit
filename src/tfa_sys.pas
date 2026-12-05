@@ -31,6 +31,11 @@ function GetDiskSpace(const Path: string; out Total, Free: Int64): Boolean;
 { kích thước cụm (cluster / block) và tên hệ thống file của ổ chứa Path (VD 4096, 'NTFS') }
 function GetVolumeFsInfo(const Path: string; out Cluster: Int64; out FsName: string): Boolean;
 function PathRoot(const Path: string): string;
+{ Menu chuột phải Explorer "Quét bằng tFolderAudit" (thư mục, ổ đĩa, nền thư mục) – chỉ ghi HKCU\Software\Classes,
+  không cần quyền Admin, gỡ sạch được. Bản portable dời chỗ → ExplorerMenuRefresh cập nhật đường dẫn exe. }
+function ExplorerMenuInstalled: Boolean;
+function ExplorerMenuSet(Enable: Boolean; const Caption: string): Boolean;
+procedure ExplorerMenuRefresh(const Caption: string);
 function IsNetworkPath(const Path: string): Boolean;
 function MachineName: string;
 function CurrentUserName: string;
@@ -56,7 +61,116 @@ implementation
 
 
 uses
-  tfa_i18n;
+  tfa_i18n{$IFDEF WINDOWS}, Registry{$ENDIF};
+
+const
+  XMenuKey = 'tFolderAudit';
+  XMenuBases: array[0..2] of string = ('Software\Classes\Directory\shell\',
+    'Software\Classes\Drive\shell\', 'Software\Classes\Directory\Background\shell\');
+
+{$IFDEF WINDOWS}
+function XMenuCommand(Base: Integer): string;
+begin
+  // nền thư mục dùng %V (thư mục đang mở); thư mục / ổ dùng %1
+  if Base = 2 then
+    Result := '"' + ArgStr(0) + '" "%V"'
+  else
+    Result := '"' + ArgStr(0) + '" "%1"';
+end;
+
+function ExplorerMenuInstalled: Boolean;
+var
+  r: TRegistry;
+begin
+  r := TRegistry.Create(KEY_READ);
+  try
+    r.RootKey := HKEY_CURRENT_USER;
+    Result := r.KeyExists(XMenuBases[0] + XMenuKey + '\command');
+  finally
+    r.Free;
+  end;
+end;
+
+function ExplorerMenuSet(Enable: Boolean; const Caption: string): Boolean;
+var
+  r: TRegistry;
+  i: Integer;
+begin
+  Result := True;
+  r := TRegistry.Create(KEY_ALL_ACCESS);
+  try
+    r.RootKey := HKEY_CURRENT_USER;
+    for i := 0 to High(XMenuBases) do
+      try
+        if Enable then
+        begin
+          if r.OpenKey(XMenuBases[i] + XMenuKey, True) then
+          begin
+            r.WriteString('', Caption);
+            r.WriteString('Icon', '"' + ArgStr(0) + '",0');
+            r.CloseKey;
+          end
+          else
+            Result := False;
+          if r.OpenKey(XMenuBases[i] + XMenuKey + '\command', True) then
+          begin
+            r.WriteString('', XMenuCommand(i));
+            r.CloseKey;
+          end
+          else
+            Result := False;
+        end
+        else
+        begin
+          r.DeleteKey(XMenuBases[i] + XMenuKey + '\command');
+          r.DeleteKey(XMenuBases[i] + XMenuKey);
+        end;
+      except
+        Result := False;
+      end;
+  finally
+    r.Free;
+  end;
+end;
+
+procedure ExplorerMenuRefresh(const Caption: string);
+var
+  r: TRegistry;
+  cur: string;
+begin
+  if not ExplorerMenuInstalled then
+    Exit;
+  r := TRegistry.Create(KEY_READ);
+  try
+    r.RootKey := HKEY_CURRENT_USER;
+    cur := '';
+    if r.OpenKeyReadOnly(XMenuBases[0] + XMenuKey + '\command') then
+    begin
+      cur := r.ReadString('');
+      r.CloseKey;
+    end;
+  finally
+    r.Free;
+  end;
+  if cur <> XMenuCommand(0) then
+    ExplorerMenuSet(True, Caption);
+end;
+{$ELSE}
+function ExplorerMenuInstalled: Boolean;
+begin
+  Result := False;
+end;
+
+function ExplorerMenuSet(Enable: Boolean; const Caption: string): Boolean;
+begin
+  Result := False;
+end;
+
+procedure ExplorerMenuRefresh(const Caption: string);
+begin
+end;
+{$ENDIF}
+
 function ExeDir: string;
 begin
   Result := ExtractFilePath(ArgStr(0));
