@@ -46,6 +46,8 @@ type
     FPendingCheck: TStringList;
     FCheckRounds: Integer;
     FAutoScanPath: string;
+    FUpdThread: TThread;      // kiểm tra bản mới ở nền
+    UpdTimer: TTimer;
     FMenuSource: TBaseVirtualTree;
     FMenuItems: TSelItems;
     FShown: Boolean;
@@ -278,6 +280,7 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure FormShowHandler(Sender: TObject);
     procedure DemoStep;
+    procedure UpdTimerTick(Sender: TObject);
     procedure DemoTimer(Sender: TObject);
     function PermRoot: string;
     procedure PathTextChanged(Sender: TObject);
@@ -293,7 +296,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_update, tfa_updateform;
 
 const
   // ảnh trong cây
@@ -362,6 +365,10 @@ destructor TMainForm.Destroy;
 begin
   Timer.Enabled := False;
   CheckTimer.Enabled := False;
+  if UpdTimer <> nil then
+    UpdTimer.Enabled := False;
+  if (FUpdThread <> nil) and FUpdThread.Finished then
+    FreeAndNil(FUpdThread); // còn đang hỏi mạng thì để hệ điều hành dọn khi thoát
   FreeAndNil(FJob);
   FreeAndNil(FRescanJob);
   if DupPanel <> nil then
@@ -1111,6 +1118,43 @@ begin
     CbPath.Text := FAutoScanPath;
     StartScan(FAutoScanPath);
   end;
+  // cập nhật: dọn *.old của lần trước; tự kiểm tra bản mới (tối đa 1 lần / ngày, tắt được)
+  CleanupOldFiles;
+  if AutoCheckDue(FSettings) and (GetEnvironmentVariable('TFA_DEMO') = '') and
+    (GetEnvironmentVariable('TFA_NO_UPDATE') = '') then
+  begin
+    UpdTimer := TTimer.Create(Self);
+    UpdTimer.Interval := 4000;
+    UpdTimer.OnTimer := @UpdTimerTick;
+    UpdTimer.Enabled := True;
+  end;
+end;
+
+procedure TMainForm.UpdTimerTick(Sender: TObject);
+var
+  info: TUpdInfo;
+begin
+  if FUpdThread = nil then
+  begin
+    FUpdThread := TUpdCheckThread.Create(False);
+    UpdTimer.Interval := 500;
+    Exit;
+  end;
+  // chờ kiểm tra xong và không đang quét / có hộp thoại khác
+  if not FUpdThread.Finished or (FJob <> nil) or (FRescanJob <> nil) or (Screen.ActiveForm <> Self) then
+    Exit;
+  UpdTimer.Enabled := False;
+  info := TUpdCheckThread(FUpdThread).Info;
+  FreeAndNil(FUpdThread);
+  if info.Ok or info.NoRelease then
+    MarkChecked(FSettings);
+  if info.Ok and (CompareVersions(info.Version, AppVersion) > 0) and
+    (info.Version <> FSettings.VStr('upd.skip', '')) then
+    if ShowUpdateDialog(Self, info, FSettings) then
+    begin
+      RestartApp;
+      Close;
+    end;
 end;
 
 procedure TMainForm.FormKeyDownHandler(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -1373,6 +1417,7 @@ var
   n: PVirtualNode;
   rc: TRect;
   mi: TMenuItem;
+  ui: TUpdInfo;
 begin
   TTimer(Sender).Enabled := False;
   d := LowerCase(GetEnvironmentVariable('TFA_DEMO'));
@@ -1404,6 +1449,18 @@ begin
       mi.Free;
     end;
     ExpandToLevel(2);
+  end
+  else if d = 'update' then
+  begin
+    // hộp thoại có bản mới (dữ liệu mẫu, không gọi mạng)
+    ui := Default(TUpdInfo);
+    ui.Ok := True;
+    ui.Version := '1.1.0';
+    ui.Notes := '## ' + _('Thay đổi') + LineEnding + '- ' + _('Bản đồ dung lượng ở mọi thẻ') + LineEnding + '- ' +
+      _('Sửa lỗi khi quét ổ mạng');
+    ui.ZipUrl := 'x';
+    ui.ShaUrl := 'x';
+    ShowUpdateDialog(Self, ui, FSettings);
   end
   else if d = 'viewmenu' then
     BtnViewClick(nil)
@@ -4667,7 +4724,7 @@ end;
 
 procedure TMainForm.BtnAboutClick(Sender: TObject);
 begin
-  ShowAbout(Self);
+  ShowAbout(Self, FSettings);
 end;
 
 procedure TMainForm.BtnZoomClick(Sender: TObject);

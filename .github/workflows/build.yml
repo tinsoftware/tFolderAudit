@@ -37,6 +37,16 @@ jobs:
           lazarus-version: stable
           with-cache: true
 
+      # phiên bản trong app (src/tfa_brand.pas › AppVersion) phải khớp thẻ phát hành – app tự cập nhật so sánh theo số này
+      - name: Kiểm tra phiên bản khớp thẻ
+        run: |
+          $ver = (Select-String -Path src/tfa_brand.pas -Pattern "AppVersion\s*=\s*'([^']+)'").Matches[0].Groups[1].Value
+          if (-not $ver) { throw 'Không đọc được AppVersion trong src/tfa_brand.pas' }
+          $tag = '${{ inputs.release }}'
+          if (-not $tag -and '${{ github.ref }}'.StartsWith('refs/tags/v')) { $tag = '${{ github.ref_name }}' }
+          Write-Host "AppVersion = $ver · thẻ = $tag"
+          if ($tag -and ($tag -ne "v$ver")) { throw "Thẻ $tag không khớp AppVersion $ver – sửa AppVersion trong src/tfa_brand.pas thành $($tag.TrimStart('v')) hoặc dùng thẻ v$ver" }
+
       - name: Kiểm tra bản dịch (i18n)
         run: python scripts/i18n.py --check   # chuỗi tiếng Việt chưa bọc _(), bản dịch thiếu, file sinh tự động cũ
 
@@ -59,6 +69,9 @@ jobs:
           [Console]::OutputEncoding = [Text.Encoding]::UTF8   # đọc đúng tiếng Việt từ chương trình console
           New-Item -ItemType Directory -Force out | Out-Null
           ./bin/tFolderAudit-cli.exe --version
+          # hỏi GitHub bản mới (WinINet): 0 = mới nhất / chưa có bản phát hành, 10 = có bản mới, 1 = lỗi mạng
+          ./bin/tFolderAudit-cli.exe --check-update
+          if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 10) { throw "--check-update lỗi (mã $LASTEXITCODE)" }
           ./bin/tFolderAudit-cli.exe --list-profiles
           ./bin/tFolderAudit-cli.exe --scan "C:\Windows\System32" --html "out/{name}_{date}.html" --pdf "out/{name}.pdf" --csv "out/{name}.csv"
           if ($LASTEXITCODE -ne 0) { throw "Mã thoát $LASTEXITCODE" }
@@ -370,6 +383,10 @@ jobs:
           Copy-Item bin/tFolderAudit.exe, bin/tFolderAudit-cli.exe, README.md pkg/
           Copy-Item assets/fonts/OFL-*.txt pkg/
           Compress-Archive -Path pkg/* -DestinationPath tFolderAudit-win64.zip -Force
+          # mã SHA-256 để app tự cập nhật kiểm tra gói tải về (định dạng sha256sum: "hash  tên-file")
+          $h = (Get-FileHash tFolderAudit-win64.zip -Algorithm SHA256).Hash.ToLower()
+          [IO.File]::WriteAllText("$PWD/tFolderAudit-win64.zip.sha256", "$h  tFolderAudit-win64.zip`n")
+          Get-Content tFolderAudit-win64.zip.sha256
 
       # thẻ v1.2.3 (hoặc Run workflow › nhập thẻ) → GitHub Release; link tải cố định:
       # https://github.com/tinsoftware/tFolderAudit/releases/latest/download/tFolderAudit-win64.zip
@@ -386,13 +403,15 @@ jobs:
           Tải tFolderAudit-win64.zip, giải nén, chạy tFolderAudit.exe (giao diện) hoặc tFolderAudit-cli.exe (dòng lệnh).
           Chỉ đọc: không sửa, xoá file và không thay đổi quyền.
           "@
-          gh release create $tag tFolderAudit-win64.zip --title "tFolderAudit $tag" --notes $notes --latest --target $env:GITHUB_SHA
-          if ($LASTEXITCODE -ne 0) { gh release upload $tag tFolderAudit-win64.zip --clobber }
+          gh release create $tag tFolderAudit-win64.zip tFolderAudit-win64.zip.sha256 --title "tFolderAudit $tag" --notes $notes --latest --target $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { gh release upload $tag tFolderAudit-win64.zip tFolderAudit-win64.zip.sha256 --clobber }
 
       - uses: actions/upload-artifact@v4
         with:
           name: tFolderAudit-win64
-          path: tFolderAudit-win64.zip
+          path: |
+            tFolderAudit-win64.zip
+            tFolderAudit-win64.zip.sha256
       - uses: actions/upload-artifact@v4
         with:
           name: tFolderAudit-bao-cao-mau
@@ -409,11 +428,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Kiểm tra phiên bản khớp thẻ
+        run: |
+          ver=$(sed -n "s/.*AppVersion *= *'\([^']*\)'.*/\1/p" src/tfa_brand.pas | head -1)
+          tag='${{ inputs.release }}'
+          case '${{ github.ref }}' in refs/tags/v*) [ -n "$tag" ] || tag='${{ github.ref_name }}';; esac
+          echo "AppVersion = $ver · thẻ = $tag"
+          [ -n "$ver" ] || { echo 'Không đọc được AppVersion'; exit 1; }
+          if [ -n "$tag" ] && [ "$tag" != "v$ver" ]; then echo "Thẻ $tag không khớp AppVersion $ver"; exit 1; fi
       - name: Cài Free Pascal & công cụ ACL
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fpc acl attr
 
       - name: Build tfolderaudit (Linux – dòng lệnh + máy chủ)
         run: mkdir -p lib/cli bin && fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr
+
+      - name: Kiểm tra bản mới (HTTPS qua OpenSSL)
+        run: |
+          set +e
+          ./bin/tfacli --check-update; rc=$?
+          [ $rc -eq 0 ] || [ $rc -eq 10 ] || { echo "--check-update lỗi (mã $rc)"; exit 1; }
 
       - name: Chạy thử ACL POSIX, xattr, máy chủ web
         env:

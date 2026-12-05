@@ -14,6 +14,10 @@ Trang giới thiệu: https://tinsoftware.net/app/tfolderaudit (link ngắn `F.t
    (cần đăng nhập GitHub; giữ 90 ngày).
 3. Giải nén vào một thư mục bất kỳ (VD `D:\Tools\tFolderAudit` hoặc USB) → chạy **`tFolderAudit.exe`**. Không cần cài.
    Windows SmartScreen có thể hỏi vì file chưa ký số: *More info* → *Run anyway*.
+4. **Tự cập nhật**: mỗi ngày tối đa 1 lần app hỏi GitHub có bản mới không (chỉ số phiên bản, không gửi dữ liệu) →
+   hộp thoại ghi chú phát hành · **Cập nhật ngay** (tải gói, kiểm tra SHA-256, thay file cạnh exe, khởi động lại;
+   cài đặt & hồ sơ giữ nguyên) · *Bỏ qua bản này* · *Để sau*. Tắt ở hộp thoại đó; kiểm tra tay ở **Giới thiệu › Kiểm tra bản mới**;
+   dòng lệnh `tFolderAudit-cli.exe --check-update` (mã thoát 10 = có bản mới). Máy chủ / NAS / Docker chỉ báo, cập nhật bằng gói / image mới.
 4. Trên máy chủ / Server Core / Task Scheduler dùng **`tFolderAudit-cli.exe`** (xem *Dòng lệnh*).
 
 Kiểm tra phân quyền: chạy trên **máy trong domain** bằng tài khoản có quyền đọc thư mục (Run as administrator để đọc được
@@ -367,9 +371,10 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 - Build chéo Windows từ Linux: `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi` (cần FPC RTL / packages cho win64).
 - GitHub Actions `.github/workflows/build.yml` build trên Windows thật, chạy thử dòng lệnh, chụp ảnh giao diện,
   tải `tFolderAudit-win64.zip` ở mục Artifacts.
-- **Phát hành**: đổi `AppVersion` trong `src/tfa_brand.pas`, rồi tab **Actions** › *tFolderAudit* › **Run workflow** › nhập
+- **Phát hành**: đổi `AppVersion` trong `src/tfa_brand.pas` (CI dừng nếu thẻ khác `v` + AppVersion – app tự cập nhật so theo số này), rồi tab **Actions** › *tFolderAudit* › **Run workflow** › nhập
   thẻ (VD `v1.2.3`) – hoặc `git tag v1.2.3 && git push origin v1.2.3` → Actions build, chạy thử và tạo GitHub Release kèm
-  `tFolderAudit-win64.zip` (link `releases/latest/download/…` luôn trỏ bản mới nhất).
+  `tFolderAudit-win64.zip` + `tFolderAudit-win64.zip.sha256` (link `releases/latest/download/…` luôn trỏ bản mới nhất).
+  Ghi chú phát hành (Release notes) hiện trong hộp thoại cập nhật của app.
 - Tài nguyên (biểu tượng Lucide, logo, phông) đóng gói sẵn trong `assets/tfa_assets.res`; dựng lại bằng
   `scripts/build-assets.sh` (cần python3 + cairosvg + pillow, npm, lazres).
 - Ảnh giao diện tự động: biến môi trường `TFA_DEMO=units|files|types|ages|denied|dup|perm|security|securitydeep|volume|volopen|mkdir|export|profiles|about` – quét xong tự mở thẻ / hộp thoại.

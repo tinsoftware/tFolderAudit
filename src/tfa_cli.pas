@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -333,6 +333,7 @@ begin
   Say(_('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none'));
   Say(_('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)'));
   Say(_('  --list-profiles     liệt kê hồ sơ báo cáo'));
+  Say(_('  --check-update      xem có bản mới trên GitHub không (mã thoát 10 = có bản mới)'));
   Say('');
   Say(_('File trùng lặp – TrungLap (chỉ báo cáo; dòng lệnh không xoá / dời file):'));
   Say(_('  --dup-html <file>   báo cáo HTML file trùng · --dup-csv <file> danh sách đầy đủ (dùng cùng --scan)'));
@@ -626,6 +627,7 @@ var
   unitRows: TUnitRowArray;
   sayer: TCliSay;
   root: TDirNode;
+  upd: TUpdInfo;
   i, k: Integer;
   fsDot: TFormatSettings;
   lastTick: QWord;
@@ -667,6 +669,22 @@ begin
   begin
     Say(AppName + ' ' + AppVersion);
     Exit(0);
+  end;
+  if HasFlag('--check-update') then
+  begin
+    upd := FetchLatest;
+    if upd.Ok and (CompareVersions(upd.Version, AppVersion) > 0) then
+    begin
+      Say(Format(_('Có bản mới: %s (đang dùng %s) – %s'), [upd.Version, AppVersion, upd.PageUrl]));
+      Exit(10);
+    end;
+    if upd.Ok or upd.NoRelease then
+    begin
+      Say(Format(_('Đang dùng bản mới nhất (%s).'), [AppVersion]));
+      Exit(0);
+    end;
+    Say(_('Không kiểm tra được bản mới: ') + upd.Error);
+    Exit(1);
   end;
   profiles := TProfileList.Create;
   try

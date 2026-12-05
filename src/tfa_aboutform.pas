@@ -8,12 +8,12 @@ interface
 uses
   Classes, SysUtils, StrUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, LCLIntf;
 
-procedure ShowAbout(AOwner: TComponent);
+procedure ShowAbout(AOwner: TComponent; ASettings: TObject = nil);
 
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n;
+  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n, tfa_updateform;
 
 type
   TAboutForm = class(TForm)
@@ -21,7 +21,9 @@ type
     procedure LinkClick(Sender: TObject);
     procedure MailClick(Sender: TObject);
     procedure CloseClick(Sender: TObject);
+    procedure UpdClick(Sender: TObject);
   public
+    Settings: TAppSettings;
     constructor CreateDlg(AOwner: TComponent);
   end;
 
@@ -81,6 +83,7 @@ begin
   Inc(y, S(6));
   L(_('Quyền riêng tư'), True, ClrInk, S(20));
   L(_(PrivacyNote), False, ClrText, S(36));
+  L(_(UpdateNote), False, ClrMuted, S(36));
   L(_('Cài đặt & hồ sơ lưu tại: ') + ConfigDir + IfThen(IsPortable, _('  (portable – cạnh file exe)'), ''),
     False, ClrMuted, S(36));
   Inc(y, S(6));
@@ -91,6 +94,13 @@ begin
   L(_('Dòng lệnh: tFolderAudit-cli.exe --help'), False, ClrMuted, S(18));
   L(_('Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC).'), False, ClrMuted, S(18));
   Inc(y, S(8));
+  btn := TTfaButton.Create(Self);
+  btn.Parent := Self;
+  btn.Caption := _('Kiểm tra bản mới');
+  btn.Icon := 'refresh-cw';
+  btn.FitWidth;
+  btn.SetBounds(S(24), y, btn.Width, S(36));
+  btn.OnClick := @UpdClick;
   btn := TTfaButton.Create(Self);
   btn.Parent := Self;
   btn.Kind := bkPrimary;
@@ -111,12 +121,18 @@ begin
   OpenURL('mailto:' + DeveloperEmail + '?subject=' + AppName + '%20' + AppVersion);
 end;
 
+procedure TAboutForm.UpdClick(Sender: TObject);
+begin
+  if Settings <> nil then
+    CheckForUpdatesNow(Self, Settings);
+end;
+
 procedure TAboutForm.CloseClick(Sender: TObject);
 begin
   ModalResult := mrOk;
 end;
 
-procedure ShowAbout(AOwner: TComponent);
+procedure ShowAbout(AOwner: TComponent; ASettings: TObject = nil);
 var
   f: TAboutForm;
 begin
