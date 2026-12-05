@@ -18,13 +18,14 @@ os.makedirs(OUT, exist_ok=True)
 COLORS = {'W': '#FFFFFF', 'D': '#334155', 'G': '#D99A00', 'R': '#DC2626', 'M': '#64748B', 'B': '#2563EB', 'E': '#15803D'}
 SIZES = [16, 20, 24, 32, 40]
 ICONS = {
-    'W': 'scan-search octagon-alert play square folder-open file-text file-down sheet settings-2 info shield-check shield-alert refresh-cw hard-drive a-large-small table-2 triangle-alert git-compare folder-plus check languages',
+    'W': 'layout-dashboard scan-search octagon-alert play square folder-open file-text file-down sheet settings-2 info shield-check shield-alert refresh-cw hard-drive a-large-small table-2 triangle-alert git-compare folder-plus check languages',
     'D': ('folder-open play square refresh-cw trash-2 copy external-link folder-search square-terminal terminal '
           'file-text file-down sheet chart-pie list-tree files calendar-clock triangle-alert arrow-up-from-line '
           'eye eye-off settings-2 info x folder-input folder-tree hard-drive shield-check shield-alert scan-search file '
           'folder-cog folder-x building-2 network pencil plus image save users palette git-compare table-2 tags user-search a-large-small folder-plus history ellipsis list-checks languages arrow-up-down archive link undo-2 octagon-alert '
           'copy-plus circle-help file-spreadsheet arrow-up arrow-down arrow-up-to-line arrow-down-to-line arrow-left arrow-right '
-          'arrow-left-to-line arrow-right-to-line user-x user-check chevrons-down-up rotate-ccw usb disc server'),
+          'arrow-left-to-line arrow-right-to-line user-x user-check chevrons-down-up rotate-ccw usb disc server '
+          'layout-dashboard house panel-right panel-bottom'),
     'G': 'folder folder-open',
     'R': 'trash-2 folder-lock triangle-alert archive link octagon-alert folder-x',
     'M': 'file folder-symlink hard-drive folder',

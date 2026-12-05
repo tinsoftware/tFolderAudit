@@ -7,7 +7,7 @@ unit tfa_report;
 interface
 
 uses
-  Classes, SysUtils, Math, tfa_model, tfa_profiles, tfa_combo;
+  Classes, SysUtils, Math, tfa_model, tfa_profiles, tfa_combo, tfa_tmlayout;
 
 { đánh dấu nhận xét cần chú ý (tô màu cảnh báo): Advice.AddObject(chuỗi, ADVICE_WARN) }
 function ADVICE_WARN: TObject;
@@ -118,6 +118,9 @@ type
     DriveTotal, DriveFree: Int64;
     TotalSize, TotalAlloc, TotalFiles, TotalDirs, DeniedCount: Int64;
     Tree: TTreeRowArray;
+    // bản đồ dung lượng: ô tính sẵn trong khung ảo TM_W × TM_H (tfa_tmlayout); tên / đường dẫn chép ra
+    Tm: TTmBoxArray;
+    TmNames, TmPaths: array of string;
     TopDirs: TTreeRowArray;
     TopFiles: TFileRowArray;
     Types: TStatRowArray;
@@ -157,10 +160,17 @@ type
   end;
 
 const
+  TM_W = 1000;
+  TM_H = 540;
   AgeCaptions: array[0..5] of string = ('Dưới 30 ngày', '1 – 6 tháng', '6 – 12 tháng',
     '1 – 2 năm', '2 – 5 năm', 'Trên 5 năm');
 
 function FileCategory(const Ext: string): string;
+{ chỉ số loại file (0..CatCount-1; CatCount-1 = Khác) – dùng cho treemap tô màu theo loại }
+function CatIndex(const Ext: string): Integer;
+function CatCount: Integer;
+function CatName(I: Integer): string;
+function ExtOf(const FileName: string): string;
 function CollectTopFiles(Root: TDirNode; N: Integer): TFileRefArray;
 function CollectTopDirs(Root: TDirNode; N: Integer): TDirNodeArray;
 function ComputeTypes(Root: TDirNode; out Cats: TStatRowArray): TStatRowArray;
@@ -1294,6 +1304,19 @@ begin
   Result := High(CatDefs) + 1;   // Khác
 end;
 
+function CatCount: Integer;
+begin
+  Result := Length(CatDefs) + 1;
+end;
+
+function CatName(I: Integer): string;
+begin
+  if (I >= 0) and (I <= High(CatDefs)) then
+    Result := _(CatDefs[I].Name)
+  else
+    Result := _('Khác');
+end;
+
 procedure VisitCross(Node: TDirNode; Data: Pointer);
 var
   i: Integer;
@@ -1698,6 +1721,54 @@ begin
   FreeAndNil(X);
 end;
 
+procedure BuildReportTreemap(R: TReport; Src: TDirNode);
+var
+  o: TTmOptions;
+  i: Integer;
+  t: string;
+begin
+  o := TmDefaultOptions;
+  o.MaxDepth := 3;
+  o.HeadH := 17;
+  o.Pad := 3;
+  o.MinSide := 12;
+  o.MinArea := 120;
+  o.MaxBoxes := 3000;
+  R.Tm := LayoutTreemap(Src, TM_W, TM_H, o);
+  SetLength(R.TmNames, Length(R.Tm));
+  SetLength(R.TmPaths, Length(R.Tm));
+  for i := 0 to High(R.Tm) do
+    with R.Tm[i] do
+    begin
+      R.TmPaths[i] := Dir.FullPath;
+      case Kind of
+        tkDir:
+          begin
+            if Depth = 0 then
+            begin
+              if R.ScopeOn then
+                t := Format(_('Phạm vi báo cáo (%d nhóm dữ liệu)'), [R.ScopeCount])
+              else
+                t := Dir.FullPath;
+            end
+            else
+            begin
+              t := '';
+              if R.ScopeOn then
+                t := R.ScopeTitle(Dir.FullPath);
+              if t = '' then
+                t := Dir.Name;
+            end;
+          end;
+        tkFiles: t := Format(_('[%s file]'), [FmtInt(Count)]);
+      else
+        t := Format(_('[%s mục nhỏ]'), [FmtInt(Count)]);
+      end;
+      R.TmNames[i] := t;
+      Dir := nil;   // thư mục gốc phạm vi có thể bị giải phóng sau khi lập báo cáo
+    end;
+end;
+
 function BuildReport(Root: TDirNode; Prof: TReportProfile; const AInfo: TScanInfo): TReport;
 var
   refs: TFileRefArray;
@@ -1777,6 +1848,9 @@ begin
             if Depth = 1 then
               PctParent := PctRoot;
           end;
+
+    if Prof.SecTreemap then
+      BuildReportTreemap(r, src);
 
     tops := CollectTopDirs(src, Max(Prof.TopDirs, 1));
     SetLength(r.TopDirs, Length(tops));

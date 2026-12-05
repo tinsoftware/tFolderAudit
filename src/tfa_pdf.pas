@@ -45,7 +45,7 @@ function BuildPdfPreview(R: TReport): TPdfPreview;
 implementation
 
 uses
-  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_combo, tfa_style, tfa_i18n;
+  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_combo, tfa_style, tfa_i18n, tfa_tmlayout;
 
 type
   TFontKind = (fkBody, fkBold, fkHead, fkHeadBold);
@@ -1041,6 +1041,49 @@ var
     CurCols := nil;
   end;
 
+  procedure PdfTreemap;
+  var
+    i: Integer;
+    k, th, y0, bx, by, bw, bh: Double;
+    clr: LongWord;
+    t: string;
+    b: TTmBox;
+  begin
+    th := CW * TM_H / TM_W;
+    Ensure(th + 14);
+    Heading(_('Bản đồ dung lượng'));
+    k := CW / TM_W;
+    y0 := Y;
+    for i := 0 to High(R.Tm) do
+    begin
+      b := R.Tm[i];
+      bx := ML + b.X * k;
+      by := y0 + b.Y * k;
+      bw := b.W * k;
+      bh := b.H * k;
+      clr := TmLevelColor(b.Depth);
+      if b.Kind = tkFiles then
+        clr := TmMix(clr, $FFFFFF, 0.35)
+      else if b.Kind = tkRest then
+        clr := TmMix(clr, $FFFFFF, 0.55);
+      Box(bx, by, bw, bh, clr);
+      Frame(bx, by, bw, bh, TmMix(clr, $0F172A, 0.28), 0.12);
+      if ((b.Kind = tkDir) and not b.Leaf and not b.Head) or (bw < 7) or (bh < 2.8) then
+        Continue;
+      t := R.TmNames[i] + ' (' + FmtSize(b.Size) + ')';
+      if TW(t, fkBody, 6) > bw - 1.2 then
+        t := Fit(R.TmNames[i], fkBody, 6, bw - 1.2);
+      if t <> '' then
+        if TmIsDark(clr) then
+          Txt(bx + 0.6, by + 0.4, t, fkBody, 6, $FFFFFF)
+        else
+          Txt(bx + 0.6, by + 0.4, t, fkBody, 6, CInk);
+    end;
+    Y := y0 + th + 2;
+    Txt(ML, Y, _('Mỗi ô là một thư mục, diện tích tỉ lệ với dung lượng (3 cấp). [N file] = file nằm trực tiếp trong thư mục; ô nhạt = các mục nhỏ gộp lại.'), fkBody, 7, CMuted);
+    Y := Y + 6;
+  end;
+
 begin
   NewPage;
   if R.P.Clean then
@@ -1295,6 +1338,10 @@ begin
   // ---- dung lượng × phân quyền ----
   if R.P.SecPerm then
     PdfCombo;
+
+  // ---- bản đồ dung lượng ----
+  if R.P.SecTreemap and (Length(R.Tm) > 1) then
+    PdfTreemap;
 
   // ---- cây thư mục ----
   if R.P.SecTree and (Length(R.Tree) > 0) then

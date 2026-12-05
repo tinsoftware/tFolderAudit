@@ -26,6 +26,7 @@ type
     SecSummary: Boolean;    // tóm tắt
     SecAdvice: Boolean;     // nhận xét & khuyến nghị
     SecTree: Boolean;       // cây thư mục
+    SecTreemap: Boolean;    // bản đồ dung lượng (treemap)
     SecTopDirs: Boolean;    // thư mục chứa nhiều dữ liệu nhất
     SecTopFiles: Boolean;   // file lớn nhất
     SecTypes: Boolean;      // theo loại file
@@ -119,6 +120,13 @@ type
     DupPreferDir: string;   // thư mục ưu tiên giữ (quy tắc KEEP_PREFER)
     DupQuarDir: string;     // thư mục cách ly (rỗng = <ổ>\tFolderAudit-CachLy)
     DupCache: Boolean;      // bộ nhớ đệm mã băm
+    View: TStringList;      // tuỳ chọn hiển thị cây / treemap (mục [view] – tên=giá trị)
+    function VInt(const Key: string; Def: Integer): Integer;
+    function VBool(const Key: string; Def: Boolean): Boolean;
+    function VStr(const Key, Def: string): string;
+    procedure SetV(const Key, Value: string);
+    procedure SetVInt(const Key: string; Value: Integer);
+    procedure SetVBool(const Key: string; Value: Boolean);
     constructor Create;
     destructor Destroy; override;
     procedure Load;
@@ -223,6 +231,7 @@ begin
   SecSummary := True;
   SecAdvice := True;
   SecTree := True;
+  SecTreemap := True;
   SecTopDirs := True;
   SecTopFiles := True;
   SecTypes := True;
@@ -267,6 +276,7 @@ begin
   SecSummary := Src.SecSummary;
   SecAdvice := Src.SecAdvice;
   SecTree := Src.SecTree;
+  SecTreemap := Src.SecTreemap;
   SecTopDirs := Src.SecTopDirs;
   SecTopFiles := Src.SecTopFiles;
   SecTypes := Src.SecTypes;
@@ -321,6 +331,7 @@ begin
   SecSummary := Ini.ReadBool(Sec, 'SecSummary', SecSummary);
   SecAdvice := Ini.ReadBool(Sec, 'SecAdvice', SecAdvice);
   SecTree := Ini.ReadBool(Sec, 'SecTree', SecTree);
+  SecTreemap := Ini.ReadBool(Sec, 'SecTreemap', SecTreemap);
   SecTopDirs := Ini.ReadBool(Sec, 'SecTopDirs', SecTopDirs);
   SecTopFiles := Ini.ReadBool(Sec, 'SecTopFiles', SecTopFiles);
   SecTypes := Ini.ReadBool(Sec, 'SecTypes', SecTypes);
@@ -381,6 +392,7 @@ begin
   Ini.WriteBool(Sec, 'SecSummary', SecSummary);
   Ini.WriteBool(Sec, 'SecAdvice', SecAdvice);
   Ini.WriteBool(Sec, 'SecTree', SecTree);
+  Ini.WriteBool(Sec, 'SecTreemap', SecTreemap);
   Ini.WriteBool(Sec, 'SecTopDirs', SecTopDirs);
   Ini.WriteBool(Sec, 'SecTopFiles', SecTopFiles);
   Ini.WriteBool(Sec, 'SecTypes', SecTypes);
@@ -646,6 +658,7 @@ constructor TAppSettings.Create;
 begin
   inherited Create;
   Recent := TStringList.Create;
+  View := TStringList.Create;
   ShowFiles := True;
   ShellMenu := True;
   Threads := 0;
@@ -672,7 +685,55 @@ end;
 destructor TAppSettings.Destroy;
 begin
   Recent.Free;
+  View.Free;
   inherited Destroy;
+end;
+
+function TAppSettings.VStr(const Key, Def: string): string;
+var
+  i: Integer;
+begin
+  i := View.IndexOfName(Key);
+  if i >= 0 then
+    Result := View.ValueFromIndex[i]
+  else
+    Result := Def;
+end;
+
+function TAppSettings.VInt(const Key: string; Def: Integer): Integer;
+begin
+  Result := StrToIntDef(VStr(Key, ''), Def);
+end;
+
+function TAppSettings.VBool(const Key: string; Def: Boolean): Boolean;
+var
+  v: string;
+begin
+  v := VStr(Key, '');
+  if v = '' then
+    Result := Def
+  else
+    Result := v = '1';
+end;
+
+procedure TAppSettings.SetV(const Key, Value: string);
+begin
+  View.Values[Key] := Value;
+  if Value = '' then
+    View.Values[Key] := '';
+end;
+
+procedure TAppSettings.SetVInt(const Key: string; Value: Integer);
+begin
+  View.Values[Key] := IntToStr(Value);
+end;
+
+procedure TAppSettings.SetVBool(const Key: string; Value: Boolean);
+begin
+  if Value then
+    View.Values[Key] := '1'
+  else
+    View.Values[Key] := '0';
 end;
 
 procedure TAppSettings.Load;
@@ -709,6 +770,7 @@ begin
     DupPreferDir := ini.ReadString('dup', 'PreferDir', DupPreferDir);
     DupQuarDir := ini.ReadString('dup', 'QuarDir', DupQuarDir);
     DupCache := ini.ReadBool('dup', 'Cache', DupCache);
+    ini.ReadSectionValues('view', View);
     if (UiZoom < 80) or (UiZoom > 200) then
       UiZoom := 110;
     PermDepth := ini.ReadInteger('perm', 'Depth', PermDepth);
@@ -756,6 +818,10 @@ begin
     ini := TMemIniFile.Create(ConfigDir + 'tFolderAudit.ini');
     try
       ini.WriteString('app', 'LastPath', LastPath);
+      ini.EraseSection('view');
+      for i := 0 to View.Count - 1 do
+        if View.Names[i] <> '' then
+          ini.WriteString('view', View.Names[i], View.ValueFromIndex[i]);
       ini.WriteBool('app', 'ShowFiles', ShowFiles);
       ini.WriteBool('app', 'ShellMenu', ShellMenu);
       ini.WriteInteger('scan', 'Threads', Threads);

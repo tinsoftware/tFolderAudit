@@ -36,7 +36,7 @@ type
     BtnRowAdd, BtnRowDel, BtnPick, BtnHead, BtnStyle: TTfaButton;
     FHead: TReportHead;   // phụ đề, số hiệu, ngày, kính gửi… của hồ sơ đang sửa
     FRoot: string;
-    ChkDrive, ChkSummary, ChkAdvice, ChkTree, ChkTopDirs, ChkTopFiles, ChkTypes, ChkAge, ChkDenied,
+    ChkDrive, ChkSummary, ChkAdvice, ChkTree, ChkTreemap, ChkTopDirs, ChkTopFiles, ChkTypes, ChkAge, ChkDenied,
       ChkAlloc, ChkLandscape: TCheckBox;
     SpDepth, SpTopDirs, SpTopFiles, SpTopTypes, SpOld, SpWarn: TSpinEdit;
     FsMinPct: TFloatSpinEdit;
@@ -235,6 +235,10 @@ begin
   FsMinPct.SetBounds(x2 + S(220), y, S(80), S(26));
   Inc(y, S(28));
   ChkTree := Chk(_('Cây thư mục'), x0, y);
+  Inc(y, S(28));
+  ChkTreemap := Chk(_('Bản đồ dung lượng (treemap)'), x0, y);
+  ChkTreemap.Hint := _('Mỗi ô là một thư mục, diện tích theo dung lượng – nhìn là thấy ngay chỗ chiếm nhiều');
+  ChkTreemap.ShowHint := True;
   Lbl(_('Số thư mục lớn nhất'), x2, y + S(3));
   SpTopDirs := Sp(x2 + S(220), y, 5, 500);
   Inc(y, S(28));
@@ -595,6 +599,7 @@ begin
     ChkSummary.Checked := p.SecSummary;
     ChkAdvice.Checked := p.SecAdvice;
     ChkTree.Checked := p.SecTree;
+    ChkTreemap.Checked := p.SecTreemap;
     ChkTopDirs.Checked := p.SecTopDirs;
     ChkTopFiles.Checked := p.SecTopFiles;
     ChkTypes.Checked := p.SecTypes;
@@ -669,6 +674,7 @@ begin
   p.SecSummary := ChkSummary.Checked;
   p.SecAdvice := ChkAdvice.Checked;
   p.SecTree := ChkTree.Checked;
+  p.SecTreemap := ChkTreemap.Checked;
   p.SecTopDirs := ChkTopDirs.Checked;
   p.SecTopFiles := ChkTopFiles.Checked;
   p.SecTypes := ChkTypes.Checked;

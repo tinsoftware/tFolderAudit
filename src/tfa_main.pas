@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -86,6 +86,32 @@ type
     Timer, CheckTimer: TTimer;
     TreeImages, TabImages: TImageList;
     DrivesMenu: TPopupMenu;
+    // bản đồ dung lượng (treemap) cạnh cây
+    TmPanel, TmBar: TPanel;
+    TmSplit: TSplitter;
+    Tm: TTreemapView;
+    BtnTmUp, BtnTmHome, BtnTmPos, BtnTmClose, BtnMap: TTfaButton;
+    CbTmDepth, CbTmColor: TComboBox;
+    LblTm: TLabel;
+    FTmLock: Boolean;
+    procedure BuildTreemap;
+    procedure TmPlace;
+    procedure TmSaveState;
+    procedure TmShow(AShow: Boolean);
+    procedure TmSetRoot(D: TDirNode);
+    procedure TmDetach(D: TDirNode; KeepD: Boolean);
+    procedure TmPick(D: TDirNode; Zoom: Boolean);
+    procedure TmContext(D: TDirNode; const ScreenPt: TPoint);
+    procedure LayoutTmBar(Sender: TObject);
+    procedure LayoutTreeBar(Sender: TObject);
+    procedure BtnMapClick(Sender: TObject);
+    procedure BtnTmUpClick(Sender: TObject);
+    procedure BtnTmHomeClick(Sender: TObject);
+    procedure BtnTmPosClick(Sender: TObject);
+    procedure BtnTmCloseClick(Sender: TObject);
+    procedure CbTmChange(Sender: TObject);
+    procedure TreeFocusChanged(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex);
+    function RevealDir(D: TDirNode; AFocus: Boolean): PVirtualNode;
     procedure BuildUI;
     function NewTree(AParent: TWinControl; Hierarchical: Boolean): TLazVirtualStringTree;
     procedure AddCol(T: TLazVirtualStringTree; const Cap: string; W: Integer; Right: Boolean);
@@ -267,6 +293,12 @@ begin
     SecPanel.Reset;
   ClearLists;
   Tree.Clear;
+  if Tm <> nil then
+  begin
+    Tm.Selected := nil;
+    Tm.Root := nil;
+    Tm.ModelChanged;
+  end;
   FreeAndNil(FRoot);
   FDenied.Free;
   FPendingCheck.Free;
@@ -627,9 +659,10 @@ begin
   TreeBar := TPanel.Create(Self);
   TreeBar.Parent := TsTree;
   TreeBar.Align := alTop;
-  TreeBar.Height := S(30);
+  TreeBar.Height := S(34);
   TreeBar.BevelOuter := bvNone;
   TreeBar.Color := clWhite;
+  TreeBar.OnResize := @LayoutTreeBar;
 
   ChkFiles := TCheckBox.Create(Self);
   ChkFiles.Parent := TreeBar;
@@ -653,7 +686,10 @@ begin
   LblHint.Parent := TreeBar;
   LblHint.Font.Color := ClrMuted;
   LblHint.Caption := _('Chuột phải: công cụ + menu Windows · Shift+chuột phải: thêm lệnh · Del: xoá vào Thùng rác · F5: quét lại');
+  LblHint.AutoSize := False;
   LblHint.SetBounds(S(404), S(8), S(700), S(18));
+
+  BuildTreemap;
 
   Tree := NewTree(TsTree, True);
   Tree.Images := TreeImages;
@@ -676,6 +712,8 @@ begin
   Tree.OnBeforeCellPaint := @TreeBeforeCellPaint;
   Tree.OnPaintText := @TreePaintText;
   Tree.OnGetHint := @TreeGetHint;
+  Tree.OnFocusChanged := @TreeFocusChanged;
+  TmShow(FSettings.VBool('tm.show', True));
 
   // thẻ nhóm dữ liệu (phòng ban…)
   UnitsBar := TPanel.Create(Self);
@@ -1022,6 +1060,7 @@ begin
     FSettings.WinHeight := Height;
   end;
   FSettings.LastPath := CbPath.Text;
+  TmSaveState;
   if DupPanel <> nil then
     DupPanel.StopAndWait;
   if SecPanel <> nil then
@@ -1293,6 +1332,9 @@ begin
   finally
     Tree.EndUpdate;
   end;
+  Tm.Selected := nil;
+  TmSetRoot(FRoot);
+  Tm.ModelChanged;
   RefreshDerived;
   UpdateSummary;
 end;
@@ -1714,6 +1756,426 @@ begin
   end;
   if not (toAutoSort in t.TreeOptions.AutoOptions) then
     t.SortTree(t.Header.SortColumn, t.Header.SortDirection);
+end;
+
+{ ---------------- bản đồ dung lượng (treemap) ---------------- }
+
+procedure TMainForm.BuildTreemap;
+var
+  i: Integer;
+begin
+  TmPanel := TPanel.Create(Self);
+  TmPanel.Parent := TsTree;
+  TmPanel.BevelOuter := bvNone;
+  TmPanel.Color := clWhite;
+  TmSplit := TSplitter.Create(Self);
+  TmSplit.Parent := TsTree;
+  TmSplit.ResizeStyle := rsUpdate;
+  TmSplit.Color := ClrLine;
+
+  TmBar := TPanel.Create(Self);
+  TmBar.Parent := TmPanel;
+  TmBar.Align := alTop;
+  TmBar.Height := S(34);
+  TmBar.BevelOuter := bvNone;
+  TmBar.Color := clWhite;
+  TmBar.OnResize := @LayoutTmBar;
+
+  BtnTmHome := TTfaButton.Create(Self);
+  BtnTmHome.Parent := TmBar;
+  BtnTmHome.Kind := bkLight;
+  BtnTmHome.Icon := 'house';
+  BtnTmHome.IconOnly := True;
+  BtnTmHome.Hint := _('Về thư mục gốc của lần quét');
+  BtnTmHome.ShowHint := True;
+  BtnTmHome.OnClick := @BtnTmHomeClick;
+
+  BtnTmUp := TTfaButton.Create(Self);
+  BtnTmUp.Parent := TmBar;
+  BtnTmUp.Kind := bkLight;
+  BtnTmUp.Icon := 'arrow-up-from-line';
+  BtnTmUp.IconOnly := True;
+  BtnTmUp.Hint := _('Lên thư mục cha');
+  BtnTmUp.ShowHint := True;
+  BtnTmUp.OnClick := @BtnTmUpClick;
+
+  LblTm := TLabel.Create(Self);
+  LblTm.Parent := TmBar;
+  LblTm.ShowAccelChar := False;
+  LblTm.AutoSize := False;
+  LblTm.Font.Name := UIFontHead;
+  LblTm.Font.Style := [fsBold];
+  LblTm.Font.Color := ClrInk;
+  LblTm.Layout := tlCenter;
+
+  CbTmDepth := TComboBox.Create(Self);
+  CbTmDepth.Parent := TmBar;
+  CbTmDepth.Style := csDropDownList;
+  for i := 1 to 8 do
+    CbTmDepth.Items.Add(Format(_('%d cấp'), [i]));
+  CbTmDepth.ItemIndex := EnsureRange(FSettings.VInt('tm.depth', 4), 1, 8) - 1;
+  CbTmDepth.Hint := _('Số cấp thư mục lồng nhau trên bản đồ');
+  CbTmDepth.ShowHint := True;
+  CbTmDepth.OnChange := @CbTmChange;
+
+  CbTmColor := TComboBox.Create(Self);
+  CbTmColor.Parent := TmBar;
+  CbTmColor.Style := csDropDownList;
+  CbTmColor.Items.Add(_('Màu theo cấp'));
+  CbTmColor.Items.Add(_('Màu theo loại file'));
+  CbTmColor.ItemIndex := EnsureRange(FSettings.VInt('tm.color', 0), 0, 1);
+  CbTmColor.OnChange := @CbTmChange;
+
+  BtnTmPos := TTfaButton.Create(Self);
+  BtnTmPos.Parent := TmBar;
+  BtnTmPos.Kind := bkLight;
+  BtnTmPos.IconOnly := True;
+  BtnTmPos.ShowHint := True;
+  BtnTmPos.OnClick := @BtnTmPosClick;
+
+  BtnTmClose := TTfaButton.Create(Self);
+  BtnTmClose.Parent := TmBar;
+  BtnTmClose.Kind := bkLight;
+  BtnTmClose.Icon := 'x';
+  BtnTmClose.IconOnly := True;
+  BtnTmClose.Hint := _('Ẩn bản đồ dung lượng');
+  BtnTmClose.ShowHint := True;
+  BtnTmClose.OnClick := @BtnTmCloseClick;
+
+  Tm := TTreemapView.Create(Self);
+  Tm.Parent := TmPanel;
+  Tm.Align := alClient;
+  Tm.BorderSpacing.Around := S(4);
+  Tm.BorderSpacing.Top := 0;
+  Tm.Font.Name := UIFontBody;
+  Tm.Font.Size := FS(8);
+  Tm.Depth := CbTmDepth.ItemIndex + 1;
+  Tm.Mode := TTmColorMode(CbTmColor.ItemIndex);
+  Tm.OnPick := @TmPick;
+  Tm.OnContext := @TmContext;
+
+  // nút bật / tắt ở thanh trên cây
+  BtnMap := TTfaButton.Create(Self);
+  BtnMap.Parent := TreeBar;
+  BtnMap.Kind := bkLight;
+  BtnMap.Icon := 'layout-dashboard';
+  BtnMap.Caption := _('Bản đồ dung lượng');
+  BtnMap.Hint := _('Hiện / ẩn bản đồ dung lượng (treemap): mỗi ô là một thư mục, diện tích theo dung lượng');
+  BtnMap.ShowHint := True;
+  BtnMap.OnClick := @BtnMapClick;
+  BtnMap.FitWidth;
+  TmPlace;
+end;
+
+procedure TMainForm.TmPlace;
+var
+  bottom: Boolean;
+begin
+  bottom := FSettings.VInt('tm.pos', 0) = 1;
+  TmPanel.Align := alNone;
+  TmSplit.Align := alNone;
+  if bottom then
+  begin
+    TmPanel.Height := Max(S(160), FSettings.VInt('tm.h', S(300)));
+    TmPanel.Align := alBottom;
+    TmSplit.Align := alBottom;
+    TmSplit.Height := S(5);
+    TmSplit.Top := TmPanel.Top - 1;
+    BtnTmPos.Icon := 'panel-right';
+    BtnTmPos.Hint := _('Đưa bản đồ sang bên phải');
+  end
+  else
+  begin
+    TmPanel.Width := Max(S(220), FSettings.VInt('tm.w', S(480)));
+    TmPanel.Align := alRight;
+    TmSplit.Align := alRight;
+    TmSplit.Width := S(5);
+    TmSplit.Left := TmPanel.Left - 1;
+    BtnTmPos.Icon := 'panel-bottom';
+    BtnTmPos.Hint := _('Đưa bản đồ xuống dưới');
+  end;
+end;
+
+procedure TMainForm.TmSaveState;
+begin
+  if TmPanel = nil then
+    Exit;
+  FSettings.SetVBool('tm.show', TmPanel.Visible);
+  if TmPanel.Visible then
+    if TmPanel.Align = alRight then
+      FSettings.SetVInt('tm.w', TmPanel.Width)
+    else
+      FSettings.SetVInt('tm.h', TmPanel.Height);
+  FSettings.SetVInt('tm.depth', CbTmDepth.ItemIndex + 1);
+  FSettings.SetVInt('tm.color', CbTmColor.ItemIndex);
+end;
+
+procedure TMainForm.TmShow(AShow: Boolean);
+begin
+  TmPanel.Visible := AShow;
+  TmSplit.Visible := AShow;
+  if AShow then
+  begin
+    TmPlace;
+    BtnMap.Kind := bkPrimary;
+    TmSetRoot(Tm.Root);
+  end
+  else
+    BtnMap.Kind := bkLight;
+  BtnMap.Invalidate;
+end;
+
+procedure TMainForm.TmSetRoot(D: TDirNode);
+begin
+  if D = nil then
+    D := FRoot;
+  Tm.Root := D;
+  if D = nil then
+    LblTm.Caption := _('Bản đồ dung lượng')
+  else
+  begin
+    if D.Parent = nil then
+      LblTm.Caption := D.FullPath
+    else
+      LblTm.Caption := D.Name;
+    LblTm.Caption := LblTm.Caption + '  ·  ' + FmtSize(D.TotalSize);
+  end;
+  LblTm.Hint := '';
+  if D <> nil then
+    LblTm.Hint := D.FullPath;
+  LblTm.ShowHint := True;
+  BtnTmUp.Enabled := (D <> nil) and (D.Parent <> nil);
+  BtnTmHome.Enabled := (D <> nil) and (D <> FRoot);
+end;
+
+function IsUnderDir(X, D: TDirNode): Boolean;
+begin
+  while X <> nil do
+  begin
+    if X = D then
+      Exit(True);
+    X := X.Parent;
+  end;
+  Result := False;
+end;
+
+procedure TMainForm.TmDetach(D: TDirNode; KeepD: Boolean);
+var
+  target: TDirNode;
+begin
+  // D (hoặc các con của D khi KeepD) sắp bị giải phóng → bản đồ không được giữ con trỏ cũ
+  if KeepD then
+    target := D
+  else
+    target := D.Parent;
+  if (Tm.Root <> nil) and IsUnderDir(Tm.Root, D) and not (KeepD and (Tm.Root = D)) then
+    Tm.Root := target;
+  if (Tm.Selected <> nil) and IsUnderDir(Tm.Selected, D) and not (KeepD and (Tm.Selected = D)) then
+    Tm.Selected := nil;
+  Tm.ModelChanged;
+end;
+
+function TMainForm.RevealDir(D: TDirNode; AFocus: Boolean): PVirtualNode;
+var
+  chain: array of TDirNode;
+  n, c: PVirtualNode;
+  x: TDirNode;
+  i: Integer;
+  pd: PNodeData;
+begin
+  Result := nil;
+  if (D = nil) or (FRoot = nil) then
+    Exit;
+  chain := nil;
+  x := D;
+  while x <> nil do
+  begin
+    SetLength(chain, Length(chain) + 1);
+    chain[High(chain)] := x;
+    x := x.Parent;
+  end;
+  n := Tree.GetFirst;
+  if n = nil then
+    Exit;
+  for i := High(chain) - 1 downto 0 do
+  begin
+    Tree.Expanded[n] := True;
+    c := Tree.GetFirstChild(n);
+    while c <> nil do
+    begin
+      pd := Tree.GetNodeData(c);
+      if (pd^.Kind = nkDir) and (pd^.Dir = chain[i]) then
+        Break;
+      c := Tree.GetNextSibling(c);
+    end;
+    if c = nil then
+      Break;
+    n := c;
+  end;
+  Result := n;
+  if AFocus then
+  begin
+    Tree.ClearSelection;
+    Tree.Selected[n] := True;
+    Tree.FocusedNode := n;
+    Tree.ScrollIntoView(n, False);
+  end;
+end;
+
+procedure TMainForm.TreeFocusChanged(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex);
+var
+  pd: PNodeData;
+begin
+  if FTmLock or (Node = nil) or not TmPanel.Visible then
+    Exit;
+  pd := Tree.GetNodeData(Node);
+  if (pd = nil) or (pd^.Dir = nil) then
+    Exit;
+  // bản đồ theo nhánh đang chọn (file → thư mục chứa nó)
+  Tm.Selected := nil;
+  if (pd^.Kind = nkDir) and (pd^.Dir.DirCount + pd^.Dir.LiveFileCount > 0) then
+    TmSetRoot(pd^.Dir)
+  else
+  begin
+    if pd^.Kind = nkDir then
+      Tm.Selected := pd^.Dir;
+    if pd^.Dir.Parent <> nil then
+      TmSetRoot(pd^.Dir.Parent)
+    else
+      TmSetRoot(pd^.Dir);
+    if pd^.Kind = nkFile then
+      TmSetRoot(pd^.Dir);
+  end;
+end;
+
+procedure TMainForm.TmPick(D: TDirNode; Zoom: Boolean);
+begin
+  if D = nil then
+    Exit;
+  if Zoom then
+  begin
+    // bấm đúp: phóng vào thư mục
+    RevealDir(D, True);
+    TmSetRoot(D);
+    Tm.Selected := nil;
+  end
+  else
+  begin
+    // bấm: chọn trong cây, bản đồ giữ nguyên
+    FTmLock := True;
+    try
+      RevealDir(D, True);
+    finally
+      FTmLock := False;
+    end;
+    Tm.Selected := D;
+  end;
+end;
+
+procedure TMainForm.TmContext(D: TDirNode; const ScreenPt: TPoint);
+begin
+  FTmLock := True;
+  try
+    if RevealDir(D, True) = nil then
+      Exit;
+  finally
+    FTmLock := False;
+  end;
+  Tm.Selected := D;
+  ShowContextMenu(Tree, ScreenPt);
+end;
+
+procedure TMainForm.LayoutTmBar(Sender: TObject);
+var
+  x, r, h, cw, dw: Integer;
+begin
+  h := S(28);
+  x := S(4);
+  BtnTmHome.SetBounds(x, S(3), h, h);
+  Inc(x, h + S(4));
+  BtnTmUp.SetBounds(x, S(3), h, h);
+  Inc(x, h + S(8));
+  r := TmBar.ClientWidth - S(4);
+  BtnTmClose.SetBounds(r - h, S(3), h, h);
+  Dec(r, h + S(4));
+  BtnTmPos.SetBounds(r - h, S(3), h, h);
+  Dec(r, h + S(8));
+  cw := S(160);
+  dw := S(86);
+  // hẹp: bỏ ô màu trước, rồi đến tên thư mục
+  CbTmColor.Visible := r - x >= cw + dw + S(120);
+  if CbTmColor.Visible then
+  begin
+    CbTmColor.SetBounds(r - cw, S(4), cw, S(26));
+    Dec(r, cw + S(4));
+  end;
+  CbTmDepth.SetBounds(r - dw, S(4), dw, S(26));
+  Dec(r, dw + S(8));
+  LblTm.Visible := r - x > S(30);
+  LblTm.SetBounds(x, S(3), Max(S(20), r - x), h);
+end;
+
+procedure TMainForm.LayoutTreeBar(Sender: TObject);
+var
+  r: Integer;
+begin
+  if BtnMap = nil then
+    Exit;
+  r := TreeBar.ClientWidth - S(4);
+  BtnMap.SetBounds(r - BtnMap.Width, S(3), BtnMap.Width, S(28));
+  Dec(r, BtnMap.Width + S(8));
+  ChkFiles.Top := S(8);
+  ChkShell.Top := S(8);
+  LblHint.SetBounds(LblHint.Left, S(10), Max(0, r - LblHint.Left), S(18));
+end;
+
+procedure TMainForm.BtnMapClick(Sender: TObject);
+begin
+  TmShow(not TmPanel.Visible);
+  if TmPanel.Visible and (Tree.FocusedNode <> nil) then
+    TreeFocusChanged(Tree, Tree.FocusedNode, 0);
+end;
+
+procedure TMainForm.BtnTmUpClick(Sender: TObject);
+begin
+  if (Tm.Root <> nil) and (Tm.Root.Parent <> nil) then
+  begin
+    FTmLock := True;
+    try
+      RevealDir(Tm.Root.Parent, True);
+    finally
+      FTmLock := False;
+    end;
+    Tm.Selected := Tm.Root;
+    TmSetRoot(Tm.Root.Parent);
+  end;
+end;
+
+procedure TMainForm.BtnTmHomeClick(Sender: TObject);
+begin
+  Tm.Selected := nil;
+  TmSetRoot(FRoot);
+end;
+
+procedure TMainForm.BtnTmPosClick(Sender: TObject);
+begin
+  TmSaveState;
+  if FSettings.VInt('tm.pos', 0) = 1 then
+    FSettings.SetVInt('tm.pos', 0)
+  else
+    FSettings.SetVInt('tm.pos', 1);
+  TmPlace;
+end;
+
+procedure TMainForm.BtnTmCloseClick(Sender: TObject);
+begin
+  TmShow(False);
+end;
+
+procedure TMainForm.CbTmChange(Sender: TObject);
+begin
+  Tm.Depth := CbTmDepth.ItemIndex + 1;
+  Tm.Mode := TTmColorMode(CbTmColor.ItemIndex);
 end;
 
 { ---------------- danh sách ---------------- }
@@ -2378,6 +2840,7 @@ begin
           DupPanel.Reset;
         if SecPanel <> nil then
           SecPanel.Reset;
+        TmDetach(d, False);
         d.Parent.RemoveChildDir(d);
         Inc(removed);
       end;
@@ -2385,6 +2848,8 @@ begin
   finally
     Tree.EndUpdate;
   end;
+  Tm.ModelChanged;
+  TmSetRoot(Tm.Root);
   RefreshDerived;
   UpdateSummary;
   UpdateDrive(CbPath.Text);
@@ -2450,7 +2915,10 @@ begin
     DupPanel.Reset;
   if SecPanel <> nil then
     SecPanel.Reset;
+  TmDetach(FRescanTarget, True);
   FRescanTarget.TakeContentFrom(src);
+  Tm.ModelChanged;
+  TmSetRoot(Tm.Root);
   FreeAndNil(FRescanJob);
   if vn <> nil then
   begin

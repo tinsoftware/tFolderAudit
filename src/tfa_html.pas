@@ -18,7 +18,7 @@ function ReportCss: string;
 implementation
 
 uses
-  Math, StrUtils, base64, tfa_fmt, tfa_brand, tfa_rephead, tfa_style, tfa_i18n;
+  Math, StrUtils, base64, tfa_fmt, tfa_brand, tfa_rephead, tfa_style, tfa_i18n, tfa_tmlayout;
 
 const
   Palette: array[0..11] of string = ('#2563EB', '#F59E0B', '#10B981', '#EF4444', '#8B5CF6', '#06B6D4',
@@ -111,7 +111,7 @@ const
     'h1{font:700 26px/1.2 "Chakra Petch","Exo 2",sans-serif;color:var(--ink);margin:22px 0 6px}' +
     'h2{font:600 18px/1.3 "Chakra Petch","Exo 2",sans-serif;color:var(--ink);margin:0 0 12px}' +
     '.meta{color:var(--mu);font-size:13px;display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:16px}.meta b{color:var(--tx);font-weight:600}' +
-    '.card{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:16px 18px;margin:14px 0;break-inside:avoid-page}' +
+    'svg.tm{width:100%;height:auto;display:block;border-radius:6px}.card{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:16px 18px;margin:14px 0;break-inside:avoid-page}' +
     '.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}' +
     '.kpi{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:12px 14px}' +
     '.kpi .v{font:700 22px/1.2 "Chakra Petch","Exo 2",sans-serif;color:var(--ink)}.kpi .l{font-size:12px;color:var(--mu)}' +
@@ -136,6 +136,94 @@ const
 function ReportCss: string;
 begin
   Result := Css + HeadCss;
+end;
+
+function XEsc(const S: string): string;
+begin
+  Result := StringReplace(S, '&', '&amp;', [rfReplaceAll]);
+  Result := StringReplace(Result, '<', '&lt;', [rfReplaceAll]);
+  Result := StringReplace(Result, '>', '&gt;', [rfReplaceAll]);
+  Result := StringReplace(Result, '"', '&quot;', [rfReplaceAll]);
+end;
+
+{ số ký tự UTF-8 / cắt theo ký tự (không dùng LazUTF8 – bản dòng lệnh build bằng fpc thuần) }
+function U8Len(const S: string): Integer;
+var
+  i: Integer;
+begin
+  Result := 0;
+  for i := 1 to Length(S) do
+    if (Ord(S[i]) and $C0) <> $80 then
+      Inc(Result);
+end;
+
+function U8Copy(const S: string; N: Integer): string;
+var
+  i, c: Integer;
+begin
+  c := 0;
+  for i := 1 to Length(S) do
+    if (Ord(S[i]) and $C0) <> $80 then
+    begin
+      Inc(c);
+      if c > N then
+        Exit(Copy(S, 1, i - 1));
+    end;
+  Result := S;
+end;
+
+{ bản đồ dung lượng → SVG (co giãn theo bề rộng trang) }
+function TreemapSvg(R: TReport): string;
+var
+  i, maxCh: Integer;
+  clr: LongWord;
+  t: string;
+  sb: TStringList;
+  fs: TFormatSettings;
+
+  function F(V: Double): string;
+  begin
+    Result := FormatFloat('0.#', V, fs);
+  end;
+
+begin
+  fs := DefaultFormatSettings;
+  fs.DecimalSeparator := '.';
+  fs.ThousandSeparator := #0;
+  sb := TStringList.Create;
+  try
+    sb.Add('<svg class="tm" viewBox="0 0 ' + IntToStr(TM_W) + ' ' + IntToStr(TM_H) +
+      '" xmlns="http://www.w3.org/2000/svg" font-family="Exo 2,Segoe UI,sans-serif" font-size="11">');
+    for i := 0 to High(R.Tm) do
+      with R.Tm[i] do
+      begin
+        clr := TmLevelColor(Depth);
+        if Kind = tkFiles then
+          clr := TmMix(clr, $FFFFFF, 0.35)
+        else if Kind = tkRest then
+          clr := TmMix(clr, $FFFFFF, 0.55);
+        t := '<rect x="' + F(X) + '" y="' + F(Y) + '" width="' + F(W) + '" height="' + F(H) + '" fill="' + TmHex(clr) +
+          '" stroke="' + TmHex(TmMix(clr, $0F172A, 0.28)) + '" stroke-width="0.8"><title>' + XEsc(R.TmPaths[i]) + ' – ' +
+          XEsc(R.TmNames[i]) + ' – ' + FmtSize(Size) + '</title></rect>';
+        sb.Add(t);
+        if ((Kind = tkDir) and not Leaf and not Head) or (W < 34) or (H < 15) then
+          Continue;
+        maxCh := Trunc((W - 6) / 6.2);
+        t := R.TmNames[i] + ' (' + FmtSize(Size) + ')';
+        if U8Len(t) > maxCh then
+        begin
+          t := R.TmNames[i];
+          if U8Len(t) > maxCh then
+            t := U8Copy(t, Max(1, maxCh - 1)) + '…';
+        end;
+        sb.Add('<text x="' + F(X + 4) + '" y="' + F(Y + 12.5) + '" fill="' + IfThen(TmIsDark(clr), '#fff', '#0F172A') +
+          '" pointer-events="none">' + XEsc(t) + '</text>');
+      end;
+    sb.Add('</svg>');
+    Result := sb.Text;
+  finally
+    sb.Free;
+  end;
 end;
 
 { Mode: 0 trọn file · 1 phần đầu của file nhiều phần (không đóng thẻ) · 2 phần sau (chỉ thân, sang trang mới) }
@@ -525,6 +613,15 @@ begin
     // ---- dung lượng × phân quyền ----
     if R.P.SecPerm then
       ComboSection;
+
+    // ---- bản đồ dung lượng ----
+    if R.P.SecTreemap and (Length(R.Tm) > 1) then
+    begin
+      A(_('<section class="card"><h2>Bản đồ dung lượng</h2>'));
+      A('<p class="mu">' + _('Mỗi ô là một thư mục, diện tích tỉ lệ với dung lượng, ô lồng theo cấp (3 cấp). [N file] = file nằm trực tiếp trong thư mục; ô chấm = các mục quá nhỏ gộp lại. Rê chuột lên ô để xem đường dẫn.') + '</p>');
+      A(TreemapSvg(R));
+      A('</section>');
+    end;
 
     // ---- cây thư mục ----
     if R.P.SecTree and (Length(R.Tree) > 0) then
