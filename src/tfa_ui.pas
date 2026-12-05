@@ -72,6 +72,30 @@ type
     procedure ClearData(const AText: string);
   end;
 
+  { TTfaCrumbs – đường dẫn dạng "breadcrumb": C:\ › Thư mục › Con – bấm một đoạn để nhảy tới }
+
+  TCrumbClick = procedure(Index: Integer) of object;
+
+  TTfaCrumbs = class(TCustomControl)
+  private
+    FItems: TStringArray;
+    FRects: array of TRect;
+    FFirst: Integer;      // đoạn đầu tiên được vẽ (bỏ bớt đoạn đầu khi hẹp)
+    FHot: Integer;
+    FOnClick: TCrumbClick;
+    procedure Measure;
+  protected
+    procedure Paint; override;
+    procedure Resize; override;
+    procedure MouseMove(Shift: TShiftState; X, Y: Integer); override;
+    procedure MouseLeave; override;
+    procedure MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+  public
+    constructor Create(AOwner: TComponent); override;
+    procedure SetItems(const A: TStringArray);
+    property OnSegClick: TCrumbClick read FOnClick write FOnClick;
+  end;
+
 function S(V: Integer): Integer;
 function FS(Pt: Integer): Integer;
 function HexToColor(const Hex: string): TColor;
@@ -506,6 +530,160 @@ begin
     Canvas.RoundRect(r.Left + 1, r.Top + 1, r.Right - 1, r.Bottom - 1, S(8), S(8));
     Canvas.Brush.Style := bsSolid;
   end;
+end;
+
+{ TTfaCrumbs }
+
+constructor TTfaCrumbs.Create(AOwner: TComponent);
+begin
+  inherited Create(AOwner);
+  FHot := -1;
+  Color := clWhite;
+  DoubleBuffered := True;
+  ShowHint := True;
+end;
+
+procedure TTfaCrumbs.SetItems(const A: TStringArray);
+begin
+  FItems := Copy(A);
+  FHot := -1;
+  Measure;
+  Invalidate;
+end;
+
+procedure TTfaCrumbs.Measure;
+var
+  i, x, w, sep, total, ell: Integer;
+  ws: array of Integer;
+begin
+  SetLength(FRects, Length(FItems));
+  if Length(FItems) = 0 then
+    Exit;
+  Canvas.Font.Assign(Font);
+  sep := Canvas.TextWidth(' › ');
+  ell := Canvas.TextWidth('… › ');
+  SetLength(ws, Length(FItems));
+  total := 0;
+  for i := 0 to High(FItems) do
+  begin
+    ws[i] := Canvas.TextWidth(FItems[i]) + S(8);
+    Inc(total, ws[i] + sep);
+  end;
+  // bỏ đoạn đầu (trừ gốc) cho tới khi vừa
+  FFirst := 0;
+  while (total > ClientWidth) and (FFirst < High(FItems)) do
+  begin
+    Inc(FFirst);
+    Dec(total, ws[FFirst - 1] + sep);
+    if FFirst = 1 then
+      Inc(total, ell);
+  end;
+  x := 0;
+  for i := 0 to High(FItems) do
+  begin
+    if i < FFirst then
+    begin
+      FRects[i] := Rect(0, 0, 0, 0);
+      Continue;
+    end;
+    if (i = FFirst) and (FFirst > 0) then
+      Inc(x, ell);
+    w := ws[i];
+    FRects[i] := Rect(x, 0, Min(x + w, ClientWidth), ClientHeight);
+    Inc(x, w + sep);
+  end;
+end;
+
+procedure TTfaCrumbs.Resize;
+begin
+  inherited Resize;
+  Measure;
+end;
+
+procedure TTfaCrumbs.Paint;
+var
+  i, ty: Integer;
+  r: TRect;
+begin
+  Canvas.Brush.Color := Color;
+  Canvas.FillRect(ClientRect);
+  if Length(FItems) = 0 then
+    Exit;
+  Canvas.Font.Assign(Font);
+  ty := (ClientHeight - Canvas.TextHeight('Ag')) div 2;
+  Canvas.Brush.Style := bsClear;
+  if FFirst > 0 then
+  begin
+    Canvas.Font.Color := ClrMuted;
+    Canvas.TextOut(0, ty, '… ›');
+  end;
+  for i := FFirst to High(FItems) do
+  begin
+    r := FRects[i];
+    if i = FHot then
+    begin
+      Canvas.Brush.Style := bsSolid;
+      Canvas.Brush.Color := ClrSoft;
+      Canvas.Pen.Color := ClrLine;
+      Canvas.RoundRect(r.Left, r.Top + S(3), r.Right, r.Bottom - S(3), S(6), S(6));
+      Canvas.Brush.Style := bsClear;
+    end;
+    if i = High(FItems) then
+    begin
+      Canvas.Font.Color := ClrInk;
+      Canvas.Font.Style := [fsBold];
+    end
+    else
+    begin
+      Canvas.Font.Color := ClrPrimary;
+      Canvas.Font.Style := [];
+    end;
+    Canvas.TextRect(r, r.Left + S(4), ty, FItems[i]);
+    if i < High(FItems) then
+    begin
+      Canvas.Font.Color := ClrMuted;
+      Canvas.Font.Style := [];
+      Canvas.TextOut(r.Right, ty, ' › ');
+    end;
+  end;
+  Canvas.Brush.Style := bsSolid;
+end;
+
+procedure TTfaCrumbs.MouseMove(Shift: TShiftState; X, Y: Integer);
+var
+  i, h: Integer;
+begin
+  inherited MouseMove(Shift, X, Y);
+  h := -1;
+  for i := FFirst to High(FItems) do
+    if (X >= FRects[i].Left) and (X < FRects[i].Right) then
+      h := i;
+  if h <> FHot then
+  begin
+    FHot := h;
+    if h >= 0 then
+      Cursor := crHandPoint
+    else
+      Cursor := crDefault;
+    Invalidate;
+  end;
+end;
+
+procedure TTfaCrumbs.MouseLeave;
+begin
+  inherited MouseLeave;
+  if FHot >= 0 then
+  begin
+    FHot := -1;
+    Invalidate;
+  end;
+end;
+
+procedure TTfaCrumbs.MouseUp(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  inherited MouseUp(Button, Shift, X, Y);
+  if (Button = mbLeft) and (FHot >= 0) and Assigned(FOnClick) then
+    FOnClick(FHot);
 end;
 
 { TTfaHeader }
