@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -115,6 +115,13 @@ type
     procedure BtnViewClick(Sender: TObject);
     procedure ViewItemClick(Sender: TObject);
     procedure LoadViewOptions;
+    procedure BuildSideMap(K: Integer; Tab: TWinControl; L: TLazVirtualStringTree; const Title: string);
+    procedure UpdateSideMap(K: Integer);
+    procedure ShowSideMaps(AShow: Boolean);
+    procedure SideMapPick(Sender: TObject; Index: Integer);
+    procedure SideMapClose(Sender: TObject);
+    procedure SideMapResized(Sender: TObject);
+    procedure ListFocusChanged(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex);
     procedure BtnFilterClick(Sender: TObject);
     procedure FilterItemClick(Sender: TObject);
     procedure FilterRecompute;
@@ -151,6 +158,11 @@ type
     // bản đồ dung lượng (treemap) cạnh cây
     TmPanel, TmBar: TPanel;
     TmSplit: TSplitter;
+    // bản đồ phẳng cạnh các danh sách: 0 nhóm dữ liệu · 1 loại file · 2 tuổi file · 3 file lớn nhất
+    FmPanel: array[0..3] of TPanel;
+    FmSplit: array[0..3] of TSplitter;
+    FmView: array[0..3] of TFlatMapView;
+    FmList: array[0..3] of TLazVirtualStringTree;
     Tm: TTreemapView;
     BtnTmUp, BtnTmHome, BtnTmPos, BtnTmClose, BtnMap: TTfaButton;
     CbTmDepth, CbTmColor: TComboBox;
@@ -296,7 +308,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_update, tfa_updateform;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_update, tfa_updateform, tfa_tmlayout;
 
 const
   // ảnh trong cây
@@ -936,6 +948,15 @@ begin
   LvDenied.OnGetImageIndex := @ListGetImage;
   LvDenied.OnCompareNodes := @ListCompare;
 
+  // bản đồ dung lượng phẳng bên phải các danh sách (mặc định bật; chuột phải tiêu đề cột hoặc nút × để tắt)
+  BuildSideMap(0, TsUnits, LvUnits, _('Bản đồ nhóm dữ liệu'));
+  BuildSideMap(1, TsTypes, LvTypes, _('Bản đồ theo loại file'));
+  BuildSideMap(2, TsAges, LvAges, _('Bản đồ theo tuổi file'));
+  BuildSideMap(3, TsFiles, LvFiles, _('Bản đồ file lớn nhất'));
+  AttachColumnMenu(LvTypes, 'types');
+  AttachColumnMenu(LvAges, 'ages');
+  ShowSideMaps(FSettings.VBool('fm.show', True));
+
   // thẻ phân quyền (giai đoạn 2) – unit riêng tfa_permpanel
   PermPanel := TPermPanel.CreatePanel(Self, FSettings, @PermRoot);
   PermPanel.OnGetSizeTree := @SizeTree;
@@ -1258,6 +1279,8 @@ begin
 end;
 
 procedure TMainForm.ClearLists;
+var
+  i: Integer;
 begin
   LvFiles.Clear;
   LvTypes.Clear;
@@ -1266,6 +1289,9 @@ begin
   LvUnits.Clear;
   FTopRefs := nil;
   FUnits := nil;
+  for i := 0 to 3 do
+    if FmView[i] <> nil then
+      FmView[i].Clear;
   FindReset;
   FCrumbDirs := nil;
   if Crumbs <> nil then
@@ -1606,6 +1632,9 @@ begin
   LvTypes.RootNodeCount := Length(FTypes);
   LvAges.RootNodeCount := Length(FAges);
   LvDenied.RootNodeCount := FDenied.Count;
+  UpdateSideMap(1);
+  UpdateSideMap(2);
+  UpdateSideMap(3);
   TsFiles.Caption := Format(_('File lớn nhất (%s)'), [FmtInt(Length(FTopRefs))]);
   TsDenied.Caption := Format(_('Không đọc được (%s)'), [FmtInt(FDenied.Count)]);
   RefreshUnits;
@@ -2435,6 +2464,8 @@ begin
   Item(nil, _('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2, ChkShell.Checked);
   {$ENDIF}
   Item(nil, _('Bản đồ dung lượng'), 3, TmPanel.Visible);
+  Item(nil, _('Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất'), 6,
+    (FmPanel[0] <> nil) and FmPanel[0].Visible);
   Item(nil, '-', 0, False);
   Item(nil, _('Tô màu dung lượng theo đơn vị (TB đỏ đậm → KB xám)'), 10, UiSizeColors);
   Item(nil, _('In đậm mục lớn (≥ 10% thư mục cha)'), 11, FBoldBig);
@@ -2479,6 +2510,7 @@ begin
     2: ChkShell.Checked := not ChkShell.Checked;
     3: BtnMapClick(nil);
     4: EditExcludes;
+    6: ShowSideMaps(not FmPanel[0].Visible);
     5:
       if ExplorerMenuInstalled then
       begin
@@ -2594,6 +2626,16 @@ begin
     mi.OnClick := @ColMenuClick;
     m.Items.Add(mi);
   end;
+  if (T <> Tree) and (FmPanel[0] <> nil) then
+  begin
+    m.Items.Add(NewLine);
+    mi := TMenuItem.Create(m);
+    mi.Caption := _('Bản đồ dung lượng bên phải');
+    mi.Tag := -1;
+    mi.Checked := FmPanel[0].Visible;
+    mi.OnClick := @ColMenuClick;
+    m.Items.Add(mi);
+  end;
 end;
 
 procedure TMainForm.ColMenuClick(Sender: TObject);
@@ -2604,6 +2646,11 @@ var
   hidden: string;
 begin
   mi := TMenuItem(Sender);
+  if mi.Tag = -1 then
+  begin
+    ShowSideMaps(not FmPanel[0].Visible);
+    Exit;
+  end;
   T := TLazVirtualStringTree(PtrInt(TPopupMenu(mi.Owner).Tag));
   with T.Header.Columns[mi.Tag] do
     if coVisible in Options then
@@ -3028,6 +3075,221 @@ begin
   Tree.FocusedNode := c;
   Tree.ScrollIntoView(c, True);
   Result := c;
+end;
+
+{ ---------------- bản đồ phẳng cạnh danh sách ---------------- }
+
+function RgbColor(Clr: LongWord): TColor;
+begin
+  Result := TColor(((Clr and $FF) shl 16) or (Clr and $FF00) or ((Clr shr 16) and $FF));
+end;
+
+procedure TMainForm.BuildSideMap(K: Integer; Tab: TWinControl; L: TLazVirtualStringTree; const Title: string);
+var
+  bar: TPanel;
+  lb: TLabel;
+  btn: TTfaButton;
+begin
+  FmList[K] := L;
+  FmPanel[K] := TPanel.Create(Self);
+  FmPanel[K].Parent := Tab;
+  FmPanel[K].Align := alRight;
+  FmPanel[K].Width := FSettings.VInt('fm.w', S(380));
+  FmPanel[K].BevelOuter := bvNone;
+  FmPanel[K].Color := clWhite;
+  FmPanel[K].OnResize := @SideMapResized;
+  FmSplit[K] := TSplitter.Create(Self);
+  FmSplit[K].Parent := Tab;
+  FmSplit[K].Align := alRight;
+  FmSplit[K].Left := FmPanel[K].Left - 1;
+  FmSplit[K].ResizeStyle := rsUpdate;
+  FmSplit[K].Color := ClrLine;
+
+  bar := TPanel.Create(Self);
+  bar.Parent := FmPanel[K];
+  bar.Align := alTop;
+  bar.Height := S(30);
+  bar.BevelOuter := bvNone;
+  bar.Color := clWhite;
+  lb := TLabel.Create(Self);
+  lb.Parent := bar;
+  lb.ShowAccelChar := False;
+  lb.Caption := Title;
+  lb.Font.Name := UIFontHead;
+  lb.Font.Style := [fsBold];
+  lb.Font.Color := ClrInk;
+  lb.Left := S(8);
+  lb.Top := S(6);
+  btn := TTfaButton.Create(Self);
+  btn.Parent := bar;
+  btn.Kind := bkLight;
+  btn.Icon := 'x';
+  btn.IconOnly := True;
+  btn.Hint := _('Ẩn bản đồ (bật lại: chuột phải tiêu đề cột)');
+  btn.ShowHint := True;
+  btn.Align := alRight;
+  btn.Width := S(28);
+  btn.BorderSpacing.Around := S(2);
+  btn.OnClick := @SideMapClose;
+
+  FmView[K] := TFlatMapView.Create(Self);
+  FmView[K].Parent := FmPanel[K];
+  FmView[K].Align := alClient;
+  FmView[K].Font.Name := UIFontBody;
+  FmView[K].Font.Size := FS(8);
+  FmView[K].Tag := K;
+  FmView[K].OnPick := @SideMapPick;
+  if not Assigned(L.OnFocusChanged) then
+    L.OnFocusChanged := @ListFocusChanged;
+end;
+
+procedure TMainForm.ShowSideMaps(AShow: Boolean);
+var
+  i: Integer;
+begin
+  for i := 0 to 3 do
+    if FmPanel[i] <> nil then
+    begin
+      FmPanel[i].Visible := AShow;
+      FmSplit[i].Visible := AShow;
+      if AShow then
+        FmSplit[i].Left := FmPanel[i].Left - 1;
+    end;
+  FSettings.SetVBool('fm.show', AShow);
+end;
+
+procedure TMainForm.SideMapClose(Sender: TObject);
+begin
+  ShowSideMaps(False);
+  FSettings.Save;
+end;
+
+procedure TMainForm.SideMapResized(Sender: TObject);
+var
+  i: Integer;
+begin
+  // kéo thanh chia ở một thẻ → các thẻ khác cùng độ rộng
+  if not TPanel(Sender).Visible or (TPanel(Sender).Width < S(120)) then
+    Exit;
+  FSettings.SetVInt('fm.w', TPanel(Sender).Width);
+  for i := 0 to 3 do
+    if (FmPanel[i] <> nil) and (FmPanel[i] <> Sender) and (FmPanel[i].Width <> TPanel(Sender).Width) then
+      FmPanel[i].Width := TPanel(Sender).Width;
+end;
+
+procedure TMainForm.UpdateSideMap(K: Integer);
+const
+  // tuổi file: mới (xanh lá) → cũ (đỏ)
+  AgeClr: array[0..6] of LongWord = ($16A34A, $65A30D, $CA8A04, $EA580C, $DC2626, $B91C1C, $7F1D1D);
+var
+  caps: array of string;
+  sizes: array of Int64;
+  cols: array of TColor;
+  i, n, c: Integer;
+begin
+  if FmView[K] = nil then
+    Exit;
+  caps := nil;
+  sizes := nil;
+  cols := nil;
+  case K of
+    0: n := Length(FUnits);
+    1: n := Length(FTypes);
+    2: n := Length(FAges);
+  else
+    n := Length(FTopRefs);
+  end;
+  SetLength(caps, n);
+  SetLength(sizes, n);
+  SetLength(cols, n);
+  for i := 0 to n - 1 do
+    case K of
+      0:
+        begin
+          if FUnits[i].IsRest then
+            caps[i] := _('Phần còn lại')
+          else if FUnits[i].Title <> '' then
+            caps[i] := FUnits[i].Title
+          else
+            caps[i] := FUnits[i].Name;
+          if FUnits[i].Missing then
+            sizes[i] := 0
+          else
+            sizes[i] := FUnits[i].Size;
+          if FUnits[i].IsRest then
+            cols[i] := HexToColor('#CBD5E1')
+          else
+            cols[i] := RgbColor(TmCatColor(i mod 12));
+        end;
+      1:
+        begin
+          caps[i] := FTypes[i].Caption;
+          sizes[i] := FTypes[i].Size;
+          cols[i] := clNone;
+          for c := 0 to CatCount - 1 do
+            if CatName(c) = FTypes[i].Category then
+            begin
+              cols[i] := RgbColor(TmCatColor(c));
+              Break;
+            end;
+        end;
+      2:
+        begin
+          caps[i] := FAges[i].Caption;
+          sizes[i] := FAges[i].Size;
+          cols[i] := RgbColor(AgeClr[Min(i, High(AgeClr))]);
+        end;
+      3:
+        with FTopRefs[i].Dir.Files[FTopRefs[i].Idx] do
+        begin
+          caps[i] := Name;
+          sizes[i] := Size;
+          cols[i] := RgbColor(TmCatColor(CatIndex(ExtOf(Name))));
+        end;
+    end;
+  FmView[K].SetData(caps, sizes, cols);
+end;
+
+{ bấm ô trên bản đồ → chọn dòng tương ứng trong danh sách }
+procedure TMainForm.SideMapPick(Sender: TObject; Index: Integer);
+var
+  L: TLazVirtualStringTree;
+  n: PVirtualNode;
+  d: PNodeData;
+begin
+  L := FmList[TFlatMapView(Sender).Tag];
+  n := L.GetFirst;
+  while n <> nil do
+  begin
+    d := L.GetNodeData(n);
+    if (d <> nil) and (d^.Idx = Index) then
+    begin
+      L.ClearSelection;
+      L.FocusedNode := n;
+      L.Selected[n] := True;
+      L.ScrollIntoView(n, True);
+      Exit;
+    end;
+    n := L.GetNext(n);
+  end;
+end;
+
+procedure TMainForm.ListFocusChanged(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex);
+var
+  k: Integer;
+  d: PNodeData;
+begin
+  for k := 0 to 3 do
+    if (FmList[k] = Sender) and (FmView[k] <> nil) then
+    begin
+      d := nil;
+      if Node <> nil then
+        d := Sender.GetNodeData(Node);
+      if d <> nil then
+        FmView[k].Selected := d^.Idx
+      else
+        FmView[k].Selected := -1;
+    end;
 end;
 
 { ---------------- bản đồ dung lượng (treemap) ---------------- }
@@ -4501,6 +4763,7 @@ begin
   LayoutUnitsBar(nil);
   ApplyUnitDeltas(FUnits, FPrevSnap);
   LvUnits.RootNodeCount := Length(FUnits);
+  UpdateSideMap(0);
   TsUnits.Caption := Format(_('Nhóm dữ liệu (%d)'), [Length(FUnits)]);
 end;
 

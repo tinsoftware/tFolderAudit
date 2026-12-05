@@ -40,6 +40,9 @@ type
 
 function TmDefaultOptions: TTmOptions;
 function LayoutTreemap(Root: TDirNode; W, H: Double; const O: TTmOptions): TTmBoxArray;
+{ bản đồ phẳng cho danh sách (nhóm dữ liệu, loại file, tuổi file, file lớn nhất): mỗi phần tử một ô,
+  Count của ô = chỉ số phần tử trong Sizes; phần tử ≤ 0 bỏ qua }
+function LayoutFlat(const Sizes: array of Int64; W, H: Double; MaxBoxes: Integer = 2000): TTmBoxArray;
 
 { loại file chiếm nhiều dung lượng nhất: OwnOnly = chỉ file nằm trực tiếp trong thư mục }
 function DirMainCat(D: TDirNode; OwnOnly: Boolean): Integer;
@@ -307,6 +310,45 @@ begin
     end;
     i := j;
   end;
+end;
+
+function LayoutFlat(const Sizes: array of Int64; W, H: Double; MaxBoxes: Integer): TTmBoxArray;
+var
+  c: TLayoutCtx;
+  items: TItemArray;
+  i, n: Integer;
+  total: Int64;
+  scale: Double;
+begin
+  Result := nil;
+  SetLength(items, Length(Sizes));
+  n := 0;
+  total := 0;
+  for i := 0 to High(Sizes) do
+    if Sizes[i] > 0 then
+    begin
+      items[n].Size := Sizes[i];
+      items[n].Dir := nil;
+      items[n].Kind := tkFiles;
+      items[n].Count := i;
+      Inc(total, Sizes[i]);
+      Inc(n);
+    end;
+  SetLength(items, n);
+  if (n = 0) or (W < 2) or (H < 2) then
+    Exit;
+  SortItems(items);
+  scale := W * H / total;
+  for i := 0 to n - 1 do
+    items[i].Area := items[i].Size * scale;
+  c.Boxes := nil;
+  c.N := 0;
+  c.O := TmDefaultOptions;
+  c.O.MaxBoxes := MaxBoxes;
+  c.O.MaxDepth := 1;
+  Squarify(c, items, 0, 0, W, H, 0);
+  SetLength(c.Boxes, c.N);
+  Result := c.Boxes;
 end;
 
 procedure LayoutDir(var C: TLayoutCtx; BoxIdx: Integer; D: TDirNode; X, Y, W, H: Double; Depth: Integer);

@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..3907] of string = (
+  EMB_EN: array[0..3921] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)',
@@ -1033,8 +1033,20 @@ const
     'Storage map',
     'Bản đồ dung lượng (treemap)',
     'Storage map (treemap)',
+    'Bản đồ dung lượng bên phải',
+    'Storage map on the right',
+    'Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất',
+    'Storage map on Data groups, File type, File age, Largest files tabs',
     'Bản đồ dung lượng ở mọi thẻ',
     'Storage map on every tab',
+    'Bản đồ file lớn nhất',
+    'Largest files map',
+    'Bản đồ nhóm dữ liệu',
+    'Data group map',
+    'Bản đồ theo loại file',
+    'Map by file type',
+    'Bản đồ theo tuổi file',
+    'Map by file age',
     'Bảng',
     'Tables',
     'Bảng chéo: nhóm dữ liệu (hoặc thư mục cấp 1) × nhóm loại file, × nhóm tuổi file',
@@ -3828,6 +3840,8 @@ const
     'Images',
     'Ảnh PNG / JPG|*.png;*.jpg;*.jpeg|Mọi file|*.*',
     'PNG / JPG images|*.png;*.jpg;*.jpeg|All files|*.*',
+    'Ẩn bản đồ (bật lại: chuột phải tiêu đề cột)',
+    'Hide map (turn back on: right-click a column header)',
     'Ẩn bản đồ dung lượng',
     'Hide the storage map',
     'Ẩn cột này',
