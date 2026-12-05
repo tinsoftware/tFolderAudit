@@ -70,8 +70,13 @@ jobs:
           New-Item -ItemType Directory -Force out | Out-Null
           ./bin/tFolderAudit-cli.exe --version
           # hỏi GitHub bản mới (WinINet): 0 = mới nhất / chưa có bản phát hành, 10 = có bản mới, 1 = lỗi mạng
-          ./bin/tFolderAudit-cli.exe --check-update
-          if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 10) { throw "--check-update lỗi (mã $LASTEXITCODE)" }
+          # 403 = GitHub giới hạn lượt gọi ẩn danh của máy CI dùng chung → chỉ cảnh báo
+          $o = ./bin/tFolderAudit-cli.exe --check-update 2>&1 | Out-String; $rc = $LASTEXITCODE; $o
+          if ($rc -ne 0 -and $rc -ne 10) {
+            if ($o -match '403') { Write-Host "::warning::--check-update: GitHub giới hạn lượt gọi (403)" }
+            else { throw "--check-update lỗi (mã $rc)" }
+          }
+          $global:LASTEXITCODE = 0
           ./bin/tFolderAudit-cli.exe --list-profiles
           ./bin/tFolderAudit-cli.exe --scan "C:\Windows\System32" --html "out/{name}_{date}.html" --pdf "out/{name}.pdf" --csv "out/{name}.csv"
           if ($LASTEXITCODE -ne 0) { throw "Mã thoát $LASTEXITCODE" }
@@ -445,8 +450,12 @@ jobs:
       - name: Kiểm tra bản mới (HTTPS qua OpenSSL)
         run: |
           set +e
-          ./bin/tfacli --check-update; rc=$?
-          [ $rc -eq 0 ] || [ $rc -eq 10 ] || { echo "--check-update lỗi (mã $rc)"; exit 1; }
+          o=$(./bin/tfacli --check-update 2>&1); rc=$?; echo "$o"
+          # 403 = GitHub giới hạn lượt gọi ẩn danh của máy CI dùng chung → chỉ cảnh báo
+          if [ $rc -ne 0 ] && [ $rc -ne 10 ]; then
+            if echo "$o" | grep -q 403; then echo "::warning::--check-update: GitHub giới hạn lượt gọi (403)"
+            else echo "--check-update lỗi (mã $rc)"; exit 1; fi
+          fi
 
       - name: Chạy thử ACL POSIX, xattr, máy chủ web
         env:
