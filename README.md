@@ -34,6 +34,12 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   đọc được cả thư mục bị chặn quyền (nút *Chạy quyền Admin* mở lại app bằng UAC).
 - **Cây thư mục** kiểu TreeSize: sắp xếp theo mọi cột, thanh % so với thư mục cha, tuỳ chọn hiện file;
   thẻ **File lớn nhất** (1.000), **Theo loại file**, **Theo tuổi file**, **Không đọc được**.
+- **Cài đặt** (nút bánh răng trên thanh tiêu đề, Ctrl+,): mọi tuỳ chọn ở một bảng, đổi là áp dụng ngay – hiển thị cây
+  & danh sách, bản đồ dung lượng, % / đơn vị / số thập phân, menu chuột phải (gọn / mở rộng, menu Windows, Explorer),
+  thư mục luôn bỏ qua khi quét, tự cập nhật. Menu **Hiển thị** của từng thẻ vẫn giữ các tuỳ chọn nhanh.
+- **Xuất từng thẻ như đang hiển thị** (nút *Xuất báo cáo* ▸, Ctrl+Shift+E, hoặc chuột phải tiêu đề cột): PDF / HTML / CSV
+  (Excel) đúng các cột đang hiện, thứ tự cột, sắp xếp, bộ lọc và các nhánh cây đang mở; PDF trình bày theo hồ sơ báo cáo.
+  Báo cáo đầy đủ theo hồ sơ vẫn là Ctrl+E.
 - **Xoá**: Del = vào Thùng rác, Shift+Del = xoá vĩnh viễn (có hỏi lại, kết quả tự cập nhật không cần quét lại).
 - **Menu chuột phải**: mục riêng của tFolderAudit (Mở, Hiện trong Explorer, Sao chép đường dẫn, Quét thư mục này,
   Quét lại nhánh, Xuất báo cáo thư mục này, CMD / PowerShell tại đây, Xoá…) **+ chính menu chuột phải của Windows Explorer**
@@ -290,7 +296,7 @@ Chi tiết, cài trên Synology Container Manager, bảo mật: [docs/gd6-nas.md
 ## Phím tắt
 
 F5 quét (đang chọn thư mục con → quét lại nhánh) · Esc dừng · Del / Shift+Del xoá · Enter mở · Ctrl+C sao chép đường dẫn ·
-Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải.
+Ctrl+E báo cáo đầy đủ · Ctrl+Shift+E xuất thẻ đang xem như hiển thị · Ctrl+, cài đặt · phím Menu / Shift+F10 menu chuột phải.
 
 ## Dòng lệnh (Task Scheduler, Server Core)
 

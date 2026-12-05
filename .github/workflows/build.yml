@@ -361,7 +361,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           New-Item -ItemType Directory -Force shots | Out-Null
-          foreach ($d in 'tree', 'units', 'files', 'types', 'ages', 'perm', 'export', 'profiles', 'about') {
+          foreach ($d in 'tree', 'units', 'files', 'types', 'ages', 'perm', 'export', 'profiles', 'settings', 'about') {
             $env:TFA_DEMO = $d
             $env:TFA_LANG = if ($d -eq 'about') { 'en' } else { 'vi' }   # ảnh Giới thiệu chụp bản tiếng Anh
             $root = if ($d -eq 'perm') { (Resolve-Path out/PQ).Path } else { 'C:\Windows\System32' }

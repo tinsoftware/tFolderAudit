@@ -113,6 +113,10 @@
 - Windows (build chéo): `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi`; bản dòng lệnh
   `fpc -Twin64 -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr`.
 - CI `.github/workflows/build.yml`: build trên Windows thật, chạy thử dòng lệnh, chụp ảnh giao diện, đóng gói zip portable.
+- **Cài đặt & xuất như hiển thị**: bảng Cài đặt (`ShowSettings` trong `tfa_main`, nút bánh răng, Ctrl+,) dùng chung mã thẻ với
+  menu Hiển thị (`DoViewTag` / `ViewState`) – tuỳ chọn mới thêm vào cả hai. Xuất thẻ đang xem: `tfa_viewexp` lấy bảng từ
+  TLazVirtualStringTree / TListView (cột đang hiện, dòng đang hiện) → `tfa_viewtable` (CSV, HTML) / `WritePdfTable` (`tfa_pdf`).
+  Bảng mới trong thẻ tự xuất được, không cần mã riêng.
 - **Phiên bản & tự cập nhật**: `AppVersion` (`src/tfa_brand.pas`) **giữ nguyên cho tới khi người dùng yêu cầu đổi** – không tự tăng.
   CI dừng nếu thẻ phát hành ≠ `v` + AppVersion. App (`tfa_update`, `tfa_updateform`) hỏi GitHub `releases/latest` ≤ 1 lần/ngày
   (`[view] upd.auto / upd.last / upd.skip`), tải `tFolderAudit-win64.zip` + `.sha256`, so SHA-256 (`tfa_sha256`), đổi exe cũ thành `*.old`

@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -55,7 +55,11 @@ type
     FMenuItems: TSelItems;
     FShown: Boolean;
     Header: TTfaHeader;
-    BtnAdmin, BtnProfiles, BtnExport, BtnAbout, BtnZoom, BtnLang: TTfaButton;
+    BtnAdmin, BtnProfiles, BtnExport, BtnAbout, BtnZoom, BtnLang, BtnSettings: TTfaButton;
+    ExportMenu: TPopupMenu;
+    FSetSync: Boolean;
+    FSetChk: array of TCheckBox;
+    FSetCmb: array of TComboBox;
     ZoomMenu, LangMenu: TPopupMenu;
     FLangCodes: TStringArray;
     Tool: TPanel;
@@ -117,6 +121,19 @@ type
     procedure ExpandToLevel(Level: Integer; Start: PVirtualNode = nil);
     procedure BtnViewClick(Sender: TObject);
     procedure ViewItemClick(Sender: TObject);
+    procedure DoViewTag(T: Integer);
+    function ViewState(T: Integer): Boolean;
+    procedure ShowSettings;
+    procedure SyncSettings;
+    procedure SetChkClick(Sender: TObject);
+    procedure SetCmbChange(Sender: TObject);
+    procedure SetExclChange(Sender: TObject);
+    procedure SetUpdNowClick(Sender: TObject);
+    procedure SetCloseClick(Sender: TObject);
+    procedure BtnSettingsClick(Sender: TObject);
+    procedure ExportMenuClick(Sender: TObject);
+    procedure ExportView(C: TWinControl; Fmt: Integer);
+    procedure FullReport;
     procedure LoadViewOptions;
     procedure BuildSideMap(K: Integer; Tab: TWinControl; L: TLazVirtualStringTree; const Title: string);
     procedure UpdateSideMap(K: Integer);
@@ -311,7 +328,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf;
 
 const
   // ảnh trong cây
@@ -523,6 +540,16 @@ begin
   BtnAbout.ShowHint := True;
   BtnAbout.OnClick := @BtnAboutClick;
 
+  BtnSettings := TTfaButton.Create(Self);
+  BtnSettings.Parent := Header;
+  BtnSettings.Kind := bkGhost;
+  BtnSettings.Icon := 'settings-2';
+  BtnSettings.IconOnly := True;
+  BtnSettings.Hint := _('Cài đặt: hiển thị, số liệu, menu chuột phải, quét, cập nhật (Ctrl+,)');
+  BtnSettings.ShowHint := True;
+  BtnSettings.OnClick := @BtnSettingsClick;
+  ExportMenu := TPopupMenu.Create(Self);
+
   BtnZoom := TTfaButton.Create(Self);
   BtnZoom.Parent := Header;
   BtnZoom.Kind := bkGhost;
@@ -577,7 +604,7 @@ begin
   BtnExport.Upper := True;
   BtnExport.Icon := 'file-down';
   BtnExport.Caption := _('Xuất báo cáo');
-  BtnExport.Hint := _('Xuất báo cáo HTML / PDF / CSV theo hồ sơ (Ctrl+E)');
+  BtnExport.Hint := _('Báo cáo đầy đủ theo hồ sơ (Ctrl+E) hoặc thẻ đang xem như đang hiển thị (Ctrl+Shift+E)');
   BtnExport.ShowHint := True;
   BtnExport.OnClick := @BtnExportClick;
 
@@ -1029,6 +1056,10 @@ begin
   BtnAbout.FitWidth;
   Dec(x, BtnAbout.Width);
   BtnAbout.SetBounds(x, y, BtnAbout.Width, h);
+  BtnSettings.Height := h;
+  BtnSettings.FitWidth;
+  Dec(x, BtnSettings.Width + S(4));
+  BtnSettings.SetBounds(x, y, BtnSettings.Width, h);
   BtnZoom.Height := h;
   BtnZoom.FitWidth;
   Dec(x, BtnZoom.Width + S(4));
@@ -1283,6 +1314,16 @@ begin
     if BtnExport.Enabled then
       BtnExportClick(nil);
   end
+  else if (Key = VK_E) and (Shift = [ssCtrl, ssShift]) then
+  begin
+    Key := 0;
+    ExportView(nil, 0);
+  end
+  else if (Key = VK_OEM_COMMA) and (Shift = [ssCtrl]) then
+  begin
+    Key := 0;
+    ShowSettings;
+  end
   else if (Key = VK_ESCAPE) and ((FJob <> nil) or (FRescanJob <> nil)) then
   begin
     Key := 0;
@@ -1500,6 +1541,8 @@ var
   rc: TRect;
   mi: TMenuItem;
   ui: TUpdInfo;
+  vt: TViewTable;
+  k: Integer;
 begin
   TTimer(Sender).Enabled := False;
   d := LowerCase(GetEnvironmentVariable('TFA_DEMO'));
@@ -1546,6 +1589,33 @@ begin
   end
   else if d = 'restart' then
     ShowRestartCountdown(Self, '1.1.0', 8)
+  else if d = 'settings' then
+    ShowSettings
+  else if d = 'exportmenu' then
+    BtnExportClick(BtnExport)
+  else if d = 'viewexp' then
+  begin
+    // xuất bảng "như đang hiển thị" của cây (mở 1 cấp) và thẻ Loại file vào TFA_DEMO_OUT
+    ExpandToLevel(1);
+    r := IncludeTrailingPathDelimiter(GetEnvironmentVariable('TFA_DEMO_OUT'));
+    for k := 0 to 1 do
+    begin
+      if k = 1 then
+        Pages.ActivePage := TsTypes;
+      vt := TableFromControl(FindTableIn(Pages.ActivePage, nil));
+      try
+        vt.Title := Pages.ActivePage.Caption;
+        vt.RootPath := FRoot.FullPath;
+        vt.Notes.Add(_('Thư mục: ') + FRoot.FullPath);
+        WriteTableCsv(vt, r + 'view' + IntToStr(k) + '.csv', ';');
+        WriteTableHtml(vt, r + 'view' + IntToStr(k) + '.html', '', False);
+        WritePdfTable(vt, FProfiles[0], r + 'view' + IntToStr(k) + '.pdf');
+      finally
+        vt.Free;
+      end;
+    end;
+    Close;
+  end
   else if d = 'viewmenu' then
     BtnViewClick(nil)
   else if d = 'menu' then
@@ -2554,16 +2624,21 @@ begin
   {$IFDEF WINDOWS}
   Item(nil, _('Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer'), 5, ExplorerMenuInstalled);
   {$ENDIF}
+  Item(nil, '-', 0, False);
+  Item(nil, _('Tất cả cài đặt…') + #9'Ctrl+,', 7, False);
   p := BtnView.ClientToScreen(Point(0, BtnView.Height));
   ViewMenu.PopUp(p.X, p.Y);
 end;
 
 procedure TMainForm.ViewItemClick(Sender: TObject);
-var
-  t: Integer;
 begin
-  t := TMenuItem(Sender).Tag;
-  case t of
+  DoViewTag(TMenuItem(Sender).Tag);
+end;
+
+procedure TMainForm.DoViewTag(T: Integer);
+begin
+  case T of
+    7: ShowSettings;
     1: ChkFiles.Checked := not ChkFiles.Checked;
     2: ChkShell.Checked := not ChkShell.Checked;
     3: BtnMapClick(nil);
@@ -2611,6 +2686,276 @@ begin
     FSettings.SetVBool('v.ctxcompact', FCompactMenu);
     FSettings.Save;
     ApplyViewOptions;
+  end;
+end;
+
+function TMainForm.ViewState(T: Integer): Boolean;
+begin
+  case T of
+    1: Result := ChkFiles.Checked;
+    2: Result := ChkShell.Checked;
+    3: Result := TmPanel.Visible;
+    5: Result := ExplorerMenuInstalled;
+    6: Result := (FmPanel[0] <> nil) and FmPanel[0].Visible;
+    10: Result := UiSizeColors;
+    11: Result := FBoldBig;
+    12: Result := FNameBar;
+    13: Result := FSizeFirst;
+    14: Result := FAttrColor;
+    50: Result := FSettings.VBool('upd.auto', True);
+  else
+    Result := False;
+  end;
+end;
+
+procedure TMainForm.SyncSettings;
+var
+  i: Integer;
+begin
+  FSetSync := True;
+  try
+    for i := 0 to High(FSetChk) do
+      FSetChk[i].Checked := ViewState(FSetChk[i].Tag);
+    for i := 0 to High(FSetCmb) do
+      case FSetCmb[i].Tag of
+        100: FSetCmb[i].ItemIndex := GPctMode;
+        200: FSetCmb[i].ItemIndex := UiSizeUnit;
+        300: FSetCmb[i].ItemIndex := UiSizeDec + 1;
+        400: FSetCmb[i].ItemIndex := Ord(FCompactMenu);
+      end;
+  finally
+    FSetSync := False;
+  end;
+end;
+
+procedure TMainForm.SetChkClick(Sender: TObject);
+var
+  t: Integer;
+begin
+  if FSetSync then
+    Exit;
+  t := TCheckBox(Sender).Tag;
+  if t = 50 then
+  begin
+    FSettings.SetVBool('upd.auto', TCheckBox(Sender).Checked);
+    FSettings.Save;
+  end
+  else if ViewState(t) <> TCheckBox(Sender).Checked then
+    DoViewTag(t);
+  SyncSettings;
+end;
+
+procedure TMainForm.SetCmbChange(Sender: TObject);
+var
+  c: TComboBox;
+begin
+  if FSetSync then
+    Exit;
+  c := TComboBox(Sender);
+  if c.ItemIndex < 0 then
+    Exit;
+  if c.Tag = 300 then
+  begin
+    if c.ItemIndex = 0 then
+      DoViewTag(300)
+    else
+      DoViewTag(300 + c.ItemIndex);
+  end
+  else
+    DoViewTag(c.Tag + c.ItemIndex);
+  SyncSettings;
+end;
+
+procedure TMainForm.SetExclChange(Sender: TObject);
+begin
+  if FSetSync then
+    Exit;
+  FSettings.Excludes := Trim(TEdit(Sender).Text);
+  FSettings.Save;
+end;
+
+procedure TMainForm.SetUpdNowClick(Sender: TObject);
+begin
+  CheckForUpdatesNow(TControl(Sender).Owner, FSettings);
+end;
+
+procedure TMainForm.SetCloseClick(Sender: TObject);
+begin
+  GetParentForm(TControl(Sender)).ModalResult := mrOk;
+end;
+
+procedure TMainForm.BtnSettingsClick(Sender: TObject);
+begin
+  ShowSettings;
+end;
+
+{ bảng cài đặt chung: mọi tuỳ chọn ở một chỗ, đổi là áp dụng ngay (cũng có ở menu Hiển thị) }
+procedure TMainForm.ShowSettings;
+var
+  f: TForm;
+  hd: TTfaHeader;
+  col: array[0..1] of TPanel;
+  cy: array[0..1] of Integer;
+  w, cw, ci: Integer;
+  b: TTfaButton;
+  ed: TEdit;
+  lb: TLabel;
+
+  procedure Sec(K: Integer; const Cap: string);
+  var
+    l: TLabel;
+  begin
+    ci := K;
+    if cy[K] > S(8) then
+      Inc(cy[K], S(10));
+    l := TLabel.Create(f);
+    l.Parent := col[K];
+    l.ShowAccelChar := False;
+    l.Caption := Cap;
+    l.Font.Style := [fsBold];
+    l.Font.Color := ClrPrimary;
+    l.SetBounds(0, cy[K], cw, S(22));
+    Inc(cy[K], S(26));
+  end;
+
+  procedure Chk(const Cap: string; T: Integer);
+  var
+    c: TCheckBox;
+  begin
+    c := TCheckBox.Create(f);
+    c.Parent := col[ci];
+    c.Caption := Cap;
+    c.Tag := T;
+    c.SetBounds(S(4), cy[ci], cw - S(4), S(24));
+    c.OnClick := @SetChkClick;
+    SetLength(FSetChk, Length(FSetChk) + 1);
+    FSetChk[High(FSetChk)] := c;
+    Inc(cy[ci], S(26));
+  end;
+
+  procedure Cmb(const Cap: string; T: Integer; const Items: array of string);
+  var
+    c: TComboBox;
+    l: TLabel;
+    i: Integer;
+  begin
+    l := TLabel.Create(f);
+    l.Parent := col[ci];
+    l.Caption := Cap;
+    l.SetBounds(S(4), cy[ci] + S(4), S(170), S(22));
+    c := TComboBox.Create(f);
+    c.Parent := col[ci];
+    c.Style := csDropDownList;
+    for i := 0 to High(Items) do
+      c.Items.Add(Items[i]);
+    c.Tag := T;
+    c.SetBounds(S(178), cy[ci], cw - S(178), S(28));
+    c.OnChange := @SetCmbChange;
+    SetLength(FSetCmb, Length(FSetCmb) + 1);
+    FSetCmb[High(FSetCmb)] := c;
+    Inc(cy[ci], S(34));
+  end;
+
+begin
+  f := TForm.CreateNew(Self, 1);
+  try
+    FSetChk := nil;
+    FSetCmb := nil;
+    f.Caption := _('Cài đặt') + ' – ' + AppName;
+    f.BorderStyle := bsDialog;
+    f.Position := poOwnerFormCenter;
+    f.Font.Name := UIFontBody;
+    f.Font.Size := FS(9);
+    f.Color := clWhite;
+    w := S(860);
+    f.ClientWidth := w;
+    hd := TTfaHeader.Create(f);
+    hd.Parent := f;
+    hd.Align := alTop;
+    hd.SubTitle := _('Cài đặt – đổi là áp dụng ngay (cũng có ở menu Hiển thị)');
+    cw := (w - S(20) * 3) div 2;
+    for ci := 0 to 1 do
+    begin
+      col[ci] := TPanel.Create(f);
+      col[ci].Parent := f;
+      col[ci].BevelOuter := bvNone;
+      col[ci].Color := clWhite;
+      col[ci].ParentBackground := False;
+      cy[ci] := S(8);
+    end;
+
+    Sec(0, _('Cây thư mục & danh sách'));
+    Chk(_('Hiện file trong cây'), 1);
+    Chk(_('Tô màu dung lượng theo đơn vị (TB đỏ đậm → KB xám)'), 10);
+    Chk(_('In đậm mục lớn (≥ 10% thư mục cha)'), 11);
+    Chk(_('Thanh dung lượng làm nền cột Tên'), 12);
+    Chk(_('Ghi dung lượng trước tên'), 13);
+    {$IFDEF WINDOWS}
+    Chk(_('Tô màu mục nén (xanh dương) / mã hoá (xanh lá)'), 14);
+    {$ENDIF}
+    Sec(0, _('Bản đồ dung lượng'));
+    Chk(_('Dưới cây thư mục'), 3);
+    Chk(_('Bên phải các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất'), 6);
+    Sec(0, _('Quét'));
+    lb := TLabel.Create(f);
+    lb.Parent := col[0];
+    lb.Caption := _('Thư mục luôn bỏ qua (ngăn cách ; – dùng được * ?):');
+    lb.SetBounds(S(4), cy[0], cw - S(4), S(22));
+    Inc(cy[0], S(24));
+    ed := TEdit.Create(f);
+    ed.Parent := col[0];
+    ed.Text := FSettings.Excludes;
+    ed.TextHint := 'node_modules;.git;*.tmp';
+    ed.SetBounds(S(4), cy[0], cw - S(4), S(28));
+    ed.OnChange := @SetExclChange;
+    Inc(cy[0], S(32));
+    lb := TLabel.Create(f);
+    lb.Parent := col[0];
+    lb.Caption := _('Áp dụng từ lần quét sau (F5).');
+    lb.Font.Color := ClrMuted;
+    lb.SetBounds(S(4), cy[0], cw - S(4), S(22));
+    Inc(cy[0], S(24));
+
+    Sec(1, _('Số liệu'));
+    Cmb(_('% thư mục cha tính theo'), 100, [_('Dung lượng'), _('Dung lượng trên đĩa'), _('Số file')]);
+    Cmb(_('Đơn vị dung lượng'), 200, [_('Tự động'), 'KB', 'MB', 'GB', 'TB']);
+    Cmb(_('Số chữ số thập phân'), 300, [_('Tự động'), '0', '1', '2', '3']);
+    Sec(1, _('Menu chuột phải'));
+    Cmb(_('Menu của tFolderAudit'), 400, [_('Mở rộng'), _('Gọn (1 mục tFolderAudit ▸)')]);
+    {$IFDEF WINDOWS}
+    Chk(_('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2);
+    Chk(_('Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer'), 5);
+    {$ENDIF}
+    Sec(1, _('Cập nhật'));
+    Chk(_('Tự cập nhật: tự tải bản mới & khởi động lại'), 50);
+    FSetChk[High(FSetChk)].ShowHint := True;
+    FSetChk[High(FSetChk)].Hint := _('Mỗi ngày hỏi GitHub một lần có bản mới không – không gửi dữ liệu');
+    b := TTfaButton.Create(f);
+    b.Parent := col[1];
+    b.Icon := 'refresh-cw';
+    b.Caption := _('Kiểm tra bản mới');
+    b.FitWidth;
+    b.SetBounds(S(4), cy[1], b.Width, S(32));
+    b.OnClick := @SetUpdNowClick;
+    Inc(cy[1], S(40));
+
+    col[0].SetBounds(S(20), hd.Height + S(12), cw, Max(cy[0], cy[1]));
+    col[1].SetBounds(S(40) + cw, hd.Height + S(12), cw, Max(cy[0], cy[1]));
+    b := TTfaButton.Create(f);
+    b.Parent := f;
+    b.Kind := bkPrimary;
+    b.Caption := _('Đóng');
+    b.FitWidth;
+    b.Width := Max(b.Width, S(100));
+    b.SetBounds(w - S(20) - b.Width, col[0].Top + col[0].Height + S(12), b.Width, S(34));
+    b.OnClick := @SetCloseClick;
+    f.ClientHeight := b.Top + b.Height + S(16);
+    SyncSettings;
+    f.ShowModal;
+  finally
+    FSetChk := nil;
+    FSetCmb := nil;
+    f.Free;
   end;
 end;
 
@@ -2684,6 +3029,12 @@ begin
     mi.OnClick := @ColMenuClick;
     m.Items.Add(mi);
   end;
+  m.Items.Add(NewLine);
+  mi := TMenuItem.Create(m);
+  mi.Caption := _('Xuất bảng này như đang hiển thị (PDF / HTML / CSV)…');
+  mi.Tag := -2;
+  mi.OnClick := @ColMenuClick;
+  m.Items.Add(mi);
   if (T <> Tree) and (FmPanel[0] <> nil) then
   begin
     m.Items.Add(NewLine);
@@ -2707,6 +3058,11 @@ begin
   if mi.Tag = -1 then
   begin
     ShowSideMaps(not FmPanel[0].Visible);
+    Exit;
+  end;
+  if mi.Tag = -2 then
+  begin
+    ExportView(TLazVirtualStringTree(PtrInt(TPopupMenu(mi.Owner).Tag)), 0);
     Exit;
   end;
   T := TLazVirtualStringTree(PtrInt(TPopupMenu(mi.Owner).Tag));
@@ -5024,6 +5380,167 @@ begin
 end;
 
 procedure TMainForm.BtnExportClick(Sender: TObject);
+var
+  p: TPoint;
+  mi: TMenuItem;
+  tab: string;
+
+  procedure Add(const Cap: string; ATag: Integer);
+  begin
+    mi := TMenuItem.Create(ExportMenu);
+    mi.Caption := Cap;
+    mi.Tag := ATag;
+    if Cap <> '-' then
+      mi.OnClick := @ExportMenuClick;
+    ExportMenu.Items.Add(mi);
+  end;
+
+begin
+  if Sender = nil then
+  begin
+    FullReport;
+    Exit;
+  end;
+  tab := Pages.ActivePage.Caption;
+  if Pos(' (', tab) > 0 then
+    tab := Copy(tab, 1, Pos(' (', tab) - 1);
+  ExportMenu.Items.Clear;
+  Add(_('Báo cáo đầy đủ theo hồ sơ (HTML / PDF / CSV)…') + #9'Ctrl+E', 0);
+  Add('-', 0);
+  Add(Format(_('Thẻ "%s" như đang hiển thị – PDF…'), [tab]) + #9'Ctrl+Shift+E', 1);
+  Add(Format(_('Thẻ "%s" như đang hiển thị – HTML…'), [tab]), 2);
+  Add(Format(_('Thẻ "%s" như đang hiển thị – CSV (Excel)…'), [tab]), 3);
+  p := BtnExport.ClientToScreen(Point(0, BtnExport.Height));
+  ExportMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.ExportMenuClick(Sender: TObject);
+begin
+  if TMenuItem(Sender).Tag = 0 then
+    FullReport
+  else
+    ExportView(nil, TMenuItem(Sender).Tag);
+end;
+
+{ xuất bảng đang xem của thẻ hiện tại (cột, thứ tự, bộ lọc, nhánh đang mở – đúng như trên màn hình).
+  C = nil: tự chọn bảng trong thẻ; Fmt 0 = hỏi (theo đuôi file) · 1 PDF · 2 HTML · 3 CSV }
+procedure TMainForm.ExportView(C: TWinControl; Fmt: Integer);
+var
+  T: TViewTable;
+  dlg: TSaveDialog;
+  tab, fn, dir, ext: string;
+  prof: TReportProfile;
+  sep: Char;
+begin
+  if C = nil then
+    C := FindTableIn(Pages.ActivePage, ActiveControl);
+  tab := Pages.ActivePage.Caption;
+  if Pos(' (', tab) > 0 then
+    tab := Copy(tab, 1, Pos(' (', tab) - 1);
+  if C = nil then
+  begin
+    MessageDlg(AppName, Format(_('Thẻ "%s" chưa có bảng nào để xuất.'), [tab]), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  T := TableFromControl(C);
+  try
+    if (T = nil) or (T.RowCount = 0) then
+    begin
+      MessageDlg(AppName, Format(_('Thẻ "%s" chưa có dữ liệu để xuất (hãy quét hoặc tải dữ liệu trước).'), [tab]),
+        mtInformation, [mbOK], 0);
+      Exit;
+    end;
+    T.Title := tab;
+    if FRoot <> nil then
+    begin
+      T.RootPath := FRoot.FullPath;
+      T.Notes.Add(_('Thư mục: ') + FRoot.FullPath + ' · ' + _('quét lúc ') +
+        FormatDateTime('dd/mm/yyyy hh:nn', FInfo.ScanEnd));
+    end;
+    if (C = Tree) and ((FFilterPat <> '') or FHideEmpty) then
+      T.Notes.Add(_('Đang lọc: ') + IfThen(FFilterPat <> '', FFilterPat, '') +
+        IfThen(FHideEmpty, IfThen(FFilterPat <> '', ' · ') + _('ẩn thư mục rỗng'), ''));
+    if T.Tree then
+      T.Notes.Add(_('Cây xuất đúng các nhánh đang mở.'));
+    dlg := TSaveDialog.Create(Self);
+    try
+      dlg.Title := Format(_('Xuất thẻ "%s" như đang hiển thị'), [tab]);
+      dlg.Filter := 'PDF (*.pdf)|*.pdf|HTML (*.html)|*.html|CSV – Excel (*.csv)|*.csv';
+      if Fmt in [1..3] then
+        dlg.FilterIndex := Fmt
+      else
+        dlg.FilterIndex := EnsureRange(FSettings.VInt('exp.fmt', 1), 1, 3);
+      case dlg.FilterIndex of
+        2: ext := '.html';
+        3: ext := '.csv';
+      else
+        ext := '.pdf';
+      end;
+      dlg.DefaultExt := Copy(ext, 2, 9);
+      dir := FSettings.VStr('exp.dir', '');
+      if (dir <> '') and DirectoryExists(dir) then
+        dlg.InitialDir := dir;
+      dlg.FileName := SafeFileName(AppName + ' - ' + tab + ' - ' + FormatDateTime('yyyy-mm-dd hhnn', Now)) + ext;
+      dlg.Options := dlg.Options + [ofOverwritePrompt];
+      if not dlg.Execute then
+        Exit;
+      fn := dlg.FileName;
+      ext := LowerCase(ExtractFileExt(fn));
+      if (ext <> '.pdf') and (ext <> '.html') and (ext <> '.htm') and (ext <> '.csv') then
+      begin
+        case dlg.FilterIndex of
+          2: ext := '.html';
+          3: ext := '.csv';
+        else
+          ext := '.pdf';
+        end;
+        fn := fn + ext;
+      end;
+      FSettings.SetV('exp.dir', ExtractFileDir(fn));
+      FSettings.SetVInt('exp.fmt', dlg.FilterIndex);
+      FSettings.Save;
+    finally
+      dlg.Free;
+    end;
+    prof := UnitProfile;
+    Screen.Cursor := crHourGlass;
+    try
+      if ext = '.csv' then
+      begin
+        sep := ',';
+        if DefaultFormatSettings.DecimalSeparator = ',' then
+          sep := ';';
+        WriteTableCsv(T, fn, sep);
+      end
+      else if ext = '.pdf' then
+      begin
+        if prof = nil then
+        begin
+          prof := TReportProfile.Create;
+          try
+            WritePdfTable(T, prof, fn);
+          finally
+            prof.Free;
+          end;
+        end
+        else
+          WritePdfTable(T, prof, fn);
+      end
+      else if prof <> nil then
+        WriteTableHtml(T, fn, prof.Org, prof.Clean)
+      else
+        WriteTableHtml(T, fn, '', False);
+    finally
+      Screen.Cursor := crDefault;
+    end;
+    LblStatus.Caption := Format(_('Đã xuất %s dòng: %s'), [FmtInt(T.RowCount), fn]);
+    OpenDocument(fn);
+  finally
+    T.Free;
+  end;
+end;
+
+procedure TMainForm.FullReport;
 var
   items: TSelItems;
   d: TDirNode;

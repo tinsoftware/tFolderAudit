@@ -7,7 +7,7 @@ unit tfa_pdf;
 interface
 
 uses
-  Classes, SysUtils, tfa_report;
+  Classes, SysUtils, tfa_report, tfa_profiles, tfa_viewtable;
 
 type
   { bản xem trước: các lệnh vẽ của từng trang (nhóm dữ liệu mm, gốc trên-trái) – khung xem trước vẽ lại lên màn hình }
@@ -41,6 +41,8 @@ procedure WritePdfReportBook(Main: TReport; const Parts: array of TReport; const
 function BuildPdfPreviewBook(Main: TReport; const Parts: array of TReport): TPdfPreview;
 { dựng báo cáo như khi xuất PDF nhưng chỉ ghi lại lệnh vẽ (không tạo file) }
 function BuildPdfPreview(R: TReport): TPdfPreview;
+{ bảng "như đang hiển thị" của một thẻ → PDF (trình bày theo hồ sơ P) }
+procedure WritePdfTable(T: TViewTable; P: TReportProfile; const FileName: string);
 
 implementation
 
@@ -85,6 +87,7 @@ type
     LogoFile, OrgLogoFile: string;
     NoContHead: Boolean;     // trang mới của phần tiếp theo: không vẽ đầu trang phụ
     procedure BuildBody;
+    procedure Banner;
     procedure AddOp(const Op: TPvOp);
     procedure Img(X, YTop, W, H: Double; Which: Integer);
   public
@@ -836,6 +839,65 @@ begin
   Footers;
 end;
 
+procedure TPdfOut.Banner;
+var
+  x, w, h: Double;
+begin
+  if R.P.Clean then
+  begin
+    // ---- báo cáo sạch: chỉ logo & tên đơn vị (nếu có), không có thương hiệu tFolderAudit ----
+    x := ML;
+    if OrgLogoIdx >= 0 then
+    begin
+      h := 14;
+      w := h * OrgLogoW / Max(1, OrgLogoH);
+      if w > 50 then
+      begin
+        w := 50;
+        h := w * OrgLogoH / Max(1, OrgLogoW);
+      end;
+      Img(x, Y, w, h, 1);
+      x := x + w + 4;
+    end;
+    if R.P.Org <> '' then
+      Txt(x, Y + 4, Fit(R.P.Org, fkHeadBold, 13, CW - (x - ML)), fkHeadBold, 13, CInk);
+    if (OrgLogoIdx >= 0) or (R.P.Org <> '') then
+    begin
+      HLine(ML, PW - MR, Y + 17, CLine);
+      Y := Y + 22;
+    end;
+  end
+  else
+  begin
+  // ---- băng thương hiệu (cỡ cố định) ----
+  CurK := 1;
+  Box(ML, Y, CW, 18, CNavy, 3);
+  if LogoIdx >= 0 then
+    Img(ML + 3, Y + 2, 14, 14, 0);
+  Txt(ML + 20, Y + 3.2, 't', fkHeadBold, 17, CYellow);
+  Txt(ML + 20 + TW('t', fkHeadBold, 17), Y + 3.2, AppNameRest, fkHeadBold, 17, CBlue);
+  Txt(ML + 20, Y + 11.2, _(AppTagline), fkBody, 8.5, $94A3B8);
+  x := PW - MR - 3;
+  if OrgLogoIdx >= 0 then
+  begin
+    h := 11;
+    w := h * OrgLogoW / Max(1, OrgLogoH);
+    if w > 40 then
+    begin
+      w := 40;
+      h := w * OrgLogoH / Max(1, OrgLogoW);
+    end;
+    Box(x - w - 1, Y + 2, w + 2, h + 2, $FFFFFF, 1);
+    Img(x - w, Y + 3, w, h, 1);
+    if R.P.Org <> '' then
+      TxtR(x - w - 4, Y + 7, Fit(R.P.Org, fkBold, 9, 70), fkBold, 9, $E2E8F0);
+  end
+  else if R.P.Org <> '' then
+    TxtR(x, Y + 7, Fit(R.P.Org, fkBold, 10, 90), fkBold, 10, $E2E8F0);
+  Y := Y + 24;
+  end;
+end;
+
 procedure TPdfOut.BuildBody;
 var
   i, j, n: Integer;
@@ -1086,59 +1148,7 @@ var
 
 begin
   NewPage;
-  if R.P.Clean then
-  begin
-    // ---- báo cáo sạch: chỉ logo & tên đơn vị (nếu có), không có thương hiệu tFolderAudit ----
-    x := ML;
-    if OrgLogoIdx >= 0 then
-    begin
-      h := 14;
-      w := h * OrgLogoW / Max(1, OrgLogoH);
-      if w > 50 then
-      begin
-        w := 50;
-        h := w * OrgLogoH / Max(1, OrgLogoW);
-      end;
-      Img(x, Y, w, h, 1);
-      x := x + w + 4;
-    end;
-    if R.P.Org <> '' then
-      Txt(x, Y + 4, Fit(R.P.Org, fkHeadBold, 13, CW - (x - ML)), fkHeadBold, 13, CInk);
-    if (OrgLogoIdx >= 0) or (R.P.Org <> '') then
-    begin
-      HLine(ML, PW - MR, Y + 17, CLine);
-      Y := Y + 22;
-    end;
-  end
-  else
-  begin
-  // ---- băng thương hiệu (cỡ cố định) ----
-  CurK := 1;
-  Box(ML, Y, CW, 18, CNavy, 3);
-  if LogoIdx >= 0 then
-    Img(ML + 3, Y + 2, 14, 14, 0);
-  Txt(ML + 20, Y + 3.2, 't', fkHeadBold, 17, CYellow);
-  Txt(ML + 20 + TW('t', fkHeadBold, 17), Y + 3.2, AppNameRest, fkHeadBold, 17, CBlue);
-  Txt(ML + 20, Y + 11.2, _(AppTagline), fkBody, 8.5, $94A3B8);
-  x := PW - MR - 3;
-  if OrgLogoIdx >= 0 then
-  begin
-    h := 11;
-    w := h * OrgLogoW / Max(1, OrgLogoH);
-    if w > 40 then
-    begin
-      w := 40;
-      h := w * OrgLogoH / Max(1, OrgLogoW);
-    end;
-    Box(x - w - 1, Y + 2, w + 2, h + 2, $FFFFFF, 1);
-    Img(x - w, Y + 3, w, h, 1);
-    if R.P.Org <> '' then
-      TxtR(x - w - 4, Y + 7, Fit(R.P.Org, fkBold, 9, 70), fkBold, 9, $E2E8F0);
-  end
-  else if R.P.Org <> '' then
-    TxtR(x, Y + 7, Fit(R.P.Org, fkBold, 10, 90), fkBold, 10, $E2E8F0);
-  Y := Y + 24;
-  end;
+  Banner;
 
   // ---- tiêu đề & thông tin ----
   CurK := KHead;
@@ -1555,6 +1565,76 @@ begin
   except
     FreeAndNil(Result);
     raise;
+  end;
+end;
+
+procedure WritePdfTable(T: TViewTable; P: TReportProfile; const FileName: string);
+var
+  r: TReport;
+  o: TPdfOut;
+  cols: TCols;
+  ws: array of Double;
+  cells: array of string;
+  i, j, tot: Integer;
+  tl: TStringArray;
+begin
+  r := TReport.Create;
+  try
+    r.P.Assign(P);
+    r.RootPath := T.RootPath;
+    r.Generated := Now;
+    r.Info.ScanEnd := Now;
+    // bảng rộng (nhiều cột) → khổ ngang
+    tot := 0;
+    for j := 0 to High(T.Widths) do
+      Inc(tot, T.Widths[j]);
+    if (Length(T.Caps) > 5) or (tot > 900) then
+      r.P.Landscape := True;
+    o := TPdfOut.Create(r);
+    try
+      o.NewPage;
+      o.Banner;
+      o.CurK := o.KHead;
+      tl := o.Wrap(T.Title, fkHeadBold, 17, o.CW);
+      for i := 0 to Min(1, High(tl)) do
+      begin
+        o.Txt(o.ML, o.Y, tl[i], fkHeadBold, 17, CInk);
+        o.Y := o.Y + 7.5 * o.KHead;
+      end;
+      o.Y := o.Y + 1.5 * o.KHead;
+      o.CurK := o.KBody;
+      for i := 0 to T.Notes.Count - 1 do
+        o.Para(T.Notes[i], CMuted);
+      o.Y := o.Y + 2;
+      SetLength(ws, Length(T.Caps));
+      for j := 0 to High(ws) do
+        ws[j] := Max(20, T.Widths[j]);
+      cols := MkCols(T.Caps, ws, T.Rights, o.CW);
+      o.CurTableTitle := T.Title;
+      o.TableHead(cols);
+      SetLength(cells, Length(T.Caps));
+      for i := 0 to T.RowCount - 1 do
+      begin
+        for j := 0 to High(cells) do
+          if j <= High(T.Rows[i]) then
+            cells[j] := T.Rows[i][j]
+          else
+            cells[j] := '';
+        if T.Tree and (Length(cells) > 0) and (T.Depth[i] > 0) then
+          cells[0] := StringOfChar(' ', 3 * T.Depth[i]) + cells[0];
+        o.TableRow(cols, cells, Odd(i), -1, 0, 0, CText);
+      end;
+      o.CurCols := nil;
+      o.CurTableTitle := '';
+      o.Y := o.Y + 3;
+      o.Para(Format(_('%s dòng'), [FmtInt(T.RowCount)]), CMuted);
+      o.Footers;
+      o.Save(FileName);
+    finally
+      o.Free;
+    end;
+  finally
+    r.Free;
   end;
 end;
 
