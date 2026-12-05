@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -47,6 +47,9 @@ type
     FCheckRounds: Integer;
     FAutoScanPath: string;
     FUpdThread: TThread;      // kiểm tra bản mới ở nền
+    FInstThread: TInstallThread; // tự tải & cài bản mới ở nền
+    FUpdInfo: TUpdInfo;
+    FUpdReady: Boolean;       // đã cài xong, chờ lúc rảnh để khởi động lại
     UpdTimer: TTimer;
     FMenuSource: TBaseVirtualTree;
     FMenuItems: TSelItems;
@@ -308,7 +311,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_update, tfa_updateform, tfa_tmlayout;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout;
 
 const
   // ảnh trong cây
@@ -381,6 +384,11 @@ begin
     UpdTimer.Enabled := False;
   if (FUpdThread <> nil) and FUpdThread.Finished then
     FreeAndNil(FUpdThread); // còn đang hỏi mạng thì để hệ điều hành dọn khi thoát
+  if FInstThread <> nil then
+  begin
+    FInstThread.WaitFor;    // đang thay file → chờ xong (lỗi thì đã tự trả lại file cũ) để không hỏng exe
+    FreeAndNil(FInstThread);
+  end;
   FreeAndNil(FJob);
   FreeAndNil(FRescanJob);
   if DupPanel <> nil then
@@ -1151,31 +1159,79 @@ begin
   end;
 end;
 
+{ tự cập nhật: kiểm tra → (Windows portable) tự tải, kiểm tra SHA-256, thay file ở nền → chờ lúc không quét
+  → đếm ngược 10 giây rồi tự khởi động lại. Máy khác: hộp thoại có nút mở trang tải. }
 procedure TMainForm.UpdTimerTick(Sender: TObject);
 var
-  info: TUpdInfo;
+  busy: Boolean;
+  err: string;
 begin
-  if FUpdThread = nil then
+  busy := (FJob <> nil) or (FRescanJob <> nil) or (Screen.ActiveForm <> Self);
+  // 1) kiểm tra
+  if (FUpdThread = nil) and (FInstThread = nil) and not FUpdReady then
   begin
     FUpdThread := TUpdCheckThread.Create(False);
     UpdTimer.Interval := 500;
     Exit;
   end;
-  // chờ kiểm tra xong và không đang quét / có hộp thoại khác
-  if not FUpdThread.Finished or (FJob <> nil) or (FRescanJob <> nil) or (Screen.ActiveForm <> Self) then
+  if FUpdThread <> nil then
+  begin
+    if not FUpdThread.Finished then
+      Exit;
+    FUpdInfo := TUpdCheckThread(FUpdThread).Info;
+    FreeAndNil(FUpdThread);
+    if FUpdInfo.Ok or FUpdInfo.NoRelease then
+      MarkChecked(FSettings);
+    if not (FUpdInfo.Ok and (CompareVersions(FUpdInfo.Version, AppVersion) > 0)) then
+    begin
+      UpdTimer.Enabled := False;
+      Exit;
+    end;
+    {$IFDEF WINDOWS}
+    if (FUpdInfo.ZipUrl <> '') and (FUpdInfo.ShaUrl <> '') then
+    begin
+      FInstThread := TInstallThread.Create(FUpdInfo);
+      LblStatus.Caption := Format(_('Đang tải bản mới %s ở nền…'), [FUpdInfo.Version]);
+      Exit;
+    end;
+    {$ENDIF}
+    FUpdReady := False;
+    UpdTimer.Enabled := False;
+    if FUpdInfo.Version <> FSettings.VStr('upd.skip', '') then
+      ShowUpdateDialog(Self, FUpdInfo, FSettings); // chỉ báo + mở trang tải
     Exit;
-  UpdTimer.Enabled := False;
-  info := TUpdCheckThread(FUpdThread).Info;
-  FreeAndNil(FUpdThread);
-  if info.Ok or info.NoRelease then
-    MarkChecked(FSettings);
-  if info.Ok and (CompareVersions(info.Version, AppVersion) > 0) and
-    (info.Version <> FSettings.VStr('upd.skip', '')) then
-    if ShowUpdateDialog(Self, info, FSettings) then
+  end;
+  // 2) đang tải / cài ở nền
+  if FInstThread <> nil then
+  begin
+    if not FInstThread.Finished then
+      Exit;
+    err := FInstThread.Res;
+    FreeAndNil(FInstThread);
+    if err <> '' then
+    begin
+      UpdTimer.Enabled := False;
+      LblStatus.Caption := _('Không tự cập nhật được: ') + err;
+      FUpdInfo.ZipUrl := ''; // hộp thoại chỉ còn nút mở trang tải
+      if not busy then
+        ShowUpdateDialog(Self, FUpdInfo, FSettings);
+      Exit;
+    end;
+    FUpdReady := True;
+    LblStatus.Caption := Format(_('Đã tải bản mới %s – sẽ khởi động lại khi quét xong.'), [FUpdInfo.Version]);
+  end;
+  // 3) đã cài – đợi lúc rảnh rồi đếm ngược khởi động lại
+  if FUpdReady and not busy then
+  begin
+    UpdTimer.Enabled := False;
+    if ShowRestartCountdown(Self, FUpdInfo.Version, 10) then
     begin
       RestartApp;
       Close;
-    end;
+    end
+    else
+      LblStatus.Caption := Format(_('Bản %s đã cài – dùng từ lần mở app sau.'), [FUpdInfo.Version]);
+  end;
 end;
 
 procedure TMainForm.FormKeyDownHandler(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -1488,6 +1544,8 @@ begin
     ui.ShaUrl := 'x';
     ShowUpdateDialog(Self, ui, FSettings);
   end
+  else if d = 'restart' then
+    ShowRestartCountdown(Self, '1.1.0', 8)
   else if d = 'viewmenu' then
     BtnViewClick(nil)
   else if d = 'menu' then

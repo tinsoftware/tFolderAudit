@@ -14,10 +14,12 @@ Trang giới thiệu: https://tinsoftware.net/app/tfolderaudit (link ngắn `F.t
    (cần đăng nhập GitHub; giữ 90 ngày).
 3. Giải nén vào một thư mục bất kỳ (VD `D:\Tools\tFolderAudit` hoặc USB) → chạy **`tFolderAudit.exe`**. Không cần cài.
    Windows SmartScreen có thể hỏi vì file chưa ký số: *More info* → *Run anyway*.
-4. **Tự cập nhật**: mỗi ngày tối đa 1 lần app hỏi GitHub có bản mới không (chỉ số phiên bản, không gửi dữ liệu) →
-   hộp thoại ghi chú phát hành · **Cập nhật ngay** (tải gói, kiểm tra SHA-256, thay file cạnh exe, khởi động lại;
-   cài đặt & hồ sơ giữ nguyên) · *Bỏ qua bản này* · *Để sau*. Tắt ở hộp thoại đó; kiểm tra tay ở **Giới thiệu › Kiểm tra bản mới**;
-   dòng lệnh `tFolderAudit-cli.exe --check-update` (mã thoát 10 = có bản mới). Máy chủ / NAS / Docker chỉ báo, cập nhật bằng gói / image mới.
+4. **Tự cập nhật** (Windows): mỗi ngày tối đa 1 lần app hỏi GitHub có bản mới không (chỉ số phiên bản, không gửi dữ liệu) →
+   **tự tải ở nền** (kiểm tra SHA-256, thay file cạnh exe; cài đặt & hồ sơ giữ nguyên) → chờ quét xong →
+   hộp đếm ngược 10 giây rồi **tự khởi động lại** (*Khởi động lại ngay* / *Để sau* = dùng bản mới từ lần mở sau).
+   Tải lỗi thì hiện hộp thoại ghi chú phát hành (*Mở trang tải* · *Bỏ qua bản này* · *Để sau*). Tắt tự cập nhật ở hộp thoại đó;
+   kiểm tra tay ở **Giới thiệu › Kiểm tra bản mới**; dòng lệnh `tFolderAudit-cli.exe --check-update` (mã thoát 10 = có bản mới).
+   Máy chủ / NAS / Docker chỉ báo, cập nhật bằng gói / image mới.
 4. Trên máy chủ / Server Core / Task Scheduler dùng **`tFolderAudit-cli.exe`** (xem *Dòng lệnh*).
 
 Kiểm tra phân quyền: chạy trên **máy trong domain** bằng tài khoản có quyền đọc thư mục (Run as administrator để đọc được

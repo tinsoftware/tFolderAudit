@@ -22,6 +22,18 @@ type
     constructor Create(AManual: Boolean);
   end;
 
+  { tải & cài ở luồng nền (Res = '' khi xong) }
+  TInstallThread = class(TThread)
+  protected
+    procedure Execute; override;
+  public
+    Info: TUpdInfo;
+    Res: string;
+    constructor Create(const AInfo: TUpdInfo);
+  end;
+
+{ hộp đếm ngược "Đã tải bản mới – khởi động lại sau N giây". True = khởi động lại (bấm ngay hoặc hết giờ) }
+function ShowRestartCountdown(AOwner: TComponent; const Version: string; Seconds: Integer): Boolean;
 { hiện hộp thoại khi có bản mới hơn AppVersion. True = đã cài xong, app cần đóng để chạy bản mới }
 function ShowUpdateDialog(AOwner: TComponent; const Info: TUpdInfo; Settings: TAppSettings): Boolean;
 { bấm "Kiểm tra bản mới" (Giới thiệu): kiểm tra ngay, báo kết quả }
@@ -47,14 +59,12 @@ begin
   Info := FetchLatest;
 end;
 
-type
-  TInstallThread = class(TThread)
-  protected
-    procedure Execute; override;
-  public
-    Info: TUpdInfo;
-    Res: string;
-  end;
+constructor TInstallThread.Create(const AInfo: TUpdInfo);
+begin
+  Info := AInfo;
+  FreeOnTerminate := False;
+  inherited Create(False);
+end;
 
 procedure TInstallThread.Execute;
 begin
@@ -173,7 +183,7 @@ begin
 
   ChkAuto := TCheckBox.Create(Self);
   ChkAuto.Parent := Self;
-  ChkAuto.Caption := _('Tự kiểm tra bản mới mỗi ngày (chỉ hỏi GitHub số phiên bản, không gửi dữ liệu)');
+  ChkAuto.Caption := _('Tự cập nhật: mỗi ngày hỏi GitHub bản mới, tự tải và khởi động lại (không gửi dữ liệu)');
   ChkAuto.Checked := FSettings.VBool('upd.auto', True);
   ChkAuto.SetBounds(S(24), y, w - S(48), S(24));
   Inc(y, S(36));
@@ -228,10 +238,8 @@ begin
     LblState.Font.Color := ClrPrimary;
     LblState.Caption := _('Đang tải và kiểm tra gói cập nhật…');
     Screen.Cursor := crHourGlass;
-    t := TInstallThread.Create(True);
+    t := TInstallThread.Create(FInfo);
     try
-      t.Info := FInfo;
-      t.Start;
       while not t.Finished do
       begin
         Application.ProcessMessages;
@@ -240,9 +248,7 @@ begin
       Screen.Cursor := crDefault;
       if t.Res = '' then
       begin
-        Installed := True;
-        MessageDlg(AppName, Format(_('Đã cập nhật lên %s. tFolderAudit sẽ khởi động lại.'), [FInfo.Version]),
-          mtInformation, [mbOK], 0);
+        Installed := True;   // tải xong → khởi động lại ngay
         ModalResult := mrOk;
       end
       else
@@ -279,6 +285,102 @@ procedure TUpdForm.LaterClick(Sender: TObject);
 begin
   SaveAuto;
   ModalResult := mrCancel;
+end;
+
+type
+  TRestartForm = class(TForm)
+  private
+    FLeft: Integer;
+    FVer: string;
+    Lbl: TLabel;
+    Tmr: TTimer;
+    procedure Tick(Sender: TObject);
+    procedure NowClick(Sender: TObject);
+    procedure LaterClick(Sender: TObject);
+    procedure UpdateText;
+  public
+    constructor CreateDlg(AOwner: TComponent; const AVer: string; ASeconds: Integer);
+  end;
+
+constructor TRestartForm.CreateDlg(AOwner: TComponent; const AVer: string; ASeconds: Integer);
+var
+  w: Integer;
+  b1, b2: TTfaButton;
+begin
+  inherited CreateNew(AOwner, 1);
+  FLeft := ASeconds;
+  FVer := AVer;
+  Caption := AppName;
+  BorderStyle := bsDialog;
+  Position := poOwnerFormCenter;
+  Font.Name := UIFontBody;
+  Font.Size := FS(9);
+  Color := clWhite;
+  w := S(440);
+  ClientWidth := w;
+  Lbl := TLabel.Create(Self);
+  Lbl.Parent := Self;
+  Lbl.AutoSize := False;
+  Lbl.WordWrap := True;
+  Lbl.Font.Color := ClrInk;
+  Lbl.SetBounds(S(20), S(18), w - S(40), S(48));
+  b2 := TTfaButton.Create(Self);
+  b2.Parent := Self;
+  b2.Caption := _('Để sau');
+  b2.FitWidth;
+  b2.SetBounds(w - S(20) - b2.Width, S(76), b2.Width, S(34));
+  b2.OnClick := @LaterClick;
+  b1 := TTfaButton.Create(Self);
+  b1.Parent := Self;
+  b1.Kind := bkPrimary;
+  b1.Caption := _('Khởi động lại ngay');
+  b1.FitWidth;
+  b1.SetBounds(b2.Left - S(8) - b1.Width, S(76), b1.Width, S(34));
+  b1.OnClick := @NowClick;
+  ClientHeight := S(126);
+  Tmr := TTimer.Create(Self);
+  Tmr.Interval := 1000;
+  Tmr.OnTimer := @Tick;
+  UpdateText;
+end;
+
+procedure TRestartForm.UpdateText;
+begin
+  Lbl.Caption := Format(_('Đã tải và cài bản %s. tFolderAudit tự khởi động lại sau %d giây…'), [FVer, FLeft]);
+end;
+
+procedure TRestartForm.Tick(Sender: TObject);
+begin
+  Dec(FLeft);
+  if FLeft <= 0 then
+  begin
+    Tmr.Enabled := False;
+    ModalResult := mrOk;
+  end
+  else
+    UpdateText;
+end;
+
+procedure TRestartForm.NowClick(Sender: TObject);
+begin
+  ModalResult := mrOk;
+end;
+
+procedure TRestartForm.LaterClick(Sender: TObject);
+begin
+  ModalResult := mrCancel;
+end;
+
+function ShowRestartCountdown(AOwner: TComponent; const Version: string; Seconds: Integer): Boolean;
+var
+  f: TRestartForm;
+begin
+  f := TRestartForm.CreateDlg(AOwner, Version, Seconds);
+  try
+    Result := f.ShowModal = mrOk;
+  finally
+    f.Free;
+  end;
 end;
 
 function ShowUpdateDialog(AOwner: TComponent; const Info: TUpdInfo; Settings: TAppSettings): Boolean;
