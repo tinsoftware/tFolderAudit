@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..3989] of string = (
+  EMB_EN: array[0..3991] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)',
@@ -2760,6 +2760,8 @@ const
     'Month ',
     'Thêm',
     'Add',
+    'Thêm "Quét bằng tFolderAudit" vào Explorer',
+    'Add "Scan with tFolderAudit" to Explorer',
     'Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer',
     'Add "Scan with tFolderAudit" to the Explorer right-click menu',
     'Thêm công việc',
@@ -3092,8 +3094,8 @@ const
     'Drive overview',
     'Tự cập nhật: mỗi ngày hỏi GitHub bản mới, tự tải và khởi động lại (không gửi dữ liệu)',
     'Auto-update: check GitHub daily for a new version, download it and restart (no data is sent)',
-    'Tự cập nhật: tự tải bản mới & khởi động lại',
-    'Auto-update: download new versions & restart',
+    'Tự cập nhật: tự tải bản mới và khởi động lại',
+    'Auto-update: download new versions and restart',
     'Tự sắp xếp (đã dời vị trí: chuột phải tài khoản, Alt+↑/↓)',
     'Custom order (moved: right-click an account, Alt+↑/↓)',
     'Tự động',

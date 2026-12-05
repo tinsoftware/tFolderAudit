@@ -2924,10 +2924,12 @@ begin
     Cmb(_('Menu của tFolderAudit'), 400, [_('Mở rộng'), _('Gọn (1 mục tFolderAudit ▸)')]);
     {$IFDEF WINDOWS}
     Chk(_('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2);
-    Chk(_('Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer'), 5);
+    Chk(_('Thêm "Quét bằng tFolderAudit" vào Explorer'), 5);
+    FSetChk[High(FSetChk)].ShowHint := True;
+    FSetChk[High(FSetChk)].Hint := _('Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer');
     {$ENDIF}
     Sec(1, _('Cập nhật'));
-    Chk(_('Tự cập nhật: tự tải bản mới & khởi động lại'), 50);
+    Chk(_('Tự cập nhật: tự tải bản mới và khởi động lại'), 50);
     FSetChk[High(FSetChk)].ShowHint := True;
     FSetChk[High(FSetChk)].Hint := _('Mỗi ngày hỏi GitHub một lần có bản mới không – không gửi dữ liệu');
     b := TTfaButton.Create(f);
