@@ -1178,7 +1178,7 @@ begin
     CbPath.Text := FAutoScanPath;
     StartScan(FAutoScanPath);
   end;
-  // cập nhật: dọn *.old của lần trước; tự kiểm tra bản mới (tối đa 1 lần / ngày, tắt được)
+  // cập nhật: dọn *.old của lần trước; tự kiểm tra bản mới (khi mở app, cách lần trước ≥ 6 giờ, tắt được)
   CleanupOldFiles;
   if AutoCheckDue(FSettings) and (GetEnvironmentVariable('TFA_DEMO') = '') and
     (GetEnvironmentVariable('TFA_NO_UPDATE') = '') then
@@ -2931,7 +2931,7 @@ begin
     Sec(1, _('Cập nhật'));
     Chk(_('Tự cập nhật: tự tải bản mới và khởi động lại'), 50);
     FSetChk[High(FSetChk)].ShowHint := True;
-    FSetChk[High(FSetChk)].Hint := _('Mỗi ngày hỏi GitHub một lần có bản mới không – không gửi dữ liệu');
+    FSetChk[High(FSetChk)].Hint := _('Hỏi GitHub có bản mới khi mở app (cách nhau ≥ 6 giờ) – không gửi dữ liệu');
     b := TTfaButton.Create(f);
     b.Parent := col[1];
     b.Icon := 'refresh-cw';

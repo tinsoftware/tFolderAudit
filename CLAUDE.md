@@ -118,7 +118,7 @@
   TLazVirtualStringTree / TListView (cột đang hiện, dòng đang hiện) → `tfa_viewtable` (CSV, HTML) / `WritePdfTable` (`tfa_pdf`).
   Bảng mới trong thẻ tự xuất được, không cần mã riêng.
 - **Phiên bản & tự cập nhật**: `AppVersion` (`src/tfa_brand.pas`) **giữ nguyên cho tới khi người dùng yêu cầu đổi** – không tự tăng. Release chỉ đăng bản Windows (zip + .sha256); Linux / SPK chỉ ở Artifacts.
-  CI dừng nếu thẻ phát hành ≠ `v` + AppVersion. App (`tfa_update`, `tfa_updateform`) hỏi GitHub `releases/latest` ≤ 1 lần/ngày
+  CI dừng nếu thẻ phát hành ≠ `v` + AppVersion. App (`tfa_update`, `tfa_updateform`) hỏi GitHub `releases/latest` khi mở app, cách lần trước ≥ 6 giờ
   (`[view] upd.auto / upd.last / upd.skip`), tải `tFolderAudit-win64.zip` + `.sha256`, so SHA-256 (`tfa_sha256`), đổi exe cũ thành `*.old`
   (lần mở sau tự xoá), chép file mới. Tự kiểm tra: tải ở nền (`TInstallThread`), chờ hết quét (`UpdTimerTick`),
   đếm ngược 10 giây (`ShowRestartCountdown`) rồi `RestartApp`. `TFA_NO_UPDATE=1` hoặc `TFA_DEMO` tắt tự kiểm tra.

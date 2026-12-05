@@ -77,6 +77,21 @@ jobs:
             else { throw "--check-update lỗi (mã $rc)" }
           }
           $global:LASTEXITCODE = 0
+          # cập nhật thật như app: WinINet tải gói Release (qua chuyển hướng), so SHA-256, giải nén, thay cả exe đang chạy
+          $u = Join-Path $env:RUNNER_TEMP 'upd'
+          New-Item -ItemType Directory -Force $u | Out-Null
+          Copy-Item bin/tFolderAudit-cli.exe $u
+          if (Test-Path bin/tFolderAudit.exe) { Copy-Item bin/tFolderAudit.exe $u }
+          $o = & "$u/tFolderAudit-cli.exe" --update --force 2>&1 | Out-String; $rc = $LASTEXITCODE; $o
+          if ($rc -ne 0) {
+            if ($o -match '403') { Write-Host "::warning::--update: GitHub giới hạn lượt gọi (403)" }
+            else { throw "--update lỗi (mã $rc)" }
+          } else {
+            if (-not (Test-Path "$u/tFolderAudit-cli.exe.old")) { throw '--update không thay exe đang chạy (thiếu .old)' }
+            & "$u/tFolderAudit-cli.exe" --version
+            Get-ChildItem $u | Format-Table Name, Length
+          }
+          $global:LASTEXITCODE = 0
           ./bin/tFolderAudit-cli.exe --list-profiles
           ./bin/tFolderAudit-cli.exe --scan "C:\Windows\System32" --html "out/{name}_{date}.html" --pdf "out/{name}.pdf" --csv "out/{name}.csv"
           if ($LASTEXITCODE -ne 0) { throw "Mã thoát $LASTEXITCODE" }

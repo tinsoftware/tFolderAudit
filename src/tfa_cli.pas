@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -334,6 +334,7 @@ begin
   Say(_('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)'));
   Say(_('  --list-profiles     liệt kê hồ sơ báo cáo'));
   Say(_('  --check-update      xem có bản mới trên GitHub không (mã thoát 10 = có bản mới)'));
+  Say(_('  --update [--force]  (Windows) tải bản mới, kiểm tra SHA-256, thay file cạnh exe; --force = cài lại kể cả khi đã mới nhất'));
   Say('');
   Say(_('File trùng lặp – TrungLap (chỉ báo cáo; dòng lệnh không xoá / dời file):'));
   Say(_('  --dup-html <file>   báo cáo HTML file trùng · --dup-csv <file> danh sách đầy đủ (dùng cùng --scan)'));
@@ -669,6 +670,39 @@ begin
   begin
     Say(AppName + ' ' + AppVersion);
     Exit(0);
+  end;
+  if HasFlag('--update') then
+  begin
+    upd := FetchLatest;
+    if not upd.Ok then
+    begin
+      if upd.NoRelease then
+      begin
+        Say(Format(_('Đang dùng bản mới nhất (%s).'), [AppVersion]));
+        Exit(0);
+      end;
+      Say(_('Không kiểm tra được bản mới: ') + upd.Error);
+      Exit(1);
+    end;
+    if (CompareVersions(upd.Version, AppVersion) <= 0) and not HasFlag('--force') then
+    begin
+      Say(Format(_('Đang dùng bản mới nhất (%s).'), [AppVersion]));
+      Exit(0);
+    end;
+    {$IFDEF WINDOWS}
+    Say(Format(_('Đang tải và cài bản %s…'), [upd.Version]));
+    v := DownloadAndInstall(upd);
+    if v <> '' then
+    begin
+      Say(_('Không cập nhật được: ') + v);
+      Exit(1);
+    end;
+    Say(Format(_('Đã cài bản %s cạnh %s – lần chạy sau dùng bản mới.'), [upd.Version, ExtractFileName(ParamStr(0))]));
+    Exit(0);
+    {$ELSE}
+    Say(_('Chỉ bản Windows tự cập nhật được – máy chủ / NAS / Docker: cập nhật bằng gói / image mới.'));
+    Exit(1);
+    {$ENDIF}
   end;
   if HasFlag('--check-update') then
   begin

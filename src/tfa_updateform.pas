@@ -1,5 +1,5 @@
 { tFolderAudit – hộp thoại "Có bản mới": ghi chú phát hành, Cập nhật ngay / Bỏ qua bản này / Để sau,
-  tuỳ chọn tự kiểm tra mỗi ngày. Bản Windows portable tự tải & thay file (tfa_update);
+  tuỳ chọn tự kiểm tra (≥ 6 giờ / lần). Bản Windows portable tự tải & thay file (tfa_update);
   macOS / Linux / máy chủ chỉ mở trang tải. }
 unit tfa_updateform;
 
@@ -38,7 +38,7 @@ function ShowRestartCountdown(AOwner: TComponent; const Version: string; Seconds
 function ShowUpdateDialog(AOwner: TComponent; const Info: TUpdInfo; Settings: TAppSettings): Boolean;
 { bấm "Kiểm tra bản mới" (Giới thiệu): kiểm tra ngay, báo kết quả }
 procedure CheckForUpdatesNow(AOwner: TComponent; Settings: TAppSettings);
-{ tự kiểm tra (tối đa 1 lần / ngày) đã đến lúc chưa }
+{ tự kiểm tra (khi mở app, cách lần trước ≥ 6 giờ) đã đến lúc chưa }
 function AutoCheckDue(Settings: TAppSettings): Boolean;
 procedure MarkChecked(Settings: TAppSettings);
 
@@ -183,7 +183,7 @@ begin
 
   ChkAuto := TCheckBox.Create(Self);
   ChkAuto.Parent := Self;
-  ChkAuto.Caption := _('Tự cập nhật: mỗi ngày hỏi GitHub bản mới, tự tải và khởi động lại (không gửi dữ liệu)');
+  ChkAuto.Caption := _('Tự cập nhật: hỏi GitHub bản mới khi mở app, tự tải và khởi động lại (không gửi dữ liệu)');
   ChkAuto.Checked := FSettings.VBool('upd.auto', True);
   ChkAuto.SetBounds(S(24), y, w - S(48), S(24));
   Inc(y, S(36));
@@ -397,14 +397,28 @@ begin
 end;
 
 function AutoCheckDue(Settings: TAppSettings): Boolean;
+var
+  v: string;
+  t: TDateTime;
+  fs: TFormatSettings;
 begin
-  Result := Settings.VBool('upd.auto', True) and
-    (Settings.VStr('upd.last', '') <> FormatDateTime('yyyy-mm-dd', Date));
+  if not Settings.VBool('upd.auto', True) then
+    Exit(False);
+  // mỗi lần mở app, cách lần hỏi trước ≥ 6 giờ (bản cũ lưu 'yyyy-mm-dd' → tính từ 0 giờ ngày đó)
+  v := Settings.VStr('upd.last', '');
+  fs := DefaultFormatSettings;
+  fs.DateSeparator := '-';
+  fs.ShortDateFormat := 'yyyy-mm-dd';
+  fs.TimeSeparator := ':';
+  fs.ShortTimeFormat := 'hh:nn';
+  if (v = '') or not TryStrToDateTime(v, t, fs) then
+    Exit(True);
+  Result := (Now - t >= 6 / 24) or (t > Now);
 end;
 
 procedure MarkChecked(Settings: TAppSettings);
 begin
-  Settings.SetV('upd.last', FormatDateTime('yyyy-mm-dd', Date));
+  Settings.SetV('upd.last', FormatDateTime('yyyy-mm-dd hh:nn', Now));
   Settings.Save;
 end;
 

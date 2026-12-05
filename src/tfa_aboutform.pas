@@ -138,6 +138,7 @@ var
 begin
   f := TAboutForm.CreateDlg(AOwner);
   try
+    f.Settings := TAppSettings(ASettings);   // thiếu dòng này → nút "Kiểm tra bản mới" không làm gì
     f.ShowModal;
   finally
     f.Free;

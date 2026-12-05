@@ -83,7 +83,7 @@ msgid "tFolderAudit quét hoàn toàn trên máy này, không gửi tên file, �
 msgstr ""
 
 #: src/tfa_brand.pas:19
-msgid "Kiểm tra bản mới: chỉ hỏi GitHub số phiên bản, mỗi ngày tối đa 1 lần (tắt trong hộp thoại cập nhật)."
+msgid "Kiểm tra bản mới: chỉ hỏi GitHub số phiên bản, khi mở app, cách nhau ít nhất 6 giờ (tắt ở Cài đặt)."
 msgstr ""
 
 #: src/tfa_cli.pas:153
@@ -258,343 +258,363 @@ msgstr ""
 msgid "  --check-update      xem có bản mới trên GitHub không (mã thoát 10 = có bản mới)"
 msgstr ""
 
-#: src/tfa_cli.pas:338
-msgid "File trùng lặp – TrungLap (chỉ báo cáo; dòng lệnh không xoá / dời file):"
+#: src/tfa_cli.pas:337
+msgid "  --update [--force]  (Windows) tải bản mới, kiểm tra SHA-256, thay file cạnh exe; --force = cài lại kể cả khi đã mới nhất"
 msgstr ""
 
 #: src/tfa_cli.pas:339
-msgid "  --dup-html <file>   báo cáo HTML file trùng · --dup-csv <file> danh sách đầy đủ (dùng cùng --scan)"
+msgid "File trùng lặp – TrungLap (chỉ báo cáo; dòng lệnh không xoá / dời file):"
 msgstr ""
 
 #: src/tfa_cli.pas:340
-msgid "  --dup-min <cỡ>      cỡ tối thiểu, VD 500KB (mặc định), 1MB"
+msgid "  --dup-html <file>   báo cáo HTML file trùng · --dup-csv <file> danh sách đầy đủ (dùng cùng --scan)"
 msgstr ""
 
 #: src/tfa_cli.pas:341
-msgid "  --dup-types <ds>    loại file: video;image;audio;doc;email;archive;db;software;code;temp;font;other"
+msgid "  --dup-min <cỡ>      cỡ tối thiểu, VD 500KB (mặc định), 1MB"
 msgstr ""
 
 #: src/tfa_cli.pas:342
-msgid "  --dup-keep <x>      bản giữ lại: oldest (mặc định) · newest · shortest · <thư mục ưu tiên>"
+msgid "  --dup-types <ds>    loại file: video;image;audio;doc;email;archive;db;software;code;temp;font;other"
 msgstr ""
 
 #: src/tfa_cli.pas:343
+msgid "  --dup-keep <x>      bản giữ lại: oldest (mặc định) · newest · shortest · <thư mục ưu tiên>"
+msgstr ""
+
+#: src/tfa_cli.pas:344
 msgid "  --no-dup-cache      không dùng bộ nhớ đệm mã băm"
 msgstr ""
 
-#: src/tfa_cli.pas:345
+#: src/tfa_cli.pas:346
 msgid "Bảo mật & tuân thủ (chỉ đọc – dùng cùng --scan):"
 msgstr ""
 
-#: src/tfa_cli.pas:346
+#: src/tfa_cli.pas:347
 msgid "  --sec-html <file>   báo cáo HTML: dấu hiệu mã độc tống tiền, EFS, CLSID, file ẩn, đường dẫn dài, tên lỗi,"
 msgstr ""
 
-#: src/tfa_cli.pas:347
+#: src/tfa_cli.pas:348
 msgid "                      ổ đĩa (BitLocker, Shadow Copy, hạn mức) và chia sẻ SMB · --sec-csv <file> danh sách phát hiện"
 msgstr ""
 
-#: src/tfa_cli.pas:348
+#: src/tfa_cli.pas:349
 msgid "  --sec-deep          kiểm tra sâu: luồng dữ liệu phụ (ADS), người dùng & tác nhân khôi phục EFS, desktop.ini,"
 msgstr ""
 
-#: src/tfa_cli.pas:349
+#: src/tfa_cli.pas:350
 msgid "                      chủ sở hữu file (đọc thêm đĩa – chậm hơn)"
 msgstr ""
 
-#: src/tfa_cli.pas:350
+#: src/tfa_cli.pas:351
 msgid "  --no-volume         không kiểm tra ổ đĩa & chia sẻ"
 msgstr ""
 
-#: src/tfa_cli.pas:351
+#: src/tfa_cli.pas:352
 msgid "  --open-csv <file>   danh sách file đang mở trong thư mục (ai mở, chế độ đọc / ghi) – chỉ liệt kê, không đóng file"
 msgstr ""
 
-#: src/tfa_cli.pas:353
+#: src/tfa_cli.pas:354
 msgid "Bản máy chủ (NAS / Docker / Windows Server) – lịch quét & giao diện web:"
 msgstr ""
 
-#: src/tfa_cli.pas:354
+#: src/tfa_cli.pas:355
 msgid "  tFolderAudit-cli --serve [--port 8080] [--reports <thư mục báo cáo>] [--data <vùng dữ liệu;…>]"
 msgstr ""
 
-#: src/tfa_cli.pas:355
+#: src/tfa_cli.pas:356
 msgid "  (biến môi trường: TFA_PORT, TFA_REPORTS, TFA_DATA, TFA_CONFIG, TFA_PASSWORD – mật khẩu quản trị ban đầu)"
 msgstr ""
 
-#: src/tfa_cli.pas:357
+#: src/tfa_cli.pas:358
 msgid "Ma trận phân quyền (chỉ đọc, không thay đổi quyền):"
 msgstr ""
 
-#: src/tfa_cli.pas:358
+#: src/tfa_cli.pas:359
 msgid "  tFolderAudit.exe --perm <thư mục> --html <file> [--xlsx <file>] [--csv <file>] [tuỳ chọn]"
 msgstr ""
 
-#: src/tfa_cli.pas:359
+#: src/tfa_cli.pas:360
 msgid "  --xlsx <file>       Excel có màu: ma trận, chú giải, chi tiết, dữ liệu dạng dọc (lọc / pivot)"
 msgstr ""
 
-#: src/tfa_cli.pas:360
+#: src/tfa_cli.pas:361
 msgid "  --depth <n>         số level hiển thị, thư mục gốc = level 1 (mặc định 3)"
 msgstr ""
 
-#: src/tfa_cli.pas:361
+#: src/tfa_cli.pas:362
 msgid "  --depth-at <ds>     độ sâu riêng từng nhánh, VD \"Ke toan=4;Du an\\2026=5\""
 msgstr ""
 
-#: src/tfa_cli.pas:362
+#: src/tfa_cli.pas:363
 msgid "  --skip-dirs <ds>    thư mục ngoài phạm vi kiểm tra (cả nhánh con), VD \"Backup;Du an\\Luu tru\""
 msgstr ""
 
-#: src/tfa_cli.pas:363
+#: src/tfa_cli.pas:364
 msgid "  --skip-users <ds>   tài khoản ngoài phạm vi kiểm tra, VD \"CONTOSO\\svc_backup;ad1\""
 msgstr ""
 
-#: src/tfa_cli.pas:364
+#: src/tfa_cli.pas:365
 msgid "  --usermap <file>    CSV tài khoản;họ tên;phòng ban – thay tên hiển thị trên báo cáo"
 msgstr ""
 
-#: src/tfa_cli.pas:365
+#: src/tfa_cli.pas:366
 msgid "  --colors <ds>       màu level, VD \"1=#FCA5A5;2=#93C5FD;3=#86EFAC\""
 msgstr ""
 
-#: src/tfa_cli.pas:366
+#: src/tfa_cli.pas:367
 msgid "  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…"
 msgstr ""
 
-#: src/tfa_cli.pas:367
+#: src/tfa_cli.pas:368
 msgid "  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)"
 msgstr ""
 
-#: src/tfa_cli.pas:368
+#: src/tfa_cli.pas:369
 msgid "  --perm-profile <tên> dùng hồ sơ phân quyền đã lưu trong giao diện (tham số khác ghi đè lên)"
 msgstr ""
 
-#: src/tfa_cli.pas:369
+#: src/tfa_cli.pas:370
 msgid "  --with-size         quét dung lượng rồi ghi dung lượng (cả nhánh) dưới tên từng thư mục"
 msgstr ""
 
-#: src/tfa_cli.pas:370
+#: src/tfa_cli.pas:371
 msgid "  --user-sort <x>     sắp xếp tài khoản: account · name (mặc định: nhóm chung → phòng ban → họ tên)"
 msgstr ""
 
-#: src/tfa_cli.pas:371
+#: src/tfa_cli.pas:372
 msgid "  --folder-sort <x>   sắp xếp thư mục trong cùng thư mục cha: az · za"
 msgstr ""
 
-#: src/tfa_cli.pas:372
+#: src/tfa_cli.pas:373
 msgid "  --hide-cols <ds>    bỏ cột: name;dept;note"
 msgstr ""
 
-#: src/tfa_cli.pas:373
+#: src/tfa_cli.pas:374
 msgid "  --hide-users <ds>   bỏ tài khoản khỏi bảng (vẫn kiểm tra) · --hide-dirs <ds> bỏ thư mục (cả nhánh)"
 msgstr ""
 
-#: src/tfa_cli.pas:374
+#: src/tfa_cli.pas:375
 msgid "  --omit <ds>         bỏ phần: legend;includes;groups;changes;risks;details;data"
 msgstr ""
 
-#: src/tfa_cli.pas:375
+#: src/tfa_cli.pas:376
 msgid "  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none"
 msgstr ""
 
-#: src/tfa_cli.pas:376
+#: src/tfa_cli.pas:377
 msgid "  --no-history        không lưu ảnh chụp quyền lần này"
 msgstr ""
 
-#: src/tfa_cli.pas:378
+#: src/tfa_cli.pas:379
 msgid "Tạo thư mục hàng loạt – TaoThuMuc (chỉ tạo thư mục mới; không xoá / đổi tên / động tới file / phân quyền):"
 msgstr ""
 
-#: src/tfa_cli.pas:379
+#: src/tfa_cli.pas:380
 msgid "  tFolderAudit.exe --mkdirs <tên mẫu | file mẫu> --root <thư mục gốc> [tuỳ chọn]"
 msgstr ""
 
-#: src/tfa_cli.pas:380
+#: src/tfa_cli.pas:381
 msgid "  --data <file>       danh sách CSV / TXT (thay danh sách lưu trong mẫu)"
 msgstr ""
 
-#: src/tfa_cli.pas:381
+#: src/tfa_cli.pas:382
 msgid "  --dry-run           chạy thử: in danh sách thư mục sẽ tạo (+ mới · = đã có · X lỗi), không tạo"
 msgstr ""
 
-#: src/tfa_cli.pas:382
+#: src/tfa_cli.pas:383
 msgid "  --no-accent         bỏ dấu tiếng Việt trong tên thư mục · --no-header danh sách không có dòng tên cột"
 msgstr ""
 
-#: src/tfa_cli.pas:384
+#: src/tfa_cli.pas:385
 msgid "Thông tin báo cáo (cả --scan và --perm; --scan mặc định lấy theo hồ sơ):"
 msgstr ""
 
-#: src/tfa_cli.pas:385
+#: src/tfa_cli.pas:386
 msgid "  --title <chữ>       tiêu đề · --subtitle <chữ> phụ đề / kỳ báo cáo"
 msgstr ""
 
-#: src/tfa_cli.pas:386
+#: src/tfa_cli.pas:387
 msgid "  --doc-no <chữ>      số hiệu, VD \"BC-{year}-01/CNTT\""
 msgstr ""
 
-#: src/tfa_cli.pas:387
+#: src/tfa_cli.pas:388
 msgid "  --report-date <chữ> ngày báo cáo tự nhập (mặc định: ngày quét)"
 msgstr ""
 
-#: src/tfa_cli.pas:388
+#: src/tfa_cli.pas:389
 msgid "  --date-style <n>    kiểu ngày: 0 dd/mm/yyyy hh:nn · 1 dd/mm/yyyy · 2 Ngày dd tháng mm năm yyyy"
 msgstr ""
 
-#: src/tfa_cli.pas:389
+#: src/tfa_cli.pas:390
 msgid "  --to <chữ>          kính gửi · --classif <chữ> mức độ mật (Nội bộ, Mật…)"
 msgstr ""
 
-#: src/tfa_cli.pas:390
+#: src/tfa_cli.pas:391
 msgid "  --org <chữ>         đơn vị · --author <chữ> người lập · --footer <chữ> chân trang"
 msgstr ""
 
-#: src/tfa_cli.pas:391
+#: src/tfa_cli.pas:392
 msgid "  --hide-tech         ẩn thông tin kỹ thuật (máy, tài khoản chạy, thời gian quét)"
 msgstr ""
 
-#: src/tfa_cli.pas:392
+#: src/tfa_cli.pas:393
 msgid "  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit (giữ logo & tên đơn vị)"
 msgstr ""
 
-#: src/tfa_cli.pas:393
+#: src/tfa_cli.pas:394
 msgid "  Mẫu trong các ô chữ: {name} {date} {day} {month} {quarter} {year} {host}"
 msgstr ""
 
-#: src/tfa_cli.pas:395
+#: src/tfa_cli.pas:396
 msgid "Ngôn ngữ: --lang vi|en|auto (mặc định: theo cài đặt, rồi theo ngôn ngữ Windows; biến môi trường TFA_LANG)"
 msgstr ""
 
-#: src/tfa_cli.pas:396
+#: src/tfa_cli.pas:397
 msgid "Mẫu tên file: {name} {date} {time} {host}"
 msgstr ""
 
-#: src/tfa_cli.pas:397
+#: src/tfa_cli.pas:398
 msgid "VD: tFolderAudit.exe --scan \"\\\\fs01\\Data\" --profile \"Tóm tắt cho lãnh đạo\" --pdf \"D:\\BaoCao\\{name}_{date}.pdf\""
 msgstr ""
 
-#: src/tfa_cli.pas:398
+#: src/tfa_cli.pas:399
 msgid "Mã thoát: 0 xong · 1 lỗi · 2 sai tham số"
 msgstr ""
 
-#: src/tfa_cli.pas:399
+#: src/tfa_cli.pas:400
 msgid "Trong script / PowerShell nên dùng bản dòng lệnh tFolderAudit-cli.exe (chờ chạy xong, trả mã thoát)."
 msgstr ""
 
-#: src/tfa_cli.pas:416
+#: src/tfa_cli.pas:417
 msgid "Lỗi: không tìm thấy mẫu / file mẫu: "
 msgstr ""
 
-#: src/tfa_cli.pas:429
+#: src/tfa_cli.pas:430
 msgid "Lỗi: thiếu --root <thư mục gốc>"
 msgstr ""
 
-#: src/tfa_cli.pas:436
+#: src/tfa_cli.pas:437
 msgid "Lỗi: không có file danh sách: "
 msgstr ""
 
-#: src/tfa_cli.pas:453
+#: src/tfa_cli.pas:454
 msgid "Sẽ tạo %d · đã có %d · lỗi %d"
 msgstr ""
 
-#: src/tfa_cli.pas:458
+#: src/tfa_cli.pas:459
 msgid "Chạy thử (--dry-run): chưa tạo thư mục nào."
 msgstr ""
 
-#: src/tfa_cli.pas:462
+#: src/tfa_cli.pas:463
 msgid "Đã tạo %d thư mục."
 msgstr ""
 
-#: src/tfa_cli.pas:464 src/tfa_duppanel.pas:1312 src/tfa_mkpanel.pas:842
+#: src/tfa_cli.pas:465 src/tfa_duppanel.pas:1312 src/tfa_mkpanel.pas:842
 msgid "Nhật ký: "
 msgstr ""
 
-#: src/tfa_cli.pas:496
+#: src/tfa_cli.pas:497
 msgid "Lỗi: --dup-min không hợp lệ, VD 500KB, 1MB, 2GB"
 msgstr ""
 
-#: src/tfa_cli.pas:514
+#: src/tfa_cli.pas:515
 msgid "Đang tìm file trùng (≥ %s)…"
 msgstr ""
 
-#: src/tfa_cli.pas:517
+#: src/tfa_cli.pas:518
 msgid "Trùng lặp: %s nhóm · %s bản thừa · lãng phí %s · đọc %s · %s"
 msgstr ""
 
-#: src/tfa_cli.pas:533
+#: src/tfa_cli.pas:534
 msgid "  %d file không đọc được (đang khoá / không có quyền)"
 msgstr ""
 
-#: src/tfa_cli.pas:554
+#: src/tfa_cli.pas:555
 msgid "Đang kiểm tra bảo mật…"
 msgstr ""
 
-#: src/tfa_cli.pas:561
+#: src/tfa_cli.pas:562
 msgid "Kiểm tra sâu %s mục…"
 msgstr ""
 
-#: src/tfa_cli.pas:575
+#: src/tfa_cli.pas:576
 msgid "Bảo mật: "
 msgstr ""
 
-#: src/tfa_cli.pas:575
+#: src/tfa_cli.pas:576
 msgid " · ổ đĩa & chia sẻ: %d mục cần chú ý"
 msgstr ""
 
-#: src/tfa_cli.pas:601 src/tfa_vol.pas:1382
+#: src/tfa_cli.pas:602 src/tfa_vol.pas:1382
 msgid "Đang đọc file đang mở…"
 msgstr ""
 
-#: src/tfa_cli.pas:607
+#: src/tfa_cli.pas:608
 msgid "File đang mở: %d trong thư mục · %d phiên SMB"
 msgstr ""
 
-#: src/tfa_cli.pas:678
-msgid "Có bản mới: %s (đang dùng %s) – %s"
-msgstr ""
-
-#: src/tfa_cli.pas:683
+#: src/tfa_cli.pas:681 src/tfa_cli.pas:689 src/tfa_cli.pas:717
 msgid "Đang dùng bản mới nhất (%s)."
 msgstr ""
 
-#: src/tfa_cli.pas:686 src/tfa_updateform.pas:436
+#: src/tfa_cli.pas:684 src/tfa_cli.pas:720 src/tfa_updateform.pas:450
 msgid "Không kiểm tra được bản mới: "
 msgstr ""
 
-#: src/tfa_cli.pas:728
+#: src/tfa_cli.pas:693
+msgid "Đang tải và cài bản %s…"
+msgstr ""
+
+#: src/tfa_cli.pas:697 src/tfa_updateform.pas:257
+msgid "Không cập nhật được: "
+msgstr ""
+
+#: src/tfa_cli.pas:700
+msgid "Đã cài bản %s cạnh %s – lần chạy sau dùng bản mới."
+msgstr ""
+
+#: src/tfa_cli.pas:703
+msgid "Chỉ bản Windows tự cập nhật được – máy chủ / NAS / Docker: cập nhật bằng gói / image mới."
+msgstr ""
+
+#: src/tfa_cli.pas:712
+msgid "Có bản mới: %s (đang dùng %s) – %s"
+msgstr ""
+
+#: src/tfa_cli.pas:762
 msgid "Lỗi: cần ít nhất một trong --html, --pdf, --csv, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv"
 msgstr ""
 
-#: src/tfa_cli.pas:737
+#: src/tfa_cli.pas:771
 msgid "Lỗi: không có hồ sơ \""
 msgstr ""
 
-#: src/tfa_cli.pas:737
+#: src/tfa_cli.pas:771
 msgid "\". Dùng --list-profiles để xem danh sách."
 msgstr ""
 
-#: src/tfa_cli.pas:803
+#: src/tfa_cli.pas:837
 msgid "Đang quét "
 msgstr ""
 
-#: src/tfa_cli.pas:821
+#: src/tfa_cli.pas:855
 msgid "Lỗi: không đọc được "
 msgstr ""
 
-#: src/tfa_cli.pas:829
+#: src/tfa_cli.pas:863
 msgid "Xong: %s · %s file · %s thư mục · %s"
 msgstr ""
 
-#: src/tfa_cli.pas:864
+#: src/tfa_cli.pas:898
 msgid "Lỗi: --split phải là unit, group hoặc none"
 msgstr ""
 
-#: src/tfa_cli.pas:871
+#: src/tfa_cli.pas:905
 msgid "Lưu ý: hồ sơ chưa có nhóm dữ liệu (--units) – không tách được, xuất một báo cáo."
 msgstr ""
 
-#: src/tfa_cli.pas:903
+#: src/tfa_cli.pas:937
 msgid "Lỗi khi ghi báo cáo: "
 msgstr ""
 
@@ -2719,7 +2739,7 @@ msgid "Tự cập nhật: tự tải bản mới và khởi động lại"
 msgstr ""
 
 #: src/tfa_main.pas:2934
-msgid "Mỗi ngày hỏi GitHub một lần có bản mới không – không gửi dữ liệu"
+msgid "Hỏi GitHub có bản mới khi mở app (cách nhau ≥ 6 giờ) – không gửi dữ liệu"
 msgstr ""
 
 #: src/tfa_main.pas:2984
@@ -7413,7 +7433,7 @@ msgid "Bản này không tự cài được – mở trang tải để lấy gó
 msgstr ""
 
 #: src/tfa_updateform.pas:186
-msgid "Tự cập nhật: mỗi ngày hỏi GitHub bản mới, tự tải và khởi động lại (không gửi dữ liệu)"
+msgid "Tự cập nhật: hỏi GitHub bản mới khi mở app, tự tải và khởi động lại (không gửi dữ liệu)"
 msgstr ""
 
 #: src/tfa_updateform.pas:193 src/tfa_updateform.pas:329
@@ -7436,10 +7456,6 @@ msgstr ""
 msgid "Đang tải và kiểm tra gói cập nhật…"
 msgstr ""
 
-#: src/tfa_updateform.pas:257
-msgid "Không cập nhật được: "
-msgstr ""
-
 #: src/tfa_updateform.pas:336
 msgid "Khởi động lại ngay"
 msgstr ""
@@ -7448,7 +7464,7 @@ msgstr ""
 msgid "Đã tải và cài bản %s. tFolderAudit tự khởi động lại sau %d giây…"
 msgstr ""
 
-#: src/tfa_updateform.pas:434
+#: src/tfa_updateform.pas:448
 msgid "Bạn đang dùng bản mới nhất (%s)."
 msgstr ""
 

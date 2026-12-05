@@ -1,6 +1,6 @@
 { tFolderAudit – kiểm tra & cài bản mới từ GitHub Releases (tinsoftware/tFolderAudit).
   - Kiểm tra: GET https://api.github.com/repos/tinsoftware/tFolderAudit/releases/latest (chỉ gửi User-Agent,
-    không gửi gì về máy / dữ liệu quét). Tự kiểm tra tối đa 1 lần / ngày, tắt được.
+    không gửi gì về máy / dữ liệu quét). Tự kiểm tra khi mở app, cách nhau ≥ 6 giờ, tắt được.
   - Cài (bản Windows portable): tải tFolderAudit-win64.zip + tFolderAudit-win64.zip.sha256, so SHA-256,
     giải nén, đổi tên exe đang chạy thành *.old (Windows cho phép), chép file mới vào, chạy lại app.
     Lần mở sau tự xoá *.old. Lỗi giữa chừng → trả lại file cũ.

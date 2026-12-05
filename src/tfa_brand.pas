@@ -16,7 +16,7 @@ const
   DeveloperUrl = 'https://tinsoftware.net';
   DeveloperEmail = 'tinsoftware89@gmail.com';
   PrivacyNote  = 'tFolderAudit quét hoàn toàn trên máy này, không gửi tên file, đường dẫn hay báo cáo lên mạng.';
-  UpdateNote   = 'Kiểm tra bản mới: chỉ hỏi GitHub số phiên bản, mỗi ngày tối đa 1 lần (tắt trong hộp thoại cập nhật).';
+  UpdateNote   = 'Kiểm tra bản mới: chỉ hỏi GitHub số phiên bản, khi mở app, cách nhau ít nhất 6 giờ (tắt ở Cài đặt).';
 
   { Bộ màu nhận diện (hex cho HTML) }
   HexTDark   = '#FDE047';  // chữ "t" / "tin" trên nền tối
