@@ -382,7 +382,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 - **Phát hành**: đổi `AppVersion` trong `src/tfa_brand.pas` (CI dừng nếu thẻ khác `v` + AppVersion – app tự cập nhật so theo số này), rồi tab **Actions** › *tFolderAudit* › **Run workflow** › nhập
   thẻ (VD `v1.2.3`) – hoặc `git tag v1.2.3 && git push origin v1.2.3` → Actions build, chạy thử và tạo GitHub Release kèm
   `tFolderAudit-win64.zip` + `tFolderAudit-win64.zip.sha256` (link `releases/latest/download/…` luôn trỏ bản mới nhất).
-  Ghi chú phát hành (Release notes) hiện trong hộp thoại cập nhật của app.
+  Ghi chú phát hành (Release notes) hiện trong hộp thoại cập nhật của app. Release **chỉ gồm bản Windows**; bản Linux / NAS (SPK)
+  chỉ có ở Artifacts của Actions (*tFolderAudit-linux-nas*).
 - Tài nguyên (biểu tượng Lucide, logo, phông) đóng gói sẵn trong `assets/tfa_assets.res`; dựng lại bằng
   `scripts/build-assets.sh` (cần python3 + cairosvg + pillow, npm, lazres).
 - Ảnh giao diện tự động: biến môi trường `TFA_DEMO=units|files|types|ages|denied|dup|perm|security|securitydeep|volume|volopen|mkdir|export|profiles|about` – quét xong tự mở thẻ / hộp thoại.

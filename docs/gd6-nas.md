@@ -79,7 +79,7 @@ xattr `user.DosStream.<tên>:$DATA` – kiểm tra sâu (Bảo mật) phát hi�
 
 ## Gói Synology (SPK)
 
-`sh scripts/spk/build.sh` → `pkg/tFolderAudit-x86_64-<phiên bản>.spk` (CI tự build, có trong Release).
+`sh scripts/spk/build.sh` → `pkg/tFolderAudit-x86_64-<phiên bản>.spk` (CI tự build, tải ở Artifacts *tFolderAudit-linux-nas* – Release chỉ gồm bản Windows).
 
 1. *Package Center › Manual Install* → chọn file `.spk` (gói chưa ký – DSM hỏi xác nhận).
 2. DSM 7 chạy gói bằng tài khoản riêng **tFolderAudit** (không phải root): vào *Control Panel › Shared Folder › Edit ›
