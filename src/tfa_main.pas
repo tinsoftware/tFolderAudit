@@ -106,6 +106,13 @@ type
     procedure ExpandToLevel(Level: Integer; Start: PVirtualNode = nil);
     procedure BtnViewClick(Sender: TObject);
     procedure ViewItemClick(Sender: TObject);
+    procedure LoadViewOptions;
+    procedure ApplyViewOptions;
+    procedure AttachColumnMenu(T: TLazVirtualStringTree; const Key: string);
+    procedure ColMenuPopup(Sender: TObject);
+    procedure ColMenuClick(Sender: TObject);
+    procedure ListPaintText(Sender: TBaseVirtualTree; const TargetCanvas: TCanvas; Node: PVirtualNode;
+      Column: TColumnIndex; TextType: TVSTTextType);
     procedure EdFindChange(Sender: TObject);
     procedure EdFindKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure FindTimerTick(Sender: TObject);
@@ -117,6 +124,8 @@ type
     Tree, LvFiles, LvTypes, LvAges, LvDenied: TLazVirtualStringTree;
     StatusBar: TPanel;
     LblStatus, LblExcl: TLabel;
+    // tuỳ chọn hiển thị (nút Hiển thị)
+    FBoldBig, FNameBar, FSizeFirst, FAttrColor: Boolean;
     FExclCount: Integer;
     Promo: TPromoSlot;
     Prog: TProgressBar;
@@ -765,6 +774,8 @@ begin
   Tree.OnPaintText := @TreePaintText;
   Tree.OnGetHint := @TreeGetHint;
   Tree.OnFocusChanged := @TreeFocusChanged;
+  LoadViewOptions;
+  AttachColumnMenu(Tree, 'tree');
   TmShow(FSettings.VBool('tm.show', True));
 
   // thẻ nhóm dữ liệu (phòng ban…)
@@ -823,10 +834,13 @@ begin
   LvUnits.Header.SortColumn := 1;
   LvUnits.OnInitNode := @ListInitNode;
   LvUnits.OnGetText := @ListGetText;
+  if not Assigned(LvUnits.OnPaintText) then
+    LvUnits.OnPaintText := @ListPaintText;
   LvUnits.OnGetImageIndex := @ListGetImage;
   LvUnits.OnCompareNodes := @ListCompare;
   LvUnits.OnBeforeCellPaint := @ListBeforeCellPaint;
   LvUnits.OnGetHint := @TreeGetHint;
+  AttachColumnMenu(LvUnits, 'units');
   FillUnitProfiles;
 
   // thẻ file lớn nhất
@@ -841,9 +855,12 @@ begin
   LvFiles.Header.SortColumn := 1;
   LvFiles.OnInitNode := @ListInitNode;
   LvFiles.OnGetText := @ListGetText;
+  if not Assigned(LvFiles.OnPaintText) then
+    LvFiles.OnPaintText := @ListPaintText;
   LvFiles.OnGetImageIndex := @ListGetImage;
   LvFiles.OnCompareNodes := @ListCompare;
   LvFiles.OnGetHint := @TreeGetHint;
+  AttachColumnMenu(LvFiles, 'files');
 
   // thẻ loại file
   LvTypes := NewTree(TsTypes, False);
@@ -857,6 +874,8 @@ begin
   LvTypes.TreeOptions.SelectionOptions := [toFullRowSelect];
   LvTypes.OnInitNode := @ListInitNode;
   LvTypes.OnGetText := @ListGetText;
+  if not Assigned(LvTypes.OnPaintText) then
+    LvTypes.OnPaintText := @ListPaintText;
   LvTypes.OnCompareNodes := @ListCompare;
   LvTypes.OnBeforeCellPaint := @ListBeforeCellPaint;
 
@@ -872,6 +891,8 @@ begin
   LvAges.TreeOptions.AutoOptions := LvAges.TreeOptions.AutoOptions - [toAutoSort];
   LvAges.OnInitNode := @ListInitNode;
   LvAges.OnGetText := @ListGetText;
+  if not Assigned(LvAges.OnPaintText) then
+    LvAges.OnPaintText := @ListPaintText;
   LvAges.OnCompareNodes := @ListCompare;
   LvAges.OnBeforeCellPaint := @ListBeforeCellPaint;
 
@@ -1346,6 +1367,8 @@ begin
   end
   else if d = 'expand' then
     ExpandToLevel(2)
+  else if d = 'viewmenu' then
+    BtnViewClick(nil)
   else if d = 'menu' then
   begin
     // menu chuột phải: loại tạm 1 thư mục (hiện số đếm ở thanh trạng thái) rồi mở menu ở thư mục kế
@@ -1559,13 +1582,26 @@ end;
 
 procedure TMainForm.UpdateDrive(const APath: string);
 var
-  t, f: Int64;
-  p: string;
+  t, f, cl: Int64;
+  p, fs, extra: string;
 begin
   p := NormalizeScanPath(APath);
   if (p <> '') and GetDiskSpace(p, t, f) and (t > 0) then
+  begin
+    extra := '';
+    if GetVolumeFsInfo(p, cl, fs) and (cl > 0) then
+    begin
+      if cl mod 1024 = 0 then
+        extra := IntToStr(cl div 1024) + ' KB'
+      else
+        extra := IntToStr(cl) + ' B';
+      extra := ' · ' + Format(_('cụm %s'), [extra]);
+      if fs <> '' then
+        extra := extra + ' · ' + fs;
+    end;
     Usage.SetData((t - f) * 100.0 / t, Format(_('Ổ %s · đã dùng %s / %s · còn trống %s'),
-      [PathRoot(p), FmtSize(t - f), FmtSize(t), FmtSize(f)]), 85)
+      [PathRoot(p), FmtSize(t - f), FmtSize(t), FmtSize(f)]) + extra, 85);
+  end
   else
     Usage.ClearData('');
 end;
@@ -1617,24 +1653,51 @@ begin
     Inc(ChildCount, d^.Dir.LiveFileCount);
 end;
 
+var
+  GPctMode: Integer = 0; // % thư mục cha tính theo: 0 dung lượng · 1 trên đĩa · 2 số file
+
+function DirMeasure(D: TDirNode): Int64;
+begin
+  case GPctMode of
+    1: Result := D.TotalAlloc;
+    2: Result := D.TotalFiles;
+  else
+    Result := D.TotalSize;
+  end;
+end;
+
 function NodePct(d: PNodeData): Double;
 var
-  parentTotal: Int64;
+  parentTotal, v: Int64;
 begin
   if d^.Kind = nkFile then
   begin
-    parentTotal := d^.Dir.TotalSize;
+    parentTotal := DirMeasure(d^.Dir);
+    case GPctMode of
+      1: v := d^.Dir.Files[d^.Idx].Alloc;
+      2: v := 1;
+    else
+      v := d^.Dir.Files[d^.Idx].Size;
+    end;
     if parentTotal > 0 then
-      Result := d^.Dir.Files[d^.Idx].Size * 100.0 / parentTotal
+      Result := v * 100.0 / parentTotal
     else
       Result := 0;
   end
   else if d^.Dir.Parent = nil then
     Result := 100
-  else if d^.Dir.Parent.TotalSize > 0 then
-    Result := d^.Dir.TotalSize * 100.0 / d^.Dir.Parent.TotalSize
+  else if DirMeasure(d^.Dir.Parent) > 0 then
+    Result := DirMeasure(d^.Dir) * 100.0 / DirMeasure(d^.Dir.Parent)
   else
     Result := 0;
+end;
+
+function NodeSize(d: PNodeData): Int64;
+begin
+  if d^.Kind = nkFile then
+    Result := d^.Dir.Files[d^.Idx].Size
+  else
+    Result := d^.Dir.TotalSize;
 end;
 
 procedure TMainForm.TreeGetText(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex;
@@ -1652,9 +1715,13 @@ begin
       Exit;
     with d^.Dir.Files[d^.Idx] do
       case Column of
-        0: CellText := Name;
-        1: CellText := FmtSize(Size);
-        2: CellText := FmtSize(Alloc);
+        0:
+          if FSizeFirst then
+            CellText := '[' + FmtSizeUi(Size) + ']  ' + Name
+          else
+            CellText := Name;
+        1: CellText := FmtSizeUi(Size);
+        2: CellText := FmtSizeUi(Alloc);
         3: CellText := FmtPct(NodePct(d));
         6: CellText := FmtDate(MTime);
       end;
@@ -1674,9 +1741,11 @@ begin
               CellText := CellText + _('  (liên kết – bỏ qua)')
             else if dfError in Flags then
               CellText := CellText + '  (' + ErrorText(ErrorCode) + ')';
+            if FSizeFirst and (Parent <> nil) then
+              CellText := '[' + FmtSizeUi(TotalSize) + ']  ' + CellText;
           end;
-        1: CellText := FmtSize(TotalSize);
-        2: CellText := FmtSize(TotalAlloc);
+        1: CellText := FmtSizeUi(TotalSize);
+        2: CellText := FmtSizeUi(TotalAlloc);
         3: CellText := FmtPct(NodePct(d));
         4: CellText := FmtInt(TotalFiles);
         5: CellText := FmtInt(TotalDirs);
@@ -1804,11 +1873,29 @@ procedure TMainForm.TreeBeforeCellPaint(Sender: TBaseVirtualTree; TargetCanvas: 
 var
   d: PNodeData;
   col: TColor;
+  r: TRect;
+  w: Integer;
 begin
-  if (Column <> 3) or (CellPaintMode <> cpmPaint) then
+  if CellPaintMode <> cpmPaint then
     Exit;
   d := Sender.GetNodeData(Node);
   if (d = nil) or (d^.Dir = nil) then
+    Exit;
+  // thanh dung lượng làm nền cột Tên (giống TreeSize) – dài theo % thư mục cha
+  if (Column = 0) and FNameBar and not (Sender.Selected[Node]) then
+  begin
+    r := ContentRect;
+    w := Round((r.Right - r.Left) * EnsureRange(NodePct(d), 0, 100) / 100);
+    if w > 0 then
+    begin
+      if d^.Kind = nkFile then
+        TargetCanvas.Brush.Color := HexToColor('#F1F5F9')
+      else
+        TargetCanvas.Brush.Color := HexToColor('#DBEAFE');
+      TargetCanvas.FillRect(Rect(r.Left, r.Top + 1, r.Left + w, r.Bottom - 1));
+    end;
+  end;
+  if Column <> 3 then
     Exit;
   if d^.Kind = nkFile then
     col := HexToColor('#94A3B8')
@@ -1845,6 +1932,8 @@ procedure TMainForm.TreePaintText(Sender: TBaseVirtualTree; const TargetCanvas: 
   Column: TColumnIndex; TextType: TVSTTextType);
 var
   d: PNodeData;
+  uc: TColor;
+  at: LongWord;
 begin
   d := Sender.GetNodeData(Node);
   if (d = nil) or (d^.Dir = nil) then
@@ -1853,6 +1942,9 @@ begin
     TargetCanvas.Font.Style := [fsBold]
   else
     TargetCanvas.Font.Style := [];
+  // mục lớn (≥ 10% thư mục cha) in đậm
+  if FBoldBig and not ((d^.Kind = nkDir) and (d^.Dir.Parent = nil)) and (NodePct(d) >= 10) then
+    TargetCanvas.Font.Style := [fsBold];
   if Sender.Selected[Node] and Sender.Focused then
     Exit;
   if d^.Kind = nkFile then
@@ -1861,10 +1953,22 @@ begin
     TargetCanvas.Font.Color := ClrDanger
   else
     TargetCanvas.Font.Color := ClrInk;
-  if (d^.Kind = nkDir) and (d^.Dir.Parent = nil) then
-    TargetCanvas.Font.Style := [fsBold]
-  else
-    TargetCanvas.Font.Style := [];
+  {$IFDEF WINDOWS}
+  // NTFS: nén = xanh dương, mã hoá (EFS) = xanh lá (như Explorer)
+  if FAttrColor and (Column = 0) then
+  begin
+    if d^.Kind = nkFile then
+      at := d^.Dir.Files[d^.Idx].Attr
+    else
+      at := d^.Dir.Attr;
+    if at and $4000 <> 0 then
+      TargetCanvas.Font.Color := HexToColor('#15803D')
+    else if at and $800 <> 0 then
+      TargetCanvas.Font.Color := HexToColor('#2563EB');
+  end;
+  {$ENDIF}
+  if (Column in [1, 2]) and SizeUnitColor(TLazVirtualStringTree(Sender).Text[Node, Column], uc) then
+    TargetCanvas.Font.Color := uc;
   if (Column = 0) and (FFindQ <> '') and (Sender = Tree) then
     if ((d^.Kind = nkDir) and (Pos(FFindQ, FindFold(d^.Dir.Name)) > 0)) or
       ((d^.Kind = nkFile) and (Pos(FFindQ, FindFold(d^.Dir.Files[d^.Idx].Name)) > 0)) then
@@ -1872,6 +1976,20 @@ begin
       TargetCanvas.Font.Style := TargetCanvas.Font.Style + [fsBold, fsUnderline];
       TargetCanvas.Font.Color := HexToColor('#B45309');
     end;
+end;
+
+{ các danh sách khác: tô màu chữ dung lượng theo đơn vị (TB đỏ đậm → B nhạt) }
+procedure TMainForm.ListPaintText(Sender: TBaseVirtualTree; const TargetCanvas: TCanvas; Node: PVirtualNode;
+  Column: TColumnIndex; TextType: TVSTTextType);
+var
+  uc: TColor;
+begin
+  if Sender.Selected[Node] and Sender.Focused then
+    Exit;
+  if (Sender = LvUnits) and (Column = 8) then
+    Exit; // cột chênh lệch có màu riêng
+  if (Column > 0) and SizeUnitColor(TLazVirtualStringTree(Sender).Text[Node, Column], uc) then
+    TargetCanvas.Font.Color := uc;
 end;
 
 procedure TMainForm.TreeGetHint(Sender: TBaseVirtualTree; Node: PVirtualNode; Column: TColumnIndex;
@@ -2185,41 +2303,192 @@ end;
 
 procedure TMainForm.BtnViewClick(Sender: TObject);
 
-  procedure Item(const Cap: string; ATag: Integer; AChecked: Boolean);
-  var
-    mi: TMenuItem;
+  function Item(AParent: TMenuItem; const Cap: string; ATag: Integer; AChecked: Boolean;
+    ARadio: Boolean = False): TMenuItem;
   begin
-    mi := TMenuItem.Create(ViewMenu);
-    mi.Caption := Cap;
-    mi.Tag := ATag;
-    mi.Checked := AChecked;
-    mi.OnClick := @ViewItemClick;
-    ViewMenu.Items.Add(mi);
+    Result := TMenuItem.Create(ViewMenu);
+    Result.Caption := Cap;
+    Result.Tag := ATag;
+    Result.Checked := AChecked;
+    Result.RadioItem := ARadio;
+    if ARadio then
+      Result.GroupIndex := 1 + ATag div 100;
+    if Cap <> '-' then
+      Result.OnClick := @ViewItemClick;
+    if AParent = nil then
+      ViewMenu.Items.Add(Result)
+    else
+      AParent.Add(Result);
   end;
 
 var
   p: TPoint;
+  sub: TMenuItem;
+  i: Integer;
 begin
   ViewMenu.Items.Clear;
-  Item(_('Hiện file trong cây'), 1, ChkFiles.Checked);
+  Item(nil, _('Hiện file trong cây'), 1, ChkFiles.Checked);
   {$IFDEF WINDOWS}
-  Item(_('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2, ChkShell.Checked);
+  Item(nil, _('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2, ChkShell.Checked);
   {$ENDIF}
-  Item(_('Bản đồ dung lượng'), 3, TmPanel.Visible);
-  Item('-', 0, False);
-  Item(_('Thư mục luôn bỏ qua khi quét…'), 4, False);
+  Item(nil, _('Bản đồ dung lượng'), 3, TmPanel.Visible);
+  Item(nil, '-', 0, False);
+  Item(nil, _('Tô màu dung lượng theo đơn vị (TB đỏ đậm → KB xám)'), 10, UiSizeColors);
+  Item(nil, _('In đậm mục lớn (≥ 10% thư mục cha)'), 11, FBoldBig);
+  Item(nil, _('Thanh dung lượng làm nền cột Tên'), 12, FNameBar);
+  Item(nil, _('Ghi dung lượng trước tên'), 13, FSizeFirst);
+  {$IFDEF WINDOWS}
+  Item(nil, _('Tô màu mục nén (xanh dương) / mã hoá (xanh lá)'), 14, FAttrColor);
+  {$ENDIF}
+  sub := Item(nil, _('% thư mục cha tính theo'), 0, False);
+  Item(sub, _('Dung lượng'), 100, GPctMode = 0, True);
+  Item(sub, _('Dung lượng trên đĩa'), 101, GPctMode = 1, True);
+  Item(sub, _('Số file'), 102, GPctMode = 2, True);
+  sub := Item(nil, _('Đơn vị dung lượng'), 0, False);
+  Item(sub, _('Tự động'), 200, UiSizeUnit = 0, True);
+  Item(sub, 'KB', 201, UiSizeUnit = 1, True);
+  Item(sub, 'MB', 202, UiSizeUnit = 2, True);
+  Item(sub, 'GB', 203, UiSizeUnit = 3, True);
+  Item(sub, 'TB', 204, UiSizeUnit = 4, True);
+  sub := Item(nil, _('Số chữ số thập phân'), 0, False);
+  Item(sub, _('Tự động'), 300, UiSizeDec < 0, True);
+  for i := 0 to 3 do
+    Item(sub, IntToStr(i), 301 + i, UiSizeDec = i, True);
+  Item(nil, '-', 0, False);
+  Item(nil, _('Thư mục luôn bỏ qua khi quét…'), 4, False);
   p := BtnView.ClientToScreen(Point(0, BtnView.Height));
   ViewMenu.PopUp(p.X, p.Y);
 end;
 
 procedure TMainForm.ViewItemClick(Sender: TObject);
+var
+  t: Integer;
 begin
-  case TMenuItem(Sender).Tag of
+  t := TMenuItem(Sender).Tag;
+  case t of
     1: ChkFiles.Checked := not ChkFiles.Checked;
     2: ChkShell.Checked := not ChkShell.Checked;
     3: BtnMapClick(nil);
     4: EditExcludes;
+    10: UiSizeColors := not UiSizeColors;
+    11: FBoldBig := not FBoldBig;
+    12: FNameBar := not FNameBar;
+    13: FSizeFirst := not FSizeFirst;
+    14: FAttrColor := not FAttrColor;
+    100..102: GPctMode := t - 100;
+    200..204: UiSizeUnit := t - 200;
+    300: UiSizeDec := -1;
+    301..304: UiSizeDec := t - 301;
   end;
+  if t >= 10 then
+  begin
+    FSettings.SetVBool('v.unitcolor', UiSizeColors);
+    FSettings.SetVBool('v.boldbig', FBoldBig);
+    FSettings.SetVBool('v.namebar', FNameBar);
+    FSettings.SetVBool('v.sizefirst', FSizeFirst);
+    FSettings.SetVBool('v.attrcolor', FAttrColor);
+    FSettings.SetVInt('v.pct', GPctMode);
+    FSettings.SetVInt('v.unit', UiSizeUnit);
+    FSettings.SetVInt('v.dec', UiSizeDec);
+    FSettings.Save;
+    ApplyViewOptions;
+  end;
+end;
+
+procedure TMainForm.LoadViewOptions;
+begin
+  UiSizeColors := FSettings.VBool('v.unitcolor', True);
+  FBoldBig := FSettings.VBool('v.boldbig', True);
+  FNameBar := FSettings.VBool('v.namebar', False);
+  FSizeFirst := FSettings.VBool('v.sizefirst', False);
+  FAttrColor := FSettings.VBool('v.attrcolor', True);
+  GPctMode := EnsureRange(FSettings.VInt('v.pct', 0), 0, 2);
+  UiSizeUnit := EnsureRange(FSettings.VInt('v.unit', 0), 0, 4);
+  UiSizeDec := EnsureRange(FSettings.VInt('v.dec', -1), -1, 3);
+  ApplyViewOptions;
+end;
+
+procedure TMainForm.ApplyViewOptions;
+var
+  cap: string;
+begin
+  case GPctMode of
+    1: cap := _('% cha (trên đĩa)');
+    2: cap := _('% cha (số file)');
+  else
+    cap := _('% thư mục cha');
+  end;
+  Tree.Header.Columns[3].Text := cap;
+  Tree.Invalidate;
+  if LvFiles <> nil then LvFiles.Invalidate;
+  if LvUnits <> nil then LvUnits.Invalidate;
+  if LvTypes <> nil then LvTypes.Invalidate;
+  if LvAges <> nil then LvAges.Invalidate;
+end;
+
+{ chuột phải tiêu đề cột → ẩn / hiện cột (cột đầu luôn hiện); lưu ở [view] cols.<khoá> }
+procedure TMainForm.AttachColumnMenu(T: TLazVirtualStringTree; const Key: string);
+var
+  m: TPopupMenu;
+  hidden: string;
+  i: Integer;
+begin
+  m := TPopupMenu.Create(Self);
+  m.Tag := PtrInt(T);
+  m.OnPopup := @ColMenuPopup;
+  T.Header.PopupMenu := m;
+  T.HelpKeyword := Key;
+  hidden := ',' + FSettings.VStr('cols.' + Key, '') + ',';
+  for i := 1 to T.Header.Columns.Count - 1 do
+    if Pos(',' + IntToStr(i) + ',', hidden) > 0 then
+      T.Header.Columns[i].Options := T.Header.Columns[i].Options - [coVisible];
+end;
+
+procedure TMainForm.ColMenuPopup(Sender: TObject);
+var
+  m: TPopupMenu;
+  T: TLazVirtualStringTree;
+  mi: TMenuItem;
+  i: Integer;
+begin
+  m := TPopupMenu(Sender);
+  T := TLazVirtualStringTree(PtrInt(m.Tag));
+  m.Items.Clear;
+  for i := 1 to T.Header.Columns.Count - 1 do
+  begin
+    mi := TMenuItem.Create(m);
+    mi.Caption := T.Header.Columns[i].Text;
+    mi.Tag := i;
+    mi.Checked := coVisible in T.Header.Columns[i].Options;
+    mi.OnClick := @ColMenuClick;
+    m.Items.Add(mi);
+  end;
+end;
+
+procedure TMainForm.ColMenuClick(Sender: TObject);
+var
+  mi: TMenuItem;
+  T: TLazVirtualStringTree;
+  i: Integer;
+  hidden: string;
+begin
+  mi := TMenuItem(Sender);
+  T := TLazVirtualStringTree(PtrInt(TPopupMenu(mi.Owner).Tag));
+  with T.Header.Columns[mi.Tag] do
+    if coVisible in Options then
+      Options := Options - [coVisible]
+    else
+      Options := Options + [coVisible];
+  hidden := '';
+  for i := 1 to T.Header.Columns.Count - 1 do
+    if not (coVisible in T.Header.Columns[i].Options) then
+    begin
+      if hidden <> '' then
+        hidden := hidden + ',';
+      hidden := hidden + IntToStr(i);
+    end;
+  FSettings.SetV('cols.' + T.HelpKeyword, hidden);
+  FSettings.Save;
 end;
 
 { ---------------- tìm trong cây ---------------- }
@@ -2914,8 +3183,8 @@ begin
     with FTopRefs[i].Dir.Files[FTopRefs[i].Idx] do
       case Column of
         0: CellText := Name;
-        1: CellText := FmtSize(Size);
-        2: CellText := FmtSize(Alloc);
+        1: CellText := FmtSizeUi(Size);
+        2: CellText := FmtSizeUi(Alloc);
         3: CellText := FmtDate(MTime);
         4: CellText := FTopRefs[i].Dir.FullPath;
       end;
@@ -2928,7 +3197,7 @@ begin
       0: CellText := FTypes[i].Caption;
       1: CellText := FTypes[i].Category;
       2: CellText := FmtInt(FTypes[i].Count);
-      3: CellText := FmtSize(FTypes[i].Size);
+      3: CellText := FmtSizeUi(FTypes[i].Size);
       4: CellText := FmtPct(FTypes[i].Pct);
     end;
   end
@@ -2939,7 +3208,7 @@ begin
     case Column of
       0: CellText := FAges[i].Caption;
       1: CellText := FmtInt(FAges[i].Count);
-      2: CellText := FmtSize(FAges[i].Size);
+      2: CellText := FmtSizeUi(FAges[i].Size);
       3: CellText := FmtPct(FAges[i].Pct);
     end;
   end
@@ -2967,11 +3236,11 @@ begin
             else if Nested and not Net and (ParentLabel <> '') then
               CellText := CellText + _('   (nằm trong ') + ParentLabel + ')';
           end;
-        1: if not Missing then CellText := FmtSize(Size);
+        1: if not Missing then CellText := FmtSizeUi(Size);
         2: if not Missing then CellText := FmtPct(Pct);
         3: if not Missing then CellText := FmtInt(Files);
         4: if not Missing then CellText := FmtInt(Dirs);
-        5: if OldSize > 0 then CellText := FmtSize(OldSize);
+        5: if OldSize > 0 then CellText := FmtSizeUi(OldSize);
         6: CellText := FmtDate(MTime);
         7: CellText := Group;
         8: if HasDelta then CellText := FmtSizeDelta(Delta) else if (FPrevSnap <> '') and not Missing then CellText := _('mới');

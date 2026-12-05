@@ -28,6 +28,8 @@ function RelaunchAsAdmin(const Params: string): Boolean;
 function RelaunchSelf: Boolean;
 function ListDrives: TDriveInfoArray;
 function GetDiskSpace(const Path: string; out Total, Free: Int64): Boolean;
+{ kích thước cụm (cluster / block) và tên hệ thống file của ổ chứa Path (VD 4096, 'NTFS') }
+function GetVolumeFsInfo(const Path: string; out Cluster: Int64; out FsName: string): Boolean;
 function PathRoot(const Path: string): string;
 function IsNetworkPath(const Path: string): Boolean;
 function MachineName: string;
@@ -233,6 +235,25 @@ begin
     Total := tot;
     Free := fr;
   end;
+end;
+
+function GetVolumeFsInfo(const Path: string; out Cluster: Int64; out FsName: string): Boolean;
+var
+  r: UnicodeString;
+  spc, bps, fc, tc, serial, maxLen, flags: DWORD;
+  fsBuf: array[0..63] of WideChar;
+begin
+  Cluster := 0;
+  FsName := '';
+  r := UnicodeString(PathRoot(Path));
+  if (r <> '') and (r[Length(r)] <> '\') then
+    r := r + '\';
+  Result := GetDiskFreeSpaceW(PWideChar(r), spc, bps, fc, tc);
+  if Result then
+    Cluster := Int64(spc) * bps;
+  FillChar(fsBuf, SizeOf(fsBuf), 0);
+  if GetVolumeInformationW(PWideChar(r), nil, 0, @serial, maxLen, flags, @fsBuf[0], Length(fsBuf)) then
+    FsName := string(UnicodeString(PWideChar(@fsBuf[0])));
 end;
 
 function ListDrives: TDriveInfoArray;
@@ -475,6 +496,34 @@ begin
   begin
     Total := Int64(st.blocks) * st.bsize;
     Free := Int64(st.bavail) * st.bsize;
+    Result := True;
+  end;
+  {$ENDIF}
+end;
+
+function GetVolumeFsInfo(const Path: string; out Cluster: Int64; out FsName: string): Boolean;
+{$IFDEF UNIX}
+var
+  st: TStatFs;
+{$ENDIF}
+begin
+  Cluster := 0;
+  FsName := '';
+  Result := False;
+  {$IFDEF UNIX}
+  if fpStatFS(PChar(Path), @st) = 0 then
+  begin
+    Cluster := st.bsize;
+    case st.fstype of
+      $EF53: FsName := 'ext4';
+      $58465342: FsName := 'XFS';
+      $9123683E: FsName := 'Btrfs';
+      $2FC12FC1: FsName := 'ZFS';
+      $6969: FsName := 'NFS';
+      $FF534D42, $FE534D42: FsName := 'SMB';
+      $01021994: FsName := 'tmpfs';
+      $794C7630: FsName := 'overlay';
+    end;
     Result := True;
   end;
   {$ENDIF}

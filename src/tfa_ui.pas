@@ -119,6 +119,13 @@ var
   ClrNavy, ClrNavy2, ClrInk, ClrText, ClrMuted, ClrLine, ClrSoft, ClrPrimary, ClrWarn, ClrDanger, ClrOk,
   ClrTDark, ClrBlue, ClrBg, ClrAccentFile: TColor;
 
+
+var
+  UiSizeColors: Boolean = True; // Hiển thị › Tô màu dung lượng theo đơn vị
+
+{ màu chữ theo đơn vị ở cuối chuỗi dung lượng: TB/PB đỏ đậm · GB đỏ · MB cam · KB xám · B nhạt }
+function SizeUnitColor(const Txt: string; out C: TColor): Boolean;
+
 implementation
 
 uses
@@ -805,6 +812,39 @@ begin
   Canvas.Font.Color := col;
   Canvas.TextOut(r.Right - Canvas.TextWidth(pct), b.Top - S(5), pct);
   Canvas.Brush.Style := bsSolid;
+end;
+
+function SizeUnitColor(const Txt: string; out C: TColor): Boolean;
+var
+  n: Integer;
+  u: string;
+begin
+  Result := False;
+  C := clDefault;
+  n := Length(Txt);
+  if (n < 3) or not UiSizeColors then
+    Exit;
+  if Txt[n] <> 'B' then
+    Exit;
+  if Txt[n - 1] = ' ' then
+    u := 'B'
+  else if (n >= 4) and (Txt[n - 2] = ' ') then
+    u := Copy(Txt, n - 1, 2)
+  else
+    Exit;
+  if (u = 'TB') or (u = 'PB') then
+    C := $1D1D7F       // #7F1D1D
+  else if u = 'GB' then
+    C := $2626DC       // #DC2626
+  else if u = 'MB' then
+    C := $0953B4       // #B45309
+  else if u = 'KB' then
+    C := $69554B       // #4B5569
+  else if u = 'B' then
+    C := $B8A394       // #94A3B8
+  else
+    Exit;
+  Result := True;
 end;
 
 initialization

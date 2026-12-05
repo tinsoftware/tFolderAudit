@@ -16,8 +16,15 @@ var
 function NumFmt: TFormatSettings;
 
 function FmtSize(Bytes: Int64): string;
+{ dung lượng hiển thị trong app: theo tuỳ chọn Hiển thị › Đơn vị (UiSizeUnit 0 tự động · 1 KB · 2 MB · 3 GB · 4 TB)
+  và số lẻ (UiSizeDec −1 tự động · 0..3). Báo cáo vẫn dùng FmtSize. }
+function FmtSizeUi(Bytes: Int64): string;
 { thay đổi dung lượng có dấu: +1,2 GB / −300 MB / 0 B }
 function FmtSizeDelta(D: Int64): string;
+
+var
+  UiSizeUnit: Integer = 0;
+  UiSizeDec: Integer = -1;
 function FmtInt(N: Int64): string;
 function FmtPct(P: Double; Decimals: Integer = 1): string;
 function FmtDate(D: TDateTime): string;
@@ -60,6 +67,44 @@ begin
     Result := FormatFloat('#,##0.0', v, NumFmt)
   else
     Result := FormatFloat('#,##0.00', v, NumFmt);
+  Result := Result + ' ' + Units[i];
+end;
+
+function FmtSizeUi(Bytes: Int64): string;
+const
+  Units: array[0..5] of string = ('B', 'KB', 'MB', 'GB', 'TB', 'PB');
+var
+  v: Double;
+  i, dec: Integer;
+begin
+  if (UiSizeUnit <= 0) and (UiSizeDec < 0) then
+    Exit(FmtSize(Bytes));
+  v := Bytes;
+  i := 0;
+  if UiSizeUnit > 0 then
+    while i < UiSizeUnit do
+    begin
+      v := v / 1024;
+      Inc(i);
+    end
+  else
+    while (v >= 1024) and (i < High(Units)) do
+    begin
+      v := v / 1024;
+      Inc(i);
+    end;
+  dec := UiSizeDec;
+  if dec < 0 then
+    if i = 0 then
+      dec := 0
+    else if v >= 100 then
+      dec := 1
+    else
+      dec := 2;
+  if dec = 0 then
+    Result := FormatFloat('#,##0', v, NumFmt)
+  else
+    Result := FormatFloat('#,##0.' + StringOfChar('0', dec), v, NumFmt);
   Result := Result + ' ' + Units[i];
 end;
 
