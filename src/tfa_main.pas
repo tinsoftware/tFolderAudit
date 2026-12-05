@@ -139,6 +139,7 @@ type
     LblStatus, LblExcl: TLabel;
     // tuỳ chọn hiển thị (nút Hiển thị)
     FBoldBig, FNameBar, FSizeFirst, FAttrColor: Boolean;
+    FCompactMenu: Boolean;   // menu chuột phải gọn: 1 mục "t F o l d e r A u d i t ▸" chứa mọi lệnh
     FExclCount: Integer;
     Promo: TPromoSlot;
     Prog: TProgressBar;
@@ -2399,6 +2400,9 @@ begin
   Item(sub, _('Tự động'), 300, UiSizeDec < 0, True);
   for i := 0 to 3 do
     Item(sub, IntToStr(i), 301 + i, UiSizeDec = i, True);
+  sub := Item(nil, _('Menu chuột phải của tFolderAudit'), 0, False);
+  Item(sub, _('Mở rộng (lệnh chính ở ngoài, lệnh khác trong menu con)'), 400, not FCompactMenu, True);
+  Item(sub, _('Gọn (1 mục tFolderAudit ▸ chứa mọi lệnh)'), 401, FCompactMenu, True);
   Item(nil, '-', 0, False);
   Item(nil, _('Thư mục luôn bỏ qua khi quét…'), 4, False);
   {$IFDEF WINDOWS}
@@ -2445,6 +2449,7 @@ begin
     200..204: UiSizeUnit := t - 200;
     300: UiSizeDec := -1;
     301..304: UiSizeDec := t - 301;
+    400..401: FCompactMenu := t = 401;
   end;
   if t >= 10 then
   begin
@@ -2456,6 +2461,7 @@ begin
     FSettings.SetVInt('v.pct', GPctMode);
     FSettings.SetVInt('v.unit', UiSizeUnit);
     FSettings.SetVInt('v.dec', UiSizeDec);
+    FSettings.SetVBool('v.ctxcompact', FCompactMenu);
     FSettings.Save;
     ApplyViewOptions;
   end;
@@ -2469,6 +2475,7 @@ begin
   FSizeFirst := FSettings.VBool('v.sizefirst', False);
   FAttrColor := FSettings.VBool('v.attrcolor', True);
   FHideEmpty := FSettings.VBool('v.hideempty', False);
+  FCompactMenu := FSettings.VBool('v.ctxcompact', False);
   GPctMode := EnsureRange(FSettings.VInt('v.pct', 0), 0, 2);
   UiSizeUnit := EnsureRange(FSettings.VInt('v.unit', 0), 0, 4);
   UiSizeDec := EnsureRange(FSettings.VInt('v.dec', -1), -1, 3);
@@ -3719,7 +3726,9 @@ begin
   end;
   spec := nil;
   // menu Windows đang bật → gom lệnh tFolderAudit vào menu con "tFolderAudit ▸" cho gọn (giống TreeSize)
-  useSub := ChkShell.Checked {$IFNDEF WINDOWS} and False {$ENDIF};
+  useSub := ChkShell.Checked and not FCompactMenu {$IFNDEF WINDOWS} and False {$ENDIF};
+  if FCompactMenu then
+    AddSubBegin(spec, 't F o l d e r A u d i t', 'hard-drive');
   if Length(items) = 1 then
   begin
     if oneDir then
@@ -3786,6 +3795,8 @@ begin
     AddSpec(spec, cmDelete, _('Xoá vĩnh viễn…') + #9 + 'Shift+Del', 'trash-2', 'R', not hasRoot);
   end;
   if useSub then
+    AddSubEnd(spec);
+  if FCompactMenu then
     AddSubEnd(spec);
   if anyFile then; // (để dành: mục riêng cho file)
   paths := TStringList.Create;

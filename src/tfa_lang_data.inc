@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..3839] of string = (
+  EMB_EN: array[0..3845] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)',
@@ -1630,6 +1630,8 @@ const
     'Type or paste a path (e.g. D:\Data, \\server\share) and press Enter',
     'Gõ số file sẽ xử lý (%d) để xác nhận:',
     'Type the number of files to process (%d) to confirm:',
+    'Gọn (1 mục tFolderAudit ▸ chứa mọi lệnh)',
+    'Compact (one tFolderAudit ▸ entry with all commands)',
     'Gồm: ',
     'Includes: ',
     'Gỡ Guests / ANONYMOUS LOGON khỏi quyền chia sẻ.',
@@ -2080,6 +2082,8 @@ const
     'Windows context menu',
     'Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)',
     'Windows right-click menu (Open with, Send to, 7-Zip…)',
+    'Menu chuột phải của tFolderAudit',
+    'tFolderAudit right-click menu',
     'Màn hình sau khi quét vẫn hiện đầy đủ.',
     'The on-screen results still show everything.',
     'Màu & bảng',
@@ -2224,6 +2228,8 @@ const
     'Restart as administrator to read system folders / folders with restricted permissions',
     'Mở rộng',
     'Expand',
+    'Mở rộng (lệnh chính ở ngoài, lệnh khác trong menu con)',
+    'Expanded (main commands on top, others in a submenu)',
     'Mở rộng cây đến cấp…',
     'Expand the tree to level…',
     'Mở rộng hết',
