@@ -383,8 +383,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 - **Phát hành**: đổi `AppVersion` trong `src/tfa_brand.pas` (CI dừng nếu thẻ khác `v` + AppVersion – app tự cập nhật so theo số này), rồi tab **Actions** › *tFolderAudit* › **Run workflow** › nhập
   thẻ (VD `v1.2.3`) – hoặc `git tag v1.2.3 && git push origin v1.2.3` → Actions build, chạy thử và tạo GitHub Release kèm
   `tFolderAudit-win64.zip` + `tFolderAudit-win64.zip.sha256` (link `releases/latest/download/…` luôn trỏ bản mới nhất)
-  ở **2 nơi**: repo công khai `tinsoftware/tFolderAudit-releases` (cần secret `RELEASE_TOKEN` – fine-grained token chỉ repo đó,
-  *Contents: Read and write*, gia hạn hằng năm; thiếu thì chỉ cảnh báo) và repo này. Nguồn thứ 3
+  ở **2 nơi**: repo công khai `tinsoftware/tFolderAudit-releases` (cần secret `TFA_GH_TOKEN` – fine-grained token chỉ repo đó (không đặt hạn),
+  *Contents: Read and write*; thiếu thì chỉ cảnh báo) và repo này. Nguồn thứ 3
   `https://tinsoftware.net/tFolderAudit-update.json` do Worker tinsoftware.net tự lấy từ 2 repo trên (cùng dạng JSON GitHub).
   Ghi chú phát hành (Release notes) hiện trong hộp thoại cập nhật của app. Release **chỉ gồm bản Windows**; bản Linux / NAS (SPK)
   chỉ có ở Artifacts của Actions (*tFolderAudit-linux-nas*).

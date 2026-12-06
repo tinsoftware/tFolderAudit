@@ -120,7 +120,7 @@
 - **Phiên bản & tự cập nhật**: `AppVersion` (`src/tfa_brand.pas`) **giữ nguyên cho tới khi người dùng yêu cầu đổi** – không tự tăng. Release chỉ đăng bản Windows (zip + .sha256); Linux / SPK chỉ ở Artifacts.
   CI dừng nếu thẻ phát hành ≠ `v` + AppVersion. App (`tfa_update`, `tfa_updateform`) hỏi `releases/latest` khi mở app, cách lần trước ≥ 6 giờ,
   lần lượt 3 nguồn `UpdSources` (nguồn trước lỗi / 404 thì hỏi nguồn sau; `--check-update --source N` thử từng nguồn):
-  1. `tinsoftware/tFolderAudit-releases` (public – chỉ bản phát hành, CI đẩy bằng secret `RELEASE_TOKEN`) ·
+  1. `tinsoftware/tFolderAudit-releases` (public – chỉ bản phát hành, CI đẩy bằng secret `TFA_GH_TOKEN`) ·
   2. `tinsoftware/tFolderAudit` (repo mã nguồn – có thể private) · 3. `https://tinsoftware.net/tFolderAudit-update.json`
   (Worker repo `tinsoftware/tinsoftware.net` lấy từ 1 → 2, giữ bản tốt cuối cùng). Mục tiêu: ẩn mã nguồn mà app vẫn luôn cập nhật được
   (`[view] upd.auto / upd.last / upd.skip`), tải `tFolderAudit-win64.zip` + `.sha256`, so SHA-256 (`tfa_sha256`), đổi exe cũ thành `*.old`
