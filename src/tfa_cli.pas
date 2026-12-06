@@ -333,7 +333,8 @@ begin
   Say(_('  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none'));
   Say(_('  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)'));
   Say(_('  --list-profiles     liệt kê hồ sơ báo cáo'));
-  Say(_('  --check-update      xem có bản mới trên GitHub không (mã thoát 10 = có bản mới)'));
+  Say(_('  --check-update      xem có bản mới không (mã thoát 10 = có bản mới); hỏi lần lượt GitHub tFolderAudit-releases,'));
+  Say(_('                      GitHub tFolderAudit, tinsoftware.net – --source 1|2|3 chỉ hỏi một nguồn'));
   Say(_('  --update [--force]  (Windows) tải bản mới, kiểm tra SHA-256, thay file cạnh exe; --force = cài lại kể cả khi đã mới nhất'));
   Say('');
   Say(_('File trùng lặp – TrungLap (chỉ báo cáo; dòng lệnh không xoá / dời file):'));
@@ -671,9 +672,18 @@ begin
     Say(AppName + ' ' + AppVersion);
     Exit(0);
   end;
+  if HasFlag('--update') or HasFlag('--check-update') then
+  begin
+    // --source 1|2|3: chỉ hỏi một nguồn (kiểm tra từng nguồn – CI)
+    if ArgValue('--source', v) and (StrToIntDef(v, 0) in [1..Length(UpdSources)]) then
+      upd := FetchFrom(UpdSources[StrToInt(v) - 1])
+    else
+      upd := FetchLatest;
+    if upd.Ok then
+      Say(_('Nguồn: ') + upd.Source);
+  end;
   if HasFlag('--update') then
   begin
-    upd := FetchLatest;
     if not upd.Ok then
     begin
       if upd.NoRelease then
@@ -706,7 +716,6 @@ begin
   end;
   if HasFlag('--check-update') then
   begin
-    upd := FetchLatest;
     if upd.Ok and (CompareVersions(upd.Version, AppVersion) > 0) then
     begin
       Say(Format(_('Có bản mới: %s (đang dùng %s) – %s'), [upd.Version, AppVersion, upd.PageUrl]));

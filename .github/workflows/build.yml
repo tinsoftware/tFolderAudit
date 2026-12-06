@@ -77,6 +77,12 @@ jobs:
             else { throw "--check-update lỗi (mã $rc)" }
           }
           $global:LASTEXITCODE = 0
+          # từng nguồn cập nhật (1 tFolderAudit-releases · 2 tFolderAudit · 3 tinsoftware.net) – chỉ cảnh báo
+          foreach ($n in 1, 2, 3) {
+            $o = ./bin/tFolderAudit-cli.exe --check-update --source $n 2>&1 | Out-String; $rc = $LASTEXITCODE; Write-Host "nguồn ${n}: $o"
+            if ($rc -ne 0 -and $rc -ne 10) { Write-Host "::warning::Nguồn cập nhật $n không trả lời (mã $rc): $o" }
+          }
+          $global:LASTEXITCODE = 0
           # cập nhật thật như app: WinINet tải gói Release (qua chuyển hướng), so SHA-256, giải nén, thay cả exe đang chạy
           $u = Join-Path $env:RUNNER_TEMP 'upd'
           New-Item -ItemType Directory -Force $u | Out-Null
@@ -408,9 +414,34 @@ jobs:
           [IO.File]::WriteAllText("$PWD/tFolderAudit-win64.zip.sha256", "$h  tFolderAudit-win64.zip`n")
           Get-Content tFolderAudit-win64.zip.sha256
 
-      # thẻ v1.2.3 (hoặc Run workflow › nhập thẻ) → GitHub Release; link tải cố định:
-      # https://github.com/tinsoftware/tFolderAudit/releases/latest/download/tFolderAudit-win64.zip
-      - name: GitHub Release
+      # thẻ v1.2.3 (hoặc Run workflow › nhập thẻ) → GitHub Release ở 2 nơi (app hỏi theo thứ tự này, xem src/tfa_update.pas):
+      #   1. tinsoftware/tFolderAudit-releases (public, chỉ bản phát hành) – token RELEASE_TOKEN (fine-grained, Contents: write)
+      #   2. tinsoftware/tFolderAudit (repo này – có thể private)
+      #   3. https://tinsoftware.net/tFolderAudit-update.json – Worker tinsoftware.net tự lấy từ 1 → 2, không cần bước nào ở đây
+      # link tải cố định: https://github.com/tinsoftware/tFolderAudit-releases/releases/latest/download/tFolderAudit-win64.zip
+      - name: GitHub Release – tFolderAudit-releases (public)
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if (-not $env:GH_TOKEN) { Write-Host "::warning::Chưa có secret RELEASE_TOKEN – bỏ qua repo tFolderAudit-releases"; exit 0 }
+          $tag = '${{ inputs.release }}'
+          if (-not $tag) { $tag = '${{ github.ref_name }}' }
+          $repo = 'tinsoftware/tFolderAudit-releases'
+          $notes = @"
+          tFolderAudit $tag – bản Windows 64-bit portable, không cần cài đặt.
+
+          Tải tFolderAudit-win64.zip, giải nén, chạy tFolderAudit.exe (giao diện) hoặc tFolderAudit-cli.exe (dòng lệnh).
+          Kiểm tra tệp: so mã SHA-256 trong tFolderAudit-win64.zip.sha256. Chỉ đọc: không sửa, xoá file và không thay đổi quyền.
+          Giới thiệu: https://tinsoftware.net/app/tfolderaudit
+          "@
+          gh release create $tag tFolderAudit-win64.zip tFolderAudit-win64.zip.sha256 --repo $repo --title "tFolderAudit $tag" --notes $notes --latest
+          if ($LASTEXITCODE -ne 0) {
+            gh release upload $tag tFolderAudit-win64.zip tFolderAudit-win64.zip.sha256 --repo $repo --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Không đẩy được bản phát hành sang $repo – kiểm tra RELEASE_TOKEN (hết hạn? thiếu quyền Contents: write?)" }
+          }
+
+      - name: GitHub Release – tFolderAudit (repo này)
         if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
         env:
           GH_TOKEN: ${{ github.token }}

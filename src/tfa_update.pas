@@ -1,6 +1,9 @@
-{ tFolderAudit – kiểm tra & cài bản mới từ GitHub Releases (tinsoftware/tFolderAudit).
-  - Kiểm tra: GET https://api.github.com/repos/tinsoftware/tFolderAudit/releases/latest (chỉ gửi User-Agent,
-    không gửi gì về máy / dữ liệu quét). Tự kiểm tra khi mở app, cách nhau ≥ 6 giờ, tắt được.
+{ tFolderAudit – kiểm tra & cài bản mới.
+  - Kiểm tra: hỏi lần lượt 3 nguồn (nguồn trước lỗi / chưa có bản phát hành thì hỏi nguồn sau), chỉ gửi User-Agent,
+    không gửi gì về máy / dữ liệu quét. Tự kiểm tra khi mở app, cách nhau ≥ 6 giờ, tắt được.
+      1. GitHub tinsoftware/tFolderAudit-releases (public – chỉ chứa bản phát hành, không có mã nguồn)
+      2. GitHub tinsoftware/tFolderAudit (repo mã nguồn – có thể để private)
+      3. https://tinsoftware.net/tFolderAudit-update.json (Worker tinsoftware.net; cùng dạng JSON với GitHub)
   - Cài (bản Windows portable): tải tFolderAudit-win64.zip + tFolderAudit-win64.zip.sha256, so SHA-256,
     giải nén, đổi tên exe đang chạy thành *.old (Windows cho phép), chép file mới vào, chạy lại app.
     Lần mở sau tự xoá *.old. Lỗi giữa chừng → trả lại file cũ.
@@ -15,9 +18,15 @@ uses
   Classes, SysUtils;
 
 const
-  UpdRepo = 'tinsoftware/tFolderAudit';
+  UpdRepo = 'tinsoftware/tFolderAudit-releases';
+  UpdRepoSrc = 'tinsoftware/tFolderAudit';
   UpdApiUrl = 'https://api.github.com/repos/' + UpdRepo + '/releases/latest';
   UpdPageUrl = 'https://github.com/' + UpdRepo + '/releases/latest';
+  { nguồn kiểm tra theo thứ tự ưu tiên – cùng dạng JSON releases/latest của GitHub }
+  UpdSources: array[0..2] of string = (
+    UpdApiUrl,
+    'https://api.github.com/repos/' + UpdRepoSrc + '/releases/latest',
+    'https://tinsoftware.net/tFolderAudit-update.json');
   UpdWinAsset = 'tFolderAudit-win64.zip';
 
 type
@@ -30,15 +39,18 @@ type
     PageUrl: string;
     ZipUrl: string;     // tFolderAudit-win64.zip
     ShaUrl: string;     // tFolderAudit-win64.zip.sha256
-    NoRelease: Boolean; // repo chưa có bản phát hành nào (HTTP 404)
+    NoRelease: Boolean; // không nguồn nào có bản phát hành (HTTP 404)
+    Source: string;     // nguồn đã trả lời
   end;
 
 { so sánh phiên bản dạng 1.2.3 (bỏ chữ v đầu): <0 A cũ hơn B, 0 bằng, >0 A mới hơn }
 function CompareVersions(const A, B: string): Integer;
 { tải URL vào luồng; False + Err khi lỗi mạng / mã HTTP khác 200 }
 function HttpGet(const Url: string; Dest: TStream; out Err: string): Boolean;
-{ hỏi GitHub bản mới nhất }
+{ hỏi bản mới nhất: lần lượt UpdSources, lấy nguồn đầu tiên trả lời được }
 function FetchLatest: TUpdInfo;
+{ hỏi một nguồn }
+function FetchFrom(const Url: string): TUpdInfo;
 { đọc JSON của API releases/latest }
 function ParseRelease(const Json: string): TUpdInfo;
 { tải, kiểm tra SHA-256, giải nén & thay file cạnh exe. Trả về '' nếu xong, ngược lại là thông báo lỗi. }
@@ -216,24 +228,45 @@ begin
   end;
 end;
 
-function FetchLatest: TUpdInfo;
+function FetchFrom(const Url: string): TUpdInfo;
 var
   ms: TStringStream;
   err: string;
 begin
   ms := TStringStream.Create('');
   try
-    if not HttpGet(UpdApiUrl, ms, err) then
+    if not HttpGet(Url, ms, err) then
     begin
       Result := Default(TUpdInfo);
       Result.Error := err;
       Result.NoRelease := Pos('404', err) > 0;
-      Exit;
-    end;
-    Result := ParseRelease(ms.DataString);
+    end
+    else
+      Result := ParseRelease(ms.DataString);
+    Result.Source := Url;
   finally
     ms.Free;
   end;
+end;
+
+function FetchLatest: TUpdInfo;
+var
+  i: Integer;
+  r: TUpdInfo;
+  all404: Boolean;
+begin
+  Result := Default(TUpdInfo);
+  all404 := True;
+  for i := Low(UpdSources) to High(UpdSources) do
+  begin
+    r := FetchFrom(UpdSources[i]);
+    if r.Ok then
+      Exit(r);
+    all404 := all404 and r.NoRelease;
+    if Result.Error = '' then
+      Result := r;   // giữ lỗi của nguồn chính để báo
+  end;
+  Result.NoRelease := all404;
 end;
 
 function ExeDirPath: string;

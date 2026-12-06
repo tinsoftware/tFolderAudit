@@ -8,13 +8,14 @@ Trang giới thiệu: https://tinsoftware.net/app/tfolderaudit (link ngắn `F.t
 ## Tải về & chạy
 
 1. Tải bản phát hành mới nhất (link cố định, không cần đăng nhập):
-   **https://github.com/tinsoftware/tFolderAudit/releases/latest/download/tFolderAudit-win64.zip**
-   (trang phát hành: https://github.com/tinsoftware/tFolderAudit/releases/latest).
+   **https://github.com/tinsoftware/tFolderAudit-releases/releases/latest/download/tFolderAudit-win64.zip**
+   (trang phát hành: https://github.com/tinsoftware/tFolderAudit-releases/releases/latest – repo công khai chỉ chứa bản phát hành).
 2. Bản thử nghiệm theo từng lần đẩy mã: tab **Actions** → lần chạy có dấu ✓ → mục **Artifacts** → **tFolderAudit-win64**
    (cần đăng nhập GitHub; giữ 90 ngày).
 3. Giải nén vào một thư mục bất kỳ (VD `D:\Tools\tFolderAudit` hoặc USB) → chạy **`tFolderAudit.exe`**. Không cần cài.
    Windows SmartScreen có thể hỏi vì file chưa ký số: *More info* → *Run anyway*.
-4. **Tự cập nhật** (Windows): khi mở app (cách lần trước ≥ 6 giờ) app hỏi GitHub có bản mới không (chỉ số phiên bản, không gửi dữ liệu) →
+4. **Tự cập nhật** (Windows): khi mở app (cách lần trước ≥ 6 giờ) app hỏi có bản mới không (chỉ số phiên bản, không gửi dữ liệu) – lần lượt 3 nguồn:
+   GitHub *tFolderAudit-releases* → GitHub *tFolderAudit* → `tinsoftware.net/tFolderAudit-update.json` →
    **tự tải ở nền** (kiểm tra SHA-256, thay file cạnh exe; cài đặt & hồ sơ giữ nguyên) → chờ quét xong →
    hộp đếm ngược 10 giây rồi **tự khởi động lại** (*Khởi động lại ngay* / *Để sau* = dùng bản mới từ lần mở sau).
    Tải lỗi thì hiện hộp thoại ghi chú phát hành (*Mở trang tải* · *Bỏ qua bản này* · *Để sau*). Tắt tự cập nhật ở hộp thoại đó;
@@ -381,7 +382,10 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
   tải `tFolderAudit-win64.zip` ở mục Artifacts.
 - **Phát hành**: đổi `AppVersion` trong `src/tfa_brand.pas` (CI dừng nếu thẻ khác `v` + AppVersion – app tự cập nhật so theo số này), rồi tab **Actions** › *tFolderAudit* › **Run workflow** › nhập
   thẻ (VD `v1.2.3`) – hoặc `git tag v1.2.3 && git push origin v1.2.3` → Actions build, chạy thử và tạo GitHub Release kèm
-  `tFolderAudit-win64.zip` + `tFolderAudit-win64.zip.sha256` (link `releases/latest/download/…` luôn trỏ bản mới nhất).
+  `tFolderAudit-win64.zip` + `tFolderAudit-win64.zip.sha256` (link `releases/latest/download/…` luôn trỏ bản mới nhất)
+  ở **2 nơi**: repo công khai `tinsoftware/tFolderAudit-releases` (cần secret `RELEASE_TOKEN` – fine-grained token chỉ repo đó,
+  *Contents: Read and write*, gia hạn hằng năm; thiếu thì chỉ cảnh báo) và repo này. Nguồn thứ 3
+  `https://tinsoftware.net/tFolderAudit-update.json` do Worker tinsoftware.net tự lấy từ 2 repo trên (cùng dạng JSON GitHub).
   Ghi chú phát hành (Release notes) hiện trong hộp thoại cập nhật của app. Release **chỉ gồm bản Windows**; bản Linux / NAS (SPK)
   chỉ có ở Artifacts của Actions (*tFolderAudit-linux-nas*).
 - Tài nguyên (biểu tượng Lucide, logo, phông) đóng gói sẵn trong `assets/tfa_assets.res`; dựng lại bằng

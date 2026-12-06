@@ -3,13 +3,15 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..4005] of string = (
+  EMB_EN: array[0..4009] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)',
     '                      (default from the profile – normally subtracted so each byte counts once; --units-net)',
     '                      * = mọi thư mục con. VD "Ke toan;Kinh doanh\*;Du an\2026\*"',
     '                      * = every subfolder. E.g. "Accounting;Sales\*;Projects\2026\*"',
+    '                      GitHub tFolderAudit, tinsoftware.net – --source 1|2|3 chỉ hỏi một nguồn',
+    '                      GitHub tFolderAudit, tinsoftware.net in turn – --source 1|2|3 asks one source only',
     '                      Times New Roman, Cambria) · --font-body / --font-head riêng · --font-size <pt>',
     '                      Times New Roman, Cambria) · --font-body / --font-head separately · --font-size <pt>',
     '                      chủ sở hữu file (đọc thêm đĩa – chậm hơn)',
@@ -82,8 +84,8 @@ const
     '  (link – skipped)',
     '  (portable – cạnh file exe)',
     '  (portable – next to the exe file)',
-    '  --check-update      xem có bản mới trên GitHub không (mã thoát 10 = có bản mới)',
-    '  --check-update      check GitHub for a newer version (exit code 10 = update available)',
+    '  --check-update      xem có bản mới không (mã thoát 10 = có bản mới); hỏi lần lượt GitHub tFolderAudit-releases,',
+    '  --check-update      check for a new version (exit code 10 = update available); asks GitHub tFolderAudit-releases,',
     '  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit (giữ logo & tên đơn vị)',
     '  --clean             unbranded report: no tFolderAudit name, logo or footer (keeps your logo & organization)',
     '  --colors <ds>       màu level, VD "1=#FCA5A5;2=#93C5FD;3=#86EFAC"',
@@ -2374,6 +2376,8 @@ const
     'Exceptions & risks: %d (high %d · medium %d · low %d · info %d)',
     'Nguyễn Văn An;Kinh doanh',
     'John Adams;Sales',
+    'Nguồn: ',
+    'Source: ',
     'Ngày báo cáo',
     'Report date',
     'Ngày báo cáo: ',
