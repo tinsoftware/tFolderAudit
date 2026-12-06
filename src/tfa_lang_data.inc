@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..4077] of string = (
+  EMB_EN: array[0..4079] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)',
@@ -3914,9 +3914,11 @@ const
     'Formats',
     'Đọc',
     'Read',
-    'Đọc & chạy',
+    'Đọc & thực thi',
     'Read & execute',
-    'Đọc & chạy + ghi một phần',
+    'Đọc & thực thi + Ghi (không xoá)',
+    'Read & execute + Write (no delete)',
+    'Đọc & thực thi + ghi một phần',
     'Read & execute + partial write',
     'Đọc + Ghi (không xoá)',
     'Read + Write (no Delete)',

@@ -906,7 +906,7 @@ msgstr ""
 msgid "Theo loại file"
 msgstr ""
 
-#: src/tfa_duppanel.pas:448 src/tfa_dupreport.pas:115 src/tfa_dupreport.pas:177 src/tfa_perm.pas:1249
+#: src/tfa_duppanel.pas:448 src/tfa_dupreport.pas:115 src/tfa_dupreport.pas:177 src/tfa_perm.pas:1251
 msgid "Loại"
 msgstr ""
 
@@ -1174,7 +1174,7 @@ msgstr ""
 msgid "</div><div class=\"l\">Dung lượng lãng phí"
 msgstr ""
 
-#: src/tfa_dupreport.pas:91 src/tfa_permrisk.pas:229 src/tfa_permsnap.pas:293
+#: src/tfa_dupreport.pas:91 src/tfa_permrisk.pas:229 src/tfa_permsnap.pas:301
 msgid " thư mục"
 msgstr ""
 
@@ -3618,7 +3618,7 @@ msgstr ""
 msgid "Thư mục sẽ tạo"
 msgstr ""
 
-#: src/tfa_mkpanel.pas:388 src/tfa_pdf.pas:1482 src/tfa_perm.pas:1251 src/tfa_permhtml.pas:217
+#: src/tfa_mkpanel.pas:388 src/tfa_pdf.pas:1482 src/tfa_perm.pas:1253 src/tfa_permhtml.pas:217
 msgid "Ghi chú"
 msgstr ""
 
@@ -3858,7 +3858,7 @@ msgstr ""
 msgid "Ghi"
 msgstr ""
 
-#: src/tfa_pdf.pas:1026 src/tfa_pdf.pas:1040 src/tfa_perm.pas:349
+#: src/tfa_pdf.pas:1026 src/tfa_pdf.pas:1040 src/tfa_perm.pas:351
 msgid "Đọc"
 msgstr ""
 
@@ -4059,170 +4059,174 @@ msgid "Sửa"
 msgstr ""
 
 #: src/tfa_perm.pas:338
-msgid "Đọc & chạy + ghi một phần"
+msgid "Đọc & thực thi + Ghi (không xoá)"
 msgstr ""
 
 #: src/tfa_perm.pas:340
-msgid "Đọc & chạy"
+msgid "Đọc & thực thi + ghi một phần"
 msgstr ""
 
-#: src/tfa_perm.pas:345
-msgid "Đọc + Ghi (không xoá)"
+#: src/tfa_perm.pas:342
+msgid "Đọc & thực thi"
 msgstr ""
 
 #: src/tfa_perm.pas:347
+msgid "Đọc + Ghi (không xoá)"
+msgstr ""
+
+#: src/tfa_perm.pas:349
 msgid "Đọc + ghi một phần"
 msgstr ""
 
-#: src/tfa_perm.pas:352
+#: src/tfa_perm.pas:354
 msgid "Ghi (không đọc)"
 msgstr ""
 
-#: src/tfa_perm.pas:354
+#: src/tfa_perm.pas:356
 msgid "Xem danh sách thư mục"
 msgstr ""
 
-#: src/tfa_perm.pas:356
+#: src/tfa_perm.pas:358
 msgid "Đặc biệt"
 msgstr ""
 
-#: src/tfa_perm.pas:473
+#: src/tfa_perm.pas:475
 msgid "Ngoài phạm vi kiểm tra: "
 msgstr ""
 
-#: src/tfa_perm.pas:475
+#: src/tfa_perm.pas:477
 msgid "thư mục "
 msgstr ""
 
-#: src/tfa_perm.pas:477
+#: src/tfa_perm.pas:479
 msgid "tài khoản "
 msgstr ""
 
-#: src/tfa_perm.pas:588
+#: src/tfa_perm.pas:590
 msgid "  %d thư mục…"
 msgstr ""
 
-#: src/tfa_perm.pas:781
+#: src/tfa_perm.pas:783
 msgid "  %d tài khoản / nhóm trong danh sách quyền"
 msgstr ""
 
-#: src/tfa_perm.pas:792
+#: src/tfa_perm.pas:794
 msgid "áp dụng cho mọi tài khoản đăng nhập – không tính vào từng người"
 msgstr ""
 
-#: src/tfa_perm.pas:798
+#: src/tfa_perm.pas:800
 msgid "SID mồ côi (tài khoản / nhóm đã xoá) – nên gỡ khỏi danh sách quyền"
 msgstr ""
 
-#: src/tfa_perm.pas:816
+#: src/tfa_perm.pas:818
 msgid "nhóm – không đọc được thành viên hoặc nhóm rỗng"
 msgstr ""
 
-#: src/tfa_perm.pas:833
+#: src/tfa_perm.pas:835
 msgid "tài khoản máy tính"
 msgstr ""
 
-#: src/tfa_perm.pas:837
+#: src/tfa_perm.pas:839
 msgid " bị vô hiệu hoá (disabled) – vẫn còn quyền"
 msgstr ""
 
-#: src/tfa_perm.pas:873
+#: src/tfa_perm.pas:875
 msgid "tài khoản"
 msgstr ""
 
-#: src/tfa_perm.pas:1042
+#: src/tfa_perm.pas:1044
 msgid "; bị từ chối một phần: "
 msgstr ""
 
-#: src/tfa_perm.pas:1045
+#: src/tfa_perm.pas:1047
 msgid "; chỉ áp dụng cho chính thư mục này"
 msgstr ""
 
-#: src/tfa_perm.pas:1047
+#: src/tfa_perm.pas:1049
 msgid "; không áp dụng cho file"
 msgstr ""
 
-#: src/tfa_perm.pas:1049
+#: src/tfa_perm.pas:1051
 msgid "; không áp dụng cho thư mục con"
 msgstr ""
 
-#: src/tfa_perm.pas:1054
+#: src/tfa_perm.pas:1056
 msgid "bị từ chối (Deny): "
 msgstr ""
 
-#: src/tfa_perm.pas:1153
+#: src/tfa_perm.pas:1155
 msgid "Đọc danh sách quyền…"
 msgstr ""
 
-#: src/tfa_perm.pas:1156
+#: src/tfa_perm.pas:1158
 msgid "  %d thư mục, %d không đọc được quyền"
 msgstr ""
 
-#: src/tfa_perm.pas:1157
+#: src/tfa_perm.pas:1159
 msgid "Giải tên tài khoản & thành viên nhóm…"
 msgstr ""
 
-#: src/tfa_perm.pas:1170
+#: src/tfa_perm.pas:1172
 msgid "Rà soát ngoại lệ & rủi ro…"
 msgstr ""
 
-#: src/tfa_perm.pas:1248 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:755 src/tfa_permpanel.pas:771
+#: src/tfa_perm.pas:1250 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:755 src/tfa_permpanel.pas:771
 msgid "Tài khoản"
 msgstr ""
 
-#: src/tfa_perm.pas:1248 src/tfa_permexport.pas:125 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:330
+#: src/tfa_perm.pas:1250 src/tfa_permexport.pas:125 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:330
 msgid "Họ tên"
 msgstr ""
 
-#: src/tfa_perm.pas:1248 src/tfa_permexport.pas:126 src/tfa_permhtml.pas:217 src/tfa_permpanel.pas:2358
+#: src/tfa_perm.pas:1250 src/tfa_permexport.pas:126 src/tfa_permhtml.pas:217 src/tfa_permpanel.pas:2358
 msgid "Phòng ban"
 msgstr ""
 
-#: src/tfa_perm.pas:1249
+#: src/tfa_perm.pas:1251
 msgid "Mã quyền (nhóm tự đặt)"
 msgstr ""
 
-#: src/tfa_perm.pas:1249
+#: src/tfa_perm.pas:1251
 msgid "Mã quyền (icacls)"
 msgstr ""
 
-#: src/tfa_perm.pas:1250 src/tfa_permpanel.pas:755 src/tfa_permxlsx.pas:468 src/tfa_permxlsx.pas:538
+#: src/tfa_perm.pas:1252 src/tfa_permpanel.pas:755 src/tfa_permxlsx.pas:468 src/tfa_permxlsx.pas:538
 msgid "Chi tiết"
 msgstr ""
 
-#: src/tfa_perm.pas:1250 src/tfa_permxlsx.pas:547 src/tfa_permxlsx.pas:604
+#: src/tfa_perm.pas:1252 src/tfa_permxlsx.pas:547 src/tfa_permxlsx.pas:604
 msgid "Level nguồn"
 msgstr ""
 
-#: src/tfa_perm.pas:1250 src/tfa_permxlsx.pas:605
+#: src/tfa_perm.pas:1252 src/tfa_permxlsx.pas:605
 msgid "Đặt riêng"
 msgstr ""
 
-#: src/tfa_perm.pas:1251 src/tfa_permxlsx.pas:606
+#: src/tfa_perm.pas:1253 src/tfa_permxlsx.pas:606
 msgid "Qua nhóm"
 msgstr ""
 
-#: src/tfa_perm.pas:1251
+#: src/tfa_perm.pas:1253
 msgid "Dung lượng thư mục (byte)"
 msgstr ""
 
-#: src/tfa_perm.pas:1264 src/tfa_permxlsx.pas:49
+#: src/tfa_perm.pas:1266 src/tfa_permxlsx.pas:49
 msgid "nhóm chung"
 msgstr ""
 
-#: src/tfa_perm.pas:1264 src/tfa_permxlsx.pas:50
+#: src/tfa_perm.pas:1266 src/tfa_permxlsx.pas:50
 msgid "nhóm"
 msgstr ""
 
-#: src/tfa_perm.pas:1265 src/tfa_permxlsx.pas:51
+#: src/tfa_perm.pas:1267 src/tfa_permxlsx.pas:51
 msgid "SID mồ côi"
 msgstr ""
 
-#: src/tfa_perm.pas:1265 src/tfa_permxlsx.pas:53
+#: src/tfa_perm.pas:1267 src/tfa_permxlsx.pas:53
 msgid "người dùng"
 msgstr ""
 
-#: src/tfa_perm.pas:1267 src/tfa_permxlsx.pas:631
+#: src/tfa_perm.pas:1269 src/tfa_permxlsx.pas:631
 msgid "có"
 msgstr ""
 

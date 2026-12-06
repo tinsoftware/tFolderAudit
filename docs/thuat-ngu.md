@@ -10,7 +10,7 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 |---|---|---|
 | Toàn quyền | Full control | |
 | Sửa | Modify | |
-| Đọc & chạy | Read & execute | |
+| Đọc & thực thi | Read & execute | (trước đây ghi "Đọc & chạy") |
 | Xem danh sách thư mục | List folder contents | |
 | Đọc | Read | |
 | Ghi | Write | |

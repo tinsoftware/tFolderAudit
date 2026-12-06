@@ -25,7 +25,7 @@ type
     Pct: Double;               // Size so với tổng
     Readers, Writers: Integer; // số tài khoản (đã mở nhóm) đọc được / ghi được – không tính nhóm chung
     Direct: Integer;           // tài khoản người dùng được cấp trực tiếp tại thư mục
-    Broad: string;             // nhóm chung có quyền, VD "Everyone R · Domain Users RW"
+    Broad: string;             // nhóm chung có quyền, VD "Everyone RX · Domain Users M"
     BroadR, BroadW: Boolean;
     Protected: Boolean;
     RiskHigh, RiskMed, RiskAll: Integer;

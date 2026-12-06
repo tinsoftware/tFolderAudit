@@ -30,7 +30,7 @@ theo cấp cấp quyền, ngoại lệ và so sánh giữa các lần kiểm tra
 | Đường cấp quyền | Access path | VD: Người dùng → nhóm A → nhóm B → thư mục |
 | Chủ sở hữu | Owner | |
 | SID mồ côi | Orphaned / Unresolved SID | Tài khoản đã xoá, còn sót trong ACL (bảng tay đang ghi `?…`) |
-| Kiểu quyền | Access level | Nhóm quyền rút gọn do người dùng định nghĩa (R, RW…) |
+| Mã quyền | Permission code | Mã chuẩn icacls (F, M, RX, R, W) + nhóm mã tự đặt tuỳ chọn |
 | Quyền NTFS chuẩn | Full control · Modify · Read & execute · List folder contents · Read · Write · Special | Tên đúng như tab Security của Windows |
 
 ## 3. Các bảng cấu hình (đi cùng hồ sơ báo cáo)
@@ -47,25 +47,27 @@ theo cấp cấp quyền, ngoại lệ và so sánh giữa các lần kiểm tra
 - **Bổ sung tay / nhập CSV – Excel** (ghi đè hiển thị, thêm ghi chú như "vào làm 04/11/2023", "giống quyền người X").
 - Báo cáo hiện **họ tên**, kèm mã tài khoản nhỏ bên cạnh; tài khoản không giải được tên → *SID mồ côi* (đỏ).
 
-### 3.2 Bảng kiểu quyền (Access level mapping)
+### 3.2 Mã quyền (chuẩn icacls) & nhóm mã tự đặt
 
-> **Cập nhật 06/12/2026 (người dùng chốt):** mã trong ô dùng **chuẩn icacls** – F, M, RX, R, W (ghép `RX,W`), `*` = quyền đặc biệt,
-> ✕ = Deny. Người dùng tự gom thành **nhóm mã tự đặt** (VD `R1 = R / RX`, `RW = M / F`) – tên không trùng mã icacls, chỉ đổi
-> hiển thị; khi xuất chọn chuẩn icacls hoặc nhóm tự đặt, chú giải ghi rõ ánh xạ. Bảng dưới là phân tích ban đầu.
+Mã trong ô theo **chuẩn icacls** (Windows) – tính từ quyền hiệu lực (`src/tfa_permcode.pas`):
 
-Người dùng tự định nghĩa nhãn, màu và luật khớp từ quyền NTFS thật:
+| Mã | Tên | Khớp khi (quyền hiệu lực) |
+|---|---|---|
+| `F` | Toàn quyền (Full control) | đủ mọi quyền, gồm đổi quyền & đổi chủ sở hữu |
+| `M` | Sửa (Modify) | đọc, ghi, xoá |
+| `RX` | Đọc & thực thi (Read & execute) | đọc, mở file, chạy chương trình, duyệt thư mục |
+| `R` | Đọc (Read) | xem nội dung, thuộc tính, quyền |
+| `W` | Ghi (Write) | tạo file / thư mục, ghi nội dung (không xoá) – ghép như icacls: `RX,W`, `R,W` |
+| `*` | quyền đặc biệt (Special permissions) | có thêm quyền ngoài quyền cơ bản, hoặc chỉ áp dụng một phần – xem chi tiết |
+| `✕` | bị từ chối (Deny) | có Deny làm mất quyền |
 
-| Mã | Tên hiển thị | Khớp khi (quyền hiệu lực) | Màu chữ |
-|---|---|---|---|
-| `F` | Toàn quyền | Full control | đậm |
-| `RW` | Đọc ghi | Modify (hoặc Write + Read & execute) | |
-| `R` | Chỉ đọc | Read & execute / Read / List | |
-| `L` | Chỉ xem danh sách | List folder contents (chỉ thư mục này) | nhạt |
-| `RW*` | Đọc ghi (đặc biệt) | Quyền đặc biệt / chỉ một phần (VD chỉ áp dụng file con) | có chú thích |
-| `✕` | Bị từ chối | Có Deny | đỏ |
+**Nhóm mã tự đặt** (Hiển thị › Nhóm mã quyền tự đặt…, CLI `--codes`): người dùng gom mã icacls thành tên dễ đọc,
+VD `R1 = R / RX : Chỉ đọc`, `RW = M / F : Đọc ghi` (chỉ là ví dụ, không cài sẵn). Tên không trùng mã icacls, mỗi mã
+thuộc một nhóm, `*` giữ nguyên. Chỉ đổi hiển thị – kiểm tra & lịch sử luôn dùng mã icacls. Khi xuất chọn **Chuẩn icacls**
+hoặc **Nhóm tự đặt**; chú giải ghi rõ nhóm gồm mã icacls nào, CSV có cả hai cột.
 
-Mặc định theo bảng tay: **R** = Read & execute, **RW** = Modify trở lên. Có thể đổi sang bộ chi tiết (F / M / RX / R / W).
-Quyền lẻ không khớp luật nào → hiện mã gốc + dấu `*` và chú thích ở cuối báo cáo (thay cho `RW*` ghi tay).
+> Phân tích ban đầu (đã thay, 06/12/2026): bảng tay dùng `R` = Read & execute / Read, `RW` = Modify / Full control,
+> `RW*` = quyền đặc biệt. Ảnh chụp lịch sử cũ (`tps 1`) lần so đầu tiên chỉ báo cấp mới / thu hồi.
 
 ### 3.3 Cấp thư mục & màu cấp (Level)
 

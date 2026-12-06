@@ -334,10 +334,12 @@ begin
     Result := _('Sửa')
   else if Has(Mask, MASK_READEXEC) then
   begin
-    if (Mask and MASK_ANYWRITE) <> 0 then
-      Result := _('Đọc & chạy + ghi một phần')
+    if Has(Mask, MASK_WRITE) then
+      Result := _('Đọc & thực thi + Ghi (không xoá)')
+    else if (Mask and MASK_ANYWRITE) <> 0 then
+      Result := _('Đọc & thực thi + ghi một phần')
     else
-      Result := _('Đọc & chạy');
+      Result := _('Đọc & thực thi');
   end
   else if Has(Mask, MASK_READ) then
   begin

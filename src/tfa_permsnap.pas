@@ -191,6 +191,14 @@ begin
   M.Changes[n].NewCode := NewC;
 end;
 
+{ Thêm "tên #1 giá trị" vào danh sách đã sắp xếp; trùng tên (VD "A" và "a" trên Linux/NAS phân biệt hoa thường
+  nhưng khoá so sánh không phân biệt) thì giữ dòng đầu – gán .Values trên danh sách đã sắp xếp sẽ lỗi. }
+procedure PutVal(L: TStringList; const N, V: string);
+begin
+  if L.IndexOfName(N) < 0 then
+    L.Add(N + L.NameValueSeparator + V);
+end;
+
 function AttachPermCompare(M: TPermMatrix; const PrevFile: string): Boolean;
 var
   L, pf, pa, pc: TStringList;   // pf: rel → prot · pa: sid → "acc\tname" · pc: "sid\trel" → code
@@ -232,9 +240,9 @@ begin
       if Length(a) < 2 then
         Continue;
       case a[0] of
-        'F': if Length(a) >= 3 then pf.Values[RelKey(a[1])] := a[2];
-        'A': if Length(a) >= 4 then pa.Values[a[1]] := a[2] + #9 + a[3];
-        'C': if Length(a) >= 4 then pc.Values[a[1] + #9 + RelKey(a[2])] := a[3];
+        'F': if Length(a) >= 3 then PutVal(pf, RelKey(a[1]), a[2]);
+        'A': if Length(a) >= 4 then PutVal(pa, a[1], a[2] + #9 + a[3]);
+        'C': if Length(a) >= 4 then PutVal(pc, a[1] + #9 + RelKey(a[2]), a[3]);
       end;
     end;
     M.CmpHas := True;

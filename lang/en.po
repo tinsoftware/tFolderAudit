@@ -906,7 +906,7 @@ msgstr "Wasted"
 msgid "Theo loại file"
 msgstr "By file type"
 
-#: src/tfa_duppanel.pas:448 src/tfa_dupreport.pas:115 src/tfa_dupreport.pas:177 src/tfa_perm.pas:1249
+#: src/tfa_duppanel.pas:448 src/tfa_dupreport.pas:115 src/tfa_dupreport.pas:177 src/tfa_perm.pas:1251
 msgid "Loại"
 msgstr "Type"
 
@@ -1174,7 +1174,7 @@ msgstr "<section class=\"card warn\"><b>Incomplete result</b> – stopped part-w
 msgid "</div><div class=\"l\">Dung lượng lãng phí"
 msgstr "</div><div class=\"l\">Wasted space"
 
-#: src/tfa_dupreport.pas:91 src/tfa_permrisk.pas:229 src/tfa_permsnap.pas:293
+#: src/tfa_dupreport.pas:91 src/tfa_permrisk.pas:229 src/tfa_permsnap.pas:301
 msgid " thư mục"
 msgstr " folders"
 
@@ -3618,7 +3618,7 @@ msgstr "Paste from Excel (Ctrl+V) or type: one item per line, columns separated 
 msgid "Thư mục sẽ tạo"
 msgstr "Folders to create"
 
-#: src/tfa_mkpanel.pas:388 src/tfa_pdf.pas:1482 src/tfa_perm.pas:1251 src/tfa_permhtml.pas:217
+#: src/tfa_mkpanel.pas:388 src/tfa_pdf.pas:1482 src/tfa_perm.pas:1253 src/tfa_permhtml.pas:217
 msgid "Ghi chú"
 msgstr "Notes"
 
@@ -3858,7 +3858,7 @@ msgstr "By data group – who can write, who can only read"
 msgid "Ghi"
 msgstr "Write"
 
-#: src/tfa_pdf.pas:1026 src/tfa_pdf.pas:1040 src/tfa_perm.pas:349
+#: src/tfa_pdf.pas:1026 src/tfa_pdf.pas:1040 src/tfa_perm.pas:351
 msgid "Đọc"
 msgstr "Read"
 
@@ -4059,170 +4059,174 @@ msgid "Sửa"
 msgstr "Modify"
 
 #: src/tfa_perm.pas:338
-msgid "Đọc & chạy + ghi một phần"
-msgstr "Read & execute + partial write"
+msgid "Đọc & thực thi + Ghi (không xoá)"
+msgstr "Read & execute + Write (no delete)"
 
 #: src/tfa_perm.pas:340
-msgid "Đọc & chạy"
+msgid "Đọc & thực thi + ghi một phần"
+msgstr "Read & execute + partial write"
+
+#: src/tfa_perm.pas:342
+msgid "Đọc & thực thi"
 msgstr "Read & execute"
 
-#: src/tfa_perm.pas:345
+#: src/tfa_perm.pas:347
 msgid "Đọc + Ghi (không xoá)"
 msgstr "Read + Write (no Delete)"
 
-#: src/tfa_perm.pas:347
+#: src/tfa_perm.pas:349
 msgid "Đọc + ghi một phần"
 msgstr "Read + partial write"
 
-#: src/tfa_perm.pas:352
+#: src/tfa_perm.pas:354
 msgid "Ghi (không đọc)"
 msgstr "Write (no Read)"
 
-#: src/tfa_perm.pas:354
+#: src/tfa_perm.pas:356
 msgid "Xem danh sách thư mục"
 msgstr "List folder contents"
 
-#: src/tfa_perm.pas:356
+#: src/tfa_perm.pas:358
 msgid "Đặc biệt"
 msgstr "Special permissions"
 
-#: src/tfa_perm.pas:473
+#: src/tfa_perm.pas:475
 msgid "Ngoài phạm vi kiểm tra: "
 msgstr "Excluded from audit scope: "
 
-#: src/tfa_perm.pas:475
+#: src/tfa_perm.pas:477
 msgid "thư mục "
 msgstr "folders "
 
-#: src/tfa_perm.pas:477
+#: src/tfa_perm.pas:479
 msgid "tài khoản "
 msgstr "accounts "
 
-#: src/tfa_perm.pas:588
+#: src/tfa_perm.pas:590
 msgid "  %d thư mục…"
 msgstr "  %d folders…"
 
-#: src/tfa_perm.pas:781
+#: src/tfa_perm.pas:783
 msgid "  %d tài khoản / nhóm trong danh sách quyền"
 msgstr "  %d accounts / groups in the ACLs"
 
-#: src/tfa_perm.pas:792
+#: src/tfa_perm.pas:794
 msgid "áp dụng cho mọi tài khoản đăng nhập – không tính vào từng người"
 msgstr "applies to every signed-in account – not counted per person"
 
-#: src/tfa_perm.pas:798
+#: src/tfa_perm.pas:800
 msgid "SID mồ côi (tài khoản / nhóm đã xoá) – nên gỡ khỏi danh sách quyền"
 msgstr "Orphaned SID (deleted account / group) – remove it from the ACL"
 
-#: src/tfa_perm.pas:816
+#: src/tfa_perm.pas:818
 msgid "nhóm – không đọc được thành viên hoặc nhóm rỗng"
 msgstr "group – members unreadable or the group is empty"
 
-#: src/tfa_perm.pas:833
+#: src/tfa_perm.pas:835
 msgid "tài khoản máy tính"
 msgstr "computer account"
 
-#: src/tfa_perm.pas:837
+#: src/tfa_perm.pas:839
 msgid " bị vô hiệu hoá (disabled) – vẫn còn quyền"
 msgstr " disabled – still has permissions"
 
-#: src/tfa_perm.pas:873
+#: src/tfa_perm.pas:875
 msgid "tài khoản"
 msgstr "account"
 
-#: src/tfa_perm.pas:1042
+#: src/tfa_perm.pas:1044
 msgid "; bị từ chối một phần: "
 msgstr "; partially denied: "
 
-#: src/tfa_perm.pas:1045
+#: src/tfa_perm.pas:1047
 msgid "; chỉ áp dụng cho chính thư mục này"
 msgstr "; applies to this folder only"
 
-#: src/tfa_perm.pas:1047
+#: src/tfa_perm.pas:1049
 msgid "; không áp dụng cho file"
 msgstr "; does not apply to files"
 
-#: src/tfa_perm.pas:1049
+#: src/tfa_perm.pas:1051
 msgid "; không áp dụng cho thư mục con"
 msgstr "; does not apply to subfolders"
 
-#: src/tfa_perm.pas:1054
+#: src/tfa_perm.pas:1056
 msgid "bị từ chối (Deny): "
 msgstr "denied (Deny): "
 
-#: src/tfa_perm.pas:1153
+#: src/tfa_perm.pas:1155
 msgid "Đọc danh sách quyền…"
 msgstr "Reading ACLs…"
 
-#: src/tfa_perm.pas:1156
+#: src/tfa_perm.pas:1158
 msgid "  %d thư mục, %d không đọc được quyền"
 msgstr "  %d folders, %d with unreadable permissions"
 
-#: src/tfa_perm.pas:1157
+#: src/tfa_perm.pas:1159
 msgid "Giải tên tài khoản & thành viên nhóm…"
 msgstr "Resolving account names & group membership…"
 
-#: src/tfa_perm.pas:1170
+#: src/tfa_perm.pas:1172
 msgid "Rà soát ngoại lệ & rủi ro…"
 msgstr "Reviewing exceptions & risks…"
 
-#: src/tfa_perm.pas:1248 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:755 src/tfa_permpanel.pas:771
+#: src/tfa_perm.pas:1250 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:755 src/tfa_permpanel.pas:771
 msgid "Tài khoản"
 msgstr "Account"
 
-#: src/tfa_perm.pas:1248 src/tfa_permexport.pas:125 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:330
+#: src/tfa_perm.pas:1250 src/tfa_permexport.pas:125 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:330
 msgid "Họ tên"
 msgstr "Full name"
 
-#: src/tfa_perm.pas:1248 src/tfa_permexport.pas:126 src/tfa_permhtml.pas:217 src/tfa_permpanel.pas:2358
+#: src/tfa_perm.pas:1250 src/tfa_permexport.pas:126 src/tfa_permhtml.pas:217 src/tfa_permpanel.pas:2358
 msgid "Phòng ban"
 msgstr "Department"
 
-#: src/tfa_perm.pas:1249
+#: src/tfa_perm.pas:1251
 msgid "Mã quyền (nhóm tự đặt)"
 msgstr "Permission code (custom group)"
 
-#: src/tfa_perm.pas:1249
+#: src/tfa_perm.pas:1251
 msgid "Mã quyền (icacls)"
 msgstr "Permission code (icacls)"
 
-#: src/tfa_perm.pas:1250 src/tfa_permpanel.pas:755 src/tfa_permxlsx.pas:468 src/tfa_permxlsx.pas:538
+#: src/tfa_perm.pas:1252 src/tfa_permpanel.pas:755 src/tfa_permxlsx.pas:468 src/tfa_permxlsx.pas:538
 msgid "Chi tiết"
 msgstr "Details"
 
-#: src/tfa_perm.pas:1250 src/tfa_permxlsx.pas:547 src/tfa_permxlsx.pas:604
+#: src/tfa_perm.pas:1252 src/tfa_permxlsx.pas:547 src/tfa_permxlsx.pas:604
 msgid "Level nguồn"
 msgstr "Source level"
 
-#: src/tfa_perm.pas:1250 src/tfa_permxlsx.pas:605
+#: src/tfa_perm.pas:1252 src/tfa_permxlsx.pas:605
 msgid "Đặt riêng"
 msgstr "Explicit"
 
-#: src/tfa_perm.pas:1251 src/tfa_permxlsx.pas:606
+#: src/tfa_perm.pas:1253 src/tfa_permxlsx.pas:606
 msgid "Qua nhóm"
 msgstr "Via group"
 
-#: src/tfa_perm.pas:1251
+#: src/tfa_perm.pas:1253
 msgid "Dung lượng thư mục (byte)"
 msgstr "Folder size (bytes)"
 
-#: src/tfa_perm.pas:1264 src/tfa_permxlsx.pas:49
+#: src/tfa_perm.pas:1266 src/tfa_permxlsx.pas:49
 msgid "nhóm chung"
 msgstr "broad group"
 
-#: src/tfa_perm.pas:1264 src/tfa_permxlsx.pas:50
+#: src/tfa_perm.pas:1266 src/tfa_permxlsx.pas:50
 msgid "nhóm"
 msgstr "group"
 
-#: src/tfa_perm.pas:1265 src/tfa_permxlsx.pas:51
+#: src/tfa_perm.pas:1267 src/tfa_permxlsx.pas:51
 msgid "SID mồ côi"
 msgstr "orphaned SID"
 
-#: src/tfa_perm.pas:1265 src/tfa_permxlsx.pas:53
+#: src/tfa_perm.pas:1267 src/tfa_permxlsx.pas:53
 msgid "người dùng"
 msgstr "user"
 
-#: src/tfa_perm.pas:1267 src/tfa_permxlsx.pas:631
+#: src/tfa_perm.pas:1269 src/tfa_permxlsx.pas:631
 msgid "có"
 msgstr "yes"
 
@@ -8346,6 +8350,12 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 
 #~ msgid "Đã xuất:"
 #~ msgstr "Exported:"
+
+#~ msgid "Đọc & chạy"
+#~ msgstr "Read & execute"
+
+#~ msgid "Đọc & chạy + ghi một phần"
+#~ msgstr "Read & execute + partial write"
 
 #~ msgid "đọc & ghi (Sửa, Toàn quyền)"
 #~ msgstr "read & write (Modify, Full control)"
