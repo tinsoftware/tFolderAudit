@@ -158,8 +158,15 @@ jobs:
           $csv = Get-Content out/perm.csv -Encoding utf8
           $csv | Select-Object -First 60
           if (-not ($csv -match 'tfa_nva')) { throw 'Ma trận thiếu tfa_nva (mở nhóm cục bộ)' }
-          if (-not ($csv -match 'Quý 1.*tfa_ttb.*RW')) { throw 'Thiếu quyền kế thừa RW ở Quý 1' }
-          if (-not ($csv -match 'Chung;2;[^;]*tfa_nva;.*RW\*')) { throw 'Thiếu RW* (Deny một phần) ở Chung' }
+          if (-not ($csv -match 'Quý 1;4;[^;]*tfa_ttb;.*;M;')) { throw 'Thiếu quyền kế thừa M (icacls) ở Quý 1' }
+          if (-not ($csv -match 'Chung;2;[^;]*tfa_nva;.*;RX,W;')) { throw 'Thiếu RX,W (Deny xoá) ở Chung' }
+          # nhóm mã tự đặt: cột riêng + chú giải ánh xạ
+          ./bin/tFolderAudit-cli.exe --perm out/PQ --depth 4 --csv out/perm_g.csv --html "out/perm_g.html" --codes "R1=R/RX:Chỉ đọc;RW=M/F:Đọc ghi"
+          if ($LASTEXITCODE -ne 0) { throw "--codes mã thoát $LASTEXITCODE" }
+          $g = Get-Content out/perm_g.csv -Encoding utf8
+          if (-not ($g[0] -match 'nhóm tự đặt')) { throw 'CSV thiếu cột Mã quyền (nhóm tự đặt)' }
+          if (-not ($g -match 'Quý 1;4;[^;]*tfa_ttb;.*;RW;M;')) { throw 'Nhóm RW chưa ánh xạ M ở Quý 1' }
+          if (-not ((Get-Content out/perm_g.html -Raw -Encoding utf8) -match 'R1')) { throw 'HTML thiếu chú giải nhóm R1' }
           # Excel: giải nén kiểm tra cấu trúc + nội dung
           Copy-Item out/perm_PQ.xlsx out/perm_xlsx.zip
           Expand-Archive out/perm_xlsx.zip out/perm_xlsx -Force
@@ -169,7 +176,7 @@ jobs:
           [xml](Get-Content -LiteralPath out/perm_xlsx/xl/worksheets/sheet1.xml -Raw -Encoding utf8) | Out-Null
           [xml](Get-Content -LiteralPath out/perm_xlsx/xl/styles.xml -Raw -Encoding utf8) | Out-Null
           $x = Get-Content -LiteralPath out/perm_xlsx/xl/worksheets/sheet1.xml -Raw -Encoding utf8
-          if ($x -notmatch 'tfa_nva' -or $x -notmatch 'Quý 1' -or $x -notmatch 'superscript|RW\*') { throw 'Sheet Ma trận thiếu nội dung' }
+          if ($x -notmatch 'tfa_nva' -or $x -notmatch 'Quý 1' -or $x -notmatch 'superscript|\*') { throw 'Sheet Ma trận thiếu nội dung' }
           Remove-Item out/perm_xlsx, out/perm_xlsx.zip -Recurse -Force
           # họ tên tài khoản cục bộ (NetUserGetInfo) + ngoại lệ & rủi ro
           if (-not ($csv -match 'Nguyen Van A')) { throw 'Thiếu họ tên tài khoản cục bộ (NetUserGetInfo)' }
