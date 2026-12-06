@@ -14,6 +14,11 @@ on:
         description: 'Tạo GitHub Release với thẻ (VD v1.0.0) – để trống nếu chỉ build'
         required: false
         default: ''
+      source_release:
+        description: 'Tạo thêm Release ở repo mã nguồn tFolderAudit (nguồn cập nhật dự phòng 2) – mặc định không'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write   # tạo GitHub Release khi đẩy thẻ v*
@@ -467,8 +472,9 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Không đẩy được bản phát hành sang $repo – kiểm tra TFA_GH_TOKEN (bị thu hồi? thiếu quyền Contents: write?)" }
           }
 
+      # mặc định chỉ phát hành ở tFolderAudit-releases; repo mã nguồn chỉ khi tích source_release (hoặc đẩy thẻ v* ở đây)
       - name: GitHub Release – tFolderAudit (repo này)
-        if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
+        if: startsWith(github.ref, 'refs/tags/v') || (inputs.release != '' && inputs.source_release)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -9,7 +9,7 @@ interface
 const
   AppName      = 'tFolderAudit';
   AppNameRest  = 'FolderAudit';            // phần sau chữ "t" (màu xanh #3d9bff)
-  AppVersion   = '1.0.1';
+  AppVersion   = '1.0.2';
   AppTagline   = 'Dung lượng & phân quyền thư mục';
   AppTaglineFull = 'tFolderAudit – Báo cáo dung lượng & phân quyền ổ đĩa, thư mục';
   Developer    = 'tinsoftware';
