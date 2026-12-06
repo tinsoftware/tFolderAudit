@@ -880,7 +880,7 @@ begin
   ChkUnitsNet := TCheckBox.Create(Self);
   ChkUnitsNet.Parent := UnitsBar;
   ChkUnitsNet.Caption := _('Trừ nhóm con khỏi nhóm cha');
-  ChkUnitsNet.Hint := _('Có nhóm dữ liệu nằm trong nhóm dữ liệu khác (VD HR và HR\Đăng ký SP).') + LineEnding +
+  ChkUnitsNet.Hint := _('Có nhóm dữ liệu nằm trong nhóm dữ liệu khác (VD Kế toán và Kế toán\Hoá đơn).') + LineEnding +
     _('Bật: dung lượng nhóm cha không gồm phần của nhóm con – mỗi byte chỉ tính một lần, tổng các dòng = 100%.') + LineEnding +
     _('Tắt: nhóm cha tính cả thư mục (như Properties của Windows); nhóm con không cộng trùng khi gom nhóm.');
   ChkUnitsNet.ShowHint := True;

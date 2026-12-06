@@ -47,7 +47,7 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - **Nhóm dữ liệu** (phòng ban, dự án…): chọn thư mục ở bất kỳ cấp nào làm "khoá" của báo cáo – VD thư mục gốc có
   `A` (`A1`, `A2`, `A3`), `B`, `C` thì khai `A\*;B;C` → báo cáo 5 nhóm dữ liệu A1, A2, A3, B, C (+ dòng *Phần còn lại* để tổng = 100%).
   Chuột phải thư mục › *Đặt làm nhóm dữ liệu* / *Đặt các thư mục con làm nhóm dữ liệu*; xem trước ở thẻ **Nhóm dữ liệu**.
-  **Nhóm dữ liệu lồng nhau** (VD chọn cả `HR` và `HR\7.Dang Ky San Pham`): tự nhận diện, mặc định **trừ dung lượng nhóm con
+  **Nhóm dữ liệu lồng nhau** (VD chọn cả `Ke toan` và `Ke toan\Hoa don`): tự nhận diện, mặc định **trừ dung lượng nhóm con
   khỏi nhóm cha** – mỗi byte chỉ tính cho một nhóm dữ liệu, tổng các dòng = 100% (ghi chú "không gồm / đã trừ khỏi" trên báo cáo,
   nhóm, bảng chéo, so sánh đều nhất quán). Bỏ chọn *Trừ nhóm con khỏi nhóm cha* (thẻ Nhóm dữ liệu / hồ sơ, `--units-gross`)
   để nhóm cha tính cả thư mục như Properties của Windows.

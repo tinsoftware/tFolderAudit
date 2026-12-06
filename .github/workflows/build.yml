@@ -123,15 +123,15 @@ jobs:
           if ($u -notmatch 'Khối Văn phòng' -or $u -notmatch 'So với lần trước') { throw 'CSV nhóm dữ liệu thiếu nhóm / cột so sánh' }
           $h = Get-Content out/ss2.html -Encoding utf8 | Out-String
           if ($h -notmatch 'Khối Văn phòng') { throw 'HTML thiếu bảng khối' }
-          # nhóm dữ liệu lồng nhau (HR chứa HR\DKSP): mặc định trừ nhóm con khỏi nhóm cha; --units-gross thì không
-          New-Item -ItemType Directory -Force out/LN/HR/DKSP | Out-Null
-          fsutil file createnew out/LN/HR/a.bin 3000000 | Out-Null
-          fsutil file createnew out/LN/HR/DKSP/b.bin 2000000 | Out-Null
-          ./bin/tFolderAudit-cli.exe --scan out/LN --units "HR;HR\DKSP" --csv out/ln.csv --no-history | Out-Null
+          # nhóm dữ liệu lồng nhau (KeToan chứa KeToan\HoaDon): mặc định trừ nhóm con khỏi nhóm cha; --units-gross thì không
+          New-Item -ItemType Directory -Force out/LN/KeToan/HoaDon | Out-Null
+          fsutil file createnew out/LN/KeToan/a.bin 3000000 | Out-Null
+          fsutil file createnew out/LN/KeToan/HoaDon/b.bin 2000000 | Out-Null
+          ./bin/tFolderAudit-cli.exe --scan out/LN --units "KeToan;KeToan\HoaDon" --csv out/ln.csv --no-history | Out-Null
           $u = Get-Content out/ln_units.csv -Encoding utf8
-          if (-not ($u -match '^HR;[^;]*;[^;]*;[^;]*;3000000;')) { throw "Nhóm cha chưa trừ nhóm con: $u" }
-          ./bin/tFolderAudit-cli.exe --scan out/LN --units "HR;HR\DKSP" --units-gross --csv out/ln2.csv --no-history | Out-Null
-          if (-not ((Get-Content out/ln2_units.csv -Encoding utf8) -match '^HR;[^;]*;[^;]*;[^;]*;5000000;')) { throw '--units-gross phải tính cả thư mục' }
+          if (-not ($u -match '^KeToan;[^;]*;[^;]*;[^;]*;3000000;')) { throw "Nhóm cha chưa trừ nhóm con: $u" }
+          ./bin/tFolderAudit-cli.exe --scan out/LN --units "KeToan;KeToan\HoaDon" --units-gross --csv out/ln2.csv --no-history | Out-Null
+          if (-not ((Get-Content out/ln2_units.csv -Encoding utf8) -match '^KeToan;[^;]*;[^;]*;[^;]*;5000000;')) { throw '--units-gross phải tính cả thư mục' }
           # bản giao diện cũng chạy được chế độ dòng lệnh
           $p = Start-Process ./bin/tFolderAudit.exe -ArgumentList '--scan', 'C:\Windows\Fonts', '--html', 'out/gui-cli.html' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "GUI --scan mã thoát $($p.ExitCode)" }

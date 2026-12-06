@@ -6,7 +6,7 @@
 
 ## 1. Bài toán (từ bảng Excel hiện tại)
 
-Bảng tay đang làm: gốc `Share Department\Kế hoạch Cung ứng\Sourcing` → hàng là **người dùng** (mã tài khoản + họ tên),
+Bảng tay đang làm: gốc `Phong ban\Ke hoach\Du an A` → hàng là **người dùng** (mã tài khoản + họ tên),
 cột là **thư mục** chia theo **Level 1 / 2 / 3**, ô ghi **R** (chỉ đọc) / **RW** (đọc ghi), có ghi chú `RW*`, tên chưa rõ `?…`,
 dòng tô vàng = người mới / thay đổi kèm ngày. Nhược điểm: gõ tay, dễ lệch với quyền thật trên máy chủ, không biết quyền
 đến từ đâu (trực tiếp hay qua nhóm, cấp ở thư mục nào), không phát hiện quyền thừa.
@@ -75,7 +75,7 @@ Quyền lẻ không khớp luật nào → hiện mã gốc + dấu `*` và chú
 
 ### 3.4 Phạm vi xem (Scope) – chọn tới level nào tuỳ thư mục
 
-- Độ sâu mặc định cho cả báo cáo (VD 2 cấp) + **ghi đè từng nhánh** (VD riêng `Sourcing\4. COA` mở tới cấp 3).
+- Độ sâu mặc định cho cả báo cáo (VD 2 cấp) + **ghi đè từng nhánh** (VD riêng `Du an A\4. Ho so` mở tới cấp 3).
 - Chọn bằng cây thư mục có ô tích (giống bảng tay: cột Level 2 là thư mục chính, hàng Level 3 "Bao gồm" tự liệt kê
   thư mục con – tool sinh tự động từ tên thư mục con).
 - Tuỳ chọn **chỉ hiện thư mục có quyền khác thư mục cha** (thư mục tắt kế thừa hoặc có quyền cấp thêm) – rút gọn ma trận lớn.

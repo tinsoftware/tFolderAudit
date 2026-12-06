@@ -2335,7 +2335,7 @@ msgid "Trừ nhóm con khỏi nhóm cha"
 msgstr ""
 
 #: src/tfa_main.pas:883
-msgid "Có nhóm dữ liệu nằm trong nhóm dữ liệu khác (VD HR và HR\\Đăng ký SP)."
+msgid "Có nhóm dữ liệu nằm trong nhóm dữ liệu khác (VD Kế toán và Kế toán\\Hoá đơn)."
 msgstr ""
 
 #: src/tfa_main.pas:884
@@ -5697,7 +5697,7 @@ msgid "Dữ liệu không thuộc nhóm dữ liệu nào – để tổng các d
 msgstr ""
 
 #: src/tfa_profileform.pas:335
-msgid "Trừ nhóm con khỏi nhóm cha (VD HR và HR\\Đăng ký SP)"
+msgid "Trừ nhóm con khỏi nhóm cha (VD Kế toán và Kế toán\\Hoá đơn)"
 msgstr ""
 
 #: src/tfa_profileform.pas:336

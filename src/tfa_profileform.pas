@@ -332,7 +332,7 @@ begin
   ChkUnitsRest.Hint := _('Dữ liệu không thuộc nhóm dữ liệu nào – để tổng các dòng = 100%');
   ChkUnitsRest.ShowHint := True;
   Inc(y, S(34));
-  ChkUnitsNet := Chk(_('Trừ nhóm con khỏi nhóm cha (VD HR và HR\Đăng ký SP)'), x0, y);
+  ChkUnitsNet := Chk(_('Trừ nhóm con khỏi nhóm cha (VD Kế toán và Kế toán\Hoá đơn)'), x0, y);
   ChkUnitsNet.Hint := _('Bật: mỗi byte chỉ tính cho một nhóm dữ liệu – tổng các dòng = 100%. Tắt: nhóm cha tính cả thư mục như Properties của Windows.');
   ChkUnitsNet.ShowHint := True;
   Inc(y, S(30));

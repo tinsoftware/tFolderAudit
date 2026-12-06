@@ -2335,8 +2335,8 @@ msgid "Trừ nhóm con khỏi nhóm cha"
 msgstr "Exclude nested groups from parent"
 
 #: src/tfa_main.pas:883
-msgid "Có nhóm dữ liệu nằm trong nhóm dữ liệu khác (VD HR và HR\\Đăng ký SP)."
-msgstr "Some data groups are inside other data groups (e.g. HR and HR\\Product Registration)."
+msgid "Có nhóm dữ liệu nằm trong nhóm dữ liệu khác (VD Kế toán và Kế toán\\Hoá đơn)."
+msgstr "Some data groups are inside other data groups (e.g. Accounting and Accounting\\Invoices)."
 
 #: src/tfa_main.pas:884
 msgid "Bật: dung lượng nhóm cha không gồm phần của nhóm con – mỗi byte chỉ tính một lần, tổng các dòng = 100%."
@@ -5699,8 +5699,8 @@ msgid "Dữ liệu không thuộc nhóm dữ liệu nào – để tổng các d
 msgstr "Data not in any data group – so the rows add up to 100%"
 
 #: src/tfa_profileform.pas:335
-msgid "Trừ nhóm con khỏi nhóm cha (VD HR và HR\\Đăng ký SP)"
-msgstr "Exclude nested groups from parent (e.g. HR and HR\\Product Registration)"
+msgid "Trừ nhóm con khỏi nhóm cha (VD Kế toán và Kế toán\\Hoá đơn)"
+msgstr "Exclude nested groups from parent (e.g. Accounting and Accounting\\Invoices)"
 
 #: src/tfa_profileform.pas:336
 msgid "Bật: mỗi byte chỉ tính cho một nhóm dữ liệu – tổng các dòng = 100%. Tắt: nhóm cha tính cả thư mục như Properties của Windows."

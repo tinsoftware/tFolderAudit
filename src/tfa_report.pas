@@ -188,7 +188,7 @@ function BuildUnitSpec(const Map: TUnitMapArray): string;
 function UnitLabel(const U: TUnitRow): string;
 { gom các nhóm dữ liệu cùng nhóm (không cộng trùng nhóm dữ liệu lồng nhau); rỗng nếu không nhóm dữ liệu nào có nhóm }
 function ComputeUnitGroups(const U: TUnitRowArray; RootSize: Int64): TUnitRowArray;
-{ NetNested: nhóm dữ liệu chứa nhóm dữ liệu khác (VD HR và HR\Đăng ký SP) thì trừ phần nhóm con khỏi nhóm cha →
+{ NetNested: nhóm dữ liệu chứa nhóm dữ liệu khác (VD Kế toán và Kế toán\Hoá đơn) thì trừ phần nhóm con khỏi nhóm cha →
   mỗi byte chỉ tính cho một nhóm dữ liệu, tổng các dòng (kèm "Phần còn lại") = 100% }
 function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldCutoff: TDateTime;
   NetNested: Boolean = True): TUnitRowArray;
