@@ -27,7 +27,8 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | quyền hiệu lực | effective access | Windows: "Effective Access" |
 | sai thứ tự chuẩn | non-canonical ACL order | Windows: "permissions are incorrectly ordered" |
 | SID mồ côi | orphaned SID | SID không phân giải được (tài khoản đã xoá) |
-| tài khoản đã khoá | disabled account | UF_ACCOUNTDISABLE |
+| tài khoản bị vô hiệu hoá | disabled account | UF_ACCOUNTDISABLE. **Không** gọi "bị khoá" – *bị khoá (locked out)* là khoá tạm do nhập sai mật khẩu, khác hẳn |
+| (file) đang khoá | locked (file) | file đang bị chương trình khác mở / khoá |
 | nhóm chung | broad group | Everyone, Authenticated Users, Users, Domain Users |
 | nhóm lồng nhau | nested group | |
 | cấp quyền trực tiếp cho người dùng | permission assigned directly to a user | trái AGDLP |
@@ -64,16 +65,19 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | file tạm & nhật ký | temporary & log files | |
 | nén & sao lưu | archives & backups | |
 | phần còn lại | remainder | dữ liệu ngoài các nhóm dữ liệu |
-| nhóm dữ liệu lồng nhau / trừ nhóm con khỏi nhóm cha | nested unit / exclude nested units from parent | |
+| nhóm dữ liệu lồng nhau / trừ nhóm con khỏi nhóm cha | nested data group / exclude nested groups from parent | |
+| kích thước cụm (cụm) | cluster size | NTFS allocation unit |
+| bản đồ dung lượng | storage map (treemap) | |
+| trùng lặp / nhóm trùng / bản thừa / bản giữ lại | duplicates / duplicate group / extra copy / kept copy | |
 
 ## Báo cáo
 
-| Tiếng Việt | English |
-|---|---|
-| hồ sơ báo cáo | report profile |
-| nhóm dữ liệu | reporting unit |
+| Tiếng Việt | English | Ghi chú |
+|---|---|---|
+| hồ sơ báo cáo | report profile | |
+| nhóm dữ liệu | data group | thư mục làm "khoá" của báo cáo (phòng ban, dự án…); trước đây gọi "đơn vị báo cáo" – không dùng nữa |
 | phòng ban | department |
-| khối | division |
+| khối | division | gom nhiều nhóm dữ liệu (VD Khối Văn phòng); cột "Khối" trong bảng ánh xạ |
 | phân tích nhiều chiều / bảng chéo | cross-tab analysis / cross-tab |
 | nhận xét & khuyến nghị | findings & recommendations |
 | so sánh với lần quét trước | comparison with previous scan |
@@ -84,7 +88,7 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | ngày báo cáo | report date |
 | kính gửi | to (attention) |
 | mức độ mật: Nội bộ / Hạn chế / Mật | classification: Internal / Restricted / Confidential |
-| nhóm dữ liệu (tổ chức) | organization |
+| đơn vị (tổ chức, ghi trên báo cáo) | organization | ngữ cảnh `@org` – "đơn vị" chỉ còn nghĩa *tổ chức* và *đơn vị đo* |
 | người lập | prepared by |
 | chân trang | footer |
 | ẩn thông tin kỹ thuật | hide technical details |
@@ -95,4 +99,20 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 - Tiếng Việt: `1.234,56 GB`, `03/12/2026 10:04`.
 - Tiếng Anh: `1,234.56 GB`, ngày **ISO 8601** `2026-12-03 10:04` (không nhầm tháng/ngày giữa Mỹ và Anh); kiểu ngày
   đầy đủ `December 3, 2026`.
-- Nhóm dữ liệu dung lượng: B, KB, MB, GB, TB (cơ số 1024, như Windows Explorer).
+- Đơn vị dung lượng: B, KB, MB, GB, TB (cơ số 1024, như Windows Explorer).
+
+## Chữ ngắn nhiều nghĩa – dùng ngữ cảnh
+
+Bộ dịch tra theo nguyên chữ nguồn, nên một chữ ngắn dùng ở hai nghĩa sẽ ra **cùng một** bản dịch. Khi đó viết
+`_('@ngữcảnh|Chữ')` (kiểu `pgettext`; chưa dịch thì tự bỏ tiền tố) để dịch riêng:
+
+| Nguồn | Ngữ cảnh | English |
+|---|---|---|
+| Nhóm | (không) – nhóm tài khoản / nhóm trùng | Group |
+| Nhóm | `@cat` – nhóm file, nhóm phát hiện | Category |
+| Sửa | (không) – quyền NTFS | Modify |
+| Sửa | `@edit` – nút sửa | Edit |
+| Đơn vị | `@org` – tổ chức | Organization |
+| Ổ đĩa | `@row` – một dòng / một ổ | Drive |
+| Thay đổi | `@tab` – tên thẻ / sheet | Changes |
+

@@ -782,7 +782,7 @@ begin
     end;
     for i := 0 to High(M.Rows) do
       if (M.Rows[i].Kind = rkUser) and M.Rows[i].Info.Disabled then
-        M.Rows[i].Note := Trim(M.Rows[i].Note + _(' đã khoá (disabled) – vẫn còn quyền'));
+        M.Rows[i].Note := Trim(M.Rows[i].Note + _(' bị vô hiệu hoá (disabled) – vẫn còn quyền'));
   finally
     sids.Free;
     users.Free;

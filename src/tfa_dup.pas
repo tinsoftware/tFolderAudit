@@ -5,7 +5,7 @@
     3. mã băm toàn bộ xxHash64 (có bộ nhớ đệm theo đường dẫn + kích thước + ngày sửa).
   Hard link (cùng File ID) là MỘT file – không tính trùng. File chỉ có trên mây (OneDrive / SharePoint chưa tải về –
   cờ offline / recall) bỏ qua để không kéo dữ liệu về. File hệ thống bỏ qua.
-  Nhóm dữ liệu này CHỈ ĐỌC; xử lý file (cách ly, Thùng rác, hard link, xoá) ở tfa_dupact. }
+  Unit này CHỈ ĐỌC; xử lý file (cách ly, Thùng rác, hard link, xoá) ở tfa_dupact. }
 unit tfa_dup;
 
 {$mode objfpc}{$H+}

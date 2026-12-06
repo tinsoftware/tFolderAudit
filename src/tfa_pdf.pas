@@ -10,7 +10,7 @@ uses
   Classes, SysUtils, tfa_report, tfa_profiles, tfa_viewtable;
 
 type
-  { bản xem trước: các lệnh vẽ của từng trang (nhóm dữ liệu mm, gốc trên-trái) – khung xem trước vẽ lại lên màn hình }
+  { bản xem trước: các lệnh vẽ của từng trang (đơn vị mm, gốc trên-trái) – khung xem trước vẽ lại lên màn hình }
   TPvKind = (pvText, pvBox, pvFrame, pvLine, pvImage);
   TPvOp = record
     Kind: TPvKind;
@@ -439,7 +439,7 @@ function TPdfOut.TW(const S: string; F: TFontKind; Size: Double): Double;
 begin
   if S = '' then
     Exit(0);
-  // TextWidth(…, 0) trả về nhóm dữ liệu font (không cần danh sách phông chung) → đổi sang mm
+  // TextWidth(…, 0) trả về đơn vị font (không cần danh sách phông chung) → đổi sang mm
   // PDF chỉ nhận cỡ chữ nguyên (SetFont làm tròn) → đo theo đúng cỡ đó
   Result := FontMeas[F].TextWidth(S, 0) * Max(1, Round(Size * CurK)) / FontMeas[F].FontData.Head.UnitsPerEm * PtToMm;
 end;
@@ -1402,7 +1402,7 @@ begin
       Box(x, Y, ML + CW - x, 5, $CBD5E1);
     Y := Y + 8;
     CurTableTitle := _('Theo nhóm file');
-    cols := MkCols([_('Nhóm'), _('Số file'), _('Dung lượng'), _('Tỷ trọng'), ''], [30, 14, 16, 12, 28],
+    cols := MkCols([_('@cat|Nhóm'), _('Số file'), _('Dung lượng'), _('Tỷ trọng'), ''], [30, 14, 16, 12, 28],
       [False, True, True, True, False], CW);
     TableHead(cols);
     for i := 0 to Min(High(R.Cats), 9) do
@@ -1410,7 +1410,7 @@ begin
         FmtPct(R.Cats[i].Pct), ''], Odd(i), 4, R.Cats[i].Pct, PdfPalette[i]);
     Heading(_('Đuôi file chiếm nhiều nhất'));
     CurTableTitle := _('Đuôi file');
-    cols := MkCols([_('Đuôi'), _('Nhóm'), _('Số file'), _('Dung lượng'), _('Tỷ trọng'), ''], [16, 22, 14, 16, 12, 22],
+    cols := MkCols([_('Đuôi'), _('@cat|Nhóm'), _('Số file'), _('Dung lượng'), _('Tỷ trọng'), ''], [16, 22, 14, 16, 12, 22],
       [False, False, True, True, True, False], CW);
     TableHead(cols);
     for i := 0 to Min(High(R.Types), Max(1, R.P.TopTypes) - 1) do

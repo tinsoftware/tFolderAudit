@@ -660,14 +660,14 @@ begin
     if R.P.SecTypes and (Length(R.Cats) > 0) then
     begin
       A(_('<section class="card"><h2>Theo nhóm & loại file</h2><div class="two">') + Donut(R.Cats, 10) +
-        '<div class="tw"><table><thead><tr>' + Th(_('Nhóm')) + Th(_('Số file'), True) + Th(_('Dung lượng'), True) + Th(_('Tỷ trọng'), True) +
+        '<div class="tw"><table><thead><tr>' + Th(_('@cat|Nhóm')) + Th(_('Số file'), True) + Th(_('Dung lượng'), True) + Th(_('Tỷ trọng'), True) +
         '</tr></thead><tbody>');
       for i := 0 to Min(High(R.Cats), 9) do
         A('<tr><td><span class="dot" style="background:' + ChartColor(i) + '"></span>' + HtmlEsc(R.Cats[i].Caption) +
           '</td><td class="n">' + FmtInt(R.Cats[i].Count) + '</td><td class="n">' + FmtSize(R.Cats[i].Size) +
           '</td><td class="n">' + FmtPct(R.Cats[i].Pct) + '</td></tr>');
       A('</tbody></table></div></div>');
-      A(_('<h2 style="margin-top:18px">Đuôi file chiếm nhiều nhất</h2><div class="tw"><table><thead><tr>') + Th(_('Đuôi')) + Th(_('Nhóm')) +
+      A(_('<h2 style="margin-top:18px">Đuôi file chiếm nhiều nhất</h2><div class="tw"><table><thead><tr>') + Th(_('Đuôi')) + Th(_('@cat|Nhóm')) +
         Th(_('Số file'), True) + Th(_('Dung lượng'), True) + Th(_('Tỷ trọng'), True) + '<th class="w"></th></tr></thead><tbody>');
       for i := 0 to Min(High(R.Types), Max(1, R.P.TopTypes) - 1) do
         A('<tr><td>' + HtmlEsc(R.Types[i].Caption) + '</td><td>' + HtmlEsc(R.Types[i].Category) + '</td><td class="n">' +

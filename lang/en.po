@@ -200,7 +200,7 @@ msgstr "  --with-perm         add the \"Storage & permissions\" section (reads p
 
 #: src/tfa_cli.pas:322
 msgid "  --split unit|group|none  mỗi nhóm dữ liệu / mỗi khối một báo cáo riêng (tên file: {unit} hoặc thêm _<nhóm dữ liệu>)"
-msgstr "  --split unit|group|none  a separate report per data group / per division (file name: {unit} or _<unit> appended)"
+msgstr "  --split unit|group|none  a separate report per data group / per division (file name: {unit} or _<data group> appended)"
 
 #: src/tfa_cli.pas:323
 msgid "  --no-summary        khi tách: không xuất báo cáo tổng hợp"
@@ -1258,7 +1258,7 @@ msgstr "</b> at "
 msgid " · Nhà phát triển <a class=\"tin\" href=\""
 msgstr " · Developer <a class=\"tin\" href=\""
 
-#: src/tfa_dupreport.pas:176 src/tfa_html.pas:663 src/tfa_html.pas:670 src/tfa_main.pas:943
+#: src/tfa_dupreport.pas:176 src/tfa_permxlsx.pas:415
 msgid "Nhóm"
 msgstr "Group"
 
@@ -2118,6 +2118,10 @@ msgstr " (inaccessible)</span>"
 msgid "<section class=\"card\"><h2>Theo nhóm & loại file</h2><div class=\"two\">"
 msgstr "<section class=\"card\"><h2>By file category & type</h2><div class=\"two\">"
 
+#: src/tfa_html.pas:663 src/tfa_html.pas:670 src/tfa_main.pas:943 src/tfa_pdf.pas:1405
+msgid "@cat|Nhóm"
+msgstr "Category"
+
 #: src/tfa_html.pas:663 src/tfa_html.pas:671 src/tfa_html.pas:683 src/tfa_html.pas:702
 msgid "Tỷ trọng"
 msgstr "Share"
@@ -2222,7 +2226,7 @@ msgstr "Drive / folder"
 msgid "Gõ hoặc dán đường dẫn (VD D:\\Data, \\\\maychu\\share) rồi Enter"
 msgstr "Type or paste a path (e.g. D:\\Data, \\\\server\\share) and press Enter"
 
-#: src/tfa_main.pas:656 src/tfa_vol.pas:1804 src/tfa_vol.pas:1807 src/tfa_vol.pas:1809
+#: src/tfa_main.pas:656
 msgid "Ổ đĩa"
 msgstr "Drives"
 
@@ -2587,8 +2591,8 @@ msgid "Bản đồ dung lượng"
 msgstr "Storage map"
 
 #: src/tfa_main.pas:2595
-msgid "Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất"
-msgstr "Storage map on Data groups, File type, File age, Largest files tabs"
+msgid "Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất"
+msgstr "Storage map on the Data groups, By file type, By file age and Largest files tabs"
 
 #: src/tfa_main.pas:2598 src/tfa_main.pas:2889
 msgid "Tô màu dung lượng theo đơn vị (TB đỏ đậm → KB xám)"
@@ -2699,8 +2703,8 @@ msgid "Dưới cây thư mục"
 msgstr "Below the folder tree"
 
 #: src/tfa_main.pas:2898
-msgid "Bên phải các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất"
-msgstr "Right of the Data groups, File types, File age, Largest files tabs"
+msgid "Bên phải các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất"
+msgstr "Right of the Data groups, By file type, By file age and Largest files tabs"
 
 #: src/tfa_main.pas:2902
 msgid "Thư mục luôn bỏ qua (ngăn cách ; – dùng được * ?):"
@@ -4030,7 +4034,7 @@ msgstr "no access"
 msgid "Toàn quyền"
 msgstr "Full control"
 
-#: src/tfa_perm.pas:282 src/tfa_server.pas:1610
+#: src/tfa_perm.pas:282
 msgid "Sửa"
 msgstr "Modify"
 
@@ -4099,7 +4103,7 @@ msgid "tài khoản máy tính"
 msgstr "computer account"
 
 #: src/tfa_perm.pas:785
-msgid " đã khoá (disabled) – vẫn còn quyền"
+msgid " bị vô hiệu hoá (disabled) – vẫn còn quyền"
 msgstr " disabled – still has permissions"
 
 #: src/tfa_perm.pas:821
@@ -4227,7 +4231,7 @@ msgid "Cột"
 msgstr "Columns"
 
 #: src/tfa_permexport.pas:126
-msgid "Ghi chú (loại tài khoản, đã khoá…)"
+msgid "Ghi chú (loại tài khoản, bị vô hiệu hoá…)"
 msgstr "Notes (account type, disabled…)"
 
 #: src/tfa_permexport.pas:127
@@ -4671,7 +4675,7 @@ msgid "Ma trận"
 msgstr "Matrix"
 
 #: src/tfa_permpanel.pas:454
-msgid "Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản đã khoá, Deny, tắt kế thừa…"
+msgid "Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản bị vô hiệu hoá, Deny, tắt kế thừa…"
 msgstr "Broad groups with write access, permissions assigned directly to users, Full control, orphaned SIDs, disabled accounts, Deny, inheritance disabled…"
 
 #: src/tfa_permpanel.pas:460 src/tfa_permpanel.pas:1068 src/tfa_permxlsx.pas:492
@@ -5295,7 +5299,7 @@ msgid "Chủ sở hữu luôn đổi được quyền của thư mục. Nên đ�
 msgstr "The owner can always change the folder's permissions. Set the owner to Administrators or an admin group."
 
 #: src/tfa_permrisk.pas:227
-msgid "Tài khoản đã khoá vẫn còn quyền"
+msgid "Tài khoản bị vô hiệu hoá vẫn còn quyền"
 msgstr "Disabled account still has permissions"
 
 #: src/tfa_permrisk.pas:230
@@ -7079,6 +7083,10 @@ msgid "(hồ sơ mặc định)"
 msgstr "(default profile)"
 
 #: src/tfa_server.pas:1610
+msgid "@edit|Sửa"
+msgstr "Edit"
+
+#: src/tfa_server.pas:1610
 msgid "Lịch sử"
 msgstr "History"
 
@@ -7918,6 +7926,10 @@ msgstr "Section"
 msgid "Giá trị"
 msgstr "Value"
 
+#: src/tfa_vol.pas:1804 src/tfa_vol.pas:1807 src/tfa_vol.pas:1809
+msgid "@row|Ổ đĩa"
+msgstr "Drive"
+
 #: src/tfa_vol.pas:1809
 msgid "Hạn mức NTFS"
 msgstr "NTFS quota"
@@ -8026,6 +8038,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 #~ msgid " · PDF khổ ngang"
 #~ msgstr " · PDF landscape"
 
+#~ msgid " đã khoá (disabled) – vẫn còn quyền"
+#~ msgstr " disabled – still has permissions"
+
 #~ msgid ")</span><span>Số file: <b>"
 #~ msgstr ")</span><span>Files: <b>"
 
@@ -8038,6 +8053,12 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 #~ msgid "<tr><th class=\"fx\">#</th><th>Tài khoản</th><th>Họ tên</th><th>Phòng ban</th><th>Ghi chú</th>"
 #~ msgstr "<tr><th class=\"fx\">#</th><th>Account</th><th>Full name</th><th>Department</th><th>Notes</th>"
 
+#~ msgid "Bên phải các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất"
+#~ msgstr "Right of the Data groups, File types, File age, Largest files tabs"
+
+#~ msgid "Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất"
+#~ msgstr "Storage map on Data groups, File type, File age, Largest files tabs"
+
 #~ msgid "Chuột phải: công cụ + menu Windows · Shift+chuột phải: thêm lệnh · Del: xoá vào Thùng rác · F5: quét lại"
 #~ msgstr "Right-click: tools + Windows menu · Shift+right-click: more commands · Del: move to Recycle Bin · F5: rescan"
 
@@ -8046,6 +8067,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 
 #~ msgid "Excel – bảng ma trận có màu (*.xlsx)|*.xlsx|HTML – bảng ma trận (*.html)|*.html|"
 #~ msgstr "Excel – color-coded matrix (*.xlsx)|*.xlsx|HTML – matrix table (*.html)|*.html|"
+
+#~ msgid "Ghi chú (loại tài khoản, đã khoá…)"
+#~ msgstr "Notes (account type, disabled…)"
 
 #~ msgid "Kiểm tra bản mới: chỉ hỏi GitHub số phiên bản, mỗi ngày tối đa 1 lần (tắt trong hộp thoại cập nhật)."
 #~ msgstr "Update check: only asks GitHub for the version number, at most once a day (turn off in the update dialog)."
@@ -8077,11 +8101,17 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 #~ msgid "Mỗi đơn vị một báo cáo"
 #~ msgstr "One report per unit"
 
+#~ msgid "Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản đã khoá, Deny, tắt kế thừa…"
+#~ msgstr "Broad groups with write access, permissions assigned directly to users, Full control, orphaned SIDs, disabled accounts, Deny, inheritance disabled…"
+
 #~ msgid "PDF khổ ngang (A4 ngang)"
 #~ msgstr "PDF landscape (A4 landscape)"
 
 #~ msgid "Quét dung lượng (F5)"
 #~ msgstr "Scan storage (F5)"
+
+#~ msgid "Tài khoản đã khoá vẫn còn quyền"
+#~ msgstr "Disabled account still has permissions"
 
 #~ msgid "Tên và nhóm không bắt buộc. Các nhóm dữ liệu cùng nhóm được gom thêm một bảng (VD Khối Văn phòng)."
 #~ msgstr "Name and division are optional. Data groups in the same division get an extra summary table (e.g. Back Office)."

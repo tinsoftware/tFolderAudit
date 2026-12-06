@@ -1258,7 +1258,7 @@ msgstr ""
 msgid " · Nhà phát triển <a class=\"tin\" href=\""
 msgstr ""
 
-#: src/tfa_dupreport.pas:176 src/tfa_html.pas:663 src/tfa_html.pas:670 src/tfa_main.pas:943
+#: src/tfa_dupreport.pas:176 src/tfa_permxlsx.pas:415
 msgid "Nhóm"
 msgstr ""
 
@@ -2118,6 +2118,10 @@ msgstr ""
 msgid "<section class=\"card\"><h2>Theo nhóm & loại file</h2><div class=\"two\">"
 msgstr ""
 
+#: src/tfa_html.pas:663 src/tfa_html.pas:670 src/tfa_main.pas:943 src/tfa_pdf.pas:1405
+msgid "@cat|Nhóm"
+msgstr ""
+
 #: src/tfa_html.pas:663 src/tfa_html.pas:671 src/tfa_html.pas:683 src/tfa_html.pas:702
 msgid "Tỷ trọng"
 msgstr ""
@@ -2222,7 +2226,7 @@ msgstr ""
 msgid "Gõ hoặc dán đường dẫn (VD D:\\Data, \\\\maychu\\share) rồi Enter"
 msgstr ""
 
-#: src/tfa_main.pas:656 src/tfa_vol.pas:1804 src/tfa_vol.pas:1807 src/tfa_vol.pas:1809
+#: src/tfa_main.pas:656
 msgid "Ổ đĩa"
 msgstr ""
 
@@ -2587,7 +2591,7 @@ msgid "Bản đồ dung lượng"
 msgstr ""
 
 #: src/tfa_main.pas:2595
-msgid "Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất"
+msgid "Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất"
 msgstr ""
 
 #: src/tfa_main.pas:2598 src/tfa_main.pas:2889
@@ -2699,7 +2703,7 @@ msgid "Dưới cây thư mục"
 msgstr ""
 
 #: src/tfa_main.pas:2898
-msgid "Bên phải các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất"
+msgid "Bên phải các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất"
 msgstr ""
 
 #: src/tfa_main.pas:2902
@@ -4030,7 +4034,7 @@ msgstr ""
 msgid "Toàn quyền"
 msgstr ""
 
-#: src/tfa_perm.pas:282 src/tfa_server.pas:1610
+#: src/tfa_perm.pas:282
 msgid "Sửa"
 msgstr ""
 
@@ -4099,7 +4103,7 @@ msgid "tài khoản máy tính"
 msgstr ""
 
 #: src/tfa_perm.pas:785
-msgid " đã khoá (disabled) – vẫn còn quyền"
+msgid " bị vô hiệu hoá (disabled) – vẫn còn quyền"
 msgstr ""
 
 #: src/tfa_perm.pas:821
@@ -4227,7 +4231,7 @@ msgid "Cột"
 msgstr ""
 
 #: src/tfa_permexport.pas:126
-msgid "Ghi chú (loại tài khoản, đã khoá…)"
+msgid "Ghi chú (loại tài khoản, bị vô hiệu hoá…)"
 msgstr ""
 
 #: src/tfa_permexport.pas:127
@@ -4671,7 +4675,7 @@ msgid "Ma trận"
 msgstr ""
 
 #: src/tfa_permpanel.pas:454
-msgid "Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản đã khoá, Deny, tắt kế thừa…"
+msgid "Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản bị vô hiệu hoá, Deny, tắt kế thừa…"
 msgstr ""
 
 #: src/tfa_permpanel.pas:460 src/tfa_permpanel.pas:1068 src/tfa_permxlsx.pas:492
@@ -5295,7 +5299,7 @@ msgid "Chủ sở hữu luôn đổi được quyền của thư mục. Nên đ�
 msgstr ""
 
 #: src/tfa_permrisk.pas:227
-msgid "Tài khoản đã khoá vẫn còn quyền"
+msgid "Tài khoản bị vô hiệu hoá vẫn còn quyền"
 msgstr ""
 
 #: src/tfa_permrisk.pas:230
@@ -7077,6 +7081,10 @@ msgid "(hồ sơ mặc định)"
 msgstr ""
 
 #: src/tfa_server.pas:1610
+msgid "@edit|Sửa"
+msgstr ""
+
+#: src/tfa_server.pas:1610
 msgid "Lịch sử"
 msgstr ""
 
@@ -7914,6 +7922,10 @@ msgstr ""
 
 #: src/tfa_vol.pas:1800
 msgid "Giá trị"
+msgstr ""
+
+#: src/tfa_vol.pas:1804 src/tfa_vol.pas:1807 src/tfa_vol.pas:1809
+msgid "@row|Ổ đĩa"
 msgstr ""
 
 #: src/tfa_vol.pas:1809

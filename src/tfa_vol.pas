@@ -1801,12 +1801,12 @@ begin
     for i := 0 to High(R.Vols) do
       with R.Vols[i] do
       begin
-        h.Add(CsvField(_('Ổ đĩa'), Sep) + Sep + CsvField(Name, Sep) + Sep + 'BitLocker' + Sep +
+        h.Add(CsvField(_('@row|Ổ đĩa'), Sep) + Sep + CsvField(Name, Sep) + Sep + 'BitLocker' + Sep +
           CsvField(IfThen(BlKnown, BlConversionText(BlConversion, BlPercent) + ' · ' + BlProtectionText(BlProtection) + ' · ' +
           BlMethod + ' · ' + BlProtectors, _('không rõ')), Sep));
-        h.Add(CsvField(_('Ổ đĩa'), Sep) + Sep + CsvField(Name, Sep) + Sep + 'Shadow Copy' + Sep +
+        h.Add(CsvField(_('@row|Ổ đĩa'), Sep) + Sep + CsvField(Name, Sep) + Sep + 'Shadow Copy' + Sep +
           CsvField(IntToStr(VssCount) + IfThen(VssCount > 0, ' · ' + FmtDate(VssOldest) + ' → ' + FmtDate(VssNewest)), Sep));
-        h.Add(CsvField(_('Ổ đĩa'), Sep) + Sep + CsvField(Name, Sep) + Sep + CsvField(_('Hạn mức NTFS'), Sep) + Sep +
+        h.Add(CsvField(_('@row|Ổ đĩa'), Sep) + Sep + CsvField(Name, Sep) + Sep + CsvField(_('Hạn mức NTFS'), Sep) + Sep +
           CsvField(QuotaStateText(QuotaState), Sep));
       end;
     for i := 0 to High(R.Fsrm) do

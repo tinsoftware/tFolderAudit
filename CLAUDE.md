@@ -11,7 +11,7 @@
   ngành IT / quản trị hệ thống nhưng **thân thiện với người dùng**, bố cục & quy trình như các tool chuyên nghiệp (TreeSize,
   WizTree, SolarWinds Permissions Analyzer, Netwrix…), đề xuất cách tốt hơn khi thấy ý tưởng chưa ổn – không làm máy móc.
 - Mục tiêu **ra thị trường quốc tế**: mọi chữ trên giao diện / báo cáo phải dịch được (chuẩn bị i18n – tiếng Việt + tiếng Anh
-  trước), thuật ngữ tiếng Anh theo chuẩn Microsoft / NTFS (VD: *Report units*, *Allocated size*, *Effective permissions*,
+  trước), thuật ngữ tiếng Anh theo chuẩn Microsoft / NTFS (VD: *Data groups*, *Size on disk*, *Effective access*,
   *Inheritance*, *Owner*), định dạng số / ngày theo ngôn ngữ, tên file báo cáo không dấu khi cần, không cứng múi giờ.
 - Kết hợp các skill thương hiệu tinsoftware để có **bản sắc riêng**: chữ **t** đỏ `#F87171` (nền sáng) / vàng `#FDE047`
   (nền tối) + phần còn lại xanh `#3d9bff`; phông Chakra Petch (tiêu đề, số) + Exo 2 (nội dung); biểu tượng Lucide;

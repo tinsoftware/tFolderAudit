@@ -451,7 +451,7 @@ begin
   BtnVRisk.Icon := 'triangle-alert';
   BtnVRisk.Caption := _('Ngoại lệ & rủi ro');
   BtnVRisk.Tag := 1;
-  BtnVRisk.Hint := _('Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản đã khoá, Deny, tắt kế thừa…');
+  BtnVRisk.Hint := _('Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản bị vô hiệu hoá, Deny, tắt kế thừa…');
   BtnVRisk.ShowHint := True;
   BtnVRisk.OnClick := @ViewClick;
   BtnVChg := TTfaButton.Create(Self);

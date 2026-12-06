@@ -1607,7 +1607,7 @@ begin
             body := body + '<tr><td><b>' + H(Name) + '</b><div class="note">' + H(IfThen(Profile <> '', Profile, _('(hồ sơ mặc định)'))) +
               '</div></td><td>' + H(Path) + '</td><td>' + H(s) + '</td><td>' + H(IfThen(Enabled, ScheduleText(Schedule), _('lịch đang tắt'))) +
               '</td><td class="n">' + IntToStr(Keep) + '</td><td style="white-space:nowrap"><a class="btn" href="/job?id=' + UrlEnc(Id) + '">' +
-              H(_('Sửa')) + '</a> <a class="btn" href="/reports?id=' + UrlEnc(Id) + '">' + H(_('Lịch sử')) + '</a> ' +
+              H(_('@edit|Sửa')) + '</a> <a class="btn" href="/reports?id=' + UrlEnc(Id) + '">' + H(_('Lịch sử')) + '</a> ' +
               PostBtn('/job/delete?id=' + UrlEnc(Id), _('Xoá'), csrf, 'dg', _('Xoá công việc này? (báo cáo đã tạo vẫn giữ)')) + '</td></tr>';
           end;
         if Length(Jobs) = 0 then

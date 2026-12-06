@@ -2,7 +2,7 @@
   Rà các thư mục trong ma trận (tới độ sâu đã chọn):
     Cao        nhóm chung (Everyone, Authenticated Users, Users, Domain Users, Guests, Anonymous) có quyền ghi
     Trung bình quyền cấp trực tiếp cho người dùng (không qua nhóm – trái chuẩn AGDLP) · Toàn quyền cho tài khoản thường ·
-               SID mồ côi · tài khoản đã khoá vẫn còn quyền · danh sách quyền sai thứ tự chuẩn · không đọc được quyền
+               SID mồ côi · tài khoản bị vô hiệu hoá vẫn còn quyền · danh sách quyền sai thứ tự chuẩn · không đọc được quyền
     Thấp       quyền Từ chối (Deny) · chủ sở hữu là tài khoản cá nhân
     Thông tin  thư mục tắt kế thừa
   Chỉ báo ở nơi quyền được ĐẶT (mục quyền trực tiếp, hoặc thư mục gốc với quyền kế thừa từ trên) để không lặp ở mọi thư mục con. }
@@ -215,7 +215,7 @@ begin
       Add(M, Ord(rlLow), 'personal-owner', _('Chủ sở hữu là tài khoản cá nhân'), fl, AccName(M, M.Folders[f].Owner), '',
         _('Chủ sở hữu luôn đổi được quyền của thư mục. Nên đặt chủ sở hữu là Administrators hoặc nhóm quản trị.'));
   end;
-  // tài khoản đã khoá vẫn còn quyền
+  // tài khoản bị vô hiệu hoá vẫn còn quyền
   for r := 0 to High(M.Rows) do
     if (M.Rows[r].Kind = rkUser) and M.Rows[r].Info.Disabled then
     begin
@@ -224,7 +224,7 @@ begin
         if M.Rows[r].Cells[f].Code <> '' then
           Inc(n);
       if n > 0 then
-        Add(M, Ord(rlMedium), 'disabled-user', _('Tài khoản đã khoá vẫn còn quyền'), '',
+        Add(M, Ord(rlMedium), 'disabled-user', _('Tài khoản bị vô hiệu hoá vẫn còn quyền'), '',
           IfThen(M.Rows[r].Info.Account <> '', M.Rows[r].Info.Account, M.Rows[r].Sid) +
           IfThen(M.Rows[r].Info.Display <> '', ' (' + M.Rows[r].Info.Display + ')'), IntToStr(n) + _(' thư mục'),
           _('Gỡ tài khoản khỏi nhóm / danh sách quyền khi nhân viên nghỉ việc (quy trình offboarding).'));

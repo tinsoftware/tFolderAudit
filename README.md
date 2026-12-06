@@ -84,7 +84,7 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   không áp dụng cho file…) kèm bảng chi tiết; **✕** = bị từ chối.
 - **Theo người dùng**: tự mở nhóm thành thành viên (nhóm cục bộ / BUILTIN, nhóm Active Directory lồng nhau qua LDAP),
   ô có quyền qua nhóm hiện số chú thích. Everyone / Authenticated Users / Users / Domain Users để riêng ở hàng đầu.
-  Ẩn tài khoản quản trị / hệ thống (bật lại bằng `--show-admins`). SID mồ côi, tài khoản đã khoá được ghi chú.
+  Ẩn tài khoản quản trị / hệ thống (bật lại bằng `--show-admins`). SID mồ côi, tài khoản bị vô hiệu hoá (disabled) được ghi chú.
 - **Ánh xạ họ tên**: lấy displayName / department từ AD, hoặc file CSV `tài khoản;họ tên;phòng ban` (ưu tiên CSV).
 - **Thẻ Phân quyền** trong giao diện: 3 chế độ xem *Ma trận* · *Ngoại lệ & rủi ro* · *Thay đổi*; lưới ma trận tô màu level, chọn độ sâu / nhánh riêng, CSV họ tên, đổi màu, xem chi tiết ô.
 - **Thao tác trực quan trên ma trận**: tiêu đề thư mục có **▸N** = còn N thư mục con chưa hiện → **nhấp đúp** để xem sâu
@@ -109,7 +109,7 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - **Tuỳ chỉnh khi xuất** (HTML / Excel / CSV): *Như đang hiển thị* hoặc *Đầy đủ*; chọn cột, từng tài khoản, từng thư mục
   (chọn / bỏ cả nhánh), phần đi kèm (chú giải, ghi chú nhóm, thay đổi, rủi ro, chi tiết, dữ liệu); *Ghi nhớ vào hồ sơ phân quyền*.
 - **Ngoại lệ & rủi ro** (chuẩn kiểm toán, có khuyến nghị): nhóm chung (Everyone, Users, Domain Users…) có quyền ghi ·
-  cấp quyền trực tiếp cho người dùng (trái chuẩn AGDLP) · Toàn quyền cho tài khoản thường · SID mồ côi · tài khoản đã khoá
+  cấp quyền trực tiếp cho người dùng (trái chuẩn AGDLP) · Toàn quyền cho tài khoản thường · SID mồ côi · tài khoản bị vô hiệu hoá
   vẫn còn quyền · Deny · danh sách quyền sai thứ tự · chủ sở hữu là tài khoản cá nhân · tắt kế thừa · không đọc được quyền.
 - **So sánh giữa các lần kiểm tra**: mỗi lần lập ma trận lưu ảnh chụp quyền trên máy (`history\*.tps`) → quyền mới cấp
   (viền vàng), bị thu hồi, đổi kiểu quyền, tài khoản mới (tô vàng như bảng tay) / không còn, thư mục mới tắt kế thừa.

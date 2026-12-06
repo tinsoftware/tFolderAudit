@@ -940,7 +940,7 @@ begin
   LvTypes := NewTree(TsTypes, False);
   LvTypes.Tag := 2;
   AddCol(LvTypes, _('Đuôi file'), 140, False);
-  AddCol(LvTypes, _('Nhóm'), 150, False);
+  AddCol(LvTypes, _('@cat|Nhóm'), 150, False);
   AddCol(LvTypes, _('Số file'), 100, True);
   AddCol(LvTypes, _('Dung lượng'), 110, True);
   AddCol(LvTypes, _('Tỷ trọng'), 260, True);
@@ -2592,7 +2592,7 @@ begin
   Item(nil, _('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2, ChkShell.Checked);
   {$ENDIF}
   Item(nil, _('Bản đồ dung lượng'), 3, TmPanel.Visible);
-  Item(nil, _('Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất'), 6,
+  Item(nil, _('Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất'), 6,
     (FmPanel[0] <> nil) and FmPanel[0].Visible);
   Item(nil, '-', 0, False);
   Item(nil, _('Tô màu dung lượng theo đơn vị (TB đỏ đậm → KB xám)'), 10, UiSizeColors);
@@ -2895,7 +2895,7 @@ begin
     {$ENDIF}
     Sec(0, _('Bản đồ dung lượng'));
     Chk(_('Dưới cây thư mục'), 3);
-    Chk(_('Bên phải các thẻ Nhóm dữ liệu, Loại file, Tuổi file, File lớn nhất'), 6);
+    Chk(_('Bên phải các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất'), 6);
     Sec(0, _('Quét'));
     lb := TLabel.Create(f);
     lb.Parent := col[0];

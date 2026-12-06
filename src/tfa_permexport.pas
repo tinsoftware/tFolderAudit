@@ -123,7 +123,7 @@ begin
   MkLbl(Self, _('Cột'), x2, y, True);
   ChkName := MkChk(Self, _('Họ tên'), x2, y + S(22), w, not PermHidesCol(Opt, 'name'));
   ChkDept := MkChk(Self, _('Phòng ban'), x2, y + S(46), w, not PermHidesCol(Opt, 'dept'));
-  ChkNote := MkChk(Self, _('Ghi chú (loại tài khoản, đã khoá…)'), x2, y + S(70), w, not PermHidesCol(Opt, 'note'));
+  ChkNote := MkChk(Self, _('Ghi chú (loại tài khoản, bị vô hiệu hoá…)'), x2, y + S(70), w, not PermHidesCol(Opt, 'note'));
   ChkSize := MkChk(Self, _('Dung lượng ở tiêu đề thư mục'), x2, y + S(94), w, Full.HasSize and not PermHidesCol(Opt, 'size'));
   ChkSize.Enabled := Full.HasSize;
   if Full.HasSize then

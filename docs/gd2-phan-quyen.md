@@ -96,7 +96,7 @@ Quyền lẻ không khớp luật nào → hiện mã gốc + dấu `*` và chú
 - *Everyone*, *Authenticated Users*, *Domain Users* có quyền ghi.
 - Gán quyền **trực tiếp cho người dùng** thay vì nhóm (khuyến nghị chuẩn Microsoft **AGDLP**: tài khoản → nhóm toàn cục →
   nhóm cục bộ miền → quyền).
-- Thư mục **tắt kế thừa**; quyền **Từ chối (Deny)**; **SID mồ côi**; **tài khoản đã khoá / nghỉ** vẫn còn quyền;
+- Thư mục **tắt kế thừa**; quyền **Từ chối (Deny)**; **SID mồ côi**; **tài khoản bị vô hiệu hoá / nghỉ việc** vẫn còn quyền;
   quá nhiều người có *Toàn quyền*; chủ sở hữu là tài khoản cá nhân.
 - Quyền Share rộng hơn / hẹp hơn NTFS (quyền thực tế = phần giao).
 

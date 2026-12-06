@@ -437,7 +437,7 @@ begin
   LvCat.Top := S(40);
   LvCat.Align := alTop;
   LvCat.Height := S(240);
-  AddCol(LvCat, _('Nhóm'), S(210));
+  AddCol(LvCat, _('@cat|Nhóm'), S(210));
   AddCol(LvCat, _('Số'), S(60), True);
   LvCat.OnSelectItem := @CatSelect;
   LblOwn := MkLbl(Side, _('Dung lượng theo chủ sở hữu'));
@@ -467,7 +467,7 @@ begin
   Tree.HintMode := hmTooltip;
   Tree.ShowHint := True;
   AddTreeCol(_('Mức'), S(96));
-  AddTreeCol(_('Nhóm'), S(190));
+  AddTreeCol(_('@cat|Nhóm'), S(190));
   AddTreeCol(_('Đường dẫn'), S(330));
   AddTreeCol(_('Số mục'), S(70), True);
   AddTreeCol(_('Dung lượng'), S(86), True);
