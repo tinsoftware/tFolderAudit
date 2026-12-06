@@ -1834,7 +1834,7 @@ msgstr ""
 msgid "Đọc được"
 msgstr ""
 
-#: src/tfa_html.pas:318
+#: src/tfa_html.pas:318 src/tfa_pdf.pas:1040
 msgid "Cấp trực tiếp"
 msgstr ""
 
@@ -1843,7 +1843,7 @@ msgid "Rủi ro"
 msgstr ""
 
 #: src/tfa_html.pas:323 src/tfa_permhtml.pas:168
-msgid " <span title=\"chặn kế thừa\">⛔</span>"
+msgid " <span title=\"tắt kế thừa\">⛔</span>"
 msgstr ""
 
 #: src/tfa_html.pas:329
@@ -2375,19 +2375,19 @@ msgid "Bản đồ file lớn nhất"
 msgstr ""
 
 #: src/tfa_main.pas:1032
-msgid "Quyền Admin"
+msgid "Quyền quản trị"
 msgstr ""
 
 #: src/tfa_main.pas:1033
-msgid "Đang chạy quyền Admin (đã bật SeBackupPrivilege – đọc được thư mục bị chặn quyền)"
+msgid "Đang chạy với quyền quản trị (Admin) – đã bật SeBackupPrivilege, đọc được thư mục bị chặn quyền"
 msgstr ""
 
 #: src/tfa_main.pas:1040
-msgid "Chạy quyền Admin"
+msgid "Chạy quyền quản trị"
 msgstr ""
 
 #: src/tfa_main.pas:1041
-msgid "Mở lại với quyền Admin để đọc cả thư mục hệ thống / bị chặn quyền"
+msgid "Mở lại với quyền quản trị (Admin, qua UAC) để đọc cả thư mục hệ thống / bị chặn quyền"
 msgstr ""
 
 #: src/tfa_main.pas:1225
@@ -2667,7 +2667,7 @@ msgid "Thêm mục \"Quét bằng tFolderAudit\" vào menu chuột phải của 
 msgstr ""
 
 #: src/tfa_main.pas:2655
-msgid "• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền Admin, gỡ được bất cứ lúc nào ở đây."
+msgid "• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền quản trị, gỡ được bất cứ lúc nào ở đây."
 msgstr ""
 
 #: src/tfa_main.pas:2656
@@ -3063,7 +3063,7 @@ msgid "   (%s – trống %s / %s)"
 msgstr ""
 
 #: src/tfa_main.pas:5369
-msgid "Không mở lại được với quyền Admin (đã huỷ hoặc tài khoản không có quyền)."
+msgid "Không mở lại được với quyền quản trị (đã huỷ hoặc tài khoản không có quyền)."
 msgstr ""
 
 #: src/tfa_main.pas:5410
@@ -3846,10 +3846,6 @@ msgstr ""
 msgid "Theo thư mục"
 msgstr ""
 
-#: src/tfa_pdf.pas:1040 src/tfa_perm.pas:1209 src/tfa_permxlsx.pas:598
-msgid "Trực tiếp"
-msgstr ""
-
 #: src/tfa_pdf.pas:1051
 msgid "Đọc / Ghi = số tài khoản (đã mở nhóm, không tính nhóm chung) có quyền hiệu lực. Dung lượng phơi nhiễm tính theo "
 msgstr ""
@@ -3887,7 +3883,7 @@ msgid " · Thời gian quét: "
 msgstr ""
 
 #: src/tfa_pdf.pas:1193
-msgid " · Quyền Admin"
+msgid " · Quyền quản trị"
 msgstr ""
 
 #: src/tfa_pdf.pas:1195
@@ -4170,6 +4166,10 @@ msgstr ""
 msgid "Level nguồn"
 msgstr ""
 
+#: src/tfa_perm.pas:1209 src/tfa_permxlsx.pas:598
+msgid "Đặt riêng"
+msgstr ""
+
 #: src/tfa_perm.pas:1210 src/tfa_permxlsx.pas:599
 msgid "Qua nhóm"
 msgstr ""
@@ -4331,7 +4331,7 @@ msgid " – quyền tại chính thư mục này"
 msgstr ""
 
 #: src/tfa_permhtml.pas:163
-msgid " – chặn kế thừa"
+msgid " – tắt kế thừa"
 msgstr ""
 
 #: src/tfa_permhtml.pas:165
@@ -4343,7 +4343,7 @@ msgid " thư mục con\">Bao gồm: "
 msgstr ""
 
 #: src/tfa_permhtml.pas:220
-msgid " · phân quyền trực tiếp"
+msgid " · quyền đặt riêng"
 msgstr ""
 
 #: src/tfa_permhtml.pas:222
@@ -4427,7 +4427,7 @@ msgid "</div><div class=\"l\">Tài khoản (hàng)</div></div><div class=\"kpi\"
 msgstr ""
 
 #: src/tfa_permhtml.pas:295
-msgid "</div><div class=\"l\">Thư mục chặn kế thừa</div></div><div class=\"kpi\"><div class=\"v"
+msgid "</div><div class=\"l\">Thư mục tắt kế thừa</div></div><div class=\"kpi\"><div class=\"v"
 msgstr ""
 
 #: src/tfa_permhtml.pas:296
@@ -4471,11 +4471,11 @@ msgid "<span><span class=\"code\">✕</span>bị từ chối (Deny)</span>"
 msgstr ""
 
 #: src/tfa_permhtml.pas:317
-msgid "<span><span class=\"code\"><b style=\"text-decoration:underline\">RW</b></span>chữ đậm gạch chân = phân quyền trực tiếp tại thư mục</span>"
+msgid "<span><span class=\"code\"><b style=\"text-decoration:underline\">RW</b></span>chữ đậm gạch chân = quyền đặt riêng tại thư mục</span>"
 msgstr ""
 
 #: src/tfa_permhtml.pas:318
-msgid "<span>⛔ chặn kế thừa (không nhận quyền từ thư mục cha)</span>"
+msgid "<span>⛔ tắt kế thừa (không nhận quyền từ thư mục cha)</span>"
 msgstr ""
 
 #: src/tfa_permhtml.pas:319
@@ -4731,7 +4731,7 @@ msgid "• Mã quyền: R chỉ đọc · RW đọc & ghi · * khác quyền chu
 msgstr ""
 
 #: src/tfa_permpanel.pas:563
-msgid "• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt trực tiếp tại thư mục đó."
+msgid "• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt riêng tại thư mục đó."
 msgstr ""
 
 #: src/tfa_permpanel.pas:564
@@ -4795,7 +4795,7 @@ msgid "Đang đọc danh sách quyền…"
 msgstr ""
 
 #: src/tfa_permpanel.pas:1061
-msgid "%d thư mục · %d tài khoản · %d thư mục chặn kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s"
+msgid "%d thư mục · %d tài khoản · %d thư mục tắt kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s"
 msgstr ""
 
 #: src/tfa_permpanel.pas:1063
@@ -4843,7 +4843,7 @@ msgid " · kế thừa từ phía trên thư mục gốc"
 msgstr ""
 
 #: src/tfa_permpanel.pas:1331
-msgid " · đặt trực tiếp tại đây (level "
+msgid " · đặt riêng tại đây (level "
 msgstr ""
 
 #: src/tfa_permpanel.pas:1333
@@ -4859,7 +4859,7 @@ msgid " · MỚI CẤP so với "
 msgstr ""
 
 #: src/tfa_permpanel.pas:1368
-msgid "Chặn kế thừa – không nhận quyền từ thư mục cha"
+msgid "Tắt kế thừa – không nhận quyền từ thư mục cha"
 msgstr ""
 
 #: src/tfa_permpanel.pas:1370
@@ -5139,7 +5139,7 @@ msgid "tiếp theo"
 msgstr ""
 
 #: src/tfa_permpreview.pas:196
-msgid "R = đọc · RW = đọc & ghi · * = khác chuẩn · chữ đậm = phân quyền trực tiếp"
+msgid "R = đọc · RW = đọc & ghi · * = khác chuẩn · chữ đậm = quyền đặt riêng"
 msgstr ""
 
 #: src/tfa_permpreview.pas:210 src/tfa_secpanel.pas:1063 src/tfa_secpanel.pas:1073 src/tfa_secpanel.pas:1079
@@ -5275,7 +5275,7 @@ msgid "mục quyền không theo thứ tự chuẩn của Windows"
 msgstr ""
 
 #: src/tfa_permrisk.pas:209
-msgid "Mở Security › Advanced trên Windows, Windows sẽ đề nghị sắp xếp lại. Quyền hiệu lực thực tế có thể khác bảng này."
+msgid "Mở Security › Advanced trên Windows, Windows sẽ đề nghị sắp xếp lại. Quyền hiệu lực có thể khác bảng này."
 msgstr ""
 
 #: src/tfa_permrisk.pas:211
@@ -5427,7 +5427,7 @@ msgid "Màu ô = level nơi quyền được đặt · R chỉ đọc · RW đ�
 msgstr ""
 
 #: src/tfa_permxlsx.pas:204
-msgid "chữ đậm gạch chân = phân quyền trực tiếp · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ chặn kế thừa"
+msgid "chữ đậm gạch chân = quyền đặt riêng · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ tắt kế thừa"
 msgstr ""
 
 #: src/tfa_permxlsx.pas:205
@@ -5469,11 +5469,11 @@ msgid "bị từ chối (Deny)"
 msgstr ""
 
 #: src/tfa_permxlsx.pas:395
-msgid "chữ đậm gạch chân = phân quyền trực tiếp tại thư mục"
+msgid "chữ đậm gạch chân = quyền đặt riêng tại thư mục"
 msgstr ""
 
 #: src/tfa_permxlsx.pas:398
-msgid "chặn kế thừa (không nhận quyền từ thư mục cha)"
+msgid "tắt kế thừa (không nhận quyền từ thư mục cha)"
 msgstr ""
 
 #: src/tfa_permxlsx.pas:400
@@ -6029,7 +6029,7 @@ msgid "Dung lượng trên đĩa ít hơn dung lượng thật %s (file nén NTF
 msgstr ""
 
 #: src/tfa_report.pas:1951
-msgid "%s thư mục không đọc được dù đã chạy quyền Admin – kiểm tra phân quyền hoặc kết nối mạng."
+msgid "%s thư mục không đọc được dù đã chạy quyền quản trị – kiểm tra phân quyền hoặc kết nối mạng."
 msgstr ""
 
 #: src/tfa_report.pas:1954
@@ -6337,7 +6337,7 @@ msgid "%s file chỉ có trên mây / offline"
 msgstr ""
 
 #: src/tfa_sec.pas:1101
-msgid "Không đọc được Auditing (SACL) – cần chạy quyền Admin (SeSecurityPrivilege)."
+msgid "Không đọc được Auditing (SACL) – cần chạy quyền quản trị (SeSecurityPrivilege)."
 msgstr ""
 
 #: src/tfa_sec.pas:1114
@@ -6384,6 +6384,10 @@ msgstr ""
 msgid "%s là chủ sở hữu của %s file, %s thư mục – tài khoản đã bị xoá"
 msgstr ""
 
+#: src/tfa_sec.pas:1317 src/tfa_secpanel.pas:431 src/tfa_secpanel.pas:440 src/tfa_secpanel.pas:470
+msgid "Loại vấn đề"
+msgstr ""
+
 #: src/tfa_sec.pas:1317 src/tfa_secpanel.pas:472
 msgid "Số mục"
 msgstr ""
@@ -6410,10 +6414,6 @@ msgstr ""
 
 #: src/tfa_secpanel.pas:384 src/tfa_secpanel.pas:1027
 msgid "Danh sách CSV (Excel)…"
-msgstr ""
-
-#: src/tfa_secpanel.pas:431
-msgid "Nhóm phát hiện"
 msgstr ""
 
 #: src/tfa_secpanel.pas:443
@@ -6493,7 +6493,7 @@ msgid "Đọc BitLocker, Shadow Copy, hạn mức và chia sẻ SMB của ổ / 
 msgstr ""
 
 #: src/tfa_secpanel.pas:1039
-msgid "Chia sẻ && quyền thực tế"
+msgid "Chia sẻ && quyền hiệu lực"
 msgstr ""
 
 #: src/tfa_secpanel.pas:1041 src/tfa_secpanel.pas:1254 src/tfa_server.pas:1014 src/tfa_server.pas:1156
@@ -6557,7 +6557,7 @@ msgid "Phiên"
 msgstr ""
 
 #: src/tfa_secpanel.pas:1108
-msgid "Quyền thực tế = chặt hơn giữa quyền chia sẻ và NTFS"
+msgid "Quyền hiệu lực qua mạng = chặt hơn giữa quyền chia sẻ và NTFS"
 msgstr ""
 
 #: src/tfa_secpanel.pas:1111
@@ -6573,7 +6573,7 @@ msgid "Quyền NTFS (gốc)"
 msgstr ""
 
 #: src/tfa_secpanel.pas:1114 src/tfa_vol.pas:638
-msgid "Quyền thực tế"
+msgid "Quyền hiệu lực qua mạng"
 msgstr ""
 
 #: src/tfa_secpanel.pas:1116 src/tfa_vol.pas:1831
@@ -7877,11 +7877,11 @@ msgid "<section class=\"card\"><h2>Hạn mức FSRM</h2><div class=\"tw\"><table
 msgstr ""
 
 #: src/tfa_vol.pas:1737
-msgid "<section class=\"card\"><h2>Chia sẻ SMB & quyền thực tế</h2>"
+msgid "<section class=\"card\"><h2>Chia sẻ SMB & quyền hiệu lực qua mạng</h2>"
 msgstr ""
 
 #: src/tfa_vol.pas:1738
-msgid "<p class=\"note\">Quyền thực tế khi truy cập qua mạng = phần chung của quyền chia sẻ và quyền NTFS (lấy mức chặt hơn). "
+msgid "<p class=\"note\">Quyền hiệu lực khi truy cập qua mạng = phần chung của quyền chia sẻ và quyền NTFS (lấy mức chặt hơn). "
 msgstr ""
 
 #: src/tfa_vol.pas:1739
@@ -7897,7 +7897,7 @@ msgid "không đọc được quyền chia sẻ"
 msgstr ""
 
 #: src/tfa_vol.pas:1754
-msgid "<div class=\"tw\"><table><thead><tr><th>Tài khoản / nhóm</th><th>Quyền chia sẻ</th><th>Quyền NTFS (gốc)</th><th>Quyền thực tế</th></tr></thead><tbody>"
+msgid "<div class=\"tw\"><table><thead><tr><th>Tài khoản / nhóm</th><th>Quyền chia sẻ</th><th>Quyền NTFS (gốc)</th><th>Quyền hiệu lực qua mạng</th></tr></thead><tbody>"
 msgstr ""
 
 #: src/tfa_vol.pas:1778

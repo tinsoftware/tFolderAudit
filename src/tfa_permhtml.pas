@@ -1,7 +1,7 @@
 { tFolderAudit – xuất ma trận phân quyền ra HTML.
   Bố cục là "trình cắm": mỗi bố cục là một thủ tục đăng ký trong PermLayouts. Hiện có:
     bang – bảng ma trận như mẫu Excel: hàng = người dùng, cột = thư mục, dải tiêu đề theo level (tô màu level),
-           ô tô màu theo level nguồn của quyền, chữ đậm gạch chân = phân quyền trực tiếp tại thư mục đó.
+           ô tô màu theo level nguồn của quyền, chữ đậm gạch chân = quyền đặt riêng tại thư mục đó.
   Bố cục mới (VD theo phòng ban, theo thư mục dạng danh sách) chỉ cần thêm thủ tục + dòng đăng ký. }
 unit tfa_permhtml;
 
@@ -160,12 +160,12 @@ begin
           cls := cls + ' prot';
         tip := M.Folders[a].Path;
         if M.Folders[a].Protected then
-          tip := tip + _(' – chặn kế thừa');
+          tip := tip + _(' – tắt kế thừa');
         if M.Folders[a].Err <> 0 then
           tip := tip + _(' – không đọc được danh sách quyền');
         s := s + '<th class="' + cls + '"' + IfThen(span > 1, ' colspan="' + IntToStr(span) + '"') +
           ' style="background:' + M.LevelColor(L) + '" title="' + HtmlEsc(tip) + '">' + HtmlEsc(M.Folders[a].Name) +
-          IfThen(M.Folders[a].Protected, _(' <span title="chặn kế thừa">⛔</span>')) +
+          IfThen(M.Folders[a].Protected, _(' <span title="tắt kế thừa">⛔</span>')) +
           IfThen(M.Folders[a].Err <> 0, ' <span class="dn">!</span>') +
           IfThen(M.SizeText(a) <> '', '<span class="sz">' + M.SizeText(a) + '</span>') + '</th>';
       end;
@@ -217,7 +217,7 @@ begin
       if cell.Level >= 0 then
         tip := tip + ' · ' + LevelLabel(cell.Level);
       if cell.Direct then
-        tip := tip + _(' · phân quyền trực tiếp');
+        tip := tip + _(' · quyền đặt riêng');
       if cell.Change = 1 then
         tip := tip + _(' · MỚI CẤP so với lần trước')
       else if cell.Change = 2 then
@@ -292,7 +292,7 @@ begin
     h.Add('<div class="kpis"><div class="kpi"><div class="v">' + FmtInt(Length(M.Folders)) +
       _('</div><div class="l">Thư mục</div></div><div class="kpi"><div class="v">') + FmtInt(Length(M.Rows)) +
       _('</div><div class="l">Tài khoản (hàng)</div></div><div class="kpi"><div class="v">') + FmtInt(k) +
-      _('</div><div class="l">Thư mục chặn kế thừa</div></div><div class="kpi"><div class="v') + IfThen(nStar > 0, ' dn') + '">' +
+      _('</div><div class="l">Thư mục tắt kế thừa</div></div><div class="kpi"><div class="v') + IfThen(nStar > 0, ' dn') + '">' +
       FmtInt(nStar) + _('</div><div class="l">Ô quyền khác chuẩn (*)</div></div>') +
       IfThen(M.ErrCount > 0, '<div class="kpi"><div class="v dn">' + FmtInt(M.ErrCount) +
       _('</div><div class="l">Không đọc được quyền</div></div>')) +
@@ -314,8 +314,8 @@ begin
       _('<span><span class="code">RW</span>đọc &amp; ghi (Sửa, Toàn quyền)</span>') +
       _('<span><span class="code">*</span>khác quyền chuẩn – xem bảng chi tiết</span>') +
       _('<span><span class="code">✕</span>bị từ chối (Deny)</span>') +
-      _('<span><span class="code"><b style="text-decoration:underline">RW</b></span>chữ đậm gạch chân = phân quyền trực tiếp tại thư mục</span>') +
-      _('<span>⛔ chặn kế thừa (không nhận quyền từ thư mục cha)</span>') +
+      _('<span><span class="code"><b style="text-decoration:underline">RW</b></span>chữ đậm gạch chân = quyền đặt riêng tại thư mục</span>') +
+      _('<span>⛔ tắt kế thừa (không nhận quyền từ thư mục cha)</span>') +
       IfThen(M.CmpHas, _('<span><span class="code" style="box-shadow:inset 0 0 0 2px #EAB308">RW</span>mới cấp / đổi so với lần trước</span>') +
       _('<span><span class="code" style="background:#FEF9C3">tên</span>tài khoản mới</span>')) + '</div>' +
       _('<p style="margin:10px 0 0;color:#64748B;font-size:12px">Màu ô = level của thư mục nơi quyền được đặt (level nguồn). ') +

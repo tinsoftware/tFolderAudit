@@ -93,7 +93,7 @@ function ReadAcl(const Path: string; out Entries: TAclEntryArray; out OwnerSid: 
   out Err: LongWord): Boolean;
 { chỉ chủ sở hữu (nhanh hơn ReadAcl) – dùng cho thống kê dung lượng theo chủ sở hữu }
 function ReadOwner(const Path: string; out OwnerSid: string): Boolean;
-{ SACL (Auditing) – cần SeSecurityPrivilege (quyền Admin); Err = 1314 nếu thiếu quyền }
+{ SACL (Auditing) – cần SeSecurityPrivilege (quyền quản trị); Err = 1314 nếu thiếu quyền }
 function ReadSacl(const Path: string; out Entries: TAuditEntryArray; out Err: LongWord): Boolean;
 { chính sách kiểm toán hệ thống "Audit File System": -1 không rõ, 0 tắt, bit 1 thành công, bit 2 thất bại }
 function FileSystemAuditPolicy: Integer;

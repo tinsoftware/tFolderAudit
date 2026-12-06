@@ -635,7 +635,7 @@ begin
           ((e[k].EffMask and (FILE_DELETE_CHILD_ or DELETE_ or WRITE_DAC_)) <> 0) and NtfsRead then
         begin
           acc := e[k].Account;
-          R.Note(slMedium, _('Quyền thực tế'), Format(_('Mọi người dùng sửa / xoá được ở gốc chia sẻ %s'), [Name]),
+          R.Note(slMedium, _('Quyền hiệu lực qua mạng'), Format(_('Mọi người dùng sửa / xoá được ở gốc chia sẻ %s'), [Name]),
             acc + ': ' + e[k].Eff + _(' (chia sẻ: ') + e[k].Share + _(' · NTFS: ') + e[k].Ntfs + ')',
             _('Một máy nhiễm mã độc tống tiền là mã hoá được toàn bộ chia sẻ. Giới hạn quyền ghi cho nhóm phòng ban cần thiết.'));
         end;
@@ -1734,8 +1734,8 @@ begin
   end;
   if Length(V.Shares) > 0 then
   begin
-    h.Add(_('<section class="card"><h2>Chia sẻ SMB & quyền thực tế</h2>') +
-      _('<p class="note">Quyền thực tế khi truy cập qua mạng = phần chung của quyền chia sẻ và quyền NTFS (lấy mức chặt hơn). ') +
+    h.Add(_('<section class="card"><h2>Chia sẻ SMB & quyền hiệu lực qua mạng</h2>') +
+      _('<p class="note">Quyền hiệu lực khi truy cập qua mạng = phần chung của quyền chia sẻ và quyền NTFS (lấy mức chặt hơn). ') +
       _('Bảng tính theo tài khoản / nhóm ghi trực tiếp trong ACL ở gốc chia sẻ (Everyone & Authenticated Users của quyền chia sẻ áp cho mọi người) – chưa mở rộng thành viên nhóm; xem thẻ Phân quyền để có đủ từng người dùng.</p>'));
     for i := 0 to High(V.Shares) do
       with V.Shares[i] do
@@ -1751,7 +1751,7 @@ begin
           h.Add('<p class="small">' + _('không đọc được quyền chia sẻ') + '</p>');
           Continue;
         end;
-        h.Add(_('<div class="tw"><table><thead><tr><th>Tài khoản / nhóm</th><th>Quyền chia sẻ</th><th>Quyền NTFS (gốc)</th><th>Quyền thực tế</th></tr></thead><tbody>'));
+        h.Add(_('<div class="tw"><table><thead><tr><th>Tài khoản / nhóm</th><th>Quyền chia sẻ</th><th>Quyền NTFS (gốc)</th><th>Quyền hiệu lực qua mạng</th></tr></thead><tbody>'));
         for k := 0 to High(e) do
           h.Add('<tr><td>' + HtmlEsc(e[k].Account) + '</td><td>' + HtmlEsc(e[k].Share) + '</td><td>' + HtmlEsc(e[k].Ntfs) +
             '</td><td><b>' + HtmlEsc(e[k].Eff) + '</b></td></tr>');

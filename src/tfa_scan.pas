@@ -1,7 +1,7 @@
 { tFolderAudit – quét cây thư mục nhiều luồng.
   Windows: mở thư mục bằng CreateFileW(FILE_FLAG_BACKUP_SEMANTICS) rồi đọc theo lô bằng
   GetFileInformationByHandleEx(FileFullDirectoryInfo) – lấy luôn dung lượng trên đĩa (AllocationSize).
-  Khi chạy quyền Admin và bật SeBackupPrivilege, cách mở này đọc được cả thư mục bị chặn quyền.
+  Khi chạy quyền quản trị và bật SeBackupPrivilege, cách mở này đọc được cả thư mục bị chặn quyền.
   Không đi vào junction / symlink (tránh đếm hai lần, tránh vòng lặp). }
 unit tfa_scan;
 

@@ -320,7 +320,7 @@ var
       with c.Rows[k] do
         A('<tr><td style="padding-left:' + IntToStr(8 + 16 * (Level - 1)) + 'px" title="' + HtmlEsc(Path) + '">' +
           IfThen(Level = 1, '<b>' + HtmlEsc(Name) + '</b>', HtmlEsc(Name)) +
-          IfThen(Protected, _(' <span title="chặn kế thừa">⛔</span>')) + IfThen(Err <> 0, ' <span class="dn">!</span>') +
+          IfThen(Protected, _(' <span title="tắt kế thừa">⛔</span>')) + IfThen(Err <> 0, ' <span class="dn">!</span>') +
           '</td><td class="n">' + IfThen(Found, FmtSize(Size), '–') + '</td><td class="n">' + IfThen(Found, FmtPct(Pct)) +
           '</td><td class="n">' + IfThen(Found, FmtInt(Files)) + '</td><td class="n">' + IntToStr(Readers) + '</td><td class="n">' +
           IntToStr(Writers) + '</td><td class="n">' + IfThen(Direct > 0, IntToStr(Direct)) + '</td><td' +

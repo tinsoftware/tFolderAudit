@@ -21,12 +21,12 @@ theo cấp cấp quyền, ngoại lệ và so sánh giữa các lần kiểm tra
 | Danh sách quyền | ACL (Access Control List) | Danh sách quyền gắn với một thư mục |
 | Mục quyền | ACE (Access Control Entry) | Một dòng: ai – cho phép / từ chối – quyền gì – áp dụng cho đâu |
 | Đối tượng được cấp quyền | Trustee / Security principal | Người dùng, nhóm, máy, SID |
-| Quyền cấp trực tiếp | Explicit permission | Đặt ngay trên thư mục này |
+| Quyền đặt riêng | Explicit permission | Đặt ngay trên thư mục này (không kế thừa) |
 | Quyền kế thừa | Inherited permission | Nhận từ thư mục cha |
-| Nguồn cấp quyền | Inheritance source | Thư mục nơi quyền được đặt trực tiếp |
+| Nguồn cấp quyền | Inheritance source | Thư mục nơi quyền được đặt riêng |
 | Tắt kế thừa | Inheritance disabled (protected ACL) | Thư mục không nhận quyền từ cha |
 | Phạm vi áp dụng | Propagation / Applies to | Thư mục này / thư mục con / file |
-| Quyền thực tế | Effective access | Quyền cuối cùng sau khi cộng mọi nhóm, trừ Từ chối, giao với quyền Share |
+| Quyền hiệu lực | Effective access | Quyền cuối cùng sau khi cộng mọi nhóm, trừ Từ chối, giao với quyền Share |
 | Đường cấp quyền | Access path | VD: Người dùng → nhóm A → nhóm B → thư mục |
 | Chủ sở hữu | Owner | |
 | SID mồ côi | Orphaned / Unresolved SID | Tài khoản đã xoá, còn sót trong ACL (bảng tay đang ghi `?…`) |
@@ -51,7 +51,7 @@ theo cấp cấp quyền, ngoại lệ và so sánh giữa các lần kiểm tra
 
 Người dùng tự định nghĩa nhãn, màu và luật khớp từ quyền NTFS thật:
 
-| Mã | Tên hiển thị | Khớp khi (quyền thực tế) | Màu chữ |
+| Mã | Tên hiển thị | Khớp khi (quyền hiệu lực) | Màu chữ |
 |---|---|---|---|
 | `F` | Toàn quyền | Full control | đậm |
 | `RW` | Đọc ghi | Modify (hoặc Write + Read & execute) | |
@@ -69,9 +69,9 @@ Quyền lẻ không khớp luật nào → hiện mã gốc + dấu `*` và chú
 - Mỗi cấp một **màu** (mặc định: L1 đỏ, L2 xanh dương, L3 xanh lá, L4 tím… – sửa được), hiện ở **hàng tiêu đề nhóm cột**
   giống bảng tay (hàng LEVEL 1 / LEVEL 2 / LEVEL 3).
 - **Ô ma trận tô màu theo *nguồn cấp quyền***: người dùng có quyền ở thư mục Level 3 nhưng quyền được đặt ở thư mục Level 1
-  (kế thừa xuống) → ô màu đỏ của Level 1; quyền đặt trực tiếp ở Level 2 → màu xanh Level 2. Nhìn là biết quyền
+  (kế thừa xuống) → ô màu đỏ của Level 1; quyền đặt riêng ở Level 2 → màu xanh Level 2. Nhìn là biết quyền
   "từ trên xuống" hay "cấp riêng".
-- Thêm ký hiệu: **đậm** = cấp trực tiếp tại chính thư mục đó; *nghiêng* = nhận qua nhóm; di chuột xem *đường cấp quyền*.
+- Thêm ký hiệu: **đậm** = quyền đặt riêng tại chính thư mục đó; *nghiêng* = nhận qua nhóm; di chuột xem *đường cấp quyền*.
 
 ### 3.4 Phạm vi xem (Scope) – chọn tới level nào tuỳ thư mục
 
@@ -84,7 +84,7 @@ Quyền lẻ không khớp luật nào → hiện mã gốc + dấu `*` và chú
 ## 4. Các góc nhìn (Views)
 
 1. **Ma trận người dùng × thư mục** (đúng bảng tay) – hàng: người dùng (gom theo phòng ban / nhóm), cột: thư mục theo level,
-   ô: kiểu quyền thực tế + màu nguồn cấp.
+   ô: kiểu quyền hiệu lực + màu nguồn cấp.
 2. **Ma trận nhóm × thư mục** – ACL thô (nhóm AD / tài khoản được gán trực tiếp), mở rộng nhóm ra thành viên.
 3. **Theo thư mục** – một thư mục: ai có quyền gì, từ đâu, kế thừa hay không, chủ sở hữu, quyền Share.
 4. **Tra một người** – mọi thư mục người đó vào được và *tại sao* (đường cấp quyền); dùng khi nhân viên nghỉ / chuyển phòng.
@@ -98,7 +98,7 @@ Quyền lẻ không khớp luật nào → hiện mã gốc + dấu `*` và chú
   nhóm cục bộ miền → quyền).
 - Thư mục **tắt kế thừa**; quyền **Từ chối (Deny)**; **SID mồ côi**; **tài khoản bị vô hiệu hoá / nghỉ việc** vẫn còn quyền;
   quá nhiều người có *Toàn quyền*; chủ sở hữu là tài khoản cá nhân.
-- Quyền Share rộng hơn / hẹp hơn NTFS (quyền thực tế = phần giao).
+- Quyền Share rộng hơn / hẹp hơn NTFS (quyền hiệu lực qua mạng = phần giao).
 
 Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét & khuyến nghị" của báo cáo dung lượng).
 
@@ -113,7 +113,7 @@ Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét
 - Đọc ACL: `GetNamedSecurityInfoW` / `GetSecurityInfo` (DACL + Owner), bật `SeBackupPrivilege` (đã có) để đọc cả thư mục
   bị chặn; `\\?\` đường dẫn dài. Chỉ đọc (`READ_CONTROL`).
 - Nguồn kế thừa: `GetInheritanceSourceW` (đúng cách Windows tìm thư mục cha nơi đặt quyền) → ra **level nguồn** để tô màu.
-- Quyền thực tế: **AuthZ API** (`AuthzInitializeContextFromSid` + `AuthzAccessCheck`) – cùng cơ chế tab *Effective Access*
+- Quyền hiệu lực: **AuthZ API** (`AuthzInitializeContextFromSid` + `AuthzAccessCheck`) – cùng cơ chế tab *Effective Access*
   của Windows, tính đúng nhóm lồng nhau, Deny, thứ tự ACE.
 - Nhóm & người dùng AD: LDAP / ADSI (`tokenGroups` cho nhóm lồng nhau), bộ đệm SID → tên (`LookupAccountSidW`).
   Máy không vào domain: nhóm cục bộ (`NetLocalGroupGetMembers`).
@@ -126,7 +126,7 @@ Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét
 | Bước | Nội dung | Kết quả |
 |---|---|---|
 | **2a** | Đọc ACL + chủ sở hữu + nguồn kế thừa, bảng kiểu quyền, level & màu, phạm vi theo nhánh | Ma trận **nhóm × thư mục**, thẻ Phân quyền trong app, HTML / PDF |
-| **2b** | Bảng ánh xạ người dùng, mở nhóm AD lồng nhau, quyền thực tế (AuthZ), quyền Share | Ma trận **người dùng × thư mục** (đúng bảng tay), tra một người |
+| **2b** | Bảng ánh xạ người dùng, mở nhóm AD lồng nhau, quyền hiệu lực (AuthZ), quyền Share | Ma trận **người dùng × thư mục** (đúng bảng tay), tra một người |
 | **2c** | Ngoại lệ & rủi ro + khuyến nghị; xuất **Excel có màu** | Báo cáo kiểm toán |
 | **2d** | Ảnh chụp & so sánh, lịch kiểm tra định kỳ qua dòng lệnh | Báo cáo thay đổi quyền |
 
@@ -157,7 +157,7 @@ Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét
   mà để thành hàng riêng ở đầu bảng. Có thể thêm tuỳ chọn "cộng nhóm chung" nếu cần.
 - Level nguồn của quyền kế thừa = level nguồn của mục quyền cùng tài khoản ở thư mục cha; thư mục gốc kế thừa = level 0.
   Ô có quyền từ nhiều nơi: lấy mục quyền có bậc cao nhất (ghi > đọc), cùng bậc thì lấy level cao nhất trong cây (số nhỏ nhất).
-- Thử trên Windows CI: người dùng + nhóm cục bộ, `icacls` (kế thừa, Deny một phần, chặn kế thừa). Nhánh Active Directory (LDAP)
+- Thử trên Windows CI: người dùng + nhóm cục bộ, `icacls` (kế thừa, Deny một phần, tắt kế thừa). Nhánh Active Directory (LDAP)
   đã viết và biên dịch nhưng **chưa chạy thử được** (máy CI không có domain) – cần thử ở máy chủ thật.
 
 ### Đã làm (03/12/2026 – đợt 2: bước 2c + 2d)
@@ -169,4 +169,4 @@ Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét
 - **Ảnh chụp quyền & so sánh** (`src/tfa_permsnap.pas`) – theo mục 6: `history\<thư mục>\*.tps`, giữ 60 lần;
   ô mới cấp / đổi viền vàng, tài khoản mới tô vàng, bảng thay đổi có ngày lần trước. Dòng lệnh `--compare`, `--no-history`.
 - Họ tên + trạng thái khoá của tài khoản cục bộ qua `NetUserGetInfo` mức 20.
-- Còn lại: quyền Share, tra một người, ma trận nhóm × thư mục, PDF, quyền thực tế bằng AuthZ (hiện gộp Allow − Deny).
+- Còn lại: quyền Share, tra một người, ma trận nhóm × thư mục, PDF, quyền hiệu lực bằng AuthZ (hiện gộp Allow − Deny).

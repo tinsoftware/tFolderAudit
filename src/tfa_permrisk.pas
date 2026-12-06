@@ -5,7 +5,7 @@
                SID mồ côi · tài khoản bị vô hiệu hoá vẫn còn quyền · danh sách quyền sai thứ tự chuẩn · không đọc được quyền
     Thấp       quyền Từ chối (Deny) · chủ sở hữu là tài khoản cá nhân
     Thông tin  thư mục tắt kế thừa
-  Chỉ báo ở nơi quyền được ĐẶT (mục quyền trực tiếp, hoặc thư mục gốc với quyền kế thừa từ trên) để không lặp ở mọi thư mục con. }
+  Chỉ báo ở nơi quyền được ĐẶT (mục quyền đặt riêng, hoặc thư mục gốc với quyền kế thừa từ trên) để không lặp ở mọi thư mục con. }
 unit tfa_permrisk;
 
 {$mode objfpc}{$H+}
@@ -148,7 +148,7 @@ begin
     for j := 0 to High(M.Folders[f].Entries) do
     begin
       e := M.Folders[f].Entries[j];
-      // thứ tự chuẩn: trực tiếp trước kế thừa; trong phần trực tiếp: Deny trước Allow
+      // thứ tự chuẩn: đặt riêng trước kế thừa; trong phần đặt riêng: Deny trước Allow
       if (e.Flags and ACE_INHERITED) <> 0 then
         seenInherited := True
       else
@@ -160,7 +160,7 @@ begin
         else if seenAllow then
           badOrder := True;
       end;
-      // chỉ báo nơi quyền được đặt: mục trực tiếp, hoặc thư mục gốc (kế thừa từ phía trên)
+      // chỉ báo nơi quyền được đặt: mục đặt riêng, hoặc thư mục gốc (kế thừa từ phía trên)
       setHere := (M.Folders[f].Src[j] = M.Folders[f].Level) or (M.Folders[f].Parent < 0);
       if not setHere then
         Continue;
@@ -206,7 +206,7 @@ begin
     {$ENDIF}
     if badOrder then
       Add(M, Ord(rlMedium), 'acl-order', _('Danh sách quyền sai thứ tự chuẩn'), fl, '', _('mục quyền không theo thứ tự chuẩn của Windows'),
-        _('Mở Security › Advanced trên Windows, Windows sẽ đề nghị sắp xếp lại. Quyền hiệu lực thực tế có thể khác bảng này.'));
+        _('Mở Security › Advanced trên Windows, Windows sẽ đề nghị sắp xếp lại. Quyền hiệu lực có thể khác bảng này.'));
     if M.Folders[f].Protected and (M.Folders[f].Parent >= 0) then
       Add(M, Ord(rlInfo), 'protected', _('Thư mục tắt kế thừa'), fl, '', _('không nhận quyền từ thư mục cha'),
         _('Kiểm tra thư mục này có thật cần quyền riêng không và ghi lại lý do; quyền đổi ở thư mục cha sẽ không áp dụng xuống đây.'));

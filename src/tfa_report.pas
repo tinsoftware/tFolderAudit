@@ -1948,7 +1948,7 @@ begin
     if r.DeniedCount > 0 then
     begin
       if AInfo.Elevated then
-        r.Advice.AddObject(Format(_('%s thư mục không đọc được dù đã chạy quyền Admin – kiểm tra phân quyền hoặc kết nối mạng.'),
+        r.Advice.AddObject(Format(_('%s thư mục không đọc được dù đã chạy quyền quản trị – kiểm tra phân quyền hoặc kết nối mạng.'),
           [FmtInt(r.DeniedCount)]), ADVICE_WARN)
       else
         r.Advice.AddObject(Format(_('%s thư mục không đọc được – chạy lại với quyền quản trị (Admin) để có số liệu đầy đủ.'),

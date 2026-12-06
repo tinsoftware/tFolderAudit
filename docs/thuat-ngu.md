@@ -19,12 +19,13 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | ghi một phần | partial write | |
 | Cho phép / Từ chối | Allow / Deny | |
 | quyền / danh sách quyền | permission / access control list (ACL) | ACE = access control entry (mục quyền) |
-| mục quyền trực tiếp | explicit ACE / explicit permission | |
+| quyền đặt riêng / mục quyền đặt riêng | explicit permission / explicit ACE | đặt ngay tại thư mục, không kế thừa. **Không** gọi "trực tiếp" (dành cho *cấp trực tiếp cho người dùng*) |
 | kế thừa / quyền kế thừa | inheritance / inherited permission | |
-| tắt kế thừa / chặn kế thừa | inheritance disabled | Windows: "Disable inheritance" (ACL protected) |
+| tắt kế thừa | inheritance disabled | Windows: "Disable inheritance" (ACL protected) |
 | bật lại kế thừa | inheritance re-enabled | |
 | chủ sở hữu | owner | |
 | quyền hiệu lực | effective access | Windows: "Effective Access" |
+| quyền hiệu lực qua mạng | effective network access | phần giao (mức chặt hơn) giữa quyền chia sẻ và quyền NTFS. Không dùng "quyền thực tế" |
 | sai thứ tự chuẩn | non-canonical ACL order | Windows: "permissions are incorrectly ordered" |
 | SID mồ côi | orphaned SID | SID không phân giải được (tài khoản đã xoá) |
 | tài khoản bị vô hiệu hoá | disabled account | UF_ACCOUNTDISABLE. **Không** gọi "bị khoá" – *bị khoá (locked out)* là khoá tạm do nhập sai mật khẩu, khác hẳn |
@@ -43,7 +44,7 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | Mức: Cao / Trung bình / Thấp / Thông tin | High / Medium / Low / Info | |
 | mới cấp quyền / bị thu hồi | granted / revoked | |
 | quyền quản trị (Admin) | administrator rights | "Run as administrator" |
-| Quyền Admin (nút) | Administrator | |
+| quyền quản trị (Admin) | administrator rights / Run as administrator | lần đầu ghi "quyền quản trị (Admin)", sau đó "quyền quản trị"; không dùng "Quyền Admin" |
 
 ## Dung lượng (storage)
 
@@ -109,10 +110,21 @@ Bộ dịch tra theo nguyên chữ nguồn, nên một chữ ngắn dùng ở ha
 | Nguồn | Ngữ cảnh | English |
 |---|---|---|
 | Nhóm | (không) – nhóm tài khoản / nhóm trùng | Group |
-| Nhóm | `@cat` – nhóm file, nhóm phát hiện | Category |
+| Nhóm | `@cat` – nhóm file | Category |
 | Sửa | (không) – quyền NTFS | Modify |
 | Sửa | `@edit` – nút sửa | Edit |
 | Đơn vị | `@org` – tổ chức | Organization |
 | Ổ đĩa | `@row` – một dòng / một ổ | Drive |
 | Thay đổi | `@tab` – tên thẻ / sheet | Changes |
+
+## Quy ước đã chốt (12/2026)
+
+- **Level** (giữ nguyên chữ) = cấp thư mục trong ma trận **phân quyền** (Level 1 = con của gốc; *Level nguồn*).
+  Ở cây dung lượng và các chỗ khác dùng **cấp** (VD "mở rộng 3 cấp"). "Cấp" còn có nghĩa *grant* (cấp quyền) – đọc theo ngữ cảnh.
+- **quyền hiệu lực** (effective access); share × NTFS = **quyền hiệu lực qua mạng** (effective network access).
+- **tắt kế thừa** (inheritance disabled) – khớp nút *Disable inheritance* của Windows; không dùng "chặn kế thừa".
+- **quyền đặt riêng** = explicit (đặt ngay tại thư mục); **cấp trực tiếp cho người dùng** = gán cho tài khoản, không qua nhóm (trái AGDLP).
+- Kết quả rà bảo mật xếp theo **loại vấn đề** (finding type), không gọi "nhóm phát hiện".
+- **quyền quản trị (Admin)** lần đầu, sau đó **quyền quản trị**; nút: *Chạy quyền quản trị* / *Quyền quản trị*.
+- **tài khoản bị vô hiệu hoá** (disabled) ≠ **bị khoá** (locked out).
 

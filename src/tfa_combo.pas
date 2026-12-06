@@ -1,7 +1,7 @@
 { tFolderAudit – báo cáo kết hợp DUNG LƯỢNG × PHÂN QUYỀN (chỉ đọc quyền, không thay đổi gì).
   Đọc ma trận phân quyền tới độ sâu N (thêm các thư mục nhóm dữ liệu) rồi ghép với cây dung lượng đã quét:
-    • mỗi thư mục: dung lượng, số tài khoản đọc được / ghi được, nhóm chung (Everyone…) có quyền gì, cấp trực tiếp,
-      chặn kế thừa, số rủi ro;
+    • mỗi thư mục: dung lượng, số tài khoản đọc được / ghi được, nhóm chung (Everyone…) có quyền gì, cấp trực tiếp cho người dùng,
+      tắt kế thừa, số rủi ro;
     • mỗi nhóm dữ liệu (phòng ban): ai ghi được, ai đọc được;
     • "dữ liệu phơi nhiễm": bao nhiêu GB nhóm chung ghi / đọc được, bao nhiêu GB có cấp quyền trực tiếp cho người dùng.
   Dung lượng "riêng" của một thư mục trong bảng = dung lượng cả nhánh trừ các thư mục con cũng có trong bảng,

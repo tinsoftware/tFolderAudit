@@ -1,10 +1,10 @@
 { tFolderAudit – giai đoạn 2: ma trận phân quyền (người dùng × thư mục). CHỈ ĐỌC.
 
   Thuật ngữ (theo Microsoft):
-    ACL / DACL = danh sách quyền · ACE = mục quyền · Explicit = phân quyền trực tiếp · Inherited = kế thừa
-    Protected = chặn kế thừa · Effective access = quyền hiệu lực.
+    ACL / DACL = danh sách quyền · ACE = mục quyền · Explicit = quyền đặt riêng · Inherited = kế thừa
+    Protected = tắt kế thừa · Effective access = quyền hiệu lực.
   Level: thư mục gốc báo cáo = level 1, thư mục con = level 2… Level 0 = kế thừa từ phía trên thư mục gốc.
-  "Level nguồn" của một quyền = level của thư mục nơi quyền đó được đặt trực tiếp (tô màu ô theo level này).
+  "Level nguồn" của một quyền = level của thư mục nơi quyền đó được đặt riêng (tô màu ô theo level này).
 
   Mã quyền (gom nhóm cho người đọc báo cáo):
     RW = đọc & ghi (Sửa – Modify trở lên) · R = chỉ đọc (Đọc / Đọc & chạy)
@@ -76,7 +76,7 @@ type
     Code: string;            // '', 'R', 'RW', 'R*', 'RW*', '*', '✕'
     Detail: string;
     Level: Integer;          // level nguồn (-1 = không có quyền)
-    Direct: Boolean;         // phân quyền trực tiếp tại thư mục này
+    Direct: Boolean;         // quyền đặt riêng tại thư mục này
     Notes: string;           // số chú thích nhóm "1,3"
     Change: Byte;            // so với lần kiểm tra trước: 0 = như cũ · 1 = mới cấp · 2 = đổi kiểu quyền
     OldCode: string;         // mã quyền lần trước (khi Change = 2)
@@ -609,7 +609,7 @@ begin
   PSids.AddObject(Sid, TObject(PtrInt(k)));
 end;
 
-{ level nguồn: mục quyền trực tiếp = level thư mục; kế thừa = level nguồn của mục tương ứng ở thư mục cha
+{ level nguồn: mục quyền đặt riêng = level thư mục; kế thừa = level nguồn của mục tương ứng ở thư mục cha
   (cùng SID, cùng Allow/Deny); thư mục gốc kế thừa = 0 (phía trên gốc). }
 procedure TBuilder.ComputeSources;
 var
@@ -1206,7 +1206,7 @@ begin
   L := TStringList.Create;
   try
     L.Add(Q(_('Thư mục')) + Sep + Q('Level') + Sep + Q(_('Tài khoản')) + Sep + Q(_('Họ tên')) + Sep + Q(_('Phòng ban')) + Sep +
-      Q(_('Loại')) + Sep + Q(_('Mã quyền')) + Sep + Q(_('Chi tiết')) + Sep + Q(_('Level nguồn')) + Sep + Q(_('Trực tiếp')) + Sep +
+      Q(_('Loại')) + Sep + Q(_('Mã quyền')) + Sep + Q(_('Chi tiết')) + Sep + Q(_('Level nguồn')) + Sep + Q(_('Đặt riêng')) + Sep +
       Q(_('Qua nhóm')) + Sep + Q(_('Ghi chú')) + IfThen(M.ShowsSize, Sep + Q(_('Dung lượng thư mục (byte)'))));
     for r := 0 to High(M.Rows) do
       for f := 0 to High(M.Folders) do

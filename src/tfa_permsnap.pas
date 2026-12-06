@@ -1,6 +1,6 @@
 { tFolderAudit – ảnh chụp quyền (permission snapshot) & so sánh giữa các lần kiểm tra phân quyền.
   Mỗi lần lập ma trận lưu một file nhỏ TRÊN MÁY NÀY: history\<thư mục>\yyyymmdd-hhnnss.tps (không gửi đi đâu).
-  Nội dung: thư mục (đường dẫn tương đối, chặn kế thừa), tài khoản (SID, tên, họ tên), ô quyền (SID × thư mục → mã).
+  Nội dung: thư mục (đường dẫn tương đối, tắt kế thừa), tài khoản (SID, tên, họ tên), ô quyền (SID × thư mục → mã).
   So sánh: quyền mới cấp / bị thu hồi / đổi kiểu quyền, tài khoản mới / không còn, thư mục mới / mất, bật / tắt kế thừa. }
 unit tfa_permsnap;
 

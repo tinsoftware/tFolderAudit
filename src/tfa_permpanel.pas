@@ -560,7 +560,7 @@ begin
   Empty.Caption :=
     _('Ma trận phân quyền: hàng = người dùng, cột = thư mục (thư mục gốc là level 1).') + LineEnding + LineEnding +
     _('• Mã quyền: R chỉ đọc · RW đọc & ghi · * khác quyền chuẩn (xem chi tiết) · ✕ bị từ chối.') + LineEnding +
-    _('• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt trực tiếp tại thư mục đó.') + LineEnding +
+    _('• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt riêng tại thư mục đó.') + LineEnding +
     _('• Quyền qua nhóm được tự mở thành từng người, ô ghi số chú thích nhóm.') + LineEnding +
     _('• Nhấp đúp tiêu đề thư mục có ▸ để xem sâu thêm 1 level; chuột phải tiêu đề: thu gọn nhánh, đưa thư mục ra ngoài phạm vi.') + LineEnding +
     _('• Nhấp đúp ô họ tên / phòng ban để sửa (Lưu họ tên → file ánh xạ CSV); chuột phải tài khoản: đưa ra ngoài phạm vi.') + LineEnding + LineEnding +
@@ -1058,7 +1058,7 @@ begin
   for c := 0 to High(FMatrix.Folders) do
     if FMatrix.Folders[c].Protected then
       Inc(prot);
-  LblStatus.Caption := Format(_('%d thư mục · %d tài khoản · %d thư mục chặn kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s'),
+  LblStatus.Caption := Format(_('%d thư mục · %d tài khoản · %d thư mục tắt kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s'),
     [Length(FMatrix.Folders), Length(FMatrix.Rows), prot, nStar, FMatrix.ErrCount, FmtDuration(FMatrix.ElapsedMs),
     IfThen(FMatrix.LdapUsed > 0, ' · ' + IntToStr(FMatrix.LdapUsed) + _(' truy vấn AD (chỉ đọc)'), '')]);
   LblDetail.Caption := _('Bấm vào một ô để xem chi tiết quyền.') +
@@ -1328,7 +1328,7 @@ begin
     if cell.Level = 0 then
       s := s + _(' · kế thừa từ phía trên thư mục gốc')
     else if cell.Direct then
-      s := s + _(' · đặt trực tiếp tại đây (level ') + IntToStr(cell.Level) + ')'
+      s := s + _(' · đặt riêng tại đây (level ') + IntToStr(cell.Level) + ')'
     else if cell.Level > 0 then
       s := s + _(' · kế thừa từ level ') + IntToStr(cell.Level);
     if cell.Notes <> '' then
@@ -1365,7 +1365,7 @@ begin
     begin
       h := FMatrix.Folders[a].Path;
       if FMatrix.Folders[a].Protected then
-        h := h + LineEnding + _('Chặn kế thừa – không nhận quyền từ thư mục cha');
+        h := h + LineEnding + _('Tắt kế thừa – không nhận quyền từ thư mục cha');
       if FMatrix.Folders[a].Err <> 0 then
         h := h + LineEnding + _('Không đọc được danh sách quyền (mã ') + IntToStr(FMatrix.Folders[a].Err) + ')';
       if FMatrix.Folders[a].HiddenCount > 0 then

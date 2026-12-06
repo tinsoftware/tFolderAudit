@@ -1,7 +1,7 @@
 (* tFolderAudit – Giai đoạn 5 (CHỈ ĐỌC):
   • thẻ "Bảo mật": dấu hiệu mã độc tống tiền, EFS, thư mục ngụy trang CLSID, luồng dữ liệu phụ (ADS), chủ sở hữu,
     file ẩn, đường dẫn dài, tên lỗi, liên kết, nén, file trên mây – kiểm tra nhanh tự chạy, kiểm tra sâu chạy nền.
-  • thẻ "Ổ đĩa & chia sẻ": BitLocker, Shadow Copy, hạn mức NTFS / FSRM, chia sẻ SMB & quyền thực tế (chia sẻ × NTFS). *)
+  • thẻ "Ổ đĩa & chia sẻ": BitLocker, Shadow Copy, hạn mức NTFS / FSRM, chia sẻ SMB & quyền hiệu lực (chia sẻ × NTFS). *)
 unit tfa_secpanel;
 
 {$mode objfpc}{$H+}
@@ -428,7 +428,7 @@ begin
   sp.Align := alLeft;
   sp.Left := Side.Width + 1;
   sp.Width := S(5);
-  with MkLbl(Side, _('Nhóm phát hiện')) do
+  with MkLbl(Side, _('Loại vấn đề')) do
   begin
     Align := alTop;
     BorderSpacing.Around := S(6);
@@ -437,7 +437,7 @@ begin
   LvCat.Top := S(40);
   LvCat.Align := alTop;
   LvCat.Height := S(240);
-  AddCol(LvCat, _('@cat|Nhóm'), S(210));
+  AddCol(LvCat, _('Loại vấn đề'), S(210));
   AddCol(LvCat, _('Số'), S(60), True);
   LvCat.OnSelectItem := @CatSelect;
   LblOwn := MkLbl(Side, _('Dung lượng theo chủ sở hữu'));
@@ -467,7 +467,7 @@ begin
   Tree.HintMode := hmTooltip;
   Tree.ShowHint := True;
   AddTreeCol(_('Mức'), S(96));
-  AddTreeCol(_('@cat|Nhóm'), S(190));
+  AddTreeCol(_('Loại vấn đề'), S(190));
   AddTreeCol(_('Đường dẫn'), S(330));
   AddTreeCol(_('Số mục'), S(70), True);
   AddTreeCol(_('Dung lượng'), S(86), True);
@@ -1026,7 +1026,7 @@ begin
   NewMi(PopExport, _('Báo cáo HTML (in / lưu PDF từ trình duyệt)…'), 'file-text', @ExportHtmlClick);
   NewMi(PopExport, _('Danh sách CSV (Excel)…'), 'sheet', @ExportCsvClick);
 
-  // dưới: thẻ Chia sẻ & quyền thực tế | File đang mở | Phiên SMB | Ứng dụng giữ file
+  // dưới: thẻ Chia sẻ & quyền hiệu lực | File đang mở | Phiên SMB | Ứng dụng giữ file
   BotPages := TPageControl.Create(Self);
   BotPages.Parent := Self;
   BotPages.Align := alBottom;
@@ -1036,7 +1036,7 @@ begin
   sp.Align := alBottom;
   sp.Height := S(5);
   TsShares := BotPages.AddTabSheet;
-  TsShares.Caption := _('Chia sẻ && quyền thực tế');
+  TsShares.Caption := _('Chia sẻ && quyền hiệu lực');
   TsOpen := BotPages.AddTabSheet;
   TsOpen.Caption := _('File đang mở');
   TsSess := BotPages.AddTabSheet;
@@ -1105,13 +1105,13 @@ begin
   AddCol(LvShares, _('Đường dẫn'), S(210));
   AddCol(LvShares, _('Phiên'), S(56), True);
   LvShares.OnSelectItem := @ShareSelect;
-  LblEff := Lbl(BotPanel, _('Quyền thực tế = chặt hơn giữa quyền chia sẻ và NTFS'));
+  LblEff := Lbl(BotPanel, _('Quyền hiệu lực qua mạng = chặt hơn giữa quyền chia sẻ và NTFS'));
   LvEff := MkLv(Self, BotPanel);
   LvEff.Align := alClient;
   AddCol(LvEff, _('Tài khoản / nhóm'), S(230));
   AddCol(LvEff, _('Quyền chia sẻ'), S(120));
   AddCol(LvEff, _('Quyền NTFS (gốc)'), S(150));
-  AddCol(LvEff, _('Quyền thực tế'), S(150));
+  AddCol(LvEff, _('Quyền hiệu lực qua mạng'), S(150));
 
   LblNotes := Lbl(Self, _('Cần chú ý'));
   LblNotes.Top := S(50);

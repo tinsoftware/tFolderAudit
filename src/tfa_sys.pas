@@ -1,4 +1,4 @@
-{ tFolderAudit – hàm hệ điều hành: quyền Admin, ổ đĩa, xoá vào Thùng rác, mở Explorer / CMD …
+{ tFolderAudit – hàm hệ điều hành: quyền quản trị (Admin), ổ đĩa, xoá vào Thùng rác, mở Explorer / CMD …
   Windows dùng Win32 API (chạy từ Windows 7 / Server 2008 R2 trở lên); macOS / Linux có phần thay thế tối thiểu. }
 unit tfa_sys;
 
@@ -22,7 +22,7 @@ type
 
 function IsElevated: Boolean;
 function EnableBackupPrivilege: Boolean;
-{ SeSecurityPrivilege – đọc SACL (Auditing); chỉ bật được khi chạy quyền Admin }
+{ SeSecurityPrivilege – đọc SACL (Auditing); chỉ bật được khi chạy quyền quản trị }
 function EnableSecurityPrivilege: Boolean;
 function RelaunchAsAdmin(const Params: string): Boolean;
 function RelaunchSelf: Boolean;
@@ -32,7 +32,7 @@ function GetDiskSpace(const Path: string; out Total, Free: Int64): Boolean;
 function GetVolumeFsInfo(const Path: string; out Cluster: Int64; out FsName: string): Boolean;
 function PathRoot(const Path: string): string;
 { Menu chuột phải Explorer "Quét bằng tFolderAudit" (thư mục, ổ đĩa, nền thư mục) – chỉ ghi HKCU\Software\Classes,
-  không cần quyền Admin, gỡ sạch được. Bản portable dời chỗ → ExplorerMenuRefresh cập nhật đường dẫn exe. }
+  không cần quyền quản trị, gỡ sạch được. Bản portable dời chỗ → ExplorerMenuRefresh cập nhật đường dẫn exe. }
 function ExplorerMenuInstalled: Boolean;
 function ExplorerMenuSet(Enable: Boolean; const Caption: string): Boolean;
 procedure ExplorerMenuRefresh(const Caption: string);

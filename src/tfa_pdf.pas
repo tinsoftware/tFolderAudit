@@ -1037,7 +1037,7 @@ var
     CurTableTitle := _('Theo thư mục');
     Ensure(24);
     Para(CurTableTitle, CInk);
-    cols := MkCols([_('Thư mục'), _('Dung lượng'), _('% tổng'), _('Đọc'), _('Ghi'), _('Trực tiếp'), _('Nhóm chung'), _('Rủi ro')],
+    cols := MkCols([_('Thư mục'), _('Dung lượng'), _('% tổng'), _('Đọc'), _('Ghi'), _('Cấp trực tiếp'), _('Nhóm chung'), _('Rủi ro')],
       [34, 12, 8, 6, 6, 8, 18, 8], [False, True, True, True, True, True, False, True], CW);
     Ensure(14);
     TableHead(cols);
@@ -1190,7 +1190,7 @@ begin
     meta := _('Máy: ') + R.Machine + ' (' + R.OSName + _(') · Thời điểm quét: ') + FmtDate(R.Info.ScanEnd) +
       _(' · Thời gian quét: ') + FmtDuration(R.Info.ScanMs);
     if R.Info.Elevated then
-      meta := meta + _(' · Quyền Admin')
+      meta := meta + _(' · Quyền quản trị')
     else
       meta := meta + _(' · Quyền thường');
     Para(meta, CMuted);

@@ -30,8 +30,8 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 ## Giai đoạn 1 – Kiểm kê dung lượng (đã làm)
 
 - **Quét ổ đĩa / thư mục / ổ mạng (`\\maychu\share`)** nhiều luồng (ổ cục bộ 4, ổ mạng 12 luồng), đường dẫn dài (`\\?\`),
-  lấy cả *dung lượng trên đĩa*; không đi vào junction / symlink. Chạy **quyền Admin** → bật `SeBackupPrivilege`,
-  đọc được cả thư mục bị chặn quyền (nút *Chạy quyền Admin* mở lại app bằng UAC).
+  lấy cả *dung lượng trên đĩa*; không đi vào junction / symlink. Chạy **quyền quản trị (Admin)** → bật `SeBackupPrivilege`,
+  đọc được cả thư mục bị chặn quyền (nút *Chạy quyền quản trị* mở lại app bằng UAC).
 - **Cây thư mục** kiểu TreeSize: sắp xếp theo mọi cột, thanh % so với thư mục cha, tuỳ chọn hiện file;
   thẻ **File lớn nhất** (1.000), **Theo loại file**, **Theo tuổi file**, **Không đọc được**.
 - **Cài đặt** (nút bánh răng trên thanh tiêu đề, Ctrl+,): mọi tuỳ chọn ở một bảng, đổi là áp dụng ngay – hiển thị cây
@@ -77,7 +77,7 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 
 **Ma trận phân quyền** người dùng × thư mục (chỉ đọc – không bao giờ sửa quyền), kế hoạch ở `docs/gd2-phan-quyen.md`:
 
-- Đọc danh sách quyền NTFS (DACL), biết quyền **đặt trực tiếp** hay **kế thừa**, thư mục **chặn kế thừa**.
+- Đọc danh sách quyền NTFS (DACL), biết quyền **đặt riêng** (explicit) hay **kế thừa**, thư mục **tắt kế thừa**.
 - **Level**: thư mục gốc = level 1, con = level 2…; ô tô màu theo **level nguồn** (nơi quyền được đặt), màu tuỳ chỉnh được.
   Chọn độ sâu chung và **độ sâu riêng từng nhánh**; thư mục con bị ẩn hiện ở dòng "Bao gồm".
 - Mã quyền **R** (chỉ đọc) / **RW** (đọc & ghi), thêm **`*`** khi khác quyền chuẩn (quyền đặc biệt, Deny một phần,
@@ -166,7 +166,7 @@ nhóm dữ liệu** – cộng **báo cáo tổng hợp** (bỏ được: *Kèm 
 
 Xuất báo cáo › ô **Kèm phân quyền** (lưu vào hồ sơ đang chọn; cũng có ở Hồ sơ báo cáo › **Dung lượng & phân quyền**, chỉnh độ sâu 2–6) hoặc dòng lệnh `--with-perm`: báo cáo dung lượng (HTML / PDF)
 có thêm phần ghép hai chiều – mỗi nhóm dữ liệu: dung lượng, **ai ghi được / ai đọc được**; mỗi thư mục: dung lượng riêng,
-số tài khoản đọc / ghi, nhóm chung có quyền, cấp trực tiếp, chặn kế thừa, rủi ro; **dữ liệu phơi nhiễm** = bao nhiêu GB
+số tài khoản đọc / ghi, nhóm chung có quyền, cấp trực tiếp cho người dùng, tắt kế thừa, rủi ro; **dữ liệu phơi nhiễm** = bao nhiêu GB
 nhóm chung (Everyone, Domain Users…) ghi / đọc được, bao nhiêu GB có cấp quyền trực tiếp cho người dùng. Dung lượng riêng
 không cộng trùng; thư mục sâu hơn độ sâu đã chọn tính theo thư mục cha (giả định cùng quyền – ghi rõ trên báo cáo).
 Dùng thiết lập của hồ sơ phân quyền (để trống = hồ sơ đang dùng). Chỉ đọc quyền.
@@ -270,7 +270,7 @@ hay chặn) và phải sửa dữ liệu; thay vào đó tFolderAudit **phát hi
 **Thẻ Ổ đĩa & chia sẻ** (ổ / máy chủ chứa thư mục đang chọn; thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó – cần quyền quản trị):
 **BitLocker** (WMI `Win32_EncryptableVolume`: trạng thái bảo vệ, tiến độ, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá,
 không có mật khẩu khôi phục) · **Shadow Copy / VSS** (số bản, cũ nhất / mới nhất, vùng lưu) · **hạn mức** NTFS và **FSRM** ·
-**chia sẻ SMB** (`NetShareEnum` mức 502) và **quyền thực tế = chặt hơn giữa quyền chia sẻ và quyền NTFS** ở gốc chia sẻ
+**chia sẻ SMB** (`NetShareEnum` mức 502) và **quyền hiệu lực qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS** ở gốc chia sẻ
 (cảnh báo Guests / Anonymous, chia sẻ không có DACL, mọi người dùng sửa / xoá được ở gốc chia sẻ, chia sẻ ẩn `$`).
 
 **File đang mở** (thẻ con của Ổ đĩa & chia sẻ – chỉ liệt kê, **không đóng file, không ngắt phiên**):
@@ -410,11 +410,11 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_dupact.pas`, `src/tfa_dupwarn.pas`, `src/tfa_duppanel.pas` | Xử lý bản thừa (cách ly + hoàn tác, Thùng rác, hard link, xoá; nhật ký) · hộp thoại cảnh báo nghiêm trọng · thẻ Trùng lặp |
 | `src/tfa_mkdir.pas`, `src/tfa_mkpanel.pas` | TaoThuMuc: mẫu cấu trúc + danh sách → kế hoạch (biến, lặp, điều kiện, sắp xếp, chuẩn hoá tên Windows), tạo, nhật ký, hoàn tác · thẻ Tạo thư mục |
 | `src/tfa_sec.pas` | Bảo mật (chỉ đọc): kiểm tra nhanh từ mô hình (ransomware, EFS, CLSID, ẩn, đường dẫn dài, tên lỗi, liên kết, nén, mây) · kiểm tra sâu (ADS, EFS user/DRA, desktop.ini, chủ sở hữu) · CSV |
-| `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền thực tế chia sẻ × NTFS, file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |
+| `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền hiệu lực qua mạng (chia sẻ × NTFS), file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |
 | `src/tfa_secpanel.pas` | Thẻ Bảo mật · thẻ Ổ đĩa & chia sẻ |
 | `src/tfa_promo.pas` | Ô giới thiệu app khác của tinsoftware (góc phải thanh trạng thái; logo ở `assets/brand/apps/`) |
 | `src/tfa_ui.pas`, `src/tfa_brand.pas` | Thương hiệu tinsoftware: màu, phông, biểu tượng Lucide, nút, thanh đầu |
-| `src/tfa_sys.pas` | Quyền Admin, ổ đĩa, Thùng rác, Explorer / CMD |
+| `src/tfa_sys.pas` | Quyền quản trị (Admin), ổ đĩa, Thùng rác, Explorer / CMD |
 | `src/tfa_cli.pas` | Chế độ dòng lệnh |
 | `src/tfa_acl.pas` | Đọc quyền (chỉ đọc): DACL, tên tài khoản, thành viên nhóm cục bộ, LDAP Active Directory; POSIX trên Linux / macOS |
 | `src/tfa_perm.pas` | Ma trận phân quyền: level nguồn, quyền hiệu lực, mã R / RW / `*`, ánh xạ họ tên, CSV |

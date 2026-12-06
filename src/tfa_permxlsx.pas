@@ -1,5 +1,5 @@
 { tFolderAudit – xuất ma trận phân quyền ra Excel (.xlsx) có màu, cùng bố cục "bảng" như báo cáo HTML.
-  Sheet: Ma trận (dải tiêu đề theo level tô màu, ô tô màu level nguồn, đậm gạch chân = trực tiếp, số chú thích nhóm
+  Sheet: Ma trận (dải tiêu đề theo level tô màu, ô tô màu level nguồn, đậm gạch chân = đặt riêng, số chú thích nhóm
   dạng chỉ số trên, cố định tiêu đề, bộ lọc, in A3 ngang vừa trang) · Chú giải · Chi tiết (*) · Dữ liệu (dạng dọc để pivot). }
 unit tfa_permxlsx;
 
@@ -201,7 +201,7 @@ begin
       IfThen(M.ShowsSize, _('   ·   Dung lượng (cả nhánh, dưới tên thư mục): theo lần quét ') + FmtDate(M.SizeTime)), sMeta);
     // chú giải nhanh: màu level + mã
     sh.Text(2, 0, _('Màu ô = level nơi quyền được đặt · R chỉ đọc · RW đọc & ghi · * khác chuẩn (sheet Chi tiết) · ✕ bị từ chối · ') +
-      _('chữ đậm gạch chân = phân quyền trực tiếp · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ chặn kế thừa') +
+      _('chữ đậm gạch chân = quyền đặt riêng · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ tắt kế thừa') +
       IfThen(M.CmpHas, _(' · viền vàng = mới cấp / đổi, tên tô vàng = tài khoản mới (so với ') + FmtDate(M.CmpTime) + ')'), sMeta);
     for i := 0 to Min(M.MaxLevel, MAX_LEVEL_COLORS - 1) do
       if FIXED + i <= Max(last, FIXED + 9) then
@@ -392,10 +392,10 @@ begin
     sh.Text(row, 1, _('bị từ chối (Deny)'), sCellL);
     Inc(row);
     sh.Rich(row, 0, XlsxRun('RW', True, True), sCell);
-    sh.Text(row, 1, _('chữ đậm gạch chân = phân quyền trực tiếp tại thư mục'), sCellL);
+    sh.Text(row, 1, _('chữ đậm gạch chân = quyền đặt riêng tại thư mục'), sCellL);
     Inc(row);
     sh.Text(row, 0, '⛔', sCell);
-    sh.Text(row, 1, _('chặn kế thừa (không nhận quyền từ thư mục cha)'), sCellL);
+    sh.Text(row, 1, _('tắt kế thừa (không nhận quyền từ thư mục cha)'), sCellL);
     Inc(row);
     sh.Text(row, 1, _('Quyền hiệu lực = gộp quyền của tài khoản và các nhóm chứa nó, trừ quyền bị từ chối. Nhóm chung ') +
       _('(Everyone, Authenticated Users, Users, Domain Users) để riêng ở các hàng đầu. Ẩn tài khoản quản trị / hệ thống') +
@@ -595,7 +595,7 @@ begin
     sh.Text(0, 6, _('Mã quyền'), sHead);
     sh.Text(0, 7, _('Chi tiết'), sHead);
     sh.Text(0, 8, _('Level nguồn'), sHead);
-    sh.Text(0, 9, _('Trực tiếp'), sHead);
+    sh.Text(0, 9, _('Đặt riêng'), sHead);
     sh.Text(0, 10, _('Qua nhóm'), sHead);
     sh.Text(0, 11, _('Ghi chú'), sHead);
     row := 0;

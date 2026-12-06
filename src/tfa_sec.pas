@@ -23,7 +23,7 @@ uses
   Classes, SysUtils, tfa_model;
 
 const
-  // nhóm phát hiện (thứ tự = thứ tự hiển thị)
+  // loại vấn đề (thứ tự = thứ tự hiển thị)
   SC_RANSOM = 0;
   SC_EFS = 1;
   SC_CLSID = 2;
@@ -1098,7 +1098,7 @@ var
       if (audErr = 1314) or (audErr = 5) then   // ERROR_PRIVILEGE_NOT_HELD / ACCESS_DENIED
       begin
         audDenied := True;
-        R.Msg(_('Không đọc được Auditing (SACL) – cần chạy quyền Admin (SeSecurityPrivilege).'));
+        R.Msg(_('Không đọc được Auditing (SACL) – cần chạy quyền quản trị (SeSecurityPrivilege).'));
       end;
       Exit;
     end;
@@ -1314,7 +1314,7 @@ var
 begin
   L := TStringList.Create;
   try
-    L.Add(Q(_('Mức')) + Sep + Q(_('@cat|Nhóm')) + Sep + Q(_('Đường dẫn')) + Sep + Q(_('Số mục')) + Sep + Q(_('Dung lượng (byte)')) +
+    L.Add(Q(_('Mức')) + Sep + Q(_('Loại vấn đề')) + Sep + Q(_('Đường dẫn')) + Sep + Q(_('Số mục')) + Sep + Q(_('Dung lượng (byte)')) +
       Sep + Q(_('Chi tiết')));
     for i := 0 to High(R.Findings) do
       with R.Findings[i] do

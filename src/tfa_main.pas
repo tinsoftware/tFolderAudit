@@ -1029,16 +1029,16 @@ begin
   begin
     BtnAdmin.Kind := bkOk;
     BtnAdmin.Icon := 'shield-check';
-    BtnAdmin.Caption := _('Quyền Admin');
-    BtnAdmin.Hint := _('Đang chạy quyền Admin (đã bật SeBackupPrivilege – đọc được thư mục bị chặn quyền)');
+    BtnAdmin.Caption := _('Quyền quản trị');
+    BtnAdmin.Hint := _('Đang chạy với quyền quản trị (Admin) – đã bật SeBackupPrivilege, đọc được thư mục bị chặn quyền');
     BtnAdmin.Cursor := crDefault;
   end
   else
   begin
     BtnAdmin.Kind := bkWarn;
     BtnAdmin.Icon := 'shield-alert';
-    BtnAdmin.Caption := _('Chạy quyền Admin');
-    BtnAdmin.Hint := _('Mở lại với quyền Admin để đọc cả thư mục hệ thống / bị chặn quyền');
+    BtnAdmin.Caption := _('Chạy quyền quản trị');
+    BtnAdmin.Hint := _('Mở lại với quyền quản trị (Admin, qua UAC) để đọc cả thư mục hệ thống / bị chặn quyền');
   end;
   {$IFNDEF WINDOWS}
   BtnAdmin.Visible := IsElevated;
@@ -2652,7 +2652,7 @@ begin
       end
       else if MessageDlg(AppName, _('Thêm mục "Quét bằng tFolderAudit" vào menu chuột phải của thư mục và ổ đĩa trong Explorer?') +
         LineEnding + LineEnding +
-        _('• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền Admin, gỡ được bất cứ lúc nào ở đây.') + LineEnding +
+        _('• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền quản trị, gỡ được bất cứ lúc nào ở đây.') + LineEnding +
         _('• Windows 11: nằm trong "Hiện thêm tuỳ chọn" (Shift+F10).') + LineEnding +
         _('• Bản portable: nếu dời thư mục chứa tFolderAudit, mở app một lần để tự cập nhật đường dẫn.'),
         mtConfirmation, [mbOK, mbCancel], 0) = mrOK then
@@ -5366,7 +5366,7 @@ begin
   if RelaunchAsAdmin(par) then
     Close
   else
-    MessageDlg(AppName, _('Không mở lại được với quyền Admin (đã huỷ hoặc tài khoản không có quyền).'),
+    MessageDlg(AppName, _('Không mở lại được với quyền quản trị (đã huỷ hoặc tài khoản không có quyền).'),
       mtWarning, [mbOK], 0);
 end;
 

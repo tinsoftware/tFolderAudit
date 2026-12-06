@@ -1834,7 +1834,7 @@ msgstr "Files"
 msgid "Đọc được"
 msgstr "Can read"
 
-#: src/tfa_html.pas:318
+#: src/tfa_html.pas:318 src/tfa_pdf.pas:1040
 msgid "Cấp trực tiếp"
 msgstr "Direct grants"
 
@@ -1843,7 +1843,7 @@ msgid "Rủi ro"
 msgstr "Risks"
 
 #: src/tfa_html.pas:323 src/tfa_permhtml.pas:168
-msgid " <span title=\"chặn kế thừa\">⛔</span>"
+msgid " <span title=\"tắt kế thừa\">⛔</span>"
 msgstr " <span title=\"inheritance disabled\">⛔</span>"
 
 #: src/tfa_html.pas:329
@@ -2375,20 +2375,20 @@ msgid "Bản đồ file lớn nhất"
 msgstr "Largest files map"
 
 #: src/tfa_main.pas:1032
-msgid "Quyền Admin"
+msgid "Quyền quản trị"
 msgstr "Administrator"
 
 #: src/tfa_main.pas:1033
-msgid "Đang chạy quyền Admin (đã bật SeBackupPrivilege – đọc được thư mục bị chặn quyền)"
-msgstr "Running as administrator (SeBackupPrivilege enabled – can read folders with restricted permissions)"
+msgid "Đang chạy với quyền quản trị (Admin) – đã bật SeBackupPrivilege, đọc được thư mục bị chặn quyền"
+msgstr "Running as administrator – SeBackupPrivilege enabled, can read folders with restricted permissions"
 
 #: src/tfa_main.pas:1040
-msgid "Chạy quyền Admin"
+msgid "Chạy quyền quản trị"
 msgstr "Run as administrator"
 
 #: src/tfa_main.pas:1041
-msgid "Mở lại với quyền Admin để đọc cả thư mục hệ thống / bị chặn quyền"
-msgstr "Restart as administrator to read system folders / folders with restricted permissions"
+msgid "Mở lại với quyền quản trị (Admin, qua UAC) để đọc cả thư mục hệ thống / bị chặn quyền"
+msgstr "Restart as administrator (UAC) to read system folders / folders with restricted permissions"
 
 #: src/tfa_main.pas:1225
 msgid "Đang tải bản mới %s ở nền…"
@@ -2667,7 +2667,7 @@ msgid "Thêm mục \"Quét bằng tFolderAudit\" vào menu chuột phải của 
 msgstr "Add \"Scan with tFolderAudit\" to the right-click menu of folders and drives in Explorer?"
 
 #: src/tfa_main.pas:2655
-msgid "• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền Admin, gỡ được bất cứ lúc nào ở đây."
+msgid "• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền quản trị, gỡ được bất cứ lúc nào ở đây."
 msgstr "• Written for the current Windows account only (HKCU), no admin rights needed, removable here at any time."
 
 #: src/tfa_main.pas:2656
@@ -3063,7 +3063,7 @@ msgid "   (%s – trống %s / %s)"
 msgstr "   (%s – %s free of %s)"
 
 #: src/tfa_main.pas:5369
-msgid "Không mở lại được với quyền Admin (đã huỷ hoặc tài khoản không có quyền)."
+msgid "Không mở lại được với quyền quản trị (đã huỷ hoặc tài khoản không có quyền)."
 msgstr "Could not restart as administrator (cancelled, or the account lacks administrator rights)."
 
 #: src/tfa_main.pas:5410
@@ -3846,10 +3846,6 @@ msgstr "Read"
 msgid "Theo thư mục"
 msgstr "By folder"
 
-#: src/tfa_pdf.pas:1040 src/tfa_perm.pas:1209 src/tfa_permxlsx.pas:598
-msgid "Trực tiếp"
-msgstr "Explicit"
-
 #: src/tfa_pdf.pas:1051
 msgid "Đọc / Ghi = số tài khoản (đã mở nhóm, không tính nhóm chung) có quyền hiệu lực. Dung lượng phơi nhiễm tính theo "
 msgstr "Read / Write = number of accounts (groups expanded, broad groups excluded) with that effective access. Exposed sizes count "
@@ -3887,7 +3883,7 @@ msgid " · Thời gian quét: "
 msgstr " · Scan duration: "
 
 #: src/tfa_pdf.pas:1193
-msgid " · Quyền Admin"
+msgid " · Quyền quản trị"
 msgstr " · Administrator rights"
 
 #: src/tfa_pdf.pas:1195
@@ -4170,6 +4166,10 @@ msgstr "Details"
 msgid "Level nguồn"
 msgstr "Source level"
 
+#: src/tfa_perm.pas:1209 src/tfa_permxlsx.pas:598
+msgid "Đặt riêng"
+msgstr "Explicit"
+
 #: src/tfa_perm.pas:1210 src/tfa_permxlsx.pas:599
 msgid "Qua nhóm"
 msgstr "Via group"
@@ -4331,7 +4331,7 @@ msgid " – quyền tại chính thư mục này"
 msgstr " – permissions on this folder itself"
 
 #: src/tfa_permhtml.pas:163
-msgid " – chặn kế thừa"
+msgid " – tắt kế thừa"
 msgstr " – inheritance disabled"
 
 #: src/tfa_permhtml.pas:165
@@ -4343,7 +4343,7 @@ msgid " thư mục con\">Bao gồm: "
 msgstr " subfolders\">Includes: "
 
 #: src/tfa_permhtml.pas:220
-msgid " · phân quyền trực tiếp"
+msgid " · quyền đặt riêng"
 msgstr " · explicit permission"
 
 #: src/tfa_permhtml.pas:222
@@ -4427,7 +4427,7 @@ msgid "</div><div class=\"l\">Tài khoản (hàng)</div></div><div class=\"kpi\"
 msgstr "</div><div class=\"l\">Accounts (rows)</div></div><div class=\"kpi\"><div class=\"v\">"
 
 #: src/tfa_permhtml.pas:295
-msgid "</div><div class=\"l\">Thư mục chặn kế thừa</div></div><div class=\"kpi\"><div class=\"v"
+msgid "</div><div class=\"l\">Thư mục tắt kế thừa</div></div><div class=\"kpi\"><div class=\"v"
 msgstr "</div><div class=\"l\">Folders with inheritance disabled</div></div><div class=\"kpi\"><div class=\"v"
 
 #: src/tfa_permhtml.pas:296
@@ -4471,11 +4471,11 @@ msgid "<span><span class=\"code\">✕</span>bị từ chối (Deny)</span>"
 msgstr "<span><span class=\"code\">✕</span>denied (Deny)</span>"
 
 #: src/tfa_permhtml.pas:317
-msgid "<span><span class=\"code\"><b style=\"text-decoration:underline\">RW</b></span>chữ đậm gạch chân = phân quyền trực tiếp tại thư mục</span>"
+msgid "<span><span class=\"code\"><b style=\"text-decoration:underline\">RW</b></span>chữ đậm gạch chân = quyền đặt riêng tại thư mục</span>"
 msgstr "<span><span class=\"code\"><b style=\"text-decoration:underline\">RW</b></span>bold underlined = explicit permission on the folder</span>"
 
 #: src/tfa_permhtml.pas:318
-msgid "<span>⛔ chặn kế thừa (không nhận quyền từ thư mục cha)</span>"
+msgid "<span>⛔ tắt kế thừa (không nhận quyền từ thư mục cha)</span>"
 msgstr "<span>⛔ inheritance disabled (does not inherit permissions from the parent folder)</span>"
 
 #: src/tfa_permhtml.pas:319
@@ -4731,7 +4731,7 @@ msgid "• Mã quyền: R chỉ đọc · RW đọc & ghi · * khác quyền chu
 msgstr "• Permission codes: R read-only · RW read & write · * non-standard permission (see details) · ✕ denied."
 
 #: src/tfa_permpanel.pas:563
-msgid "• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt trực tiếp tại thư mục đó."
+msgid "• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt riêng tại thư mục đó."
 msgstr "• Cell color = level of the folder where the permission is set; bold underlined = set explicitly on that folder."
 
 #: src/tfa_permpanel.pas:564
@@ -4795,7 +4795,7 @@ msgid "Đang đọc danh sách quyền…"
 msgstr "Reading ACLs…"
 
 #: src/tfa_permpanel.pas:1061
-msgid "%d thư mục · %d tài khoản · %d thư mục chặn kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s"
+msgid "%d thư mục · %d tài khoản · %d thư mục tắt kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s"
 msgstr "%d folders · %d accounts · %d folders with inheritance disabled · %d non-standard cells (*) · %d unreadable ACLs · %s%s"
 
 #: src/tfa_permpanel.pas:1063
@@ -4843,7 +4843,7 @@ msgid " · kế thừa từ phía trên thư mục gốc"
 msgstr " · inherited from above the root folder"
 
 #: src/tfa_permpanel.pas:1331
-msgid " · đặt trực tiếp tại đây (level "
+msgid " · đặt riêng tại đây (level "
 msgstr " · set explicitly here (level "
 
 #: src/tfa_permpanel.pas:1333
@@ -4859,7 +4859,7 @@ msgid " · MỚI CẤP so với "
 msgstr " · NEWLY GRANTED since "
 
 #: src/tfa_permpanel.pas:1368
-msgid "Chặn kế thừa – không nhận quyền từ thư mục cha"
+msgid "Tắt kế thừa – không nhận quyền từ thư mục cha"
 msgstr "Inheritance disabled – does not inherit permissions from the parent folder"
 
 #: src/tfa_permpanel.pas:1370
@@ -5139,7 +5139,7 @@ msgid "tiếp theo"
 msgstr "continued"
 
 #: src/tfa_permpreview.pas:196
-msgid "R = đọc · RW = đọc & ghi · * = khác chuẩn · chữ đậm = phân quyền trực tiếp"
+msgid "R = đọc · RW = đọc & ghi · * = khác chuẩn · chữ đậm = quyền đặt riêng"
 msgstr "R = read · RW = read & write · * = non-standard · bold = explicit permission"
 
 #: src/tfa_permpreview.pas:210 src/tfa_secpanel.pas:1063 src/tfa_secpanel.pas:1073 src/tfa_secpanel.pas:1079
@@ -5275,7 +5275,7 @@ msgid "mục quyền không theo thứ tự chuẩn của Windows"
 msgstr "ACEs are not in the canonical Windows order"
 
 #: src/tfa_permrisk.pas:209
-msgid "Mở Security › Advanced trên Windows, Windows sẽ đề nghị sắp xếp lại. Quyền hiệu lực thực tế có thể khác bảng này."
+msgid "Mở Security › Advanced trên Windows, Windows sẽ đề nghị sắp xếp lại. Quyền hiệu lực có thể khác bảng này."
 msgstr "Open Security › Advanced in Windows; Windows will offer to reorder it. Actual effective access may differ from this table."
 
 #: src/tfa_permrisk.pas:211
@@ -5427,7 +5427,7 @@ msgid "Màu ô = level nơi quyền được đặt · R chỉ đọc · RW đ�
 msgstr "Cell color = level where the permission is set · R read-only · RW read & write · * non-standard (Details sheet) · ✕ denied · "
 
 #: src/tfa_permxlsx.pas:204
-msgid "chữ đậm gạch chân = phân quyền trực tiếp · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ chặn kế thừa"
+msgid "chữ đậm gạch chân = quyền đặt riêng · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ tắt kế thừa"
 msgstr "bold underlined = explicit permission · superscript number = via group (Legend sheet) · ⛔ inheritance disabled"
 
 #: src/tfa_permxlsx.pas:205
@@ -5471,11 +5471,11 @@ msgid "bị từ chối (Deny)"
 msgstr "denied (Deny)"
 
 #: src/tfa_permxlsx.pas:395
-msgid "chữ đậm gạch chân = phân quyền trực tiếp tại thư mục"
+msgid "chữ đậm gạch chân = quyền đặt riêng tại thư mục"
 msgstr "bold underlined = explicit permission on the folder"
 
 #: src/tfa_permxlsx.pas:398
-msgid "chặn kế thừa (không nhận quyền từ thư mục cha)"
+msgid "tắt kế thừa (không nhận quyền từ thư mục cha)"
 msgstr "inheritance disabled (does not inherit permissions from the parent folder)"
 
 #: src/tfa_permxlsx.pas:400
@@ -6031,7 +6031,7 @@ msgid "Dung lượng trên đĩa ít hơn dung lượng thật %s (file nén NTF
 msgstr "Size on disk is %s less than the actual size (NTFS-compressed files, cloud-only files such as OneDrive, or sparse files)."
 
 #: src/tfa_report.pas:1951
-msgid "%s thư mục không đọc được dù đã chạy quyền Admin – kiểm tra phân quyền hoặc kết nối mạng."
+msgid "%s thư mục không đọc được dù đã chạy quyền quản trị – kiểm tra phân quyền hoặc kết nối mạng."
 msgstr "%s folders are inaccessible even when running as administrator – check the permissions or the network connection."
 
 #: src/tfa_report.pas:1954
@@ -6339,7 +6339,7 @@ msgid "%s file chỉ có trên mây / offline"
 msgstr "%s cloud-only / offline files"
 
 #: src/tfa_sec.pas:1101
-msgid "Không đọc được Auditing (SACL) – cần chạy quyền Admin (SeSecurityPrivilege)."
+msgid "Không đọc được Auditing (SACL) – cần chạy quyền quản trị (SeSecurityPrivilege)."
 msgstr "Cannot read Auditing (SACL) – run as administrator (SeSecurityPrivilege)."
 
 #: src/tfa_sec.pas:1114
@@ -6386,6 +6386,10 @@ msgstr " · Audit File System policy: "
 msgid "%s là chủ sở hữu của %s file, %s thư mục – tài khoản đã bị xoá"
 msgstr "%s owns %s files, %s folders – the account has been deleted"
 
+#: src/tfa_sec.pas:1317 src/tfa_secpanel.pas:431 src/tfa_secpanel.pas:440 src/tfa_secpanel.pas:470
+msgid "Loại vấn đề"
+msgstr "Finding type"
+
 #: src/tfa_sec.pas:1317 src/tfa_secpanel.pas:472
 msgid "Số mục"
 msgstr "Items"
@@ -6413,10 +6417,6 @@ msgstr "Owners"
 #: src/tfa_secpanel.pas:384 src/tfa_secpanel.pas:1027
 msgid "Danh sách CSV (Excel)…"
 msgstr "CSV list (Excel)…"
-
-#: src/tfa_secpanel.pas:431
-msgid "Nhóm phát hiện"
-msgstr "Finding categories"
 
 #: src/tfa_secpanel.pas:443
 msgid "Dung lượng theo chủ sở hữu"
@@ -6495,7 +6495,7 @@ msgid "Đọc BitLocker, Shadow Copy, hạn mức và chia sẻ SMB của ổ / 
 msgstr "Read BitLocker, Shadow Copy, quotas and SMB shares of the volume / server holding the selected folder (read-only, requires administrator rights)"
 
 #: src/tfa_secpanel.pas:1039
-msgid "Chia sẻ && quyền thực tế"
+msgid "Chia sẻ && quyền hiệu lực"
 msgstr "Shares && effective access"
 
 #: src/tfa_secpanel.pas:1041 src/tfa_secpanel.pas:1254 src/tfa_server.pas:1014 src/tfa_server.pas:1156
@@ -6559,8 +6559,8 @@ msgid "Phiên"
 msgstr "Sessions"
 
 #: src/tfa_secpanel.pas:1108
-msgid "Quyền thực tế = chặt hơn giữa quyền chia sẻ và NTFS"
-msgstr "Effective access = the more restrictive of share and NTFS permissions"
+msgid "Quyền hiệu lực qua mạng = chặt hơn giữa quyền chia sẻ và NTFS"
+msgstr "Effective network access = the more restrictive of share and NTFS permissions"
 
 #: src/tfa_secpanel.pas:1111
 msgid "Tài khoản / nhóm"
@@ -6575,8 +6575,8 @@ msgid "Quyền NTFS (gốc)"
 msgstr "NTFS permission (root)"
 
 #: src/tfa_secpanel.pas:1114 src/tfa_vol.pas:638
-msgid "Quyền thực tế"
-msgstr "Effective access"
+msgid "Quyền hiệu lực qua mạng"
+msgstr "Effective network access"
 
 #: src/tfa_secpanel.pas:1116 src/tfa_vol.pas:1831
 msgid "Cần chú ý"
@@ -7879,11 +7879,11 @@ msgid "<section class=\"card\"><h2>Hạn mức FSRM</h2><div class=\"tw\"><table
 msgstr "<section class=\"card\"><h2>FSRM quotas</h2><div class=\"tw\"><table><thead><tr><th>Folder</th><th>Type</th><th class=\"n\">Limit</th><th class=\"n\">Used</th><th class=\"n\">%</th><th>Template</th></tr></thead><tbody>"
 
 #: src/tfa_vol.pas:1737
-msgid "<section class=\"card\"><h2>Chia sẻ SMB & quyền thực tế</h2>"
-msgstr "<section class=\"card\"><h2>SMB shares & effective access</h2>"
+msgid "<section class=\"card\"><h2>Chia sẻ SMB & quyền hiệu lực qua mạng</h2>"
+msgstr "<section class=\"card\"><h2>SMB shares & effective network access</h2>"
 
 #: src/tfa_vol.pas:1738
-msgid "<p class=\"note\">Quyền thực tế khi truy cập qua mạng = phần chung của quyền chia sẻ và quyền NTFS (lấy mức chặt hơn). "
+msgid "<p class=\"note\">Quyền hiệu lực khi truy cập qua mạng = phần chung của quyền chia sẻ và quyền NTFS (lấy mức chặt hơn). "
 msgstr "<p class=\"note\">Effective access over the network = the intersection of share and NTFS permissions (the more restrictive wins). "
 
 #: src/tfa_vol.pas:1739
@@ -7899,8 +7899,8 @@ msgid "không đọc được quyền chia sẻ"
 msgstr "share permissions could not be read"
 
 #: src/tfa_vol.pas:1754
-msgid "<div class=\"tw\"><table><thead><tr><th>Tài khoản / nhóm</th><th>Quyền chia sẻ</th><th>Quyền NTFS (gốc)</th><th>Quyền thực tế</th></tr></thead><tbody>"
-msgstr "<div class=\"tw\"><table><thead><tr><th>Account / group</th><th>Share permission</th><th>NTFS permission (root)</th><th>Effective access</th></tr></thead><tbody>"
+msgid "<div class=\"tw\"><table><thead><tr><th>Tài khoản / nhóm</th><th>Quyền chia sẻ</th><th>Quyền NTFS (gốc)</th><th>Quyền hiệu lực qua mạng</th></tr></thead><tbody>"
+msgstr "<div class=\"tw\"><table><thead><tr><th>Account / group</th><th>Share permission</th><th>NTFS permission (root)</th><th>Effective network access</th></tr></thead><tbody>"
 
 #: src/tfa_vol.pas:1778
 msgid "Báo cáo ổ đĩa & chia sẻ"
@@ -8038,6 +8038,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 #~ msgid " · PDF khổ ngang"
 #~ msgstr " · PDF landscape"
 
+#~ msgid " · Quyền Admin"
+#~ msgstr " · Administrator rights"
+
 #~ msgid " đã khoá (disabled) – vẫn còn quyền"
 #~ msgstr " disabled – still has permissions"
 
@@ -8064,6 +8067,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 
 #~ msgid "Chuột phải: xem sâu hơn / thu gọn nhánh, đưa ra ngoài phạm vi kiểm tra"
 #~ msgstr "Right-click: expand / collapse branch, exclude from audit scope"
+
+#~ msgid "Chạy quyền Admin"
+#~ msgstr "Run as administrator"
 
 #~ msgid "Excel – bảng ma trận có màu (*.xlsx)|*.xlsx|HTML – bảng ma trận (*.html)|*.html|"
 #~ msgstr "Excel – color-coded matrix (*.xlsx)|*.xlsx|HTML – matrix table (*.html)|*.html|"
@@ -8104,11 +8110,23 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 #~ msgid "Nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền, SID mồ côi, tài khoản đã khoá, Deny, tắt kế thừa…"
 #~ msgstr "Broad groups with write access, permissions assigned directly to users, Full control, orphaned SIDs, disabled accounts, Deny, inheritance disabled…"
 
+#~ msgid "Nhóm phát hiện"
+#~ msgstr "Finding categories"
+
 #~ msgid "PDF khổ ngang (A4 ngang)"
 #~ msgstr "PDF landscape (A4 landscape)"
 
+#~ msgid "Quyền Admin"
+#~ msgstr "Administrator"
+
+#~ msgid "Quyền hiệu lực"
+#~ msgstr "Effective access"
+
 #~ msgid "Quét dung lượng (F5)"
 #~ msgstr "Scan storage (F5)"
+
+#~ msgid "Trực tiếp"
+#~ msgstr "Explicit"
 
 #~ msgid "Tài khoản đã khoá vẫn còn quyền"
 #~ msgstr "Disabled account still has permissions"

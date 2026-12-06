@@ -193,7 +193,7 @@ var
       b.Txt(lx + 4, y, 'L' + IntToStr(k), 7, 0, CText);
       lx := lx + 11;
     end;
-    b.Txt(lx + 2, y, _('R = đọc · RW = đọc & ghi · * = khác chuẩn · chữ đậm = phân quyền trực tiếp'), 7, 0, CMuted);
+    b.Txt(lx + 2, y, _('R = đọc · RW = đọc & ghi · * = khác chuẩn · chữ đậm = quyền đặt riêng'), 7, 0, CMuted);
     y := y + 6;
   end;
 
