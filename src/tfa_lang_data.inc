@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..4079] of string = (
+  EMB_EN: array[0..4085] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)',
@@ -542,6 +542,8 @@ const
     '%d files open in the checked folder – %d users',
     '%d file đuôi %s – đuôi của một họ mã độc tống tiền đã biết',
     '%d files with extension %s – used by a known ransomware family',
+    '%d file:',
+    '%d files:',
     '%d giây',
     '%d s',
     '%d giờ %d phút',
@@ -568,8 +570,10 @@ const
     '%d folders with errors will be skipped.',
     '%d thư mục · %d tài khoản · %d thư mục tắt kế thừa · %d ô quyền đặc biệt / từ chối (*, ✕) · %d không đọc được quyền · %s%s',
     '%d folders · %d accounts · %d folders with inheritance disabled · %d special / denied cells (*, ✕) · %d unreadable ACLs · %s%s',
-    '%d thư mục, %d file',
-    '%d folders, %d files',
+    '%d thư mục, %d file:',
+    '%d folders, %d files:',
+    '%d thư mục:',
+    '%d folders:',
     '%d ứng dụng trên máy này đang giữ file trong thư mục',
     '%d applications on this computer are holding files in the folder',
     '%s  ·  %s file  ·  %s thư mục',
@@ -4094,6 +4098,8 @@ const
     '… ',
     '… và %d file khác',
     '… and %d more files',
+    '… và %d mục khác',
+    '… and %d more',
     '✕ – bị từ chối (Deny)',
     '✕ – denied (Deny)');
 

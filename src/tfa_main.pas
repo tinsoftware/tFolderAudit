@@ -461,7 +461,9 @@ begin
     toUseExplorerTheme, toHideFocusRect];
   if not Hierarchical then
     Result.TreeOptions.PaintOptions := Result.TreeOptions.PaintOptions - [toShowButtons, toShowRoot];
-  Result.TreeOptions.SelectionOptions := [toFullRowSelect, toMultiSelect, toRightClickSelect];
+  // không dùng toRightClickSelect: chuột phải lên dòng đang chọn phải giữ nguyên cả nhóm đang chọn
+  // (để xoá / sao chép nhiều mục) – AnyMouseUp tự chọn dòng khi chuột phải lên dòng chưa chọn
+  Result.TreeOptions.SelectionOptions := [toFullRowSelect, toMultiSelect];
   Result.TreeOptions.MiscOptions := [toFullRepaintOnResize, toToggleOnDblClick, toWheelPanning, toInitOnSave];
   Result.TreeOptions.AutoOptions := [toAutoSort, toAutoScrollOnExpand, toAutoDeleteMovedNodes, toAutoChangeScale];
   Result.Header.SortDirection := sdDescending;
@@ -4742,7 +4744,19 @@ begin
   if Length(Items) = 1 then
     msg := Items[0].Path
   else
-    msg := Format(_('%d thư mục, %d file'), [nd, nf]);
+  begin
+    // liệt kê tối đa 12 mục để kiểm tra trước khi xoá
+    if nd = 0 then
+      msg := Format(_('%d file:'), [nf])
+    else if nf = 0 then
+      msg := Format(_('%d thư mục:'), [nd])
+    else
+      msg := Format(_('%d thư mục, %d file:'), [nd, nf]);
+    for i := 0 to Min(High(Items), 11) do
+      msg := msg + LineEnding + '  • ' + Items[i].Path;
+    if Length(Items) > 12 then
+      msg := msg + LineEnding + '  ' + Format(_('… và %d mục khác'), [Length(Items) - 12]);
+  end;
   msg := msg + LineEnding + _('Dung lượng: ') + FmtSize(total);
   if Permanent then
   begin
