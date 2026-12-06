@@ -422,12 +422,31 @@ jobs:
       - name: GitHub Release – tFolderAudit-releases (public)
         if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
         env:
-          GH_TOKEN: ${{ secrets.TFA_GH_TOKEN }}
+          GH_TOKEN: ${{ secrets.TFA_GH_TOKEN || secrets.RELEASES_TOKEN || secrets.RELEASE_TOKEN }}
         run: |
           if (-not $env:GH_TOKEN) { Write-Host "::warning::Chưa có secret TFA_GH_TOKEN – bỏ qua repo tFolderAudit-releases"; exit 0 }
           $tag = '${{ inputs.release }}'
           if (-not $tag) { $tag = '${{ github.ref_name }}' }
           $repo = 'tinsoftware/tFolderAudit-releases'
+          # repo còn trống (chưa có commit) thì GitHub không tạo được Release → tạo README trước
+          gh api "repos/$repo/contents/README.md" --silent 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            $readme = @"
+          # tFolderAudit
+
+          Kiểm kê dung lượng & phân quyền thư mục cho IT (Windows / Windows Server) – bản portable, không cần cài đặt.
+          Chỉ đọc: không sửa, xoá file và không thay đổi quyền.
+
+          **Tải bản mới nhất:** https://github.com/$repo/releases/latest/download/tFolderAudit-win64.zip
+          (kiểm tra tệp bằng mã SHA-256 trong ``tFolderAudit-win64.zip.sha256``).
+
+          Repo này chỉ chứa bản phát hành (không có mã nguồn); app tự cập nhật từ đây.
+          Giới thiệu: https://tinsoftware.net/app/tfolderaudit · tinsoftware
+          "@
+            $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($readme -replace '(?m)^          ', '')))
+            gh api -X PUT "repos/$repo/contents/README.md" -f message='Giới thiệu tFolderAudit' -f content=$b64 --silent
+            if ($LASTEXITCODE -ne 0) { throw "Không tạo được README ở $repo – token cần quyền Contents: Read and write cho repo này" }
+          }
           $notes = @"
           tFolderAudit $tag – bản Windows 64-bit portable, không cần cài đặt.
 
