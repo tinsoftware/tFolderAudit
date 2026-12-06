@@ -81,8 +81,13 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - Đọc danh sách quyền NTFS (DACL), biết quyền **đặt riêng** (explicit) hay **kế thừa**, thư mục **tắt kế thừa**.
 - **Level**: thư mục gốc = level 1, con = level 2…; ô tô màu theo **level nguồn** (nơi quyền được đặt), màu tuỳ chỉnh được.
   Chọn độ sâu chung và **độ sâu riêng từng nhánh**; thư mục con bị ẩn hiện ở dòng "Bao gồm".
-- Mã quyền **R** (chỉ đọc) / **RW** (đọc & ghi), thêm **`*`** khi khác quyền chuẩn (quyền đặc biệt, Deny một phần,
-  không áp dụng cho file…) kèm bảng chi tiết; **✕** = bị từ chối.
+- Mã quyền **theo chuẩn icacls**: **F** Toàn quyền (Full control) · **M** Sửa (Modify) · **RX** Đọc & thực thi (Read & execute) ·
+  **R** Đọc (Read) · **W** Ghi (Write), ghép như icacls (`RX,W`); thêm **`*`** khi có quyền đặc biệt (Special permissions),
+  Deny một phần, không áp dụng cho file… kèm bảng chi tiết; **✕** = bị từ chối (Deny).
+- **Nhóm mã tự đặt** (Hiển thị › *Nhóm mã quyền tự đặt…*, lưu theo hồ sơ phân quyền; dòng lệnh `--codes`): gom mã icacls cho
+  dễ đọc, VD `R1 = R / RX : Chỉ đọc` · `RW = M / F : Đọc ghi`. Tên nhóm **không được trùng mã icacls** (N, F, M, RX, R, W, D, RD,
+  WD…); mỗi mã chỉ thuộc một nhóm. Chỉ đổi cách hiển thị – kiểm tra và lịch sử luôn dùng mã icacls. Khi xuất chọn **Chuẩn icacls**
+  hoặc **Nhóm tự đặt**; báo cáo theo nhóm tự đặt luôn ghi rõ mỗi nhóm gồm mã icacls nào (CSV thêm cột mã icacls).
 - **Theo người dùng**: tự mở nhóm thành thành viên (nhóm cục bộ / BUILTIN, nhóm Active Directory lồng nhau qua LDAP),
   ô có quyền qua nhóm hiện số chú thích. Everyone / Authenticated Users / Users / Domain Users để riêng ở hàng đầu.
   Ẩn tài khoản quản trị / hệ thống (bật lại bằng `--show-admins`). SID mồ côi, tài khoản bị vô hiệu hoá (disabled) được ghi chú.
@@ -421,7 +426,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_sys.pas` | Quyền quản trị (Admin), ổ đĩa, Thùng rác, Explorer / CMD |
 | `src/tfa_cli.pas` | Chế độ dòng lệnh |
 | `src/tfa_acl.pas` | Đọc quyền (chỉ đọc): DACL, tên tài khoản, thành viên nhóm cục bộ, LDAP Active Directory; POSIX trên Linux / macOS |
-| `src/tfa_perm.pas` | Ma trận phân quyền: level nguồn, quyền hiệu lực, mã R / RW / `*`, ánh xạ họ tên, CSV |
+| `src/tfa_perm.pas` | Ma trận phân quyền: level nguồn, quyền hiệu lực, mã icacls F / M / RX / R / W / `*`, ánh xạ họ tên, CSV |
+| `src/tfa_permcode.pas` | Mã quyền icacls từ mặt nạ quyền, nhóm mã tự đặt (`CodeMap`), chú giải · hộp thoại `tfa_permcodeform` |
 | `src/tfa_permhtml.pas` | Xuất HTML ma trận – bố cục đăng ký được (hiện có: `bang`) |
 | `src/tfa_xlsx.pas`, `src/tfa_permxlsx.pas` | Ghi .xlsx tối giản (không thư viện ngoài) · xuất ma trận ra Excel |
 | `src/tfa_permrisk.pas`, `src/tfa_permsnap.pas` | Ngoại lệ & rủi ro · ảnh chụp quyền & so sánh giữa các lần kiểm tra |

@@ -15,7 +15,7 @@ function BuildPermPreview(M: TPermMatrix): TPdfPreview;
 implementation
 
 uses
-  Math, StrUtils, tfa_style, tfa_ui, tfa_i18n;
+  Math, StrUtils, tfa_style, tfa_ui, tfa_permcode, tfa_i18n;
 
 const
   PW = 297;          // A4 ngang (mm)
@@ -193,8 +193,15 @@ var
       b.Txt(lx + 4, y, 'L' + IntToStr(k), 7, 0, CText);
       lx := lx + 11;
     end;
-    b.Txt(lx + 2, y, _('R = đọc · RW = đọc & ghi · * = khác chuẩn · chữ đậm = quyền đặt riêng'), 7, 0, CMuted);
-    y := y + 6;
+    b.Txt(lx + 2, y, Fit(CodeLegendLine('') + _(' · chữ đậm = quyền đặt riêng'), PW - MG - lx - 2, 7), 7, 0, CMuted);
+    y := y + 4.5;
+    if PermUsesAlias(M.Opt) then
+    begin
+      // nhóm tự đặt: ghi rõ ánh xạ sang mã icacls
+      b.Txt(MG, y, Fit(_('Nhóm mã tự đặt: ') + string.Join(' · ', AliasLegend(M.Opt.CodeMap)), PW - 2 * MG, 7), 7, 1, CText);
+      y := y + 4.5;
+    end;
+    y := y + 1.5;
   end;
 
   { dải tiêu đề + dòng "Bao gồm" + hàng tên cột }
@@ -348,7 +355,7 @@ begin
           b.Box(ColX(c) + 0.3, y + 0.3, cw - 0.6, RH - 0.6, HexToRgb(M.LevelColor(cell.Level), $E5E7EB));
         if cell.Change > 0 then
           b.Frame(ColX(c) + 0.3, y + 0.3, cw - 0.6, RH - 0.6, $F97316, 0.5);
-        s := cell.Code;
+        s := PermShowCode(M.Opt, cell.Code);
         if cell.Notes <> '' then
           s := s + ' ' + cell.Notes;
         b.TxtIn(ColX(c), y + 0.6, cw, s, FSZ, Ord(cell.Direct), CText, True);
@@ -387,7 +394,7 @@ begin
     if (Length(M.Risks) > 0) and not PermOmits(M.Opt, 'risks') then
       parts.Add(Format(_('Ngoại lệ & rủi ro (%d)'), [Length(M.Risks)]));
     if not PermOmits(M.Opt, 'details') then
-      parts.Add(_('Chi tiết quyền khác chuẩn (*)'));
+      parts.Add(_('Chi tiết quyền đặc biệt / bị từ chối (*, ✕)'));
     if parts.Count > 0 then
     begin
       if y > PH - MG - 6 then

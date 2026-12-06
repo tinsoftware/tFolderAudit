@@ -109,6 +109,8 @@ begin
     Opt.HiddenUsers := ini.ReadString(s, 'HiddenUsers', Opt.HiddenUsers);
     Opt.HiddenDirs := ini.ReadString(s, 'HiddenDirs', Opt.HiddenDirs);
     Opt.OmitParts := ini.ReadString(s, 'OmitParts', Opt.OmitParts);
+    Opt.CodeMap := ini.ReadString(s, 'CodeMap', Opt.CodeMap);
+    Opt.CodeCustom := ini.ReadBool(s, 'CodeCustom', Opt.CodeCustom);
     with Opt.Head do
     begin
       Clean := ini.ReadBool(s, 'Clean', Clean);
@@ -156,6 +158,8 @@ begin
       ini.WriteString(s, 'HiddenUsers', Opt.HiddenUsers);
       ini.WriteString(s, 'HiddenDirs', Opt.HiddenDirs);
       ini.WriteString(s, 'OmitParts', Opt.OmitParts);
+      ini.WriteString(s, 'CodeMap', Opt.CodeMap);
+      ini.WriteBool(s, 'CodeCustom', Opt.CodeCustom);
       with Opt.Head do
       begin
         ini.WriteBool(s, 'Clean', Clean);

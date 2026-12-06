@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -168,7 +168,7 @@ function RunPerm(const Path: string): Integer;
 var
   opt: TPermOptions;
   m, view: TPermMatrix;
-  outHtml, outCsv, outXlsx, v, root: string;
+  outHtml, outCsv, outXlsx, v, root, e: string;
   sayer: TCliSay;
 begin
   Result := 0;
@@ -210,6 +210,20 @@ begin
   ArgSet('--depth-at', opt.DepthAt);
   ArgSet('--usermap', opt.UserMap);
   ArgSet('--colors', opt.Colors);
+  if ArgValue('--codes', v) then
+  begin
+    if SameText(v, 'icacls') then
+      opt.CodeCustom := False
+    else if SameText(v, 'custom') then
+      opt.CodeCustom := opt.CodeMap <> ''
+    else
+    begin
+      opt.CodeMap := LinesToCodeMap(v, e);
+      if e <> '' then
+        Say(_('Cảnh báo nhóm mã: ') + e);
+      opt.CodeCustom := opt.CodeMap <> '';
+    end;
+  end;
   if ArgValue('--exclude', v) then
     opt.Excludes := v;
   ArgSet('--skip-dirs', opt.SkipDirs);
@@ -365,6 +379,8 @@ begin
   Say(_('  --skip-users <ds>   tài khoản ngoài phạm vi kiểm tra, VD "CONTOSO\svc_backup;ad1"'));
   Say(_('  --usermap <file>    CSV tài khoản;họ tên;phòng ban – thay tên hiển thị trên báo cáo'));
   Say(_('  --colors <ds>       màu level, VD "1=#FCA5A5;2=#93C5FD;3=#86EFAC"'));
+  Say(_('  --codes <x>         mã quyền: icacls (mặc định – F, M, RX, R, W) · custom (nhóm tự đặt trong hồ sơ) ·'));
+  Say(_('                      hoặc nhóm tự đặt, VD "R1=R/RX:Chỉ đọc;RW=M/F:Đọc ghi" (tên không trùng mã icacls)'));
   Say(_('  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…'));
   Say(_('  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)'));
   Say(_('  --perm-profile <tên> dùng hồ sơ phân quyền đã lưu trong giao diện (tham số khác ghi đè lên)'));

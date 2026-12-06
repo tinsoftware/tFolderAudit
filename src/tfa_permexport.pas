@@ -20,7 +20,7 @@ function PermExportDialog(AOwner: TComponent; Full: TPermMatrix; var Opt: TPermO
 implementation
 
 uses
-  Math, StrUtils, tfa_ui, tfa_permview, tfa_permpreview, tfa_permhtml, tfa_sys, tfa_fmt, tfa_i18n;
+  Math, StrUtils, tfa_ui, tfa_permview, tfa_permpreview, tfa_permhtml, tfa_permcode, tfa_sys, tfa_fmt, tfa_i18n;
 
 const
   PARTS: array[0..6] of string = ('legend', 'includes', 'groups', 'changes', 'risks', 'details', 'data');
@@ -34,6 +34,7 @@ type
     ChkName, ChkDept, ChkNote, ChkSize, ChkRemember: TCheckBox;
     ClUsers, ClDirs: TCheckListBox;
     ChkParts: array[0..6] of TCheckBox;
+    RbCodeStd, RbCodeCustom: TRadioButton;
     LblCount: TLabel;
     FBusy: Boolean;
     View: TPdfPreviewView;
@@ -150,7 +151,7 @@ begin
   pn[2] := _('Chú thích nhóm');
   pn[3] := _('Thay đổi so với lần kiểm tra trước');
   pn[4] := StringReplace(_('Ngoại lệ & rủi ro'), '&', '&&', []);
-  pn[5] := _('Chi tiết quyền khác chuẩn (*)');
+  pn[5] := _('Chi tiết quyền đặc biệt / bị từ chối (*, ✕)');
   pn[6] := _('Dữ liệu dạng dọc (sheet Excel)');
   y2 := y;
   for i := 0 to High(PARTS) do
@@ -163,9 +164,30 @@ begin
   begin
     WordWrap := True;
     AutoSize := False;
-    SetBounds(x2, y2, w, S(60));
+    SetBounds(x2, y2, w, S(36));
     Font.Color := ClrMuted;
   end;
+  Inc(y2, S(38));
+  MkLbl(Self, _('Mã quyền trong báo cáo'), x2, y2, True);
+  Inc(y2, S(20));
+  RbCodeStd := TRadioButton.Create(Self);
+  RbCodeStd.Parent := Self;
+  RbCodeStd.Caption := _('Chuẩn icacls (F, M, RX, R, W)');
+  RbCodeStd.SetBounds(x2, y2, w, S(22));
+  Inc(y2, S(22));
+  RbCodeCustom := TRadioButton.Create(Self);
+  RbCodeCustom.Parent := Self;
+  RbCodeCustom.Caption := _('Nhóm tự đặt – chú giải ghi rõ từng nhóm gồm mã icacls nào');
+  RbCodeCustom.Hint := StringReplace(Trim(CodeMapToLines(Opt.CodeMap)), LineEnding, '  ·  ', [rfReplaceAll]);
+  RbCodeCustom.ShowHint := True;
+  RbCodeCustom.SetBounds(x2, y2, w, S(22));
+  RbCodeCustom.Enabled := Opt.CodeMap <> '';
+  if not RbCodeCustom.Enabled then
+    RbCodeCustom.Caption := _('Nhóm tự đặt (chưa đặt – Hiển thị › Nhóm mã quyền tự đặt…)');
+  RbCodeCustom.Checked := PermUsesAlias(Opt);
+  RbCodeStd.Checked := not RbCodeCustom.Checked;
+  RbCodeStd.OnClick := @OptChange;
+  RbCodeCustom.OnClick := @OptChange;
   Inc(y, S(304));
   for i := 0 to 3 do
   begin
@@ -441,6 +463,7 @@ begin
     if not ChkParts[i].Checked then
       s := ListAdd(s, PARTS[i]);
   Result.OmitParts := s;
+  Result.CodeCustom := RbCodeCustom.Checked and (FOpt.CodeMap <> '');
   s := '';
   for i := 0 to ClUsers.Count - 1 do
     if not ClUsers.Checked[i] then

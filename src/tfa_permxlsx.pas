@@ -78,6 +78,7 @@ var
   sBand, sLevel, sCellLv, sCellChg: array[0..MAX_LEVEL_COLORS - 1] of Integer;
   sImp, sImpL, sOrp, sNew, sChgPlain, sWarnB, sWrapL, sWrapM: Integer;
   sRisk: array[TPermRiskLevel] of Integer;
+  lg: TStringArray;
   lv: TPermRiskLevel;
   i, L, c, c2, a, r, row, top, hdr, last, lines, nStar, k: Integer;
   FIXED, cName, cDept, cNote: Integer;   // cột cố định: #, tài khoản, [họ tên], [phòng ban], [ghi chú] (-1 = bỏ)
@@ -200,7 +201,7 @@ begin
       IfThen(ScopeNote(M.Opt) <> '', '   ·   ' + ScopeNote(M.Opt)) +
       IfThen(M.ShowsSize, _('   ·   Dung lượng (cả nhánh, dưới tên thư mục): theo lần quét ') + FmtDate(M.SizeTime)), sMeta);
     // chú giải nhanh: màu level + mã
-    sh.Text(2, 0, _('Màu ô = level nơi quyền được đặt · R chỉ đọc · RW đọc & ghi · * khác chuẩn (sheet Chi tiết) · ✕ bị từ chối · ') +
+    sh.Text(2, 0, _('Màu ô = level nơi quyền được đặt · ') + PermCodeLegendLine(M.Opt) + _(' (chú giải: sheet Chú giải) · ') +
       _('chữ đậm gạch chân = quyền đặt riêng · số nhỏ = qua nhóm (sheet Chú giải) · ⛔ tắt kế thừa') +
       IfThen(M.CmpHas, _(' · viền vàng = mới cấp / đổi, tên tô vàng = tài khoản mới (so với ') + FmtDate(M.CmpTime) + ')'), sMeta);
     for i := 0 to Min(M.MaxLevel, MAX_LEVEL_COLORS - 1) do
@@ -334,10 +335,10 @@ begin
         else
           k := IfThen(cell.Change > 0, sChgPlain, sCell);
         if cell.Direct or (cell.Notes <> '') then
-          sh.Rich(row, FIXED + c, XlsxRun(cell.Code, cell.Direct, cell.Direct, False, 10, IfThen(cell.Direct, C_TEXT, '#334155')) +
+          sh.Rich(row, FIXED + c, XlsxRun(PermShowCode(M.Opt, cell.Code), cell.Direct, cell.Direct, False, 10, IfThen(cell.Direct, C_TEXT, '#334155')) +
             IfThen(cell.Notes <> '', XlsxRun(cell.Notes, False, False, True, 9, '#334155')), k)
         else
-          sh.Text(row, FIXED + c, cell.Code, k);
+          sh.Text(row, FIXED + c, PermShowCode(M.Opt, cell.Code), k);
       end;
     end;
     sh.ColWidth(0, 5);
@@ -379,19 +380,25 @@ begin
     Inc(row, 2);
     sh.Text(row, 0, _('Mã quyền'), sBold);
     Inc(row);
-    sh.Text(row, 0, 'R', sCell);
-    sh.Text(row, 1, _('chỉ đọc (Đọc, Đọc & chạy)'), sCellL);
-    Inc(row);
-    sh.Text(row, 0, 'RW', sCell);
-    sh.Text(row, 1, _('đọc & ghi (Sửa, Toàn quyền)'), sCellL);
-    Inc(row);
-    sh.Text(row, 0, '*', sCell);
-    sh.Text(row, 1, _('khác quyền chuẩn (quyền đặc biệt, Deny một phần, không áp dụng cho file…) – xem sheet Chi tiết'), sCellL);
-    Inc(row);
-    sh.Text(row, 0, '✕', sCell);
-    sh.Text(row, 1, _('bị từ chối (Deny)'), sCellL);
-    Inc(row);
-    sh.Rich(row, 0, XlsxRun('RW', True, True), sCell);
+    lg := PermCodeLegend(M.Opt);
+    for i := 0 to High(lg) do
+    begin
+      k := Pos(' – ', lg[i]);
+      if Pos(' = ', lg[i]) > 0 then
+        k := Pos(' = ', lg[i]);
+      if k = 0 then
+        sh.Text(row, 1, lg[i], sBold)   // dòng tiêu đề "Mã chuẩn icacls"
+      else
+      begin
+        sh.Text(row, 0, Copy(lg[i], 1, k - 1), sCell);
+        if Pos(' = ', lg[i]) > 0 then
+          sh.Text(row, 1, Trim(Copy(lg[i], k + 1, MaxInt)), sCellL)        // "= R + RX – ghi chú (nhóm tự đặt)"
+        else
+          sh.Text(row, 1, Copy(lg[i], k + Length(' – '), MaxInt), sCellL);
+      end;
+      Inc(row);
+    end;
+    sh.Rich(row, 0, XlsxRun('M', True, True), sCell);
     sh.Text(row, 1, _('chữ đậm gạch chân = quyền đặt riêng tại thư mục'), sCellL);
     Inc(row);
     sh.Text(row, 0, '⛔', sCell);
@@ -508,8 +515,8 @@ begin
         sh.Text(row, 1, M.Changes[i].Account, sCellL);
         sh.Text(row, 2, M.Changes[i].Name, sCellL);
         sh.Text(row, 3, M.Changes[i].Folder, sCellL);
-        sh.Text(row, 4, M.Changes[i].OldCode, sCell);
-        sh.Text(row, 5, M.Changes[i].NewCode, IfThen(M.Changes[i].Kind in [pcGranted, pcChanged, pcNewAccount], sChgPlain, sCell));
+        sh.Text(row, 4, PermShowCode(M.Opt, M.Changes[i].OldCode), sCell);
+        sh.Text(row, 5, PermShowCode(M.Opt, M.Changes[i].NewCode), IfThen(M.Changes[i].Kind in [pcGranted, pcChanged, pcNewAccount], sChgPlain, sCell));
       end;
       if row > k then
       begin
@@ -529,7 +536,7 @@ begin
     if ((nStar > 0) or (M.ErrCount > 0)) and not PermOmits(M.Opt, 'details') then
     begin
       sh := bk.AddSheet(_('Chi tiết'));
-      sh.Text(0, 0, _('Chi tiết quyền khác chuẩn (*) và bị từ chối (✕)'), sTitle);
+      sh.Text(0, 0, _('Chi tiết quyền đặc biệt (*) và bị từ chối (✕)'), sTitle);
       sh.RowHeight(0, 22);
       row := 2;
       sh.Text(row, 0, _('Tài khoản'), sHead);
@@ -549,8 +556,8 @@ begin
           sh.Text(row, 0, M.Rows[r].Info.Account, sCellL);
           sh.Text(row, 1, M.RowName(M.Rows[r]), sCellL);
           sh.Text(row, 2, M.Folders[c].Path, sCellL);
-          sh.Text(row, 3, cell.Code, sCell);
-          sh.Text(row, 4, cell.Detail, sCellL);
+          sh.Text(row, 3, PermShowCode(M.Opt, cell.Code), sCell);
+          sh.Text(row, 4, IfThen(PermShowCode(M.Opt, cell.Code) <> cell.Code, 'icacls ' + cell.Code + ' · ') + cell.Detail, sCellL);
           if cell.Level >= 0 then
             sh.Num(row, 5, cell.Level, sCellLv[Min(cell.Level, MAX_LEVEL_COLORS - 1)])
           else
@@ -613,10 +620,10 @@ begin
         sh.Text(row, 4, M.Rows[r].Info.Dept, sCellL);
         sh.Text(row, 5, KindName(M.Rows[r].Kind), sCellL);
         if cell.Level >= 0 then
-          sh.Text(row, 6, cell.Code, sCellLv[Min(cell.Level, MAX_LEVEL_COLORS - 1)])
+          sh.Text(row, 6, PermShowCode(M.Opt, cell.Code), sCellLv[Min(cell.Level, MAX_LEVEL_COLORS - 1)])
         else
-          sh.Text(row, 6, cell.Code, sCell);
-        sh.Text(row, 7, cell.Detail, sCellL);
+          sh.Text(row, 6, PermShowCode(M.Opt, cell.Code), sCell);
+        sh.Text(row, 7, IfThen(PermShowCode(M.Opt, cell.Code) <> cell.Code, 'icacls ' + cell.Code + ' · ') + cell.Detail, sCellL);
         if cell.Level >= 0 then
           sh.Num(row, 8, cell.Level, sCell)
         else

@@ -6,10 +6,9 @@
   Level: thư mục gốc báo cáo = level 1, thư mục con = level 2… Level 0 = kế thừa từ phía trên thư mục gốc.
   "Level nguồn" của một quyền = level của thư mục nơi quyền đó được đặt riêng (tô màu ô theo level này).
 
-  Mã quyền (gom nhóm cho người đọc báo cáo):
-    RW = đọc & ghi (Sửa – Modify trở lên) · R = chỉ đọc (Đọc / Đọc & chạy)
-    dấu * = khác quyền chuẩn (quyền đặc biệt, bị từ chối một phần, không áp dụng cho file / thư mục con…) – xem chi tiết
-    ✕ = bị từ chối (Deny) toàn bộ. }
+  Mã quyền: chuẩn icacls (tfa_permcode) – F Toàn quyền · M Sửa · RX Đọc & thực thi · R Đọc · W Ghi (ghép "RX,W")
+    dấu * = có quyền đặc biệt (Special permissions), bị từ chối một phần, không áp dụng cho file / thư mục con… – xem chi tiết
+    ✕ = bị từ chối (Deny) toàn bộ. Nhóm mã tự đặt (VD R1 = R + RX) chỉ đổi cách hiển thị – TPermOptions.CodeMap. }
 unit tfa_perm;
 
 {$mode objfpc}{$H+}
@@ -55,6 +54,8 @@ type
     HiddenUsers: string;     // tài khoản ẩn khỏi bảng, ngăn cách ";"
     HiddenDirs: string;      // thư mục ẩn khỏi bảng (cả nhánh), ngăn cách ";"
     OmitParts: string;       // phần không xuất: legend;includes;groups;changes;risks;details;data
+    CodeMap: string;         // nhóm mã tự đặt "R1=R/RX:Chỉ đọc;RW=M/F:Đọc ghi" (tfa_permcode)
+    CodeCustom: Boolean;     // hiển thị / xuất theo nhóm tự đặt (False = mã chuẩn icacls)
   end;
 
   TPermFolder = record
@@ -73,7 +74,8 @@ type
   TPermRowKind = (rkUser, rkImplicit, rkGroup, rkOrphan);
 
   TPermCell = record
-    Code: string;            // '', 'R', 'RW', 'R*', 'RW*', '*', '✕'
+    Code: string;            // mã icacls: '', 'F', 'M', 'RX', 'R', 'W', 'RX,W'… (+ '*'), '*', '✕' – hiển thị qua ShowCode
+    Mask: LongWord;          // mặt nạ quyền hiệu lực (0 = không có quyền)
     Detail: string;
     Level: Integer;          // level nguồn (-1 = không có quyền)
     Direct: Boolean;         // quyền đặt riêng tại thư mục này
@@ -159,6 +161,12 @@ type
   TPermProgress = procedure(const Msg: string) of object;
 
 function DefaultPermOptions: TPermOptions;
+{ mã hiển thị trong ô: theo nhóm tự đặt (nếu bật) hoặc mã chuẩn icacls }
+function PermShowCode(const Opt: TPermOptions; const Raw: string): string;
+function PermUsesAlias(const Opt: TPermOptions): Boolean;
+{ chú giải mã quyền: nhóm tự đặt (nếu bật) + mã chuẩn icacls }
+function PermCodeLegend(const Opt: TPermOptions): TStringArray;
+function PermCodeLegendLine(const Opt: TPermOptions): string;
 function BuildPermMatrix(const Root: string; const Opt: TPermOptions; Progress: TPermProgress = nil): TPermMatrix;
 function MaskName(Mask: LongWord): string;
 { tài khoản có nằm trong danh sách ngoài phạm vi (DOMAIN\tên, tên ngắn hoặc SID) }
@@ -178,7 +186,7 @@ function PermOmits(const Opt: TPermOptions; const Part: string): Boolean;
 implementation
 
 uses
-  Math, StrUtils, tfa_sys, tfa_fmt, tfa_permrisk, tfa_i18n;
+  Math, StrUtils, tfa_sys, tfa_fmt, tfa_permrisk, tfa_permcode, tfa_i18n;
 
 function DefaultPermOptions: TPermOptions;
 begin
@@ -194,6 +202,50 @@ begin
   Result.Head := DefaultReportHead;
   Result.Head.Title := _('Ma trận phân quyền thư mục');
   Result.UseLdap := True;
+  Result.CodeMap := '';
+  Result.CodeCustom := False;
+end;
+
+function PermUsesAlias(const Opt: TPermOptions): Boolean;
+begin
+  Result := Opt.CodeCustom and (Opt.CodeMap <> '');
+end;
+
+function PermShowCode(const Opt: TPermOptions; const Raw: string): string;
+begin
+  if PermUsesAlias(Opt) then
+    Result := ShowCode(Opt.CodeMap, Raw)
+  else
+    Result := Raw;
+end;
+
+function PermCodeLegend(const Opt: TPermOptions): TStringArray;
+var
+  a, b: TStringArray;
+  i: Integer;
+begin
+  b := StdCodeLegend;
+  if PermUsesAlias(Opt) then
+  begin
+    a := AliasLegend(Opt.CodeMap);
+    Result := nil;
+    SetLength(Result, Length(a) + 1 + Length(b));
+    for i := 0 to High(a) do
+      Result[i] := a[i];
+    Result[Length(a)] := _('Mã chuẩn icacls (Windows):');
+    for i := 0 to High(b) do
+      Result[Length(a) + 1 + i] := b[i];
+  end
+  else
+    Result := b;
+end;
+
+function PermCodeLegendLine(const Opt: TPermOptions): string;
+begin
+  if PermUsesAlias(Opt) then
+    Result := CodeLegendLine(Opt.CodeMap)
+  else
+    Result := CodeLegendLine('');
 end;
 
 constructor TPermMatrix.Create;
@@ -885,7 +937,7 @@ var
   e: TAclEntry;
   mine, direct, noFiles, noDirs: Boolean;
   notes, via, code, det: string;
-  std: Boolean;
+  std, extra: Boolean;
   usedGroups: TStringList;
 begin
   usedGroups := TStringList.Create;
@@ -968,26 +1020,13 @@ begin
           end;
         end;
         direct := (eff <> 0) and (bestLevel = M.Folders[f].Level);
-        // mã quyền
+        // mã quyền theo icacls (F, M, RX, R, W, ghép "RX,W"); bit ngoài quyền cơ bản → '*'
         std := True;
-        if Has(eff, MASK_MODIFY) then
-          code := 'RW'
-        else if (eff and MASK_ANYWRITE) <> 0 then
+        if eff <> 0 then
         begin
-          code := 'RW';
-          std := False;
-        end
-        else if Has(eff, MASK_READ) then
-          code := 'R'
-        else if (eff and (FILE_READ_DATA_ or FILE_EXECUTE_)) <> 0 then
-        begin
-          code := 'R';
-          std := False;
-        end
-        else if eff <> 0 then
-        begin
-          code := '';
-          std := False;
+          code := IcaclsCode(eff, extra);
+          if extra then
+            std := False;
         end
         else if (deny <> 0) and (allow <> 0) then
           code := '✕'
@@ -1016,6 +1055,7 @@ begin
         if not std then
           code := code + '*';
         M.Rows[r].Cells[f].Code := code;
+        M.Rows[r].Cells[f].Mask := eff;
         M.Rows[r].Cells[f].Detail := det;
         if eff <> 0 then
           M.Rows[r].Cells[f].Level := bestLevel
@@ -1206,7 +1246,8 @@ begin
   L := TStringList.Create;
   try
     L.Add(Q(_('Thư mục')) + Sep + Q('Level') + Sep + Q(_('Tài khoản')) + Sep + Q(_('Họ tên')) + Sep + Q(_('Phòng ban')) + Sep +
-      Q(_('Loại')) + Sep + Q(_('Mã quyền')) + Sep + Q(_('Chi tiết')) + Sep + Q(_('Level nguồn')) + Sep + Q(_('Đặt riêng')) + Sep +
+      Q(_('Loại')) + Sep + IfThen(PermUsesAlias(M.Opt), Q(_('Mã quyền (nhóm tự đặt)')) + Sep) + Q(_('Mã quyền (icacls)')) +
+      Sep + Q(_('Chi tiết')) + Sep + Q(_('Level nguồn')) + Sep + Q(_('Đặt riêng')) + Sep +
       Q(_('Qua nhóm')) + Sep + Q(_('Ghi chú')) + IfThen(M.ShowsSize, Sep + Q(_('Dung lượng thư mục (byte)'))));
     for r := 0 to High(M.Rows) do
       for f := 0 to High(M.Folders) do
@@ -1222,7 +1263,7 @@ begin
           Q(M.RowName(M.Rows[r])) + Sep + Q(M.Rows[r].Info.Dept) + Sep +
           Q(IfThen(M.Rows[r].Kind = rkImplicit, _('nhóm chung'), IfThen(M.Rows[r].Kind = rkGroup, _('nhóm'),
           IfThen(M.Rows[r].Kind = rkOrphan, _('SID mồ côi'), _('người dùng'))))) + Sep +
-          Q(c.Code) + Sep + Q(c.Detail) + Sep + IfThen(c.Level >= 0, IntToStr(c.Level), '') + Sep +
+          IfThen(PermUsesAlias(M.Opt), Q(PermShowCode(M.Opt, c.Code)) + Sep) + Q(c.Code) + Sep + Q(c.Detail) + Sep + IfThen(c.Level >= 0, IntToStr(c.Level), '') + Sep +
           IfThen(c.Direct, _('có'), '') + Sep + Q(s) + Sep + Q(M.Rows[r].Note) +
           IfThen(M.ShowsSize, Sep + IfThen(M.Folders[f].Size >= 0, IntToStr(M.Folders[f].Size), '')));
       end;

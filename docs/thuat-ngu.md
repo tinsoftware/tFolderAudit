@@ -117,6 +117,23 @@ Bộ dịch tra theo nguyên chữ nguồn, nên một chữ ngắn dùng ở ha
 | Ổ đĩa | `@row` – một dòng / một ổ | Drive |
 | Thay đổi | `@tab` – tên thẻ / sheet | Changes |
 
+## Mã quyền (chuẩn icacls)
+
+| Mã | Tiếng Việt | English | Gồm |
+|---|---|---|---|
+| F | Toàn quyền | Full control | M + đổi quyền (WRITE_DAC) + đổi chủ sở hữu (WRITE_OWNER) + xoá file con |
+| M | Sửa | Modify | RX + W + xoá |
+| RX | Đọc & thực thi | Read & execute | R + chạy file / duyệt thư mục |
+| R | Đọc | Read | đọc dữ liệu, thuộc tính, quyền |
+| W | Ghi | Write | tạo file / thư mục, ghi dữ liệu, thuộc tính (không xoá) |
+| RX,W | (ghép kiểu icacls) | | nhiều quyền cơ bản không lồng nhau |
+| * | quyền đặc biệt | special permissions | bit ngoài quyền cơ bản, Deny một phần, chỉ áp dụng một phần |
+| ✕ | bị từ chối | Deny | |
+
+**Nhóm mã tự đặt** (custom code group): người dùng gom mã cho dễ đọc, VD `R1 = R / RX`. Tên nhóm **không được trùng** mã icacls
+(N, F, M, RX, R, W, D, DE, RC, WDAC, WO, S, AS, MA, GR, GW, GE, GA, RD, WD, AD, REA, WEA, X, DC, RA, WA). Không gọi là "mã quyền"
+mà gọi "nhóm mã tự đặt" để không lẫn với mã chuẩn.
+
 ## Quy ước đã chốt (12/2026)
 
 - **Level** (giữ nguyên chữ) = cấp thư mục trong ma trận **phân quyền** (Level 1 = con của gốc; *Level nguồn*).

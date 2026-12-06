@@ -27,8 +27,9 @@
   VD từng phòng ban: `Kế toán = Phòng Kế toán | Khối Văn phòng;Kinh doanh\*` – lưới ánh xạ thư mục → tên → nhóm trong hồ sơ),
   phân tích nhiều chiều (nhóm dữ liệu × loại / tuổi file), so sánh giữa các lần quét (`tfa_snapshot.pas`, `history\*.tfs`), bộ hồ sơ báo cáo, xuất HTML / PDF / CSV, bản dòng lệnh.
 - **GĐ2 – Phân quyền** (đang làm – đã có ma trận: thẻ Phân quyền + `--perm`): **`docs/gd2-phan-quyen.md`** – ma trận người dùng / nhóm × thư mục theo Level,
-  ô tô màu theo *nguồn cấp quyền* (level nơi quyền được đặt), bảng ánh xạ người dùng (tài khoản → họ tên), bảng kiểu quyền
-  tuỳ chỉnh (R / RW chỉ là ví dụ), phạm vi xem theo từng nhánh, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra.
+  ô tô màu theo *nguồn cấp quyền* (level nơi quyền được đặt), bảng ánh xạ người dùng (tài khoản → họ tên), mã quyền **chuẩn icacls**
+  (F / M / RX / R / W, ghép `RX,W`, `*` quyền đặc biệt, ✕ Deny – `tfa_permcode`) + **nhóm mã tự đặt** chỉ để hiển thị
+  (`TPermOptions.CodeMap` / `CodeCustom`, tên không trùng mã icacls, chú giải ghi rõ ánh xạ; ảnh chụp lần kiểm tra lưu mã icacls – `tps 2`), phạm vi xem theo từng nhánh, ngoại lệ & rủi ro, so sánh giữa các lần kiểm tra.
   **Chỉ đọc – không sửa quyền.** Ảnh / dữ liệu thật của người dùng (tên nhân viên) không đưa vào repo.
   Đã có: Excel có màu, ngoại lệ & rủi ro (`tfa_permrisk`), ảnh chụp quyền & so sánh (`tfa_permsnap`, `history\*.tps`),
   thao tác trực quan (nhấp đúp ▸ xem sâu, chuột phải thu gọn / ngoài phạm vi, sửa họ tên tại chỗ + lưu CSV),

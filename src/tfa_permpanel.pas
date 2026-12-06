@@ -148,7 +148,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLType, tfa_combo, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform, tfa_i18n;
+  Math, StrUtils, LCLType, tfa_combo, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform, tfa_permcodeform, tfa_i18n;
 
 const
   FIXEDCOLS = 3;
@@ -559,7 +559,8 @@ begin
   Empty.BorderSpacing.Around := S(24);
   Empty.Caption :=
     _('Ma trận phân quyền: hàng = người dùng, cột = thư mục (thư mục gốc là level 1).') + LineEnding + LineEnding +
-    _('• Mã quyền: R chỉ đọc · RW đọc & ghi · * khác quyền chuẩn (xem chi tiết) · ✕ bị từ chối.') + LineEnding +
+    _('• Mã quyền theo chuẩn icacls: F Toàn quyền · M Sửa · RX Đọc & thực thi · R Đọc · W Ghi · * quyền đặc biệt (xem chi tiết) · ✕ bị từ chối.') + LineEnding +
+    _('  Muốn gom mã cho dễ đọc (VD R1 = R / RX): Hiển thị › Nhóm mã quyền tự đặt…') + LineEnding +
     _('• Màu ô = level của thư mục nơi quyền được đặt; chữ đậm gạch chân = đặt riêng tại thư mục đó.') + LineEnding +
     _('• Quyền qua nhóm được tự mở thành từng người, ô ghi số chú thích nhóm.') + LineEnding +
     _('• Nhấp đúp tiêu đề thư mục có ▸ để xem sâu thêm 1 level; chuột phải tiêu đề: thu gọn nhánh, đưa thư mục ra ngoài phạm vi.') + LineEnding +
@@ -779,8 +780,8 @@ begin
         it.SubItems.Add(FMatrix.Changes[i].Account);
         it.SubItems.Add(FMatrix.Changes[i].Name);
         it.SubItems.Add(FMatrix.Changes[i].Folder);
-        it.SubItems.Add(FMatrix.Changes[i].OldCode);
-        it.SubItems.Add(FMatrix.Changes[i].NewCode);
+        it.SubItems.Add(PermShowCode(FMatrix.Opt, FMatrix.Changes[i].OldCode));
+        it.SubItems.Add(PermShowCode(FMatrix.Opt, FMatrix.Changes[i].NewCode));
       end;
     end;
   finally
@@ -1058,10 +1059,10 @@ begin
   for c := 0 to High(FMatrix.Folders) do
     if FMatrix.Folders[c].Protected then
       Inc(prot);
-  LblStatus.Caption := Format(_('%d thư mục · %d tài khoản · %d thư mục tắt kế thừa · %d ô khác chuẩn (*) · %d không đọc được quyền · %s%s'),
+  LblStatus.Caption := Format(_('%d thư mục · %d tài khoản · %d thư mục tắt kế thừa · %d ô quyền đặc biệt / từ chối (*, ✕) · %d không đọc được quyền · %s%s'),
     [Length(FMatrix.Folders), Length(FMatrix.Rows), prot, nStar, FMatrix.ErrCount, FmtDuration(FMatrix.ElapsedMs),
     IfThen(FMatrix.LdapUsed > 0, ' · ' + IntToStr(FMatrix.LdapUsed) + _(' truy vấn AD (chỉ đọc)'), '')]);
-  LblDetail.Caption := _('Bấm vào một ô để xem chi tiết quyền.') +
+  LblDetail.Caption := _('Bấm vào một ô để xem chi tiết quyền.') + '  ·  ' + PermCodeLegendLine(FMatrix.Opt) +
     IfThen(FMatrix.CmpHas, _('  ·  So với ') + FmtDate(FMatrix.CmpTime) + ': ' + ChangeSummary(FMatrix) +
     _(' (viền vàng = mới cấp / đổi, tên tô vàng = tài khoản mới)'), '');
   BtnVRisk.Caption := _('Ngoại lệ & rủi ro (') + IntToStr(Length(FMatrix.Risks)) + ')';
@@ -1248,7 +1249,7 @@ begin
     end
     else
       cv.Font.Color := HexToColor('#475569');
-    txt := cell.Code;
+    txt := PermShowCode(FMatrix.Opt, cell.Code);
     tw := cv.TextWidth(txt);
     if cell.Notes <> '' then
     begin
@@ -1324,7 +1325,10 @@ begin
     s := s + _('không có quyền')
   else
   begin
-    s := s + cell.Code + ' – ' + cell.Detail;
+    if PermShowCode(FMatrix.Opt, cell.Code) <> cell.Code then
+      s := s + PermShowCode(FMatrix.Opt, cell.Code) + ' (icacls ' + cell.Code + ') – ' + cell.Detail
+    else
+      s := s + cell.Code + ' – ' + cell.Detail;
     if cell.Level = 0 then
       s := s + _(' · kế thừa từ phía trên thư mục gốc')
     else if cell.Direct then
@@ -1343,7 +1347,7 @@ begin
     if cell.Change = 1 then
       s := s + _(' · MỚI CẤP so với ') + FmtDate(FMatrix.CmpTime)
     else if cell.Change = 2 then
-      s := s + _(' · lần trước: ') + cell.OldCode;
+      s := s + _(' · lần trước: ') + PermShowCode(FMatrix.Opt, cell.OldCode);
   end;
   LblDetail.Caption := s;
 end;
@@ -2312,6 +2316,7 @@ const
   MV_USORT0 = 101; MV_USORT1 = 102; MV_USORT2 = 103; MV_UCUSTOM = 104;
   MV_FSORT0 = 111; MV_FSORT1 = 112; MV_FSORT2 = 113; MV_FCLEAR = 114;
   MV_COLNAME = 121; MV_COLDEPT = 122; MV_COLSIZE = 123; MV_SHOWALL = 131;
+  MV_CODESTD = 141; MV_CODECUSTOM = 142; MV_CODEEDIT = 143;
   MV_SHOWUSER = 2000; MV_SHOWDIR = 3000;
 
 procedure TPermPanel.ViewBtnClick(Sender: TObject);
@@ -2343,6 +2348,11 @@ begin
   Item(_('Tên A → Z'), MV_FSORT1, SameText(FOpt.FolderSort, 'az'));
   Item(_('Tên Z → A'), MV_FSORT2, SameText(FOpt.FolderSort, 'za'));
   Item(_('Bỏ thứ tự tự đặt của thư mục (đã dời: chuột phải tiêu đề, Alt+←/→)'), MV_FCLEAR, False, FOpt.FolderOrder <> '');
+  Head(_('— Mã quyền —'));
+  Item(_('Chuẩn icacls (F, M, RX, R, W)'), MV_CODESTD, not PermUsesAlias(FOpt));
+  Item(_('Theo nhóm tự đặt') + IfThen(FOpt.CodeMap = '', _(' (chưa đặt nhóm)')), MV_CODECUSTOM, PermUsesAlias(FOpt),
+    FOpt.CodeMap <> '');
+  Item(_('Nhóm mã quyền tự đặt…'), MV_CODEEDIT, False);
   Head(_('— Cột —'));
   Item(_('Họ tên'), MV_COLNAME, not PermHidesCol(FOpt, 'name'));
   Item(_('Phòng ban'), MV_COLDEPT, not PermHidesCol(FOpt, 'dept'));
@@ -2413,6 +2423,14 @@ begin
         FOpt.FolderOrder := '';
         ViewChanged;
       end;
+    MV_CODESTD, MV_CODECUSTOM:
+      begin
+        FOpt.CodeCustom := t = MV_CODECUSTOM;
+        ViewChanged;
+      end;
+    MV_CODEEDIT:
+      if EditCodeMap(Self, FOpt.CodeMap, FOpt.CodeCustom) then
+        ViewChanged;
     MV_COLNAME: ToggleCol('name');
     MV_COLDEPT: ToggleCol('dept');
     MV_COLSIZE: ToggleCol('size');
@@ -2462,6 +2480,7 @@ begin
   begin
     FOpt.HideCols := o.HideCols;
     FOpt.OmitParts := o.OmitParts;
+    FOpt.CodeCustom := o.CodeCustom;
     FOpt.HiddenUsers := o.HiddenUsers;
     FOpt.HiddenDirs := o.HiddenDirs;
     ViewChanged;

@@ -138,7 +138,7 @@ begin
   dir := SnapshotDir(M.Root);
   L := TStringList.Create;
   try
-    L.Add('tps'#9'1');
+    L.Add('tps'#9'2');   // 2 = mã quyền icacls (1 = mã cũ R / RW)
     L.Add('root'#9 + Esc(M.Root));
     L.Add('time'#9 + FormatDateTime('yyyy-mm-dd hh:nn:ss', M.StartTime));
     L.Add('depth'#9 + IntToStr(M.Opt.Depth));
@@ -197,6 +197,7 @@ var
   a: TStringArray;
   i, r, f, k: Integer;
   key, oldc, newc, acc, nm: string;
+  legacy: Boolean;
   curF, curA: TStringList;
 begin
   Result := False;
@@ -214,6 +215,8 @@ begin
     L.LoadFromFile(PrevFile);
     if (L.Count = 0) or (Copy(L[0], 1, 3) <> 'tps') then
       Exit;
+    // ảnh chụp cũ ghi mã R / RW (trước khi đổi sang mã icacls): chỉ so cấp / thu hồi, không so đổi kiểu quyền
+    legacy := Trim(Copy(L[0], 5, MaxInt)) = '1';
     // tên thư mục có thể chứa "=" → dùng ký tự #1 làm dấu tách tên / giá trị
     pf.NameValueSeparator := #1;
     pa.NameValueSeparator := #1;
@@ -305,6 +308,8 @@ begin
         end
         else if newc = '' then
           AddChange(M, pcRevoked, acc, nm, M.FolderLabel(f), oldc, '')
+        else if legacy then
+          Continue
         else
         begin
           M.Rows[r].Cells[f].Change := 2;

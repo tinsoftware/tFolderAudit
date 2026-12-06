@@ -27,7 +27,7 @@ procedure WritePermHtml(M: TPermMatrix; const FileName: string);
 implementation
 
 uses
-  Math, StrUtils, tfa_fmt, tfa_brand, tfa_html, tfa_acl, tfa_permrisk, tfa_permsnap, tfa_rephead, tfa_i18n;
+  Math, StrUtils, tfa_fmt, tfa_brand, tfa_html, tfa_acl, tfa_permrisk, tfa_permsnap, tfa_permcode, tfa_rephead, tfa_i18n;
 
 const
   PermCss =
@@ -85,6 +85,35 @@ begin
   Result := -1;
 end;
 
+{ chú giải mã quyền: nhóm tự đặt (nếu bật – ghi rõ gồm mã icacls nào) + mã chuẩn icacls }
+function HtmlCodeLegend(const Opt: TPermOptions): string;
+var
+  L: TStringArray;
+  i, k: Integer;
+  t: string;
+begin
+  Result := '';
+  if PermUsesAlias(Opt) then
+  begin
+    Result := '<span style="flex-basis:100%;font-weight:600">' + HtmlEsc(_('Nhóm mã tự đặt (ánh xạ sang mã icacls):')) + '</span>';
+    L := AliasLegend(Opt.CodeMap);
+    for i := 0 to High(L) do
+    begin
+      k := Pos(' = ', L[i]);
+      Result := Result + '<span><span class="code">' + HtmlEsc(Copy(L[i], 1, k - 1)) + '</span>' +
+        HtmlEsc(Copy(L[i], k + 1, MaxInt)) + '</span>';
+    end;
+    Result := Result + '<span style="flex-basis:100%;font-weight:600">' + HtmlEsc(_('Mã chuẩn icacls (Windows):')) + '</span>';
+  end;
+  L := StdCodeLegend;
+  for i := 0 to High(L) do
+  begin
+    k := Pos(' – ', L[i]);
+    t := Copy(L[i], k + Length(' – '), MaxInt);
+    Result := Result + '<span><span class="code">' + HtmlEsc(Copy(L[i], 1, k - 1)) + '</span>' + HtmlEsc(t) + '</span>';
+  end;
+end;
+
 function LevelLabel(L: Integer): string;
 begin
   if L = 0 then
@@ -115,6 +144,7 @@ var
   L, c, c2, span, a, r, i, FIXED: Integer;
   s, cls, st, tip: string;
   cell: TPermCell;
+  cs: string;
   anyHidden, shName, shDept, shNote: Boolean;
 begin
   shName := not PermHidesCol(M.Opt, 'name');
@@ -221,9 +251,12 @@ begin
       if cell.Change = 1 then
         tip := tip + _(' · MỚI CẤP so với lần trước')
       else if cell.Change = 2 then
-        tip := tip + _(' · lần trước: ') + cell.OldCode;
+        tip := tip + _(' · lần trước: ') + PermShowCode(M.Opt, cell.OldCode);
+      cs := PermShowCode(M.Opt, cell.Code);
+      if cs <> cell.Code then
+        tip := tip + ' · icacls ' + cell.Code;
       s := s + '<td class="c' + IfThen(cell.Change > 0, ' chg') + '"' + st + ' title="' + HtmlEsc(tip) + '">' +
-        IfThen(cell.Direct, '<b>' + HtmlEsc(cell.Code) + '</b>', HtmlEsc(cell.Code)) +
+        IfThen(cell.Direct, '<b>' + HtmlEsc(cs) + '</b>', HtmlEsc(cs)) +
         IfThen(cell.Notes <> '', '<sup>' + cell.Notes + '</sup>') + '</td>';
     end;
     H.Add(s + '</tr>');
@@ -293,7 +326,7 @@ begin
       _('</div><div class="l">Thư mục</div></div><div class="kpi"><div class="v">') + FmtInt(Length(M.Rows)) +
       _('</div><div class="l">Tài khoản (hàng)</div></div><div class="kpi"><div class="v">') + FmtInt(k) +
       _('</div><div class="l">Thư mục tắt kế thừa</div></div><div class="kpi"><div class="v') + IfThen(nStar > 0, ' dn') + '">' +
-      FmtInt(nStar) + _('</div><div class="l">Ô quyền khác chuẩn (*)</div></div>') +
+      FmtInt(nStar) + _('</div><div class="l">Ô quyền đặc biệt / từ chối (*, ✕)</div></div>') +
       IfThen(M.ErrCount > 0, '<div class="kpi"><div class="v dn">' + FmtInt(M.ErrCount) +
       _('</div><div class="l">Không đọc được quyền</div></div>')) +
       '<div class="kpi"><div class="v' + IfThen(RiskCount(M, rlHigh) > 0, ' dn') + '">' + FmtInt(RiskCount(M, rlHigh)) +
@@ -310,13 +343,10 @@ begin
     for i := 0 to Min(M.MaxLevel, MAX_LEVEL_COLORS - 1) do
       s := s + '<span><i style="background:' + M.LevelColor(i) + '"></i>' + LevelLabel(i) + '</span>';
     s := s + '</div><div class="lg" style="margin-top:10px">' +
-      _('<span><span class="code">R</span>chỉ đọc (Đọc, Đọc &amp; chạy)</span>') +
-      _('<span><span class="code">RW</span>đọc &amp; ghi (Sửa, Toàn quyền)</span>') +
-      _('<span><span class="code">*</span>khác quyền chuẩn – xem bảng chi tiết</span>') +
-      _('<span><span class="code">✕</span>bị từ chối (Deny)</span>') +
-      _('<span><span class="code"><b style="text-decoration:underline">RW</b></span>chữ đậm gạch chân = quyền đặt riêng tại thư mục</span>') +
+      HtmlCodeLegend(M.Opt) + '</div><div class="lg" style="margin-top:10px">' +
+      _('<span><span class="code"><b style="text-decoration:underline">M</b></span>chữ đậm gạch chân = quyền đặt riêng tại thư mục</span>') +
       _('<span>⛔ tắt kế thừa (không nhận quyền từ thư mục cha)</span>') +
-      IfThen(M.CmpHas, _('<span><span class="code" style="box-shadow:inset 0 0 0 2px #EAB308">RW</span>mới cấp / đổi so với lần trước</span>') +
+      IfThen(M.CmpHas, _('<span><span class="code" style="box-shadow:inset 0 0 0 2px #EAB308">M</span>mới cấp / đổi so với lần trước</span>') +
       _('<span><span class="code" style="background:#FEF9C3">tên</span>tài khoản mới</span>')) + '</div>' +
       _('<p style="margin:10px 0 0;color:#64748B;font-size:12px">Màu ô = level của thư mục nơi quyền được đặt (level nguồn). ') +
       _('Quyền hiệu lực = gộp quyền của tài khoản và các nhóm chứa nó, trừ quyền bị từ chối; nhóm chung (Everyone, ') +
@@ -342,8 +372,8 @@ begin
         for i := 0 to High(M.Changes) do
           h.Add('<tr><td>' + HtmlEsc(ChangeKindName(M.Changes[i].Kind)) + '</td><td>' + HtmlEsc(M.Changes[i].Account) +
             '</td><td>' + HtmlEsc(M.Changes[i].Name) + '</td><td class="fd">' + HtmlEsc(M.Changes[i].Folder) +
-            '</td><td>' + IfThen(M.Changes[i].OldCode <> '', '<span class="code">' + HtmlEsc(M.Changes[i].OldCode) + '</span>') +
-            '</td><td>' + IfThen(M.Changes[i].NewCode <> '', '<span class="code">' + HtmlEsc(M.Changes[i].NewCode) + '</span>') +
+            '</td><td>' + IfThen(M.Changes[i].OldCode <> '', '<span class="code">' + HtmlEsc(PermShowCode(M.Opt, M.Changes[i].OldCode)) + '</span>') +
+            '</td><td>' + IfThen(M.Changes[i].NewCode <> '', '<span class="code">' + HtmlEsc(PermShowCode(M.Opt, M.Changes[i].NewCode)) + '</span>') +
             '</td></tr>');
         h.Add('</tbody></table></div>');
       end;
@@ -379,7 +409,7 @@ begin
     // ---- chi tiết ô * ----
     if (nStar > 0) and not PermOmits(M.Opt, 'details') then
     begin
-      h.Add(_('<section class="card"><h2>Chi tiết quyền khác chuẩn (*)</h2><div class="tw"><table><thead><tr>') +
+      h.Add(_('<section class="card"><h2>Chi tiết quyền đặc biệt / bị từ chối (*, ✕)</h2><div class="tw"><table><thead><tr>') +
         _('<th>Tài khoản</th><th>Họ tên</th><th>Thư mục</th><th>Mã</th><th>Chi tiết</th><th class="n">Level nguồn</th></tr></thead><tbody>'));
       for r := 0 to High(M.Rows) do
         for c := 0 to High(M.Folders) do
@@ -388,7 +418,7 @@ begin
           if Pos('*', cell.Code) + Pos('✕', cell.Code) = 0 then
             Continue;
           h.Add('<tr><td>' + HtmlEsc(M.Rows[r].Info.Account) + '</td><td>' + HtmlEsc(M.RowName(M.Rows[r])) +
-            '</td><td class="p">' + HtmlEsc(M.Folders[c].Path) + '</td><td><span class="code">' + HtmlEsc(cell.Code) +
+            '</td><td class="p">' + HtmlEsc(M.Folders[c].Path) + '</td><td><span class="code">' + HtmlEsc(PermShowCode(M.Opt, cell.Code)) +
             '</span></td><td>' + HtmlEsc(cell.Detail) + '</td><td class="n">' +
             IfThen(cell.Level >= 0, IntToStr(cell.Level)) + '</td></tr>');
         end;

@@ -69,7 +69,7 @@ function AttachPermSizes(M: TPermMatrix; Root: TDirNode; ScanTime: TDateTime): B
 implementation
 
 uses
-  Math, StrUtils, tfa_permrisk, tfa_i18n;
+  Math, StrUtils, tfa_permrisk, tfa_acl, tfa_i18n;
 
 function FindNode(Root: TDirNode; const Rel: string): TDirNode;
 var
@@ -146,12 +146,13 @@ begin
   Result := True;
 end;
 
-function IsWrite(const Code: string): Boolean;
+{ có quyền ghi / xoá / đổi quyền (F, M, W, hoặc quyền đặc biệt có bit ghi) – theo mặt nạ quyền hiệu lực }
+function IsWrite(const C: TPermCell): Boolean;
 begin
-  Result := Copy(Code, 1, 2) = 'RW';
+  Result := (C.Mask and MASK_ANYWRITE) <> 0;
 end;
 
-function IsRead(const Code: string): Boolean;
+function IsRead(const Code: string): Boolean; overload;
 begin
   Result := (Code <> '') and (Code <> '✕');
 end;
@@ -239,15 +240,15 @@ begin
           begin
             if not IsRead(code) then
               Continue;
-            Broad := Broad + IfThen(Broad <> '', ' · ') + m.RowName(m.Rows[r]) + ' ' + code;
+            Broad := Broad + IfThen(Broad <> '', ' · ') + m.RowName(m.Rows[r]) + ' ' + PermShowCode(m.Opt, code);
             BroadR := True;
-            if IsWrite(code) then
+            if IsWrite(m.Rows[r].Cells[f]) then
               BroadW := True;
             Continue;
           end;
           if IsRead(code) then
             Inc(Readers);
-          if IsWrite(code) then
+          if IsWrite(m.Rows[r].Cells[f]) then
             Inc(Writers);
           if m.Rows[r].Cells[f].Direct and (m.Rows[r].Kind <> rkGroup) then
             Inc(Direct);
@@ -317,7 +318,7 @@ begin
               if m.Rows[r].Kind = rkImplicit then
                 Continue;
               code := m.Rows[r].Cells[f].Code;
-              if IsWrite(code) then
+              if IsWrite(m.Rows[r].Cells[f]) then
                 nmW.Add(m.RowName(m.Rows[r]))
               else if IsRead(code) then
                 nmR.Add(m.RowName(m.Rows[r]));

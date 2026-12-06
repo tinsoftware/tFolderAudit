@@ -47,7 +47,11 @@ theo cấp cấp quyền, ngoại lệ và so sánh giữa các lần kiểm tra
 - **Bổ sung tay / nhập CSV – Excel** (ghi đè hiển thị, thêm ghi chú như "vào làm 04/11/2023", "giống quyền người X").
 - Báo cáo hiện **họ tên**, kèm mã tài khoản nhỏ bên cạnh; tài khoản không giải được tên → *SID mồ côi* (đỏ).
 
-### 3.2 Bảng kiểu quyền (Access level mapping) – R / RW chỉ là ví dụ
+### 3.2 Bảng kiểu quyền (Access level mapping)
+
+> **Cập nhật 06/12/2026 (người dùng chốt):** mã trong ô dùng **chuẩn icacls** – F, M, RX, R, W (ghép `RX,W`), `*` = quyền đặc biệt,
+> ✕ = Deny. Người dùng tự gom thành **nhóm mã tự đặt** (VD `R1 = R / RX`, `RW = M / F`) – tên không trùng mã icacls, chỉ đổi
+> hiển thị; khi xuất chọn chuẩn icacls hoặc nhóm tự đặt, chú giải ghi rõ ánh xạ. Bảng dưới là phân tích ban đầu.
 
 Người dùng tự định nghĩa nhãn, màu và luật khớp từ quyền NTFS thật:
 
@@ -132,7 +136,8 @@ Mỗi mục có lời khuyên ngắn, thân thiện (giống phần "Nhận xét
 
 ## 9. Quyết định (người dùng chốt 03/12/2026)
 
-1. **Kiểu quyền mặc định: R / RW** (R = Read & execute / Read; RW = Modify / Full control).
+1. ~~**Kiểu quyền mặc định: R / RW**~~ → thay bằng mã chuẩn icacls + nhóm tự đặt (06/12/2026, xem §3.2).
+   Ban đầu: **Kiểu quyền mặc định: R / RW** (R = Read & execute / Read; RW = Modify / Full control).
    Quyền **ngoài hai quyền chuẩn** đó → thêm dấu **`*`** (VD `R*`, `RW*`, hoặc mã quyền gốc kèm `*`)
    và **ghi chi tiết** quyền NTFS thật ở chú thích cuối bảng (giống `RW*` của bảng tay). Bảng kiểu quyền vẫn tuỳ chỉnh được.
 2. **Ma trận hiện theo người dùng.** Ô có quyền nhận **qua nhóm** → tool **tự ánh xạ nhóm → thành viên** (kể cả nhóm lồng nhau)
