@@ -316,10 +316,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "--sec-html mã thoát $LASTEXITCODE" }
           $rows = Import-Csv out/BM.csv -Delimiter ';' -Encoding utf8
           foreach ($k in 'Dấu hiệu mã độc tống tiền', 'Thư mục ngụy trang (CLSID)', 'Luồng dữ liệu phụ (ADS)', 'File / thư mục ẩn') {
-            if (@($rows | Where-Object { $_.'Nhóm' -eq $k }).Count -lt 1) { throw "Bảo mật thiếu nhóm: $k" }
+            if (@($rows | Where-Object { $_.'Loại vấn đề' -eq $k }).Count -lt 1) { throw "Bảo mật thiếu loại vấn đề: $k" }
           }
-          if (@($rows | Where-Object { $_.'Nhóm' -eq 'Thư mục ngụy trang (CLSID)' }).Count -ne 2) { throw 'Bảo mật: cần 2 phát hiện CLSID (tên + desktop.ini)' }
-          $au = @($rows | Where-Object { $_.'Nhóm' -eq 'Kiểm toán truy cập (Auditing)' -and $_.'Đường dẫn' -like '*KeToan' })
+          if (@($rows | Where-Object { $_.'Loại vấn đề' -eq 'Thư mục ngụy trang (CLSID)' }).Count -ne 2) { throw 'Bảo mật: cần 2 phát hiện CLSID (tên + desktop.ini)' }
+          $au = @($rows | Where-Object { $_.'Loại vấn đề' -eq 'Kiểm toán truy cập (Auditing)' -and $_.'Đường dẫn' -like '*KeToan' })
           if ($au.Count -lt 1) { throw 'Bảo mật: không đọc được Auditing (SACL) của KeToan' }
           Write-Host "Auditing: $($au[0].'Chi tiết')"
           if (@(Get-ChildItem out/BM -Recurse -Force -File).Count -ne $before) { throw 'Bảo mật: không được thay đổi file' }
