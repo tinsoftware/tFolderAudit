@@ -878,6 +878,7 @@ begin
   BtnUnitEdit.Icon := 'pencil';
   BtnUnitEdit.Caption := _('Sửa nhóm dữ liệu…');
   BtnUnitEdit.SetBounds(S(290), S(5), S(130), S(30));
+  BtnUnitEdit.FitWidth;   // rộng theo chữ – cỡ chữ lớn / tiếng Anh không bị cắt
   BtnUnitEdit.OnClick := @UnitEditClick;
   ChkUnitsNet := TCheckBox.Create(Self);
   ChkUnitsNet.Parent := UnitsBar;

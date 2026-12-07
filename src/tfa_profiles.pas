@@ -579,6 +579,29 @@ begin
   Add(p);
 end;
 
+{ Hồ sơ mặc định lưu tên / tiêu đề theo ngôn ngữ lúc tạo – đổi ngôn ngữ thì hiện theo ngôn ngữ đang dùng.
+  Chỉ đổi khi trùng đúng tên mặc định (tiếng Việt hoặc tiếng Anh); hồ sơ người dùng tự đặt giữ nguyên. }
+const
+  BuiltinText: array[0..7, 0..1] of string = (   {noi18n}
+    ('Chi tiết cho IT', 'Detailed for IT'),   {noi18n}
+    ('Tóm tắt cho lãnh đạo', 'Executive summary'),   {noi18n}
+    ('Dọn dẹp & lưu trữ', 'Cleanup & archiving'),   {noi18n}
+    ('Theo phòng ban', 'By department'),   {noi18n}
+    ('Báo cáo dung lượng thư mục', 'Folder storage report'),   {noi18n}
+    ('Báo cáo tóm tắt dung lượng lưu trữ', 'Storage summary report'),   {noi18n}
+    ('Báo cáo dữ liệu cần dọn dẹp, lưu trữ', 'Data cleanup & archiving report'),   {noi18n}
+    ('Báo cáo dung lượng theo phòng ban / nhóm dữ liệu', 'Storage report by department / data group'));   {noi18n}
+
+function LocalBuiltin(const S: string): string;
+var
+  i: Integer;
+begin
+  for i := 0 to High(BuiltinText) do
+    if SameText(S, BuiltinText[i, 0]) or SameText(S, BuiltinText[i, 1]) or SameText(S, _(BuiltinText[i, 0])) then
+      Exit(_(BuiltinText[i, 0]));
+  Result := S;
+end;
+
 procedure TProfileList.LoadAll;
 var
   sr: TSearchRec;
@@ -595,6 +618,8 @@ begin
       try
         p := TReportProfile.Create;
         p.LoadFromIni(ini, 'profile');
+        p.Name := LocalBuiltin(p.Name);
+        p.Title := LocalBuiltin(p.Title);
         if Find(p.Name) = nil then
           Add(p)
         else
