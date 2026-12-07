@@ -736,6 +736,23 @@ begin
       A('</section>');
     end;
 
+    // ---- danh mục SHA-256 ----
+    if R.Manifest.Has then
+    begin
+      A(_('<section class="card"><h2>Danh mục SHA-256</h2>') + '<div class="meta" style="margin:0 0 8px">' +
+        '<span>' + _('Số file: ') + '<b>' + FmtInt(R.Manifest.Count) + '</b></span><span>' + _('Dung lượng: ') + '<b>' +
+        FmtSize(R.Manifest.Bytes) + '</b></span><span>' + _('Thời gian: ') + '<b>' + FmtDuration(R.Manifest.ElapsedMs) +
+        '</b></span>' + IfThen(R.Manifest.Failed > 0, '<span class="up">' + Format(_('%s file không đọc được'),
+        [FmtInt(R.Manifest.Failed)]) + '</span>') + '</div>');
+      if R.Manifest.Partial then
+        A(_('<p class="up" style="margin:0 0 8px">Đã dừng giữa chừng – danh mục chưa đủ mọi file.</p>'));
+      A('<p style="margin:0 0 4px">' + _('Danh mục: ') + '<b>' + HtmlEsc(ExtractFileName(R.Manifest.CsvFile)) + '</b> · <b>' +
+        HtmlEsc(ExtractFileName(R.Manifest.SumFile)) + '</b></p>');
+      A('<p style="margin:0 0 4px">' + _('Mã niêm phong (SHA-256 của file .sha256): ') + '<code>' + R.Manifest.SumDigest + '</code></p>');
+      A(_('<p style="margin:0;color:#64748B;font-size:12px">Kiểm tra lại sau này: tFolderAudit › Công cụ › So sánh thư mục › So với danh mục, hoặc lệnh sha256sum -c. Mã niêm phong khác đi nghĩa là file danh mục đã bị sửa.</p>'));
+      A('</section>');
+    end;
+
     // ---- theo nhóm dữ liệu (phòng ban…) ----
     if R.P.SecUnits and (Length(R.UnitGroups) > 0) then
       UnitsTable(R.UnitGroups, _('Theo khối (') + IntToStr(Length(R.UnitGroups)) + ')', True);

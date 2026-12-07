@@ -317,6 +317,15 @@ Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính 
 - **Dung lượng theo chủ sở hữu** (miễn phí, mặc định tắt): ô *Kèm dung lượng theo chủ sở hữu (chậm)* khi xuất báo cáo
   (hoặc trong hồ sơ, `--owners`) – đọc chủ sở hữu từng file, bảng chủ sở hữu · số file · dung lượng · tài khoản đã bị xoá.
   Xem trước không đọc (chỉ đọc khi xuất).
+- **Danh mục SHA-256** (PRO): ô *Kèm danh mục SHA-256 (rất chậm)* khi xuất báo cáo (hoặc trong hồ sơ, `--manifest`) – ghi
+  `<tên>_sha256.csv` + `<tên>.sha256` (định dạng `sha256sum`, kiểm tra được bằng `sha256sum -c`) cạnh báo cáo, báo cáo có mục
+  tóm tắt kèm *mã niêm phong* (SHA-256 của file `.sha256`). Dùng khi bàn giao, lưu trữ, kiểm toán.
+- **Công cụ › So sánh thư mục** (chỉ đọc): A ↔ B theo tên + dung lượng + ngày sửa (miễn phí; lệch ≤ 2 giây coi như bằng),
+  theo nội dung từng byte (PRO), so quyền NTFS tường minh + chặn kế thừa của từng thư mục (PRO); hoặc **kiểm tra theo danh mục
+  SHA-256**: khớp / đã sửa / thiếu / mới, đọc lại mã băm (PRO). Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.
+  *Chép phần thiếu* sẽ có cùng công cụ Sao chép hàng loạt.
+  Dòng lệnh: `--compare-dirs <A> --against <B | danh mục> [--content] [--acl] [--list-same] [--cmp-csv <file>] [--cmp-html <file>]`
+  · `--verify <danh mục> [--root <thư mục>] [--quick]` – mã thoát 0 giống / khớp, 3 có khác biệt.
 
 ## Phím tắt
 
@@ -345,11 +354,13 @@ File trùng lặp (chỉ báo cáo): `--dup-html <file>` `--dup-csv <file>` `--d
 Tạo thư mục (TaoThuMuc – chỉ tạo mới): `--mkdirs <tên mẫu | file mẫu>` `--root <thư mục gốc>` `--data <csv>` `--dry-run`
 `--no-accent` `--no-header` – thiếu mẫu thì in danh sách mẫu đã lưu.
 Bảo mật & tuân thủ (chỉ đọc): `--sec-html <file>` `--sec-csv <file>` `--sec-deep` (ADS, EFS, desktop.ini, chủ sở hữu) `--no-volume` · `--open-csv <file>` (file đang mở).
+So sánh thư mục (chỉ đọc): `--compare-dirs <A> --against <B | danh mục>` `--content` `--acl` `--list-same` `--cmp-csv` `--cmp-html` ·
+`--verify <danh mục> [--root <thư mục>] [--quick]` – mã thoát 0 giống / khớp · 3 có khác biệt.
 Tách theo nhóm dữ liệu: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
 
-Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--find` `--find-csv` `--owners` `--no-trend` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
+Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--find` `--find-csv` `--owners` `--no-trend` `--manifest` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
 Có nhóm dữ liệu và `--csv` thì ghi thêm `<tên>_units.csv`.
 Mẫu tên file `{name}` `{date}` `{time}` `{host}`. Mã thoát: 0 xong · 1 lỗi · 2 sai tham số.
 `tFolderAudit.exe --scan …` (bản giao diện) cũng chạy được, nhưng trong CMD phải dùng `start /wait` mới chờ xong –
@@ -441,6 +452,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_trend.pas`, `tfa_trendview.pas` | Xu hướng dung lượng từ lịch sử quét (hồi quy, dự báo đầy ổ) – lõi dùng chung; khung biểu đồ ở thẻ Nhóm dữ liệu |
 | `src/tfa_find.pas`, `tfa_findbar.pas` | Tìm file theo điều kiện (cú pháp `--find`, chạy trên kết quả quét) – lõi dùng chung; khung điều kiện ở thẻ Tìm file |
 | `src/tfa_owners.pas` | Dung lượng theo chủ sở hữu file (đọc chủ sở hữu từng file, có lưu tạm theo lần quét) |
+| `src/tfa_sha256.pas`, `tfa_manifest.pas` | SHA-256 (thuần Pascal) · danh mục file kèm mã băm: dựng, ghi CSV / `.sha256`, đọc lại (CSV của tFolderAudit hoặc `sha256sum`) |
+| `src/tfa_cmpdir.pas`, `tfa_cmppanel.pas` | So sánh thư mục A ↔ B / theo danh mục (tên, dung lượng, ngày, nội dung, quyền NTFS) · báo cáo HTML / CSV – lõi dùng chung; thẻ Công cụ › So sánh thư mục |
 | `src/tfa_pro.pas`, `tfa_subnav.pas` | Cổng tính năng Pro (thử nghiệm) · thanh thẻ con ngang / dọc |
 | `src/tfa_treetxt.pas`, `tfa_treetxtform.pas` | Sơ đồ cây thư mục dạng văn bản (như `tree /A /F`) – lõi dùng chung giao diện & dòng lệnh, hộp thoại xem trước / sao chép / lưu |
 | `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền hiệu lực qua mạng (chia sẻ × NTFS), file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |

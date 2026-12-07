@@ -44,6 +44,7 @@ type
     SecCompare: Boolean;    // so sánh với lần quét trước (lịch sử lưu trên máy)
     SecTrend: Boolean;      // xu hướng dung lượng + dự báo đầy ổ (lịch sử lưu trên máy)
     SecOwners: Boolean;     // dung lượng theo chủ sở hữu file – đọc chủ sở hữu từng file (chậm), mặc định tắt
+    SecManifest: Boolean;   // xuất kèm danh mục SHA-256 (PRO · thử nghiệm) – đọc nội dung từng file (rất chậm), mặc định tắt
     SecPerm: Boolean;       // kết hợp dung lượng × phân quyền (đọc quyền tới PermDepth level – chỉ đọc)
     PermDepth: Integer;     // số level đọc quyền cho mục kết hợp (thư mục gốc = 1)
     PermProfile: string;    // hồ sơ phân quyền dùng cho mục kết hợp ('' = hồ sơ đang chọn ở thẻ Phân quyền)
@@ -244,6 +245,7 @@ begin
   SecCompare := True;
   SecTrend := True;
   SecOwners := False;
+  SecManifest := False;
   Clean := False;
   Units := '*';
   UnitsRest := True;
@@ -291,6 +293,7 @@ begin
   SecCompare := Src.SecCompare;
   SecTrend := Src.SecTrend;
   SecOwners := Src.SecOwners;
+  SecManifest := Src.SecManifest;
   Clean := Src.Clean;
   Subtitle := Src.Subtitle;
   DocNo := Src.DocNo;
@@ -348,6 +351,7 @@ begin
   SecCompare := Ini.ReadBool(Sec, 'SecCompare', SecCompare);
   SecTrend := Ini.ReadBool(Sec, 'SecTrend', SecTrend);
   SecOwners := Ini.ReadBool(Sec, 'SecOwners', SecOwners);
+  SecManifest := Ini.ReadBool(Sec, 'SecManifest', SecManifest);
   Clean := Ini.ReadBool(Sec, 'Clean', Clean);
   Subtitle := Ini.ReadString(Sec, 'Subtitle', '');
   DocNo := Ini.ReadString(Sec, 'DocNo', '');
@@ -411,6 +415,7 @@ begin
   Ini.WriteBool(Sec, 'SecCompare', SecCompare);
   Ini.WriteBool(Sec, 'SecTrend', SecTrend);
   Ini.WriteBool(Sec, 'SecOwners', SecOwners);
+  Ini.WriteBool(Sec, 'SecManifest', SecManifest);
   Ini.WriteBool(Sec, 'Clean', Clean);
   Ini.WriteString(Sec, 'Subtitle', Subtitle);
   Ini.WriteString(Sec, 'DocNo', DocNo);

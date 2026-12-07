@@ -37,3 +37,6 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
 - **7b** (xong): xu hướng dung lượng + dự báo đầy ổ (`src/tfa_trend.pas`, khung `tfa_trendview.pas`, mục báo cáo, `--no-trend`) ·
   Tìm file › Theo điều kiện (`src/tfa_find.pas`, `tfa_findbar.pas`, `--find`, `--find-csv`; bộ điều kiện lưu ở `[view] find.q.N`) ·
   dung lượng theo chủ sở hữu (`src/tfa_owners.pas`, ô ở hộp thoại Xuất báo cáo / hồ sơ `SecOwners`, `--owners`; xem trước bỏ qua).
+- **7c** (xong): danh mục SHA-256 (`src/tfa_manifest.pas`, `tfa_sha256.pas`; ô ở Xuất báo cáo / hồ sơ `SecManifest`, `--manifest`;
+  không chạy khi xem trước / quét dở) · Công cụ › So sánh thư mục (`src/tfa_cmpdir.pas`, `tfa_cmppanel.pas`; `--compare-dirs`,
+  `--verify`). *Chép phần thiếu* mới là nút giữ chỗ – nối sang Sao chép hàng loạt ở 7d.

@@ -2,6 +2,7 @@
 unit tfa_sha256;
 
 {$mode objfpc}{$H+}
+{$modeswitch advancedrecords}
 {$R-}{$Q-}
 
 interface
@@ -13,6 +14,18 @@ uses
 function Sha256Stream(Src: TStream): string;
 function Sha256File(const FileName: string): string;
 function Sha256String(const S: string): string;
+
+type
+  { băm từng phần (đọc file theo khối lớn) }
+  TSha256Ctx = record
+    H: array[0..7] of LongWord;
+    Buf: array[0..63] of Byte;
+    BufLen: Integer;
+    Total: QWord;
+    procedure Init;
+    procedure Update(const Data; Len: SizeInt);
+    function Final: string;
+  end;
 
 implementation
 
@@ -29,6 +42,7 @@ const
 
 type
   TBlock = array[0..63] of Byte;
+  PBlock = ^TBlock;
   TState = array[0..7] of LongWord;
 
 function Ror(X: LongWord; N: Integer): LongWord; inline;
@@ -57,6 +71,71 @@ begin
   end;
   Inc(H[0], a); Inc(H[1], bb); Inc(H[2], c); Inc(H[3], d);
   Inc(H[4], e); Inc(H[5], f); Inc(H[6], g); Inc(H[7], hh);
+end;
+
+procedure TSha256Ctx.Init;
+begin
+  H[0] := $6a09e667; H[1] := $bb67ae85; H[2] := $3c6ef372; H[3] := $a54ff53a;
+  H[4] := $510e527f; H[5] := $9b05688c; H[6] := $1f83d9ab; H[7] := $5be0cd19;
+  BufLen := 0;
+  Total := 0;
+end;
+
+procedure TSha256Ctx.Update(const Data; Len: SizeInt);
+var
+  p: PByte;
+  n: SizeInt;
+begin
+  p := @Data;
+  Inc(Total, Len);
+  if BufLen > 0 then
+  begin
+    n := 64 - BufLen;
+    if n > Len then
+      n := Len;
+    Move(p^, Buf[BufLen], n);
+    Inc(BufLen, n);
+    Inc(p, n);
+    Dec(Len, n);
+    if BufLen = 64 then
+    begin
+      Compress(TState(H), TBlock(Buf));
+      BufLen := 0;
+    end;
+  end;
+  while Len >= 64 do
+  begin
+    Compress(TState(H), PBlock(p)^);
+    Inc(p, 64);
+    Dec(Len, 64);
+  end;
+  if Len > 0 then
+  begin
+    Move(p^, Buf[0], Len);
+    BufLen := Len;
+  end;
+end;
+
+function TSha256Ctx.Final: string;
+var
+  i: Integer;
+  bits: QWord;
+begin
+  bits := Total * 8;
+  Buf[BufLen] := $80;
+  for i := BufLen + 1 to 63 do
+    Buf[i] := 0;
+  if BufLen >= 56 then
+  begin
+    Compress(TState(H), TBlock(Buf));
+    FillChar(Buf, SizeOf(Buf), 0);
+  end;
+  for i := 0 to 7 do
+    Buf[63 - i] := Byte(bits shr (i * 8));
+  Compress(TState(H), TBlock(Buf));
+  Result := '';
+  for i := 0 to 7 do
+    Result := Result + LowerCase(IntToHex(H[i], 8));
 end;
 
 function Sha256Stream(Src: TStream): string;

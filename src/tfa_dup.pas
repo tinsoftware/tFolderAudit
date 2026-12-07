@@ -153,6 +153,9 @@ function ParseSizeText(const S: string; Def: Int64): Int64;
 { băm toàn bộ một file – dùng lại khi kiểm tra trước khi xử lý }
 function HashWholeFile(const Path: string; out H: QWord; out Ident: string; Cancel: PBoolean): Boolean;
 function FileIdentity(const Path: string): string;
+{ mở file để đọc (Windows: đường dẫn dài, chia sẻ đọc/ghi/xoá); Ident = mã định danh file trên ổ }
+function OpenForRead(const Path: string; out H: THandle; out Ident: string): Boolean;
+procedure CloseFile_(H: THandle);
 
 implementation
 

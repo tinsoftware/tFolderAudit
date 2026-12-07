@@ -9,7 +9,7 @@ unit tfa_split;
 interface
 
 uses
-  Classes, SysUtils, tfa_model, tfa_report, tfa_profiles;
+  Classes, SysUtils, tfa_model, tfa_report, tfa_profiles, tfa_manifest;
 
 const
   SPLIT_NONE = 0;
@@ -43,6 +43,10 @@ function SplitOutName(const Base, Title: string): string;
   Lỗi ghi file → ngoại lệ (đã ghi được gì vẫn có trong Done). }
 procedure RunExport(Root: TDirNode; Prof: TReportProfile; const Info: TScanInfo; const Job: TExportJob;
   Done: TStrings; out Units: TUnitRowArray; Say: TSplitSay = nil);
+{ tiến độ đọc nội dung file khi xuất kèm danh mục SHA-256 (giao diện gán để hiện tiến độ / cho dừng) }
+var
+  ExportManifestProgress: TManifestProgress = nil;
+
 function SplitModeName(Mode: Integer): string;
 { danh sách lựa chọn cho hộp thoại (theo thứ tự SPLIT_* / cách xuất: 0 nhiều file · 1 một file) }
 procedure SplitModeItems(L: TStrings);
@@ -58,7 +62,7 @@ function MakeBookPreview(Prof: TReportProfile; Root: TDirNode; const Info: TScan
 implementation
 
 uses
-  StrUtils, tfa_combo, tfa_html, tfa_pdf, tfa_snapshot, tfa_fmt, tfa_i18n;
+  StrUtils, tfa_combo, tfa_html, tfa_pdf, tfa_snapshot, tfa_fmt, tfa_i18n, tfa_pro;
 
 function SplitModeName(Mode: Integer): string;
 begin
@@ -413,6 +417,23 @@ begin
     full := BuildReport(Root, Prof, Info);
     try
       Cmp(full, True);
+      // danh mục SHA-256 (PRO · thử nghiệm) – ghi cạnh báo cáo, tóm tắt vào báo cáo tổng
+      if Prof.SecManifest and ProAllowed(pfManifest) and not Info.Partial then
+      begin
+        fn := '';
+        if Job.HtmlFile <> '' then fn := Summ(Job.HtmlFile)
+        else if Job.PdfFile <> '' then fn := Summ(Job.PdfFile)
+        else if Job.CsvFile <> '' then fn := Summ(Job.CsvFile);
+        if fn <> '' then
+        begin
+          Put(fn);
+          Note(Format(_('Danh mục SHA-256: đọc nội dung %s file (%s)…'), [FmtInt(Root.TotalFiles), FmtSize(Root.TotalSize)]));
+          full.Manifest := ExportManifest(Root, ChangeFileExt(fn, ''), Prof.CsvSep, ExportManifestProgress);
+          Done.Add(full.Manifest.CsvFile);
+          Done.Add(full.Manifest.SumFile);
+          Note('SHA-256: ' + full.Manifest.SumFile + IfThen(full.Manifest.Partial, _(' (đã dừng – chưa đủ)'), ''));
+        end;
+      end;
       Units := Copy(full.Units, 0, Length(full.Units));
       if Job.Split <> SPLIT_NONE then
         parts := SplitParts(full, Job.Split);

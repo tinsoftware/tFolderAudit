@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_cmppanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -77,11 +77,12 @@ type
     // thẻ nhóm: Phân loại file · Tìm file · Công cụ (thẻ con là TPanel trong TTfaSubNav)
     TsGrpClass, TsGrpFind, TsTools: TTabSheet;
     NavClass, NavFind, NavTools: TTfaSubNav;
-    TsTypes, TsAges, TsDenied, TsFind, TsFiles, TsDup, TsMk: TPanel;
+    TsTypes, TsAges, TsDenied, TsFind, TsFiles, TsDup, TsMk, TsCmp: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
     MkPanel: TMkPanel;
+    CmpPanel: TCmpPanel;
     SecPanel: TSecPanel;
     VolPanel: TVolPanel;
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
@@ -224,6 +225,7 @@ type
     procedure LayoutStatus(Sender: TObject);
     procedure PromoHide(Sender: TObject);
     function DupRoot: TDirNode;
+    function CmpRootPath: string;
     function SizeTree(out ScanTime: TDateTime): TDirNode;
     function DupUnits: TUnitRowArray;
     function VolPath: string;
@@ -832,6 +834,7 @@ begin
   NavTools := TTfaSubNav.CreateNav(Self, TsTools, True);
   NavTools.OnChange := @PagesChange;
   TsMk := NavTools.AddPage(_('Tạo thư mục'), 'folder-plus');
+  TsCmp := NavTools.AddPage(_('So sánh thư mục'), 'git-compare');
 
   // thẻ cây
   TreeBar := TPanel.Create(Self);
@@ -1069,6 +1072,7 @@ begin
 
   // thẻ tạo thư mục (TaoThuMuc) – unit riêng tfa_mkpanel
   MkPanel := TMkPanel.CreatePanel(Self, TsMk, @PermRoot, @DupUnits);
+  CmpPanel := TCmpPanel.CreatePanel(Self, TsCmp, FSettings, @CmpRootPath);
 
   // thẻ bảo mật, ổ đĩa & chia sẻ (giai đoạn 5) – unit riêng tfa_secpanel
   SecPanel := TSecPanel.CreatePanel(Self, TsSec, FSettings, @DupRoot);
@@ -1420,6 +1424,8 @@ begin
     VolPanel.StopAndWait;
   if PermPanel <> nil then
     PermPanel.StopAndWait;
+  if CmpPanel <> nil then
+    CmpPanel.StopAndWait;
   FSettings.Save;
   CanClose := True;
 end;
@@ -1753,6 +1759,15 @@ begin
     ShowPage(TsMk);
     MkPanel.Activated;
   end
+  else if d = 'cmp' then
+  begin
+    ShowPage(TsCmp);
+    if GetEnvironmentVariable('TFA_CMP_A') <> '' then
+      CmpPanel.SetPaths(GetEnvironmentVariable('TFA_CMP_A'), GetEnvironmentVariable('TFA_CMP_B'));
+    CmpPanel.Activated;
+    if GetEnvironmentVariable('TFA_CMP_A') <> '' then
+      CmpPanel.Run;
+  end
   else if (d = 'export') or (d = 'exportsplit') or (d = 'exportbook') then BtnExportClick(nil)
   else if d = 'profiles' then BtnProfilesClick(nil)
   else if (d = 'style') and (FProfiles.Count > 0) then EditReportStyle(Self, FProfiles[0], FRoot)
@@ -1862,6 +1877,14 @@ begin
   Result := DupRoot;
 end;
 
+function TMainForm.CmpRootPath: string;
+begin
+  if DupRoot <> nil then
+    Result := DupRoot.FullPath
+  else
+    Result := '';
+end;
+
 function TMainForm.DupRoot: TDirNode;
 begin
   if (FJob <> nil) or (FRescanJob <> nil) then
@@ -1953,6 +1976,8 @@ procedure TMainForm.PagesChange(Sender: TObject);
 begin
   if (MkPanel <> nil) and IsShown(TsMk) then
     MkPanel.Activated;
+  if (CmpPanel <> nil) and IsShown(TsCmp) then
+    CmpPanel.Activated;
   if (SecPanel <> nil) and IsShown(TsSec) then
     SecPanel.Activated;
   if (VolPanel <> nil) and IsShown(TsVol) then

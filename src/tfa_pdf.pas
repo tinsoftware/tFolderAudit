@@ -1395,6 +1395,20 @@ begin
     CurCols := nil;
   end;
 
+  // ---- danh mục SHA-256 ----
+  if R.Manifest.Has then
+  begin
+    Heading(_('Danh mục SHA-256'));
+    Para(Format(_('%s file · %s · đọc trong %s'), [FmtInt(R.Manifest.Count), FmtSize(R.Manifest.Bytes),
+      FmtDuration(R.Manifest.ElapsedMs)]) + IfThen(R.Manifest.Failed > 0, ' · ' + Format(_('%s file không đọc được'),
+      [FmtInt(R.Manifest.Failed)]), ''), CText);
+    if R.Manifest.Partial then
+      Para(_('Đã dừng giữa chừng – danh mục chưa đủ mọi file.'), CWarn, True);
+    Para(_('Danh mục: ') + ExtractFileName(R.Manifest.CsvFile) + ' · ' + ExtractFileName(R.Manifest.SumFile), CText);
+    Para(_('Mã niêm phong (SHA-256 của file .sha256): ') + R.Manifest.SumDigest, CText);
+    Para(_('Kiểm tra lại sau này: tFolderAudit › Công cụ › So sánh thư mục › So với danh mục, hoặc lệnh sha256sum -c. Mã niêm phong khác đi nghĩa là file danh mục đã bị sửa.'), CMuted);
+  end;
+
   // ---- theo khối & nhóm dữ liệu ----
   if R.P.SecUnits and (Length(R.UnitGroups) > 0) then
     PdfUnits(R.UnitGroups, Format(_('Theo khối (%d)'), [Length(R.UnitGroups)]), True);

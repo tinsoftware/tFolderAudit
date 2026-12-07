@@ -7,7 +7,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
-  tfa_model, tfa_report, tfa_profiles;
+  tfa_model, tfa_report, tfa_profiles, tfa_manifest;
 
 procedure ShowExportDialog(AOwner: TComponent; Root: TDirNode; const Info: TScanInfo; Profiles: TProfileList;
   Settings: TAppSettings);
@@ -16,7 +16,7 @@ implementation
 
 uses
   Math, StrUtils, tfa_brand, tfa_fmt, tfa_ui, tfa_sys, tfa_html, tfa_pdf, tfa_cli, tfa_profileform, tfa_snapshot, tfa_styleform,
-  tfa_pdfview, tfa_style, tfa_split, tfa_i18n;
+  tfa_pdfview, tfa_style, tfa_split, tfa_i18n, tfa_pro;
 
 type
   { TExportForm }
@@ -34,13 +34,16 @@ type
     View: TPdfPreviewView;
     Timer: TTimer;
     CbSplit, CbSplitOut, CbPrev: TComboBox;
-    ChkSummary, ChkPermX, ChkOwners: TCheckBox;
+    ChkSummary, ChkPermX, ChkOwners, ChkManifest: TCheckBox;
+    FRunning, FCancelMf: Boolean;
     LblPrev: TLabel;
     FParts: TSplitParts;
     procedure SplitChange(Sender: TObject);
     procedure PrevChange(Sender: TObject);
     procedure PermXChange(Sender: TObject);
     procedure OwnersChange(Sender: TObject);
+    procedure ManifestChange(Sender: TObject);
+    procedure ManifestProg(DoneBytes, TotalBytes: Int64; const Path: string; var Cancel: Boolean);
     procedure RefreshParts;
     procedure SchedulePreview;
     procedure TimerTick(Sender: TObject);
@@ -167,6 +170,13 @@ begin
   ChkOwners.Hint := _('Đọc chủ sở hữu (Owner) của TỪNG FILE – mỗi file một lần gọi API: thư mục lớn / ổ mạng có thể mất nhiều phút.') + LineEnding +
     _('Báo cáo thêm bảng: chủ sở hữu · số file · dung lượng · tài khoản đã bị xoá. Chỉ đọc, không sửa gì.');
   ChkOwners.ShowHint := True;
+  ChkManifest := TCheckBox.Create(Self);
+  ChkManifest.Parent := Self;
+  ChkManifest.Caption := _('Kèm danh mục SHA-256 (rất chậm)') + ProSuffix;
+  ChkManifest.SetBounds(S(20), y + S(148), S(270), S(22));
+  ChkManifest.Hint := _('Ghi thêm <tên>_sha256.csv và <tên>.sha256 cạnh báo cáo: mã băm SHA-256 của TỪNG FILE (đọc toàn bộ nội dung – rất chậm với dữ liệu lớn).') + LineEnding +
+    _('Dùng để chứng minh dữ liệu không bị sửa (bàn giao, lưu trữ, kiểm toán); kiểm tra lại ở Công cụ › So sánh thư mục hoặc lệnh sha256sum -c.') + LineEnding + ProTag;
+  ChkManifest.ShowHint := True;
   // tách file theo nhóm dữ liệu (mỗi nhóm dữ liệu / nhóm một báo cáo riêng)
   AddLabel(_('Tách theo nhóm dữ liệu'), S(300), y);
   CbSplit := TComboBox.Create(Self);
@@ -199,7 +209,7 @@ begin
   CbPrev.SetBounds(S(300) + LblPrev.Width + S(8), y + S(110), w - S(328) - LblPrev.Width, S(26));
   CbPrev.OnChange := @PrevChange;
 
-  y := y + S(146);
+  y := y + S(178);
   AddLabel(_('Lưu vào thư mục'), S(20), y);
   EdDir := TEdit.Create(Self);
   EdDir.Parent := Self;
@@ -410,6 +420,9 @@ begin
   ChkOwners.OnChange := nil;
   ChkOwners.Checked := p.SecOwners;
   ChkOwners.OnChange := @OwnersChange;
+  ChkManifest.OnChange := nil;
+  ChkManifest.Checked := p.SecManifest;
+  ChkManifest.OnChange := @ManifestChange;
   CbSplit.ItemIndex := p.SplitBy;
   CbSplitOut.ItemIndex := Ord(p.SplitOneFile);
   ChkSummary.Checked := p.SplitSummary;
@@ -445,6 +458,33 @@ begin
   FProfiles[CbProfile.ItemIndex].SecOwners := ChkOwners.Checked;
   FProfiles.SaveAll;
   ProfileChange(nil);
+end;
+
+procedure TExportForm.ManifestChange(Sender: TObject);
+begin
+  if CbProfile.ItemIndex < 0 then
+    Exit;
+  if ChkManifest.Checked and (MessageDlg(_('Danh mục SHA-256'), Format(_('Sẽ đọc toàn bộ nội dung %s file (%s) để tính mã băm – có thể mất rất lâu (ổ mạng còn lâu hơn). Vẫn bật?'),
+    [FmtInt(FRoot.TotalFiles), FmtSize(FRoot.TotalSize)]), mtWarning, [mbYes, mbNo], 0) <> mrYes) then
+  begin
+    ChkManifest.OnChange := nil;
+    ChkManifest.Checked := False;
+    ChkManifest.OnChange := @ManifestChange;
+    Exit;
+  end;
+  FProfiles[CbProfile.ItemIndex].SecManifest := ChkManifest.Checked;
+  FProfiles.SaveAll;
+end;
+
+procedure TExportForm.ManifestProg(DoneBytes, TotalBytes: Int64; const Path: string; var Cancel: Boolean);
+begin
+  if TotalBytes > 0 then
+    LblProfInfo.Caption := Format(_('Danh mục SHA-256: %s / %s (%d%%) – bấm Huỷ để dừng'), [FmtSize(DoneBytes), FmtSize(TotalBytes),
+      Round(DoneBytes * 100.0 / TotalBytes)]) + LineEnding + Path
+  else
+    LblProfInfo.Caption := Path;
+  Application.ProcessMessages;
+  Cancel := FCancelMf;
 end;
 
 procedure TExportForm.RefreshParts;
@@ -534,6 +574,11 @@ end;
 
 procedure TExportForm.CancelClick(Sender: TObject);
 begin
+  if FRunning then
+  begin
+    FCancelMf := True;   // đang đọc danh mục SHA-256 → dừng, báo cáo ghi phần đã có
+    Exit;
+  end;
   ModalResult := mrCancel;
 end;
 
@@ -591,7 +636,17 @@ begin
   Screen.Cursor := crHourGlass;
   try
     try
-      RunExport(FRoot, p, info, job, done, units);
+      FRunning := True;
+      FCancelMf := False;
+      BtnOk.Enabled := False;
+      ExportManifestProgress := @ManifestProg;
+      try
+        RunExport(FRoot, p, info, job, done, units);
+      finally
+        ExportManifestProgress := nil;
+        FRunning := False;
+        BtnOk.Enabled := True;
+      end;
     except
       on E: Exception do
       begin

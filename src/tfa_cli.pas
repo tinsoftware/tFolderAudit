@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_pro, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -340,6 +340,12 @@ begin
   Say(_('  --with-perm         thêm mục "Dung lượng & phân quyền" (đọc quyền – chỉ đọc; mặc định theo hồ sơ)'));
   Say(_('  --owners            thêm mục "Dung lượng theo chủ sở hữu" (đọc chủ sở hữu từng file – chậm)'));
   Say(_('  --no-trend          bỏ mục "Xu hướng dung lượng" (mặc định theo hồ sơ)'));
+  Say(_('  --manifest          xuất kèm danh mục SHA-256 (<tên>_sha256.csv + <tên>.sha256) – đọc nội dung từng file, chậm · PRO'));
+  Say(_('  --compare-dirs <A> --against <B>  so sánh hai thư mục (tên + dung lượng + ngày sửa) – chỉ đọc; kèm --content'));
+  Say(_('                      (so nội dung từng byte · PRO), --acl (so quyền NTFS · PRO), --list-same, --cmp-csv <file>,'));
+  Say(_('                      --cmp-html <file>. --against là file danh mục (.csv / .sha256) = kiểm tra theo danh mục'));
+  Say(_('  --verify <danh mục> [--root <thư mục>]  kiểm tra thư mục theo danh mục SHA-256 (mặc định: thư mục chứa danh mục;'));
+  Say(_('                      --quick = chỉ so dung lượng + ngày sửa) · PRO. Mã thoát: 0 giống / khớp, 3 có khác biệt'));
   Say(_('  --split unit|group|none  mỗi nhóm dữ liệu / mỗi khối một báo cáo riêng (tên file: {unit} hoặc thêm _<nhóm dữ liệu>)'));
   Say(_('  --no-summary        khi tách: không xuất báo cáo tổng hợp'));
   Say(_('  --one-file          khi tách: một file – tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau (--separate-files = nhiều file)'));
@@ -638,6 +644,177 @@ begin
   end;
 end;
 
+{ --compare-dirs <A> --against <B | danh mục> · --verify <danh mục> [--root <thư mục>] – chỉ đọc }
+type
+  TCliCmp = class
+    LastTick: QWord;
+    procedure Prog(const Stage: string; Done, Total: Int64; var Cancel: Boolean);
+  end;
+
+procedure TCliCmp.Prog(const Stage: string; Done, Total: Int64; var Cancel: Boolean);
+begin
+  if (Total > 0) and (GetTickCount64 - LastTick >= 5000) then
+  begin
+    LastTick := GetTickCount64;
+    Say('  ' + FmtSize(Done) + ' / ' + FmtSize(Total) + ' …');
+  end;
+end;
+
+function CliScanTree(const Path: string): TDirNode;
+var
+  job: TScanJob;
+  sopt: TScanOptions;
+  v: string;
+begin
+  sopt := DefaultScanOptions;
+  if ArgValue('--threads', v) then
+    sopt.Threads := StrToIntDef(v, 0);
+  ArgSet('--exclude', sopt.Excludes);
+  Say(_('Đang quét ') + Path + ' …');
+  job := TScanJob.Create(Path, sopt);
+  try
+    job.Start;
+    while not job.Done do
+      Sleep(50);
+    Result := job.DetachRoot;
+    Say(_('Xong: ') + FmtSize(Result.TotalSize) + ' · ' + FmtInt(Result.TotalFiles) + _(' file') + ' · ' +
+      FmtDuration(job.ElapsedMs));
+  finally
+    job.Free;
+  end;
+end;
+
+function RunCompare: Integer;
+var
+  a, b, mf, outCsv, outHtml, e: string;
+  ta, tb: TDirNode;
+  m: TManifest;
+  opt: TCmpOptions;
+  r: TCmpResult;
+  pr: TCliCmp;
+begin
+  Result := 1;
+  a := '';
+  b := '';
+  mf := '';
+  if ArgValue('--verify', mf) then
+  begin
+    if not ArgValue('--root', a) or (a = '') then
+      a := ExtractFileDir(ExpandFileName(mf));
+  end
+  else
+  begin
+    ArgValue('--compare-dirs', a);
+    ArgValue('--against', b);
+    if b = '' then
+    begin
+      Say(_('Lỗi: thiếu --against <thư mục B hoặc file danh mục>'));
+      Exit(2);
+    end;
+    if FileExists(b) and not DirectoryExists(b) then
+    begin
+      mf := b;
+      b := '';
+    end;
+  end;
+  if (a = '') or not DirectoryExists(a) then
+  begin
+    Say(_('Lỗi: không thấy thư mục ') + a);
+    Exit(2);
+  end;
+  if (b <> '') and not DirectoryExists(b) then
+  begin
+    Say(_('Lỗi: không thấy thư mục ') + b);
+    Exit(2);
+  end;
+  if (mf <> '') and not ProAllowed(pfManifest) then
+  begin
+    Say(_('Kiểm tra theo danh mục là tính năng PRO.'));
+    Exit(2);
+  end;
+  opt := DefaultCmpOptions;
+  opt.Content := HasFlag('--content') or (mf <> '');
+  opt.Acl := HasFlag('--acl');
+  opt.ListSame := HasFlag('--list-same');
+  if (mf = '') and opt.Content and not ProAllowed(pfCmpContent) then
+  begin
+    Say(_('So theo nội dung là tính năng PRO – bỏ qua.'));
+    opt.Content := False;
+  end;
+  if HasFlag('--quick') then
+    opt.Content := False;
+  if opt.Acl and not ProAllowed(pfCmpAcl) then
+  begin
+    Say(_('So quyền NTFS là tính năng PRO – bỏ qua.'));
+    opt.Acl := False;
+  end;
+  ArgValue('--cmp-csv', outCsv);
+  ArgValue('--cmp-html', outHtml);
+  if IsElevated then
+    EnableBackupPrivilege;
+  ta := nil;
+  tb := nil;
+  m := nil;
+  r := nil;
+  pr := TCliCmp.Create;
+  try
+    try
+      ta := CliScanTree(NormalizeScanPath(a));
+      if mf <> '' then
+      begin
+        m := LoadManifest(mf, e);
+        if (m = nil) or (e <> '') then
+        begin
+          Say(_('Lỗi: ') + e);
+          Exit(2);
+        end;
+        Say(Format(_('Danh mục: %s file · %s'), [FmtInt(m.Count), mf]));
+        r := CompareWithManifest(ta, m, mf, opt, @pr.Prog);
+      end
+      else
+      begin
+        tb := CliScanTree(NormalizeScanPath(b));
+        r := CompareTrees(ta, tb, opt, @pr.Prog);
+      end;
+      Say(CmpStatusName(csSame, r.ManifestMode) + ': ' + FmtInt(r.NSame) + ' · ' +
+        CmpStatusName(csChanged, r.ManifestMode) + ': ' + FmtInt(r.NChanged) + ' · ' +
+        CmpStatusName(csOnlyA, r.ManifestMode) + ': ' + FmtInt(r.NOnlyA) + ' · ' +
+        CmpStatusName(csOnlyB, r.ManifestMode) + ': ' + FmtInt(r.NOnlyB) +
+        IfThen(opt.Acl, ' · ' + _('Thư mục khác quyền') + ': ' + FmtInt(r.NDirAcl), '') +
+        IfThen(r.NError > 0, ' · ' + _('Lỗi đọc') + ': ' + FmtInt(r.NError), ''));
+      if outCsv <> '' then
+      begin
+        WriteCmpCsv(r, outCsv, ';');
+        Say('CSV:  ' + outCsv);
+      end;
+      if outHtml <> '' then
+      begin
+        WriteCmpHtml(r, outHtml);
+        Say('HTML: ' + outHtml);
+      end;
+      if r.Identical then
+      begin
+        Say(IfThen(r.ManifestMode, _('Thư mục khớp hoàn toàn với danh mục.'), _('Hai thư mục giống nhau.')));
+        Result := 0;
+      end
+      else
+        Result := 3;
+    except
+      on E: Exception do
+      begin
+        Say(_('Lỗi: ') + E.Message);
+        Result := 1;
+      end;
+    end;
+  finally
+    r.Free;
+    m.Free;
+    ta.Free;
+    tb.Free;
+    pr.Free;
+  end;
+end;
+
 function RunCli: Integer;
 var
   path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt, findQ, findCsv: string;
@@ -769,6 +946,8 @@ begin
       Exit(RunPerm(path));
     if ArgValue('--mkdirs', path) and not HasFlag('--help') then
       Exit(RunMkdirs(path));
+    if (ArgValue('--compare-dirs', path) or ArgValue('--verify', path)) and not HasFlag('--help') then
+      Exit(RunCompare);
     if HasFlag('--serve') and not HasFlag('--help') then
     begin
       ArgValue('--port', v);
@@ -828,6 +1007,8 @@ begin
       p.SecPerm := True;
     if HasFlag('--owners') then
       p.SecOwners := True;
+    if HasFlag('--manifest') then
+      p.SecManifest := True;
     if HasFlag('--no-trend') then
       p.SecTrend := False;
     if ArgValue('--perm-depth', v) then

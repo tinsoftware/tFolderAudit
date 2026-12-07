@@ -16,7 +16,7 @@ function ShowProfileEditor(AOwner: TComponent; Profiles: TProfileList; const Cur
 implementation
 
 uses
-  Math, tfa_brand, tfa_ui, tfa_report, tfa_folderpick, tfa_headform, tfa_styleform, tfa_split, tfa_i18n;
+  Math, tfa_brand, tfa_ui, tfa_report, tfa_folderpick, tfa_headform, tfa_styleform, tfa_split, tfa_i18n, tfa_pro;
 
 type
   { TProfileForm }
@@ -30,7 +30,7 @@ type
     BtnNew, BtnDup, BtnDel, BtnSave, BtnCancel, BtnLogo: TTfaButton;
     EdName, EdTitle, EdOrg, EdAuthor, EdLogo: TEdit;
     MmNotes: TMemo;
-    ChkUnits, ChkUnitsRest, ChkUnitsNet, ChkCross, ChkCompare, ChkTrend, ChkOwners, ChkClean, ChkPerm: TCheckBox;
+    ChkUnits, ChkUnitsRest, ChkUnitsNet, ChkCross, ChkCompare, ChkTrend, ChkOwners, ChkManifest, ChkClean, ChkPerm: TCheckBox;
     SpPermDepth: TSpinEdit;
     GrUnits: TStringGrid;
     BtnRowAdd, BtnRowDel, BtnPick, BtnHead, BtnStyle: TTfaButton;
@@ -288,6 +288,10 @@ begin
   ChkOwners.Hint := _('Đọc chủ sở hữu (Owner) của TỪNG FILE – mỗi file một lần gọi API: thư mục lớn / ổ mạng có thể mất nhiều phút.') + LineEnding +
     _('Báo cáo thêm bảng: chủ sở hữu · số file · dung lượng · tài khoản đã bị xoá. Chỉ đọc, không sửa gì.');
   ChkOwners.ShowHint := True;
+  Inc(y, S(26));
+  ChkManifest := Chk(_('Kèm danh mục SHA-256 (rất chậm)') + ProSuffix, x0, y);
+  ChkManifest.Hint := _('Ghi thêm <tên>_sha256.csv và <tên>.sha256 cạnh báo cáo: mã băm SHA-256 của TỪNG FILE (đọc toàn bộ nội dung – rất chậm với dữ liệu lớn).') + LineEnding + ProTag;
+  ChkManifest.ShowHint := True;
 
   // nhóm dữ liệu
   Inc(y, S(40));
@@ -628,6 +632,7 @@ begin
     ChkCompare.Checked := p.SecCompare;
     ChkTrend.Checked := p.SecTrend;
     ChkOwners.Checked := p.SecOwners;
+    ChkManifest.Checked := p.SecManifest;
     ChkClean.Checked := p.Clean;
     FHead := p.Head;
     map := ParseUnitSpec(p.Units);
@@ -703,6 +708,7 @@ begin
   p.SecCompare := ChkCompare.Checked;
   p.SecTrend := ChkTrend.Checked;
   p.SecOwners := ChkOwners.Checked;
+  p.SecManifest := ChkManifest.Checked;
   p.Clean := ChkClean.Checked;
   p.Subtitle := FHead.Subtitle;
   p.DocNo := FHead.DocNo;

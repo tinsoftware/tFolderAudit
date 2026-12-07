@@ -7,7 +7,7 @@ unit tfa_report;
 interface
 
 uses
-  Classes, SysUtils, Math, tfa_model, tfa_profiles, tfa_combo, tfa_tmlayout, tfa_trend, tfa_owners;
+  Classes, SysUtils, Math, tfa_model, tfa_profiles, tfa_combo, tfa_tmlayout, tfa_trend, tfa_owners, tfa_manifest;
 
 { đánh dấu nhận xét cần chú ý (tô màu cảnh báo): Advice.AddObject(chuỗi, ADVICE_WARN) }
 function ADVICE_WARN: TObject;
@@ -141,6 +141,7 @@ type
     OldCount, OldSize: Int64;
     Owners: TOwnerStats;    // dung lượng theo chủ sở hữu (P.SecOwners; toàn bộ thư mục đã quét)
     OwnersPending: Boolean; // xem trước: chưa đọc chủ sở hữu (chỉ đọc khi xuất)
+    Manifest: TManifestSummary;   // danh mục SHA-256 đã ghi khi xuất (P.SecManifest – điền bởi tfa_split.RunExport)
     Trend: TTrendInfo;      // xu hướng dung lượng từ lịch sử quét (P.SecTrend; toàn bộ thư mục đã quét; báo cáo tách không có)
     Combo: TComboData;      // kết hợp dung lượng × phân quyền (P.SecPerm)
     PartTitle: string;      // báo cáo một nhóm dữ liệu / nhóm khi xuất tách (tên nhóm dữ liệu) – '' = báo cáo thường

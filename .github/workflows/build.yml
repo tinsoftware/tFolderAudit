@@ -37,10 +37,25 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+      # setup-lazarus cài Lazarus xong mới tải danh sách gói (packages.lazarus-ide.org) dù không cần gói nào –
+      # máy chủ đó hay quá thời gian chờ → cho phép lỗi ở bước này, bước sau kiểm tra lazbuild, chưa có thì cài lại
       - uses: gcarreno/setup-lazarus@v3
+        id: laz
+        continue-on-error: true
         with:
           lazarus-version: stable
           with-cache: true
+      - name: Kiểm tra Lazarus
+        id: lazchk
+        continue-on-error: true
+        run: lazbuild --version
+      - uses: gcarreno/setup-lazarus@v3
+        if: steps.lazchk.outcome == 'failure'
+        with:
+          lazarus-version: stable
+          with-cache: false
+      - name: Lazarus sẵn sàng
+        run: lazbuild --version
 
       # phiên bản trong app (src/tfa_brand.pas › AppVersion) phải khớp thẻ phát hành – app tự cập nhật so sánh theo số này
       - name: Kiểm tra phiên bản khớp thẻ
@@ -405,6 +420,27 @@ jobs:
           ./bin/tFolderAudit-cli.exe --lang vi --scan out/PQ --html out/trend.html
           $t = Get-Content out/trend.html -Raw -Encoding utf8
           if (-not ($t -match 'Xu hướng dung lượng' -and $t -match 'class="trend"')) { throw 'Thiếu mục xu hướng (đã có ≥ 2 lần quét out/PQ)' }
+          # GĐ7c: danh mục SHA-256 + kiểm tra theo danh mục + so sánh thư mục (chỉ đọc)
+          New-Item -ItemType Directory -Force out/cA/sub, out/cB/sub, out/mf | Out-Null
+          Set-Content out/cA/a.txt 'aaaa'; Set-Content out/cA/sub/b.txt 'bbbb'; Set-Content out/cA/c.txt 'cccc'
+          Copy-Item out/cA/a.txt out/cB/a.txt; Set-Content out/cB/sub/b.txt 'BBBB'; Set-Content out/cB/d.txt 'dddd'
+          (Get-Item out/cB/sub/b.txt).LastWriteTime = (Get-Item out/cA/sub/b.txt).LastWriteTime
+          ./bin/tFolderAudit-cli.exe --lang vi --scan out/cA --manifest --html out/mf/cA.html --no-history
+          if ($LASTEXITCODE -ne 0) { throw "--manifest mã thoát $LASTEXITCODE" }
+          if (-not (Test-Path out/mf/cA_sha256.csv) -or -not (Test-Path out/mf/cA.sha256)) { throw 'Thiếu file danh mục' }
+          if ((Get-Content out/mf/cA.html -Raw -Encoding utf8) -notmatch 'Danh mục SHA-256') { throw 'Báo cáo thiếu mục danh mục' }
+          ./bin/tFolderAudit-cli.exe --lang vi --verify out/mf/cA_sha256.csv --root out/cA
+          if ($LASTEXITCODE -ne 0) { throw "--verify thư mục chưa đổi phải trả 0, được $LASTEXITCODE" }
+          Set-Content out/cA/c.txt 'CCCC'
+          ./bin/tFolderAudit-cli.exe --lang vi --verify out/mf/cA.sha256 --root out/cA --cmp-csv out/verify.csv
+          if ($LASTEXITCODE -ne 3) { throw "--verify sau khi sửa phải trả 3, được $LASTEXITCODE" }
+          if ((Get-Content out/verify.csv -Raw -Encoding utf8) -notmatch 'Đã sửa;File;c\.txt') { throw '--verify không phát hiện c.txt bị sửa' }
+          ./bin/tFolderAudit-cli.exe --lang vi --compare-dirs out/cA --against out/cB --content --cmp-csv out/cmp.csv --cmp-html out/cmp.html
+          if ($LASTEXITCODE -ne 3) { throw "--compare phải trả 3, được $LASTEXITCODE" }
+          $t = Get-Content out/cmp.csv -Raw -Encoding utf8
+          if (-not ($t -match 'Khác nhau;File;sub\\b\.txt;[^\r\n]*nội dung khác' -and $t -match 'Chỉ có ở A;File;c\.txt' -and $t -match 'Chỉ có ở B;File;d\.txt')) { throw "--compare sai: $t" }
+          ./bin/tFolderAudit-cli.exe --lang vi --compare-dirs out/cA/sub --against out/cA/sub --acl
+          if ($LASTEXITCODE -ne 0) { throw "--compare thư mục với chính nó phải trả 0, được $LASTEXITCODE" }
           # sai tham số → mã 2
           ./bin/tFolderAudit-cli.exe --scan C:\ ; if ($LASTEXITCODE -ne 2) { throw 'Thiếu --html/--pdf phải trả mã 2' }
           $global:LASTEXITCODE = 0
@@ -566,6 +602,13 @@ jobs:
           ./bin/tfacli --scan $T/data --find "ext=txt; path=KeToan" --find-csv $T/find.csv --owners --html $T/own.html --no-history
           grep -q 'a.txt;' $T/find.csv && ! grep -q 'b.txt;' $T/find.csv || { echo '--find sai'; cat $T/find.csv; exit 1; }
           grep -q 'Dung lượng theo chủ sở hữu' $T/own.html || { echo 'thiếu mục chủ sở hữu'; exit 1; }
+          mkdir -p $T/mf && ./bin/tfacli --scan $T/data --manifest --html $T/mf/d.html --no-history
+          (cd $T/data && sha256sum -c --quiet $T/mf/d.sha256) || { echo 'danh mục SHA-256 sai'; exit 1; }
+          ./bin/tfacli --verify $T/mf/d_sha256.csv --root $T/data || { echo '--verify phải khớp'; exit 1; }
+          cp -a $T/data $T/data2 && echo x >> $T/data2/Chung/b.txt && echo n > $T/data2/n.txt
+          set +e; ./bin/tfacli --compare-dirs $T/data --against $T/data2 --content --cmp-csv $T/cmp.csv; rc=$?; set -e
+          test $rc = 3 || { echo "--compare mã thoát $rc"; exit 1; }
+          grep -q 'Chung/b.txt' $T/cmp.csv && grep -q 'n.txt' $T/cmp.csv || { echo '--compare sai'; cat $T/cmp.csv; exit 1; }
           grep -q 'an-du-lieu.txt' $T/sec.csv || { echo 'xattr (luồng phụ Samba) không phát hiện'; exit 1; }
           TFA_CONFIG=$T/cfg TFA_PASSWORD=matkhau123 ./bin/tfacli --serve --port 8099 --data $T/data --reports $T/rep > $T/srv.log 2>&1 &
           sleep 2
