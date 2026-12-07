@@ -10,63 +10,63 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Source-Language: vi\n"
 
-#: src/tfa_aboutform.pas:58
+#: src/tfa_aboutform.pas:96
 msgid "Giới thiệu "
 msgstr ""
 
-#: src/tfa_aboutform.pas:71
+#: src/tfa_aboutform.pas:109
 msgid "Phiên bản "
 msgstr ""
 
-#: src/tfa_aboutform.pas:72
+#: src/tfa_aboutform.pas:110
 msgid "Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. "
 msgstr ""
 
-#: src/tfa_aboutform.pas:73
+#: src/tfa_aboutform.pas:111
 msgid "Phân quyền NTFS & Active Directory: giai đoạn 2."
 msgstr ""
 
-#: src/tfa_aboutform.pas:74
+#: src/tfa_aboutform.pas:112
 msgid "Phát triển bởi "
 msgstr ""
 
-#: src/tfa_aboutform.pas:84
+#: src/tfa_aboutform.pas:122
 msgid "Quyền riêng tư"
 msgstr ""
 
-#: src/tfa_aboutform.pas:87
+#: src/tfa_aboutform.pas:125
 msgid "Cài đặt & hồ sơ lưu tại: "
 msgstr ""
 
-#: src/tfa_aboutform.pas:87
+#: src/tfa_aboutform.pas:125
 msgid "  (portable – cạnh file exe)"
 msgstr ""
 
-#: src/tfa_aboutform.pas:90
+#: src/tfa_aboutform.pas:128
 msgid "Phím tắt"
 msgstr ""
 
-#: src/tfa_aboutform.pas:91
+#: src/tfa_aboutform.pas:129
 msgid "F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · "
 msgstr ""
 
-#: src/tfa_aboutform.pas:92
+#: src/tfa_aboutform.pas:130
 msgid "Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows"
 msgstr ""
 
-#: src/tfa_aboutform.pas:94
+#: src/tfa_aboutform.pas:132
 msgid "Dòng lệnh: tFolderAudit-cli.exe --help"
 msgstr ""
 
-#: src/tfa_aboutform.pas:95
+#: src/tfa_aboutform.pas:133
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
 msgstr ""
 
-#: src/tfa_aboutform.pas:99 src/tfa_main.pas:3153
+#: src/tfa_aboutform.pas:137 src/tfa_main.pas:3153
 msgid "Kiểm tra bản mới"
 msgstr ""
 
-#: src/tfa_aboutform.pas:108 src/tfa_exportform.pas:685 src/tfa_main.pas:3164 src/tfa_treetxtform.pas:134
+#: src/tfa_aboutform.pas:146 src/tfa_exportform.pas:685 src/tfa_main.pas:3164 src/tfa_treetxtform.pas:134
 msgid "Đóng"
 msgstr ""
 
@@ -1322,7 +1322,7 @@ msgstr ""
 msgid " và %d người khác"
 msgstr ""
 
-#: src/tfa_copy.pas:182 src/tfa_copy.pas:1846 src/tfa_treetxtform.pas:153
+#: src/tfa_copy.pas:182 src/tfa_copy.pas:1857 src/tfa_treetxtform.pas:153
 msgid "Sao chép"
 msgstr ""
 
@@ -1446,135 +1446,135 @@ msgstr ""
 msgid "Điều kiện lọc không hiểu: "
 msgstr ""
 
-#: src/tfa_copy.pas:463
+#: src/tfa_copy.pas:464
 msgid "%s file"
 msgstr ""
 
-#: src/tfa_copy.pas:517
+#: src/tfa_copy.pas:518
 msgid "Không đọc được thư mục nguồn: "
 msgstr ""
 
-#: src/tfa_copy.pas:571
+#: src/tfa_copy.pas:572
 msgid "bản ở đích mới hơn hoặc bằng"
 msgstr ""
 
-#: src/tfa_copy.pas:571
+#: src/tfa_copy.pas:572
 msgid "đích đã có"
 msgstr ""
 
-#: src/tfa_copy.pas:702
+#: src/tfa_copy.pas:710
 msgid "chỉ có trên Windows"
 msgstr ""
 
-#: src/tfa_copy.pas:704
+#: src/tfa_copy.pas:712
 msgid "chép theo danh sách file"
 msgstr ""
 
-#: src/tfa_copy.pas:706
+#: src/tfa_copy.pas:714
 msgid "robocopy không đổi tên bản trùng"
 msgstr ""
 
-#: src/tfa_copy.pas:711
+#: src/tfa_copy.pas:719
 msgid "điều kiện lọc có thư mục chứa / khoảng ngày / thuộc tính"
 msgstr ""
 
-#: src/tfa_copy.pas:713
+#: src/tfa_copy.pas:721
 msgid "điều kiện lọc có cả tên và đuôi"
 msgstr ""
 
-#: src/tfa_copy.pas:715
+#: src/tfa_copy.pas:723
 msgid "điều kiện lọc có file không đuôi"
 msgstr ""
 
-#: src/tfa_copy.pas:932 src/tfa_copy.pas:1006 src/tfa_server.pas:979
+#: src/tfa_copy.pas:943 src/tfa_copy.pas:1017 src/tfa_server.pas:979
 msgid "đã dừng"
 msgstr ""
 
-#: src/tfa_copy.pas:1193
+#: src/tfa_copy.pas:1204
 msgid "không cất được bản cũ: "
 msgstr ""
 
-#: src/tfa_copy.pas:1243
+#: src/tfa_copy.pas:1254
 msgid "không chuyển được vào Thùng rác"
 msgstr ""
 
-#: src/tfa_copy.pas:1288
+#: src/tfa_copy.pas:1299
 msgid "chép xong nhưng không chép được quyền: "
 msgstr ""
 
-#: src/tfa_copy.pas:1298 src/tfa_copy.pas:1435
+#: src/tfa_copy.pas:1309 src/tfa_copy.pas:1446
 msgid "xác minh SHA-256 KHÔNG khớp – bản ở đích có thể hỏng"
 msgstr ""
 
-#: src/tfa_copy.pas:1308
+#: src/tfa_copy.pas:1319
 msgid "bản ở đích không đủ dung lượng – giữ nguyên nguồn"
 msgstr ""
 
-#: src/tfa_copy.pas:1313
+#: src/tfa_copy.pas:1324
 msgid "đã chép nhưng không xoá được nguồn: "
 msgstr ""
 
-#: src/tfa_copy.pas:1447
+#: src/tfa_copy.pas:1458
 msgid "robocopy không chép file này (xem mã thoát / quyền)"
 msgstr ""
 
-#: src/tfa_copy.pas:1554
+#: src/tfa_copy.pas:1565
 msgid "không tạo được thư mục"
 msgstr ""
 
-#: src/tfa_copy.pas:1630
+#: src/tfa_copy.pas:1641
 msgid "đã bị sửa sau khi chép, giữ nguyên"
 msgstr ""
 
-#: src/tfa_copy.pas:1645 src/tfa_copy.pas:1665 src/tfa_dupact.pas:441
+#: src/tfa_copy.pas:1656 src/tfa_copy.pas:1676 src/tfa_dupact.pas:441
 msgid "đã có file khác ở vị trí cũ, không ghi đè"
 msgstr ""
 
-#: src/tfa_copy.pas:1650
+#: src/tfa_copy.pas:1661
 msgid "không còn ở đích"
 msgstr ""
 
-#: src/tfa_copy.pas:1670 src/tfa_dupact.pas:446
+#: src/tfa_copy.pas:1681 src/tfa_dupact.pas:446
 msgid "không còn trong thư mục cách ly"
 msgstr ""
 
-#: src/tfa_copy.pas:1711 src/tfa_copypanel.pas:487
+#: src/tfa_copy.pas:1722 src/tfa_copypanel.pas:487
 msgid "Thao tác"
 msgstr ""
 
-#: src/tfa_copy.pas:1711 src/tfa_copypanel.pas:377
+#: src/tfa_copy.pas:1722 src/tfa_copypanel.pas:377
 msgid "Nguồn"
 msgstr ""
 
-#: src/tfa_copy.pas:1711 src/tfa_copypanel.pas:384
+#: src/tfa_copy.pas:1722 src/tfa_copypanel.pas:384
 msgid "Đích"
 msgstr ""
 
-#: src/tfa_copy.pas:1711 src/tfa_dupreport.pas:177 src/tfa_find.pas:443 src/tfa_manifest.pas:300
+#: src/tfa_copy.pas:1722 src/tfa_dupreport.pas:177 src/tfa_find.pas:443 src/tfa_manifest.pas:300
 msgid "Dung lượng (byte)"
 msgstr ""
 
-#: src/tfa_copy.pas:1711
+#: src/tfa_copy.pas:1722
 msgid "Nguồn sửa lần cuối"
 msgstr ""
 
-#: src/tfa_copy.pas:1712
+#: src/tfa_copy.pas:1723
 msgid "Đích sửa lần cuối"
 msgstr ""
 
-#: src/tfa_copy.pas:1712 src/tfa_copypanel.pas:492 src/tfa_server.pas:1665
+#: src/tfa_copy.pas:1723 src/tfa_copypanel.pas:492 src/tfa_server.pas:1665
 msgid "Kết quả"
 msgstr ""
 
-#: src/tfa_copy.pas:1712 src/tfa_mkpanel.pas:388 src/tfa_owners.pas:182 src/tfa_pdf.pas:1559
+#: src/tfa_copy.pas:1723 src/tfa_mkpanel.pas:388 src/tfa_owners.pas:182 src/tfa_pdf.pas:1559
 msgid "Ghi chú"
 msgstr ""
 
-#: src/tfa_copy.pas:1717
+#: src/tfa_copy.pas:1728
 msgid "lỗi"
 msgstr ""
 
-#: src/tfa_copy.pas:1917
+#: src/tfa_copy.pas:1928
 msgid "Trên Linux / NAS: thêm dòng sau vào crontab (crontab -e):"
 msgstr ""
 

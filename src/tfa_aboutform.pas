@@ -40,7 +40,7 @@ begin
     b.Canvas.Font.Assign(AFont);
     if b.Canvas.Font.Size = 0 then
       b.Canvas.Font.Size := FS(9);
-    lh := b.Canvas.TextHeight('ÁgỹQ') + S(1);
+    lh := b.Canvas.TextHeight('ÁgỹQ') + S(1);  {noi18n}
     words := Txt.Split([' ']);
     n := 1;
     line := '';
