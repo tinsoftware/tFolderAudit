@@ -401,6 +401,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "--owners mã thoát $LASTEXITCODE" }
           $t = Get-Content out/owners.html -Raw -Encoding utf8
           if (-not ($t -match 'Dung lượng theo chủ sở hữu' -and $t -match 'Đọc chủ sở hữu \d+ file')) { throw 'Thiếu mục chủ sở hữu' }
+          Start-Sleep -Seconds 3
           ./bin/tFolderAudit-cli.exe --lang vi --scan out/PQ --html out/trend.html
           $t = Get-Content out/trend.html -Raw -Encoding utf8
           if (-not ($t -match 'Xu hướng dung lượng' -and $t -match 'class="trend"')) { throw 'Thiếu mục xu hướng (đã có ≥ 2 lần quét out/PQ)' }
