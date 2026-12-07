@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -326,6 +326,8 @@ begin
   Say(_('  --html <file>       xuất HTML'));
   Say(_('  --pdf <file>        xuất PDF'));
   Say(_('  --csv <file>        xuất CSV (toàn bộ cây thư mục)'));
+  Say(_('  --tree-txt <file>   xuất sơ đồ cây thư mục dạng văn bản (như lệnh tree /A); kèm --tree-files (cả file),'));
+  Say(_('                      --tree-depth <n>, --tree-size (ghi dung lượng), --tree-by-size, --tree-unicode (ký tự kẻ khung)'));
   Say(_('  --threads <n>       số luồng quét (mặc định: ổ mạng 12, ổ cục bộ 4)'));
   Say(_('  --exclude <mẫu>     bỏ qua thư mục, VD "node_modules;.git;$RECYCLE.BIN"'));
   Say(_('  --units <danh sách> nhóm dữ liệu (phòng ban…), thư mục tương đối so với gốc, ngăn cách ";"'));
@@ -633,7 +635,9 @@ end;
 
 function RunCli: Integer;
 var
-  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv: string;
+  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt: string;
+  tto: TTreeTxtOptions;
+  tsl: TStringList;
   opt: TScanOptions;
   job: TScanJob;
   profiles: TProfileList;
@@ -781,10 +785,11 @@ begin
     ArgValue('--sec-html', secHtml);
     ArgValue('--sec-csv', secCsv);
     ArgValue('--open-csv', openCsv);
+    ArgValue('--tree-txt', treeTxt);
     if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') and (secHtml = '') and
-      (secCsv = '') and (openCsv = '') then
+      (secCsv = '') and (openCsv = '') and (treeTxt = '') then
     begin
-      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv'));
+      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --tree-txt, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv'));
       Exit(2);
     end;
     if prof = '' then
@@ -887,6 +892,27 @@ begin
       info.ScanEnd := Now;
       Say(Format(_('Xong: %s · %s file · %s thư mục · %s'), [FmtSize(root.TotalSize), FmtInt(root.TotalFiles),
         FmtInt(root.TotalDirs), FmtDuration(info.ScanMs)]));
+      // sơ đồ cây thư mục dạng văn bản (như tree /A /F)
+      if treeTxt <> '' then
+      begin
+        tto := DefaultTreeTxtOptions;
+        tto.Ascii := not HasFlag('--tree-unicode');
+        tto.Files := HasFlag('--tree-files');
+        tto.ShowSize := HasFlag('--tree-size');
+        tto.BySize := HasFlag('--tree-by-size');
+        if ArgValue('--tree-depth', v) then
+          tto.MaxDepth := Max(0, StrToIntDef(v, 0));
+        tsl := TStringList.Create;
+        try
+          BuildTreeText(root, tto, info.ScanEnd, tsl);
+          v := ExpandOutName(treeTxt, path);
+          ForceDirectories(ExtractFileDir(v));
+          SaveTreeText(tsl, v);
+          Say(_('Sơ đồ cây: ') + v);
+        finally
+          tsl.Free;
+        end;
+      end;
       // so sánh với lần quét trước (lịch sử lưu trên máy)
       if not ArgValue('--compare', v) then
         v := 'last';

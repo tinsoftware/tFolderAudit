@@ -41,6 +41,10 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
 - **Xuất từng thẻ như đang hiển thị** (nút *Xuất báo cáo* ▸, Ctrl+Shift+E, hoặc chuột phải tiêu đề cột): PDF / HTML / CSV
   (Excel) đúng các cột đang hiện, thứ tự cột, sắp xếp, bộ lọc và các nhánh cây đang mở; PDF trình bày theo hồ sơ báo cáo.
   Báo cáo đầy đủ theo hồ sơ vẫn là Ctrl+E.
+- **Xuất sơ đồ cây thư mục** (chuột phải thư mục › *Xuất sơ đồ cây thư mục…*, hoặc *Xuất báo cáo* ▸ *Sơ đồ cây thư mục*):
+  văn bản như lệnh `tree` của Windows – ký tự ASCII (`tree /A`) hoặc ký tự kẻ khung, gồm cả file (`tree /F`), giới hạn số cấp,
+  ghi dung lượng, sắp theo tên / lớn trước; xem trước, sao chép, lưu `.txt` (UTF-8). Dòng lệnh: `--tree-txt <file>`
+  (`--tree-files`, `--tree-depth <n>`, `--tree-size`, `--tree-by-size`, `--tree-unicode`).
 - **Xoá**: Del = vào Thùng rác, Shift+Del = xoá vĩnh viễn (có hỏi lại, kết quả tự cập nhật không cần quét lại).
 - **Menu chuột phải**: mục riêng của tFolderAudit (Mở, Hiện trong Explorer, Sao chép đường dẫn, Quét thư mục này,
   Quét lại nhánh, Xuất báo cáo thư mục này, CMD / PowerShell tại đây, Xoá…) **+ chính menu chuột phải của Windows Explorer**
@@ -419,6 +423,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_dupact.pas`, `src/tfa_dupwarn.pas`, `src/tfa_duppanel.pas` | Xử lý bản thừa (cách ly + hoàn tác, Thùng rác, hard link, xoá; nhật ký) · hộp thoại cảnh báo nghiêm trọng · thẻ Trùng lặp |
 | `src/tfa_mkdir.pas`, `src/tfa_mkpanel.pas` | TaoThuMuc: mẫu cấu trúc + danh sách → kế hoạch (biến, lặp, điều kiện, sắp xếp, chuẩn hoá tên Windows), tạo, nhật ký, hoàn tác · thẻ Tạo thư mục |
 | `src/tfa_sec.pas` | Bảo mật (chỉ đọc): kiểm tra nhanh từ mô hình (ransomware, EFS, CLSID, ẩn, đường dẫn dài, tên lỗi, liên kết, nén, mây) · kiểm tra sâu (ADS, EFS user/DRA, desktop.ini, chủ sở hữu) · CSV |
+| `src/tfa_treetxt.pas`, `tfa_treetxtform.pas` | Sơ đồ cây thư mục dạng văn bản (như `tree /A /F`) – lõi dùng chung giao diện & dòng lệnh, hộp thoại xem trước / sao chép / lưu |
 | `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền hiệu lực qua mạng (chia sẻ × NTFS), file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |
 | `src/tfa_secpanel.pas` | Thẻ Bảo mật · thẻ Ổ đĩa & chia sẻ |
 | `src/tfa_promo.pas` | Ô giới thiệu app khác của tinsoftware (góc phải thanh trạng thái; logo ở `assets/brand/apps/`) |

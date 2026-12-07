@@ -328,7 +328,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform;
 
 const
   // ảnh trong cây
@@ -358,6 +358,7 @@ const
   cmExpand2 = 18;
   cmExpand3 = 19;
   cmCollapse = 20;
+  cmTreeTxt = 21;
 
 { TMainForm }
 
@@ -4498,6 +4499,7 @@ begin
   begin
     AddSpec(spec, cmScanHere, _('Quét thư mục này (làm gốc)'), 'scan-search');
     AddSpec(spec, cmReport, _('Xuất báo cáo thư mục này…'), 'file-down');
+    AddSpec(spec, cmTreeTxt, _('Xuất sơ đồ cây thư mục…'), 'list-tree');
     if (items[0].Dir.Parent <> nil) and (Src = Tree) then
     begin
       AddSpec(spec, cmUnitAdd, _('Đặt làm nhóm dữ liệu'), 'building-2');
@@ -4589,6 +4591,7 @@ begin
     cmScanHere: StartScan(Items[0].Path);
     cmRescan: RescanBranch(Items[0].Dir);
     cmReport: ReportFor(Items[0].Dir);
+    cmTreeTxt: ShowTreeTextDialog(Self, Items[0].Dir, FInfo.ScanEnd);
     cmCmd: OpenConsoleAt(Items[0].Path, False);
     cmPowerShell: OpenConsoleAt(Items[0].Path, True);
     cmRecycle: DeleteItems(Items, False);
@@ -5427,6 +5430,8 @@ begin
   Add(Format(_('Thẻ "%s" như đang hiển thị – PDF…'), [tab]) + #9'Ctrl+Shift+E', 1);
   Add(Format(_('Thẻ "%s" như đang hiển thị – HTML…'), [tab]), 2);
   Add(Format(_('Thẻ "%s" như đang hiển thị – CSV (Excel)…'), [tab]), 3);
+  Add('-', 0);
+  Add(_('Sơ đồ cây thư mục (.txt, như lệnh tree)…'), 9);
   p := BtnExport.ClientToScreen(Point(0, BtnExport.Height));
   ExportMenu.PopUp(p.X, p.Y);
 end;
@@ -5435,6 +5440,8 @@ procedure TMainForm.ExportMenuClick(Sender: TObject);
 begin
   if TMenuItem(Sender).Tag = 0 then
     FullReport
+  else if TMenuItem(Sender).Tag = 9 then
+    ShowTreeTextDialog(Self, FRoot, FInfo.ScanEnd)
   else
     ExportView(nil, TMenuItem(Sender).Tag);
 end;
