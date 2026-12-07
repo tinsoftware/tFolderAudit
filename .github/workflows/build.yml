@@ -441,6 +441,25 @@ jobs:
           if (-not ($t -match 'Khác nhau;File;sub\\b\.txt;[^\r\n]*nội dung khác' -and $t -match 'Chỉ có ở A;File;c\.txt' -and $t -match 'Chỉ có ở B;File;d\.txt')) { throw "--compare sai: $t" }
           ./bin/tFolderAudit-cli.exe --lang vi --compare-dirs out/cA/sub --against out/cA/sub --acl
           if ($LASTEXITCODE -ne 0) { throw "--compare thư mục với chính nó phải trả 0, được $LASTEXITCODE" }
+          # GĐ7d: sao chép & di chuyển – chạy thử không đổi gì; đồng bộ một chiều + hoàn tác; robocopy; di chuyển
+          New-Item -ItemType Directory -Force out/kS/sub/deep, out/kD/sub, out/kM/x | Out-Null
+          Set-Content out/kS/a.txt 'aaaa'; Set-Content out/kS/sub/b.txt 'bbbb'; Set-Content out/kS/sub/deep/c.txt 'cccc'
+          Set-Content out/kD/sub/b.txt 'old'; (Get-Item out/kD/sub/b.txt).LastWriteTime = '2020-01-01'; Set-Content out/kD/extra.txt 'e'
+          ./bin/tFolderAudit-cli.exe --lang en --copy out/kS --dest out/kD --mirror --confirm-extras --dry-run
+          if ($LASTEXITCODE -ne 0 -or (Test-Path out/kD/a.txt) -or -not (Test-Path out/kD/extra.txt)) { throw '--dry-run đã thay đổi đích' }
+          $o = ./bin/tFolderAudit-cli.exe --lang en --copy out/kS --dest out/kD --mirror --confirm-extras --engine builtin --verify
+          if ($LASTEXITCODE -ne 0) { throw "--copy --mirror mã thoát $LASTEXITCODE`n$o" }
+          if (-not (Test-Path out/kD/sub/deep/c.txt) -or (Test-Path out/kD/extra.txt) -or ((Get-Content out/kD/sub/b.txt) -ne 'bbbb')) { throw "--mirror sai`n$o" }
+          $log = (($o | Select-String '^Log: (.+)$').Matches[0].Groups[1].Value).Trim()
+          ./bin/tFolderAudit-cli.exe --lang en --undo-copy $log
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path out/kD/extra.txt) -or (Test-Path out/kD/a.txt) -or ((Get-Content out/kD/sub/b.txt) -ne 'old')) { throw '--undo-copy không trả lại đúng' }
+          $o = ./bin/tFolderAudit-cli.exe --lang en --copy out/kS --dest out/kR --engine robocopy --acl
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path out/kR/sub/deep/c.txt) -or (($o -join "`n") -notmatch 'robocopy')) { throw "--engine robocopy sai`n$o" }
+          Set-Content out/kM/m.txt 'm'; Set-Content out/kM/x/y.txt 'y'
+          ./bin/tFolderAudit-cli.exe --lang en --copy out/kM --dest out/kM2 --move
+          if ($LASTEXITCODE -ne 0 -or (Test-Path out/kM/m.txt) -or (Test-Path out/kM/x) -or -not (Test-Path out/kM2/x/y.txt)) { throw '--move sai' }
+          ./bin/tFolderAudit-cli.exe --copy out/kS --dest out/kS/sub ; if ($LASTEXITCODE -ne 2) { throw 'đích nằm trong nguồn phải trả mã 2' }
+          $global:LASTEXITCODE = 0
           # sai tham số → mã 2
           ./bin/tFolderAudit-cli.exe --scan C:\ ; if ($LASTEXITCODE -ne 2) { throw 'Thiếu --html/--pdf phải trả mã 2' }
           $global:LASTEXITCODE = 0
@@ -609,6 +628,14 @@ jobs:
           set +e; ./bin/tfacli --compare-dirs $T/data --against $T/data2 --content --cmp-csv $T/cmp.csv; rc=$?; set -e
           test $rc = 3 || { echo "--compare mã thoát $rc"; exit 1; }
           grep -q 'Chung/b.txt' $T/cmp.csv && grep -q 'n.txt' $T/cmp.csv || { echo '--compare sai'; cat $T/cmp.csv; exit 1; }
+          mkdir -p $T/kS/sub/deep $T/kD/sub && echo a > $T/kS/a.txt && echo b > $T/kS/sub/b.txt && echo c > $T/kS/sub/deep/c.txt
+          echo old > $T/kD/sub/b.txt && touch -d 2020-01-01 $T/kD/sub/b.txt && echo e > $T/kD/extra.txt
+          ./bin/tfacli --lang en --copy $T/kS --dest $T/kD --mirror --confirm-extras --verify > $T/copy.txt || { echo '--copy lỗi'; cat $T/copy.txt; exit 1; }
+          test -f $T/kD/sub/deep/c.txt && ! test -e $T/kD/extra.txt && grep -q '^b$' $T/kD/sub/b.txt || { echo '--mirror sai'; cat $T/copy.txt; exit 1; }
+          ./bin/tfacli --lang en --undo-copy "$(sed -n 's/^Log: //p' $T/copy.txt)"
+          test -f $T/kD/extra.txt && ! test -e $T/kD/a.txt && grep -q '^old$' $T/kD/sub/b.txt || { echo '--undo-copy sai'; exit 1; }
+          mkdir -p $T/kM/x && echo y > $T/kM/x/y.txt && ./bin/tfacli --copy $T/kM --dest $T/kM2 --move
+          ! test -e $T/kM/x && test -f $T/kM2/x/y.txt || { echo '--move sai'; exit 1; }
           grep -q 'an-du-lieu.txt' $T/sec.csv || { echo 'xattr (luồng phụ Samba) không phát hiện'; exit 1; }
           TFA_CONFIG=$T/cfg TFA_PASSWORD=matkhau123 ./bin/tfacli --serve --port 8099 --data $T/data --reports $T/rep > $T/srv.log 2>&1 &
           sleep 2

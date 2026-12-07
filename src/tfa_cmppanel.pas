@@ -28,6 +28,8 @@ type
 
   TGetRootPathFunc = function: string of object;
 
+  TCopyMissingEvent = procedure(const A, B: string; const Rels: TStringArray) of object;
+
   { TCmpPanel }
 
   TCmpPanel = class(TPanel)
@@ -93,6 +95,9 @@ type
     procedure Activated;
     procedure StopAndWait;
     function Busy: Boolean;
+    procedure DemoCopyMissing;
+  public
+    OnCopyMissing: TCopyMissingEvent;   // Chép phần thiếu → Sao chép & di chuyển
     procedure Run;
     procedure SetPaths(const A, B: string);
   end;
@@ -352,7 +357,7 @@ begin
   BtnStop := MkBtn(Bar1, bkLight, _('Dừng'), 'square', @StopClick);
   BtnExport := MkBtn(Bar1, bkLight, _('Xuất kết quả'), 'file-down', @ExportBtnClick);
   BtnCopy := MkBtn(Bar1, bkLight, _('Chép phần thiếu…'), 'copy-plus', @CopyMissingClick);
-  BtnCopy.Hint := _('Chép các file chỉ có ở A sang B – sắp có cùng công cụ Sao chép hàng loạt');
+  BtnCopy.Hint := _('Chép các mục chỉ có ở A sang B bằng công cụ Sao chép & di chuyển (chạy thử, xác nhận, nhật ký, hoàn tác)');
 
   PopExport := TPopupMenu.Create(Self);
   PopExport.Images := MakeImageList(Self, S(16));
@@ -1128,11 +1133,30 @@ begin
   end;
 end;
 
-procedure TCmpPanel.CopyMissingClick(Sender: TObject);
+procedure TCmpPanel.DemoCopyMissing;
 begin
-  MessageDlg(_('Chép phần thiếu'),
-    _('Chép các file chỉ có ở A sang B sẽ có cùng công cụ Sao chép hàng loạt (bản cập nhật tới) – có chạy thử, xác nhận và nhật ký.') +
-    LineEnding + LineEnding + _('Hiện có thể xuất danh sách (Xuất kết quả › CSV) để kiểm tra trước.'), mtInformation, [mbOK], 0);
+  CopyMissingClick(nil);
+end;
+
+procedure TCmpPanel.CopyMissingClick(Sender: TObject);
+var
+  rels: TStringArray;
+  i, n: Integer;
+begin
+  if (FR = nil) or FR.ManifestMode or Busy or not Assigned(OnCopyMissing) then
+    Exit;
+  SetLength(rels, FR.Count);
+  n := 0;
+  for i := 0 to FR.Count - 1 do
+    if (FR.Rows[i].Status = csOnlyA) and (FR.Rows[i].Rel <> '.') then
+    begin
+      rels[n] := FR.Rows[i].Rel;
+      Inc(n);
+    end;
+  SetLength(rels, n);
+  if n = 0 then
+    Exit;
+  OnCopyMissing(FR.RootA, FR.RootB, rels);
 end;
 
 end.

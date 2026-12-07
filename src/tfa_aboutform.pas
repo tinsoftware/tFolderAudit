@@ -6,7 +6,7 @@ unit tfa_aboutform;
 interface
 
 uses
-  Classes, SysUtils, StrUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls, LCLIntf;
+  Classes, SysUtils, StrUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls, LCLIntf;
 
 procedure ShowAbout(AOwner: TComponent; ASettings: TObject = nil);
 
@@ -26,6 +26,43 @@ type
     Settings: TAppSettings;
     constructor CreateDlg(AOwner: TComponent);
   end;
+
+{ chiều cao thật của đoạn chữ khi ngắt dòng theo độ rộng W (đo bằng phông của nhãn) }
+function WrapHeight(const Txt: string; AFont: TFont; W: Integer): Integer;
+var
+  b: TBitmap;
+  words: TStringArray;
+  line, t: string;
+  i, n, lh: Integer;
+begin
+  b := TBitmap.Create;
+  try
+    b.Canvas.Font.Assign(AFont);
+    if b.Canvas.Font.Size = 0 then
+      b.Canvas.Font.Size := FS(9);
+    lh := b.Canvas.TextHeight('ÁgỹQ') + S(1);
+    words := Txt.Split([' ']);
+    n := 1;
+    line := '';
+    for i := 0 to High(words) do
+    begin
+      if line = '' then
+        t := words[i]
+      else
+        t := line + ' ' + words[i];
+      if (line <> '') and (b.Canvas.TextWidth(t) > W - S(4)) then
+      begin
+        Inc(n);
+        line := words[i];
+      end
+      else
+        line := t;
+    end;
+    Result := n * lh + S(2);
+  finally
+    b.Free;
+  end;
+end;
 
 constructor TAboutForm.CreateDlg(AOwner: TComponent);
 var
@@ -47,6 +84,7 @@ var
       Result.Font.Name := UIFontHead;
       Result.Font.Style := [fsBold];
     end;
+    H := Max(H, WrapHeight(Cap, Result.Font, w - S(48)));
     Result.SetBounds(S(24), y, w - S(48), H);
     Inc(y, H + S(6));
   end;

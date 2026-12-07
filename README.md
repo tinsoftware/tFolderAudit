@@ -323,9 +323,17 @@ Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính 
 - **Công cụ › So sánh thư mục** (chỉ đọc): A ↔ B theo tên + dung lượng + ngày sửa (miễn phí; lệch ≤ 2 giây coi như bằng),
   theo nội dung từng byte (PRO), so quyền NTFS tường minh + chặn kế thừa của từng thư mục (PRO); hoặc **kiểm tra theo danh mục
   SHA-256**: khớp / đã sửa / thiếu / mới, đọc lại mã băm (PRO). Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.
-  *Chép phần thiếu* sẽ có cùng công cụ Sao chép hàng loạt.
+  *Chép phần thiếu…* mở Sao chép & di chuyển với đúng các mục chỉ có ở A (lập kế hoạch ngay).
   Dòng lệnh: `--compare-dirs <A> --against <B | danh mục> [--content] [--acl] [--list-same] [--cmp-csv <file>] [--cmp-html <file>]`
   · `--verify <danh mục> [--root <thư mục>] [--quick]` – mã thoát 0 giống / khớp, 3 có khác biệt.
+- **Công cụ › Sao chép & di chuyển** (THAY ĐỔI dữ liệu – luôn chạy thử trước): nhiều nguồn → một đích; **Sao chép**,
+  **Di chuyển** (chép đủ rồi mới xoá nguồn; cùng ổ thì đổi chỗ) hoặc **Đồng bộ một chiều** (PRO – file thừa ở đích dời vào
+  cách ly / Thùng rác / giữ nguyên, không xoá hẳn). Trùng tên: bỏ qua · ghi đè nếu nguồn mới hơn · nếu khác · luôn ghi đè ·
+  giữ cả hai (đổi tên). Lọc file theo cú pháp Tìm file, bỏ qua thư mục, giữ quyền NTFS, xác minh SHA-256 (PRO), cất bản bị
+  ghi đè. **Chạy thử** = kế hoạch chi tiết (chưa đổi gì); **Chạy…** hỏi lại kèm tóm tắt. Bộ chép tích hợp chép ra file tạm
+  rồi mới đổi tên, chạy lại thì chép tiếp; trên Windows dùng **robocopy** khi tác vụ cho phép (đa luồng, `/B` khi chạy quyền
+  quản trị). Mọi thao tác ghi nhật ký CSV (`copy-log`) – **Hoàn tác…** trả lại theo nhật ký. Tác vụ lưu lại được; chọn nhiều
+  tác vụ = hàng đợi; **Lịch…** (PRO) đặt Task Scheduler chạy bản dòng lệnh.
 
 ## Phím tắt
 
@@ -356,6 +364,9 @@ Tạo thư mục (TaoThuMuc – chỉ tạo mới): `--mkdirs <tên mẫu | file
 Bảo mật & tuân thủ (chỉ đọc): `--sec-html <file>` `--sec-csv <file>` `--sec-deep` (ADS, EFS, desktop.ini, chủ sở hữu) `--no-volume` · `--open-csv <file>` (file đang mở).
 So sánh thư mục (chỉ đọc): `--compare-dirs <A> --against <B | danh mục>` `--content` `--acl` `--list-same` `--cmp-csv` `--cmp-html` ·
 `--verify <danh mục> [--root <thư mục>] [--quick]` – mã thoát 0 giống / khớp · 3 có khác biệt.
+Sao chép & di chuyển: `--copy <nguồn>[|<nguồn 2>] --dest <đích>` `--move` · `--mirror` (+ `--confirm-extras`, `--extras quarantine|recycle|keep`)
+`--conflict skip|newer|diff|always|rename` `--filter` `--exclude` `--acl` `--verify` `--no-backup` `--subdir` `--engine auto|builtin|robocopy`
+`--dry-run` `--plan-csv <file>` · `--copy-job <tên>` (tác vụ đã lưu) · `--undo-copy <nhật ký.csv>` – mã thoát 0 xong · 1 có lỗi · 2 sai tham số.
 Tách theo nhóm dữ liệu: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
@@ -453,6 +464,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_find.pas`, `tfa_findbar.pas` | Tìm file theo điều kiện (cú pháp `--find`, chạy trên kết quả quét) – lõi dùng chung; khung điều kiện ở thẻ Tìm file |
 | `src/tfa_owners.pas` | Dung lượng theo chủ sở hữu file (đọc chủ sở hữu từng file, có lưu tạm theo lần quét) |
 | `src/tfa_sha256.pas`, `tfa_manifest.pas` | SHA-256 (thuần Pascal) · danh mục file kèm mã băm: dựng, ghi CSV / `.sha256`, đọc lại (CSV của tFolderAudit hoặc `sha256sum`) |
+| `src/tfa_copy.pas`, `tfa_copypanel.pas` | Sao chép / di chuyển / đồng bộ một chiều: kế hoạch, bộ chép tích hợp + robocopy, nhật ký & hoàn tác, tác vụ đã lưu, lịch Task Scheduler – lõi dùng chung (GUI + `--copy`); thẻ Công cụ › Sao chép & di chuyển |
 | `src/tfa_cmpdir.pas`, `tfa_cmppanel.pas` | So sánh thư mục A ↔ B / theo danh mục (tên, dung lượng, ngày, nội dung, quyền NTFS) · báo cáo HTML / CSV – lõi dùng chung; thẻ Công cụ › So sánh thư mục |
 | `src/tfa_pro.pas`, `tfa_subnav.pas` | Cổng tính năng Pro (thử nghiệm) · thanh thẻ con ngang / dọc |
 | `src/tfa_treetxt.pas`, `tfa_treetxtform.pas` | Sơ đồ cây thư mục dạng văn bản (như `tree /A /F`) – lõi dùng chung giao diện & dòng lệnh, hộp thoại xem trước / sao chép / lưu |

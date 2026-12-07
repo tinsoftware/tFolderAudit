@@ -39,4 +39,8 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
   dung lượng theo chủ sở hữu (`src/tfa_owners.pas`, ô ở hộp thoại Xuất báo cáo / hồ sơ `SecOwners`, `--owners`; xem trước bỏ qua).
 - **7c** (xong): danh mục SHA-256 (`src/tfa_manifest.pas`, `tfa_sha256.pas`; ô ở Xuất báo cáo / hồ sơ `SecManifest`, `--manifest`;
   không chạy khi xem trước / quét dở) · Công cụ › So sánh thư mục (`src/tfa_cmpdir.pas`, `tfa_cmppanel.pas`; `--compare-dirs`,
-  `--verify`). *Chép phần thiếu* mới là nút giữ chỗ – nối sang Sao chép hàng loạt ở 7d.
+  `--verify`); *Chép phần thiếu* chuyển sang Sao chép & di chuyển (7d).
+- **7d** (xong): Công cụ › Sao chép & di chuyển (`src/tfa_copy.pas` lõi dùng chung, `tfa_copypanel.pas`): sao chép / di chuyển /
+  đồng bộ một chiều (PRO), trùng tên 5 cách, lọc như Tìm file, bỏ qua thư mục, giữ quyền NTFS, xác minh SHA-256 (PRO), cất bản bị
+  ghi đè, chép tiếp khi chạy lại (file tạm `.tfa-part`), robocopy khi dùng được; tác vụ lưu ở `copyjobs.ini`, chọn nhiều = hàng
+  đợi, lịch Task Scheduler (PRO) chạy `--copy-job`; nhật ký `copy-log\*.csv` + hoàn tác (`--undo-copy`). Dòng lệnh `--copy`.

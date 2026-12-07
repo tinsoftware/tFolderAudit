@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_cmppanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -77,12 +77,13 @@ type
     // thẻ nhóm: Phân loại file · Tìm file · Công cụ (thẻ con là TPanel trong TTfaSubNav)
     TsGrpClass, TsGrpFind, TsTools: TTabSheet;
     NavClass, NavFind, NavTools: TTfaSubNav;
-    TsTypes, TsAges, TsDenied, TsFind, TsFiles, TsDup, TsMk, TsCmp: TPanel;
+    TsTypes, TsAges, TsDenied, TsFind, TsFiles, TsDup, TsMk, TsCmp, TsCopy: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
     MkPanel: TMkPanel;
     CmpPanel: TCmpPanel;
+    CopyPanel: TCopyPanel;
     SecPanel: TSecPanel;
     VolPanel: TVolPanel;
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
@@ -226,6 +227,7 @@ type
     procedure PromoHide(Sender: TObject);
     function DupRoot: TDirNode;
     function CmpRootPath: string;
+    procedure CmpCopyMissing(const A, B: string; const Rels: TStringArray);
     function SizeTree(out ScanTime: TDateTime): TDirNode;
     function DupUnits: TUnitRowArray;
     function VolPath: string;
@@ -835,6 +837,7 @@ begin
   NavTools.OnChange := @PagesChange;
   TsMk := NavTools.AddPage(_('Tạo thư mục'), 'folder-plus');
   TsCmp := NavTools.AddPage(_('So sánh thư mục'), 'git-compare');
+  TsCopy := NavTools.AddPage(_('Sao chép & di chuyển'), 'folder-sync');
 
   // thẻ cây
   TreeBar := TPanel.Create(Self);
@@ -1073,6 +1076,8 @@ begin
   // thẻ tạo thư mục (TaoThuMuc) – unit riêng tfa_mkpanel
   MkPanel := TMkPanel.CreatePanel(Self, TsMk, @PermRoot, @DupUnits);
   CmpPanel := TCmpPanel.CreatePanel(Self, TsCmp, FSettings, @CmpRootPath);
+  CopyPanel := TCopyPanel.CreatePanel(Self, TsCopy, FSettings);
+  CmpPanel.OnCopyMissing := @CmpCopyMissing;
 
   // thẻ bảo mật, ổ đĩa & chia sẻ (giai đoạn 5) – unit riêng tfa_secpanel
   SecPanel := TSecPanel.CreatePanel(Self, TsSec, FSettings, @DupRoot);
@@ -1402,6 +1407,12 @@ end;
 
 procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
+  if (CopyPanel <> nil) and CopyPanel.Busy and (MessageDlg(_('Sao chép & di chuyển'),
+    _('Đang sao chép – dừng lại và thoát? (Chạy lại tác vụ sau sẽ làm tiếp phần còn lại.)'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
+  begin
+    CanClose := False;
+    Exit;
+  end;
   if FJob <> nil then
     FJob.Cancel;
   if FRescanJob <> nil then
@@ -1426,6 +1437,8 @@ begin
     PermPanel.StopAndWait;
   if CmpPanel <> nil then
     CmpPanel.StopAndWait;
+  if CopyPanel <> nil then
+    CopyPanel.StopAndWait;
   FSettings.Save;
   CanClose := True;
 end;
@@ -1767,6 +1780,23 @@ begin
     CmpPanel.Activated;
     if GetEnvironmentVariable('TFA_CMP_A') <> '' then
       CmpPanel.Run;
+    if GetEnvironmentVariable('TFA_CMP_COPY') <> '' then
+    begin
+      while CmpPanel.Busy do
+      begin
+        Application.ProcessMessages;
+        Sleep(20);
+      end;
+      CmpPanel.DemoCopyMissing;
+    end;
+  end
+  else if d = 'copy' then
+  begin
+    ShowPage(TsCopy);
+    CopyPanel.Activated;
+    if GetEnvironmentVariable('TFA_CMP_A') <> '' then
+      CopyPanel.DemoPlan(GetEnvironmentVariable('TFA_CMP_A'), GetEnvironmentVariable('TFA_CMP_B'),
+        StrToIntDef(GetEnvironmentVariable('TFA_COPY_MODE'), 0));
   end
   else if (d = 'export') or (d = 'exportsplit') or (d = 'exportbook') then BtnExportClick(nil)
   else if d = 'profiles' then BtnProfilesClick(nil)
@@ -1877,6 +1907,13 @@ begin
   Result := DupRoot;
 end;
 
+procedure TMainForm.CmpCopyMissing(const A, B: string; const Rels: TStringArray);
+begin
+  ShowPage(TsCopy);
+  CopyPanel.Activated;
+  CopyPanel.LoadFromCompare(A, B, Rels);
+end;
+
 function TMainForm.CmpRootPath: string;
 begin
   if DupRoot <> nil then
@@ -1978,6 +2015,8 @@ begin
     MkPanel.Activated;
   if (CmpPanel <> nil) and IsShown(TsCmp) then
     CmpPanel.Activated;
+  if (CopyPanel <> nil) and IsShown(TsCopy) then
+    CopyPanel.Activated;
   if (SecPanel <> nil) and IsShown(TsSec) then
     SecPanel.Activated;
   if (VolPanel <> nil) and IsShown(TsVol) then

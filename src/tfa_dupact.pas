@@ -41,6 +41,9 @@ function RunDupAction(R: TDupResult; Action: Integer; const QuarBase: string; Ow
 { hoàn tác một lần cách ly theo nhật ký trong thư mục cách ly }
 function UndoQuarantine(const LogFile: string; Errors: TStrings; out Restored: Integer): Boolean;
 function DupLogDir: string;
+{ dời / xoá một file (đường dẫn dài Windows) – dùng chung với Sao chép hàng loạt }
+function MoveOne(const Src, Dst: string; out Err: string): Boolean;
+function DeleteOne(const Path: string; out Err: string): Boolean;
 
 const
   QUAR_LOG = '_tFolderAudit-cach-ly.csv';

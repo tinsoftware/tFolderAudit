@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_pro, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_pro, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -346,6 +346,13 @@ begin
   Say(_('                      --cmp-html <file>. --against là file danh mục (.csv / .sha256) = kiểm tra theo danh mục'));
   Say(_('  --verify <danh mục> [--root <thư mục>]  kiểm tra thư mục theo danh mục SHA-256 (mặc định: thư mục chứa danh mục;'));
   Say(_('                      --quick = chỉ so dung lượng + ngày sửa) · PRO. Mã thoát: 0 giống / khớp, 3 có khác biệt'));
+  Say(_('  --copy <nguồn>[|<nguồn 2>] --dest <đích>  sao chép hàng loạt: --move (di chuyển) · --mirror (đồng bộ một chiều · PRO;'));
+  Say(_('                      file thừa ở đích chỉ dời đi khi kèm --confirm-extras, --extras quarantine|recycle|keep)'));
+  Say(_('                      --conflict skip|newer|diff|always|rename (mặc định newer) · --filter "<điều kiện như --find>"'));
+  Say(_('                      --exclude <thư mục> · --acl (giữ quyền NTFS) · --verify (SHA-256 · PRO) · --no-backup'));
+  Say(_('                      --engine auto|builtin|robocopy · --dry-run (chỉ lập kế hoạch) · --plan-csv <file>'));
+  Say(_('  --copy-job <tên>    chạy tác vụ sao chép đã lưu ở Công cụ › Sao chép & di chuyển (dùng cho lịch) · --dry-run'));
+  Say(_('  --undo-copy <nhật ký .csv>  hoàn tác một lần sao chép / di chuyển theo nhật ký'));
   Say(_('  --split unit|group|none  mỗi nhóm dữ liệu / mỗi khối một báo cáo riêng (tên file: {unit} hoặc thêm _<nhóm dữ liệu>)'));
   Say(_('  --no-summary        khi tách: không xuất báo cáo tổng hợp'));
   Say(_('  --one-file          khi tách: một file – tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau (--separate-files = nhiều file)'));
@@ -815,6 +822,157 @@ begin
   end;
 end;
 
+{ --copy <nguồn>[|<nguồn 2>…] --dest <đích> · --copy-job <tên> · --undo-copy <nhật ký> }
+type
+  TCliCopy = class
+    LastTick: QWord;
+    procedure Prog(DoneBytes, TotalBytes: Int64; DoneItems, TotalItems: Integer; const Path: string; var Cancel: Boolean);
+  end;
+
+procedure TCliCopy.Prog(DoneBytes, TotalBytes: Int64; DoneItems, TotalItems: Integer; const Path: string;
+  var Cancel: Boolean);
+begin
+  if GetTickCount64 - LastTick < 5000 then
+    Exit;
+  LastTick := GetTickCount64;
+  if TotalItems > 0 then
+    Say(Format('  %s / %s file · %s / %s', [FmtInt(DoneItems), FmtInt(TotalItems), FmtSize(DoneBytes), FmtSize(TotalBytes)]))
+  else if DoneItems > 0 then
+    Say(Format(_('  đang quét: %s file…'), [FmtInt(DoneItems)]));
+end;
+
+function RunCopy: Integer;
+var
+  j: TCopyJob;
+  v, e, planCsv: string;
+  p: TCopyPlan;
+  r: TCopyRunStats;
+  pr: TCliCopy;
+  errs: TStringList;
+  n, i: Integer;
+begin
+  Result := 2;
+  if ArgValue('--undo-copy', v) then
+  begin
+    errs := TStringList.Create;
+    try
+      if not UndoCopyRun(v, errs, n) then
+      begin
+        Say(_('Lỗi: không đọc được nhật ký ') + v);
+        Exit(2);
+      end;
+      Say(Format(_('Đã hoàn tác %d mục.'), [n]));
+      for i := 0 to errs.Count - 1 do
+        Say('  ' + errs[i]);
+      Exit(IfThen(errs.Count > 0, 1, 0));
+    finally
+      errs.Free;
+    end;
+  end;
+  if ArgValue('--copy-job', v) then
+  begin
+    if not LoadCopyJob(v, j) then
+    begin
+      Say(_('Lỗi: không có tác vụ sao chép tên ') + v);
+      Exit(2);
+    end;
+  end
+  else
+  begin
+    j := DefaultCopyJob;
+    ArgValue('--copy', v);
+    j.Sources := v.Split(['|'], TStringSplitOptions.ExcludeEmpty);
+    ArgValue('--dest', j.Dest);
+    if HasFlag('--move') then
+      j.Mode := cmMove
+    else if HasFlag('--mirror') then
+      j.Mode := cmMirror;
+    if ArgValue('--conflict', v) then
+      case LowerCase(v) of
+        'skip': j.Conflict := ccSkip;
+        'newer': j.Conflict := ccNewer;
+        'diff': j.Conflict := ccDiff;
+        'always': j.Conflict := ccAlways;
+        'rename': j.Conflict := ccRename;
+      else
+        begin
+          Say(_('Lỗi: --conflict skip|newer|diff|always|rename'));
+          Exit(2);
+        end;
+      end;
+    if ArgValue('--extras', v) then
+      case LowerCase(v) of
+        'quarantine': j.Extras := ceQuarantine;
+        'recycle': j.Extras := ceRecycle;
+        'keep': j.Extras := ceKeep;
+      end;
+    // đồng bộ một chiều theo lệnh lẻ: file thừa chỉ được dời đi khi xác nhận rõ (nên chạy --dry-run trước)
+    if (j.Mode = cmMirror) and not HasFlag('--confirm-extras') then
+      j.Extras := ceKeep;
+    ArgValue('--filter', j.Filter);
+    ArgValue('--exclude', j.ExcludeDirs);
+    j.CopyAcl := HasFlag('--acl');
+    j.Verify := HasFlag('--verify');
+    j.BackupOld := not HasFlag('--no-backup');
+    j.SubPerSource := HasFlag('--subdir') or (Length(j.Sources) > 1);
+    if ArgValue('--engine', v) then
+      case LowerCase(v) of
+        'builtin': j.Engine := cnBuiltin;
+        'robocopy': j.Engine := cnRobocopy;
+      end;
+  end;
+  if (j.Mode = cmMirror) and not ProAllowed(pfCopyMirror) then
+  begin
+    Say(_('Đồng bộ một chiều là tính năng PRO.'));
+    Exit(2);
+  end;
+  if j.Verify and not ProAllowed(pfCopyVerify) then
+    j.Verify := False;
+  e := CopyJobProblem(j);
+  if e <> '' then
+  begin
+    Say(_('Lỗi: ') + e);
+    Exit(2);
+  end;
+  if IsElevated then
+    EnableBackupPrivilege;
+  pr := TCliCopy.Create;
+  p := nil;
+  try
+    Say(CopyJobText(j));
+    Say(_('Lập kế hoạch (quét nguồn + đích)…'));
+    p := BuildCopyPlan(j, @pr.Prog);
+    for i := 0 to p.Errors.Count - 1 do
+      Say('  ' + p.Errors[i]);
+    Say(Format(_('Kế hoạch: %s file cần chép (%s) · %s giống · %s bỏ qua · %s thư mục mới · %s thừa ở đích (%s)'),
+      [FmtInt(p.NFiles), FmtSize(p.BytesToCopy), FmtInt(p.NSame), FmtInt(p.NSkip), FmtInt(p.NDirs), FmtInt(p.NExtra),
+       FmtSize(p.BytesExtra)]));
+    if (j.Mode = cmMirror) and (p.NExtra > 0) then
+      Say(_('File thừa ở đích: ') + CopyExtrasName(j.Extras));
+    if ArgValue('--plan-csv', planCsv) and (planCsv <> '') then
+    begin
+      WriteCopyPlanCsv(p, planCsv);
+      Say('CSV:  ' + planCsv);
+    end;
+    if HasFlag('--dry-run') then
+    begin
+      Say(_('Chạy thử – chưa thay đổi gì.'));
+      Exit(0);
+    end;
+    r := RunCopyPlan(p, @pr.Prog);
+    Say(Format(_('Xong: %d làm xong · %d lỗi · %d bỏ qua · %s · %s (%s)'),
+      [r.Done, r.Failed, r.Skipped, FmtSize(r.Bytes), FmtDuration(r.ElapsedMs), CopyEngineName(r.EngineUsed)]));
+    for i := 0 to p.Count - 1 do
+      if p.Items[i].State = csFailed then
+        Say('  ' + _('Lỗi: ') + p.Items[i].Rel + ' – ' + p.Items[i].Note);
+    Say(_('Nhật ký: ') + r.LogFile + IfThen(r.QuarDir <> '', LineEnding + _('Cách ly: ') + r.QuarDir, ''));
+    Result := IfThen(r.Failed > 0, 1, 0);
+  finally
+    p.Free;
+    pr.Free;
+  end;
+end;
+
 function RunCli: Integer;
 var
   path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt, findQ, findCsv: string;
@@ -948,6 +1106,8 @@ begin
       Exit(RunMkdirs(path));
     if (ArgValue('--compare-dirs', path) or ArgValue('--verify', path)) and not HasFlag('--help') then
       Exit(RunCompare);
+    if (ArgValue('--copy', path) or ArgValue('--copy-job', path) or ArgValue('--undo-copy', path)) and not HasFlag('--help') then
+      Exit(RunCopy);
     if HasFlag('--serve') and not HasFlag('--help') then
     begin
       ArgValue('--port', v);
