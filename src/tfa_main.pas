@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -77,13 +77,16 @@ type
     // thẻ nhóm: Phân loại file · Tìm file · Công cụ (thẻ con là TPanel trong TTfaSubNav)
     TsGrpClass, TsGrpFind, TsTools: TTabSheet;
     NavClass, NavFind, NavTools: TTfaSubNav;
-    TsTypes, TsAges, TsDenied, TsFind, TsFiles, TsDup, TsMk, TsCmp, TsCopy: TPanel;
+    TsTypes, TsAges, TsDenied, TsFind, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
     MkPanel: TMkPanel;
     CmpPanel: TCmpPanel;
     CopyPanel: TCopyPanel;
+    OrgPanel: TOrgPanel;
+    Tray: TTrayIcon;
+    FQuitting, FTrayStart, FTrayTold: Boolean;
     SecPanel: TSecPanel;
     VolPanel: TVolPanel;
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
@@ -228,6 +231,12 @@ type
     function DupRoot: TDirNode;
     function CmpRootPath: string;
     procedure CmpCopyMissing(const A, B: string; const Rels: TStringArray);
+    procedure OrgWatchChange(Sender: TObject);
+    procedure OrgWatchBatch(const ASetName: string; const Stats: TOrgRunStats; NActions: Integer);
+    procedure TrayRestore(Sender: TObject);
+    procedure TrayStopAll(Sender: TObject);
+    procedure TrayQuit(Sender: TObject);
+    procedure OrgStartTimer(Sender: TObject);
     function SizeTree(out ScanTime: TDateTime): TDirNode;
     function DupUnits: TUnitRowArray;
     function VolPath: string;
@@ -417,6 +426,105 @@ begin
         FAutoScanPath := FAutoScanPath + PathDelim;
       Break;
     end;
+  // theo dõi thư mục (Sắp xếp theo quy tắc): bật lại các bộ đang theo dõi; --tray = khởi động cùng Windows, ẩn ở khay
+  for i := 1 to ArgCount do
+    if SameText(ArgStr(i), '--tray') then
+      FTrayStart := True;
+  with TTimer.Create(Self) do
+  begin
+    Interval := 300;
+    OnTimer := @OrgStartTimer;
+    Enabled := True;
+  end;
+end;
+
+procedure TMainForm.OrgStartTimer(Sender: TObject);
+begin
+  TTimer(Sender).Enabled := False;
+  if GetEnvironmentVariable('TFA_DEMO') = '' then
+    OrgPanel.StartSavedWatchers;
+  if FTrayStart then
+  begin
+    if OrgPanel.WatchCount = 0 then
+    begin
+      // không có gì để theo dõi → mở cửa sổ như thường
+      FTrayStart := False;
+      Show;
+    end
+    else
+      FTrayTold := True;
+  end;
+end;
+
+procedure TMainForm.OrgWatchChange(Sender: TObject);
+var
+  m: TPopupMenu;
+  mi: TMenuItem;
+
+  procedure Add(const Cap: string; AClick: TNotifyEvent);
+  begin
+    mi := TMenuItem.Create(m);
+    mi.Caption := Cap;
+    mi.OnClick := AClick;
+    m.Items.Add(mi);
+  end;
+
+begin
+  if OrgPanel.WatchCount > 0 then
+  begin
+    if Tray = nil then
+    begin
+      Tray := TTrayIcon.Create(Self);
+      Tray.Icon.Assign(Application.Icon);
+      m := TPopupMenu.Create(Self);
+      Add(_('Mở tFolderAudit'), @TrayRestore);
+      Add(_('Dừng theo dõi tất cả'), @TrayStopAll);
+      Add('-', nil);
+      Add(_('Thoát'), @TrayQuit);
+      Tray.PopUpMenu := m;
+      Tray.OnClick := @TrayRestore;
+      Tray.OnDblClick := @TrayRestore;
+    end;
+    Tray.Hint := AppName + ' – ' + _('đang theo dõi: ') + OrgPanel.WatchSummary;
+    Tray.Visible := True;
+  end
+  else if Tray <> nil then
+  begin
+    Tray.Visible := False;
+    if not Visible and not FQuitting then
+      TrayRestore(nil);
+  end;
+end;
+
+procedure TMainForm.OrgWatchBatch(const ASetName: string; const Stats: TOrgRunStats; NActions: Integer);
+begin
+  if (Tray = nil) or not Tray.Visible then
+    Exit;
+  Tray.BalloonTitle := _('Sắp xếp theo quy tắc') + ' – ' + ASetName;
+  Tray.BalloonHint := Format(_('Đã sắp xếp %d file'), [Stats.Done]) +
+    IfThen(Stats.Failed > 0, ' · ' + Format(_('%d lỗi'), [Stats.Failed]), '');
+  Tray.BalloonFlags := bfInfo;
+  Tray.ShowBalloonHint;
+end;
+
+procedure TMainForm.TrayRestore(Sender: TObject);
+begin
+  FTrayStart := False;
+  Show;
+  if WindowState = wsMinimized then
+    WindowState := wsNormal;
+  BringToFront;
+end;
+
+procedure TMainForm.TrayStopAll(Sender: TObject);
+begin
+  OrgPanel.StopAllWatchers(False);
+end;
+
+procedure TMainForm.TrayQuit(Sender: TObject);
+begin
+  FQuitting := True;
+  Close;
 end;
 
 destructor TMainForm.Destroy;
@@ -836,8 +944,9 @@ begin
   NavTools := TTfaSubNav.CreateNav(Self, TsTools, True);
   NavTools.OnChange := @PagesChange;
   TsMk := NavTools.AddPage(_('Tạo thư mục'), 'folder-plus');
-  TsCmp := NavTools.AddPage(_('So sánh thư mục'), 'git-compare');
   TsCopy := NavTools.AddPage(_('Sao chép & di chuyển'), 'folder-sync');
+  TsOrg := NavTools.AddPage(_('Sắp xếp theo quy tắc'), 'workflow');
+  TsCmp := NavTools.AddPage(_('So sánh thư mục'), 'git-compare');
 
   // thẻ cây
   TreeBar := TPanel.Create(Self);
@@ -1078,6 +1187,9 @@ begin
   CmpPanel := TCmpPanel.CreatePanel(Self, TsCmp, FSettings, @CmpRootPath);
   CopyPanel := TCopyPanel.CreatePanel(Self, TsCopy, FSettings);
   CmpPanel.OnCopyMissing := @CmpCopyMissing;
+  OrgPanel := TOrgPanel.CreatePanel(Self, TsOrg, FSettings);
+  OrgPanel.OnWatchChange := @OrgWatchChange;
+  OrgPanel.OnWatchBatch := @OrgWatchBatch;
 
   // thẻ bảo mật, ổ đĩa & chia sẻ (giai đoạn 5) – unit riêng tfa_secpanel
   SecPanel := TSecPanel.CreatePanel(Self, TsSec, FSettings, @DupRoot);
@@ -1407,6 +1519,21 @@ end;
 
 procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
+  // đang theo dõi thư mục → thu nhỏ xuống khay, không thoát (Thoát hẳn: menu khay)
+  if (OrgPanel <> nil) and (OrgPanel.WatchCount > 0) and not FQuitting and (Tray <> nil) then
+  begin
+    CanClose := False;
+    Hide;
+    if not FTrayTold then
+    begin
+      FTrayTold := True;
+      Tray.BalloonTitle := AppName;
+      Tray.BalloonHint := _('Vẫn đang theo dõi thư mục ở khay hệ thống. Thoát hẳn: chuột phải biểu tượng › Thoát.');
+      Tray.BalloonFlags := bfInfo;
+      Tray.ShowBalloonHint;
+    end;
+    Exit;
+  end;
   if (CopyPanel <> nil) and CopyPanel.Busy and (MessageDlg(_('Sao chép & di chuyển'),
     _('Đang sao chép – dừng lại và thoát? (Chạy lại tác vụ sau sẽ làm tiếp phần còn lại.)'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then
   begin
@@ -1439,6 +1566,13 @@ begin
     CmpPanel.StopAndWait;
   if CopyPanel <> nil then
     CopyPanel.StopAndWait;
+  if OrgPanel <> nil then
+  begin
+    OrgPanel.StopAndWait;
+    OrgPanel.StopAllWatchers(True);   // giữ đánh dấu: lần mở sau tự theo dõi lại
+  end;
+  if Tray <> nil then
+    Tray.Visible := False;
   FSettings.Save;
   CanClose := True;
 end;
@@ -1790,6 +1924,13 @@ begin
       CmpPanel.DemoCopyMissing;
     end;
   end
+  else if d = 'organize' then
+  begin
+    ShowPage(TsOrg);
+    OrgPanel.Activated;
+    if GetEnvironmentVariable('TFA_CMP_A') <> '' then
+      OrgPanel.DemoPlan(GetEnvironmentVariable('TFA_CMP_A'), StrToIntDef(GetEnvironmentVariable('TFA_ORG_PRESET'), 0));
+  end
   else if d = 'copy' then
   begin
     ShowPage(TsCopy);
@@ -2017,6 +2158,8 @@ begin
     CmpPanel.Activated;
   if (CopyPanel <> nil) and IsShown(TsCopy) then
     CopyPanel.Activated;
+  if (OrgPanel <> nil) and IsShown(TsOrg) then
+    OrgPanel.Activated;
   if (SecPanel <> nil) and IsShown(TsSec) then
     SecPanel.Activated;
   if (VolPanel <> nil) and IsShown(TsVol) then

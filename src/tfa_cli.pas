@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_pro, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -353,6 +353,10 @@ begin
   Say(_('                      --engine auto|builtin|robocopy · --dry-run (chỉ lập kế hoạch) · --plan-csv <file>'));
   Say(_('  --copy-job <tên>    chạy tác vụ sao chép đã lưu ở Công cụ › Sao chép & di chuyển (dùng cho lịch) · --dry-run'));
   Say(_('  --undo-copy <nhật ký .csv>  hoàn tác một lần sao chép / di chuyển theo nhật ký'));
+  Say(_('  --organize <bộ quy tắc>  sắp xếp file theo bộ quy tắc đã lưu ở Công cụ › Sắp xếp theo quy tắc · --dry-run · --plan-csv <file>'));
+  Say(_('  --organize-folder <thư mục> --preset bytype|photos|archive|cleanup [--recurse]  sắp xếp theo mẫu dựng sẵn'));
+  Say(_('  --organize-watch <bộ quy tắc>  theo dõi thư mục, tự sắp xếp khi có file mới (chạy tới khi dừng – Ctrl+C) · PRO'));
+  Say(_('  --undo-organize <nhật ký .csv>  hoàn tác một lần sắp xếp'));
   Say(_('  --split unit|group|none  mỗi nhóm dữ liệu / mỗi khối một báo cáo riêng (tên file: {unit} hoặc thêm _<nhóm dữ liệu>)'));
   Say(_('  --no-summary        khi tách: không xuất báo cáo tổng hợp'));
   Say(_('  --one-file          khi tách: một file – tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau (--separate-files = nhiều file)'));
@@ -973,6 +977,153 @@ begin
   end;
 end;
 
+{ --organize <bộ quy tắc> · --organize-folder <thư mục> --preset … · --organize-watch <bộ> · --undo-organize <nhật ký> }
+type
+  TCliOrg = class
+    LastTick: QWord;
+    procedure Prog(Done, Total: Integer; const Path: string; var Cancel: Boolean);
+    procedure Batch(const ASetName: string; const Stats: TOrgRunStats; NActions: Integer);
+  end;
+
+procedure TCliOrg.Prog(Done, Total: Integer; const Path: string; var Cancel: Boolean);
+begin
+  if GetTickCount64 - LastTick < 5000 then
+    Exit;
+  LastTick := GetTickCount64;
+  if Total > 0 then
+    Say(Format('  %s / %s', [FmtInt(Done), FmtInt(Total)]))
+  else
+    Say(Format(_('  đang xét: %s file…'), [FmtInt(Done)]));
+end;
+
+procedure TCliOrg.Batch(const ASetName: string; const Stats: TOrgRunStats; NActions: Integer);
+begin
+  Say(FormatDateTime('yyyy-mm-dd hh:nn:ss', Now) + '  ' + Format(_('Đã sắp xếp %d file'), [Stats.Done]) +
+    IfThen(Stats.Failed > 0, ' · ' + Format(_('%d lỗi'), [Stats.Failed]), '') + ' · ' + Stats.LogFile);
+  Flush(Output);   // chạy lâu, có thể bị dừng ngang (Ctrl+C / dịch vụ) – ghi ngay
+end;
+
+function RunOrganize: Integer;
+var
+  s: TOrgSet;
+  v, e, csv: string;
+  p: TOrgPlan;
+  r: TOrgRunStats;
+  pr: TCliOrg;
+  w: TOrgWatcher;
+  errs: TStringList;
+  i, n: Integer;
+begin
+  Result := 2;
+  if ArgValue('--undo-organize', v) then
+  begin
+    errs := TStringList.Create;
+    try
+      if not UndoCopyRun(v, errs, n) then
+      begin
+        Say(_('Lỗi: không đọc được nhật ký ') + v);
+        Exit(2);
+      end;
+      Say(Format(_('Đã hoàn tác %d mục.'), [n]));
+      for i := 0 to errs.Count - 1 do
+        Say('  ' + errs[i]);
+      Exit(IfThen(errs.Count > 0, 1, 0));
+    finally
+      errs.Free;
+    end;
+  end;
+  if ArgValue('--organize-folder', v) then
+  begin
+    s := DefaultOrgSet;
+    s.Name := 'cli';
+    s.Folders := [v];
+    s.Recurse := HasFlag('--recurse');
+    ArgValue('--preset', e);
+    case LowerCase(e) of
+      'bytype', '': s.Rules := OrgPresetRules(0);
+      'photos': s.Rules := OrgPresetRules(1);
+      'archive': s.Rules := OrgPresetRules(2);
+      'cleanup': s.Rules := OrgPresetRules(3);
+    else
+      begin
+        Say(_('Lỗi: --preset bytype|photos|archive|cleanup'));
+        Exit(2);
+      end;
+    end;
+  end
+  else
+  begin
+    if not ArgValue('--organize', v) then
+      ArgValue('--organize-watch', v);
+    if not LoadOrgSet(v, s) then
+    begin
+      Say(_('Lỗi: không có bộ quy tắc tên ') + v + ' (' + OrgSetsFile + ')');
+      Exit(2);
+    end;
+  end;
+  e := OrgSetProblem(s);
+  if e <> '' then
+  begin
+    Say(_('Lỗi: ') + e);
+    Exit(2);
+  end;
+  pr := TCliOrg.Create;
+  pr.LastTick := GetTickCount64;
+  try
+    if ArgValue('--organize-watch', v) then
+    begin
+      if not ProAllowed(pfOrgWatch) then
+      begin
+        Say(_('Theo dõi thư mục là tính năng PRO.'));
+        Exit(2);
+      end;
+      Say(Format(_('Theo dõi %s – Ctrl+C để dừng.'), [string.Join(', ', s.Folders)]));
+      Flush(Output);
+      w := TOrgWatcher.Create(s);
+      w.SyncEvents := False;
+      w.OnBatch := @pr.Batch;
+      w.Start;
+      w.WaitFor;     // chạy tới khi tiến trình bị dừng
+      w.Free;
+      Exit(0);
+    end;
+    for i := 0 to High(s.Rules) do
+      if s.Rules[i].Enabled then
+        Say(Format('%d. %s', [i + 1, OrgRuleText(s.Rules[i])]));
+    p := BuildOrgPlan(s, @pr.Prog);
+    try
+      for i := 0 to p.Errors.Count - 1 do
+        Say('  ' + p.Errors[i]);
+      Say(Format(_('Kế hoạch: đã xét %s file · %s file sẽ sắp xếp (%s) · %s giữ nguyên · %s trùng tên bỏ qua · %s không khớp quy tắc nào'),
+        [FmtInt(p.NFiles), FmtInt(p.NAction), FmtSize(p.Bytes), FmtInt(p.NKeep), FmtInt(p.NConflict), FmtInt(p.NNoRule)]));
+      if ArgValue('--plan-csv', csv) and (csv <> '') then
+      begin
+        WriteOrgPlanCsv(p, csv);
+        Say('CSV:  ' + csv);
+      end;
+      if HasFlag('--dry-run') then
+      begin
+        for i := 0 to Min(p.Count, 50) - 1 do
+          Say('  ' + OrgActionName(p.Items[i].Action) + ': ' + p.Items[i].Src + IfThen(p.Items[i].Dst <> '',
+            '  →  ' + p.Items[i].Dst, ''));
+        Say(_('Chạy thử – chưa thay đổi gì.'));
+        Exit(0);
+      end;
+      r := RunOrgPlan(p, @pr.Prog);
+      Say(Format(_('Xong: %d file · %d lỗi · %d bỏ qua · %s'), [r.Done, r.Failed, r.Skipped, FmtDuration(r.ElapsedMs)]));
+      for i := 0 to p.Count - 1 do
+        if p.Items[i].State = osFailed then
+          Say('  ' + _('Lỗi: ') + p.Items[i].Src + ' – ' + p.Items[i].Note);
+      Say(_('Nhật ký: ') + r.LogFile + IfThen(r.QuarDir <> '', LineEnding + _('Cách ly: ') + r.QuarDir, ''));
+      Result := IfThen(r.Failed > 0, 1, 0);
+    finally
+      p.Free;
+    end;
+  finally
+    pr.Free;
+  end;
+end;
+
 function RunCli: Integer;
 var
   path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt, findQ, findCsv: string;
@@ -1108,6 +1259,9 @@ begin
       Exit(RunCompare);
     if (ArgValue('--copy', path) or ArgValue('--copy-job', path) or ArgValue('--undo-copy', path)) and not HasFlag('--help') then
       Exit(RunCopy);
+    if (ArgValue('--organize', path) or ArgValue('--organize-folder', path) or ArgValue('--organize-watch', path) or
+      ArgValue('--undo-organize', path)) and not HasFlag('--help') then
+      Exit(RunOrganize);
     if HasFlag('--serve') and not HasFlag('--help') then
     begin
       ArgValue('--port', v);

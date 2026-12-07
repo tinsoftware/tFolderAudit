@@ -12,6 +12,16 @@ uses
 
 {$R *.res}
 
+function HasTrayArg: Boolean;
+var
+  i: Integer;
+begin
+  Result := False;
+  for i := 1 to ParamCount do
+    if SameText(ParamStr(i), '--tray') then
+      Exit(True);
+end;
+
 begin
   if IsCliMode then
   begin
@@ -22,6 +32,9 @@ begin
   Application.Scaled := True;
   Application.Title := AppName;
   Application.Initialize;
+  // khởi động cùng Windows để theo dõi thư mục: chỉ hiện biểu tượng khay
+  if HasTrayArg then
+    Application.ShowMainForm := False;
   RegisterBrandFonts;
   Application.CreateForm(TMainForm, MainForm);
   Application.Run;

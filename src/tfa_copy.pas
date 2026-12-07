@@ -127,6 +127,18 @@ function ScheduleCopyJob(const Name: string; Freq, Day: Integer; const AtTime: s
 function CopyJobTaskName(const Name: string): string;
 function CopyJobScheduled(const Name: string): Boolean;
 
+{ dùng chung cho Sắp xếp theo quy tắc }
+{ chép một file (file tạm rồi đổi tên, giữ ngày sửa / thuộc tính) }
+function CopyFilePreserve(const Src, Dst: string; out Err: string): Boolean;
+{ lịch Task Scheduler: Freq 0 = gỡ, 1 = hằng ngày, 2 = hằng tuần, 3 = mỗi N giờ (Day = N) }
+function ScheduleTask(const TaskName, Command: string; Freq, Day: Integer; const AtTime: string; out Err: string): Boolean;
+function TaskScheduled(const TaskName: string): Boolean;
+function CliExe: string;
+function SplitCsvLine(const S: string): TStringArray;
+function IsUnder(const Child, Parent: string): Boolean;
+function FileSizeOf(const P: string): Int64;
+function FileTimeOf(const P: string): TDateTime;
+
 implementation
 
 uses
@@ -1669,7 +1681,7 @@ begin
         else
           Errors.Add(f[3] + ' – ' + err);
       end
-      else if (f[1] = 'backup') or (f[1] = 'extra-quarantine') then
+      else if (f[1] = 'backup') or (f[1] = 'extra-quarantine') or (f[1] = 'quarantine') then
       begin
         if PathExists(f[2]) then
         begin
@@ -1690,7 +1702,12 @@ begin
           Errors.Add(f[2] + ' – ' + err);
       end
       else if f[1] = 'mkdir' then
-        RemoveDir(f[3]);   // chỉ xoá được khi đã rỗng
+        RemoveDir(f[3])    // chỉ xoá được khi đã rỗng
+      else if f[1] = 'rmdir' then
+      begin
+        if ForceDirectories(f[2]) then
+          Add('undo-rmdir', f[2], '', 'OK');
+      end;
     end;
     try
       outLog.SaveToFile(ChangeFileExt(LogFile, '') + '_undo.csv');
@@ -1887,18 +1904,23 @@ begin
   end;
 end;
 
-function CopyJobScheduled(const Name: string): Boolean;
+function TaskScheduled(const TaskName: string): Boolean;
 var
   o: string;
 begin
   {$IFDEF WINDOWS}
-  Result := RunSchtasks(['/Query', '/TN', CopyJobTaskName(Name)], o) = 0;
+  Result := RunSchtasks(['/Query', '/TN', TaskName], o) = 0;
   {$ELSE}
   Result := False;
   {$ENDIF}
 end;
 
-function ScheduleCopyJob(const Name: string; Freq, Day: Integer; const AtTime: string; out Err: string): Boolean;
+function CopyJobScheduled(const Name: string): Boolean;
+begin
+  Result := TaskScheduled(CopyJobTaskName(Name));
+end;
+
+function ScheduleTask(const TaskName, Command: string; Freq, Day: Integer; const AtTime: string; out Err: string): Boolean;
 const
   DAYS: array[1..7] of string = ('MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN');
 var
@@ -1909,27 +1931,47 @@ begin
   {$IFDEF WINDOWS}
   if Freq = 0 then
   begin
-    r := RunSchtasks(['/Delete', '/TN', CopyJobTaskName(Name), '/F'], o);
-    Result := (r = 0) or not CopyJobScheduled(Name);
+    r := RunSchtasks(['/Delete', '/TN', TaskName, '/F'], o);
+    Result := (r = 0) or not TaskScheduled(TaskName);
     if not Result then
       Err := o;
     Exit;
   end;
-  if Freq = 1 then
-    r := RunSchtasks(['/Create', '/F', '/TN', CopyJobTaskName(Name), '/TR', CopyJobCommand(Name), '/SC', 'DAILY',
-      '/ST', AtTime, '/RL', 'HIGHEST'], o)
+  case Freq of
+    1: r := RunSchtasks(['/Create', '/F', '/TN', TaskName, '/TR', Command, '/SC', 'DAILY', '/ST', AtTime, '/RL', 'HIGHEST'], o);
+    2: r := RunSchtasks(['/Create', '/F', '/TN', TaskName, '/TR', Command, '/SC', 'WEEKLY',
+         '/D', DAYS[EnsureRange(Day, 1, 7)], '/ST', AtTime, '/RL', 'HIGHEST'], o);
   else
-    r := RunSchtasks(['/Create', '/F', '/TN', CopyJobTaskName(Name), '/TR', CopyJobCommand(Name), '/SC', 'WEEKLY',
-      '/D', DAYS[EnsureRange(Day, 1, 7)], '/ST', AtTime, '/RL', 'HIGHEST'], o);
+    r := RunSchtasks(['/Create', '/F', '/TN', TaskName, '/TR', Command, '/SC', 'HOURLY',
+      '/MO', IntToStr(EnsureRange(Day, 1, 23)), '/ST', AtTime, '/RL', 'HIGHEST'], o);
+  end;
   Result := r = 0;
   if not Result then
     Err := o;
   {$ELSE}
-  Err := _('Trên Linux / NAS: thêm dòng sau vào crontab (crontab -e):') + LineEnding +
-    IfThen(Freq = 2, Copy(AtTime, 4, 2) + ' ' + Copy(AtTime, 1, 2) + ' * * ' + IntToStr(Day mod 7),
-      Copy(AtTime, 4, 2) + ' ' + Copy(AtTime, 1, 2) + ' * * *') + ' ' + CopyJobCommand(Name);
+  if Freq = 0 then
+    Exit(True);
+  Err := _('Trên Linux / NAS: thêm dòng sau vào crontab (crontab -e):') + LineEnding;
+  case Freq of
+    1: Err := Err + Copy(AtTime, 4, 2) + ' ' + Copy(AtTime, 1, 2) + ' * * *';
+    2: Err := Err + Copy(AtTime, 4, 2) + ' ' + Copy(AtTime, 1, 2) + ' * * ' + IntToStr(Day mod 7);
+  else
+    Err := Err + Copy(AtTime, 4, 2) + ' */' + IntToStr(EnsureRange(Day, 1, 23)) + ' * * *';
+  end;
+  Err := Err + ' ' + Command;
   Result := False;
   {$ENDIF}
+end;
+
+function ScheduleCopyJob(const Name: string; Freq, Day: Integer; const AtTime: string; out Err: string): Boolean;
+begin
+  Result := ScheduleTask(CopyJobTaskName(Name), CopyJobCommand(Name), Freq, Day, AtTime, Err);
+end;
+
+function CopyFilePreserve(const Src, Dst: string; out Err: string): Boolean;
+begin
+  ForceDirectories(ExtractFileDir(Dst));
+  Result := CopyOne(Src, Dst, FileSizeOf(Src), 0, 0, 0, 0, nil, nil, Err);
 end;
 
 end.

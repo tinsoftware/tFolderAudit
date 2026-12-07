@@ -44,3 +44,9 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
   đồng bộ một chiều (PRO), trùng tên 5 cách, lọc như Tìm file, bỏ qua thư mục, giữ quyền NTFS, xác minh SHA-256 (PRO), cất bản bị
   ghi đè, chép tiếp khi chạy lại (file tạm `.tfa-part`), robocopy khi dùng được; tác vụ lưu ở `copyjobs.ini`, chọn nhiều = hàng
   đợi, lịch Task Scheduler (PRO) chạy `--copy-job`; nhật ký `copy-log\*.csv` + hoàn tác (`--undo-copy`). Dòng lệnh `--copy`.
+- **7e** (xong): Công cụ › Sắp xếp theo quy tắc (`src/tfa_organize.pas` lõi dùng chung, `tfa_orgpanel.pas`): bộ quy tắc
+  NẾU – VÀ / HOẶC – THÌ (8 trường, 6 hành động, mẫu đích `{year}`…`{folder}`), quy tắc khớp đầu tiên, trùng tên bỏ qua / đổi
+  tên / thay bản cũ, 4 mẫu dựng sẵn; bộ quy tắc lưu ở `organize.ini`; chạy tay (miễn phí), lịch Task Scheduler (PRO
+  `pfOrgSchedule`, `--organize`), theo dõi thư mục (PRO `pfOrgWatch`, luồng nền chờ file ghi xong, khay hệ thống, khởi động
+  cùng Windows `--tray`, `--organize-watch`); nhật ký `organize-log\*.csv` + hoàn tác (`--undo-organize`). Công cụ xếp lại:
+  Tạo thư mục · Sao chép & di chuyển · Sắp xếp theo quy tắc · So sánh thư mục.

@@ -334,6 +334,14 @@ Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính 
   rồi mới đổi tên, chạy lại thì chép tiếp; trên Windows dùng **robocopy** khi tác vụ cho phép (đa luồng, `/B` khi chạy quyền
   quản trị). Mọi thao tác ghi nhật ký CSV (`copy-log`) – **Hoàn tác…** trả lại theo nhật ký. Tác vụ lưu lại được; chọn nhiều
   tác vụ = hàng đợi; **Lịch…** (PRO) đặt Task Scheduler chạy bản dòng lệnh.
+- **Công cụ › Sắp xếp theo quy tắc** (THAY ĐỔI dữ liệu – luôn chạy thử trước): bộ quy tắc **NẾU – VÀ / HOẶC – THÌ** cho một
+  hay nhiều thư mục. Điều kiện: tên, đuôi, loại file, dung lượng, ngày sửa / ngày tạo (cách đây bao nhiêu ngày), đường dẫn,
+  thuộc tính. Hành động: dời vào thư mục · chép vào thư mục · đổi tên · dời vào cách ly · Thùng rác · giữ nguyên (ngoại lệ);
+  đích / tên mới dùng mẫu `{year} {month} {day} {date} {name} {ext} {category} {folder}`. Mỗi file theo quy tắc khớp đầu
+  tiên; trùng tên: bỏ qua · đổi tên (2) · thay bản cũ (cất vào cách ly). Mẫu dựng sẵn: xếp theo loại (Downloads), ảnh & video
+  theo năm/tháng, file cũ hơn 1 năm → Lưu trữ, file tạm cũ → Thùng rác. Chạy tay (miễn phí), **Lịch…** (PRO) hoặc **Theo dõi
+  thư mục** (PRO): chạy nền, đóng cửa sổ thì xuống khay hệ thống, tuỳ chọn khởi động cùng Windows (`--tray`). Mọi lần chạy
+  (kể cả theo dõi / lịch) ghi nhật ký `organize-log` và **Hoàn tác…** được.
 
 ## Phím tắt
 
@@ -367,6 +375,8 @@ So sánh thư mục (chỉ đọc): `--compare-dirs <A> --against <B | danh mụ
 Sao chép & di chuyển: `--copy <nguồn>[|<nguồn 2>] --dest <đích>` `--move` · `--mirror` (+ `--confirm-extras`, `--extras quarantine|recycle|keep`)
 `--conflict skip|newer|diff|always|rename` `--filter` `--exclude` `--acl` `--verify` `--no-backup` `--subdir` `--engine auto|builtin|robocopy`
 `--dry-run` `--plan-csv <file>` · `--copy-job <tên>` (tác vụ đã lưu) · `--undo-copy <nhật ký.csv>` – mã thoát 0 xong · 1 có lỗi · 2 sai tham số.
+Sắp xếp theo quy tắc: `--organize <bộ quy tắc>` · `--organize-folder <thư mục> --preset bytype|photos|archive|cleanup [--recurse]`
+· `--organize-watch <bộ quy tắc>` (PRO, chạy tới khi dừng) · `--dry-run` `--plan-csv <file>` · `--undo-organize <nhật ký.csv>`.
 Tách theo nhóm dữ liệu: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
@@ -465,6 +475,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_owners.pas` | Dung lượng theo chủ sở hữu file (đọc chủ sở hữu từng file, có lưu tạm theo lần quét) |
 | `src/tfa_sha256.pas`, `tfa_manifest.pas` | SHA-256 (thuần Pascal) · danh mục file kèm mã băm: dựng, ghi CSV / `.sha256`, đọc lại (CSV của tFolderAudit hoặc `sha256sum`) |
 | `src/tfa_copy.pas`, `tfa_copypanel.pas` | Sao chép / di chuyển / đồng bộ một chiều: kế hoạch, bộ chép tích hợp + robocopy, nhật ký & hoàn tác, tác vụ đã lưu, lịch Task Scheduler – lõi dùng chung (GUI + `--copy`); thẻ Công cụ › Sao chép & di chuyển |
+| `src/tfa_organize.pas`, `tfa_orgpanel.pas` | Sắp xếp file theo quy tắc: điều kiện / hành động, kế hoạch, chạy + nhật ký & hoàn tác, bộ quy tắc `organize.ini`, mẫu dựng sẵn, theo dõi thư mục (luồng nền) – lõi dùng chung (GUI + `--organize`); thẻ Công cụ › Sắp xếp theo quy tắc, khay hệ thống |
 | `src/tfa_cmpdir.pas`, `tfa_cmppanel.pas` | So sánh thư mục A ↔ B / theo danh mục (tên, dung lượng, ngày, nội dung, quyền NTFS) · báo cáo HTML / CSV – lõi dùng chung; thẻ Công cụ › So sánh thư mục |
 | `src/tfa_pro.pas`, `tfa_subnav.pas` | Cổng tính năng Pro (thử nghiệm) · thanh thẻ con ngang / dọc |
 | `src/tfa_treetxt.pas`, `tfa_treetxtform.pas` | Sơ đồ cây thư mục dạng văn bản (như `tree /A /F`) – lõi dùng chung giao diện & dòng lệnh, hộp thoại xem trước / sao chép / lưu |

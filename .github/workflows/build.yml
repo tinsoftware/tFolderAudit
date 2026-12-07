@@ -459,6 +459,17 @@ jobs:
           ./bin/tFolderAudit-cli.exe --lang en --copy out/kM --dest out/kM2 --move
           if ($LASTEXITCODE -ne 0 -or (Test-Path out/kM/m.txt) -or (Test-Path out/kM/x) -or -not (Test-Path out/kM2/x/y.txt)) { throw '--move sai' }
           ./bin/tFolderAudit-cli.exe --copy out/kS --dest out/kS/sub ; if ($LASTEXITCODE -ne 2) { throw 'đích nằm trong nguồn phải trả mã 2' }
+          # GĐ7e: sắp xếp theo quy tắc – chạy thử không đổi gì; xếp theo loại + hoàn tác; bộ quy tắc không có → mã 2
+          New-Item -ItemType Directory -Force out/oS/sub | Out-Null
+          Set-Content out/oS/a.pdf 'p'; Set-Content out/oS/sub/b.jpg 'j'; Set-Content out/oS/c.crdownload 'x'
+          ./bin/tFolderAudit-cli.exe --lang en --organize-folder out/oS --preset bytype --recurse --dry-run
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path out/oS/a.pdf) -or (Test-Path out/oS/Documents)) { throw '--organize --dry-run đã thay đổi thư mục' }
+          $o = ./bin/tFolderAudit-cli.exe --lang en --organize-folder out/oS --preset bytype --recurse
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path out/oS/Documents/a.pdf) -or -not (Test-Path out/oS/Images/b.jpg) -or -not (Test-Path out/oS/c.crdownload)) { throw "--organize-folder sai`n$o" }
+          $log = (($o | Select-String '^Log: (.+)$').Matches[0].Groups[1].Value).Trim()
+          ./bin/tFolderAudit-cli.exe --lang en --undo-organize $log
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path out/oS/a.pdf) -or -not (Test-Path out/oS/sub/b.jpg) -or (Test-Path out/oS/Documents)) { throw '--undo-organize không trả lại đúng' }
+          ./bin/tFolderAudit-cli.exe --organize khong-co-bo-nay ; if ($LASTEXITCODE -ne 2) { throw 'bộ quy tắc không có phải trả mã 2' }
           $global:LASTEXITCODE = 0
           # sai tham số → mã 2
           ./bin/tFolderAudit-cli.exe --scan C:\ ; if ($LASTEXITCODE -ne 2) { throw 'Thiếu --html/--pdf phải trả mã 2' }
@@ -636,6 +647,15 @@ jobs:
           test -f $T/kD/extra.txt && ! test -e $T/kD/a.txt && grep -q '^old$' $T/kD/sub/b.txt || { echo '--undo-copy sai'; exit 1; }
           mkdir -p $T/kM/x && echo y > $T/kM/x/y.txt && ./bin/tfacli --copy $T/kM --dest $T/kM2 --move
           ! test -e $T/kM/x && test -f $T/kM2/x/y.txt || { echo '--move sai'; exit 1; }
+          mkdir -p $T/oS/sub && echo p > $T/oS/a.pdf && echo j > $T/oS/sub/b.jpg && echo x > $T/oS/c.crdownload
+          ./bin/tfacli --lang en --organize-folder $T/oS --preset bytype --recurse --dry-run > /dev/null
+          test -f $T/oS/a.pdf && ! test -e $T/oS/Documents || { echo '--organize --dry-run đã thay đổi'; exit 1; }
+          ./bin/tfacli --lang en --organize-folder $T/oS --preset bytype --recurse > $T/org.txt || { echo '--organize lỗi'; cat $T/org.txt; exit 1; }
+          test -f $T/oS/Documents/a.pdf && test -f $T/oS/Images/b.jpg && test -f $T/oS/c.crdownload || { echo '--organize-folder sai'; cat $T/org.txt; exit 1; }
+          ./bin/tfacli --lang en --undo-organize "$(sed -n 's/^Log: //p' $T/org.txt)"
+          test -f $T/oS/a.pdf && test -f $T/oS/sub/b.jpg && ! test -e $T/oS/Documents || { echo '--undo-organize sai'; exit 1; }
+          set +e; ./bin/tfacli --organize khong-co-bo-nay; rc=$?; set -e
+          test $rc = 2 || { echo "--organize bộ không có phải trả mã 2, được $rc"; exit 1; }
           grep -q 'an-du-lieu.txt' $T/sec.csv || { echo 'xattr (luồng phụ Samba) không phát hiện'; exit 1; }
           TFA_CONFIG=$T/cfg TFA_PASSWORD=matkhau123 ./bin/tfacli --serve --port 8099 --data $T/data --reports $T/rep > $T/srv.log 2>&1 &
           sleep 2
