@@ -303,6 +303,21 @@ Chỉ đọc vùng dữ liệu (Docker gắn `/data` ở chế độ `:ro`). Có
 Phân quyền trên NAS: Synology ACL, NFSv4 ACL, POSIX ACL; ADS của Samba (xattr) trong kiểm tra sâu.
 Chi tiết, cài trên Synology Container Manager, bảo mật: [docs/gd6-nas.md](docs/gd6-nas.md).
 
+## Giai đoạn 7 – Mở rộng (đang làm)
+
+Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính năng **PRO · thử nghiệm** hiện mở cho mọi người dùng.
+
+- **Xu hướng dung lượng & dự báo đầy ổ** (miễn phí): từ lịch sử quét trên máy (tối đa 180 ngày) – biểu đồ tổng dung lượng
+  và các nhóm dữ liệu lớn nhất ở cuối thẻ *Nhóm dữ liệu* (bấm tiêu đề để thu gọn), tốc độ tăng / tháng (hồi quy tuyến tính),
+  ngày ổ đĩa dự kiến đầy; báo cáo có mục *Xu hướng dung lượng* (tắt ở hồ sơ hoặc `--no-trend`), dự báo đầy trong 90 ngày → cảnh báo.
+- **Tìm file › Theo điều kiện** (miễn phí): tên / trừ tên (mẫu `* ?`), đuôi, thư mục chứa, dung lượng, ngày sửa, thuộc tính
+  (ẩn, hệ thống, chỉ đọc, chỉ lưu trên mạng…) – mọi điều kiện cùng đúng; 10 bộ có sẵn (Outlook .pst, video lớn, file cũ…),
+  lưu bộ điều kiện riêng; dùng chung menu chuột phải với *File lớn nhất*; xuất PDF / HTML / CSV.
+  Dòng lệnh: `--find "ext=pst,ost; size>=1GB; age>=365" [--find-csv <file>]`.
+- **Dung lượng theo chủ sở hữu** (miễn phí, mặc định tắt): ô *Kèm dung lượng theo chủ sở hữu (chậm)* khi xuất báo cáo
+  (hoặc trong hồ sơ, `--owners`) – đọc chủ sở hữu từng file, bảng chủ sở hữu · số file · dung lượng · tài khoản đã bị xoá.
+  Xem trước không đọc (chỉ đọc khi xuất).
+
 ## Phím tắt
 
 F5 quét (đang chọn thư mục con → quét lại nhánh) · Esc dừng · Del / Shift+Del xoá · Enter mở · Ctrl+C sao chép đường dẫn ·
@@ -334,7 +349,7 @@ Tách theo nhóm dữ liệu: `--split unit|group|none` `--no-summary` `--one-fi
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
 
-Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
+Tuỳ chọn quét dung lượng: `--profile` `--html` `--pdf` `--csv` `--units` `--find` `--find-csv` `--owners` `--no-trend` `--compare last|<file .tfs>|none` `--no-history` `--threads` `--exclude` `--list-profiles` `--help` `--version`.
 Có nhóm dữ liệu và `--csv` thì ghi thêm `<tên>_units.csv`.
 Mẫu tên file `{name}` `{date}` `{time}` `{host}`. Mã thoát: 0 xong · 1 lỗi · 2 sai tham số.
 `tFolderAudit.exe --scan …` (bản giao diện) cũng chạy được, nhưng trong CMD phải dùng `start /wait` mới chờ xong –
@@ -423,6 +438,10 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_dupact.pas`, `src/tfa_dupwarn.pas`, `src/tfa_duppanel.pas` | Xử lý bản thừa (cách ly + hoàn tác, Thùng rác, hard link, xoá; nhật ký) · hộp thoại cảnh báo nghiêm trọng · thẻ Trùng lặp |
 | `src/tfa_mkdir.pas`, `src/tfa_mkpanel.pas` | TaoThuMuc: mẫu cấu trúc + danh sách → kế hoạch (biến, lặp, điều kiện, sắp xếp, chuẩn hoá tên Windows), tạo, nhật ký, hoàn tác · thẻ Tạo thư mục |
 | `src/tfa_sec.pas` | Bảo mật (chỉ đọc): kiểm tra nhanh từ mô hình (ransomware, EFS, CLSID, ẩn, đường dẫn dài, tên lỗi, liên kết, nén, mây) · kiểm tra sâu (ADS, EFS user/DRA, desktop.ini, chủ sở hữu) · CSV |
+| `src/tfa_trend.pas`, `tfa_trendview.pas` | Xu hướng dung lượng từ lịch sử quét (hồi quy, dự báo đầy ổ) – lõi dùng chung; khung biểu đồ ở thẻ Nhóm dữ liệu |
+| `src/tfa_find.pas`, `tfa_findbar.pas` | Tìm file theo điều kiện (cú pháp `--find`, chạy trên kết quả quét) – lõi dùng chung; khung điều kiện ở thẻ Tìm file |
+| `src/tfa_owners.pas` | Dung lượng theo chủ sở hữu file (đọc chủ sở hữu từng file, có lưu tạm theo lần quét) |
+| `src/tfa_pro.pas`, `tfa_subnav.pas` | Cổng tính năng Pro (thử nghiệm) · thanh thẻ con ngang / dọc |
 | `src/tfa_treetxt.pas`, `tfa_treetxtform.pas` | Sơ đồ cây thư mục dạng văn bản (như `tree /A /F`) – lõi dùng chung giao diện & dòng lệnh, hộp thoại xem trước / sao chép / lưu |
 | `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền hiệu lực qua mạng (chia sẻ × NTFS), file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |
 | `src/tfa_secpanel.pas` | Thẻ Bảo mật · thẻ Ổ đĩa & chia sẻ |

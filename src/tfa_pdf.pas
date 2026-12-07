@@ -47,7 +47,7 @@ procedure WritePdfTable(T: TViewTable; P: TReportProfile; const FileName: string
 implementation
 
 uses
-  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_combo, tfa_style, tfa_i18n, tfa_tmlayout;
+  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_combo, tfa_style, tfa_i18n, tfa_tmlayout, tfa_trend, tfa_owners;
 
 type
   TFontKind = (fkBody, fkBold, fkHead, fkHeadBold);
@@ -1330,6 +1330,69 @@ begin
         end;
       CurCols := nil;
     end;
+  end;
+
+  // ---- xu hướng dung lượng ----
+  if R.P.SecTrend and R.Trend.Has then
+  begin
+    Heading(_('Xu hướng dung lượng'));
+    Para(TrendSummary(R.Trend), CText);
+    s := TrendForecastText(R.Trend);
+    if s <> '' then
+    begin
+      if (R.Trend.DaysToFull >= 0) and (R.Trend.DaysToFull < TREND_WARN_DAYS) then
+        Para(s, $B45309, True)
+      else
+        Para(s, CText);
+    end;
+    if Length(R.Trend.Units) > 0 then
+    begin
+      CurTableTitle := _('Xu hướng dung lượng');
+      cols := MkCols([_('Nhóm dữ liệu'), _('Lần đầu'), _('Nay'), _('Thay đổi'), _('Tốc độ')], [40, 14, 14, 14, 18],
+        [False, True, True, True, True], CW);
+      Ensure(14);
+      TableHead(cols);
+      for i := 0 to High(R.Trend.Units) do
+        with R.Trend.Units[i] do
+        begin
+          if PerDay <> 0 then
+            s := TrendRateText(PerDay)
+          else
+            s := '–';
+          TableRow(cols, [Name, FmtSize(First), FmtSize(Last), FmtSizeDelta(Last - First), s], Odd(i), -1, 0, 0,
+            IfThen(Last >= First, CWarn, CGreen));
+        end;
+      CurCols := nil;
+    end;
+  end;
+
+  // ---- dung lượng theo chủ sở hữu ----
+  if R.P.SecOwners and R.OwnersPending then
+  begin
+    Heading(_('Dung lượng theo chủ sở hữu'));
+    Para(_('Xem trước: phần này được tính khi xuất báo cáo (đọc chủ sở hữu từng file – có thể lâu với thư mục lớn).'), CMuted);
+  end;
+  if R.P.SecOwners and R.Owners.Has then
+  begin
+    Heading(_('Dung lượng theo chủ sở hữu'));
+    Para(Format(_('Đọc chủ sở hữu %s file trong %s'), [FmtInt(R.Owners.Checked), FmtDuration(R.Owners.ElapsedMs)]) +
+      IfThen(R.Owners.Failed > 0, Format(_(' · %s file không đọc được'), [FmtInt(R.Owners.Failed)]), ''), CText);
+    CurTableTitle := _('Dung lượng theo chủ sở hữu');
+    cols := MkCols([_('Chủ sở hữu'), _('Số file'), _('Dung lượng'), _('% tổng'), ''], [46, 12, 14, 12, 16],
+      [False, True, True, True, False], CW);
+    Ensure(14);
+    TableHead(cols);
+    for i := 0 to High(R.Owners.Rows) do
+      with R.Owners.Rows[i] do
+      begin
+        if Orphan then
+          s := _('tài khoản đã xoá')
+        else
+          s := '';
+        TableRow(cols, [Account, FmtInt(Files), FmtSize(Size), FmtPct(IfThen(R.Owners.TotalSize > 0,
+          Size * 100.0 / R.Owners.TotalSize, 0.0)), s], Odd(i), -1, 0, 0, IfThen(Orphan, CWarn, CText));
+      end;
+    CurCols := nil;
   end;
 
   // ---- theo khối & nhóm dữ liệu ----

@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -328,6 +328,9 @@ begin
   Say(_('  --csv <file>        xuất CSV (toàn bộ cây thư mục)'));
   Say(_('  --tree-txt <file>   xuất sơ đồ cây thư mục dạng văn bản (như lệnh tree /A); kèm --tree-files (cả file),'));
   Say(_('                      --tree-depth <n>, --tree-size (ghi dung lượng), --tree-by-size, --tree-unicode (ký tự kẻ khung)'));
+  Say(_('  --find "<điều kiện>" tìm file theo điều kiện, VD "ext=pst,ost; size>=1GB; age>=365" – in tóm tắt;'));
+  Say(_('                      kèm --find-csv <file> để xuất danh sách. Điều kiện: name= notname= ext= path= size>= size<'));
+  Say(_('                      age>= age<= (ngày) after= before= (yyyy-mm-dd) attr= noattr= (R H S A C E O L)'));
   Say(_('  --threads <n>       số luồng quét (mặc định: ổ mạng 12, ổ cục bộ 4)'));
   Say(_('  --exclude <mẫu>     bỏ qua thư mục, VD "node_modules;.git;$RECYCLE.BIN"'));
   Say(_('  --units <danh sách> nhóm dữ liệu (phòng ban…), thư mục tương đối so với gốc, ngăn cách ";"'));
@@ -335,6 +338,8 @@ begin
   Say(_('                      đặt tên & nhóm: "Ke toan = Phòng Kế toán | Khối Văn phòng"'));
   Say(_('                      có --csv thì ghi thêm <tên>_units.csv'));
   Say(_('  --with-perm         thêm mục "Dung lượng & phân quyền" (đọc quyền – chỉ đọc; mặc định theo hồ sơ)'));
+  Say(_('  --owners            thêm mục "Dung lượng theo chủ sở hữu" (đọc chủ sở hữu từng file – chậm)'));
+  Say(_('  --no-trend          bỏ mục "Xu hướng dung lượng" (mặc định theo hồ sơ)'));
   Say(_('  --split unit|group|none  mỗi nhóm dữ liệu / mỗi khối một báo cáo riêng (tên file: {unit} hoặc thêm _<nhóm dữ liệu>)'));
   Say(_('  --no-summary        khi tách: không xuất báo cáo tổng hợp'));
   Say(_('  --one-file          khi tách: một file – tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau (--separate-files = nhiều file)'));
@@ -635,9 +640,11 @@ end;
 
 function RunCli: Integer;
 var
-  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt: string;
+  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt, findQ, findCsv: string;
   tto: TTreeTxtOptions;
   tsl: TStringList;
+  fq: TFindQuery;
+  fr: TFindResult;
   opt: TScanOptions;
   job: TScanJob;
   profiles: TProfileList;
@@ -786,10 +793,21 @@ begin
     ArgValue('--sec-csv', secCsv);
     ArgValue('--open-csv', openCsv);
     ArgValue('--tree-txt', treeTxt);
-    if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') and (secHtml = '') and
-      (secCsv = '') and (openCsv = '') and (treeTxt = '') then
+    ArgValue('--find', findQ);
+    ArgValue('--find-csv', findCsv);
+    if findQ <> '' then
     begin
-      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --tree-txt, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv'));
+      fq := ParseFindQuery(findQ, v);
+      if v <> '' then
+      begin
+        Say(_('Lỗi: điều kiện tìm không hiểu: ') + v);
+        Exit(2);
+      end;
+    end;
+    if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') and (secHtml = '') and
+      (secCsv = '') and (openCsv = '') and (treeTxt = '') and (findQ = '') then
+    begin
+      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --tree-txt, --find, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv'));
       Exit(2);
     end;
     if prof = '' then
@@ -808,6 +826,10 @@ begin
     end;
     if HasFlag('--with-perm') then
       p.SecPerm := True;
+    if HasFlag('--owners') then
+      p.SecOwners := True;
+    if HasFlag('--no-trend') then
+      p.SecTrend := False;
     if ArgValue('--perm-depth', v) then
       p.PermDepth := StrToIntDef(v, p.PermDepth);
     ArgSet('--perm-profile', p.PermProfile);
@@ -911,6 +933,23 @@ begin
           Say(_('Sơ đồ cây: ') + v);
         finally
           tsl.Free;
+        end;
+      end;
+      // tìm file theo điều kiện
+      if findQ <> '' then
+      begin
+        fr := RunFind(root, fq, info.ScanEnd);
+        Say(Format(_('Tìm file (%s): %s file · %s'), [FindQueryText(fq), FmtInt(fr.Count), FmtSize(fr.Size)]));
+        for i := 0 to Min(High(fr.Refs), 9) do
+          Say('  ' + fr.Refs[i].Dir.FilePath(fr.Refs[i].Idx) + '  (' + FmtSize(fr.Refs[i].Dir.Files[fr.Refs[i].Idx].Size) + ')');
+        if fr.Count > 10 then
+          Say(Format(_('  … và %s file khác'), [FmtInt(fr.Count - 10)]));
+        if findCsv <> '' then
+        begin
+          v := ExpandOutName(findCsv, path);
+          ForceDirectories(ExtractFileDir(v));
+          WriteFindCsv(root, fr.Refs, v, p.CsvSep);
+          Say('CSV:  ' + v + IfThen(fr.Truncated, Format(_(' (giới hạn %s dòng)'), [FmtInt(FIND_MAX_DEFAULT)])));
         end;
       end;
       // so sánh với lần quét trước (lịch sử lưu trên máy)

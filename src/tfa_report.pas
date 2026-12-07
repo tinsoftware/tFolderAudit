@@ -7,7 +7,7 @@ unit tfa_report;
 interface
 
 uses
-  Classes, SysUtils, Math, tfa_model, tfa_profiles, tfa_combo, tfa_tmlayout;
+  Classes, SysUtils, Math, tfa_model, tfa_profiles, tfa_combo, tfa_tmlayout, tfa_trend, tfa_owners;
 
 { đánh dấu nhận xét cần chú ý (tô màu cảnh báo): Advice.AddObject(chuỗi, ADVICE_WARN) }
 function ADVICE_WARN: TObject;
@@ -18,6 +18,7 @@ type
     Idx: Integer;
   end;
   TFileRefArray = array of TFileRef;
+  PFileRefArray = ^TFileRefArray;
   TDirNodeArray = array of TDirNode;
 
   TStatRow = record
@@ -138,6 +139,9 @@ type
     CmpSize, CmpFiles, CmpDirs: Int64;
     CmpRows: TCompareRowArray;
     OldCount, OldSize: Int64;
+    Owners: TOwnerStats;    // dung lượng theo chủ sở hữu (P.SecOwners; toàn bộ thư mục đã quét)
+    OwnersPending: Boolean; // xem trước: chưa đọc chủ sở hữu (chỉ đọc khi xuất)
+    Trend: TTrendInfo;      // xu hướng dung lượng từ lịch sử quét (P.SecTrend; toàn bộ thư mục đã quét; báo cáo tách không có)
     Combo: TComboData;      // kết hợp dung lượng × phân quyền (P.SecPerm)
     PartTitle: string;      // báo cáo một nhóm dữ liệu / nhóm khi xuất tách (tên nhóm dữ liệu) – '' = báo cáo thường
     // phạm vi báo cáo = chỉ các nhóm dữ liệu đã ánh xạ (P.UnitScope): mọi số liệu tính trên thư mục của các nhóm dữ liệu
@@ -196,6 +200,10 @@ function ComputeUnits(Root: TDirNode; const Spec: string; AddRest: Boolean; OldC
 function HasNestedUnits(const U: TUnitRowArray): Boolean;
 procedure WriteUnitsCsv(const U: TUnitRowArray; const FileName: string; Sep: Char);
 function BuildReport(Root: TDirNode; Prof: TReportProfile; const AInfo: TScanInfo): TReport;
+{ True khi dựng báo cáo để xem trước – bỏ qua phần chậm (đọc chủ sở hữu từng file) }
+var
+  ReportPreviewMode: Boolean = False;
+
 { xuất nhiều báo cáo từ một lần quét (tách theo nhóm dữ liệu): đọc quyền một lần cho mọi báo cáo kết hợp.
   Begin trước báo cáo đầy đủ (đủ mọi nhóm dữ liệu) – các báo cáo sau dùng lại, chỉ lọc theo phạm vi của mình. }
 procedure ComboCacheBegin;
@@ -1908,7 +1916,19 @@ begin
     if Prof.SecPerm then
       ComputeComboFor(r, Root, Prof);
 
+    if Prof.SecTrend and not AInfo.Partial then   // luôn tính trên toàn bộ thư mục đã quét (ảnh chụp lưu tổng thư mục gốc)
+      r.Trend := LoadTrend(Root.FullPath, AInfo.ScanEnd, Root.TotalSize);
+    if Prof.SecOwners then
+    begin
+      if ReportPreviewMode then
+        r.OwnersPending := True
+      else
+        r.Owners := ComputeOwners(Root);
+    end;
+
     // ---- nhận xét & khuyến nghị ----
+    if r.Trend.Has and (r.Trend.DaysToFull >= 0) and (r.Trend.DaysToFull < TREND_WARN_DAYS) then
+      r.Advice.AddObject(TrendForecastText(r.Trend), ADVICE_WARN);
     if AInfo.Partial then
       r.Advice.AddObject(_('Quét bị dừng giữa chừng – số liệu trong báo cáo chưa đầy đủ.'), ADVICE_WARN);
     if r.HasDrive and (r.DriveTotal > 0) then

@@ -34,12 +34,13 @@ type
     View: TPdfPreviewView;
     Timer: TTimer;
     CbSplit, CbSplitOut, CbPrev: TComboBox;
-    ChkSummary, ChkPermX: TCheckBox;
+    ChkSummary, ChkPermX, ChkOwners: TCheckBox;
     LblPrev: TLabel;
     FParts: TSplitParts;
     procedure SplitChange(Sender: TObject);
     procedure PrevChange(Sender: TObject);
     procedure PermXChange(Sender: TObject);
+    procedure OwnersChange(Sender: TObject);
     procedure RefreshParts;
     procedure SchedulePreview;
     procedure TimerTick(Sender: TObject);
@@ -159,6 +160,13 @@ begin
     _('dữ liệu nhóm chung (Everyone…) ghi / đọc được, ai ghi được thư mục từng nhóm dữ liệu, số tài khoản đọc / ghi từng thư mục.') + LineEnding +
     _('Dùng hồ sơ phân quyền đang chọn ở thẻ Phân quyền; độ sâu đọc quyền chỉnh ở Sửa hồ sơ…');
   ChkPermX.ShowHint := True;
+  ChkOwners := TCheckBox.Create(Self);
+  ChkOwners.Parent := Self;
+  ChkOwners.Caption := _('Kèm dung lượng theo chủ sở hữu (chậm)');
+  ChkOwners.SetBounds(S(20), y + S(124), S(270), S(22));
+  ChkOwners.Hint := _('Đọc chủ sở hữu (Owner) của TỪNG FILE – mỗi file một lần gọi API: thư mục lớn / ổ mạng có thể mất nhiều phút.') + LineEnding +
+    _('Báo cáo thêm bảng: chủ sở hữu · số file · dung lượng · tài khoản đã bị xoá. Chỉ đọc, không sửa gì.');
+  ChkOwners.ShowHint := True;
   // tách file theo nhóm dữ liệu (mỗi nhóm dữ liệu / nhóm một báo cáo riêng)
   AddLabel(_('Tách theo nhóm dữ liệu'), S(300), y);
   CbSplit := TComboBox.Create(Self);
@@ -286,6 +294,7 @@ begin
   info := FInfo;
   info.Path := FRoot.FullPath;
   Screen.Cursor := crHourGlass;
+  ReportPreviewMode := True;   // xem trước: bỏ phần đọc chủ sở hữu từng file (chỉ làm khi xuất)
   try
     if (CbSplit.ItemIndex > 0) and (CbSplitOut.ItemIndex = 1) and (Length(FParts) > 0) then
       pv := MakeBookPreview(FProfiles[CbProfile.ItemIndex], FRoot, info, CbSplit.ItemIndex, err)
@@ -301,6 +310,7 @@ begin
     else
       pv := MakeReportPreview(FProfiles[CbProfile.ItemIndex], FRoot, @info, err);
   finally
+    ReportPreviewMode := False;
     Screen.Cursor := crDefault;
   end;
   if pv <> nil then
@@ -334,7 +344,12 @@ begin
   fn := IncludeTrailingPathDelimiter(GetTempDir(False)) + 'tFolderAudit_xem_truoc.html';
   Screen.Cursor := crHourGlass;
   try
-    rep := BuildReport(FRoot, FProfiles[CbProfile.ItemIndex], info);
+    ReportPreviewMode := True;
+    try
+      rep := BuildReport(FRoot, FProfiles[CbProfile.ItemIndex], info);
+    finally
+      ReportPreviewMode := False;
+    end;
     try
       if rep.P.SecCompare then
         AttachCompare(rep, FRoot, FindPrevSnapshot(FRoot.FullPath, info.ScanEnd));
@@ -392,6 +407,9 @@ begin
   ChkPermX.OnChange := nil;
   ChkPermX.Checked := p.SecPerm;
   ChkPermX.OnChange := @PermXChange;
+  ChkOwners.OnChange := nil;
+  ChkOwners.Checked := p.SecOwners;
+  ChkOwners.OnChange := @OwnersChange;
   CbSplit.ItemIndex := p.SplitBy;
   CbSplitOut.ItemIndex := Ord(p.SplitOneFile);
   ChkSummary.Checked := p.SplitSummary;
@@ -409,6 +427,24 @@ begin
   FProfiles[CbProfile.ItemIndex].SecPerm := ChkPermX.Checked;
   FProfiles.SaveAll;
   ProfileChange(nil);   // cập nhật dòng "Gồm:" và xem trước
+end;
+
+procedure TExportForm.OwnersChange(Sender: TObject);
+begin
+  if CbProfile.ItemIndex < 0 then
+    Exit;
+  if ChkOwners.Checked and (FRoot.TotalFiles > 200000) and
+    (MessageDlg(_('Dung lượng theo chủ sở hữu'), Format(_('Thư mục có %s file – đọc chủ sở hữu từng file có thể mất nhiều phút (ổ mạng còn lâu hơn). Vẫn bật?'),
+    [FmtInt(FRoot.TotalFiles)]), mtWarning, [mbYes, mbNo], 0) <> mrYes) then
+  begin
+    ChkOwners.OnChange := nil;
+    ChkOwners.Checked := False;
+    ChkOwners.OnChange := @OwnersChange;
+    Exit;
+  end;
+  FProfiles[CbProfile.ItemIndex].SecOwners := ChkOwners.Checked;
+  FProfiles.SaveAll;
+  ProfileChange(nil);
 end;
 
 procedure TExportForm.RefreshParts;

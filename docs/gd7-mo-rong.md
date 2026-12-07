@@ -31,3 +31,9 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
 | Sao chép & di chuyển hàng loạt | Công cụ | hàng đợi, chép / dời / đồng bộ một chiều (file thừa → Thùng rác / cách ly, chỉ sau chạy thử), trùng tên, lọc, giữ thuộc tính / ACL, xác minh, tiếp tục khi ngắt, lưu tác vụ, lập lịch; Windows dùng robocopy |
 | Sắp xếp file theo quy tắc | Công cụ | NẾU – VÀ / HOẶC – THÌ; chạy tay / theo lịch / theo dõi thư mục (chạy nền ở khay hệ thống, tuỳ chọn khởi động cùng Windows) |
 | So sánh thư mục | Công cụ | A ↔ B theo tên + dung lượng + ngày / nội dung; so quyền NTFS; so với danh mục SHA-256; chép phần thiếu |
+
+## Tiến độ
+- **7a** (xong): hạ tầng Pro, gom thẻ Phân loại file / Tìm file, thẻ Công cụ với thẻ con dọc.
+- **7b** (xong): xu hướng dung lượng + dự báo đầy ổ (`src/tfa_trend.pas`, khung `tfa_trendview.pas`, mục báo cáo, `--no-trend`) ·
+  Tìm file › Theo điều kiện (`src/tfa_find.pas`, `tfa_findbar.pas`, `--find`, `--find-csv`; bộ điều kiện lưu ở `[view] find.q.N`) ·
+  dung lượng theo chủ sở hữu (`src/tfa_owners.pas`, ô ở hộp thoại Xuất báo cáo / hồ sơ `SecOwners`, `--owners`; xem trước bỏ qua).

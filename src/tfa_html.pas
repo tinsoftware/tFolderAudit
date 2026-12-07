@@ -7,13 +7,15 @@ unit tfa_html;
 interface
 
 uses
-  Classes, SysUtils, tfa_report, tfa_combo;
+  Classes, SysUtils, tfa_report, tfa_combo, tfa_trend, tfa_owners;
 
 procedure WriteHtmlReport(R: TReport; const FileName: string);
 { một file: báo cáo tổng quan trước, rồi chi tiết từng phần (mỗi phần sang trang mới khi in), có mục lục }
 procedure WriteHtmlReportBook(Main: TReport; const Parts: array of TReport; const FileName: string);
 function ChartColor(I: Integer): string;
 function ReportCss: string;
+{ biểu đồ đường SVG cho xu hướng dung lượng (màu theo ChartColor, chuỗi 0 đậm hơn khi First0Bold) }
+function TrendSvg(const S: array of TTrendSeries; First0Bold: Boolean): string;
 
 implementation
 
@@ -219,6 +221,81 @@ begin
         sb.Add('<text x="' + F(X + 4) + '" y="' + F(Y + 12.5) + '" fill="' + IfThen(TmIsDark(clr), '#fff', '#0F172A') +
           '" pointer-events="none">' + XEsc(t) + '</text>');
       end;
+    sb.Add('</svg>');
+    Result := sb.Text;
+  finally
+    sb.Free;
+  end;
+end;
+
+function TrendSvg(const S: array of TTrendSeries; First0Bold: Boolean): string;
+const
+  W = 760; H = 230; L = 78; RM = 16; T = 12; B = 30;
+var
+  sb: TStringList;
+  fs: TFormatSettings;
+  t0, t1: TDateTime;
+  vmin, vmax: Int64;
+  lo, hi, st, v: Double;
+  i, j: Integer;
+  pts, col: string;
+
+  function F(V: Double): string;
+  begin
+    Result := FormatFloat('0.#', V, fs);
+  end;
+
+  function X(Tm: TDateTime): Double;
+  begin
+    if t1 > t0 then
+      Result := L + (Tm - t0) / (t1 - t0) * (W - L - RM)
+    else
+      Result := L + (W - L - RM) / 2;
+  end;
+
+  function Y(V: Double): Double;
+  begin
+    Result := T + (1 - (V - lo) / (hi - lo)) * (H - T - B);
+  end;
+
+begin
+  fs := DefaultFormatSettings;
+  fs.DecimalSeparator := '.';
+  fs.ThousandSeparator := #0;
+  TrendBounds(S, t0, t1, vmin, vmax);
+  TrendAxis(vmin, vmax, lo, hi, st);
+  sb := TStringList.Create;
+  try
+    sb.Add('<svg class="trend" viewBox="0 0 ' + IntToStr(W) + ' ' + IntToStr(H) +
+      '" xmlns="http://www.w3.org/2000/svg" font-family="Exo 2,Segoe UI,sans-serif" font-size="11" style="width:100%;max-width:' +
+      IntToStr(W) + 'px;height:auto">');
+    v := lo;
+    while v <= hi + st / 2 do
+    begin
+      sb.Add('<line x1="' + IntToStr(L) + '" x2="' + IntToStr(W - RM) + '" y1="' + F(Y(v)) + '" y2="' + F(Y(v)) +
+        '" stroke="#E2E8F0" stroke-width="1"/><text x="' + IntToStr(L - 6) + '" y="' + F(Y(v) + 4) +
+        '" text-anchor="end" fill="#64748B">' + XEsc(FmtSize(Round(v))) + '</text>');
+      v := v + st;
+    end;
+    sb.Add('<text x="' + IntToStr(L) + '" y="' + IntToStr(H - 8) + '" fill="#64748B">' + FmtDateOnly(t0) + '</text>');
+    if t1 > t0 then
+      sb.Add('<text x="' + IntToStr(W - RM) + '" y="' + IntToStr(H - 8) + '" text-anchor="end" fill="#64748B">' + FmtDateOnly(t1) + '</text>');
+    if (t1 - t0) >= 4 then
+      sb.Add('<text x="' + F(X((t0 + t1) / 2)) + '" y="' + IntToStr(H - 8) + '" text-anchor="middle" fill="#64748B">' +
+        FmtDateOnly((t0 + t1) / 2) + '</text>');
+    for i := High(S) downto 0 do
+    begin
+      col := ChartColor(i);
+      pts := '';
+      for j := 0 to High(S[i].Pts) do
+        pts := pts + F(X(S[i].Pts[j].Time)) + ',' + F(Y(S[i].Pts[j].Size)) + ' ';
+      sb.Add('<polyline fill="none" stroke="' + col + '" stroke-width="' + IfThen(First0Bold and (i = 0), '3', '2') +
+        '" stroke-linejoin="round" points="' + Trim(pts) + '"/>');
+      for j := 0 to High(S[i].Pts) do
+        sb.Add('<circle cx="' + F(X(S[i].Pts[j].Time)) + '" cy="' + F(Y(S[i].Pts[j].Size)) + '" r="3" fill="' + col +
+          '"><title>' + XEsc(S[i].Name) + ' – ' + FmtDate(S[i].Pts[j].Time) + ' – ' + FmtSize(S[i].Pts[j].Size) +
+          '</title></circle>');
+    end;
     sb.Add('</svg>');
     Result := sb.Text;
   finally
@@ -594,6 +671,68 @@ begin
       end
       else
         A(_('<p style="margin:0;color:#64748B">Không có thư mục nào thay đổi đáng kể.</p>'));
+      A('</section>');
+    end;
+
+    // ---- xu hướng dung lượng ----
+    if R.P.SecTrend and R.Trend.Has then
+    begin
+      A(_('<section class="card"><h2>Xu hướng dung lượng</h2>') + '<p style="margin:0 0 8px">' + HtmlEsc(TrendSummary(R.Trend)) +
+        IfThen(R.ScopeOn, ' ' + HtmlEsc(_('(toàn bộ thư mục đã quét, không chỉ phạm vi báo cáo)'))) + '</p>');
+      s := TrendForecastText(R.Trend);
+      if s <> '' then
+        A('<p style="margin:0 0 10px"' + IfThen((R.Trend.DaysToFull >= 0) and (R.Trend.DaysToFull < TREND_WARN_DAYS),
+          ' class="up"', '') + '>' + HtmlEsc(s) + '</p>');
+      A(TrendSvg([R.Trend.Total], True));
+      if Length(R.Trend.Units) > 0 then
+      begin
+        A(_('<h3 style="margin:14px 0 4px">Nhóm dữ liệu lớn nhất</h3>'));
+        A(TrendSvg(R.Trend.Units, False));
+        s := '';
+        for i := 0 to High(R.Trend.Units) do
+          s := s + '<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:' + ChartColor(i) +
+            '"></i> ' + HtmlEsc(R.Trend.Units[i].Name) + '</span>';
+        A('<div class="meta" style="margin:6px 0 10px">' + s + '</div>');
+        A('<div class="tw"><table><thead><tr>' + Th(_('Nhóm dữ liệu')) + Th(_('Lần đầu'), True) + Th(_('Nay'), True) +
+          Th(_('Thay đổi'), True) + Th(_('Tốc độ'), True) + '</tr></thead><tbody>');
+        for i := 0 to High(R.Trend.Units) do
+          with R.Trend.Units[i] do
+            A('<tr><td>' + HtmlEsc(Name) + '</td><td class="n">' + FmtSize(First) + '</td><td class="n">' + FmtSize(Last) +
+              '</td><td class="n">' + DeltaHtml(Last - First) + '</td><td class="n">' +
+              IfThen(PerDay <> 0, TrendRateText(PerDay), '–') + '</td></tr>');
+        A('</tbody></table></div>');
+      end;
+      A(_('<p style="margin:8px 0 0;color:#64748B;font-size:12px">Từ lịch sử quét lưu trên máy này (tối đa 180 ngày). Dự báo giả định dung lượng tiếp tục tăng như trước và chỉ thư mục này dùng thêm ổ đĩa.</p>'));
+      A('</section>');
+    end;
+
+    // ---- dung lượng theo chủ sở hữu ----
+    if R.P.SecOwners and (R.Owners.Has or R.OwnersPending) then
+    begin
+      A(_('<section class="card"><h2>Dung lượng theo chủ sở hữu</h2>'));
+      if R.OwnersPending then
+        A(_('<p style="margin:0;color:#64748B">Xem trước: phần này được tính khi xuất báo cáo (đọc chủ sở hữu từng file – có thể lâu với thư mục lớn).</p>'))
+      else
+      begin
+        A('<p style="margin:0 0 10px;color:#64748B">' + HtmlEsc(Format(_('Đọc chủ sở hữu %s file trong %s'),
+          [FmtInt(R.Owners.Checked), FmtDuration(R.Owners.ElapsedMs)]) +
+          IfThen(R.Owners.Failed > 0, Format(_(' · %s file không đọc được'), [FmtInt(R.Owners.Failed)])) +
+          IfThen(R.ScopeOn, ' · ' + _('toàn bộ thư mục đã quét, không chỉ phạm vi báo cáo'))) + '</p>');
+        A('<div class="tw"><table><thead><tr>' + Th(_('Chủ sở hữu')) + Th(_('Số file'), True) + Th(_('Dung lượng'), True) +
+          Th(_('% tổng'), True) + Th('', False) + '</tr></thead><tbody>');
+        for i := 0 to High(R.Owners.Rows) do
+          with R.Owners.Rows[i] do
+          begin
+            if R.Owners.TotalSize > 0 then
+              used := Size * 100.0 / R.Owners.TotalSize
+            else
+              used := 0;
+            A('<tr><td>' + HtmlEsc(Account) + '</td><td class="n">' + FmtInt(Files) + '</td><td class="n">' + FmtSize(Size) +
+              '</td><td class="n">' + Bar(used, R.P.Style.Primary) + ' ' + FmtPct(used) + '</td><td>' +
+              IfThen(Orphan, _('<span class="tag dn">tài khoản đã xoá</span>'), '') + '</td></tr>');
+          end;
+        A('</tbody></table></div>');
+      end;
       A('</section>');
     end;
 

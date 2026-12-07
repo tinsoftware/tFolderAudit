@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -41,6 +41,9 @@ type
     FRescanTarget: TDirNode;
     FInfo: TScanInfo;
     FTopRefs: TFileRefArray;
+    FFindRefs: TFileRefArray;   // Tìm file › Theo điều kiện
+    FFindActive: Boolean;
+    FFindText: string;
     FTypes, FCats, FAges: TStatRowArray;
     FDenied: TStringList;
     FPendingCheck: TStringList;
@@ -74,7 +77,8 @@ type
     // thẻ nhóm: Phân loại file · Tìm file · Công cụ (thẻ con là TPanel trong TTfaSubNav)
     TsGrpClass, TsGrpFind, TsTools: TTabSheet;
     NavClass, NavFind, NavTools: TTfaSubNav;
-    TsTypes, TsAges, TsDenied, TsFiles, TsDup, TsMk: TPanel;
+    TsTypes, TsAges, TsDenied, TsFind, TsFiles, TsDup, TsMk: TPanel;
+    FindBar: TFindBar;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
     MkPanel: TMkPanel;
@@ -82,6 +86,7 @@ type
     VolPanel: TVolPanel;
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
     UnitsBar: TPanel;
+    TrendView: TTrendView;
     CbUnitProf: TComboBox;
     LblUnits: TLabel;
     BtnUnitEdit: TTfaButton;
@@ -167,7 +172,7 @@ type
     procedure FindReset;
     function RevealFile(D: TDirNode; Idx: Integer): PVirtualNode;
   private
-    Tree, LvFiles, LvTypes, LvAges, LvDenied: TLazVirtualStringTree;
+    Tree, LvFiles, LvFind, LvTypes, LvAges, LvDenied: TLazVirtualStringTree;
     StatusBar: TPanel;
     LblStatus, LblExcl: TLabel;
     // tuỳ chọn hiển thị (nút Hiển thị)
@@ -298,6 +303,12 @@ type
     procedure FillUnitProfiles;
     procedure RefreshUnits;
     procedure UnitProfChange(Sender: TObject);
+    procedure TrendToggle(Sender: TObject);
+    procedure FindSearch(Sender: TObject);
+    procedure FindExport(Sender: TObject);
+    procedure FindRun(Tell: Boolean);
+    function RefsOf(T: TBaseVirtualTree): PFileRefArray;
+    procedure RefreshTrend;
     procedure UnitEditClick(Sender: TObject);
     procedure AddUnit(D: TDirNode; Children: Boolean);
     procedure LayoutUnitsBar(Sender: TObject);
@@ -338,7 +349,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend;
 
 const
   // ảnh trong cây
@@ -802,6 +813,7 @@ begin
   TsGrpFind.ImageIndex := 11;
   NavFind := TTfaSubNav.CreateNav(Self, TsGrpFind, False);
   NavFind.OnChange := @PagesChange;
+  TsFind := NavFind.AddPage(_('Theo điều kiện'), 'file-search');
   TsFiles := NavFind.AddPage(_('File lớn nhất'), 'files');
   TsDup := NavFind.AddPage(_('Trùng lặp'), 'copy');
   TsPerm := Pages.AddTabSheet;
@@ -916,6 +928,14 @@ begin
   LblUnits.AutoSize := False;
   LblUnits.SetBounds(S(432), S(12), S(600), S(18));
 
+  // xu hướng dung lượng (từ lịch sử quét) – dưới danh sách nhóm dữ liệu, bấm tiêu đề để thu gọn
+  TrendView := TTrendView.Create(Self);
+  TrendView.Parent := TsUnits;
+  TrendView.Align := alBottom;
+  TrendView.Collapsed := not FSettings.VBool('trend.open', True);
+  TrendView.Height := TrendView.WantedHeight;
+  TrendView.OnToggle := @TrendToggle;
+
   LvUnits := NewTree(TsUnits, False);
   LvUnits.Tag := 5;
   LvUnits.Images := TreeImages;
@@ -958,6 +978,28 @@ begin
   LvFiles.OnCompareNodes := @ListCompare;
   LvFiles.OnGetHint := @TreeGetHint;
   AttachColumnMenu(LvFiles, 'files');
+
+  // thẻ tìm file theo điều kiện (dùng chung cách hiện & menu chuột phải với File lớn nhất)
+  FindBar := TFindBar.CreateBar(Self, TsFind, FSettings);
+  FindBar.OnSearch := @FindSearch;
+  FindBar.OnExport := @FindExport;
+  LvFind := NewTree(TsFind, False);
+  LvFind.Tag := 1;
+  LvFind.Images := TreeImages;
+  AddCol(LvFind, _('Tên file'), 300, False);
+  AddCol(LvFind, _('Dung lượng'), 100, True);
+  AddCol(LvFind, _('Trên đĩa'), 96, True);
+  AddCol(LvFind, _('Sửa lần cuối'), 128, True);
+  AddCol(LvFind, _('Thư mục'), 420, False);
+  AddCol(LvFind, _('Thuộc tính'), 80, False);
+  LvFind.Header.SortColumn := 1;
+  LvFind.OnInitNode := @ListInitNode;
+  LvFind.OnGetText := @ListGetText;
+  LvFind.OnPaintText := @ListPaintText;
+  LvFind.OnGetImageIndex := @ListGetImage;
+  LvFind.OnCompareNodes := @ListCompare;
+  LvFind.OnGetHint := @TreeGetHint;
+  AttachColumnMenu(LvFind, 'find');
 
   // thẻ loại file
   LvTypes := NewTree(TsTypes, False);
@@ -1403,6 +1445,8 @@ var
   i: Integer;
 begin
   LvFiles.Clear;
+  LvFind.Clear;
+  FFindRefs := nil;
   LvTypes.Clear;
   LvAges.Clear;
   LvDenied.Clear;
@@ -1532,6 +1576,7 @@ begin
   // lưu lần quét này vào lịch sử (trên máy) để lần sau so sánh
   if FSettings.History and not FInfo.Partial and (FRoot.TotalFiles + FRoot.TotalDirs > 0) then
     SaveSnapshot(FRoot, FUnits, FInfo.ScanEnd);
+  RefreshTrend;
   DemoStep;
   if FInfo.Partial then
     LblStatus.Caption := Format(_('Đã dừng sau %s – số liệu chưa đầy đủ.'), [FmtDuration(FInfo.ScanMs)])
@@ -1664,6 +1709,12 @@ begin
     end;
   end
   else if d = 'units' then ShowPage(TsUnits)
+  else if d = 'findq' then
+  begin
+    ShowPage(TsFind);
+    FindBar.SetQueryText(GetEnvironmentVariable('TFA_FIND'));
+    FindRun(True);
+  end
   else if d = 'files' then ShowPage(TsFiles)
   else if d = 'types' then ShowPage(TsTypes)
   else if d = 'ages' then ShowPage(TsAges)
@@ -1787,6 +1838,8 @@ begin
   UpdateSideMap(2);
   UpdateSideMap(3);
   NavFind.SetBadge(TsFiles, FmtInt(Length(FTopRefs)), False);
+  if FFindActive then
+    FindRun(False);
   NavClass.SetBadge(TsDenied, FmtInt(FDenied.Count), FDenied.Count > 0);
   // còn thư mục không đọc được → báo ngay trên thẻ nhóm để không bị bỏ sót
   if FDenied.Count > 0 then
@@ -2359,8 +2412,12 @@ begin
     else
       HintText := d^.Dir.FullPath;
   end
-  else if Sender = LvFiles then
-    HintText := FTopRefs[d^.Idx].Dir.FilePath(FTopRefs[d^.Idx].Idx)
+  else if RefsOf(Sender) <> nil then
+  begin
+    if d^.Idx < Length(RefsOf(Sender)^) then
+      with RefsOf(Sender)^[d^.Idx] do
+        HintText := Dir.FilePath(Idx);
+  end
   else if (Sender = LvUnits) and (d^.Idx < Length(FUnits)) then
     HintText := FUnits[d^.Idx].Path;
 end;
@@ -2383,7 +2440,7 @@ begin
   begin
     t.Header.SortColumn := HitInfo.Column;
     // cột chữ: A→Z; cột số: lớn → nhỏ
-    if ((t = Tree) and (HitInfo.Column = 0)) or ((t = LvFiles) and (HitInfo.Column in [0, 4])) or
+    if ((t = Tree) and (HitInfo.Column = 0)) or (((t = LvFiles) or (t = LvFind)) and (HitInfo.Column in [0, 4, 5])) or
       ((t = LvTypes) and (HitInfo.Column in [0, 1])) or (t = LvDenied) or ((t = LvAges) and (HitInfo.Column = 0)) then
       t.Header.SortDirection := sdAscending
     else
@@ -4273,8 +4330,8 @@ begin
   d^.Idx := Node^.Index;
   d^.Kind := nkFile;
   d^.Dir := nil;
-  if (Sender = LvFiles) and (d^.Idx < Length(FTopRefs)) then
-    d^.Dir := FTopRefs[d^.Idx].Dir
+  if (RefsOf(Sender) <> nil) and (d^.Idx < Length(RefsOf(Sender)^)) then
+    d^.Dir := RefsOf(Sender)^[d^.Idx].Dir
   else if (Sender = LvDenied) and (d^.Idx < FDenied.Count) then
   begin
     d^.Kind := nkDir;
@@ -4297,17 +4354,18 @@ begin
   d := Sender.GetNodeData(Node);
   i := d^.Idx;
   CellText := '';
-  if Sender = LvFiles then
+  if RefsOf(Sender) <> nil then
   begin
-    if i >= Length(FTopRefs) then
+    if i >= Length(RefsOf(Sender)^) then
       Exit;
-    with FTopRefs[i].Dir.Files[FTopRefs[i].Idx] do
+    with RefsOf(Sender)^[i], Dir.Files[Idx] do
       case Column of
         0: CellText := Name;
         1: CellText := FmtSizeUi(Size);
         2: CellText := FmtSizeUi(Alloc);
         3: CellText := FmtDate(MTime);
-        4: CellText := FTopRefs[i].Dir.FullPath;
+        4: CellText := Dir.FullPath;
+        5: CellText := AttrLetters(Attr);
       end;
   end
   else if Sender = LvTypes then
@@ -4385,7 +4443,7 @@ procedure TMainForm.ListGetImage(Sender: TBaseVirtualTree; Node: PVirtualNode; K
 begin
   if (Column <> 0) or not (Kind in [ikNormal, ikSelected]) then
     Exit;
-  if Sender = LvFiles then
+  if RefsOf(Sender) <> nil then
     ImageIndex := imFile
   else if Sender = LvDenied then
     ImageIndex := imDenied
@@ -4402,20 +4460,23 @@ procedure TMainForm.ListCompare(Sender: TBaseVirtualTree; Node1, Node2: PVirtual
 var
   a, b: Integer;
   fa, fb: PFileItem;
+  refs: PFileRefArray;
 begin
   a := PNodeData(Sender.GetNodeData(Node1))^.Idx;
   b := PNodeData(Sender.GetNodeData(Node2))^.Idx;
   Result := 0;
-  if Sender = LvFiles then
+  if RefsOf(Sender) <> nil then
   begin
-    fa := @FTopRefs[a].Dir.Files[FTopRefs[a].Idx];
-    fb := @FTopRefs[b].Dir.Files[FTopRefs[b].Idx];
+    refs := RefsOf(Sender);
+    fa := @refs^[a].Dir.Files[refs^[a].Idx];
+    fb := @refs^[b].Dir.Files[refs^[b].Idx];
     case Column of
       0: Result := UTF8CompareText(fa^.Name, fb^.Name);
       1: Result := CmpI64(fa^.Size, fb^.Size);
       2: Result := CmpI64(fa^.Alloc, fb^.Alloc);
       3: Result := CmpDbl(fa^.MTime, fb^.MTime);
-      4: Result := UTF8CompareText(FTopRefs[a].Dir.FullPath, FTopRefs[b].Dir.FullPath);
+      4: Result := UTF8CompareText(refs^[a].Dir.FullPath, refs^[b].Dir.FullPath);
+      5: Result := CompareStr(AttrLetters(fa^.Attr), AttrLetters(fb^.Attr));
     end;
   end
   else if Sender = LvTypes then
@@ -4491,7 +4552,7 @@ var
   d: PNodeData;
 begin
   Result := nil;
-  if (Src <> Tree) and (Src <> LvFiles) and (Src <> LvDenied) and (Src <> LvUnits) then
+  if (Src <> Tree) and (RefsOf(Src) = nil) and (Src <> LvDenied) and (Src <> LvUnits) then
     Exit;
   nodes := Src.GetSortedSelection(True);
   if (Length(nodes) = 0) and (Focus <> nil) then
@@ -4506,11 +4567,11 @@ begin
     d := Src.GetNodeData(nodes[i]);
     if (d = nil) or (d^.Dir = nil) then
       Continue;
-    if Src = LvFiles then
+    if RefsOf(Src) <> nil then
     begin
       Result[n].Kind := nkFile;
-      Result[n].Dir := FTopRefs[d^.Idx].Dir;
-      Result[n].Idx := FTopRefs[d^.Idx].Idx;
+      Result[n].Dir := RefsOf(Src)^[d^.Idx].Dir;
+      Result[n].Idx := RefsOf(Src)^[d^.Idx].Idx;
     end
     else
     begin
@@ -4792,7 +4853,7 @@ begin
     if (Length(items) = 1) and (items[0].Kind = nkFile) then
       ShellOpen(items[0].Path);
   end
-  else if (t = LvFiles) or (t = LvDenied) then
+  else if (t = LvFiles) or (t = LvFind) or (t = LvDenied) then
   begin
     items := GatherSelection(t, t.FocusedNode);
     if Length(items) = 1 then
@@ -5291,6 +5352,96 @@ begin
   TsUnits.Caption := Format(_('Nhóm dữ liệu (%d)'), [Length(FUnits)]);
 end;
 
+function TMainForm.RefsOf(T: TBaseVirtualTree): PFileRefArray;
+begin
+  if T = nil then
+    Result := nil
+  else if T = LvFiles then
+    Result := @FTopRefs
+  else if T = LvFind then
+    Result := @FFindRefs
+  else
+    Result := nil;
+end;
+
+procedure TMainForm.FindRun(Tell: Boolean);
+var
+  q: TFindQuery;
+  err: string;
+  r: TFindResult;
+begin
+  LvFind.Clear;
+  FFindRefs := nil;
+  if not FindBar.Query(q, err) then
+  begin
+    FindBar.SetInfo(_('Điều kiện chưa đúng: ') + err, True);
+    Exit;
+  end;
+  if FRoot = nil then
+  begin
+    FindBar.SetInfo(_('Chưa có kết quả quét – chọn thư mục rồi bấm QUÉT trước.'), True);
+    Exit;
+  end;
+  if FindQueryIsEmpty(q) and Tell then
+  begin
+    FindBar.SetInfo(_('Chưa đặt điều kiện nào – nhập ít nhất một điều kiện (hoặc chọn bộ có sẵn).'), True);
+    Exit;
+  end;
+  Screen.Cursor := crHourGlass;
+  try
+    r := RunFind(FRoot, q, FInfo.ScanEnd);
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  FFindActive := True;
+  FFindText := FindQueryText(q);
+  FFindRefs := r.Refs;
+  LvFind.RootNodeCount := Length(FFindRefs);
+  LvFind.SortTree(LvFind.Header.SortColumn, LvFind.Header.SortDirection);
+  NavFind.SetBadge(TsFind, FmtInt(r.Count), False);
+  if r.Truncated then
+    FindBar.SetInfo(Format(_('%s file khớp (%s) – hiện %s file lớn nhất. Điều kiện: %s'), [FmtInt(r.Count), FmtSize(r.Size),
+      FmtInt(Length(r.Refs)), FFindText]), True)
+  else
+    FindBar.SetInfo(Format(_('%s file khớp · tổng %s · điều kiện: %s'), [FmtInt(r.Count), FmtSize(r.Size), FFindText]));
+end;
+
+procedure TMainForm.FindSearch(Sender: TObject);
+begin
+  FindRun(True);
+end;
+
+procedure TMainForm.FindExport(Sender: TObject);
+begin
+  if Length(FFindRefs) = 0 then
+  begin
+    FindBar.SetInfo(_('Chưa có kết quả để xuất – bấm TÌM trước.'), True);
+    Exit;
+  end;
+  ExportView(LvFind, 0);
+end;
+
+procedure TMainForm.TrendToggle(Sender: TObject);
+begin
+  TrendView.Height := TrendView.WantedHeight;
+  FSettings.SetVBool('trend.open', not TrendView.Collapsed);
+end;
+
+procedure TMainForm.RefreshTrend;
+var
+  t: TTrendInfo;
+begin
+  t := Default(TTrendInfo);
+  t.DaysToFull := -1;
+  if (FRoot <> nil) and FSettings.History and not FInfo.Partial then
+    t := LoadTrend(FRoot.FullPath, FInfo.ScanEnd, FRoot.TotalSize);
+  if not FSettings.History then
+    TrendView.SetInfo(t, _('đang tắt lưu lịch sử quét (Cài đặt) – bật lên để theo dõi tốc độ tăng.'))
+  else
+    TrendView.SetInfo(t);
+  TrendView.Height := TrendView.WantedHeight;
+end;
+
 procedure TMainForm.UnitProfChange(Sender: TObject);
 begin
   RefreshUnits;
@@ -5571,6 +5722,8 @@ begin
       T.Notes.Add(_('Thư mục: ') + FRoot.FullPath + ' · ' + _('quét lúc ') +
         FormatDateTime('dd/mm/yyyy hh:nn', FInfo.ScanEnd));
     end;
+    if (C = LvFind) and (FindBar <> nil) then
+      T.Notes.Add(_('Điều kiện: ') + FFindText);
     if (C = Tree) and ((FFilterPat <> '') or FHideEmpty) then
       T.Notes.Add(_('Đang lọc: ') + IfThen(FFilterPat <> '', FFilterPat, '') +
         IfThen(FHideEmpty, IfThen(FFilterPat <> '', ' · ') + _('ẩn thư mục rỗng'), ''));

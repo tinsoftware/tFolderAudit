@@ -30,7 +30,7 @@ type
     BtnNew, BtnDup, BtnDel, BtnSave, BtnCancel, BtnLogo: TTfaButton;
     EdName, EdTitle, EdOrg, EdAuthor, EdLogo: TEdit;
     MmNotes: TMemo;
-    ChkUnits, ChkUnitsRest, ChkUnitsNet, ChkCross, ChkCompare, ChkClean, ChkPerm: TCheckBox;
+    ChkUnits, ChkUnitsRest, ChkUnitsNet, ChkCross, ChkCompare, ChkTrend, ChkOwners, ChkClean, ChkPerm: TCheckBox;
     SpPermDepth: TSpinEdit;
     GrUnits: TStringGrid;
     BtnRowAdd, BtnRowDel, BtnPick, BtnHead, BtnStyle: TTfaButton;
@@ -280,6 +280,14 @@ begin
   ChkCompare := Chk(_('So sánh với lần quét trước'), x0, y);
   ChkCompare.Hint := _('Mỗi lần quét xong, tFolderAudit lưu một bản tóm tắt trên máy này để lần sau so sánh tăng / giảm.');
   ChkCompare.ShowHint := True;
+  Inc(y, S(26));
+  ChkTrend := Chk(_('Xu hướng dung lượng & dự báo đầy ổ'), x0, y);
+  ChkTrend.Hint := _('Biểu đồ dung lượng qua các lần quét (tối đa 180 ngày) và dự báo ngày ổ đĩa đầy theo tốc độ tăng.');
+  ChkTrend.ShowHint := True;
+  ChkOwners := Chk(_('Dung lượng theo chủ sở hữu (chậm)'), x2, y);
+  ChkOwners.Hint := _('Đọc chủ sở hữu (Owner) của TỪNG FILE – mỗi file một lần gọi API: thư mục lớn / ổ mạng có thể mất nhiều phút.') + LineEnding +
+    _('Báo cáo thêm bảng: chủ sở hữu · số file · dung lượng · tài khoản đã bị xoá. Chỉ đọc, không sửa gì.');
+  ChkOwners.ShowHint := True;
 
   // nhóm dữ liệu
   Inc(y, S(40));
@@ -618,6 +626,8 @@ begin
     ChkPerm.Checked := p.SecPerm;
     SpPermDepth.Value := p.PermDepth;   // ô số tự giới hạn 2..6
     ChkCompare.Checked := p.SecCompare;
+    ChkTrend.Checked := p.SecTrend;
+    ChkOwners.Checked := p.SecOwners;
     ChkClean.Checked := p.Clean;
     FHead := p.Head;
     map := ParseUnitSpec(p.Units);
@@ -691,6 +701,8 @@ begin
   p.SecPerm := ChkPerm.Checked;
   p.PermDepth := SpPermDepth.Value;
   p.SecCompare := ChkCompare.Checked;
+  p.SecTrend := ChkTrend.Checked;
+  p.SecOwners := ChkOwners.Checked;
   p.Clean := ChkClean.Checked;
   p.Subtitle := FHead.Subtitle;
   p.DocNo := FHead.DocNo;

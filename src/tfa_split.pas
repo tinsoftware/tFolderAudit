@@ -358,6 +358,9 @@ var
       Note(Format(_('Báo cáo riêng: %s (%d nhóm dữ liệu)'), [Part.Title, Part.Count]));
       Result := BuildReport(Root, pp, Info);
       Result.PartTitle := Part.Title;
+      Result.Trend.Has := False;   // xu hướng & chủ sở hữu chỉ có ở báo cáo tổng
+      Result.Owners.Has := False;
+      Result.OwnersPending := False;
       Cmp(Result, False);
     finally
       pp.Free;

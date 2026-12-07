@@ -42,6 +42,8 @@ type
     SplitOneFile: Boolean;  // khi tách: một file – tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau
     SecCross: Boolean;      // phân tích nhiều chiều: nhóm dữ liệu × loại file, nhóm dữ liệu × tuổi file
     SecCompare: Boolean;    // so sánh với lần quét trước (lịch sử lưu trên máy)
+    SecTrend: Boolean;      // xu hướng dung lượng + dự báo đầy ổ (lịch sử lưu trên máy)
+    SecOwners: Boolean;     // dung lượng theo chủ sở hữu file – đọc chủ sở hữu từng file (chậm), mặc định tắt
     SecPerm: Boolean;       // kết hợp dung lượng × phân quyền (đọc quyền tới PermDepth level – chỉ đọc)
     PermDepth: Integer;     // số level đọc quyền cho mục kết hợp (thư mục gốc = 1)
     PermProfile: string;    // hồ sơ phân quyền dùng cho mục kết hợp ('' = hồ sơ đang chọn ở thẻ Phân quyền)
@@ -240,6 +242,8 @@ begin
   SecUnits := False;
   SecCross := False;
   SecCompare := True;
+  SecTrend := True;
+  SecOwners := False;
   Clean := False;
   Units := '*';
   UnitsRest := True;
@@ -285,6 +289,8 @@ begin
   SecUnits := Src.SecUnits;
   SecCross := Src.SecCross;
   SecCompare := Src.SecCompare;
+  SecTrend := Src.SecTrend;
+  SecOwners := Src.SecOwners;
   Clean := Src.Clean;
   Subtitle := Src.Subtitle;
   DocNo := Src.DocNo;
@@ -340,6 +346,8 @@ begin
   SecUnits := Ini.ReadBool(Sec, 'SecUnits', SecUnits);
   SecCross := Ini.ReadBool(Sec, 'SecCross', SecCross or SecUnits);   // hồ sơ cũ có nhóm dữ liệu → bật sẵn
   SecCompare := Ini.ReadBool(Sec, 'SecCompare', SecCompare);
+  SecTrend := Ini.ReadBool(Sec, 'SecTrend', SecTrend);
+  SecOwners := Ini.ReadBool(Sec, 'SecOwners', SecOwners);
   Clean := Ini.ReadBool(Sec, 'Clean', Clean);
   Subtitle := Ini.ReadString(Sec, 'Subtitle', '');
   DocNo := Ini.ReadString(Sec, 'DocNo', '');
@@ -401,6 +409,8 @@ begin
   Ini.WriteBool(Sec, 'SecUnits', SecUnits);
   Ini.WriteBool(Sec, 'SecCross', SecCross);
   Ini.WriteBool(Sec, 'SecCompare', SecCompare);
+  Ini.WriteBool(Sec, 'SecTrend', SecTrend);
+  Ini.WriteBool(Sec, 'SecOwners', SecOwners);
   Ini.WriteBool(Sec, 'Clean', Clean);
   Ini.WriteString(Sec, 'Subtitle', Subtitle);
   Ini.WriteString(Sec, 'DocNo', DocNo);
