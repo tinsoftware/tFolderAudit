@@ -127,4 +127,4 @@
   (`[view] upd.auto / upd.last / upd.skip`), tải `tFolderAudit-win64.zip` + `.sha256`, so SHA-256 (`tfa_sha256`), đổi exe cũ thành `*.old`
   (lần mở sau tự xoá), chép file mới. Tự kiểm tra: tải ở nền (`TInstallThread`), chờ hết quét (`UpdTimerTick`),
   đếm ngược 10 giây (`ShowRestartCountdown`) rồi `RestartApp`. `TFA_NO_UPDATE=1` hoặc `TFA_DEMO` tắt tự kiểm tra.
-
+- **Giai đoạn 7 (mở rộng, Pro thử nghiệm)**: quyết định & thứ tự làm ở `docs/gd7-mo-rong.md`. Pro: `src/tfa_pro.pas` (`ProAllowed`, nhãn *PRO · thử nghiệm*). Thẻ con: `src/tfa_subnav.pas` (Phân loại file, Tìm file, Công cụ – dọc); mở thẻ bằng `ShowPage`, kiểm tra bằng `IsShown`, thẻ đang xem `CurPage` / `CurPageCaption` (tfa_main).

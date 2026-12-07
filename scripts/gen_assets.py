@@ -25,11 +25,13 @@ ICONS = {
           'folder-cog folder-x building-2 network pencil plus image save users palette git-compare table-2 tags user-search a-large-small folder-plus history ellipsis list-checks languages arrow-up-down archive link undo-2 octagon-alert '
           'copy-plus circle-help file-spreadsheet arrow-up arrow-down arrow-up-to-line arrow-down-to-line arrow-left arrow-right '
           'arrow-left-to-line arrow-right-to-line user-x user-check chevrons-down-up rotate-ccw usb disc server '
-          'layout-dashboard house panel-right panel-bottom chevrons-up-down sliders-horizontal search ban funnel'),
+          'layout-dashboard house panel-right panel-bottom chevrons-up-down sliders-horizontal search ban funnel '
+          'file-search wrench folder-sync workflow badge-check'),
     'G': 'folder folder-open',
     'R': 'trash-2 folder-lock triangle-alert archive link octagon-alert folder-x',
     'M': 'file folder-symlink hard-drive folder',
-    'B': 'hard-drive',
+    # B: thẻ con đang chọn (thanh thẻ con ngang / dọc)
+    'B': 'hard-drive chart-pie calendar-clock triangle-alert file-search files copy folder-plus folder-sync workflow git-compare',
     'E': 'folder-plus',
 }
 

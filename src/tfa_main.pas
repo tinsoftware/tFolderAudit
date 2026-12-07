@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -70,7 +70,11 @@ type
     LblSum, LblSum2: TLabel;
     Usage: TTfaUsageBar;
     Pages: TPageControl;
-    TsTree, TsUnits, TsFiles, TsTypes, TsAges, TsDenied, TsDup, TsPerm, TsSec, TsVol, TsMk: TTabSheet;
+    TsTree, TsUnits, TsPerm, TsSec, TsVol: TTabSheet;
+    // thẻ nhóm: Phân loại file · Tìm file · Công cụ (thẻ con là TPanel trong TTfaSubNav)
+    TsGrpClass, TsGrpFind, TsTools: TTabSheet;
+    NavClass, NavFind, NavTools: TTfaSubNav;
+    TsTypes, TsAges, TsDenied, TsFiles, TsDup, TsMk: TPanel;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
     MkPanel: TMkPanel;
@@ -220,6 +224,12 @@ type
     function VolPath: string;
     procedure DupModelChanged(Sender: TObject);
     procedure PagesChange(Sender: TObject);
+    { thẻ chính hoặc thẻ con (trong Phân loại file / Tìm file / Công cụ) }
+    function NavOf(P: TWinControl): TTfaSubNav;
+    procedure ShowPage(P: TWinControl);
+    function IsShown(P: TWinControl): Boolean;
+    function CurPage: TWinControl;
+    function CurPageCaption: string;
     procedure PromoShowClick(Sender: TObject);
     procedure UpdateAdminButton;
     // quét
@@ -526,6 +536,8 @@ begin
   AddIconToList(TabImages, 'folder-plus', 'D');    // 8 tạo thư mục
   AddIconToList(TabImages, 'shield-alert', 'D');   // 9 bảo mật
   AddIconToList(TabImages, 'hard-drive', 'D');     // 10 ổ đĩa & chia sẻ
+  AddIconToList(TabImages, 'file-search', 'D');    // 11 tìm file
+  AddIconToList(TabImages, 'wrench', 'D');         // 12 công cụ
 
   // ---------- thanh đầu ----------
   Header := TTfaHeader.Create(Self);
@@ -774,21 +786,24 @@ begin
   TsUnits := Pages.AddTabSheet;
   TsUnits.Caption := _('Nhóm dữ liệu');
   TsUnits.ImageIndex := 7;
-  TsTypes := Pages.AddTabSheet;
-  TsTypes.Caption := _('Theo loại file');
-  TsTypes.ImageIndex := 2;
-  TsAges := Pages.AddTabSheet;
-  TsAges.Caption := _('Theo tuổi file');
-  TsAges.ImageIndex := 3;
-  TsFiles := Pages.AddTabSheet;
-  TsFiles.Caption := _('File lớn nhất');
-  TsFiles.ImageIndex := 1;
-  TsDup := Pages.AddTabSheet;
-  TsDup.Caption := _('Trùng lặp');
-  TsDup.ImageIndex := 6;
-  TsDenied := Pages.AddTabSheet;
-  TsDenied.Caption := _('Không đọc được');
-  TsDenied.ImageIndex := 4;
+  // Phân loại file › Theo loại · Theo tuổi · Không đọc được
+  TsGrpClass := Pages.AddTabSheet;
+  TsGrpClass.Caption := _('Phân loại file');
+  TsGrpClass.ImageIndex := 2;
+  NavClass := TTfaSubNav.CreateNav(Self, TsGrpClass, False);
+  NavClass.OnChange := @PagesChange;
+  TsTypes := NavClass.AddPage(_('Theo loại file'), 'chart-pie');
+  TsAges := NavClass.AddPage(_('Theo tuổi file'), 'calendar-clock');
+  TsDenied := NavClass.AddPage(_('Không đọc được'), 'triangle-alert');
+  NavClass.SetHint(TsDenied, _('Thư mục / file không đọc được khi quét (thiếu quyền, lỗi)'));
+  // Tìm file › File lớn nhất · Trùng lặp
+  TsGrpFind := Pages.AddTabSheet;
+  TsGrpFind.Caption := _('Tìm file');
+  TsGrpFind.ImageIndex := 11;
+  NavFind := TTfaSubNav.CreateNav(Self, TsGrpFind, False);
+  NavFind.OnChange := @PagesChange;
+  TsFiles := NavFind.AddPage(_('File lớn nhất'), 'files');
+  TsDup := NavFind.AddPage(_('Trùng lặp'), 'copy');
   TsPerm := Pages.AddTabSheet;
   TsPerm.Caption := _('Phân quyền');
   TsPerm.ImageIndex := 5;
@@ -798,9 +813,13 @@ begin
   TsVol := Pages.AddTabSheet;
   TsVol.Caption := _('Ổ đĩa && chia sẻ');
   TsVol.ImageIndex := 10;
-  TsMk := Pages.AddTabSheet;
-  TsMk.Caption := _('Tạo thư mục');
-  TsMk.ImageIndex := 8;
+  // Công cụ (thao tác trên thư mục, không phải kiểm kê) – thẻ con dọc
+  TsTools := Pages.AddTabSheet;
+  TsTools.Caption := _('Công cụ');
+  TsTools.ImageIndex := 12;
+  NavTools := TTfaSubNav.CreateNav(Self, TsTools, True);
+  NavTools.OnChange := @PagesChange;
+  TsMk := NavTools.AddPage(_('Tạo thư mục'), 'folder-plus');
 
   // thẻ cây
   TreeBar := TPanel.Create(Self);
@@ -1013,7 +1032,7 @@ begin
   SecPanel := TSecPanel.CreatePanel(Self, TsSec, FSettings, @DupRoot);
   VolPanel := TVolPanel.CreatePanel(Self, TsVol, FSettings, @VolPath);
 
-  Pages.ActivePage := TsTree;
+  ShowPage(TsTree);
 
   Timer := TTimer.Create(Self);
   Timer.Interval := 150;
@@ -1605,10 +1624,10 @@ begin
     for k := 0 to 1 do
     begin
       if k = 1 then
-        Pages.ActivePage := TsTypes;
-      vt := TableFromControl(FindTableIn(Pages.ActivePage, nil));
+        ShowPage(TsTypes);
+      vt := TableFromControl(FindTableIn(CurPage, nil));
       try
-        vt.Title := Pages.ActivePage.Caption;
+        vt.Title := CurPageCaption;
         vt.RootPath := FRoot.FullPath;
         vt.Notes.Add(_('Thư mục: ') + FRoot.FullPath);
         WriteTableCsv(vt, r + 'view' + IntToStr(k) + '.csv', ';');
@@ -1644,14 +1663,14 @@ begin
       end;
     end;
   end
-  else if d = 'units' then Pages.ActivePage := TsUnits
-  else if d = 'files' then Pages.ActivePage := TsFiles
-  else if d = 'types' then Pages.ActivePage := TsTypes
-  else if d = 'ages' then Pages.ActivePage := TsAges
-  else if d = 'denied' then Pages.ActivePage := TsDenied
+  else if d = 'units' then ShowPage(TsUnits)
+  else if d = 'files' then ShowPage(TsFiles)
+  else if d = 'types' then ShowPage(TsTypes)
+  else if d = 'ages' then ShowPage(TsAges)
+  else if d = 'denied' then ShowPage(TsDenied)
   else if (d = 'dup') or (d = 'dupwarn') then
   begin
-    Pages.ActivePage := TsDup;
+    ShowPage(TsDup);
     DupPanel.Run;
     if d = 'dupwarn' then
     begin
@@ -1661,26 +1680,26 @@ begin
   end
   else if (d = 'perm') or (d = 'permexport') then
   begin
-    Pages.ActivePage := TsPerm;
+    ShowPage(TsPerm);
     PermPanel.Run;
   end
   else if (d = 'security') or (d = 'securitydeep') then
   begin
-    Pages.ActivePage := TsSec;
+    ShowPage(TsSec);
     SecPanel.Activated;
     if d = 'securitydeep' then
       SecPanel.RunDeep;
   end
   else if (d = 'volume') or (d = 'volopen') then
   begin
-    Pages.ActivePage := TsVol;
+    ShowPage(TsVol);
     VolPanel.Activated;
     if d = 'volopen' then
       VolPanel.ShowOpenTab;
   end
   else if d = 'mkdir' then
   begin
-    Pages.ActivePage := TsMk;
+    ShowPage(TsMk);
     MkPanel.Activated;
   end
   else if (d = 'export') or (d = 'exportsplit') or (d = 'exportbook') then BtnExportClick(nil)
@@ -1767,8 +1786,13 @@ begin
   UpdateSideMap(1);
   UpdateSideMap(2);
   UpdateSideMap(3);
-  TsFiles.Caption := Format(_('File lớn nhất (%s)'), [FmtInt(Length(FTopRefs))]);
-  TsDenied.Caption := Format(_('Không đọc được (%s)'), [FmtInt(FDenied.Count)]);
+  NavFind.SetBadge(TsFiles, FmtInt(Length(FTopRefs)), False);
+  NavClass.SetBadge(TsDenied, FmtInt(FDenied.Count), FDenied.Count > 0);
+  // còn thư mục không đọc được → báo ngay trên thẻ nhóm để không bị bỏ sót
+  if FDenied.Count > 0 then
+    TsGrpClass.Caption := Format(_('Phân loại file (%s ⚠)'), [FmtInt(FDenied.Count)])
+  else
+    TsGrpClass.Caption := _('Phân loại file');
   RefreshUnits;
   if DupPanel <> nil then
     DupPanel.ModelRefreshed;
@@ -1806,13 +1830,79 @@ begin
   Result := FUnits;
 end;
 
+function TMainForm.NavOf(P: TWinControl): TTfaSubNav;
+begin
+  Result := nil;
+  if (NavClass <> nil) and NavClass.HasPage(P) then
+    Result := NavClass
+  else if (NavFind <> nil) and NavFind.HasPage(P) then
+    Result := NavFind
+  else if (NavTools <> nil) and NavTools.HasPage(P) then
+    Result := NavTools;
+end;
+
+procedure TMainForm.ShowPage(P: TWinControl);
+var
+  nav: TTfaSubNav;
+begin
+  if P is TTabSheet then
+  begin
+    Pages.ActivePage := TTabSheet(P);
+    PagesChange(nil);
+    Exit;
+  end;
+  nav := NavOf(P);
+  if nav = nil then
+    Exit;
+  Pages.ActivePage := TTabSheet(nav.Parent);
+  nav.ActivePage := TPanel(P);
+  PagesChange(nil);
+end;
+
+function TMainForm.IsShown(P: TWinControl): Boolean;
+var
+  nav: TTfaSubNav;
+begin
+  if P is TTabSheet then
+    Exit(Pages.ActivePage = P);
+  nav := NavOf(P);
+  Result := (nav <> nil) and (Pages.ActivePage = nav.Parent) and (nav.ActivePage = P);
+end;
+
+function TMainForm.CurPage: TWinControl;
+var
+  i: Integer;
+begin
+  Result := Pages.ActivePage;
+  if Result = nil then
+    Exit;
+  for i := 0 to Pages.ActivePage.ControlCount - 1 do
+    if Pages.ActivePage.Controls[i] is TTfaSubNav then
+      Exit(TTfaSubNav(Pages.ActivePage.Controls[i]).ActivePage);
+end;
+
+function TMainForm.CurPageCaption: string;
+var
+  p: TWinControl;
+  nav: TTfaSubNav;
+begin
+  p := CurPage;
+  nav := NavOf(p);
+  if nav <> nil then
+    Result := nav.GetCaption(TPanel(p))
+  else if p <> nil then
+    Result := StringReplace(TTabSheet(p).Caption, '&&', '&', [rfReplaceAll])
+  else
+    Result := '';
+end;
+
 procedure TMainForm.PagesChange(Sender: TObject);
 begin
-  if (MkPanel <> nil) and (Pages.ActivePage = TsMk) then
+  if (MkPanel <> nil) and IsShown(TsMk) then
     MkPanel.Activated;
-  if (SecPanel <> nil) and (Pages.ActivePage = TsSec) then
+  if (SecPanel <> nil) and IsShown(TsSec) then
     SecPanel.Activated;
-  if (VolPanel <> nil) and (Pages.ActivePage = TsVol) then
+  if (VolPanel <> nil) and IsShown(TsVol) then
     VolPanel.Activated;   // lập lại xem trước (ổ có thể vừa thay đổi)
 end;
 
@@ -5421,7 +5511,7 @@ begin
     FullReport;
     Exit;
   end;
-  tab := Pages.ActivePage.Caption;
+  tab := CurPageCaption;
   if Pos(' (', tab) > 0 then
     tab := Copy(tab, 1, Pos(' (', tab) - 1);
   ExportMenu.Items.Clear;
@@ -5457,8 +5547,8 @@ var
   sep: Char;
 begin
   if C = nil then
-    C := FindTableIn(Pages.ActivePage, ActiveControl);
-  tab := Pages.ActivePage.Caption;
+    C := FindTableIn(CurPage, ActiveControl);
+  tab := CurPageCaption;
   if Pos(' (', tab) > 0 then
     tab := Copy(tab, 1, Pos(' (', tab) - 1);
   if C = nil then

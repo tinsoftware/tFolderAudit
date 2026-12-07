@@ -1,0 +1,33 @@
+# Giai đoạn 7 – Mở rộng: xu hướng, tìm file, công cụ thư mục, nguồn quét, Pro
+
+Người dùng chốt ngày 07/12/2026. Làm theo thứ tự 7a → 7g; mỗi phần commit + CI riêng, chỉ phát hành khi được yêu cầu.
+
+## Pro (thử nghiệm)
+- Phương án A: giai đoạn thử nghiệm **mọi người dùng được**, gắn nhãn **PRO · thử nghiệm**; cổng khoá để sẵn
+  (`src/tfa_pro.pas`: `ProAllowed`, `PRO_TRIAL_OPEN`, `ProUnlocked` – sau này kiểm tra mã kích hoạt).
+- Thuộc Pro: gửi báo cáo qua email + cảnh báo ngưỡng · quét nhiều nguồn · danh mục SHA-256 (+ kiểm tra theo danh mục) ·
+  nguồn OneDrive / SharePoint · Sao chép: lập lịch, đồng bộ một chiều, xác minh SHA-256 · Sắp xếp: theo dõi thư mục, theo lịch ·
+  So sánh: theo nội dung, so quyền NTFS.
+- Miễn phí: xu hướng dung lượng + dự báo đầy ổ · tìm file theo điều kiện · dung lượng theo chủ sở hữu · FTP / SFTP ·
+  sao chép / sắp xếp / so sánh chạy tay cơ bản · sơ đồ cây thư mục.
+
+## Bố cục thẻ (đã làm ở 7a)
+Cây thư mục · Nhóm dữ liệu · **Phân loại file** (Theo loại · Theo tuổi · Không đọc được) · **Tìm file** (Theo điều kiện ·
+File lớn nhất · Trùng lặp) · Phân quyền · Bảo mật · Ổ đĩa & chia sẻ · **Công cụ** (thẻ con dọc: Tạo thư mục · Sao chép &
+di chuyển hàng loạt · Sắp xếp file theo quy tắc · So sánh thư mục). Thẻ con: `src/tfa_subnav.pas`.
+Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ liệu – luôn có chạy thử, hỏi lại, nhật ký, hoàn tác khi có thể.
+
+## Từng mục
+| Mục | Đặt ở | Ghi chú |
+|---|---|---|
+| Xu hướng dung lượng + dự báo đầy ổ | thẻ Nhóm dữ liệu + phần báo cáo | từ lịch sử quét (`history\`) |
+| Tìm file theo điều kiện | Tìm file › Theo điều kiện | dung lượng, tuổi, đuôi, tên, đường dẫn, thuộc tính; lưu bộ điều kiện; xuất; `--find` |
+| Dung lượng theo chủ sở hữu | phần chọn thêm khi xuất báo cáo dung lượng | đọc chủ sở hữu từng file – cảnh báo chậm, mặc định tắt |
+| Danh mục SHA-256 (Pro) | phần chọn thêm khi xuất báo cáo; *kiểm tra theo danh mục* ở Công cụ › So sánh thư mục | cảnh báo chậm; CSV + `.sha256` + trang tóm tắt PDF |
+| Email + cảnh báo ngưỡng (Pro) | Cài đặt › Email; `--mail` | SMTP, mật khẩu DPAPI; M365 gửi qua Graph khi đã kết nối |
+| Quét nhiều nguồn (Pro) | nút Nguồn quét ▾ › Bộ nguồn quét…; `--sources` | báo cáo tổng + từng nguồn |
+| FTP / SFTP | nút Nguồn quét ▾ | FTP: WinINet; SFTP: libssh2.dll |
+| OneDrive / SharePoint (Pro) | nút Nguồn quét ▾ | Microsoft Graph, chỉ đọc; đăng nhập **2 cách**: app dùng chung của tinsoftware + Client ID riêng của khách (phát hành trước cách Client ID riêng) |
+| Sao chép & di chuyển hàng loạt | Công cụ | hàng đợi, chép / dời / đồng bộ một chiều (file thừa → Thùng rác / cách ly, chỉ sau chạy thử), trùng tên, lọc, giữ thuộc tính / ACL, xác minh, tiếp tục khi ngắt, lưu tác vụ, lập lịch; Windows dùng robocopy |
+| Sắp xếp file theo quy tắc | Công cụ | NẾU – VÀ / HOẶC – THÌ; chạy tay / theo lịch / theo dõi thư mục (chạy nền ở khay hệ thống, tuỳ chọn khởi động cùng Windows) |
+| So sánh thư mục | Công cụ | A ↔ B theo tên + dung lượng + ngày / nội dung; so quyền NTFS; so với danh mục SHA-256; chép phần thiếu |
