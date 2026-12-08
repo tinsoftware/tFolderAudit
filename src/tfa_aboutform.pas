@@ -13,16 +13,18 @@ procedure ShowAbout(AOwner: TComponent; ASettings: TObject = nil);
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n, tfa_updateform, tfa_cliguide;
+  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n, tfa_updateform, tfa_cliguide, tfa_license, tfa_proform;
 
 type
   TAboutForm = class(TForm)
   private
+    FProLbl: TLabel;
     procedure LinkClick(Sender: TObject);
     procedure MailClick(Sender: TObject);
     procedure CloseClick(Sender: TObject);
     procedure UpdClick(Sender: TObject);
     procedure GuideClick(Sender: TObject);
+    procedure ProClick(Sender: TObject);
   public
     Settings: TAppSettings;
     constructor CreateDlg(AOwner: TComponent);
@@ -68,7 +70,7 @@ end;
 constructor TAboutForm.CreateDlg(AOwner: TComponent);
 var
   hd: TTfaHeader;
-  y, w: Integer;
+  x, y, w: Integer;
   btn: TTfaButton;
 
   function L(const Cap: string; Bold: Boolean; Clr: TColor; H: Integer): TLabel;
@@ -108,6 +110,9 @@ begin
   hd.Height := S(60);
   y := S(76);
   L(_('Phiên bản ') + AppVersion + ' · ' + OSDescription, True, ClrInk, S(20));
+  FProLbl := L(ProStatusText, True, IfThen(ProState = psLicensed, ClrOk, IfThen(ProState = psTrial, ClrPrimary, ClrDanger)), S(20));
+  FProLbl.Cursor := crHandPoint;
+  FProLbl.OnClick := @ProClick;
   L(_('Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. ') +
     _('Phân quyền NTFS & Active Directory: giai đoạn 2.'), False, ClrText, S(36));
   L(_('Phát triển bởi ') + Developer, True, ClrInk, S(20));
@@ -143,6 +148,14 @@ begin
   btn.FitWidth;
   btn.SetBounds(S(24), y, btn.Width, S(36));
   btn.OnClick := @UpdClick;
+  x := btn.BoundsRect.Right + S(8);
+  btn := TTfaButton.Create(Self);
+  btn.Parent := Self;
+  btn.Caption := _('Kích hoạt Pro');
+  btn.Icon := 'key';
+  btn.FitWidth;
+  btn.SetBounds(x, y, btn.Width, S(36));
+  btn.OnClick := @ProClick;
   btn := TTfaButton.Create(Self);
   btn.Parent := Self;
   btn.Kind := bkPrimary;
@@ -167,6 +180,13 @@ procedure TAboutForm.UpdClick(Sender: TObject);
 begin
   if Settings <> nil then
     CheckForUpdatesNow(Self, Settings);
+end;
+
+procedure TAboutForm.ProClick(Sender: TObject);
+begin
+  ShowProActivate(Self);
+  FProLbl.Caption := ProStatusText;
+  FProLbl.Font.Color := IfThen(ProState = psLicensed, ClrOk, IfThen(ProState = psTrial, ClrPrimary, ClrDanger));
 end;
 
 procedure TAboutForm.GuideClick(Sender: TObject);

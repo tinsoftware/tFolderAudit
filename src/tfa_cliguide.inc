@@ -29,8 +29,8 @@ const
     'ng lượng &amp; xuất báo cáo</a> <a href="#m3">3. Tìm file theo điều kiện</a> <a href="#m4">4. File trùng lặp</a> <a href="#m5">5. Bảo mật &amp; tuân thủ (chỉ đọc)</a> <a hr' +
     'ef="#m6">6. Ma trận phân quyền (chỉ đọc)</a> <a href="#m7">7. Quét nhiều nguồn (PRO)</a> <a href="#m8">8. Email &amp; cảnh báo theo ngưỡng (PRO)</a> <a href="#m9">9. Nguồn quét' +
     ' từ xa – FTP / SFTP / OneDrive / SharePoint (BẢN THỬ NGHIỆM)</a> <a href="#m10">10. Công cụ thay đổi dữ liệu – luôn chạy thử trước</a> <a href="#m11">11. Chạy theo lị' +
-    'ch</a> <a href="#m12">12. Cập nhật</a> <a href="#m13">13. Docker</a> <a href="#m14">14. Biến môi trường</a> <a href="#m15">15. Công thức hay dùng</a></nav><main><h1>Hướng dẫn sử d' +
-    'ụng dòng lệnh – tFolderAudit</h1>' + #10 +
+    'ch</a> <a href="#m12">12. Kích hoạt Pro</a> <a href="#m13">13. Cập nhật</a> <a href="#m14">14. Docker</a> <a href="#m15">15. Biến môi trường</a> <a href="#m16">16. Công thức hay dùng<' +
+    '/a></nav><main><h1>Hướng dẫn sử dụng dòng lệnh – tFolderAudit</h1>' + #10 +
     '<p>Bản dòng lệnh làm được gần hết việc của giao diện: quét dung lượng, xuất báo cáo, kiểm tra phân quyền, bảo mật, file trùng lặp, gửi email, và các công c' +
     'ụ thư mục. Dùng để <b>chạy theo lịch</b> (Task Scheduler, cron), chạy trên <b>máy chủ / NAS không có màn hình</b>, hoặc gọi từ <b>script</b> (PowerShell, batch, bash).</p>' + #10 +
     '<p>Xem nhanh mọi tham số: <code class="s">tFolderAudit-cli.exe --help</code>. Tài liệu này giải thích theo từng việc, kèm ví dụ.</p>' + #10 +
@@ -39,7 +39,7 @@ const
     '<table><tr><th>Máy</th><th>Lệnh</th><th>Ghi chú</th></tr><tr><td>Windows</td><td><code class="s">tFolderAudit-cli.exe</code></td><td>nằm cạnh <code class="s">tFolderAudit.exe</code> trong gói' +
     ' portable – <b>nên dùng trong script</b>: chờ chạy xong và trả mã thoát</td></tr><tr><td>Windows</td><td><code class="s">tFolderAudit.exe --scan …</code></td><td>cũng chạy được, ' +
     'nhưng là chương trình giao diện nên script không chờ / không đọc được mã thoát</td></tr><tr><td>Linux / NAS (gói SPK)</td><td><code class="s">tfolderaudit</code></td><td></td></t' +
-    'r><tr><td>Docker</td><td><code class="s">docker run --rm … tfolderaudit &lt;tham số&gt;</code></td><td>xem mục 13</td></tr></table>' + #10 +
+    'r><tr><td>Docker</td><td><code class="s">docker run --rm … tfolderaudit &lt;tham số&gt;</code></td><td>xem mục 14</td></tr></table>' + #10 +
     '<p>Trên Windows nên <b>chạy với quyền quản trị</b> (<i>Run as administrator</i>) khi quét ổ / chia sẻ của cả công ty: app bật quyền sao lưu (<i>Backup privilege</i>) để ' +
     'đọc được cả thư mục bị chặn quyền – vẫn <b>chỉ đọc</b>, không đổi quyền.</p>' + #10 +
     '<h3>Quy tắc chung</h3>' + #10 +
@@ -220,12 +220,31 @@ const
     '<p>Đặt lịch, chọn thư mục, email trên trình duyệt. Biến môi trường: <code class="s">TFA_PORT</code>, <code class="s">TFA_DATA</code> (nhiều vùng cách <code class="s">;</code>),' +
     ' <code class="s">TFA_REPORTS</code>, <code class="s">TFA_CONFIG</code>, <code class="s">TFA_PASSWORD</code> (mật khẩu quản trị ban đầu). Chi tiết: <code class="s">docs/gd6-nas.md</code>.<' +
     '/p>' + #10 +
-    '<h2 id="m12">12. Cập nhật</h2>' + #10 +
+    '<h2 id="m12">12. Kích hoạt Pro</h2>' + #10 +
+    '<p>Các tính năng <b>PRO</b> (email &amp; cảnh báo, quét nhiều nguồn, danh mục SHA-256, OneDrive / SharePoint, lập lịch / đồng bộ / xác minh khi sao chép, theo dõi thư mục, ' +
+    'so sánh theo nội dung / quyền) được <b>dùng thử 30 ngày</b> từ lần chạy đầu. Sau đó cần mã kích hoạt; phần miễn phí vẫn dùng bình thường. Khi tính năng PRO ' +
+    'đang khoá, lệnh trả mã thoát <b>2</b>.</p>' + #10 +
+    '<pre><code>rem xem tình trạng + mã máy (mã thoát 0 = Pro đang mở, 2 = đang khoá)' + #10 +
+    'tFolderAudit-cli.exe --license' + #10 +
+    '' + #10 +
+    'rem kích hoạt online bằng mã ngắn (cần Internet – máy chủ đếm số máy)' + #10 +
+    'tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR' + #10 +
+    '' + #10 +
+    'rem kích hoạt offline bằng mã dài / file .lic (máy không ra Internet)' + #10 +
+    'tFolderAudit-cli.exe --activate &quot;D:	FolderAudit.lic&quot;' + #10 +
+    '' + #10 +
+    'rem gỡ mã khỏi máy này (mã online: trả lại 1 chỗ máy để dùng ở máy khác)' + #10 +
+    'tFolderAudit-cli.exe --deactivate</code></pre>' + #10 +
+    '<ul><li>Mã <b>vĩnh viễn</b>: dùng mãi; được cập nhật bản mới tới <i>hạn cập nhật</i> – bản phát hành sau hạn đó khoá PRO (bản cũ vẫn dùng).</li><li>Mã <b>th' +
+    'eo năm</b>: hết hạn thì tính năng PRO khoá lại cho tới khi gia hạn.</li><li>Docker / NAS: đặt <code class="s">TFA_LICENSE</code> = mã dài hoặc đường dẫn file <code class="s' +
+    '">.lic</code> (gắn file vào container), hoặc nhập ở giao diện web › Cài đặt › Kích hoạt Pro.</li><li>Kích hoạt online gửi lên máy chủ tinsoftware: mã ngắn, <b>mã má' +
+    'y</b> (mã băm, không lộ thông tin phần cứng), tên máy, số phiên bản – không gửi gì về dữ liệu đã quét.</li></ul>' + #10 +
+    '<h2 id="m13">13. Cập nhật</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --check-update' + #10 +
     'tFolderAudit-cli.exe --update</code></pre>' + #10 +
     '<p><code class="s">--check-update</code> trả mã thoát <b>10</b> khi có bản mới · <code class="s">--update</code> (Windows) tải, kiểm tra SHA-256 và thay file cạnh exe · <code class="' +
     's">--force</code> cài lại · <code class="s">--source 1|2|3</code> chỉ hỏi một nguồn.</p>' + #10 +
-    '<h2 id="m13">13. Docker</h2>' + #10 +
+    '<h2 id="m14">14. Docker</h2>' + #10 +
     '<pre><code># một lần quét, báo cáo ghi vào ./reports' + #10 +
     'docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
     '  --scan /data --html /reports/data.html --csv /reports/data.csv' + #10 +
@@ -236,13 +255,14 @@ const
     '  -e TFA_SMTP_USER=baocao@congty.vn -e TFA_SMTP_PASSWORD=... -e TFA_SMTP_TO=it@congty.vn \' + #10 +
     '  tfolderaudit --scan /data --pdf /reports/data.pdf --mail always</code></pre>' + #10 +
     '<p>Gắn thư mục dữ liệu ở chế độ chỉ đọc (<code class="s">:ro</code>) khi chỉ kiểm kê.</p>' + #10 +
-    '<h2 id="m14">14. Biến môi trường</h2>' + #10 +
+    '<h2 id="m15">15. Biến môi trường</h2>' + #10 +
     '<table><tr><th>Biến</th><th>Tác dụng</th></tr><tr><td><code class="s">TFA_LANG</code></td><td><code class="s">vi</code> / <code class="s">en</code></td></tr><tr><td><code class="s">TFA_CONFIG</co' +
     'de></td><td>thư mục cấu hình cố định</td></tr><tr><td><code class="s">TFA_PORT</code>, <code class="s">TFA_DATA</code>, <code class="s">TFA_REPORTS</code>, <code class="s">TFA_PASSWORD</cod' +
     'e></td><td>bản máy chủ</td></tr><tr><td><code class="s">TFA_SMTP_HOST</code> … <code class="s">TFA_SMTP_TO</code></td><td>ghi đè cấu hình email (mục 8)</td></tr><tr><td><code class="s">T' +
     'FA_EXPERIMENTAL=1</code></td><td>bật tính năng thử nghiệm (nguồn quét từ xa)</td></tr><tr><td><code class="s">TFA_REMOTE_PASSWORD</code></td><td>mật khẩu cho <code class="s">--remote-' +
-    'save</code></td></tr></table>' + #10 +
-    '<h2 id="m15">15. Công thức hay dùng</h2>' + #10 +
+    'save</code></td></tr><tr><td><code class="s">TFA_LICENSE</code></td><td>mã kích hoạt Pro (mã dài hoặc đường dẫn file <code class="s">.lic</code>) – tiện cho Docker / NAS</td></tr></t' +
+    'able>' + #10 +
+    '<h2 id="m16">16. Công thức hay dùng</h2>' + #10 +
     '<table><tr><th>Việc</th><th>Lệnh</th></tr><tr><td>Báo cáo dung lượng hằng tuần cho lãnh đạo, gửi email</td><td><code>--scan &quot;\\fs01\Data&quot; --profile &quot;Tóm tắt cho l' +
     'ãnh đạo&quot; --pdf &quot;D:\BaoCao\{name}_{date}.pdf&quot; --mail always</code></td></tr><tr><td>Mỗi phòng ban một báo cáo</td><td><code>--scan &quot;\\fs01\Data&quot; --units &quot;*&quot' +
     '; --split unit --pdf &quot;D:\BaoCao\{unit}_{date}.pdf&quot;</code></td></tr><tr><td>Tìm file Outlook (.pst) lớn</td><td><code>--scan &quot;\\fs01\Users&quot; --find &quot;ext=pst; size&gt;=2GB&quo' +

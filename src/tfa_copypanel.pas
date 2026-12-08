@@ -112,7 +112,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_fmt, tfa_sys, tfa_pro, tfa_i18n;
+  Math, StrUtils, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n;
 
 const
   COL_ACT = 0;
@@ -721,7 +721,10 @@ end;
 procedure TCopyPanel.ModeChange(Sender: TObject);
 begin
   if (CbMode.ItemIndex = 2) and (Sender <> nil) and not ProAllowed(pfCopyMirror) then
+  begin
     CbMode.ItemIndex := 0;
+    ProLockedDlg(pfCopyMirror);
+  end;
   LayoutForm(nil);
 end;
 
@@ -814,7 +817,10 @@ begin
     Exit;
   end;
   if not ProAllowed(pfCopySchedule) then
+  begin
+    ProLockedDlg(pfCopySchedule);
     Exit;
+  end;
   nm := LbJobs.Items[LbJobs.ItemIndex];
   sched := CopyJobScheduled(nm);
   f := TForm.CreateNew(nil);
@@ -1014,7 +1020,10 @@ begin
   for i := 0 to High(jobs) do
   begin
     if (jobs[i].Mode = cmMirror) and not ProAllowed(pfCopyMirror) then
+    begin
+      ProLockedDlg(pfCopyMirror);
       Exit;
+    end;
     e := CopyJobProblem(jobs[i]);
     if e <> '' then
     begin

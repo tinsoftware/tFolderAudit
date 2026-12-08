@@ -15,7 +15,7 @@ Xem nhanh mọi tham số: `tFolderAudit-cli.exe --help`. Tài liệu này giả
 | Windows | `tFolderAudit-cli.exe` | nằm cạnh `tFolderAudit.exe` trong gói portable – **nên dùng trong script**: chờ chạy xong và trả mã thoát |
 | Windows | `tFolderAudit.exe --scan …` | cũng chạy được, nhưng là chương trình giao diện nên script không chờ / không đọc được mã thoát |
 | Linux / NAS (gói SPK) | `tfolderaudit` | |
-| Docker | `docker run --rm … tfolderaudit <tham số>` | xem mục 13 |
+| Docker | `docker run --rm … tfolderaudit <tham số>` | xem mục 14 |
 
 Trên Windows nên **chạy với quyền quản trị** (*Run as administrator*) khi quét ổ / chia sẻ của cả công ty: app bật quyền
 sao lưu (*Backup privilege*) để đọc được cả thư mục bị chặn quyền – vẫn **chỉ đọc**, không đổi quyền.
@@ -310,7 +310,34 @@ tFolderAudit-cli.exe --serve --port 8080 --data "D:\Shares" --reports "E:\BaoCao
 Đặt lịch, chọn thư mục, email trên trình duyệt. Biến môi trường: `TFA_PORT`, `TFA_DATA` (nhiều vùng cách `;`),
 `TFA_REPORTS`, `TFA_CONFIG`, `TFA_PASSWORD` (mật khẩu quản trị ban đầu). Chi tiết: `docs/gd6-nas.md`.
 
-## 12. Cập nhật
+## 12. Kích hoạt Pro
+
+Các tính năng **PRO** (email & cảnh báo, quét nhiều nguồn, danh mục SHA-256, OneDrive / SharePoint, lập lịch / đồng bộ /
+xác minh khi sao chép, theo dõi thư mục, so sánh theo nội dung / quyền) được **dùng thử 30 ngày** từ lần chạy đầu. Sau đó
+cần mã kích hoạt; phần miễn phí vẫn dùng bình thường. Khi tính năng PRO đang khoá, lệnh trả mã thoát **2**.
+
+```bat
+rem xem tình trạng + mã máy (mã thoát 0 = Pro đang mở, 2 = đang khoá)
+tFolderAudit-cli.exe --license
+
+rem kích hoạt online bằng mã ngắn (cần Internet – máy chủ đếm số máy)
+tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR
+
+rem kích hoạt offline bằng mã dài / file .lic (máy không ra Internet)
+tFolderAudit-cli.exe --activate "D:	FolderAudit.lic"
+
+rem gỡ mã khỏi máy này (mã online: trả lại 1 chỗ máy để dùng ở máy khác)
+tFolderAudit-cli.exe --deactivate
+```
+
+- Mã **vĩnh viễn**: dùng mãi; được cập nhật bản mới tới *hạn cập nhật* – bản phát hành sau hạn đó khoá PRO (bản cũ vẫn dùng).
+- Mã **theo năm**: hết hạn thì tính năng PRO khoá lại cho tới khi gia hạn.
+- Docker / NAS: đặt `TFA_LICENSE` = mã dài hoặc đường dẫn file `.lic` (gắn file vào container), hoặc nhập ở giao diện web
+  › Cài đặt › Kích hoạt Pro.
+- Kích hoạt online gửi lên máy chủ tinsoftware: mã ngắn, **mã máy** (mã băm, không lộ thông tin phần cứng), tên máy, số
+  phiên bản – không gửi gì về dữ liệu đã quét.
+
+## 13. Cập nhật
 
 ```bat
 tFolderAudit-cli.exe --check-update
@@ -320,7 +347,7 @@ tFolderAudit-cli.exe --update
 `--check-update` trả mã thoát **10** khi có bản mới · `--update` (Windows) tải, kiểm tra SHA-256 và thay file cạnh exe ·
 `--force` cài lại · `--source 1|2|3` chỉ hỏi một nguồn.
 
-## 13. Docker
+## 14. Docker
 
 ```bash
 # một lần quét, báo cáo ghi vào ./reports
@@ -336,7 +363,7 @@ docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports \
 
 Gắn thư mục dữ liệu ở chế độ chỉ đọc (`:ro`) khi chỉ kiểm kê.
 
-## 14. Biến môi trường
+## 15. Biến môi trường
 
 | Biến | Tác dụng |
 |---|---|
@@ -346,8 +373,9 @@ Gắn thư mục dữ liệu ở chế độ chỉ đọc (`:ro`) khi chỉ ki�
 | `TFA_SMTP_HOST` … `TFA_SMTP_TO` | ghi đè cấu hình email (mục 8) |
 | `TFA_EXPERIMENTAL=1` | bật tính năng thử nghiệm (nguồn quét từ xa) |
 | `TFA_REMOTE_PASSWORD` | mật khẩu cho `--remote-save` |
+| `TFA_LICENSE` | mã kích hoạt Pro (mã dài hoặc đường dẫn file `.lic`) – tiện cho Docker / NAS |
 
-## 15. Công thức hay dùng
+## 16. Công thức hay dùng
 
 | Việc | Lệnh |
 |---|---|

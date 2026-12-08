@@ -2,9 +2,9 @@
 
 Người dùng chốt ngày 07/12/2026. Làm theo thứ tự 7a → 7g; mỗi phần commit + CI riêng, chỉ phát hành khi được yêu cầu.
 
-## Pro (thử nghiệm)
-- Phương án A: giai đoạn thử nghiệm **mọi người dùng được**, gắn nhãn **PRO · thử nghiệm**; cổng khoá để sẵn
-  (`src/tfa_pro.pas`: `ProAllowed`, `PRO_TRIAL_OPEN`, `ProUnlocked` – sau này kiểm tra mã kích hoạt).
+## Pro
+- 7a–7g: giai đoạn thử nghiệm mọi người dùng được. Từ **7h1**: **dùng thử 30 ngày** từ lần chạy đầu, sau đó cần mã kích hoạt
+  (`src/tfa_pro.pas` `ProAllowed` → `src/tfa_license.pas` `ProState`).
 - Thuộc Pro: gửi báo cáo qua email + cảnh báo ngưỡng · quét nhiều nguồn · danh mục SHA-256 (+ kiểm tra theo danh mục) ·
   nguồn OneDrive / SharePoint · Sao chép: lập lịch, đồng bộ một chiều, xác minh SHA-256 · Sắp xếp: theo dõi thư mục, theo lịch ·
   So sánh: theo nội dung, so quyền NTFS.
@@ -74,6 +74,25 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
   `offline_access`) → điền `M365_SHARED_CLIENT_ID`; thử OneDrive / SharePoint với tài khoản thật; SFTP trên Windows (thư viện
   SSH); gửi email qua Graph; giao diện web bản máy chủ chưa nhận nguồn từ xa; các thao tác xoá / mở file không áp dụng cho
   nguồn từ xa.
+- **7h1 – Kích hoạt Pro** (người dùng chốt 08/12/2026: kiểm tra *cả online lẫn offline*, gắn *tên tổ chức + số máy*, gói
+  *vĩnh viễn và theo năm*, *đóng – dùng thử 30 ngày*):
+  - Mã dài `TFA1-<base64url JSON>.<chữ ký Ed25519>` – app chỉ giữ khoá công khai (`PUB_KEYS` trong `src/tfa_license.pas`,
+    thêm khoá mới vào cuối khi đổi khoá), xác minh thuần Pascal (`src/tfa_ed25519.pas` – Ed25519 + SHA-512, khớp RFC 8032).
+    Nội dung: số mã, tên tổ chức, số máy, gói, ngày cấp, `exp` (theo năm – hết thì khoá Pro), `upd` (vĩnh viễn – bản phát hành
+    sau ngày này khoá Pro, bản cũ dùng mãi), `mid` (mã máy, chỉ có khi kích hoạt online).
+  - **Online**: mã ngắn `TFA-XXXX-XXXX-XXXX-XXXX` → `POST https://tbox.tinsoftware.net/api/tfa/activate` (Worker tVietCalendar,
+    `worker/tfalic.ts`) đếm số máy, trả mã dài gắn mã máy; gỡ mã → `/api/tfa/deactivate` trả chỗ. Quản trị cấp mã ở
+    Quản trị › tBox › Coupon & bản quyền. Khoá bí mật = secret Worker `TFA_LICENSE_KEY` (không ở repo nào).
+  - **Offline**: mã dài / file `.lic` không gắn máy (số máy dựa vào điều khoản) – công cụ `scripts/license/tfa_license.py`
+    (chạy ở máy tinsoftware, cần khoá bí mật) hoặc nút *Mã dài* ở trang quản trị.
+  - Mã máy = SHA-256 của MachineGuid (Windows) / machine-id (Linux) / UUID (macOS), 16 hex.
+  - Dùng thử: dấu ngày bắt đầu kèm mã kiểm tra ghi 3 nơi (`pro.ini`, `%LOCALAPPDATA%\tinsoftware\.tfa` hoặc
+    `~/.local/share/tinsoftware/.tfa`, registry HKCU trên Windows) – lấy ngày sớm nhất; sửa tay = hết dùng thử.
+  - Giao diện: ⓘ › Kích hoạt Pro (tình trạng, mã máy, nhập / dán mã, mở .lic, gỡ mã, Mua / gia hạn); tính năng PRO bị khoá
+    hiện hộp thoại có nút *Kích hoạt Pro…*. Web (Docker / NAS): Cài đặt › Kích hoạt Pro; biến `TFA_LICENSE`.
+    Dòng lệnh: `--license`, `--activate`, `--deactivate`.
+  - CI: mã mẫu `tests/license/*.lic` (ký thật nhưng không mở Pro: hết hạn, hạn cập nhật cũ, gắn máy không có thật).
+  - **Còn lại:** mua online (thanh toán) – hiện quản trị cấp tay; trang giá trên tinsoftware.net/app/tfolderaudit.
 - **Hướng dẫn dòng lệnh**: `docs/huong-dan-dong-lenh.md` (theo việc, kèm ví dụ Windows / Linux / Docker, mã thoát, biến môi
   trường, lịch). Nhúng vào app thành trang HTML (`scripts/gen_cliguide.py` → `src/tfa_cliguide.inc`): Giới thiệu › Hướng dẫn
   dòng lệnh, liên kết ở Lịch quét & gửi báo cáo, `--guide [file.html]`, và có sẵn `Huong-dan-dong-lenh.html` trong gói portable.

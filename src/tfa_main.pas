@@ -374,7 +374,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform;
 
 const
   // ảnh trong cây
@@ -1664,7 +1664,7 @@ begin
   begin
     if not ProAllowed(pfMultiSource) then
     begin
-      MessageDlg(AppName, _('Quét nhiều nguồn là tính năng PRO.'), mtInformation, [mbOK], 0);
+      ProLockedDlg(pfMultiSource);
       Exit;
     end;
     srcs := SplitSources(APath);
@@ -1883,6 +1883,16 @@ begin
   if d = 'remote' then
   begin
     RemoteClick(nil);
+    Exit;
+  end;
+  if d = 'pro' then
+  begin
+    ShowProActivate(Self);
+    Exit;
+  end;
+  if d = 'prolocked' then
+  begin
+    ProLockedDlg(pfMultiSource);
     Exit;
   end;
   if d = 'find' then
@@ -6049,7 +6059,7 @@ begin
       end;
       if IsM365Kind(k) and not ProAllowed(pfM365) then
       begin
-        MessageDlg(AppName, _('Nguồn OneDrive / SharePoint là tính năng PRO.'), mtInformation, [mbOK], 0);
+        ProLockedDlg(pfM365);
         Exit(False);
       end;
     end;
@@ -6071,7 +6081,7 @@ var
 begin
   if not ProAllowed(pfMultiSource) then
   begin
-    MessageDlg(AppName, _('Quét nhiều nguồn là tính năng PRO.'), mtInformation, [mbOK], 0);
+    ProLockedDlg(pfMultiSource);
     Exit;
   end;
   if ShowSourceSets(Self, FScanSet, nm, paths) then
@@ -6123,7 +6133,7 @@ var
 begin
   if not ProAllowed(pfEmail) then
   begin
-    MessageDlg(AppName, _('Gửi email & cảnh báo theo ngưỡng là tính năng PRO.'), mtInformation, [mbOK], 0);
+    ProLockedDlg(pfEmail);
     Exit;
   end;
   spec := RootScanSpec;
@@ -6151,7 +6161,7 @@ procedure TMainForm.SetMailClick(Sender: TObject);
 begin
   if not ProAllowed(pfEmail) then
   begin
-    MessageDlg(AppName, _('Gửi email & cảnh báo theo ngưỡng là tính năng PRO.'), mtInformation, [mbOK], 0);
+    ProLockedDlg(pfEmail);
     Exit;
   end;
   ShowMailSettings(Self);

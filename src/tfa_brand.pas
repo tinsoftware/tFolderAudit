@@ -15,7 +15,7 @@ const
   Developer    = 'tinsoftware';
   DeveloperUrl = 'https://tinsoftware.net';
   DeveloperEmail = 'tinsoftware89@gmail.com';
-  PrivacyNote  = 'tFolderAudit quét hoàn toàn trên máy này, không gửi tên file, đường dẫn hay báo cáo lên mạng.';
+  PrivacyNote  = 'tFolderAudit quét hoàn toàn trên máy này, không gửi tên file, đường dẫn hay báo cáo lên mạng. Kích hoạt Pro online chỉ gửi mã kích hoạt, mã máy (mã băm), tên máy và số phiên bản.';
   UpdateNote   = 'Kiểm tra bản mới: chỉ hỏi GitHub số phiên bản, khi mở app, cách nhau ít nhất 6 giờ (tắt ở Cài đặt).';
 
   { Bộ màu nhận diện (hex cho HTML) }

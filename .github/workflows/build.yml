@@ -508,6 +508,22 @@ jobs:
           $c = Get-Content out/f.csv -Encoding UTF8 -Raw
           if ($c -notmatch 'ftp://NAS01/Chung;1;5000;' -or $c -notmatch 'ftp://NAS01/Kế toán/2024;2;') { throw "quét FTP sai`n$c" }
           Stop-Process -Id $ftpd.Id -Force
+          # GĐ7h1: Pro – dùng thử 30 ngày, mã kích hoạt ký số (mã mẫu tests/license/*.lic: ký thật nhưng không mở Pro)
+          New-Item -ItemType Directory -Force out/lic | Out-Null
+          $env:TFA_CONFIG = (Resolve-Path out/lic).Path
+          $o = ./bin/tFolderAudit-cli.exe --lang vi --license
+          if ($LASTEXITCODE -ne 0 -or (($o -join "`n") -notmatch 'Dùng thử Pro')) { throw "dùng thử Pro sai`n$o" }
+          foreach ($t in @(@('tests/license/expired.lic', 'hết hạn'), @('tests/license/other-machine.lic', 'máy khác'))) {
+            $o = ./bin/tFolderAudit-cli.exe --lang vi --activate $t[0]
+            if ($LASTEXITCODE -ne 1 -or (($o -join "`n") -notmatch $t[1])) { throw "--activate $($t[0]) sai`n$o" }
+          }
+          $env:TFA_LICENSE = (Resolve-Path tests/license/old-updates.lic).Path
+          $o = ./bin/tFolderAudit-cli.exe --lang vi --license
+          if ($LASTEXITCODE -ne 2) { throw "mã hết hạn cập nhật phải khoá Pro`n$o" }
+          Remove-Item Env:TFA_LICENSE
+          (Get-Content out/lic/pro.ini) -replace '^t=2', 't=1' | Set-Content out/lic/pro.ini
+          $o = ./bin/tFolderAudit-cli.exe --lang vi --scan "out/ftp/Chung|out/ftp/Kế toán" --csv out/lic/m.csv
+          if ($LASTEXITCODE -ne 2 -or (($o -join "`n") -notmatch 'là tính năng PRO')) { throw "hết dùng thử: quét nhiều nguồn phải khoá`n$o" }
           Remove-Item Env:TFA_CONFIG
           $global:LASTEXITCODE = 0
           # sai tham số → mã 2
@@ -730,6 +746,28 @@ jobs:
           set +e; TFA_CONFIG=$T/rc ./bin/tfacli --experimental --scan ftp://NAS01/khong-co --csv $T/x.csv; rc=$?; set -e
           test $rc = 1 || { echo "thư mục FTP không có phải trả mã 1, được $rc"; exit 1; }
           kill $FTPD
+          # GĐ7h1: Pro – dùng thử 30 ngày, mã kích hoạt ký số (mã mẫu tests/license/*.lic: ký thật nhưng không mở Pro)
+          L="env HOME=$T/lic/h TFA_CONFIG=$T/lic/c TFA_LANG=vi"; mkdir -p $T/lic/h
+          $L ./bin/tfacli --license | grep -q 'Dùng thử Pro: còn 30 ngày' || { echo 'dùng thử Pro sai'; exit 1; }
+          lic_fail() { set +e; o=$($L ./bin/tfacli --activate "$1" 2>&1); rc=$?; set -e; test $rc = 1 && echo "$o" | grep -q "$2" || { echo "--activate $1: mong '$2', được ($rc) $o"; exit 1; }; }
+          lic_fail tests/license/expired.lic 'hết hạn'
+          lic_fail tests/license/other-machine.lic 'máy khác'
+          sed 's/\(TFA1-....\)./\1Z/' tests/license/expired.lic > $T/lic/bad.lic; lic_fail $T/lic/bad.lic 'chữ ký không khớp'
+          lic_fail 'TFA1-abc' 'không đầy đủ'
+          python3 -c "import http.server as h,json
+          class H(h.BaseHTTPRequestHandler):
+            def do_POST(s):
+              s.rfile.read(int(s.headers['Content-Length'])); s.send_response(404); s.end_headers(); s.wfile.write(json.dumps({'error':'Không tìm thấy mã kích hoạt này'}).encode())
+          h.HTTPServer(('127.0.0.1',8198),H).serve_forever()" & LS=$!
+          sleep 1
+          L="$L TFA_LICENSE_API=http://127.0.0.1:8198/api/tfa"; lic_fail TFA-AAAA-BBBB-CCCC-DDDD 'Không tìm thấy mã'
+          kill $LS
+          set +e; TFA_LICENSE=tests/license/old-updates.lic $L ./bin/tfacli --license > $T/lic/o.txt; rc=$?; set -e
+          test $rc = 2 && grep -q 'cập nhật tới 01/01/2025' $T/lic/o.txt || { echo "mã hết hạn cập nhật phải khoá Pro"; cat $T/lic/o.txt; exit 1; }
+          sed -i 's/^t=2/t=1/' $T/lic/c/pro.ini   # sửa tay dấu dùng thử → hết dùng thử
+          set +e; $L ./bin/tfacli --scan "$T/data/KeToan|$T/data/Chung" --csv $T/lic/m.csv > $T/lic/m.txt; rc=$?; set -e
+          test $rc = 2 && grep -q 'là tính năng PRO' $T/lic/m.txt || { echo "hết dùng thử: quét nhiều nguồn phải khoá (mã 2), được $rc"; cat $T/lic/m.txt; exit 1; }
+          $L ./bin/tfacli --scan $T/data --csv $T/lic/free.csv > /dev/null || { echo 'phần miễn phí phải vẫn chạy khi hết dùng thử'; exit 1; }
           grep -q 'an-du-lieu.txt' $T/sec.csv || { echo 'xattr (luồng phụ Samba) không phát hiện'; exit 1; }
           TFA_CONFIG=$T/cfg TFA_PASSWORD=matkhau123 ./bin/tfacli --serve --port 8099 --data $T/data --reports $T/rep > $T/srv.log 2>&1 & SRV=$!
           sleep 2
@@ -752,6 +790,9 @@ jobs:
           # GĐ7f: lưu cấu hình email & ngưỡng – mật khẩu không lưu dạng chữ thường
           test "$(curl -s -o /dev/null -w '%{http_code}' -b $C --data-urlencode "csrf=$CS" -d host=smtp.example.com -d port=587 -d security=1 -d user=u@example.com -d pass=BiMat123 -d to=b@example.com -d a_quota=1 --data-urlencode 'a_quotas=KeToan = 1 GB' $B/settings/mail)" = 303
           grep -q 'host=smtp.example.com' $T/cfg/mail.ini && grep -q 'KeToan = 1 GB' $T/cfg/mail.ini && ! grep -q 'BiMat123' $T/cfg/mail.ini || { echo '/settings/mail sai'; cat $T/cfg/mail.ini; exit 1; }
+          # GĐ7h1: trang Cài đặt web – thẻ Kích hoạt Pro
+          curl -s -b $C $B/settings | grep -q 'id="pro"' || { echo 'thiếu thẻ Kích hoạt Pro'; exit 1; }
+          curl -s -b $C -L --data-urlencode "csrf=$CS" --data-urlencode "lic@tests/license/expired.lic" $B/settings/license | grep -q 'hết hạn' || { echo '/settings/license sai'; exit 1; }
           kill $SRV
 
       - name: Gói Synology (SPK) & ảnh Docker

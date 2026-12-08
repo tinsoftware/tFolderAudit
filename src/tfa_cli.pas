@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_license, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or HasFlag('--mail-test') or HasFlag('--guide') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or HasFlag('--mail-test') or HasFlag('--guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -348,6 +348,11 @@ begin
   Say(_('  --mail [always|alert|never]  gửi email sau khi quét (mặc định always; alert = chỉ khi có cảnh báo), đính kèm báo cáo;'));
   Say(_('                      --mail-to <địa chỉ;…> thay người nhận · cấu hình SMTP & ngưỡng: Cài đặt › Email & cảnh báo · PRO'));
   Say(_('  --mail-test [--mail-to <địa chỉ>]  gửi thư thử theo cấu hình SMTP đã lưu'));
+  Say(_('  Pro: dùng thử 30 ngày từ lần chạy đầu, sau đó cần mã kích hoạt.'));
+  Say(_('  --license           tình trạng Pro + mã máy (mã thoát 2 khi Pro đang khoá) · --machine-id'));
+  Say(_('  --activate <mã | file.lic>  kích hoạt: mã ngắn TFA-XXXX-XXXX-XXXX-XXXX (online, cần Internet) hoặc'));
+  Say(_('                      mã dài TFA1-… / file .lic (offline) · biến môi trường TFA_LICENSE = mã hoặc đường dẫn file'));
+  Say(_('  --deactivate        gỡ mã khỏi máy này (mã online: trả lại 1 chỗ máy)'));
   Say(_('  Nguồn từ xa (BẢN THỬ NGHIỆM – cần --experimental hoặc bật ở Cài đặt › Tính năng thử nghiệm):'));
   Say(_('                      --scan ftp://<kết nối hoặc máy>/<thư mục> · ftps:// · sftp:// · onedrive://<kết nối>/… ·'));
   Say(_('                      sharepoint://<kết nối>/… (OneDrive / SharePoint · PRO) – chỉ đọc danh sách, không tải nội dung file'));
@@ -756,7 +761,7 @@ begin
   end;
   if (mf <> '') and not ProAllowed(pfManifest) then
   begin
-    Say(_('Kiểm tra theo danh mục là tính năng PRO.'));
+    Say(ProLockedMsg(pfManifest));
     Exit(2);
   end;
   opt := DefaultCmpOptions;
@@ -765,14 +770,14 @@ begin
   opt.ListSame := HasFlag('--list-same');
   if (mf = '') and opt.Content and not ProAllowed(pfCmpContent) then
   begin
-    Say(_('So theo nội dung là tính năng PRO – bỏ qua.'));
+    Say(ProLockedMsg(pfCmpContent) + ' ' + _('Bỏ qua.'));
     opt.Content := False;
   end;
   if HasFlag('--quick') then
     opt.Content := False;
   if opt.Acl and not ProAllowed(pfCmpAcl) then
   begin
-    Say(_('So quyền NTFS là tính năng PRO – bỏ qua.'));
+    Say(ProLockedMsg(pfCmpAcl) + ' ' + _('Bỏ qua.'));
     opt.Acl := False;
   end;
   ArgValue('--cmp-csv', outCsv);
@@ -943,7 +948,7 @@ begin
   end;
   if (j.Mode = cmMirror) and not ProAllowed(pfCopyMirror) then
   begin
-    Say(_('Đồng bộ một chiều là tính năng PRO.'));
+    Say(ProLockedMsg(pfCopyMirror));
     Exit(2);
   end;
   if j.Verify and not ProAllowed(pfCopyVerify) then
@@ -1090,7 +1095,7 @@ begin
     begin
       if not ProAllowed(pfOrgWatch) then
       begin
-        Say(_('Theo dõi thư mục là tính năng PRO.'));
+        Say(ProLockedMsg(pfOrgWatch));
         Exit(2);
       end;
       Say(Format(_('Theo dõi %s – Ctrl+C để dừng.'), [string.Join(', ', s.Folders)]));
@@ -1170,6 +1175,9 @@ var
   rp: TRemoteProfile;
   rk: TRemoteKind;
   rs: string;
+  lic: TLicense;
+  licErr: string;
+  ok: Boolean;
   isMulti, doMail, doAlerts: Boolean;
   mailMode: TMailMode;
   mc: TMailCfg;
@@ -1283,6 +1291,49 @@ begin
     end;
     Say(_('Hướng dẫn dòng lệnh: ') + v);
     Exit(0);
+  end;
+  if (HasFlag('--license') or HasFlag('--machine-id')) and not HasFlag('--help') then
+  begin
+    Say(ProStatusText);
+    if CurrentLicense(lic) then
+    begin
+      Say('  ' + _('Tổ chức:') + ' ' + lic.Org + ' · ' + Format(_('%d máy'), [lic.Seats]) + ' · ' + PlanName(lic.Plan) +
+        ' · ' + _('số mã') + ' ' + lic.Id);
+      if lic.Expires > 0 then
+        Say('  ' + _('Hết hạn:') + ' ' + FormatDateTime('yyyy-mm-dd', lic.Expires));
+      if lic.Updates > 0 then
+        Say('  ' + _('Cập nhật tới:') + ' ' + FormatDateTime('yyyy-mm-dd', lic.Updates));
+      Say('  ' + IfThen(lic.Mid <> '', _('Kích hoạt online, gắn máy này'), _('Mã offline (không gắn máy)')));
+    end;
+    Say(_('Mã máy:') + ' ' + MachineId + '  (' + MachineName + ')');
+    if ProState in [psLicensed, psTrial] then
+      Exit(0);
+    Exit(2);
+  end;
+  if ArgValue('--activate', v) and not HasFlag('--help') then
+  begin
+    if IsShortKey(v) then
+      ok := ActivateOnline(v, lic, licErr)
+    else
+      ok := InstallLicense(v, lic, licErr);
+    if not ok then
+    begin
+      Say(_('Lỗi:') + ' ' + licErr);
+      Exit(1);
+    end;
+    Say(Format(_('Đã kích hoạt Pro cho %s. Cảm ơn bạn đã ủng hộ tinsoftware!'), [lic.Org]));
+    Say(ProStatusText);
+    Exit(0);
+  end;
+  if HasFlag('--deactivate') and not HasFlag('--help') then
+  begin
+    ok := RemoveLicense(licErr);
+    if licErr <> '' then
+      Say(licErr);
+    Say(ProStatusText);
+    if ok then
+      Exit(0);
+    Exit(1);
   end;
   if HasFlag('--remote-list') and not HasFlag('--help') then
   begin
@@ -1483,7 +1534,7 @@ begin
     doAlerts := HasFlag('--alerts') or (mailMode <> mmNever);
     if (doAlerts or (mailMode <> mmNever)) and not ProAllowed(pfEmail) then
     begin
-      Say(_('Gửi email & cảnh báo theo ngưỡng là tính năng PRO.'));
+      Say(ProLockedMsg(pfEmail));
       Exit(2);
     end;
     if mailMode <> mmNever then
@@ -1509,13 +1560,13 @@ begin
         end;
         if RemoteKindOf(rs, rk) and IsM365Kind(rk) and not ProAllowed(pfM365) then
         begin
-          Say(_('Nguồn OneDrive / SharePoint là tính năng PRO.'));
+          Say(ProLockedMsg(pfM365));
           Exit(2);
         end;
       end;
     if isMulti and not ProAllowed(pfMultiSource) then
     begin
-      Say(_('Quét nhiều nguồn là tính năng PRO.'));
+      Say(ProLockedMsg(pfMultiSource));
       Exit(2);
     end;
     if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') and (secHtml = '') and

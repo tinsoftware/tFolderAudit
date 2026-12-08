@@ -23,7 +23,7 @@ implementation
 
 uses
   Classes, SysUtils, IniFiles, DateUtils, StrUtils, Math, SyncObjs, Process, fphttpserver, httpdefs, sha1, hmac,
-  tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro;
+  tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro, tfa_license;
 
 type
   TJob = record
@@ -1078,7 +1078,8 @@ var
   j: TJob;
   l: TStringList;
   prof: TProfileList;
-  running: Boolean;
+  running, lok: Boolean;
+  lic: TLicense;
   nr: TDateTime;
   ini: TIniFile;
   fs: TFileStream;
@@ -1111,6 +1112,30 @@ var
   end;
 
   { Cài đặt › Email & cảnh báo (PRO) – dùng chung mail.ini với dòng lệnh }
+  function ProForm: string;
+  var
+    L: TLicense;
+    st: string;
+  begin
+    st := ProStatusText;
+    Result := '<div class="card" id="pro"><h2>' + H(_('Kích hoạt Pro')) + '</h2><p style="font-weight:600;color:' +
+      IfThen(ProState = psLicensed, '#15803D', IfThen(ProState = psTrial, '#2563EB', '#DC2626')) + '">' + H(st) + '</p>';
+    if CurrentLicense(L) then
+      Result := Result + '<p class="note">' + H(Format(_('Số mã %s · cấp ngày %s · %s'), [L.Id,
+        FormatDateTime('dd"/"mm"/"yyyy', L.Issued), PlanName(L.Plan)])) + '</p>';
+    Result := Result + '<p class="note">' + H(_('Mã máy này:') + ' ' + MachineId + ' (' + MachineName + ')') + '</p>' +
+      '<form method="post" action="/settings/license"><input type="hidden" name="csrf" value="' + csrf + '">' +
+      '<label>' + H(_('Mã ngắn TFA-XXXX-XXXX-XXXX-XXXX (online) hoặc mã dài TFA1-… (offline)')) + '</label>' +
+      '<textarea name="lic" rows="3" style="width:100%;font-family:monospace"></textarea>' +
+      '<p><button class="btn pr">' + H(_('Kích hoạt')) + '</button></p></form>';
+    if CurrentLicense(L) and (Trim(GetEnvironmentVariable('TFA_LICENSE')) = '') then
+      Result := Result + '<form method="post" action="/settings/unlicense" onsubmit="return confirm(''' +
+        H(_('Gỡ mã kích hoạt Pro khỏi máy này?')) + ''')"><input type="hidden" name="csrf" value="' + csrf + '">' +
+        '<button class="btn">' + H(_('Gỡ mã khỏi máy này')) + '</button></form>';
+    Result := Result + '<p class="note">' + H(_('Docker / NAS: có thể đặt mã qua biến môi trường TFA_LICENSE (mã dài hoặc đường dẫn file .lic).')) +
+      '</p></div>';
+  end;
+
   function MailForm: string;
   var
     c: TMailCfg;
@@ -1451,7 +1476,8 @@ begin
     end;
     // ----- thao tác (POST) -----
     if (path = '/run') or (path = '/stop') or (path = '/job/delete') or (path = '/job/save') or (path = '/settings/save') or
-      (path = '/settings/mail') or (path = '/settings/mailtest') then
+      (path = '/settings/mail') or (path = '/settings/mailtest') or (path = '/settings/license') or
+      (path = '/settings/unlicense') then
     begin
       if not PostOk then
       begin
@@ -1538,9 +1564,9 @@ begin
         if j.Name = '' then
           msg := _('Cần đặt tên công việc.')
         else if IsMultiSource(j.Path) and not ProAllowed(pfMultiSource) then
-          msg := _('Quét nhiều nguồn là tính năng PRO.')
+          msg := ProLockedMsg(pfMultiSource)
         else if (j.Mail > 0) and not ProAllowed(pfEmail) then
-          msg := _('Gửi email & cảnh báo theo ngưỡng là tính năng PRO.')
+          msg := ProLockedMsg(pfEmail)
         else
           for s in SplitSources(j.Path) do
             if msg <> '' then
@@ -1631,6 +1657,27 @@ begin
           Redirect(AResponse, '/settings?mailok=1#mail')
         else
           Redirect(AResponse, '/settings?ok=1#mail');
+      end
+      else if (path = '/settings/license') or (path = '/settings/unlicense') then
+      begin
+        Lock.Acquire;
+        try
+          if path = '/settings/unlicense' then
+          begin
+            RemoveLicense(msg);
+            lok := True;
+          end
+          else if IsShortKey(F('lic')) then
+            lok := ActivateOnline(F('lic'), lic, msg)
+          else
+            lok := InstallLicense(F('lic'), lic, msg);
+        finally
+          Lock.Release;
+        end;
+        if not lok then
+          Redirect(AResponse, '/settings?err=' + UrlEnc(msg) + '#pro')
+        else
+          Redirect(AResponse, '/settings?ok=1#pro');
       end
       else if path = '/settings/save' then
       begin
@@ -1842,7 +1889,7 @@ begin
         '<h2 style="margin-top:18px">' + H(_('Đổi mật khẩu')) + '</h2><div class="row"><div><label>' + H(_('Mật khẩu hiện tại')) +
         '</label><input type="password" name="old"></div><div><label>' + H(_('Mật khẩu mới')) +
         '</label><input type="password" name="p1"></div><div><label>' + H(_('Nhập lại')) + '</label><input type="password" name="p2"></div></div>' +
-        '<p><button class="btn pr">' + H(_('Lưu')) + '</button></p></form>' + MailForm +
+        '<p><button class="btn pr">' + H(_('Lưu')) + '</button></p></form>' + ProForm + MailForm +
         '<div class="card"><h2>' + H(_('Máy chủ')) + '</h2><table><tbody>' +
         '<tr><th>' + H(_('Phiên bản')) + '</th><td>' + AppName + ' ' + AppVersion + '</td></tr>' +
         '<tr><th>' + H(_('Vùng dữ liệu (chỉ đọc)')) + '</th><td>' + IfThen(s <> '', '<ul style="margin:0;padding-left:18px">' + s + '</ul>',

@@ -105,7 +105,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_scan, tfa_manifest, tfa_fmt, tfa_sys, tfa_pro, tfa_i18n;
+  Math, StrUtils, tfa_scan, tfa_manifest, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n;
 
 const
   COL_STATUS = 0;
@@ -675,7 +675,10 @@ begin
     Exit;
   end;
   if mf and not ProAllowed(pfManifest) then
+  begin
+    ProLockedDlg(pfManifest);
     Exit;
+  end;
   SaveOpts;
   FreeAndNil(FOld);
   FThread := TCmpThread.Create(True);

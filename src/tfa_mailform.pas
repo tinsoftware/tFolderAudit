@@ -875,7 +875,7 @@ begin
   if not ProAllowed(pfEmail) then
   begin
     LblMsg.Font.Color := ClrDanger;
-    LblMsg.Caption := _('Gửi email & cảnh báo theo ngưỡng là tính năng PRO.');
+    LblMsg.Caption := ProLockedMsg(pfEmail);
     Exit;
   end;
   if (Trim(EdName.Text) = '') or (Trim(EdDir.Text) = '') then

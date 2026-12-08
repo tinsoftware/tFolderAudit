@@ -449,7 +449,7 @@ begin
   end;
   if IsM365Kind(TRemoteKind(Max(0, CbKind.ItemIndex))) and not ProAllowed(pfM365) then
   begin
-    Msg(_('Nguồn OneDrive / SharePoint là tính năng PRO.'), ClrDanger);
+    Msg(ProLockedMsg(pfM365), ClrDanger);
     Exit;
   end;
   Result := True;

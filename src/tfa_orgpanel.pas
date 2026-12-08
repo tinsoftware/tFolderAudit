@@ -132,7 +132,7 @@ procedure SetOrgAutoStart(On: Boolean);
 implementation
 
 uses
-  Math, StrUtils, tfa_fmt, tfa_sys, tfa_pro, tfa_i18n, tfa_copy, tfa_report
+  Math, StrUtils, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n, tfa_copy, tfa_report
   {$IFDEF WINDOWS}, Registry{$ENDIF};
 
 const
@@ -1239,7 +1239,10 @@ begin
     Exit;
   end;
   if not ProAllowed(pfOrgSchedule) then
+  begin
+    ProLockedDlg(pfOrgSchedule);
     Exit;
+  end;
   nm := SetNameAt(LbSets, LbSets.ItemIndex);
   sched := TaskScheduled(OrgSetTaskName(nm));
   f := TForm.CreateNew(nil);
@@ -1608,7 +1611,10 @@ begin
     Exit;
   end;
   if not ProAllowed(pfOrgWatch) then
+  begin
+    ProLockedDlg(pfOrgWatch);
     Exit;
+  end;
   e := OrgSetProblem(s);
   if e <> '' then
   begin

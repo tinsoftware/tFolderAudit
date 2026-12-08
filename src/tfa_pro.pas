@@ -1,6 +1,5 @@
 { tFolderAudit – tính năng Pro.
-  Giai đoạn thử nghiệm: mọi tính năng Pro mở cho tất cả, chỉ gắn nhãn "PRO · thử nghiệm".
-  Cổng khoá để sẵn: khi bán chính thức đặt PRO_TRIAL_OPEN = False và kiểm tra mã kích hoạt trong ProUnlocked.
+  Mở khi: đã kích hoạt mã Pro còn hạn (tfa_license), hoặc đang trong 30 ngày dùng thử tính từ lần chạy đầu.
   Không phụ thuộc LCL (dùng chung giao diện, dòng lệnh, bản NAS). }
 unit tfa_pro;
 
@@ -23,13 +22,12 @@ type
     pfCmpAcl          // so sánh quyền NTFS giữa hai thư mục
   );
 
-const
-  PRO_TRIAL_OPEN = True;   // thử nghiệm: mở cho tất cả
-
-{ Được dùng tính năng F không (thử nghiệm: luôn đúng). }
+{ Được dùng tính năng F không (đã kích hoạt, hoặc còn dùng thử). }
 function ProAllowed(F: TProFeat): Boolean;
-{ Đã kích hoạt bản Pro (mã kích hoạt) – chưa dùng trong giai đoạn thử nghiệm. }
+{ Đã kích hoạt bản Pro (mã kích hoạt còn hạn). }
 function ProUnlocked: Boolean;
+{ Thông báo khi tính năng PRO bị khoá: "<tên> là tính năng PRO. <tình trạng>. Kích hoạt: …" }
+function ProLockedMsg(F: TProFeat): string;
 { Nhãn gắn cạnh tính năng Pro. }
 function ProTag: string;
 function ProFeatName(F: TProFeat): string;
@@ -39,24 +37,29 @@ function ProSuffix: string;
 implementation
 
 uses
-  tfa_i18n;
+  SysUtils, tfa_license, tfa_i18n;
 
 function ProUnlocked: Boolean;
 begin
-  Result := False;   // GĐ sau: đọc & kiểm tra mã kích hoạt
+  Result := ProState = psLicensed;
 end;
 
 function ProAllowed(F: TProFeat): Boolean;
 begin
-  Result := PRO_TRIAL_OPEN or ProUnlocked;
+  Result := ProState in [psLicensed, psTrial];
 end;
 
 function ProTag: string;
 begin
-  if ProUnlocked then
-    Result := 'PRO'
+  if ProState = psTrial then
+    Result := _('PRO · dùng thử')
   else
-    Result := _('PRO · thử nghiệm');
+    Result := 'PRO';
+end;
+
+function ProLockedMsg(F: TProFeat): string;
+begin
+  Result := Format(_('%s là tính năng PRO.'), [ProFeatName(F)]) + ' ' + ProUnlockHint;
 end;
 
 function ProSuffix: string;

@@ -825,11 +825,12 @@ end;
 {$ENDIF}
 
 initialization
-  {$IFDEF WINDOWS}
   // chuỗi trong chương trình là UTF-8 (như LazUTF8 của bản giao diện): bản dòng lệnh không có LCL
-  // nên phải tự đặt, nếu không đường dẫn có dấu bị đổi sang ANSI (mất chữ) khi mở / ghi file
+  // nên phải tự đặt, nếu không đường dẫn có dấu bị đổi sang ANSI (mất chữ) khi mở / ghi file,
+  // và chuỗi JSON (fpjson – mã kích hoạt, Microsoft Graph) bị đổi sai trên Linux / NAS
   DefaultSystemCodePage := CP_UTF8;
   SetMultiByteConversionCodePage(CP_UTF8);
+  {$IFDEF WINDOWS}
   SetMultiByteRTLFileSystemCodePage(CP_UTF8);
   {$ENDIF}
 

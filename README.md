@@ -305,7 +305,7 @@ Chi tiết, cài trên Synology Container Manager, bảo mật: [docs/gd6-nas.md
 
 ## Giai đoạn 7 – Mở rộng (đang làm)
 
-Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính năng **PRO · thử nghiệm** hiện mở cho mọi người dùng.
+Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính năng **PRO**: dùng thử 30 ngày, sau đó cần mã kích hoạt (ⓘ › Kích hoạt Pro).
 
 - **Xu hướng dung lượng & dự báo đầy ổ** (miễn phí): từ lịch sử quét trên máy (tối đa 180 ngày) – biểu đồ tổng dung lượng
   và các nhóm dữ liệu lớn nhất ở cuối thẻ *Nhóm dữ liệu* (bấm tiêu đề để thu gọn), tốc độ tăng / tháng (hồi quy tuyến tính),
@@ -353,6 +353,9 @@ Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính 
   **Xuất báo cáo › Lịch quét & gửi báo cáo qua email…** đặt lịch Task Scheduler chạy bản dòng lệnh, mỗi lịch chọn **Luôn gửi
   báo cáo · Chỉ gửi khi có cảnh báo · Không gửi**; thư có cảnh báo ở đầu, báo cáo đính kèm (quá lớn thì chỉ ghi đường dẫn).
   Bản máy chủ: chọn ở từng công việc, cấu hình ở trang Cài đặt.
+- **Pro – dùng thử 30 ngày, kích hoạt bằng mã**: nút **ⓘ › Kích hoạt Pro**. Mã ngắn `TFA-XXXX-XXXX-XXXX-XXXX` kích hoạt online
+  (máy chủ tinsoftware đếm số máy); máy không ra Internet dùng mã dài `TFA1-…` / file `.lic`. Gói vĩnh viễn (được cập nhật
+  tới hạn cập nhật) hoặc theo năm. Hết dùng thử: tính năng PRO khoá, phần miễn phí vẫn dùng bình thường.
 - **Nguồn quét từ xa – FTP / FTPS / SFTP, OneDrive / SharePoint (BẢN THỬ NGHIỆM, khoá mặc định)**: nút **Nguồn quét ▾ ›
   FTP / SFTP · OneDrive / SharePoint…** để lưu kết nối; bật ở **Cài đặt › Tính năng thử nghiệm**. Quét bằng đường dẫn
   `ftp://<kết nối>/<thư mục>` (cũng dùng được trong bộ nguồn quét). Chỉ đọc danh sách thư mục & file – không tải nội dung,
@@ -393,6 +396,7 @@ Sao chép & di chuyển: `--copy <nguồn>[|<nguồn 2>] --dest <đích>` `--mov
 `--dry-run` `--plan-csv <file>` · `--copy-job <tên>` (tác vụ đã lưu) · `--undo-copy <nhật ký.csv>` – mã thoát 0 xong · 1 có lỗi · 2 sai tham số.
 Sắp xếp theo quy tắc: `--organize <bộ quy tắc>` · `--organize-folder <thư mục> --preset bytype|photos|archive|cleanup [--recurse]`
 · `--organize-watch <bộ quy tắc>` (PRO, chạy tới khi dừng) · `--dry-run` `--plan-csv <file>` · `--undo-organize <nhật ký.csv>`.
+Pro: `--license` (tình trạng + mã máy) · `--activate <mã ngắn | mã dài | file.lic>` · `--deactivate` · biến `TFA_LICENSE`.
 Nguồn từ xa (thử nghiệm): `--experimental --scan ftp://<kết nối>/<thư mục>` · `--remote-list` · `--remote-test <kết nối>` ·
 `--remote-save <tên> --kind ftp|ftps|sftp|onedrive|sharepoint …` · `--remote-delete <tên>`.
 **Hướng dẫn dòng lệnh đầy đủ (theo việc, kèm ví dụ):** [`docs/huong-dan-dong-lenh.md`](docs/huong-dan-dong-lenh.md) – trong app:
@@ -502,6 +506,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_cmpdir.pas`, `tfa_cmppanel.pas` | So sánh thư mục A ↔ B / theo danh mục (tên, dung lượng, ngày, nội dung, quyền NTFS) · báo cáo HTML / CSV – lõi dùng chung; thẻ Công cụ › So sánh thư mục |
 | `src/tfa_sources.pas` | Bộ nguồn quét (`sources.ini`), tên ngắn từng nguồn, nhóm dữ liệu theo nguồn – quét nhiều nguồn thành một cây |
 | `src/tfa_mail.pas`, `tfa_alerts.pas`, `tfa_mailform.pas` | Gửi email SMTP (curl / PowerShell, MIME, mật khẩu DPAPI) · ngưỡng cảnh báo & soạn thư sau khi quét (`mail.ini`) · hộp thoại Email & cảnh báo, Bộ nguồn quét, Lịch quét & gửi báo cáo |
+| `src/tfa_license.pas`, `tfa_ed25519.pas`, `tfa_proform.pas` | Kích hoạt Pro: mã ký số Ed25519 (xác minh offline), kích hoạt online, dùng thử 30 ngày · hộp thoại Kích hoạt Pro |
+| `scripts/license/tfa_license.py` | Công cụ cấp mã (chỉ chạy ở máy tinsoftware – cần khoá bí mật) |
 | `src/tfa_remote.pas`, `tfa_remoteform.pas` | Nguồn quét từ xa (thử nghiệm): kết nối `remote.ini`, đọc danh sách FTP / FTPS / SFTP qua curl, Microsoft Graph (OneDrive / SharePoint, mã thiết bị), khoá thử nghiệm · hộp thoại kết nối |
 | `src/tfa_cliguide.pas`, `tfa_cliguide.inc`, `scripts/gen_cliguide.py` | Hướng dẫn dòng lệnh nhúng trong app (sinh từ `docs/huong-dan-dong-lenh.md`) |
 | `src/tfa_pro.pas`, `tfa_subnav.pas` | Cổng tính năng Pro (thử nghiệm) · thanh thẻ con ngang / dọc |
