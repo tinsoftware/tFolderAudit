@@ -9,11 +9,13 @@ uses
   Classes, SysUtils, StrUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls, LCLIntf;
 
 procedure ShowAbout(AOwner: TComponent; ASettings: TObject = nil);
+{ mở hướng dẫn sử dụng trong trình duyệt, Anchor = mục (VD 'perm', '' = đầu trang) }
+procedure OpenUserGuide(const Anchor: string);
 
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n, tfa_updateform, tfa_cliguide, tfa_license, tfa_proform;
+  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n, tfa_updateform, tfa_cliguide, tfa_userguide, tfa_license, tfa_proform;
 
 type
   TAboutForm = class(TForm)
@@ -24,6 +26,7 @@ type
     procedure CloseClick(Sender: TObject);
     procedure UpdClick(Sender: TObject);
     procedure GuideClick(Sender: TObject);
+    procedure UserGuideClick(Sender: TObject);
     procedure ProClick(Sender: TObject);
   public
     Settings: TAppSettings;
@@ -132,9 +135,13 @@ begin
     False, ClrMuted, S(36));
   Inc(y, S(6));
   L(_('Phím tắt'), True, ClrInk, S(20));
-  L(_('F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ') +
+  L(_('F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ') +
     _('Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows'),
     False, ClrText, S(52));
+  lnk := L(_('Hướng dẫn sử dụng (F1) – mở trong trình duyệt'), False, ClrPrimary, S(18));
+  lnk.Cursor := crHandPoint;
+  lnk.Font.Style := [fsUnderline];
+  lnk.OnClick := @UserGuideClick;
   lnk := L(_('Hướng dẫn dòng lệnh (tFolderAudit-cli.exe) – mở trong trình duyệt'), False, ClrPrimary, S(18));
   lnk.Cursor := crHandPoint;
   lnk.Font.Style := [fsUnderline];
@@ -194,6 +201,20 @@ var
   f: string;
 begin
   f := WriteCliGuide('');
+  if f <> '' then
+    OpenDocument(f);
+end;
+
+procedure TAboutForm.UserGuideClick(Sender: TObject);
+begin
+  OpenUserGuide('');
+end;
+
+procedure OpenUserGuide(const Anchor: string);
+var
+  f: string;
+begin
+  f := WriteUserGuide('', Anchor);
   if f <> '' then
     OpenDocument(f);
 end;

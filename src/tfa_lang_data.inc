@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..5877] of string = (
+  EMB_EN: array[0..5883] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -2161,8 +2161,8 @@ const
     'F Full control · M Modify · RX Read & execute · R Read · W Write · * special permissions · ✕ denied',
     'F – Toàn quyền (Full control): đọc, ghi, xoá, đổi quyền, đổi chủ sở hữu',
     'F – Full control: read, write, delete, change permissions, take ownership',
-    'F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ',
-    'F5 scan · Del move to Recycle Bin · Shift+Del delete permanently · Enter open · Ctrl+C copy path · ',
+    'F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ',
+    'F1 guide · F5 scan · Del move to Recycle Bin · Shift+Del delete permanently · Enter open · Ctrl+C copy path · ',
     'FTP / SFTP · OneDrive / SharePoint',
     'FTP / SFTP · OneDrive / SharePoint',
     'FTP / SFTP · OneDrive / SharePoint…',
@@ -2457,6 +2457,12 @@ const
     'Command-line guide (tFolderAudit-cli.exe) – open in browser',
     'Hướng dẫn dòng lệnh: ',
     'Command-line guide: ',
+    'Hướng dẫn sử dụng (F1) – mở trong trình duyệt',
+    'User guide (F1) – opens in the browser',
+    'Hướng dẫn sử dụng giao diện (trang HTML): --user-guide [file.html] · trong app: F1 hoặc ⓘ › Hướng dẫn sử dụng',
+    'User guide for the interface (HTML page): --user-guide [file.html] · in the app: F1 or ⓘ › User guide',
+    'Hướng dẫn sử dụng: ',
+    'User guide: ',
     'Hướng dẫn đầy đủ kèm ví dụ (trang HTML): --guide [file.html] · trong app: nút ⓘ › Hướng dẫn dòng lệnh',
     'Full guide with examples (HTML page): --guide [file.html] · in the app: ⓘ button › Command-line guide',
     'Hạn chế',

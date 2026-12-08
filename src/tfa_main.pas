@@ -260,6 +260,7 @@ type
     function IsShown(P: TWinControl): Boolean;
     function CurPage: TWinControl;
     function CurPageCaption: string;
+    function GuideAnchor: string;
     procedure PromoShowClick(Sender: TObject);
     procedure UpdateAdminButton;
     // quét
@@ -1522,6 +1523,12 @@ begin
     Key := 0;
     ShowSettings;
   end
+  else if (Key = VK_F1) and (Shift = []) then
+  begin
+    // hướng dẫn sử dụng – mở đúng mục của thẻ đang xem
+    Key := 0;
+    OpenUserGuide(GuideAnchor);
+  end
   else if (Key = VK_ESCAPE) and ((FJob <> nil) or (FRescanJob <> nil)) then
   begin
     Key := 0;
@@ -2006,7 +2013,7 @@ begin
     DupPanel.Run;
     if d = 'dupwarn' then
     begin
-      r := 'D:	FolderAudit-CachLy';
+      r := 'D:\tFolderAudit-CachLy';
       ConfirmDupAction(Self, 2, 3, 4900000, r, PermRoot);
     end;
   end
@@ -2276,6 +2283,49 @@ begin
     Result := StringReplace(TTabSheet(p).Caption, '&&', '&', [rfReplaceAll])
   else
     Result := '';
+end;
+
+{ neo trong hướng dẫn sử dụng (docs/huong-dan-su-dung.md – "## Tên {#neo}") của thẻ đang xem }
+function TMainForm.GuideAnchor: string;
+var
+  p: TWinControl;
+begin
+  p := CurPage;
+  if p = TsTree then
+    Result := 'tree'
+  else if p = TsUnits then
+    Result := 'units'
+  else if p = TsTypes then
+    Result := 'types'
+  else if p = TsAges then
+    Result := 'ages'
+  else if p = TsDenied then
+    Result := 'denied'
+  else if p = TsFind then
+    Result := 'find'
+  else if p = TsFiles then
+    Result := 'files'
+  else if p = TsDup then
+    Result := 'dup'
+  else if p = TsPerm then
+    Result := 'perm'
+  else if p = TsSec then
+    Result := 'sec'
+  else if p = TsVol then
+    Result := 'vol'
+  else if p = TsMk then
+    Result := 'mk'
+  else if p = TsCopy then
+    Result := 'copy'
+  else if p = TsOrg then
+    Result := 'org'
+  else if p = TsCmp then
+    Result := 'cmp'
+  else
+    Result := '';
+  // chưa quét: các thẻ cần kết quả quét → mục Bắt đầu (Phân quyền, Ổ đĩa, Công cụ dùng được khi chưa quét)
+  if (FRoot = nil) and AnsiMatchStr(Result, ['', 'tree', 'units', 'types', 'ages', 'denied', 'find', 'files', 'dup', 'sec']) then
+    Result := 'start';
 end;
 
 procedure TMainForm.PagesChange(Sender: TObject);

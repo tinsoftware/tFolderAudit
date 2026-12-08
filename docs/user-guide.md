@@ -1,0 +1,267 @@
+# tFolderAudit user guide
+
+A tab-by-tab guide to the interface. In the app, press **F1** to open the section for the current tab, or use **ⓘ › User guide**.
+The command line (Task Scheduler, Server Core, NAS) has its own guide: **ⓘ › Command-line guide**.
+
+The **audit** tabs (Folder tree → Volumes & shares) are **read-only**: they never rename, delete, change permissions or
+Active Directory, close files or disconnect sessions. Only the **Tools** tab changes data – always with a dry run,
+a confirmation, a log and undo where possible.
+
+## Getting started: scan a drive / folder {#start}
+
+![Main window after a scan](tree)
+
+1. Pick a source in the **Drive / folder** box: type a path (`D:\Data`, `\\server\share`), click **Sources ▾** to choose a drive / share,
+   or **Browse folder…**.
+2. Click **SCAN** (F5). The status bar shows progress; **Stop** (Esc) ends the scan – what has been scanned stays available.
+3. All tabs below share the scan result. F5 rescans the whole root; Shift+F5 rescans only the branch selected in the tree
+   (faster right after cleaning up one folder).
+
+- **Run as administrator**: the button in the top bar restarts the app through UAC so it can read folders you are denied
+  (enables `SeBackupPrivilege`).
+- **Multi-source scan** (PRO): **Sources ▾ › Source sets…** groups several drives / shares into a named set, scanned as one tree
+  with one level-1 branch per source. The path box also accepts `source 1|source 2`.
+- **Remote sources** (experimental, enable in Settings): **Sources ▾ › FTP / SFTP · OneDrive / SharePoint…**.
+- The top bar also has the language button, font size **Aa**, **Settings** (Ctrl+,) and **ⓘ** About & Pro activation.
+- Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).
+
+## Folder tree {#tree}
+
+The size tree: one row per folder (optionally files too), a % bar relative to the parent folder, file / folder counts, modified date.
+
+- Click a column header to sort; right-click a header to show / hide columns.
+- Expand-level button (1, 2, 3 levels / *Expand all*), back / forward / parent folder (Alt+← / Alt+→ / Alt+↑), path bar,
+  **Ctrl+F** to find in the tree (F3 / Shift+F3 next / previous match).
+- **Filter** (View menu): hide empty folders, show only one file category (images, video…), filter by name pattern.
+- **Storage map** on the right (treemap): bigger boxes are heavier; click a box to select that folder in the tree.
+- **Right-click** a folder: Open, Show in Explorer, Copy path, Scan this folder, Rescan branch, Export report for this folder,
+  Export folder tree diagram, Set as data group, Exclude from results, CMD / PowerShell here, Delete… – plus the Windows
+  context menu (Shift + right-click: extended commands).
+- **Del** = Recycle Bin, **Shift+Del** = delete permanently (asks first). Results update without rescanning.
+- **Export this table as shown** (Ctrl+Shift+E): PDF / HTML / CSV with exactly the visible columns, order, sorting, filters and expanded branches.
+
+## Data groups {#units}
+
+![Data groups tab](units)
+
+Data groups are the folders a report is keyed on (departments, projects…), at any level.
+
+- Quick setup: right-click a folder in the tree › **Set as data group** / **Set subfolders as data groups**.
+- **Edit data groups…**: a *Folder → Display name → Group* grid (e.g. `Accounting` → *Accounting Dept.* → *Back office*); pick many
+  folders at once with **Browse folder…**. Data groups sharing a group get an extra table in the report.
+- **Exclude nested groups from parent** (on by default): when both `Accounting` and `Accounting\Invoices` are chosen, each byte counts
+  for one group only and the total is 100%. Turn it off to count the parent like Windows Properties does.
+- The **vs. previous** column shows growth / shrink since the previous scan.
+- At the bottom: **Storage trend** – total and largest groups (up to 180 days), growth per month, predicted date the drive fills up.
+- Data groups are stored in the selected **report profile** (the *Profile* box on the tab).
+
+## File breakdown {#class}
+
+Three sub-tabs, each with a storage map and export as shown.
+
+### By file type {#types}
+
+![By file type](types)
+
+Size and file count by category (documents, images, video, audio, archives & backups, source code…) and by extension.
+Open a category to see its extensions; right-click to filter the tree by that type.
+
+### By file age {#ages}
+
+Size by last-modified date (under 30 days, 1–6 months, 6–12 months, 1–2 years, 2–5 years, over 5 years) – for archiving plans
+or cleaning up old data. The "old file" threshold is set in the report profile.
+
+### Inaccessible {#denied}
+
+Folders / files that could not be read during the scan (access denied, broken path, locked) with the reason. Many
+*Access denied* rows → scan again with **Run as administrator**.
+
+## Find files {#findgrp}
+
+### By conditions {#find}
+
+![Find files by conditions](findq)
+
+Searches the scan result (no extra disk reads): name / exclude name (`* ?` patterns), extension, containing folder, size, modified date,
+attributes (hidden, system, read-only, online-only…) – all conditions must match.
+
+- 10 built-in sets (Outlook .pst, large videos, files older than 1 year…); **Save** your own sets.
+- Type the short syntax directly, e.g. `ext=pst,ost; size>=1GB; age>=365` (same as the `--find` command-line option).
+- Right-click a result: open, show in Explorer, copy path, delete… Export PDF / HTML / CSV.
+
+### Largest files {#files}
+
+The 1,000 largest files in the scan result, sorted by size; same context menu as *By conditions*.
+
+### Duplicates {#dup}
+
+![Find duplicate files](dup)
+
+Finds files with **identical content** (byte for byte, regardless of name or date). Click **Find duplicates**.
+
+- Reads as little as possible: same size → hash of start / middle / end → full hash (xxHash64). A hash cache means later runs only hash changed files.
+- No false matches: hard links, online-only files (OneDrive not downloaded) and system files are skipped.
+- Files < 500 KB are skipped by default; filter by category. **Wasted space** = (copies − 1) × size, also per data group.
+- The **copy to keep** follows a rule (oldest, newest, shortest path, preferred folder); right-click › *Keep this copy* to choose manually.
+- Default is **report only**. **Process…** acts only on the ticked surplus copies, by level: move to a quarantine folder (undoable) ·
+  Recycle Bin · replace with a hard link · delete permanently. Every level shows a warning and needs a tick; the heavy ones need you
+  to type the number of files. Files are re-hashed right before processing – changed / locked files are skipped. Logs in `dup-log\`.
+
+## Permissions {#perm}
+
+![Permission matrix](perm)
+
+An **account × folder** matrix of NTFS permissions (read-only). Choose a depth and click **Build matrix**.
+
+- icacls codes: **F** Full control · **M** Modify · **RX** Read & execute · **R** Read · **W** Write; **`*`** = special permissions /
+  partial Deny (click the cell for details); **✕** = denied. Cells are coloured by the level where the permission is set.
+- **Query Active Directory**: expands groups into members (including nested groups) and reads names / departments. Untick to use local groups only.
+- On the matrix: **▸N** on a header = N more subfolders → double-click to go one level deeper; right-click a header to collapse a
+  branch or exclude a folder; double-click a name / department cell to edit it, then **Save names** (CSV mapping file).
+- **Sort & hide**: reorder accounts / folders (Alt+arrows), hide temporarily, show / hide the *Name*, *Department*, *Note* columns.
+- **Excluded (N)**: folders / accounts left out of the audit (e.g. a backup service account) – reports always state the scope.
+- **Exceptions & risks** view: broad groups with write access, permissions granted directly to users, Full control for normal accounts,
+  orphaned SIDs, disabled accounts, Deny, inheritance turned off… with recommendations.
+- **Changes** view: compared with the previous audit (newly granted, revoked, new / removed accounts).
+- Permission **profiles** (*Profile* box, ⋯ button) remember depth, per-branch depth, names, scope, colours and view settings.
+- **Export…**: colour Excel (.xlsx), HTML, CSV – *as shown* or *full*, choose columns / accounts / folders, with preview.
+  **Report details…** sets title, document number, recipient, classification; **Unbranded report** removes tFolderAudit branding.
+- If the same root has been scanned for size, folder headers also show the size of each branch.
+
+## Security {#sec}
+
+![Security tab](security)
+
+A quick check runs from the scan result (no extra disk reads); **Deep check** reads more (in the background, some items need
+administrator rights). Select a group / row for its meaning and recommendation. Findings are hints to investigate – false positives are possible.
+
+- **Ransomware** signs: extensions of known families, ransom-note files, many documents with the same odd extension added,
+  many files modified within one hour.
+- **EFS encryption** (high if there is no recovery agent), **CLSID-disguised folders**, **alternate data streams (ADS)**,
+  **owners** that are deleted accounts, **hidden** files / folders, over-long paths, invalid names, links, compressed / sparse / cloud files.
+- **Access auditing (SACL)** (deep check, needs administrator): audit entries of the folders, compared with the computer's
+  *Audit File System* policy.
+- Export HTML / CSV.
+
+## Volumes & shares {#vol}
+
+![Volumes & shares tab](volume)
+
+Information about the drive / server holding the selected folder (for `\\server\share` the server is queried – needs administrator rights). Click **Check**.
+
+- **BitLocker**: status, algorithm, protectors – warns about unencrypted data drives or missing recovery passwords.
+- **Shadow Copy / VSS**: number of copies, oldest / newest. NTFS and FSRM **quotas**.
+- **Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.
+- **Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.
+
+## Tools {#tools}
+
+Four tools – the first three **change data**: always click **Dry run** to see the plan first, **Run…** asks again with a summary,
+every operation is logged to CSV and can be reverted with **Undo…**.
+
+### Create folders {#mk}
+
+![Create folders in bulk](mkdir)
+
+Builds whole folder trees from a **template** + a **list** (pasted from Excel, opened from CSV or taken from data groups).
+
+- One folder per template line, indentation = subfolder; variables `{ten}`, `{yyyy}`, `{t:00}`…; line suffixes `[loop: t = 1..12]`,
+  `[if: store = yes]`, `[sort: column]`.
+- Preview: green = will be created · grey = exists · red = error. Only **creates** new folders – never touches files or permissions.
+- **Undo** the last run = remove the folders it created **if they are still empty**. Save templates for reuse (3 examples included).
+
+### Copy & move {#copy}
+
+![Copy & move](copy)
+
+Many sources → one destination: **Copy**, **Move** (copies everything before deleting the source) or **One-way sync (mirror)** (PRO).
+
+- Name conflicts: skip · overwrite if source is newer · if different · always overwrite · keep both. Filter files with the Find-files syntax, skip folders.
+- Keep NTFS permissions, SHA-256 verification (PRO), keep overwritten copies. On Windows robocopy is used when possible (multi-threaded).
+- Save jobs; selecting several jobs = a queue; **Schedule…** (PRO) creates a Task Scheduler task running the command-line edition.
+
+### Organize by rules {#org}
+
+![Organize files by rules](organize)
+
+**IF – AND / OR – THEN** rule sets for one or more folders (e.g. Downloads).
+
+- Conditions: name, extension, category, size, modified / created date, path, attributes. Actions: move / copy to a folder, rename,
+  quarantine, Recycle Bin, leave as is. Destinations use patterns such as `{year} {month} {category}…`. Each file follows the first matching rule.
+- Built-in presets: sort by type, photos & videos by year/month, old files → Archive, old temp files → Recycle Bin.
+- Run manually (free), **Schedule…** or **Watch folders** (PRO – runs in the background from the system tray).
+
+### Compare folders {#cmp}
+
+![Compare folders](cmp)
+
+Compares **A ↔ B** (read-only) by name + size + modified date; by byte content or NTFS permissions (PRO);
+or verifies against a previously exported **SHA-256 manifest** (match / modified / missing / new).
+
+- Filter by status, sort by column, export HTML / CSV.
+- **Copy missing…** opens *Copy & move* with exactly the items found only in A.
+
+## Export report {#export}
+
+![Export report](export)
+
+The **Export report** button (Ctrl+E) – a full report following the selected **report profile**: HTML, PDF (fonts embedded, no PDF printer needed), CSV.
+
+- Live **preview** on the right, updated as you change profile / options; *Open in browser* = the HTML version.
+- **Split by data group**: one report per group (or per group of groups) plus a summary, or a single file with several parts.
+- **Include permissions**, **Include size by owner**, **Include SHA-256 manifest** (PRO) – slow parts, read only when exporting.
+- The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO).
+
+## Report profile {#profiles}
+
+![Report profiles](profiles)
+
+Named report settings: *Detailed for IT*, *Executive summary*, *Cleanup & archiving*, *By department* + your own.
+
+- Choose report sections, tree depth, top N, old-file threshold, full-drive warning threshold, **scope** (everything / data groups only), data groups.
+- **Doc no., date…**: title, period, document number, recipient, classification, organisation, author, logo; patterns `{month}`, `{year}`…
+- **Layout…**: fonts, sizes, paper, margins, accent colour – with preview. **Unbranded report**: removes tFolderAudit branding.
+
+## Settings {#settings}
+
+![Settings](settings)
+
+The gear button (Ctrl+,) – every option on one page, applied immediately:
+tree & list display, storage map, units / decimals, context menu (compact / extended, Windows menu,
+"Scan with tFolderAudit" in Explorer), folders always skipped when scanning, automatic updates, **Email & alerts…** (PRO),
+experimental features (remote sources).
+
+## Activate Pro {#pro}
+
+![Activate Pro](pro)
+
+**PRO** features have a 30-day trial; after that a key is needed – the free features keep working. Open **ⓘ › Activate Pro**.
+
+- **Short key** `TFA-XXXX-XXXX-XXXX-XXXX`: paste it and click **Activate** (needs Internet – the tinsoftware server counts computers).
+- Computers without Internet: paste the **long key** `TFA1-…` or **Open .lic file…** sent by tinsoftware.
+- **Copy machine ID** when you need a long key bound to one computer. **Remove key from this computer** frees its seat before moving to another computer.
+- Perpetual (use forever, updates until the update date) or annual plans.
+
+## Keyboard shortcuts {#keys}
+
+| Key | Action |
+|---|---|
+| F1 | User guide – section for the current tab |
+| F5 / Shift+F5 | Rescan the whole root / rescan only the selected branch |
+| Esc | Stop scanning |
+| Enter | Open |
+| Del / Shift+Del | Delete to Recycle Bin / delete permanently |
+| Ctrl+C | Copy path |
+| Ctrl+F · F3 | Find in tree · next match |
+| Alt+← / Alt+→ / Alt+↑ | Back / forward / parent folder |
+| Ctrl+E | Export full report |
+| Ctrl+Shift+E | Export the current tab as shown |
+| Ctrl+, | Settings |
+| Menu / Shift+F10 | Context menu |
+
+## Data & privacy {#data}
+
+- The portable edition keeps settings, profiles, scan history and logs **next to the exe** (works from a USB drive); if the exe
+  folder is not writable they go to `%APPDATA%\tinsoftware\tFolderAudit`. The location is shown in **ⓘ**.
+- Scanning happens entirely on this computer – no file names, paths or reports are sent anywhere. Only the update check and
+  online Pro activation contact a server (details in **ⓘ › Privacy**).

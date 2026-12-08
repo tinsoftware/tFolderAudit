@@ -25,6 +25,9 @@ const
     'th{background:var(--soft)}' + #10 +
     'ul{padding-left:22px} li{margin:3px 0}' + #10 +
     'footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}' + #10 +
+    'figure{margin:10px 0 16px}figure img{max-width:100%;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 8px rgba(15,23,42,.08)}' + #10 +
+    'figcaption{color:var(--muted);font-size:13px;margin-top:4px}' + #10 +
+    'ol{padding-left:22px}' + #10 +
     '</style></head><body><header><b><span>t</span><em>FolderAudit</em></b><div>Hướng dẫn dòng lệnh · tinsoftware.net</div></header><nav><a href="#m1">1. Bắt đầu</a> <a href="#m2">2. Quét du' +
     'ng lượng &amp; xuất báo cáo</a> <a href="#m3">3. Tìm file theo điều kiện</a> <a href="#m4">4. File trùng lặp</a> <a href="#m5">5. Bảo mật &amp; tuân thủ (chỉ đọc)</a> <a hr' +
     'ef="#m6">6. Ma trận phân quyền (chỉ đọc)</a> <a href="#m7">7. Quét nhiều nguồn (PRO)</a> <a href="#m8">8. Email &amp; cảnh báo theo ngưỡng (PRO)</a> <a href="#m9">9. Nguồn quét' +
@@ -297,6 +300,9 @@ const
     'th{background:var(--soft)}' + #10 +
     'ul{padding-left:22px} li{margin:3px 0}' + #10 +
     'footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}' + #10 +
+    'figure{margin:10px 0 16px}figure img{max-width:100%;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 8px rgba(15,23,42,.08)}' + #10 +
+    'figcaption{color:var(--muted);font-size:13px;margin-top:4px}' + #10 +
+    'ol{padding-left:22px}' + #10 +
     '</style></head><body><header><b><span>t</span><em>FolderAudit</em></b><div>Command-line guide · tinsoftware.net</div></header><nav><a href="#m1">1. Getting started</a> <a href="#m2">2. Scan disk usag' +
     'e &amp; export reports</a> <a href="#m3">3. Find files by criteria</a> <a href="#m4">4. Duplicate files</a> <a href="#m5">5. Security &amp; compliance (read-only)</a> <a href="#m6">6. Permission matri' +
     'x (read-only)</a> <a href="#m7">7. Multi-source scan (PRO)</a> <a href="#m8">8. Email &amp; threshold alerts (PRO)</a> <a href="#m9">9. Remote sources – FTP / SFTP / OneDrive / SharePoint (EXPERIMEN' +

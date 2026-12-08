@@ -552,10 +552,45 @@ jobs:
             Start-Sleep -Seconds 1
           }
 
+      - name: Chụp ảnh hướng dẫn sử dụng (guide/vi, guide/en)
+        continue-on-error: true
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          # tên ảnh = tên trong "![…](tên)" của docs/huong-dan-su-dung.md / docs/user-guide.md
+          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'mkdir', 'copy', 'organize', 'cmp', 'export', 'profiles', 'settings', 'pro'
+          foreach ($lang in 'vi', 'en') {
+            New-Item -ItemType Directory -Force "guide/$lang" | Out-Null
+            foreach ($d in $shots) {
+              $env:TFA_DEMO = $d
+              $env:TFA_LANG = $lang
+              $env:TFA_FIND = 'ext=dll; size>=1MB'
+              $env:TFA_CMP_A = ''; $env:TFA_CMP_B = ''
+              if ($d -eq 'cmp') { $env:TFA_CMP_A = (Resolve-Path out/ftp/Chung).Path; $env:TFA_CMP_B = (Resolve-Path 'out/ftp/Kế toán').Path }
+              $root = switch ($d) { 'perm' { (Resolve-Path out/PQ).Path } 'dup' { 'C:\Windows\Web' } default { 'C:\Windows\System32' } }
+              $p = Start-Process ./bin/tFolderAudit.exe -ArgumentList "`"$root`"" -PassThru
+              Start-Sleep -Seconds $(if ($d -eq 'dup' -or $d -eq 'perm') { 14 } else { 10 })
+              $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+              $g = [System.Drawing.Graphics]::FromImage($bmp)
+              $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+              $bmp.Save("guide/$lang/$d.png", [System.Drawing.Imaging.ImageFormat]::Png)
+              $g.Dispose(); $bmp.Dispose()
+              Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+              Start-Sleep -Seconds 1
+            }
+          }
+          Remove-Item Env:TFA_DEMO, Env:TFA_LANG, Env:TFA_FIND, Env:TFA_CMP_A, Env:TFA_CMP_B -ErrorAction SilentlyContinue
+          Get-ChildItem guide -Recurse | Measure-Object | Select-Object Count
+
       - name: Đóng gói portable
         run: |
           New-Item -ItemType Directory -Force pkg | Out-Null
           Copy-Item bin/tFolderAudit.exe, bin/tFolderAudit-cli.exe, README.md pkg/
+          # hướng dẫn sử dụng: ảnh ở pkg/guide/<vi|en>/ (thiếu ảnh thì trang vẫn đủ chữ)
+          if (Test-Path guide) { Copy-Item guide pkg/ -Recurse }
+          ./bin/tFolderAudit-cli.exe --lang vi --user-guide pkg/Huong-dan-su-dung.html | Out-Null
+          ./bin/tFolderAudit-cli.exe --lang en --user-guide pkg/User-guide.html | Out-Null
+          if (-not (Select-String -Path pkg/User-guide.html -Pattern 'id="perm"' -Quiet)) { throw 'thiếu hướng dẫn sử dụng' }
           ./bin/tFolderAudit-cli.exe --lang vi --guide pkg/Huong-dan-dong-lenh.html | Out-Null
           ./bin/tFolderAudit-cli.exe --lang en --guide pkg/CLI-guide.html | Out-Null
           Copy-Item assets/fonts/OFL-*.txt pkg/
@@ -661,8 +696,8 @@ jobs:
       - name: Cài Free Pascal & công cụ ACL
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fpc acl attr
 
-      - name: Hướng dẫn dòng lệnh nhúng trong app khớp tài liệu
-        run: python3 scripts/gen_cliguide.py && git diff --exit-code src/tfa_cliguide.inc   # sửa docs/huong-dan-dong-lenh.md thì chạy lại script
+      - name: Hướng dẫn (dòng lệnh, sử dụng) nhúng trong app khớp tài liệu
+        run: python3 scripts/gen_cliguide.py && git diff --exit-code src/tfa_cliguide.inc src/tfa_userguide.inc   # sửa docs/*.md hướng dẫn thì chạy lại script
 
       - name: Build tfolderaudit (Linux – dòng lệnh + máy chủ)
         run: mkdir -p lib/cli bin && fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr
@@ -733,6 +768,11 @@ jobs:
           TFA_CONFIG=$T/ms/cfg TFA_MAIL_DROP=$T/ms/drop TFA_SMTP_HOST=smtp.example.com TFA_SMTP_FROM=a@example.com ./bin/tfacli --lang en --mail-test --mail-to c@example.com | grep -q 'Test email sent' || { echo '--mail-test sai'; exit 1; }
           # GĐ7g: hướng dẫn dòng lệnh; nguồn quét FTP (bản thử nghiệm – khoá mặc định, mở bằng --experimental)
           ./bin/tfacli --guide $T/guide.html > /dev/null && grep -q 'Hướng dẫn sử dụng dòng lệnh' $T/guide.html || { echo '--guide sai'; exit 1; }
+          ./bin/tfacli --lang en --guide $T/guide-en.html > /dev/null && grep -q 'lang="en"' $T/guide-en.html || { echo '--guide tiếng Anh sai'; exit 1; }
+          # hướng dẫn sử dụng: không có thư mục ảnh → bỏ khung ảnh; có guide/en/ cạnh trang → ảnh tương đối
+          ./bin/tfacli --lang en --user-guide $T/ug/User-guide.html > /dev/null && grep -q 'id="perm"' $T/ug/User-guide.html && ! grep -q '<figure>' $T/ug/User-guide.html || { echo '--user-guide sai'; exit 1; }
+          mkdir -p $T/ug/guide/en && touch $T/ug/guide/en/tree.png
+          ./bin/tfacli --lang en --user-guide $T/ug/User-guide.html > /dev/null && grep -q 'src="guide/en/tree.png"' $T/ug/User-guide.html || { echo '--user-guide ảnh sai'; exit 1; }
           pip3 install -q --break-system-packages pyftpdlib || pip3 install -q pyftpdlib
           mkdir -p "$T/ftp/Kế toán/2024" $T/ftp/Chung $T/rc && echo a > "$T/ftp/Kế toán/2024/bao cao.txt" && head -c 5000 /dev/urandom > $T/ftp/Chung/a.bin
           python3 scripts/test_ftpd.py $T/ftp 2121 > $T/ftpd.log 2>&1 & FTPD=$!

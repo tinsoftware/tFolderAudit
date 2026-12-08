@@ -96,4 +96,6 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
 - **Hướng dẫn dòng lệnh**: `docs/huong-dan-dong-lenh.md` (theo việc, kèm ví dụ Windows / Linux / Docker, mã thoát, biến môi
   trường, lịch). Nhúng vào app thành trang HTML (`scripts/gen_cliguide.py` → `src/tfa_cliguide.inc`): Giới thiệu › Hướng dẫn
   dòng lệnh, liên kết ở Lịch quét & gửi báo cáo, `--guide [file.html]`, và có sẵn `Huong-dan-dong-lenh.html` trong gói portable.
+- **7h4 – Hướng dẫn sử dụng giao diện**: `docs/huong-dan-su-dung.md` / `docs/user-guide.md` – từng thẻ, F1 mở đúng mục của thẻ
+  đang xem, ⓘ › Hướng dẫn sử dụng, `--user-guide`; CI chụp ảnh từng thẻ trên Windows (VI + EN) vào `guide\` của gói portable.
 - **7h3 – Hướng dẫn dòng lệnh tiếng Anh**: `docs/cli-guide.md` → `CLI-guide.html`; app mở bản theo ngôn ngữ giao diện (tiếng Việt / còn lại tiếng Anh).

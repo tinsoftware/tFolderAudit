@@ -362,9 +362,16 @@ Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính 
   không sửa gì trên máy chủ. OneDrive / SharePoint (PRO) đăng nhập bằng mã thiết bị, hiện cần Client ID riêng (Microsoft
   Entra ID) và chưa thử với tài khoản thật.
 
+## Hướng dẫn sử dụng
+
+**F1** mở hướng dẫn sử dụng đúng mục của thẻ đang xem (hoặc **ⓘ › Hướng dẫn sử dụng**) – từng thẻ, kèm ảnh chụp màn hình,
+tiếng Việt / tiếng Anh theo ngôn ngữ giao diện. Gói portable có sẵn `Huong-dan-su-dung.html`, `User-guide.html` và thư mục ảnh
+`guide\vi\`, `guide\en\` (CI chụp trên Windows). Nguồn: [`docs/huong-dan-su-dung.md`](docs/huong-dan-su-dung.md),
+[`docs/user-guide.md`](docs/user-guide.md); dòng lệnh `tFolderAudit-cli.exe --user-guide [file.html]`.
+
 ## Phím tắt
 
-F5 quét (đang chọn thư mục con → quét lại nhánh) · Esc dừng · Del / Shift+Del xoá · Enter mở · Ctrl+C sao chép đường dẫn ·
+F1 hướng dẫn sử dụng · F5 quét lại cả gốc · Shift+F5 quét lại nhánh đang chọn · Esc dừng · Del / Shift+Del xoá · Enter mở · Ctrl+C sao chép đường dẫn ·
 Ctrl+E báo cáo đầy đủ · Ctrl+Shift+E xuất thẻ đang xem như hiển thị · Ctrl+, cài đặt · phím Menu / Shift+F10 menu chuột phải.
 
 ## Dòng lệnh (Task Scheduler, Server Core)
@@ -509,7 +516,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_license.pas`, `tfa_ed25519.pas`, `tfa_proform.pas` | Kích hoạt Pro: mã ký số Ed25519 (xác minh offline), kích hoạt online, dùng thử 30 ngày · hộp thoại Kích hoạt Pro |
 | `scripts/license/tfa_license.py` | Công cụ cấp mã (chỉ chạy ở máy tinsoftware – cần khoá bí mật) |
 | `src/tfa_remote.pas`, `tfa_remoteform.pas` | Nguồn quét từ xa (thử nghiệm): kết nối `remote.ini`, đọc danh sách FTP / FTPS / SFTP qua curl, Microsoft Graph (OneDrive / SharePoint, mã thiết bị), khoá thử nghiệm · hộp thoại kết nối |
-| `src/tfa_cliguide.pas`, `tfa_cliguide.inc`, `scripts/gen_cliguide.py` | Hướng dẫn dòng lệnh nhúng trong app (sinh từ `docs/huong-dan-dong-lenh.md`) |
+| `src/tfa_cliguide.pas`, `tfa_cliguide.inc`, `scripts/gen_cliguide.py` | Hướng dẫn dòng lệnh nhúng trong app (sinh từ `docs/huong-dan-dong-lenh.md`, `docs/cli-guide.md`) |
+| `src/tfa_userguide.pas`, `tfa_userguide.inc` | Hướng dẫn sử dụng giao diện (F1) – sinh từ `docs/huong-dan-su-dung.md`, `docs/user-guide.md`; ảnh ở `guide\<vi\|en>\` cạnh exe |
 | `src/tfa_pro.pas`, `tfa_subnav.pas` | Cổng tính năng Pro (thử nghiệm) · thanh thẻ con ngang / dọc |
 | `src/tfa_treetxt.pas`, `tfa_treetxtform.pas` | Sơ đồ cây thư mục dạng văn bản (như `tree /A /F`) – lõi dùng chung giao diện & dòng lệnh, hộp thoại xem trước / sao chép / lưu |
 | `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền hiệu lực qua mạng (chia sẻ × NTFS), file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |

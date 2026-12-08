@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
-"""tFolderAudit – dựng hướng dẫn dòng lệnh từ docs/huong-dan-dong-lenh.md (tiếng Việt) và docs/cli-guide.md (tiếng Anh):
-  - src/tfa_cliguide.inc : hai trang HTML nhúng vào app (--guide, menu ⓘ › Hướng dẫn dòng lệnh) – app chọn theo ngôn ngữ
+"""tFolderAudit – dựng các trang hướng dẫn nhúng vào app (app chọn bản theo ngôn ngữ giao diện):
+  - src/tfa_cliguide.inc : hướng dẫn dòng lệnh – docs/huong-dan-dong-lenh.md (VI), docs/cli-guide.md (EN)
+                           (--guide, ⓘ › Hướng dẫn dòng lệnh)
+  - src/tfa_userguide.inc: hướng dẫn sử dụng giao diện – docs/huong-dan-su-dung.md (VI), docs/user-guide.md (EN)
+                           (F1, ⓘ › Hướng dẫn sử dụng, --user-guide). Ảnh "![chú thích](tên)" → {IMG}tên.png – app thay {IMG}
+                           bằng thư mục ảnh guide/<vi|en>/ của gói portable, không có ảnh thì bỏ khung ảnh.
+  Tiêu đề "## Tên {#id}" → neo #id (F1 mở đúng mục của thẻ đang xem).
 Chạy lại mỗi khi sửa tài liệu:  python3 scripts/gen_cliguide.py
 """
 import html, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = {'VI': os.path.join(ROOT, 'docs', 'huong-dan-dong-lenh.md'), 'EN': os.path.join(ROOT, 'docs', 'cli-guide.md')}
-INC = os.path.join(ROOT, 'src', 'tfa_cliguide.inc')
+D = lambda f: os.path.join(ROOT, 'docs', f)
+JOBS = [
+    ('tfa_cliguide.inc', 'CLI_GUIDE_HTML_', {'VI': D('huong-dan-dong-lenh.md'), 'EN': D('cli-guide.md')},
+     {'vi': 'Hướng dẫn dòng lệnh · tinsoftware.net', 'en': 'Command-line guide · tinsoftware.net'}),
+    ('tfa_userguide.inc', 'USER_GUIDE_HTML_', {'VI': D('huong-dan-su-dung.md'), 'EN': D('user-guide.md')},
+     {'vi': 'Hướng dẫn sử dụng · tinsoftware.net', 'en': 'User guide · tinsoftware.net'}),
+]
 
 CSS = """
 :root{--navy:#0F172A;--ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--soft:#F8FAFC;--blue:#2563EB;--gold:#D99A00}
@@ -32,6 +42,9 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-alig
 th{background:var(--soft)}
 ul{padding-left:22px} li{margin:3px 0}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+figure{margin:10px 0 16px}figure img{max-width:100%;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+figcaption{color:var(--muted);font-size:13px;margin-top:4px}
+ol{padding-left:22px}
 """
 
 
@@ -53,10 +66,15 @@ def slug(s):
     return 'm' + re.sub(r'[^0-9]', '', s.split('.')[0]) if re.match(r'\d+\.', s) else ''
 
 
-def convert(md, lang='vi'):
+def head_id(t):
+    m = re.search(r'\s*\{#([\w-]+)\}\s*$', t)
+    return (t[:m.start()], m.group(1)) if m else (t, '')
+
+
+def convert(md, lang='vi', sub=''):
     lines = md.split('\n')
     body, nav, i = [], [], 0
-    para, items = [], []
+    para, items, ordered = [], [], False
 
     def flush():
         nonlocal para, items
@@ -64,7 +82,8 @@ def convert(md, lang='vi'):
             body.append('<p>' + inline(' '.join(para)) + '</p>')
             para = []
         if items:
-            body.append('<ul>' + ''.join('<li>' + inline(x) + '</li>' for x in items) + '</ul>')
+            tag = 'ol' if ordered else 'ul'
+            body.append('<%s>' % tag + ''.join('<li>' + inline(x) + '</li>' for x in items) + '</%s>' % tag)
             items = []
 
     title = 'tFolderAudit'
@@ -90,13 +109,19 @@ def convert(md, lang='vi'):
             for r in rows[2:]:
                 t += '<tr>' + ''.join('<td>' + inline(c) + '</td>' for c in r) + '</tr>'
             body.append(t + '</table>')
+        elif re.match(r'!\[[^\]]*\]\([\w-]+\)\s*$', l):
+            flush()
+            cap, name = re.match(r'!\[([^\]]*)\]\(([\w-]+)\)', l).groups()
+            body.append('<figure><img src="{IMG}%s.png" alt="%s" onerror="this.parentNode.remove()"><figcaption>%s</figcaption></figure>'
+                        % (name, html.escape(cap), inline(cap)))
         elif l.startswith('### '):
             flush()
-            body.append('<h3>' + inline(l[4:]) + '</h3>')
+            t, a = head_id(l[4:])
+            body.append(('<h3 id="%s">' % a if a else '<h3>') + inline(t) + '</h3>')
         elif l.startswith('## '):
             flush()
-            t = l[3:]
-            a = slug(t)
+            t, a = head_id(l[3:])
+            a = a or slug(t)
             body.append('<h2 id="%s">%s</h2>' % (a, inline(t)))
             if a:
                 nav.append('<a href="#%s">%s</a>' % (a, html.escape(t)))
@@ -104,10 +129,12 @@ def convert(md, lang='vi'):
             flush()
             title = l[2:]
             body.append('<h1>' + inline(title) + '</h1>')
-        elif l.startswith('- '):
-            if para:
+        elif l.startswith('- ') or re.match(r'\d+\. ', l):
+            o = not l.startswith('- ')
+            if para or (items and o != ordered):
                 flush()
-            items.append(l[2:])
+            ordered = o
+            items.append(l[2:] if not o else re.sub(r'^\d+\. ', '', l))
         elif l.startswith('  ') and items:
             items[-1] += ' ' + l.strip()
         elif l.strip() == '':
@@ -118,7 +145,6 @@ def convert(md, lang='vi'):
             para.append(l.strip())
         i += 1
     flush()
-    sub = 'Command-line guide · tinsoftware.net' if lang == 'en' else 'Hướng dẫn dòng lệnh · tinsoftware.net'
     return ('<!DOCTYPE html><html lang="' + lang + '"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>' + html.escape(title) + '</title><style>' + CSS + '</style></head><body>'
@@ -127,7 +153,7 @@ def convert(md, lang='vi'):
             '<footer>tFolderAudit · tinsoftware.net</footer></body></html>')
 
 
-def pascal_const(name, s, head=True):
+def pascal_const(name, s, head=''):
     # chuỗi Pascal: chia đoạn ≤ 200 byte, dấu ' nhân đôi; ký tự xuống dòng = #10
     b = s.encode('utf-8')
     out, chunk = [], b''
@@ -146,14 +172,15 @@ def pascal_const(name, s, head=True):
         nl = t.endswith('\n')
         t = t.rstrip('\n').replace("'", "''")
         parts.append("'" + t + "'" + (' + #10' if nl else ''))
-    return (('{ sinh tự động bởi scripts/gen_cliguide.py từ docs/huong-dan-dong-lenh.md + docs/cli-guide.md – không sửa tay }\n'
+    return (('{ sinh tự động bởi scripts/gen_cliguide.py từ %s – không sửa tay }\n' % head
              if head else '') + 'const\n  %s: string =\n    ' % name + ' +\n    '.join(parts) + ';\n')
 
 
-out = []
-for k, f in SRC.items():
-    page = convert(open(f, encoding='utf-8').read(), k.lower())
-    out.append(pascal_const('CLI_GUIDE_HTML_' + k, page, not out))
-    print(k, len(page.encode('utf-8')), 'byte')
-open(INC, 'w', encoding='utf-8').write('\n'.join(out))
-print('ghi', INC)
+for inc, const, src, subs in JOBS:
+    out = []
+    for k, f in src.items():
+        page = convert(open(f, encoding='utf-8').read(), k.lower(), subs[k.lower()])
+        head = '' if out else ' + '.join('docs/' + os.path.basename(x) for x in src.values())
+        out.append(pascal_const(const + k, page, head))
+        print(inc, k, len(page.encode('utf-8')), 'byte')
+    open(os.path.join(ROOT, 'src', inc), 'w', encoding='utf-8').write('\n'.join(out))
