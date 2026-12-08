@@ -79,10 +79,14 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
     thêm khoá mới vào cuối khi đổi khoá), xác minh thuần Pascal (`src/tfa_ed25519.pas` – Ed25519 + SHA-512, khớp RFC 8032).
     Nội dung: số mã, tên tổ chức, số máy, gói, ngày cấp, `exp` (theo năm – hết thì khoá Pro), `upd` (vĩnh viễn – bản phát hành
     sau ngày này khoá Pro, bản cũ dùng mãi), `mid` (mã máy, chỉ có khi kích hoạt online).
-  - **Online**: mã ngắn `TFA-XXXX-XXXX-XXXX-XXXX` → `POST https://tbox.tinsoftware.net/api/tfa/activate` (Worker tVietCalendar,
-    `worker/tfalic.ts`) đếm số máy, trả mã dài gắn mã máy; gỡ mã → `/api/tfa/deactivate` trả chỗ. Quản trị cấp mã ở
-    Quản trị › tBox › Coupon & bản quyền. Khoá bí mật = secret Worker `TFA_LICENSE_KEY` (không ở repo nào).
-  - **Offline**: mã dài / file `.lic` không gắn máy (số máy dựa vào điều khoản) – công cụ `scripts/license/tfa_license.py`
+  - **Bản quyền chung tKit** – tBox quản lý & phân phối bản quyền cho mọi app tinsoftware (web: coupon; app máy tính: mã ký số).
+    Mọi app tKit dùng **một khoá ký chung**, mỗi app một tiền tố (`TFA` tFolderAudit, `TVA` tVideoAuto…) và app chỉ nhận mã
+    có `"app"` của mình (`KIT_APP` trong `src/tfa_license.pas`) → mã app này không mở được app kia.
+  - **Online**: mã ngắn `TFA-XXXX-XXXX-XXXX-XXXX` → `POST https://tbox.tinsoftware.net/api/tkit/activate` `{app, key, mid…}`
+    (Worker tVietCalendar/tBox, `worker/kitlic.ts`; bản ≤ 1.0.5 gọi `/api/tfa/activate` – vẫn chạy) đếm số máy, trả mã dài gắn
+    mã máy; gỡ mã → `/api/tkit/deactivate` trả chỗ. Quản trị cấp mã ở Quản trị › tBox › Coupon & bản quyền (chọn app).
+    Khoá bí mật = secret Worker `TKIT_LICENSE_KEY` (không ở repo nào).
+  - **Offline**: mã dài / file `.lic` không gắn máy (số máy dựa vào điều khoản) – công cụ `scripts/license/tkit_license.py --app tfa`
     (chạy ở máy tinsoftware, cần khoá bí mật) hoặc nút *Mã dài* ở trang quản trị.
   - Mã máy = SHA-256 của MachineGuid (Windows) / machine-id (Linux) / UUID (macOS), 16 hex.
   - Dùng thử: dấu ngày bắt đầu kèm mã kiểm tra ghi 3 nơi (`pro.ini`, `%LOCALAPPDATA%\tinsoftware\.tfa` hoặc

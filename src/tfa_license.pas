@@ -15,8 +15,11 @@ interface
 
 const
   TRIAL_DAYS = 30;
-  { máy chủ kích hoạt (Worker tinsoftware – tbox.tinsoftware.net); đổi bằng biến môi trường TFA_LICENSE_API }
-  LICENSE_API_DEFAULT = 'https://tbox.tinsoftware.net/api/tfa';
+  { máy chủ kích hoạt chung tKit (tBox – tbox.tinsoftware.net, bản quyền chung mọi app máy tính tinsoftware);
+    đổi bằng biến môi trường TFA_LICENSE_API }
+  LICENSE_API_DEFAULT = 'https://tbox.tinsoftware.net/api/tkit';
+  { mã app trong hệ bản quyền chung tKit – mã của app khác (tiền tố khác) không mở được app này }
+  KIT_APP = 'tfa';
   LICENSE_BUY_URL = 'https://tinsoftware.net/app/tfolderaudit';
 
 type
@@ -344,7 +347,7 @@ begin
       Exit;
     end;
     o := TJSONObject(js);
-    if (o.Get('app', '') <> 'tfa') or (o.Get('v', 0) <> 1) then
+    if (o.Get('app', '') <> KIT_APP) or (o.Get('v', 0) <> 1) then
     begin
       Err := _('Mã kích hoạt không dành cho phiên bản tFolderAudit này.');
       Exit;
@@ -522,7 +525,7 @@ begin
     Err := _('Mã ngắn có dạng TFA-XXXX-XXXX-XXXX-XXXX.');
     Exit;
   end;
-  body := '{"key":' + JsonEsc(k) + ',"mid":' + JsonEsc(MachineId) + ',"host":' + JsonEsc(MachineName) +
+  body := '{"app":"' + KIT_APP + '","key":' + JsonEsc(k) + ',"mid":' + JsonEsc(MachineId) + ',"host":' + JsonEsc(MachineName) +
     ',"ver":' + JsonEsc(AppVersion) + '}';
   if not PostJson('/activate', body, r, Err) then
     Exit;
@@ -543,7 +546,7 @@ begin
   Result := True;
   if CurrentLicense(L) and (L.Mid <> '') and (L.Key <> '') then
   begin
-    if PostJson('/deactivate', '{"key":' + JsonEsc(L.Key) + ',"mid":' + JsonEsc(MachineId) + '}', r, e) then
+    if PostJson('/deactivate', '{"app":"' + KIT_APP + '","key":' + JsonEsc(L.Key) + ',"mid":' + JsonEsc(MachineId) + '}', r, e) then
     begin
       r.Free;
       Msg := _('Đã trả lại 1 chỗ máy cho mã này – có thể kích hoạt trên máy khác.');

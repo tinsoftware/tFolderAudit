@@ -866,7 +866,7 @@ jobs:
               s.rfile.read(int(s.headers['Content-Length'])); s.send_response(404); s.end_headers(); s.wfile.write(json.dumps({'error':'Không tìm thấy mã kích hoạt này'}).encode())
           h.HTTPServer(('127.0.0.1',8198),H).serve_forever()" & LS=$!
           sleep 1
-          L="$L TFA_LICENSE_API=http://127.0.0.1:8198/api/tfa"; lic_fail TFA-AAAA-BBBB-CCCC-DDDD 'Không tìm thấy mã'
+          L="$L TFA_LICENSE_API=http://127.0.0.1:8198/api/tkit"; lic_fail TFA-AAAA-BBBB-CCCC-DDDD 'Không tìm thấy mã'
           kill $LS
           set +e; TFA_LICENSE=tests/license/old-updates.lic $L ./bin/tfacli --license > $T/lic/o.txt; rc=$?; set -e
           test $rc = 2 && grep -q 'cập nhật tới 01/01/2025' $T/lic/o.txt || { echo "mã hết hạn cập nhật phải khoá Pro"; cat $T/lic/o.txt; exit 1; }

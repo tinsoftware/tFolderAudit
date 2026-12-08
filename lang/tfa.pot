@@ -1042,7 +1042,7 @@ msgstr ""
 msgid "Tổ chức:"
 msgstr ""
 
-#: src/tfa_cli.pas:1316 src/tfa_license.pas:754
+#: src/tfa_cli.pas:1316 src/tfa_license.pas:757
 msgid "%d máy"
 msgstr ""
 
@@ -4278,95 +4278,95 @@ msgstr ""
 msgid "Mỗi nhóm dữ liệu có phần riêng ở các trang sau (khi in, mỗi phần bắt đầu ở trang mới).</p>"
 msgstr ""
 
-#: src/tfa_license.pas:198
+#: src/tfa_license.pas:201
 msgid "theo năm"
 msgstr ""
 
-#: src/tfa_license.pas:200
+#: src/tfa_license.pas:203
 msgid "vĩnh viễn"
 msgstr ""
 
-#: src/tfa_license.pas:304
+#: src/tfa_license.pas:307
 msgid "Không phải mã kích hoạt tFolderAudit (phải bắt đầu bằng TFA1-)."
 msgstr ""
 
-#: src/tfa_license.pas:311 src/tfa_license.pas:318
+#: src/tfa_license.pas:314 src/tfa_license.pas:321
 msgid "Mã kích hoạt không đầy đủ – hãy dán lại toàn bộ mã."
 msgstr ""
 
-#: src/tfa_license.pas:331
+#: src/tfa_license.pas:334
 msgid "Mã kích hoạt không hợp lệ (chữ ký không khớp) – mã bị sửa hoặc không phải do tinsoftware cấp."
 msgstr ""
 
-#: src/tfa_license.pas:343
+#: src/tfa_license.pas:346
 msgid "Mã kích hoạt không đọc được."
 msgstr ""
 
-#: src/tfa_license.pas:349
+#: src/tfa_license.pas:352
 msgid "Mã kích hoạt không dành cho phiên bản tFolderAudit này."
 msgstr ""
 
-#: src/tfa_license.pas:370
+#: src/tfa_license.pas:373
 msgid "Mã này đã kích hoạt cho máy khác (mã máy %s). Máy này: %s – hãy kích hoạt lại bằng mã ngắn."
 msgstr ""
 
-#: src/tfa_license.pas:427
+#: src/tfa_license.pas:430
 msgid "Mã kích hoạt đã hết hạn ngày %s."
 msgstr ""
 
-#: src/tfa_license.pas:435
+#: src/tfa_license.pas:438
 msgid "Không ghi được file mã kích hoạt: %s"
 msgstr ""
 
-#: src/tfa_license.pas:459
+#: src/tfa_license.pas:462
 msgid "Máy này không có curl – không kích hoạt online được. Hãy xin mã kích hoạt offline (mã dài / file .lic)."
 msgstr ""
 
-#: src/tfa_license.pas:472
+#: src/tfa_license.pas:475
 msgid "Không kết nối được máy chủ kích hoạt (%s). Máy không ra Internet thì dùng mã offline."
 msgstr ""
 
-#: src/tfa_license.pas:486
+#: src/tfa_license.pas:489
 msgid "Máy chủ kích hoạt trả lời không hợp lệ (HTTP %s)."
 msgstr ""
 
-#: src/tfa_license.pas:522
+#: src/tfa_license.pas:525
 msgid "Mã ngắn có dạng TFA-XXXX-XXXX-XXXX-XXXX."
 msgstr ""
 
-#: src/tfa_license.pas:549
+#: src/tfa_license.pas:552
 msgid "Đã trả lại 1 chỗ máy cho mã này – có thể kích hoạt trên máy khác."
 msgstr ""
 
-#: src/tfa_license.pas:552
+#: src/tfa_license.pas:555
 msgid "Chưa báo được máy chủ (%s) – chỗ máy này vẫn tính cho tới khi tinsoftware gỡ giúp."
 msgstr ""
 
-#: src/tfa_license.pas:556
+#: src/tfa_license.pas:559
 msgid "Không xoá được file mã kích hoạt."
 msgstr ""
 
-#: src/tfa_license.pas:747
+#: src/tfa_license.pas:750
 msgid "Dùng thử Pro: còn %d ngày"
 msgstr ""
 
-#: src/tfa_license.pas:749
+#: src/tfa_license.pas:752
 msgid "Đã hết 30 ngày dùng thử Pro – nhập mã kích hoạt để dùng tiếp các tính năng PRO"
 msgstr ""
 
-#: src/tfa_license.pas:756
+#: src/tfa_license.pas:759
 msgid "hạn %s"
 msgstr ""
 
-#: src/tfa_license.pas:762
+#: src/tfa_license.pas:765
 msgid "Mã Pro (theo năm) đã hết hạn ngày %s – gia hạn để dùng tiếp các tính năng PRO"
 msgstr ""
 
-#: src/tfa_license.pas:765
+#: src/tfa_license.pas:768
 msgid "Mã Pro vĩnh viễn được cập nhật tới %s – bản này phát hành %s. Dùng bản cũ hơn hoặc gia hạn cập nhật."
 msgstr ""
 
-#: src/tfa_license.pas:775
+#: src/tfa_license.pas:778
 msgid "Kích hoạt: nút ⓘ › Kích hoạt Pro, hoặc dòng lệnh --activate <mã>."
 msgstr ""
 

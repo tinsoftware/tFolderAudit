@@ -518,7 +518,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_sources.pas` | Bộ nguồn quét (`sources.ini`), tên ngắn từng nguồn, nhóm dữ liệu theo nguồn – quét nhiều nguồn thành một cây |
 | `src/tfa_mail.pas`, `tfa_alerts.pas`, `tfa_mailform.pas` | Gửi email SMTP (curl / PowerShell, MIME, mật khẩu DPAPI) hoặc Microsoft Graph (thử nghiệm) · ngưỡng cảnh báo & soạn thư sau khi quét (`mail.ini`) · hộp thoại Email & cảnh báo, Bộ nguồn quét, Lịch quét & gửi báo cáo |
 | `src/tfa_license.pas`, `tfa_ed25519.pas`, `tfa_proform.pas` | Kích hoạt Pro: mã ký số Ed25519 (xác minh offline), kích hoạt online, dùng thử 30 ngày · hộp thoại Kích hoạt Pro |
-| `scripts/license/tfa_license.py` | Công cụ cấp mã (chỉ chạy ở máy tinsoftware – cần khoá bí mật) |
+| `scripts/license/tkit_license.py` | Công cụ cấp mã offline – bản quyền chung tKit (chỉ chạy ở máy tinsoftware – cần khoá bí mật) |
 | `curl\` (trong gói portable) | curl bản chính thức curl.se (win64, libssh2) – chỉ dùng cho nguồn quét SFTP; kèm giấy phép |
 | `scripts/test_ftpd.py`, `test_sftpd.py`, `test_m365.py` | Máy chủ thử cho CI: FTP, SFTP (paramiko), Microsoft 365 giả lập (đăng nhập mã thiết bị + gửi thư Graph) |
 | `src/tfa_remote.pas`, `tfa_remoteform.pas` | Nguồn quét từ xa (thử nghiệm): kết nối `remote.ini`, đọc danh sách FTP / FTPS / SFTP qua curl, Microsoft Graph (OneDrive / SharePoint, mã thiết bị), khoá thử nghiệm · hộp thoại kết nối |
