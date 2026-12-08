@@ -1738,7 +1738,7 @@ msgstr ""
 msgid " và %d người khác"
 msgstr ""
 
-#: src/tfa_copy.pas:194 src/tfa_copy.pas:1874 src/tfa_guideform.pas:679 src/tfa_guideform.pas:968
+#: src/tfa_copy.pas:194 src/tfa_copy.pas:1874 src/tfa_guideform.pas:656 src/tfa_guideform.pas:972
 msgid "Sao chép"
 msgstr ""
 
@@ -3642,39 +3642,39 @@ msgstr ""
 msgid "Chọn ít nhất một thư mục trong cây."
 msgstr ""
 
-#: src/tfa_guideform.pas:679 src/tfa_guideform.pas:966
+#: src/tfa_guideform.pas:656 src/tfa_guideform.pas:970
 msgid "Đã sao chép"
 msgstr ""
 
-#: src/tfa_guideform.pas:1109
+#: src/tfa_guideform.pas:1113
 msgid "Sử dụng"
 msgstr ""
 
-#: src/tfa_guideform.pas:1110
+#: src/tfa_guideform.pas:1114
 msgid "Dòng lệnh"
 msgstr ""
 
-#: src/tfa_guideform.pas:1117
+#: src/tfa_guideform.pas:1121
 msgid "Tìm trong hướng dẫn… (Enter: kết quả kế)"
 msgstr ""
 
-#: src/tfa_guideform.pas:1129
+#: src/tfa_guideform.pas:1133
 msgid "Mục lục"
 msgstr ""
 
-#: src/tfa_guideform.pas:1146
+#: src/tfa_guideform.pas:1150
 msgid "Ngôn ngữ hướng dẫn"
 msgstr ""
 
-#: src/tfa_guideform.pas:1160
+#: src/tfa_guideform.pas:1164
 msgid "Mở trong trình duyệt (in)"
 msgstr ""
 
-#: src/tfa_guideform.pas:1322
+#: src/tfa_guideform.pas:1326
 msgid "Enter / F3: kết quả kế"
 msgstr ""
 
-#: src/tfa_guideform.pas:1327
+#: src/tfa_guideform.pas:1331
 msgid "Không tìm thấy."
 msgstr ""
 
