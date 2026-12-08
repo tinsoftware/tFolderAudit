@@ -26,7 +26,7 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
 | Danh mục SHA-256 (Pro) | phần chọn thêm khi xuất báo cáo; *kiểm tra theo danh mục* ở Công cụ › So sánh thư mục | cảnh báo chậm; CSV + `.sha256` + trang tóm tắt PDF |
 | Email + cảnh báo ngưỡng (Pro) | Cài đặt › Email; `--mail` | SMTP, mật khẩu DPAPI; M365 gửi qua Graph khi đã kết nối |
 | Quét nhiều nguồn (Pro) | nút Nguồn quét ▾ › Bộ nguồn quét…; `--sources` | báo cáo tổng + từng nguồn |
-| FTP / SFTP | nút Nguồn quét ▾ | FTP: WinINet; SFTP: libssh2.dll |
+| FTP / SFTP | nút Nguồn quét ▾ | 7g thử nghiệm: curl (FTP/FTPS mọi máy; SFTP Linux/NAS). Bản chính thức: SFTP trên Windows cần thư viện SSH riêng |
 | OneDrive / SharePoint (Pro) | nút Nguồn quét ▾ | Microsoft Graph, chỉ đọc; đăng nhập **2 cách**: app dùng chung của tinsoftware + Client ID riêng của khách (phát hành trước cách Client ID riêng) |
 | Sao chép & di chuyển hàng loạt | Công cụ | hàng đợi, chép / dời / đồng bộ một chiều (file thừa → Thùng rác / cách ly, chỉ sau chạy thử), trùng tên, lọc, giữ thuộc tính / ACL, xác minh, tiếp tục khi ngắt, lưu tác vụ, lập lịch; Windows dùng robocopy |
 | Sắp xếp file theo quy tắc | Công cụ | NẾU – VÀ / HOẶC – THÌ; chạy tay / theo lịch / theo dõi thư mục (chạy nền ở khay hệ thống, tuỳ chọn khởi động cùng Windows) |
@@ -60,3 +60,20 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
   tự chọn Luôn gửi · Chỉ khi có cảnh báo · Không gửi: Xuất báo cáo › Lịch quét & gửi báo cáo (Task Scheduler), bản máy chủ
   theo từng công việc. Dòng lệnh `--sources`, `--scan "a|b" --set-name`, `--alerts`, `--mail`, `--mail-to`, `--mail-test`.
   Gửi qua Microsoft Graph (không cần mật khẩu SMTP) làm cùng 7g khi đã kết nối M365.
+- **7g** (khung sườn – **BẢN THỬ NGHIỆM, khoá mặc định**; chưa có tài khoản Microsoft 365 để thử): nguồn quét từ xa
+  (`src/tfa_remote.pas`, hộp thoại `tfa_remoteform.pas`). Đường dẫn `ftp:// ftps:// sftp:// onedrive:// sharepoint://`
+  `<kết nối đã lưu | máy>/<thư mục>` dùng chung bộ máy quét (gốc nguồn = URI, nhánh nối bằng `/`, 4 luồng), dùng được trong
+  bộ nguồn quét, báo cáo, cảnh báo. Kết nối lưu `remote.ini` (mật khẩu / mã làm mới mã hoá như mật khẩu email).
+  Khoá: Cài đặt › Tính năng thử nghiệm · `--experimental` · `TFA_EXPERIMENTAL=1`; chưa bật thì lưu kết nối được nhưng không
+  kiểm tra / quét được (dòng lệnh trả mã 2). FTP / FTPS / SFTP đọc danh sách bằng curl (LIST kiểu Unix và Windows/IIS) –
+  **đã thử với máy chủ FTP thật trong CI** (Linux + Windows). OneDrive / SharePoint (PRO `pfM365`): Microsoft Graph chỉ đọc,
+  đăng nhập mã thiết bị, làm mới mã tự động, phân trang, chờ khi bị giới hạn tốc độ – **viết sẵn, CHƯA thử với tài khoản
+  thật**; ứng dụng dùng chung của tinsoftware chưa đăng ký (`M365_SHARED_CLIENT_ID` trống) nên hiện chỉ dùng Client ID riêng.
+  Dòng lệnh `--remote-list`, `--remote-test`, `--remote-save`, `--remote-delete`.
+  **Còn lại khi mở chính thức:** đăng ký ứng dụng Microsoft 365 dùng chung (quyền `Files.Read.All`, `Sites.Read.All`,
+  `offline_access`) → điền `M365_SHARED_CLIENT_ID`; thử OneDrive / SharePoint với tài khoản thật; SFTP trên Windows (thư viện
+  SSH); gửi email qua Graph; giao diện web bản máy chủ chưa nhận nguồn từ xa; các thao tác xoá / mở file không áp dụng cho
+  nguồn từ xa.
+- **Hướng dẫn dòng lệnh**: `docs/huong-dan-dong-lenh.md` (theo việc, kèm ví dụ Windows / Linux / Docker, mã thoát, biến môi
+  trường, lịch). Nhúng vào app thành trang HTML (`scripts/gen_cliguide.py` → `src/tfa_cliguide.inc`): Giới thiệu › Hướng dẫn
+  dòng lệnh, liên kết ở Lịch quét & gửi báo cáo, `--guide [file.html]`, và có sẵn `Huong-dan-dong-lenh.html` trong gói portable.

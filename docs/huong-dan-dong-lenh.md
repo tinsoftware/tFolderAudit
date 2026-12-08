@@ -1,0 +1,361 @@
+# Hướng dẫn sử dụng dòng lệnh – tFolderAudit
+
+Bản dòng lệnh làm được gần hết việc của giao diện: quét dung lượng, xuất báo cáo, kiểm tra phân quyền, bảo mật,
+file trùng lặp, gửi email, và các công cụ thư mục. Dùng để **chạy theo lịch** (Task Scheduler, cron), chạy trên
+**máy chủ / NAS không có màn hình**, hoặc gọi từ **script** (PowerShell, batch, bash).
+
+Xem nhanh mọi tham số: `tFolderAudit-cli.exe --help`. Tài liệu này giải thích theo từng việc, kèm ví dụ.
+
+## 1. Bắt đầu
+
+### Chạy file nào
+
+| Máy | Lệnh | Ghi chú |
+|---|---|---|
+| Windows | `tFolderAudit-cli.exe` | nằm cạnh `tFolderAudit.exe` trong gói portable – **nên dùng trong script**: chờ chạy xong và trả mã thoát |
+| Windows | `tFolderAudit.exe --scan …` | cũng chạy được, nhưng là chương trình giao diện nên script không chờ / không đọc được mã thoát |
+| Linux / NAS (gói SPK) | `tfolderaudit` | |
+| Docker | `docker run --rm … tfolderaudit <tham số>` | xem mục 13 |
+
+Trên Windows nên **chạy với quyền quản trị** (*Run as administrator*) khi quét ổ / chia sẻ của cả công ty: app bật quyền
+sao lưu (*Backup privilege*) để đọc được cả thư mục bị chặn quyền – vẫn **chỉ đọc**, không đổi quyền.
+
+### Quy tắc chung
+
+- Đường dẫn có khoảng trắng phải đặt trong **ngoặc kép**: `--scan "D:\Du an"`.
+- Chia sẻ mạng ghi dạng UNC: `"\\fs01\Data"` (không cần ánh xạ ổ đĩa).
+- **Mẫu tên file** trong `--html`, `--pdf`, `--csv`…: `{name}` tên thư mục quét · `{date}` ngày (yyyy-mm-dd) · `{time}` giờ ·
+  `{host}` tên máy. VD `--pdf "D:\BaoCao\{name}_{date}.pdf"` → `Data_2026-12-08.pdf`. Thư mục đích chưa có thì tự tạo.
+- **Ngôn ngữ** báo cáo & thông báo: `--lang vi` · `--lang en` (hoặc biến môi trường `TFA_LANG`).
+- **Hồ sơ báo cáo** tạo trong giao diện (nút *Hồ sơ báo cáo*) dùng được ở dòng lệnh: `--profile "<tên>"`.
+  Liệt kê: `--list-profiles`. Tham số ghi trên dòng lệnh **ghi đè** hồ sơ.
+- Cấu hình (hồ sơ, bộ nguồn, email, kết nối…) dùng chung với giao diện: bản portable (thư mục exe ghi được, không nằm
+  trong Program Files) lưu ngay cạnh exe; bản cài lưu ở `%APPDATA%\tinsoftware\tFolderAudit` (Windows),
+  `~/.config/tFolderAudit` (Linux). Đổi bằng biến môi trường `TFA_CONFIG=<thư mục>`.
+
+### Mã thoát (dùng trong script)
+
+| Mã | Ý nghĩa |
+|---|---|
+| 0 | xong |
+| 1 | có lỗi (không đọc được thư mục, gửi email lỗi, có file chép lỗi…) |
+| 2 | sai tham số / thiếu cấu hình / tính năng đang khoá |
+| 3 | so sánh / kiểm tra danh mục: **có khác biệt** |
+| 10 | `--check-update`: có bản mới |
+
+PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.
+
+## 2. Quét dung lượng & xuất báo cáo
+
+Lệnh cơ bản: `--scan <thư mục>` + ít nhất một kiểu xuất (`--html`, `--pdf`, `--csv`, `--tree-txt`, `--find`…).
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf "D:\BaoCao\{name}_{date}.pdf"
+tFolderAudit-cli.exe --scan D:\ --html D:\BaoCao\o-D.html --csv D:\BaoCao\o-D.csv
+tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"
+```
+
+| Tham số | Tác dụng |
+|---|---|
+| `--html <file>` · `--pdf <file>` | báo cáo trình bày theo hồ sơ |
+| `--csv <file>` | toàn bộ cây thư mục (mở bằng Excel); có nhóm dữ liệu thì thêm `<tên>_units.csv` |
+| `--tree-txt <file>` | sơ đồ cây dạng chữ (như lệnh `tree /A`); `--tree-files` gồm cả file · `--tree-depth <n>` · `--tree-size` · `--tree-by-size` · `--tree-unicode` |
+| `--threads <n>` | số luồng quét (mặc định: ổ mạng 12, ổ trên máy 4) |
+| `--exclude "<mẫu;…>"` | bỏ qua thư mục, VD `"node_modules;.git;$RECYCLE.BIN"` (NAS Synology: `"#recycle;@eaDir;#snapshot"`) |
+| `--compare last\|<file .tfs>\|none` | so với lần quét trước (mặc định `last`) |
+| `--no-history` | không lưu lần quét này vào lịch sử |
+| `--no-trend` | bỏ mục *Xu hướng dung lượng & dự báo đầy ổ* |
+| `--owners` | thêm mục *Dung lượng theo chủ sở hữu* (đọc chủ sở hữu từng file – chậm) |
+| `--with-perm` | thêm mục *Dung lượng & phân quyền* (chỉ đọc) · `--perm-depth <n>` · `--perm-profile <tên>` |
+| `--manifest` | xuất kèm danh mục SHA-256 (`<tên>_sha256.csv` + `<tên>.sha256`) – đọc nội dung từng file, chậm · PRO |
+
+### Nhóm dữ liệu (phòng ban, dự án…)
+
+`--units` gom thư mục thành nhóm để báo cáo theo phòng ban. Đường dẫn tương đối so với thư mục quét, ngăn cách `;`:
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf D:\BaoCao\data.pdf ^
+  --units "Ke toan = Phòng Kế toán | Khối Văn phòng; Kinh doanh\* ; Du an\2026\*"
+```
+
+- `*` = mỗi thư mục con là một nhóm; `= Tên hiển thị`; `| Khối` = gộp nhóm thành khối.
+- Nhóm nằm trong nhóm khác: mặc định **trừ** dung lượng nhóm con khỏi nhóm cha (mỗi byte tính một lần);
+  `--units-gross` = không trừ · `--units-net` = trừ.
+- `--scope units` = báo cáo chỉ tính trên các nhóm dữ liệu · `--scope all` = toàn bộ thư mục.
+
+### Tách báo cáo
+
+| Tham số | Tác dụng |
+|---|---|
+| `--split unit` | mỗi nhóm dữ liệu một báo cáo (`{unit}` trong tên file), kèm báo cáo tổng |
+| `--split group` | mỗi khối một báo cáo |
+| `--split none` | không tách |
+| `--no-summary` | khi tách: bỏ báo cáo tổng |
+| `--one-file` | khi tách: gộp một file – tổng quan trước, từng nhóm ở các trang sau (`--separate-files` = nhiều file) |
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Theo phòng ban" --split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"
+```
+
+### Trình bày & thông tin báo cáo
+
+- Phông, khổ giấy: `--font "Exo 2"` (`--font-body` / `--font-head` riêng) · `--font-size 10` · `--paper A4|A3|A5|Letter` ·
+  `--landscape` · `--margin 15` · `--color #2563EB`.
+- Ô chữ: `--title`, `--subtitle`, `--doc-no "BC-{year}-01/CNTT"`, `--report-date`, `--date-style 0|1|2`, `--to`,
+  `--classif "Nội bộ"`, `--org`, `--author`, `--footer`. Mẫu dùng được: `{name} {date} {day} {month} {quarter} {year} {host}`.
+- `--hide-tech` ẩn thông tin kỹ thuật (máy, tài khoản, thời gian quét) · `--clean` báo cáo sạch (không ghi tên / logo app).
+
+## 3. Tìm file theo điều kiện
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --find "ext=pst,ost; size>=1GB" --find-csv D:\BaoCao\pst.csv
+tFolderAudit-cli.exe --scan D:\Data --find "age>=365; path=Luu tru" --find-csv D:\BaoCao\cu.csv
+```
+
+Điều kiện ngăn cách `;` (tất cả phải đúng): `name=` `notname=` (mặt nạ `*` `?`) · `ext=` (nhiều đuôi cách `,`) · `path=` ·
+`size>=` `size<` (`500KB`, `1GB`) · `age>=` `age<=` (số ngày từ lần sửa cuối) · `after=` `before=` (`yyyy-mm-dd`) ·
+`attr=` `noattr=` (`R H S A C E O L`). Không có `--find-csv` thì chỉ in tóm tắt.
+
+## 4. File trùng lặp
+
+Chỉ **báo cáo** – dòng lệnh không xoá / dời file (xử lý trong giao diện, thẻ Tìm file › Trùng lặp).
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --dup-html D:\BaoCao\trung.html --dup-csv D:\BaoCao\trung.csv --dup-min 1MB
+```
+
+`--dup-min <cỡ>` (mặc định 500KB) · `--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other` ·
+`--dup-keep oldest|newest|shortest|<thư mục ưu tiên>` (bản đề xuất giữ lại) · `--no-dup-cache`.
+
+## 5. Bảo mật & tuân thủ (chỉ đọc)
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --sec-html D:\BaoCao\baomat.html --sec-csv D:\BaoCao\baomat.csv
+tFolderAudit-cli.exe --scan D:\Data --sec-html D:\BaoCao\baomat.html --sec-deep
+tFolderAudit-cli.exe --scan "\\fs01\Data" --open-csv D:\BaoCao\dang-mo.csv
+```
+
+Kiểm tra: dấu hiệu mã độc tống tiền, file mã hoá EFS, CLSID, file ẩn, đường dẫn quá dài, tên lỗi; ổ đĩa (BitLocker,
+Shadow Copy, hạn mức) và chia sẻ SMB. `--sec-deep` đọc thêm luồng dữ liệu phụ (ADS), người dùng EFS, `desktop.ini`,
+chủ sở hữu – chậm hơn. `--no-volume` bỏ phần ổ đĩa & chia sẻ. `--open-csv` liệt kê file đang mở (ai mở, đọc / ghi) –
+**không** đóng file.
+
+## 6. Ma trận phân quyền (chỉ đọc)
+
+```bat
+tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx
+tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Kiểm tra quý" --html "D:\BaoCao\quyen_{date}.html"
+```
+
+| Tham số | Tác dụng |
+|---|---|
+| `--depth <n>` | số level (thư mục gốc = 1, mặc định 3) · `--depth-at "Ke toan=4;Du an\2026=5"` sâu riêng từng nhánh |
+| `--skip-dirs` · `--skip-users` | loại thư mục (cả nhánh) / tài khoản khỏi phạm vi kiểm tra |
+| `--hide-dirs` · `--hide-users` | ẩn khỏi bảng (vẫn kiểm tra) · `--hide-cols name;dept;note` |
+| `--usermap <file.csv>` | `tài khoản;họ tên;phòng ban` – thay tên hiển thị |
+| `--codes icacls\|custom\|"R1=R/RX:Chỉ đọc;RW=M/F:Đọc ghi"` | mã quyền trên bảng |
+| `--show-admins` | hiện cả SYSTEM, Administrators, CREATOR OWNER… |
+| `--no-ldap` | không tra Active Directory |
+| `--with-size` | ghi dung lượng dưới tên từng thư mục |
+| `--user-sort account\|name` · `--folder-sort az\|za` | sắp xếp |
+| `--omit legend;includes;groups;changes;risks;details;data` | bỏ phần trong báo cáo |
+| `--compare last\|<file .tps>\|none` · `--no-history` | so với lần kiểm tra trước |
+
+## 7. Quét nhiều nguồn (PRO)
+
+Gộp nhiều ổ / thư mục / chia sẻ thành **một cây** – mỗi nguồn một nhánh. Mặc định xuất báo cáo tổng + mỗi nguồn một báo cáo.
+
+```bat
+rem bộ nguồn đã lưu trong giao diện (nút Nguồn quét ▾ › Bộ nguồn quét…)
+tFolderAudit-cli.exe --sources "Máy chủ file" --pdf "D:\BaoCao\{unit}_{date}.pdf"
+
+rem hoặc ghi thẳng, ngăn cách |
+tFolderAudit-cli.exe --scan "\\fs01\Data|\\fs02\Projects|E:\Archive" --set-name "Máy chủ file" --html D:\BaoCao\tong.html
+```
+
+`--split none` = chỉ báo cáo tổng. Nguồn không mở được thì vẫn quét các nguồn còn lại và ghi cảnh báo.
+Xu hướng & so sánh lần quét theo tên bộ (`--set-name`).
+
+## 8. Email & cảnh báo theo ngưỡng (PRO)
+
+Cấu hình máy chủ SMTP, người nhận và ngưỡng một lần ở giao diện: **Cài đặt › Email & cảnh báo** (bản máy chủ: trang Cài đặt).
+
+```bat
+rem thử cấu hình email
+tFolderAudit-cli.exe --mail-test --mail-to it@congty.vn
+
+rem quét, luôn gửi báo cáo (đính kèm PDF)
+tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf "D:\BaoCao\{name}_{date}.pdf" --mail always
+
+rem chỉ gửi khi có cảnh báo (ổ sắp đầy, tăng đột biến, vượt hạn mức, mã độc tống tiền)
+tFolderAudit-cli.exe --sources "Máy chủ file" --pdf "D:\BaoCao\{unit}_{date}.pdf" --mail alert --mail-to "it@congty.vn;sep@congty.vn"
+
+rem chỉ kiểm tra ngưỡng, in ra màn hình
+tFolderAudit-cli.exe --scan "\\fs01\Data" --alerts
+```
+
+`--mail always|alert|never` · `--mail-to "<địa chỉ;…>"` thay người nhận đã lưu. Thư có cảnh báo ở đầu, báo cáo đính kèm
+(quá giới hạn dung lượng thì chỉ ghi đường dẫn). Dấu hiệu mã độc tống tiền được đánh dấu **KHẨN** ở tiêu đề.
+Biến môi trường ghi đè cấu hình (tiện cho Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`, `TFA_SMTP_SECURITY` (0 không mã hoá ·
+1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.
+
+## 9. Nguồn quét từ xa – FTP / SFTP / OneDrive / SharePoint (BẢN THỬ NGHIỆM)
+
+Đang **khoá** mặc định. Bật cho một lần chạy bằng `--experimental`, hoặc bật hẳn ở **Cài đặt › Tính năng thử nghiệm**
+(hay biến môi trường `TFA_EXPERIMENTAL=1`). Chỉ đọc danh sách thư mục & file (tên, dung lượng, ngày sửa) – không tải nội
+dung file, không sửa gì trên máy chủ. OneDrive / SharePoint là PRO.
+
+```bat
+rem tạo kết nối (mật khẩu qua biến môi trường để không lộ trên dòng lệnh)
+set TFA_REMOTE_PASSWORD=mat-khau
+tFolderAudit-cli.exe --remote-save NAS01 --kind ftps --host nas01.congty.local --user baocao --root /data --insecure
+set TFA_REMOTE_PASSWORD=
+
+tFolderAudit-cli.exe --remote-list
+tFolderAudit-cli.exe --experimental --remote-test NAS01
+tFolderAudit-cli.exe --experimental --scan "ftp://NAS01/Ke toan" --html D:\BaoCao\nas01.html
+tFolderAudit-cli.exe --experimental --scan "sftp://baocao@10.0.0.5/srv/data" --csv D:\BaoCao\srv.csv
+```
+
+- Đường dẫn: `<loại>://<tên kết nối hoặc máy>/<thư mục>` – loại: `ftp`, `ftps`, `sftp`, `onedrive`, `sharepoint`.
+  Ghi thẳng máy chủ (không tạo kết nối) thì không có mật khẩu: FTP ẩn danh, SFTP dùng khoá SSH của máy.
+- `--remote-save <tên> --kind …` tạo / sửa: `--host`, `--port`, `--user`, `--password` (nên dùng `TFA_REMOTE_PASSWORD`),
+  `--root`, `--insecure` (FTPS chứng chỉ tự ký), `--hostkey <SHA256>` (SFTP), `--site`, `--library`, `--tenant`,
+  `--client-id` (OneDrive / SharePoint). Xoá: `--remote-delete <tên>`.
+- OneDrive / SharePoint đăng nhập bằng **mã thiết bị** trong giao diện (nút *Đăng nhập Microsoft…* ở hộp thoại kết nối);
+  cần Client ID ứng dụng đăng ký trong Microsoft Entra ID (ứng dụng dùng chung của tinsoftware sẽ có sau).
+- Windows: `curl.exe` đi kèm Windows không có SFTP – SFTP hiện chỉ chạy trên Linux / NAS.
+- Dùng được trong bộ nguồn quét: `--scan "\\fs01\Data|ftp://NAS01/data" --set-name "Tất cả" --experimental`.
+
+## 10. Công cụ thay đổi dữ liệu – luôn chạy thử trước
+
+Các lệnh dưới đây **có thay đổi dữ liệu**. Luôn chạy với `--dry-run` (chỉ lập kế hoạch, kèm `--plan-csv <file>` để xem
+danh sách) trước khi chạy thật. Mọi lần chạy thật ghi **nhật ký CSV** và hoàn tác được.
+
+### Tạo thư mục hàng loạt
+
+```bat
+tFolderAudit-cli.exe --mkdirs "Phòng ban" --root "\\fs01\Data" --data D:\ds-phong-ban.csv --dry-run
+tFolderAudit-cli.exe --mkdirs "Phòng ban" --root "\\fs01\Data" --data D:\ds-phong-ban.csv
+```
+
+Chỉ tạo thư mục mới – không xoá, đổi tên hay động tới file / phân quyền. `--no-accent` bỏ dấu · `--no-header`.
+
+### Sao chép & di chuyển hàng loạt
+
+```bat
+tFolderAudit-cli.exe --copy "D:\Data" --dest "\\nas01\Backup\Data" --conflict newer --dry-run --plan-csv D:\kehoach.csv
+tFolderAudit-cli.exe --copy "D:\Data" --dest "\\nas01\Backup\Data" --conflict newer --acl --verify
+tFolderAudit-cli.exe --copy "D:\Scan" --dest "\\fs01\Data\Scan" --move --filter "ext=pdf; age>=1"
+tFolderAudit-cli.exe --copy-job "Sao lưu tối"
+tFolderAudit-cli.exe --undo-copy "<nhật ký .csv in ra ở dòng Log:>"
+```
+
+`--move` di chuyển · `--mirror` đồng bộ một chiều (PRO – file thừa ở đích chỉ dời đi khi thêm `--confirm-extras`;
+`--extras quarantine|recycle|keep`) · `--conflict skip|newer|diff|always|rename` · `--filter "<điều kiện như --find>"` ·
+`--exclude` · `--acl` giữ quyền NTFS · `--verify` xác minh SHA-256 (PRO) · `--no-backup` · `--subdir` ·
+`--engine auto|builtin|robocopy`.
+
+### Sắp xếp file theo quy tắc
+
+```bat
+tFolderAudit-cli.exe --organize-folder "%USERPROFILE%\Downloads" --preset bytype --dry-run
+tFolderAudit-cli.exe --organize-folder "%USERPROFILE%\Downloads" --preset bytype
+tFolderAudit-cli.exe --organize "Dọn thư mục Scan" --plan-csv D:\kehoach.csv --dry-run
+tFolderAudit-cli.exe --undo-organize "<nhật ký .csv in ra ở dòng Log:>"
+```
+
+Mẫu dựng sẵn: `bytype` (xếp theo loại) · `photos` (ảnh & video theo năm/tháng) · `archive` (file cũ → Lưu trữ) ·
+`cleanup` (file tạm cũ → Thùng rác); `--recurse` gồm thư mục con. `--organize-watch <bộ quy tắc>` theo dõi thư mục,
+tự sắp xếp khi có file mới (PRO, chạy tới khi bấm Ctrl+C).
+
+### So sánh thư mục (chỉ đọc)
+
+```bat
+tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Backup\Data" --cmp-html D:\BaoCao\so-sanh.html
+tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Backup\Data" --content --cmp-csv D:\BaoCao\khac.csv
+tFolderAudit-cli.exe --verify "E:\Archive\danhmuc_sha256.csv"
+```
+
+`--content` so nội dung (PRO) · `--acl` so quyền NTFS (PRO) · `--list-same` · `--against <danh mục .csv/.sha256>` =
+kiểm tra theo danh mục · `--verify <danh mục> [--root <thư mục>] [--quick]` (PRO). Mã thoát **3** = có khác biệt.
+
+## 11. Chạy theo lịch
+
+### Windows – Task Scheduler
+
+Cách dễ nhất: trong giao diện **Xuất báo cáo › Lịch quét & gửi báo cáo qua email…** (tự tạo lịch, có ô xem trước lệnh).
+Tự tạo bằng `schtasks` (chạy cửa sổ lệnh với quyền quản trị):
+
+```bat
+schtasks /Create /TN "tFolderAudit\Quét Data" /SC WEEKLY /D MON /ST 07:00 /RL HIGHEST /F ^
+  /TR "\"C:\Tools\tFolderAudit\tFolderAudit-cli.exe\" --scan \"\\fs01\Data\" --pdf \"D:\BaoCao\{name}_{date}.pdf\" --mail alert"
+```
+
+Tài khoản chạy lịch phải đọc được chia sẻ mạng (thường dùng tài khoản dịch vụ, chọn *Run whether user is logged on or not*).
+
+### Linux / NAS – cron
+
+```bash
+# 7:00 thứ Hai hằng tuần
+0 7 * * 1 /usr/local/bin/tfolderaudit --scan /volume1/data --pdf "/volume1/baocao/{name}_{date}.pdf" --mail alert
+```
+
+### Bản máy chủ có giao diện web (NAS / Docker / Windows Server)
+
+```bat
+tFolderAudit-cli.exe --serve --port 8080 --data "D:\Shares" --reports "E:\BaoCao"
+```
+
+Đặt lịch, chọn thư mục, email trên trình duyệt. Biến môi trường: `TFA_PORT`, `TFA_DATA` (nhiều vùng cách `;`),
+`TFA_REPORTS`, `TFA_CONFIG`, `TFA_PASSWORD` (mật khẩu quản trị ban đầu). Chi tiết: `docs/gd6-nas.md`.
+
+## 12. Cập nhật
+
+```bat
+tFolderAudit-cli.exe --check-update
+tFolderAudit-cli.exe --update
+```
+
+`--check-update` trả mã thoát **10** khi có bản mới · `--update` (Windows) tải, kiểm tra SHA-256 và thay file cạnh exe ·
+`--force` cài lại · `--source 1|2|3` chỉ hỏi một nguồn.
+
+## 13. Docker
+
+```bash
+# một lần quét, báo cáo ghi vào ./reports
+docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \
+  --scan /data --html /reports/data.html --csv /reports/data.csv
+
+# gửi email kèm báo cáo (cấu hình SMTP bằng biến môi trường)
+docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports \
+  -e TFA_SMTP_HOST=smtp.office365.com -e TFA_SMTP_PORT=587 -e TFA_SMTP_SECURITY=1 \
+  -e TFA_SMTP_USER=baocao@congty.vn -e TFA_SMTP_PASSWORD=... -e TFA_SMTP_TO=it@congty.vn \
+  tfolderaudit --scan /data --pdf /reports/data.pdf --mail always
+```
+
+Gắn thư mục dữ liệu ở chế độ chỉ đọc (`:ro`) khi chỉ kiểm kê.
+
+## 14. Biến môi trường
+
+| Biến | Tác dụng |
+|---|---|
+| `TFA_LANG` | `vi` / `en` |
+| `TFA_CONFIG` | thư mục cấu hình cố định |
+| `TFA_PORT`, `TFA_DATA`, `TFA_REPORTS`, `TFA_PASSWORD` | bản máy chủ |
+| `TFA_SMTP_HOST` … `TFA_SMTP_TO` | ghi đè cấu hình email (mục 8) |
+| `TFA_EXPERIMENTAL=1` | bật tính năng thử nghiệm (nguồn quét từ xa) |
+| `TFA_REMOTE_PASSWORD` | mật khẩu cho `--remote-save` |
+
+## 15. Công thức hay dùng
+
+| Việc | Lệnh |
+|---|---|
+| Báo cáo dung lượng hằng tuần cho lãnh đạo, gửi email | `--scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf" --mail always` |
+| Mỗi phòng ban một báo cáo | `--scan "\\fs01\Data" --units "*" --split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"` |
+| Tìm file Outlook (.pst) lớn | `--scan "\\fs01\Users" --find "ext=pst; size>=2GB" --find-csv D:\BaoCao\pst.csv` |
+| File không ai sửa hơn 3 năm | `--scan "\\fs01\Data" --find "age>=1095" --find-csv D:\BaoCao\cu.csv` |
+| Cảnh báo mã độc tống tiền mỗi giờ | lịch mỗi giờ: `--scan "\\fs01\Data" --alerts --mail alert --no-history` |
+| Kiểm tra quyền thư mục mỗi quý | `--perm "\\fs01\Data" --perm-profile "Kiểm tra quý" --xlsx "D:\BaoCao\quyen_{date}.xlsx"` |
+| Kiểm tra bản sao lưu còn nguyên | `--verify "E:\Backup\danhmuc_sha256.csv"` (mã 3 = có khác biệt) |
+| Sơ đồ thư mục dán vào tài liệu | `--scan "\\fs01\Data" --tree-txt D:\cay.txt --tree-depth 3 --tree-unicode` |

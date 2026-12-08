@@ -26,7 +26,7 @@ ICONS = {
           'copy-plus circle-help file-spreadsheet arrow-up arrow-down arrow-up-to-line arrow-down-to-line arrow-left arrow-right '
           'arrow-left-to-line arrow-right-to-line user-x user-check chevrons-down-up rotate-ccw usb disc server '
           'layout-dashboard house panel-right panel-bottom chevrons-up-down sliders-horizontal search ban funnel '
-          'file-search wrench folder-sync workflow badge-check mail send layers'),
+          'file-search wrench folder-sync workflow badge-check mail send layers cloud log-in plug'),
     'G': 'folder folder-open',
     'R': 'trash-2 folder-lock triangle-alert archive link octagon-alert folder-x',
     'M': 'file folder-symlink hard-drive folder',

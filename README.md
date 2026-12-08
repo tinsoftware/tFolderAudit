@@ -353,6 +353,11 @@ Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính 
   **Xuất báo cáo › Lịch quét & gửi báo cáo qua email…** đặt lịch Task Scheduler chạy bản dòng lệnh, mỗi lịch chọn **Luôn gửi
   báo cáo · Chỉ gửi khi có cảnh báo · Không gửi**; thư có cảnh báo ở đầu, báo cáo đính kèm (quá lớn thì chỉ ghi đường dẫn).
   Bản máy chủ: chọn ở từng công việc, cấu hình ở trang Cài đặt.
+- **Nguồn quét từ xa – FTP / FTPS / SFTP, OneDrive / SharePoint (BẢN THỬ NGHIỆM, khoá mặc định)**: nút **Nguồn quét ▾ ›
+  FTP / SFTP · OneDrive / SharePoint…** để lưu kết nối; bật ở **Cài đặt › Tính năng thử nghiệm**. Quét bằng đường dẫn
+  `ftp://<kết nối>/<thư mục>` (cũng dùng được trong bộ nguồn quét). Chỉ đọc danh sách thư mục & file – không tải nội dung,
+  không sửa gì trên máy chủ. OneDrive / SharePoint (PRO) đăng nhập bằng mã thiết bị, hiện cần Client ID riêng (Microsoft
+  Entra ID) và chưa thử với tài khoản thật.
 
 ## Phím tắt
 
@@ -388,6 +393,10 @@ Sao chép & di chuyển: `--copy <nguồn>[|<nguồn 2>] --dest <đích>` `--mov
 `--dry-run` `--plan-csv <file>` · `--copy-job <tên>` (tác vụ đã lưu) · `--undo-copy <nhật ký.csv>` – mã thoát 0 xong · 1 có lỗi · 2 sai tham số.
 Sắp xếp theo quy tắc: `--organize <bộ quy tắc>` · `--organize-folder <thư mục> --preset bytype|photos|archive|cleanup [--recurse]`
 · `--organize-watch <bộ quy tắc>` (PRO, chạy tới khi dừng) · `--dry-run` `--plan-csv <file>` · `--undo-organize <nhật ký.csv>`.
+Nguồn từ xa (thử nghiệm): `--experimental --scan ftp://<kết nối>/<thư mục>` · `--remote-list` · `--remote-test <kết nối>` ·
+`--remote-save <tên> --kind ftp|ftps|sftp|onedrive|sharepoint …` · `--remote-delete <tên>`.
+**Hướng dẫn dòng lệnh đầy đủ (theo việc, kèm ví dụ):** [`docs/huong-dan-dong-lenh.md`](docs/huong-dan-dong-lenh.md) – trong app:
+nút ⓘ › Hướng dẫn dòng lệnh, hoặc `tFolderAudit-cli.exe --guide [file.html]`; gói portable có sẵn `Huong-dan-dong-lenh.html`.
 Nhiều nguồn (PRO): `--sources <bộ nguồn>` · `--scan "<nguồn 1>|<nguồn 2>" --set-name <tên>` (mặc định báo cáo tổng + mỗi nguồn;
 `--split none` = chỉ tổng). Cảnh báo & email (PRO): `--alerts` · `--mail always|alert|never` `--mail-to <địa chỉ;…>` · `--mail-test`
 · biến môi trường `TFA_SMTP_HOST/PORT/SECURITY/USER/PASSWORD/FROM/TO` ghi đè cấu hình (Docker).
@@ -493,6 +502,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_cmpdir.pas`, `tfa_cmppanel.pas` | So sánh thư mục A ↔ B / theo danh mục (tên, dung lượng, ngày, nội dung, quyền NTFS) · báo cáo HTML / CSV – lõi dùng chung; thẻ Công cụ › So sánh thư mục |
 | `src/tfa_sources.pas` | Bộ nguồn quét (`sources.ini`), tên ngắn từng nguồn, nhóm dữ liệu theo nguồn – quét nhiều nguồn thành một cây |
 | `src/tfa_mail.pas`, `tfa_alerts.pas`, `tfa_mailform.pas` | Gửi email SMTP (curl / PowerShell, MIME, mật khẩu DPAPI) · ngưỡng cảnh báo & soạn thư sau khi quét (`mail.ini`) · hộp thoại Email & cảnh báo, Bộ nguồn quét, Lịch quét & gửi báo cáo |
+| `src/tfa_remote.pas`, `tfa_remoteform.pas` | Nguồn quét từ xa (thử nghiệm): kết nối `remote.ini`, đọc danh sách FTP / FTPS / SFTP qua curl, Microsoft Graph (OneDrive / SharePoint, mã thiết bị), khoá thử nghiệm · hộp thoại kết nối |
+| `src/tfa_cliguide.pas`, `tfa_cliguide.inc`, `scripts/gen_cliguide.py` | Hướng dẫn dòng lệnh nhúng trong app (sinh từ `docs/huong-dan-dong-lenh.md`) |
 | `src/tfa_pro.pas`, `tfa_subnav.pas` | Cổng tính năng Pro (thử nghiệm) · thanh thẻ con ngang / dọc |
 | `src/tfa_treetxt.pas`, `tfa_treetxtform.pas` | Sơ đồ cây thư mục dạng văn bản (như `tree /A /F`) – lõi dùng chung giao diện & dòng lệnh, hộp thoại xem trước / sao chép / lưu |
 | `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền hiệu lực qua mạng (chia sẻ × NTFS), file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |

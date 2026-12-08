@@ -61,6 +61,11 @@ function ProtectSecret(const S: string): string;
 function UnprotectSecret(const S: string): string;
 { chữ thường → HTML an toàn }
 function HtmlEsc(const S: string): string;
+{ curl dùng chung (email, nguồn quét FTP / SFTP / Microsoft Graph): '' = không có }
+function CurlExe: string;
+function CurlQuote(const S: string): string;
+{ chạy chương trình, gom stdout + stderr }
+function RunCapture(const Exe: string; const Args: array of string; out Output: string; out Code: Integer): Boolean;
 
 implementation
 
@@ -508,7 +513,7 @@ begin
         Sleep(50);
     until not p.Running and (p.Output.NumBytesAvailable = 0);
     p.WaitOnExit;
-    Code := p.ExitStatus;
+    Code := p.ExitCode;
     Result := True;
   finally
     p.Free;

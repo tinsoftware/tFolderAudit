@@ -138,17 +138,31 @@ begin
   Result := ((Parent = nil) and not Virtual) or ((Parent <> nil) and Parent.Virtual);
 end;
 
+{ nối đường dẫn; nguồn từ xa (ftp://, sftp://, onedrive://…) luôn dùng / }
+function JoinNodePath(const P, AName: string): string;
+begin
+  if Pos('://', P) > 0 then
+  begin
+    if (P <> '') and (P[Length(P)] = '/') then
+      Result := P + AName
+    else
+      Result := P + '/' + AName;
+  end
+  else
+    Result := IncludeTrailingPathDelimiter(P) + AName;
+end;
+
 function TDirNode.FullPath: string;
 begin
   if (Parent = nil) or Parent.Virtual then
     Result := Name
   else
-    Result := IncludeTrailingPathDelimiter(Parent.FullPath) + Name;
+    Result := JoinNodePath(Parent.FullPath, Name);
 end;
 
 function TDirNode.FilePath(Index: Integer): string;
 begin
-  Result := IncludeTrailingPathDelimiter(FullPath) + Files[Index].Name;
+  Result := JoinNodePath(FullPath, Files[Index].Name);
 end;
 
 function TDirNode.Depth: Integer;

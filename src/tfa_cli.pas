@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or HasFlag('--mail-test') or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or HasFlag('--mail-test') or HasFlag('--guide') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -348,6 +348,14 @@ begin
   Say(_('  --mail [always|alert|never]  gửi email sau khi quét (mặc định always; alert = chỉ khi có cảnh báo), đính kèm báo cáo;'));
   Say(_('                      --mail-to <địa chỉ;…> thay người nhận · cấu hình SMTP & ngưỡng: Cài đặt › Email & cảnh báo · PRO'));
   Say(_('  --mail-test [--mail-to <địa chỉ>]  gửi thư thử theo cấu hình SMTP đã lưu'));
+  Say(_('  Nguồn từ xa (BẢN THỬ NGHIỆM – cần --experimental hoặc bật ở Cài đặt › Tính năng thử nghiệm):'));
+  Say(_('                      --scan ftp://<kết nối hoặc máy>/<thư mục> · ftps:// · sftp:// · onedrive://<kết nối>/… ·'));
+  Say(_('                      sharepoint://<kết nối>/… (OneDrive / SharePoint · PRO) – chỉ đọc danh sách, không tải nội dung file'));
+  Say(_('  --remote-list       liệt kê kết nối đã lưu · --remote-test <đường dẫn | tên kết nối>  thử kết nối'));
+  Say(_('  --remote-save <tên> --kind ftp|ftps|sftp|onedrive|sharepoint [--host <máy>] [--port <cổng>] [--user <tài khoản>]'));
+  Say(_('                      [--password <mật khẩu>] [--root <thư mục>] [--insecure] [--hostkey <SHA256>] [--site <URL site>]'));
+  Say(_('                      [--library <thư viện>] [--tenant <tenant>] [--client-id <Client ID>]  tạo / sửa kết nối'));
+  Say(_('                      (mật khẩu nên đặt qua biến môi trường TFA_REMOTE_PASSWORD) · --remote-delete <tên>'));
   Say(_('  --compare-dirs <A> --against <B>  so sánh hai thư mục (tên + dung lượng + ngày sửa) – chỉ đọc; kèm --content'));
   Say(_('                      (so nội dung từng byte · PRO), --acl (so quyền NTFS · PRO), --list-same, --cmp-csv <file>,'));
   Say(_('                      --cmp-html <file>. --against là file danh mục (.csv / .sha256) = kiểm tra theo danh mục'));
@@ -446,6 +454,7 @@ begin
   Say(_('VD: tFolderAudit.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"'));
   Say(_('Mã thoát: 0 xong · 1 lỗi · 2 sai tham số'));
   Say(_('Trong script / PowerShell nên dùng bản dòng lệnh tFolderAudit-cli.exe (chờ chạy xong, trả mã thoát).'));
+  Say(_('Hướng dẫn đầy đủ kèm ví dụ (trang HTML): --guide [file.html] · trong app: nút ⓘ › Hướng dẫn dòng lệnh'));
 end;
 
 { TaoThuMuc: tạo thư mục theo mẫu đã lưu (tên mẫu) hoặc file mẫu; --dry-run chỉ in kế hoạch }
@@ -1157,6 +1166,10 @@ var
   srcSet, msubj, mtext, mhtml: string;
   srcs: TSourceSet;
   srcList, att: TStringArray;
+  rl: TStringList;
+  rp: TRemoteProfile;
+  rk: TRemoteKind;
+  rs: string;
   isMulti, doMail, doAlerts: Boolean;
   mailMode: TMailMode;
   mc: TMailCfg;
@@ -1254,6 +1267,119 @@ begin
       Exit(0);
     end;
     Say(_('Không kiểm tra được bản mới: ') + upd.Error);
+    Exit(1);
+  end;
+  if HasFlag('--experimental') then
+    EnableRemoteForSession;
+  if HasFlag('--guide') then
+  begin
+    if not ArgValue('--guide', v) or (Copy(v, 1, 2) = '--') then
+      v := '';
+    v := WriteCliGuide(v);
+    if v = '' then
+    begin
+      Say(_('Lỗi: không ghi được file hướng dẫn.'));
+      Exit(1);
+    end;
+    Say(_('Hướng dẫn dòng lệnh: ') + v);
+    Exit(0);
+  end;
+  if HasFlag('--remote-list') and not HasFlag('--help') then
+  begin
+    rl := ListRemoteProfiles;
+    try
+      for i := 0 to rl.Count - 1 do
+        if LoadRemoteProfile(rl[i], rp) then
+          Say('  ' + ProfileUri(rp) + '   (' + RemoteKindName(rp.Kind) + IfThen(rp.Host <> '', ' · ' + rp.Host) +
+            IfThen(rp.SiteUrl <> '', ' · ' + rp.SiteUrl) + ')');
+      if rl.Count = 0 then
+        Say(_('Chưa có kết nối nào (') + RemoteIniFile + ')');
+    finally
+      rl.Free;
+    end;
+    if not RemoteEnabled then
+      Say(RemoteLockedMsg);
+    Exit(0);
+  end;
+  if ArgValue('--remote-save', v) and not HasFlag('--help') then
+  begin
+    if (Trim(v) = '') or (Pos('/', v) > 0) or (Pos('|', v) > 0) or (Pos(':', v) > 0) then
+    begin
+      Say(_('Lỗi: tên kết nối không được trống hoặc chứa / | :'));
+      Exit(2);
+    end;
+    if not LoadRemoteProfile(v, rp) then
+      rp := DefaultRemoteProfile(rkFtp);
+    rp.Name := Trim(v);
+    if ArgValue('--kind', rs) then
+    begin
+      rk := rkFtp;
+      if not RemoteKindOf(LowerCase(Trim(rs)) + '://x', rk) then
+      begin
+        Say(_('Lỗi: --kind phải là ftp, ftps, sftp, onedrive hoặc sharepoint'));
+        Exit(2);
+      end;
+      rp.Kind := rk;
+    end;
+    ArgSet('--host', rp.Host);
+    if ArgValue('--port', rs) then
+      rp.Port := StrToIntDef(rs, 0);
+    ArgSet('--user', rp.User);
+    ArgSet('--password', rp.Pass);
+    if SysUtils.GetEnvironmentVariable('TFA_REMOTE_PASSWORD') <> '' then
+      rp.Pass := SysUtils.GetEnvironmentVariable('TFA_REMOTE_PASSWORD');
+    ArgSet('--root', rp.Root);
+    if HasFlag('--insecure') then
+      rp.IgnoreCert := True;
+    ArgSet('--hostkey', rp.HostKey);
+    ArgSet('--site', rp.SiteUrl);
+    ArgSet('--library', rp.DocLib);
+    ArgSet('--tenant', rp.Tenant);
+    if ArgValue('--client-id', rs) then
+    begin
+      rp.ClientId := Trim(rs);
+      rp.AuthMode := 1;
+    end;
+    if not IsM365Kind(rp.Kind) and (Trim(rp.Host) = '') then
+    begin
+      Say(_('Lỗi: cần --host'));
+      Exit(2);
+    end;
+    SaveRemoteProfile(rp);
+    Say(_('Đã lưu kết nối ') + ProfileUri(rp));
+    Exit(0);
+  end;
+  if ArgValue('--remote-delete', v) and not HasFlag('--help') then
+  begin
+    if not LoadRemoteProfile(v, rp) then
+    begin
+      Say(_('Lỗi: không có kết nối tên ') + v);
+      Exit(2);
+    end;
+    DeleteRemoteProfile(rp.Name);
+    Say(_('Đã xoá kết nối ') + rp.Name);
+    Exit(0);
+  end;
+  if ArgValue('--remote-test', v) and not HasFlag('--help') then
+  begin
+    if not IsRemoteUri(v) and LoadRemoteProfile(v, rp) then
+      v := ProfileUri(rp);
+    if not IsRemoteUri(v) then
+    begin
+      Say(_('Lỗi: không có kết nối tên ') + v);
+      Exit(2);
+    end;
+    if not RemoteEnabled then
+    begin
+      Say(RemoteLockedMsg);
+      Exit(2);
+    end;
+    if TestRemote(v, outHtml) then
+    begin
+      Say(v + ': ' + outHtml);
+      Exit(0);
+    end;
+    Say(_('Lỗi: ') + v + ': ' + outHtml);
     Exit(1);
   end;
   if HasFlag('--mail-test') and not HasFlag('--help') then
@@ -1372,6 +1498,21 @@ begin
       end;
     end;
     isMulti := (srcSet <> '') or IsMultiSource(path);
+    // nguồn từ xa: bản thử nghiệm (khoá) · OneDrive / SharePoint là PRO
+    for rs in SplitSources(path) do
+      if IsRemoteUri(rs) then
+      begin
+        if not RemoteEnabled then
+        begin
+          Say(RemoteLockedMsg);
+          Exit(2);
+        end;
+        if RemoteKindOf(rs, rk) and IsM365Kind(rk) and not ProAllowed(pfM365) then
+        begin
+          Say(_('Nguồn OneDrive / SharePoint là tính năng PRO.'));
+          Exit(2);
+        end;
+      end;
     if isMulti and not ProAllowed(pfMultiSource) then
     begin
       Say(_('Quét nhiều nguồn là tính năng PRO.'));
@@ -1477,7 +1618,7 @@ begin
         // chỉ các nguồn mở được (nguồn thiếu không có báo cáo riêng – đã ghi trong báo cáo tổng)
         srcList := nil;
         for i := 0 to job.Root.DirCount - 1 do
-          if DirectoryExists(job.Root.Dirs[i].Name) then
+          if IsRemoteUri(job.Root.Dirs[i].Name) or DirectoryExists(job.Root.Dirs[i].Name) then
           begin
             SetLength(srcList, Length(srcList) + 1);
             srcList[High(srcList)] := job.Root.Dirs[i].Name;
@@ -1519,14 +1660,21 @@ begin
         if dfError in root.Flags then
         begin
           Say(_('Lỗi: không đọc được nguồn nào của bộ ') + path);
+          if job.RemoteError <> '' then
+            Say('  ' + job.RemoteError);
           Exit(1);
         end;
       end
-      else if (dfError in root.Flags) and (root.DirCount = 0) and (root.FileCount = 0) then
+      else if ((dfError in root.Flags) or (IsRemoteUri(path) and (dfDenied in root.Flags))) and (root.DirCount = 0) and
+        (root.FileCount = 0) then
       begin
         Say(_('Lỗi: không đọc được ') + path + ' (' + ErrorText(root.ErrorCode) + ')');
+        if job.RemoteError <> '' then
+          Say('  ' + job.RemoteError);
         Exit(1);
       end;
+      if job.RemoteError <> '' then
+        Say(_('Cảnh báo: ') + job.RemoteError);
       info.Path := path;
       info.ScanMs := job.ElapsedMs;
       info.Partial := job.Cancelled;

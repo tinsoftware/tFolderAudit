@@ -1,0 +1,53 @@
+{ tFolderAudit – hướng dẫn dòng lệnh (trang HTML nhúng sẵn, sinh từ docs/huong-dan-dong-lenh.md bằng
+  scripts/gen_cliguide.py). Mở từ Giới thiệu › Hướng dẫn dòng lệnh, hoặc --guide [file.html]. Không phụ thuộc LCL. }
+unit tfa_cliguide;
+
+{$mode objfpc}{$H+}
+
+interface
+
+function CliGuideHtml: string;
+{ ghi trang hướng dẫn ra file (F = '' → thư mục tạm trong thư mục cấu hình); trả về đường dẫn, '' nếu lỗi }
+function WriteCliGuide(const F: string): string;
+
+implementation
+
+uses
+  Classes, SysUtils, tfa_profiles;
+
+{$I tfa_cliguide.inc}
+
+function CliGuideHtml: string;
+begin
+  Result := CLI_GUIDE_HTML_VI;
+end;
+
+function WriteCliGuide(const F: string): string;
+var
+  fs: TFileStream;
+  s: string;
+begin
+  Result := F;
+  if Result = '' then
+  begin
+    Result := ConfigDir + 'tmp' + PathDelim;
+    ForceDirectories(Result);
+    Result := Result + 'tFolderAudit-huong-dan-dong-lenh.html';
+  end
+  else if ExtractFileDir(ExpandFileName(Result)) <> '' then
+    ForceDirectories(ExtractFileDir(ExpandFileName(Result)));
+  s := CliGuideHtml;
+  try
+    fs := TFileStream.Create(Result, fmCreate);
+    try
+      if s <> '' then
+        fs.WriteBuffer(s[1], Length(s));
+    finally
+      fs.Free;
+    end;
+  except
+    Result := '';
+  end;
+end;
+
+end.

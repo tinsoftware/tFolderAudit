@@ -13,7 +13,7 @@ procedure ShowAbout(AOwner: TComponent; ASettings: TObject = nil);
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n, tfa_updateform;
+  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n, tfa_updateform, tfa_cliguide;
 
 type
   TAboutForm = class(TForm)
@@ -22,6 +22,7 @@ type
     procedure MailClick(Sender: TObject);
     procedure CloseClick(Sender: TObject);
     procedure UpdClick(Sender: TObject);
+    procedure GuideClick(Sender: TObject);
   public
     Settings: TAppSettings;
     constructor CreateDlg(AOwner: TComponent);
@@ -129,7 +130,10 @@ begin
   L(_('F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ') +
     _('Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows'),
     False, ClrText, S(52));
-  L(_('Dòng lệnh: tFolderAudit-cli.exe --help'), False, ClrMuted, S(18));
+  lnk := L(_('Hướng dẫn dòng lệnh (tFolderAudit-cli.exe) – mở trong trình duyệt'), False, ClrPrimary, S(18));
+  lnk.Cursor := crHandPoint;
+  lnk.Font.Style := [fsUnderline];
+  lnk.OnClick := @GuideClick;
   L(_('Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC).'), False, ClrMuted, S(18));
   Inc(y, S(8));
   btn := TTfaButton.Create(Self);
@@ -163,6 +167,15 @@ procedure TAboutForm.UpdClick(Sender: TObject);
 begin
   if Settings <> nil then
     CheckForUpdatesNow(Self, Settings);
+end;
+
+procedure TAboutForm.GuideClick(Sender: TObject);
+var
+  f: string;
+begin
+  f := WriteCliGuide('');
+  if f <> '' then
+    OpenDocument(f);
 end;
 
 procedure TAboutForm.CloseClick(Sender: TObject);

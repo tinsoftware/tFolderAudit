@@ -12,7 +12,7 @@ interface
 uses
   Classes, SysUtils, DateUtils, SyncObjs, tfa_model
   {$IFDEF WINDOWS}, Windows{$ENDIF}
-  {$IFDEF UNIX}, BaseUnix, Unix{$ENDIF};
+  {$IFDEF UNIX}, BaseUnix, Unix{$ENDIF}, tfa_remote;
 
 type
   TScanOptions = record
@@ -54,11 +54,18 @@ type
     FExcl: TStringList;
     FUtcOffset: Double;
     FOwnsRoot: Boolean;
+    FHasRemote: Boolean;
+    FListers: TStringList;   // nguồn từ xa: đường dẫn gốc → TRemoteLister
+    FRemoteErr: string;      // lỗi đầu tiên khi đọc nguồn từ xa (hiện cho người dùng)
     function Pop: TDirNode;
+    function SourceOf(N: TDirNode): TDirNode;
+    function ListerFor(Src: TDirNode; out Err: string): TRemoteLister;
+    procedure ScanRemote(N: TDirNode);
     procedure PushMany(const Nodes: array of TDirNode; Count: Integer);
     procedure FinishOne;
     procedure WorkerDone;
     procedure ScanDir(N: TDirNode);
+    procedure ScanAny(N: TDirNode);
     function Excluded(const DirName: string): Boolean;
     {$IFDEF WINDOWS}
     function ScanDirFind(N: TDirNode): Boolean;
@@ -82,6 +89,8 @@ type
     property DirsScanned: Int64 read FDirs;
     property BytesScanned: Int64 read FBytes;
     property DeniedDirs: Int64 read FDenied;
+    { lỗi đầu tiên khi đọc nguồn từ xa ('' = không có) }
+    function RemoteError: string;
   end;
 
 function DefaultScanOptions: TScanOptions;
@@ -93,6 +102,12 @@ implementation
 uses
   tfa_sys;
 
+{ nguồn có mở được không (nguồn từ xa: kiểm tra khi quét) }
+function SourceAvailable(const P: string): Boolean;
+begin
+  Result := IsRemoteUri(P) or DirectoryExists(P);
+end;
+
 function DefaultScanOptions: TScanOptions;
 begin
   Result.Threads := 0;
@@ -102,6 +117,8 @@ end;
 
 function NormalizeScanPath(const P: string): string;
 begin
+  if IsRemoteUri(P) then
+    Exit(NormalizeRemoteUri(P));
   Result := Trim(P);
   if (Length(Result) >= 2) and (Result[1] = '"') and (Result[Length(Result)] = '"') then
     Result := Copy(Result, 2, Length(Result) - 2);
@@ -184,7 +201,7 @@ begin
       if n = nil then
         Break;
       try
-        FJob.ScanDir(n);
+        FJob.ScanAny(n);
       except
         Include(n.Flags, dfError);
       end;
@@ -216,6 +233,11 @@ begin
     if Trim(parts[i]) <> '' then
       FExcl.Add(Trim(parts[i]));
   FUtcOffset := -GetLocalTimeOffset / 1440.0;
+  FListers := TStringList.Create;
+  FListers.OwnsObjects := True;
+  FHasRemote := IsRemoteUri(FPath);
+  if FHasRemote then
+    Exit;
   // FileAge trả -1 với thư mục trên Windows → không đổi được ngày, bỏ qua
   try
     age := FileAge(FPath);
@@ -248,6 +270,8 @@ begin
     if Trim(parts[i]) <> '' then
       FExcl.Add(Trim(parts[i]));
   FUtcOffset := -GetLocalTimeOffset / 1440.0;
+  FListers := TStringList.Create;
+  FListers.OwnsObjects := True;
   for i := 0 to High(APaths) do
   begin
     if Trim(APaths[i]) = '' then
@@ -260,6 +284,11 @@ begin
     if dup then
       Continue;
     n := FRoot.AddDir(p);
+    if IsRemoteUri(p) then
+    begin
+      FHasRemote := True;
+      Continue;
+    end;
     try
       if FileAge(p) <> -1 then
         n.MTime := FileDateToDateTime(FileAge(p));
@@ -282,6 +311,7 @@ begin
   if FOwnsRoot then
     FRoot.Free;
   FExcl.Free;
+  FListers.Free;
   RTLEventDestroy(FEvent);
   FLock.Free;
   inherited Destroy;
@@ -320,7 +350,7 @@ begin
     SetLength(FQueue, 256 + FRoot.DirCount * 2);
     FQCount := 0;
     for i := 0 to FRoot.DirCount - 1 do
-      if DirectoryExists(FRoot.Dirs[i].Name) then
+      if SourceAvailable(FRoot.Dirs[i].Name) then
       begin
         FQueue[FQCount] := FRoot.Dirs[i];
         Inc(FQCount);
@@ -347,9 +377,11 @@ begin
       FWorkers[i].Start;
     Exit;
   end;
+  if FHasRemote and (FOpt.Threads <= 0) then
+    n := 4;   // máy chủ FTP / Microsoft Graph giới hạn số kết nối
   if n > 32 then
     n := 32;
-  if not DirectoryExists(FPath) then
+  if not SourceAvailable(FPath) then
   begin
     Include(FRoot.Flags, dfError);
     FRoot.ErrorCode := 3; // ERROR_PATH_NOT_FOUND
@@ -412,6 +444,131 @@ begin
     Result := 0
   else
     Result := GetTickCount64 - FStartTick;
+end;
+
+function TScanJob.SourceOf(N: TDirNode): TDirNode;
+begin
+  Result := N;
+  while not Result.IsSourceRoot and (Result.Parent <> nil) do
+    Result := Result.Parent;
+end;
+
+function TScanJob.ListerFor(Src: TDirNode; out Err: string): TRemoteLister;
+var
+  i: Integer;
+begin
+  Err := '';
+  FLock.Acquire;
+  try
+    i := FListers.IndexOf(Src.Name);
+    if i >= 0 then
+      Exit(TRemoteLister(FListers.Objects[i]));
+    if OpenRemote(Src.Name, Result, Err) then
+      FListers.AddObject(Src.Name, Result)
+    else
+      Result := nil;
+  finally
+    FLock.Release;
+  end;
+end;
+
+function TScanJob.RemoteError: string;
+begin
+  FLock.Acquire;
+  try
+    Result := FRemoteErr;
+  finally
+    FLock.Release;
+  end;
+end;
+
+procedure TScanJob.ScanAny(N: TDirNode);
+begin
+  if FHasRemote and IsRemoteUri(SourceOf(N).Name) then
+    ScanRemote(N)
+  else
+    ScanDir(N);
+end;
+
+{ nguồn từ xa (bản thử nghiệm): đọc danh sách qua curl / Microsoft Graph – chỉ đọc }
+procedure TScanJob.ScanRemote(N: TDirNode);
+var
+  src, p: TDirNode;
+  rel, err: string;
+  l: TRemoteLister;
+  e: TRemoteEntries;
+  den: Boolean;
+  i, np: Integer;
+  child: TDirNode;
+  pend: array of TDirNode;
+  nf, nb: Int64;
+begin
+  FCurrent := N;
+  src := SourceOf(N);
+  rel := '';
+  p := N;
+  while p <> src do
+  begin
+    if rel = '' then
+      rel := p.Name
+    else
+      rel := p.Name + '/' + rel;
+    p := p.Parent;
+  end;
+  den := False;
+  l := ListerFor(src, err);
+  if (l = nil) or not l.List(rel, e, den, err) then
+  begin
+    FLock.Acquire;
+    try
+      if FRemoteErr = '' then
+        FRemoteErr := N.FullPath + ': ' + err;
+    finally
+      FLock.Release;
+    end;
+    if den then
+    begin
+      Include(N.Flags, dfDenied);
+      N.ErrorCode := 5;
+      InterlockedIncrement64(FDenied);
+    end
+    else
+    begin
+      Include(N.Flags, dfError);
+      N.ErrorCode := 3;
+    end;
+    Exit;
+  end;
+  pend := nil;
+  np := 0;
+  nf := 0;
+  nb := 0;
+  for i := 0 to High(e) do
+  begin
+    if FCancel then
+      Break;
+    if e[i].IsDir then
+    begin
+      if Excluded(e[i].Name) then
+        Continue;
+      child := N.AddDir(e[i].Name);
+      child.MTime := e[i].MTime;
+      InterlockedIncrement64(FDirs);
+      if np = Length(pend) then
+        SetLength(pend, np * 2 + 16);
+      pend[np] := child;
+      Inc(np);
+    end
+    else
+    begin
+      N.AddFile(e[i].Name, e[i].Size, e[i].Size, e[i].MTime, 0);
+      Inc(nf);
+      Inc(nb, e[i].Size);
+    end;
+  end;
+  InterlockedExchangeAdd64(FFiles, nf);
+  InterlockedExchangeAdd64(FBytes, nb);
+  PushMany(pend, np);
 end;
 
 function TScanJob.Pop: TDirNode;

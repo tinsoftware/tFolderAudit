@@ -487,6 +487,28 @@ jobs:
           if (-not $eml -or -not (Select-String -Path $eml.FullName -Pattern 'Content-Disposition: attachment' -Quiet)) { throw 'email (.eml) sai' }
           ./bin/tFolderAudit-cli.exe --sources khong-co-bo --html out/ms/z.html ; if ($LASTEXITCODE -ne 2) { throw '--sources bộ không có phải trả mã 2' }
           Remove-Item Env:TFA_CONFIG, Env:TFA_MAIL_DROP, Env:TFA_SMTP_HOST, Env:TFA_SMTP_FROM, Env:TFA_SMTP_TO
+          # GĐ7g: hướng dẫn dòng lệnh; nguồn quét FTP qua curl.exe của Windows (bản thử nghiệm – khoá mặc định)
+          ./bin/tFolderAudit-cli.exe --guide out/guide.html | Out-Null
+          if (-not (Select-String -Path out/guide.html -Pattern 'tFolderAudit-cli.exe --help' -Quiet)) { throw '--guide sai' }
+          python -m pip install -q pyftpdlib
+          New-Item -ItemType Directory -Force "out/ftp/Kế toán/2024", out/ftp/Chung, out/rc | Out-Null
+          Set-Content "out/ftp/Kế toán/2024/bao cao.txt" 'a'; [IO.File]::WriteAllBytes("$PWD/out/ftp/Chung/a.bin", (New-Object byte[] 5000))
+          $ftpd = Start-Process python -ArgumentList 'scripts/test_ftpd.py', "$PWD/out/ftp", '2121' -PassThru -WindowStyle Hidden
+          Start-Sleep 3
+          $env:TFA_CONFIG = (Resolve-Path out/rc).Path
+          ./bin/tFolderAudit-cli.exe --scan ftp://127.0.0.1:2121/ --csv out/f.csv ; if ($LASTEXITCODE -ne 2) { throw 'nguồn từ xa phải đang khoá (mã 2)' }
+          $env:TFA_REMOTE_PASSWORD = 'p@ss w'
+          ./bin/tFolderAudit-cli.exe --remote-save NAS01 --kind ftp --host 127.0.0.1 --port 2121 --user u | Out-Null
+          Remove-Item Env:TFA_REMOTE_PASSWORD
+          if (Select-String -Path out/rc/remote.ini -Pattern 'p@ss w' -SimpleMatch -Quiet) { throw 'mật khẩu FTP lưu dạng chữ thường' }
+          $o = ./bin/tFolderAudit-cli.exe --lang en --experimental --remote-test NAS01
+          if ($LASTEXITCODE -ne 0 -or (($o -join "`n") -notmatch 'Connected: 2 folders')) { throw "--remote-test sai`n$o" }
+          $o = ./bin/tFolderAudit-cli.exe --lang en --experimental --scan ftp://NAS01 --csv out/f.csv --no-history
+          if ($LASTEXITCODE -ne 0) { throw "quét FTP lỗi`n$o" }
+          $c = Get-Content out/f.csv -Encoding UTF8 -Raw
+          if ($c -notmatch 'ftp://NAS01/Chung;1;5000;' -or $c -notmatch 'ftp://NAS01/Kế toán/2024;2;') { throw "quét FTP sai`n$c" }
+          Stop-Process -Id $ftpd.Id -Force
+          Remove-Item Env:TFA_CONFIG
           $global:LASTEXITCODE = 0
           # sai tham số → mã 2
           ./bin/tFolderAudit-cli.exe --scan C:\ ; if ($LASTEXITCODE -ne 2) { throw 'Thiếu --html/--pdf phải trả mã 2' }
@@ -518,6 +540,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force pkg | Out-Null
           Copy-Item bin/tFolderAudit.exe, bin/tFolderAudit-cli.exe, README.md pkg/
+          ./bin/tFolderAudit-cli.exe --guide pkg/Huong-dan-dong-lenh.html | Out-Null
           Copy-Item assets/fonts/OFL-*.txt pkg/
           Compress-Archive -Path pkg/* -DestinationPath tFolderAudit-win64.zip -Force
           # mã SHA-256 để app tự cập nhật kiểm tra gói tải về (định dạng sha256sum: "hash  tên-file")
@@ -621,6 +644,9 @@ jobs:
       - name: Cài Free Pascal & công cụ ACL
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fpc acl attr
 
+      - name: Hướng dẫn dòng lệnh nhúng trong app khớp tài liệu
+        run: python3 scripts/gen_cliguide.py && git diff --exit-code src/tfa_cliguide.inc   # sửa docs/huong-dan-dong-lenh.md thì chạy lại script
+
       - name: Build tfolderaudit (Linux – dòng lệnh + máy chủ)
         run: mkdir -p lib/cli bin && fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr
 
@@ -688,8 +714,24 @@ jobs:
           set +e; TFA_CONFIG=$T/ms/cfg ./bin/tfacli --sources khong-co-bo --html $T/ms/z.html; rc=$?; set -e
           test $rc = 2 || { echo "--sources bộ không có phải trả mã 2, được $rc"; exit 1; }
           TFA_CONFIG=$T/ms/cfg TFA_MAIL_DROP=$T/ms/drop TFA_SMTP_HOST=smtp.example.com TFA_SMTP_FROM=a@example.com ./bin/tfacli --lang en --mail-test --mail-to c@example.com | grep -q 'Test email sent' || { echo '--mail-test sai'; exit 1; }
+          # GĐ7g: hướng dẫn dòng lệnh; nguồn quét FTP (bản thử nghiệm – khoá mặc định, mở bằng --experimental)
+          ./bin/tfacli --guide $T/guide.html > /dev/null && grep -q 'Hướng dẫn sử dụng dòng lệnh' $T/guide.html || { echo '--guide sai'; exit 1; }
+          pip3 install -q --break-system-packages pyftpdlib || pip3 install -q pyftpdlib
+          mkdir -p "$T/ftp/Kế toán/2024" $T/ftp/Chung $T/rc && echo a > "$T/ftp/Kế toán/2024/bao cao.txt" && head -c 5000 /dev/urandom > $T/ftp/Chung/a.bin
+          python3 scripts/test_ftpd.py $T/ftp 2121 > $T/ftpd.log 2>&1 & FTPD=$!
+          sleep 2
+          set +e; TFA_CONFIG=$T/rc ./bin/tfacli --scan ftp://127.0.0.1:2121/ --csv $T/f.csv; rc=$?; set -e
+          test $rc = 2 || { echo "nguồn từ xa phải đang khoá (mã 2), được $rc"; exit 1; }
+          TFA_CONFIG=$T/rc TFA_REMOTE_PASSWORD='p@ss w' ./bin/tfacli --remote-save NAS01 --kind ftp --host 127.0.0.1 --port 2121 --user u > /dev/null
+          ! grep -q 'p@ss w' $T/rc/remote.ini || { echo 'mật khẩu FTP lưu dạng chữ thường'; exit 1; }
+          TFA_CONFIG=$T/rc ./bin/tfacli --lang en --experimental --remote-test NAS01 | grep -q 'Connected: 2 folders' || { echo '--remote-test sai'; exit 1; }
+          TFA_CONFIG=$T/rc ./bin/tfacli --lang en --experimental --scan ftp://NAS01 --csv $T/f.csv --sec-csv $T/fs.csv --no-history > $T/f.txt || { echo 'quét FTP lỗi'; cat $T/f.txt; exit 1; }
+          grep -q 'ftp://NAS01/Kế toán/2024;2;2;' $T/f.csv && grep -q 'ftp://NAS01/Chung;1;5000;' $T/f.csv || { echo 'quét FTP sai'; cat $T/f.csv; exit 1; }
+          set +e; TFA_CONFIG=$T/rc ./bin/tfacli --experimental --scan ftp://NAS01/khong-co --csv $T/x.csv; rc=$?; set -e
+          test $rc = 1 || { echo "thư mục FTP không có phải trả mã 1, được $rc"; exit 1; }
+          kill $FTPD
           grep -q 'an-du-lieu.txt' $T/sec.csv || { echo 'xattr (luồng phụ Samba) không phát hiện'; exit 1; }
-          TFA_CONFIG=$T/cfg TFA_PASSWORD=matkhau123 ./bin/tfacli --serve --port 8099 --data $T/data --reports $T/rep > $T/srv.log 2>&1 &
+          TFA_CONFIG=$T/cfg TFA_PASSWORD=matkhau123 ./bin/tfacli --serve --port 8099 --data $T/data --reports $T/rep > $T/srv.log 2>&1 & SRV=$!
           sleep 2
           B=http://127.0.0.1:8099; C=$T/cj
           test "$(curl -s -o /dev/null -w '%{http_code}' -c $C -d password=sai $B/login)" = 200
@@ -710,7 +752,7 @@ jobs:
           # GĐ7f: lưu cấu hình email & ngưỡng – mật khẩu không lưu dạng chữ thường
           test "$(curl -s -o /dev/null -w '%{http_code}' -b $C --data-urlencode "csrf=$CS" -d host=smtp.example.com -d port=587 -d security=1 -d user=u@example.com -d pass=BiMat123 -d to=b@example.com -d a_quota=1 --data-urlencode 'a_quotas=KeToan = 1 GB' $B/settings/mail)" = 303
           grep -q 'host=smtp.example.com' $T/cfg/mail.ini && grep -q 'KeToan = 1 GB' $T/cfg/mail.ini && ! grep -q 'BiMat123' $T/cfg/mail.ini || { echo '/settings/mail sai'; cat $T/cfg/mail.ini; exit 1; }
-          kill %1
+          kill $SRV
 
       - name: Gói Synology (SPK) & ảnh Docker
         run: |

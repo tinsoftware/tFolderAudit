@@ -21,7 +21,7 @@ implementation
 
 uses
   Dialogs, Math, StrUtils, tfa_ui, tfa_i18n, tfa_mail, tfa_alerts, tfa_sources, tfa_pro, tfa_brand, tfa_sys, tfa_scan,
-  tfa_copy;
+  tfa_copy, tfa_cliguide, LCLIntf;
 
 { ================= Email & cảnh báo ================= }
 
@@ -632,6 +632,7 @@ type
     procedure SetClick(Sender: TObject);
     procedure RemoveClick(Sender: TObject);
     procedure CloseClick(Sender: TObject);
+    procedure GuideClick(Sender: TObject);
   public
     constructor CreateDlg(AOwner: TComponent; const ScanSpec, ASetName: string; Profiles: TStrings;
       const AProfile, AOutDir: string);
@@ -755,7 +756,15 @@ begin
   CbMail := Cb(x0, y + S(20), S(300), [MailModeName(mmAlways), MailModeName(mmAlert), MailModeName(mmNever)], 0);
   Lbl(_('Máy chủ SMTP, người nhận, ngưỡng: Cài đặt › Email & cảnh báo.'), x0 + S(320), y + S(22), w - S(320), True).Height := S(36);
   Inc(y, S(60));
-  Lbl(_('Lệnh sẽ chạy (bản dòng lệnh – dùng được cho Task Scheduler / cron trên máy khác):'), x0, y, w, True);
+  Lbl(_('Lệnh sẽ chạy (bản dòng lệnh – dùng được cho Task Scheduler / cron trên máy khác):'), x0, y, w - S(170), True);
+  with Lbl(_('Hướng dẫn dòng lệnh'), x0 + w - S(170), y, S(170)) do
+  begin
+    Alignment := taRightJustify;
+    Font.Color := ClrPrimary;
+    Font.Style := [fsUnderline];
+    Cursor := crHandPoint;
+    OnClick := @GuideClick;
+  end;
   Inc(y, S(20));
   MmCmd := TMemo.Create(Self);
   MmCmd.Parent := Self;
@@ -909,6 +918,15 @@ begin
     LblMsg.Font.Color := ClrDanger;
     LblMsg.Caption := err;
   end;
+end;
+
+procedure TSchedForm.GuideClick(Sender: TObject);
+var
+  f: string;
+begin
+  f := WriteCliGuide('');
+  if f <> '' then
+    OpenDocument(f);
 end;
 
 procedure TSchedForm.CloseClick(Sender: TObject);

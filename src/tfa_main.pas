@@ -148,6 +148,10 @@ type
     procedure SetMailClick(Sender: TObject);
     procedure SourceSetsClick(Sender: TObject);
     procedure SourceSetItemClick(Sender: TObject);
+    procedure RemoteClick(Sender: TObject);
+    procedure RemoteItemClick(Sender: TObject);
+    procedure SetExpClick(Sender: TObject);
+    function RemoteGate(const APath: string): Boolean;
     function RootScanSpec: string;
     procedure CheckAlerts;
     procedure ScheduleScanClick;
@@ -370,7 +374,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform;
 
 const
   // ảnh trong cây
@@ -1653,6 +1657,8 @@ var
 begin
   if (FJob <> nil) or (FRescanJob <> nil) then
     Exit;
+  if not RemoteGate(APath) then
+    Exit;
   // quét nhiều nguồn: "nguồn 1|nguồn 2|…" (PRO) – gốc ảo mang tên bộ nguồn
   if IsMultiSource(APath) then
   begin
@@ -1665,7 +1671,7 @@ begin
     miss := '';
     ok := 0;
     for i := 0 to High(srcs) do
-      if DirectoryExists(NormalizeScanPath(srcs[i])) then
+      if IsRemoteUri(srcs[i]) or DirectoryExists(NormalizeScanPath(srcs[i])) then
         Inc(ok)
       else
         miss := miss + LineEnding + '  ' + srcs[i];
@@ -1719,7 +1725,7 @@ begin
     MessageDlg(AppName, _('Hãy nhập hoặc chọn ổ đĩa / thư mục cần quét.'), mtInformation, [mbOK], 0);
     Exit;
   end;
-  if not DirectoryExists(p) then
+  if not IsRemoteUri(p) and not DirectoryExists(p) then
   begin
     MessageDlg(AppName, _('Không tìm thấy hoặc không mở được:') + LineEnding + p, mtWarning, [mbOK], 0);
     Exit;
@@ -1782,7 +1788,7 @@ end;
 procedure TMainForm.ScanFinished;
 var
   i: Integer;
-  miss: string;
+  miss, rerr: string;
 begin
   miss := '';
   FInfo.Path := FJob.Path;
@@ -1790,6 +1796,7 @@ begin
   FInfo.Partial := FJob.Cancelled;
   FInfo.Elevated := IsElevated;
   FInfo.ScanEnd := Now;
+  rerr := FJob.RemoteError;
   FRoot := FJob.DetachRoot;
   FreeAndNil(FJob);
   SetBusy(False);
@@ -1802,13 +1809,19 @@ begin
       if dfError in FRoot.Dirs[i].Flags then
         miss := miss + LineEnding + '  ' + FRoot.Dirs[i].Name + ' – ' + ErrorText(FRoot.Dirs[i].ErrorCode);
     if miss <> '' then
-      MessageDlg(AppName, _('Không đọc được nguồn:') + miss, mtWarning, [mbOK], 0);
+      MessageDlg(AppName, _('Không đọc được nguồn:') + miss + IfThen(rerr <> '', LineEnding + LineEnding + rerr), mtWarning, [mbOK], 0)
+    else if rerr <> '' then
+      LblStatus.Caption := rerr;
   end
-  else if (dfError in FRoot.Flags) and (FRoot.DirCount = 0) and (FRoot.FileCount = 0) then
+  else if ((dfError in FRoot.Flags) or (IsRemoteUri(FRoot.Name) and (dfDenied in FRoot.Flags))) and
+    (FRoot.DirCount = 0) and (FRoot.FileCount = 0) then
   begin
     LblStatus.Caption := _('Không đọc được ') + FRoot.FullPath + ' – ' + ErrorText(FRoot.ErrorCode);
-    MessageDlg(AppName, _('Không đọc được ') + FRoot.FullPath + LineEnding + ErrorText(FRoot.ErrorCode), mtError, [mbOK], 0);
-  end;
+    MessageDlg(AppName, _('Không đọc được ') + FRoot.FullPath + LineEnding + ErrorText(FRoot.ErrorCode) +
+      IfThen(rerr <> '', LineEnding + LineEnding + rerr), mtError, [mbOK], 0);
+  end
+  else if rerr <> '' then
+    LblStatus.Caption := _('Có thư mục không đọc được: ') + rerr;
   FillResults;
   CheckAlerts;
   // lưu lần quét này vào lịch sử (trên máy) để lần sau so sánh
@@ -1865,6 +1878,11 @@ begin
   if d = 'schedule' then
   begin
     ScheduleScanClick;
+    Exit;
+  end;
+  if d = 'remote' then
+  begin
+    RemoteClick(nil);
     Exit;
   end;
   if d = 'find' then
@@ -2295,7 +2313,7 @@ var
   p, fs, extra: string;
 begin
   p := NormalizeScanPath(APath);
-  if (p <> '') and GetDiskSpace(p, t, f) and (t > 0) then
+  if (p <> '') and not IsRemoteUri(p) and GetDiskSpace(p, t, f) and (t > 0) then
   begin
     extra := '';
     if GetVolumeFsInfo(p, cl, fs) and (cl > 0) then
@@ -3258,6 +3276,7 @@ var
   b: TTfaButton;
   ed: TEdit;
   lb: TLabel;
+  ck: TCheckBox;
 
   procedure Sec(K: Integer; const Cap: string);
   var
@@ -3415,6 +3434,22 @@ begin
     b.SetBounds(S(4), cy[1], b.Width, S(32));
     b.OnClick := @SetMailClick;
     Inc(cy[1], S(40));
+    Sec(1, _('Tính năng thử nghiệm'));
+    ck := TCheckBox.Create(f);
+    ck.Parent := col[1];
+    ck.Caption := _('Nguồn quét từ xa: FTP / SFTP, OneDrive / SharePoint (PRO)');
+    ck.Checked := RemoteEnabled;
+    ck.SetBounds(S(4), cy[1], cw - S(4), S(24));
+    ck.OnClick := @SetExpClick;
+    Inc(cy[1], S(26));
+    lb := TLabel.Create(f);
+    lb.Parent := col[1];
+    lb.AutoSize := False;
+    lb.WordWrap := True;
+    lb.Font.Color := ClrMuted;
+    lb.Caption := _('Bản thử nghiệm, chưa kiểm thử đầy đủ – chỉ đọc danh sách thư mục & file. Kết nối: nút Nguồn quét ▾.');
+    lb.SetBounds(S(4), cy[1], cw - S(4), S(40));
+    Inc(cy[1], S(44));
 
     col[0].SetBounds(S(20), hd.Height + S(12), cw, Max(cy[0], cy[1]));
     col[1].SetBounds(S(40) + cw, hd.Height + S(12), cw, Max(cy[0], cy[1]));
@@ -5906,6 +5941,7 @@ var
   mi: TMenuItem;
   p: TPoint;
   s: string;
+  rp: TRemoteProfile;
 begin
   DrivesMenu.Items.Clear;
   DrivesMenu.Images.Clear;
@@ -5948,8 +5984,75 @@ begin
   mi.OnClick := @SourceSetsClick;
   mi.ImageIndex := AddIconToList(DrivesMenu.Images, 'layers', 'S');
   DrivesMenu.Items.Add(mi);
+  // nguồn từ xa (bản thử nghiệm): kết nối đã lưu + quản lý kết nối
+  DrivesMenu.Items.AddSeparator;
+  sets := ListRemoteProfiles;
+  try
+    for i := 0 to sets.Count - 1 do
+      if LoadRemoteProfile(sets[i], rp) then
+      begin
+        mi := TMenuItem.Create(DrivesMenu);
+        mi.Caption := ProfileUri(rp);
+        mi.Hint := ProfileUri(rp);
+        mi.OnClick := @RemoteItemClick;
+        if IsM365Kind(rp.Kind) then
+          mi.ImageIndex := AddIconToList(DrivesMenu.Images, 'cloud', 'S')
+        else
+          mi.ImageIndex := AddIconToList(DrivesMenu.Images, 'server', 'S');
+        mi.Enabled := RemoteEnabled;
+        DrivesMenu.Items.Add(mi);
+      end;
+  finally
+    sets.Free;
+  end;
+  mi := TMenuItem.Create(DrivesMenu);
+  mi.Caption := _('FTP / SFTP · OneDrive / SharePoint…') + ' · ' + _('thử nghiệm');
+  mi.OnClick := @RemoteClick;
+  mi.ImageIndex := AddIconToList(DrivesMenu.Images, 'cloud', 'S');
+  DrivesMenu.Items.Add(mi);
   p := BtnDrives.ClientToScreen(Point(0, BtnDrives.Height));
   DrivesMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.RemoteItemClick(Sender: TObject);
+begin
+  StartScan(TMenuItem(Sender).Hint);
+end;
+
+procedure TMainForm.RemoteClick(Sender: TObject);
+var
+  u: string;
+begin
+  if ShowRemoteSources(Self, '', u) then
+    StartScan(u);
+end;
+
+procedure TMainForm.SetExpClick(Sender: TObject);
+begin
+  SetRemoteEnabled(TCheckBox(Sender).Checked);
+end;
+
+{ nguồn từ xa: bản thử nghiệm (khoá) · OneDrive / SharePoint là PRO }
+function TMainForm.RemoteGate(const APath: string): Boolean;
+var
+  x: string;
+  k: TRemoteKind;
+begin
+  Result := True;
+  for x in SplitSources(APath) do
+    if RemoteKindOf(x, k) then
+    begin
+      if not RemoteEnabled then
+      begin
+        MessageDlg(AppName, RemoteLockedMsg, mtInformation, [mbOK], 0);
+        Exit(False);
+      end;
+      if IsM365Kind(k) and not ProAllowed(pfM365) then
+      begin
+        MessageDlg(AppName, _('Nguồn OneDrive / SharePoint là tính năng PRO.'), mtInformation, [mbOK], 0);
+        Exit(False);
+      end;
+    end;
 end;
 
 procedure TMainForm.SourceSetItemClick(Sender: TObject);
