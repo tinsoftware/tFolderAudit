@@ -284,6 +284,287 @@ const
     'd><td><code>--scan &quot;\\fs01\Data&quot; --tree-txt D:\cay.txt --tree-depth 3 --tree-unicode</code></td></tr></table></main><footer>tFolderAudit · tinsoftware.net</footer></body></html>' + #10;
 
 const
+  CLI_GUIDE_DOC_VI: string =
+    'H1	Hướng dẫn sử dụng dòng lệnh – tFolderAudit' + #10 +
+    'P	Bản dòng lệnh làm được gần hết việc của giao diện: quét dung lượng, xuất báo cáo, kiểm tra phân quyền, bảo mật, file trùng lặp, gửi email, và các công c' +
+    'ụ thư mục. Dùng để **chạy theo lịch** (Task Scheduler, cron), chạy trên **máy chủ / NAS không có màn hình**, hoặc gọi từ **script** (PowerShell, batch, bash).' + #10 +
+    'P	Xem nhanh mọi tham số: `tFolderAudit-cli.exe --help`. Tài liệu này giải thích theo từng việc, kèm ví dụ.' + #10 +
+    'H2	m1	1. Bắt đầu' + #10 +
+    'H3		Chạy file nào' + #10 +
+    'TR	Máy	Lệnh	Ghi chú' + #10 +
+    'TR	Windows	`tFolderAudit-cli.exe`	nằm cạnh `tFolderAudit.exe` trong gói portable – **nên dùng trong script**: chờ chạy xong và trả mã thoát' + #10 +
+    'TR	Windows	`tFolderAudit.exe --scan …`	cũng chạy được, nhưng là chương trình giao diện nên script không chờ / không đọc được mã thoát' + #10 +
+    'TR	Linux / NAS (gói SPK)	`tfolderaudit`	' + #10 +
+    'TR	Docker	`docker run --rm … tfolderaudit <tham số>`	xem mục 14' + #10 +
+    '/T' + #10 +
+    'P	Trên Windows nên **chạy với quyền quản trị** (*Run as administrator*) khi quét ổ / chia sẻ của cả công ty: app bật quyền sao lưu (*Backup privilege*) để đọc được' +
+    ' cả thư mục bị chặn quyền – vẫn **chỉ đọc**, không đổi quyền.' + #10 +
+    'H3		Quy tắc chung' + #10 +
+    'LI	Đường dẫn có khoảng trắng phải đặt trong **ngoặc kép**: `--scan "D:\Du an"`.' + #10 +
+    'LI	Chia sẻ mạng ghi dạng UNC: `"\\fs01\Data"` (không cần ánh xạ ổ đĩa).' + #10 +
+    'LI	**Mẫu tên file** trong `--html`, `--pdf`, `--csv`…: `{name}` tên thư mục quét · `{date}` ngày (yyyy-mm-dd) · `{time}` giờ · `{host}` tên máy. VD `--pdf "D:\BaoCao\{name}_{date}.pd' +
+    'f"` → `Data_2026-12-08.pdf`. Thư mục đích chưa có thì tự tạo.' + #10 +
+    'LI	**Ngôn ngữ** báo cáo & thông báo: `--lang vi` · `--lang en` (hoặc biến môi trường `TFA_LANG`).' + #10 +
+    'LI	**Hồ sơ báo cáo** tạo trong giao diện (nút *Hồ sơ báo cáo*) dùng được ở dòng lệnh: `--profile "<tên>"`. Liệt kê: `--list-profiles`. Tham số ghi trên dòng lệnh **g' +
+    'hi đè** hồ sơ.' + #10 +
+    'LI	Cấu hình (hồ sơ, bộ nguồn, email, kết nối…) dùng chung với giao diện: bản portable (thư mục exe ghi được, không nằm trong Program Files) lưu ngay cạnh exe; bản' +
+    ' cài lưu ở `%APPDATA%\tinsoftware\tFolderAudit` (Windows), `~/.config/tFolderAudit` (Linux). Đổi bằng biến môi trường `TFA_CONFIG=<thư mục>`.' + #10 +
+    'H3		Mã thoát (dùng trong script)' + #10 +
+    'TR	Mã	Ý nghĩa' + #10 +
+    'TR	0	xong' + #10 +
+    'TR	1	có lỗi (không đọc được thư mục, gửi email lỗi, có file chép lỗi…)' + #10 +
+    'TR	2	sai tham số / thiếu cấu hình / tính năng đang khoá' + #10 +
+    'TR	3	so sánh / kiểm tra danh mục: **có khác biệt**' + #10 +
+    'TR	10	`--check-update`: có bản mới' + #10 +
+    '/T' + #10 +
+    'P	PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.' + #10 +
+    'H2	m2	2. Quét dung lượng & xuất báo cáo' + #10 +
+    'P	Lệnh cơ bản: `--scan <thư mục>` + ít nhất một kiểu xuất (`--html`, `--pdf`, `--csv`, `--tree-txt`, `--find`…).' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf "D:\BaoCao\{name}_{date}.pdf"' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\ --html D:\BaoCao\o-D.html --csv D:\BaoCao\o-D.csv' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf"' + #10 +
+    '/C' + #10 +
+    'TR	Tham số	Tác dụng' + #10 +
+    'TR	`--html <file>` · `--pdf <file>`	báo cáo trình bày theo hồ sơ' + #10 +
+    'TR	`--csv <file>`	toàn bộ cây thư mục (mở bằng Excel); có nhóm dữ liệu thì thêm `<tên>_units.csv`' + #10 +
+    'TR	`--tree-txt <file>`	sơ đồ cây dạng chữ (như lệnh `tree /A`); `--tree-files` gồm cả file · `--tree-depth <n>` · `--tree-size` · `--tree-by-size` · `--tree-unicode`' + #10 +
+    'TR	`--threads <n>`	số luồng quét (mặc định: ổ mạng 12, ổ trên máy 4)' + #10 +
+    'TR	`--exclude "<mẫu;…>"`	bỏ qua thư mục, VD `"node_modules;.git;$RECYCLE.BIN"` (NAS Synology: `"#recycle;@eaDir;#snapshot"`)' + #10 +
+    'TR	`--compare last|<file .tfs>|none`	so với lần quét trước (mặc định `last`)' + #10 +
+    'TR	`--no-history`	không lưu lần quét này vào lịch sử' + #10 +
+    'TR	`--no-trend`	bỏ mục *Xu hướng dung lượng & dự báo đầy ổ*' + #10 +
+    'TR	`--owners`	thêm mục *Dung lượng theo chủ sở hữu* (đọc chủ sở hữu từng file – chậm)' + #10 +
+    'TR	`--with-perm`	thêm mục *Dung lượng & phân quyền* (chỉ đọc) · `--perm-depth <n>` · `--perm-profile <tên>`' + #10 +
+    'TR	`--manifest`	xuất kèm danh mục SHA-256 (`<tên>_sha256.csv` + `<tên>.sha256`) – đọc nội dung từng file, chậm · PRO' + #10 +
+    '/T' + #10 +
+    'H3		Nhóm dữ liệu (phòng ban, dự án…)' + #10 +
+    'P	`--units` gom thư mục thành nhóm để báo cáo theo phòng ban. Đường dẫn tương đối so với thư mục quét, ngăn cách `;`:' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf D:\BaoCao\data.pdf ^' + #10 +
+    'C	  --units "Ke toan = Phòng Kế toán | Khối Văn phòng; Kinh doanh\* ; Du an\2026\*"' + #10 +
+    '/C' + #10 +
+    'LI	`*` = mỗi thư mục con là một nhóm; `= Tên hiển thị`; `| Khối` = gộp nhóm thành khối.' + #10 +
+    'LI	Nhóm nằm trong nhóm khác: mặc định **trừ** dung lượng nhóm con khỏi nhóm cha (mỗi byte tính một lần); `--units-gross` = không trừ · `--units-net` = trừ.' + #10 +
+    'LI	`--scope units` = báo cáo chỉ tính trên các nhóm dữ liệu · `--scope all` = toàn bộ thư mục.' + #10 +
+    'H3		Tách báo cáo' + #10 +
+    'TR	Tham số	Tác dụng' + #10 +
+    'TR	`--split unit`	mỗi nhóm dữ liệu một báo cáo (`{unit}` trong tên file), kèm báo cáo tổng' + #10 +
+    'TR	`--split group`	mỗi khối một báo cáo' + #10 +
+    'TR	`--split none`	không tách' + #10 +
+    'TR	`--no-summary`	khi tách: bỏ báo cáo tổng' + #10 +
+    'TR	`--one-file`	khi tách: gộp một file – tổng quan trước, từng nhóm ở các trang sau (`--separate-files` = nhiều file)' + #10 +
+    '/T' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Theo phòng ban" --split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"' + #10 +
+    '/C' + #10 +
+    'H3		Trình bày & thông tin báo cáo' + #10 +
+    'LI	Phông, khổ giấy: `--font "Exo 2"` (`--font-body` / `--font-head` riêng) · `--font-size 10` · `--paper A4|A3|A5|Letter` · `--landscape` · `--margin 15` · `--color #2563EB`.' + #10 +
+    'LI	Ô chữ: `--title`, `--subtitle`, `--doc-no "BC-{year}-01/CNTT"`, `--report-date`, `--date-style 0|1|2`, `--to`, `--classif "Nội bộ"`, `--org`, `--author`, `--footer`. Mẫu dùng được: `{' +
+    'name} {date} {day} {month} {quarter} {year} {host}`.' + #10 +
+    'LI	`--hide-tech` ẩn thông tin kỹ thuật (máy, tài khoản, thời gian quét) · `--clean` báo cáo sạch (không ghi tên / logo app).' + #10 +
+    'H2	m3	3. Tìm file theo điều kiện' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --find "ext=pst,ost; size>=1GB" --find-csv D:\BaoCao\pst.csv' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --find "age>=365; path=Luu tru" --find-csv D:\BaoCao\cu.csv' + #10 +
+    '/C' + #10 +
+    'P	Điều kiện ngăn cách `;` (tất cả phải đúng): `name=` `notname=` (mặt nạ `*` `?`) · `ext=` (nhiều đuôi cách `,`) · `path=` · `size>=` `size<` (`500KB`, `1GB`) · `age>=` `ag' +
+    'e<=` (số ngày từ lần sửa cuối) · `after=` `before=` (`yyyy-mm-dd`) · `attr=` `noattr=` (`R H S A C E O L`). Không có `--find-csv` thì chỉ in tóm tắt.' + #10 +
+    'H2	m4	4. File trùng lặp' + #10 +
+    'P	Chỉ **báo cáo** – dòng lệnh không xoá / dời file (xử lý trong giao diện, thẻ Tìm file › Trùng lặp).' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --dup-html D:\BaoCao\trung.html --dup-csv D:\BaoCao\trung.csv --dup-min 1MB' + #10 +
+    '/C' + #10 +
+    'P	`--dup-min <cỡ>` (mặc định 500KB) · `--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other` · `--dup-keep oldest|newest|shortest|<thư mục ưu tiên>` (bản đ' +
+    'ề xuất giữ lại) · `--no-dup-cache`.' + #10 +
+    'H2	m5	5. Bảo mật & tuân thủ (chỉ đọc)' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --sec-html D:\BaoCao\baomat.html --sec-csv D:\BaoCao\baomat.csv' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --sec-html D:\BaoCao\baomat.html --sec-deep' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --open-csv D:\BaoCao\dang-mo.csv' + #10 +
+    '/C' + #10 +
+    'P	Kiểm tra: dấu hiệu mã độc tống tiền, file mã hoá EFS, CLSID, file ẩn, đường dẫn quá dài, tên lỗi; ổ đĩa (BitLocker, Shadow Copy, hạn mức) và chia sẻ SMB. `--s' +
+    'ec-deep` đọc thêm luồng dữ liệu phụ (ADS), người dùng EFS, `desktop.ini`, chủ sở hữu – chậm hơn. `--no-volume` bỏ phần ổ đĩa & chia sẻ. `--open-csv` liệt kê fil' +
+    'e đang mở (ai mở, đọc / ghi) – **không** đóng file.' + #10 +
+    'H2	m6	6. Ma trận phân quyền (chỉ đọc)' + #10 +
+    'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx' + #10 +
+    'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Kiểm tra quý" --html "D:\BaoCao\quyen_{date}.html"' + #10 +
+    '/C' + #10 +
+    'TR	Tham số	Tác dụng' + #10 +
+    'TR	`--depth <n>`	số level (thư mục gốc = 1, mặc định 3) · `--depth-at "Ke toan=4;Du an\2026=5"` sâu riêng từng nhánh' + #10 +
+    'TR	`--skip-dirs` · `--skip-users`	loại thư mục (cả nhánh) / tài khoản khỏi phạm vi kiểm tra' + #10 +
+    'TR	`--hide-dirs` · `--hide-users`	ẩn khỏi bảng (vẫn kiểm tra) · `--hide-cols name;dept;note`' + #10 +
+    'TR	`--usermap <file.csv>`	`tài khoản;họ tên;phòng ban` – thay tên hiển thị' + #10 +
+    'TR	`--codes icacls|custom|"R1=R/RX:Chỉ đọc;RW=M/F:Đọc ghi"`	mã quyền trên bảng' + #10 +
+    'TR	`--show-admins`	hiện cả SYSTEM, Administrators, CREATOR OWNER…' + #10 +
+    'TR	`--no-ldap`	không tra Active Directory' + #10 +
+    'TR	`--with-size`	ghi dung lượng dưới tên từng thư mục' + #10 +
+    'TR	`--user-sort account|name` · `--folder-sort az|za`	sắp xếp' + #10 +
+    'TR	`--omit legend;includes;groups;changes;risks;details;data`	bỏ phần trong báo cáo' + #10 +
+    'TR	`--compare last|<file .tps>|none` · `--no-history`	so với lần kiểm tra trước' + #10 +
+    '/T' + #10 +
+    'H2	m7	7. Quét nhiều nguồn (PRO)' + #10 +
+    'P	Gộp nhiều ổ / thư mục / chia sẻ thành **một cây** – mỗi nguồn một nhánh. Mặc định xuất báo cáo tổng + mỗi nguồn một báo cáo.' + #10 +
+    'C	rem bộ nguồn đã lưu trong giao diện (nút Nguồn quét ▾ › Bộ nguồn quét…)' + #10 +
+    'C	tFolderAudit-cli.exe --sources "Máy chủ file" --pdf "D:\BaoCao\{unit}_{date}.pdf"' + #10 +
+    'C	' + #10 +
+    'C	rem hoặc ghi thẳng, ngăn cách |' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data|\\fs02\Projects|E:\Archive" --set-name "Máy chủ file" --html D:\BaoCao\tong.html' + #10 +
+    '/C' + #10 +
+    'P	`--split none` = chỉ báo cáo tổng. Nguồn không mở được thì vẫn quét các nguồn còn lại và ghi cảnh báo. Xu hướng & so sánh lần quét theo tên bộ (`--set-name`).' + #10 +
+    'H2	m8	8. Email & cảnh báo theo ngưỡng (PRO)' + #10 +
+    'P	Cấu hình máy chủ SMTP, người nhận và ngưỡng một lần ở giao diện: **Cài đặt › Email & cảnh báo** (bản máy chủ: trang Cài đặt).' + #10 +
+    'C	rem thử cấu hình email' + #10 +
+    'C	tFolderAudit-cli.exe --mail-test --mail-to it@congty.vn' + #10 +
+    'C	' + #10 +
+    'C	rem quét, luôn gửi báo cáo (đính kèm PDF)' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf "D:\BaoCao\{name}_{date}.pdf" --mail always' + #10 +
+    'C	' + #10 +
+    'C	rem chỉ gửi khi có cảnh báo (ổ sắp đầy, tăng đột biến, vượt hạn mức, mã độc tống tiền)' + #10 +
+    'C	tFolderAudit-cli.exe --sources "Máy chủ file" --pdf "D:\BaoCao\{unit}_{date}.pdf" --mail alert --mail-to "it@congty.vn;sep@congty.vn"' + #10 +
+    'C	' + #10 +
+    'C	rem chỉ kiểm tra ngưỡng, in ra màn hình' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --alerts' + #10 +
+    '/C' + #10 +
+    'P	`--mail always|alert|never` · `--mail-to "<địa chỉ;…>"` thay người nhận đã lưu. Thư có cảnh báo ở đầu, báo cáo đính kèm (quá giới hạn dung lượng thì chỉ ghi' +
+    ' đường dẫn). Dấu hiệu mã độc tống tiền được đánh dấu **KHẨN** ở tiêu đề. Biến môi trường ghi đè cấu hình (tiện cho Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PO' +
+    'RT`, `TFA_SMTP_SECURITY` (0 không mã hoá · 1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.' + #10 +
+    'P	**Gửi qua Microsoft 365 (Microsoft Graph – BẢN THỬ NGHIỆM, cần `--experimental`):** không cần máy chủ SMTP / mật khẩu – đăng nhập một lần bằng mã thiết bị (quy' +
+    'ền `Mail.Send`), thư gửi từ hộp thư của tài khoản đó. Cần Client ID ứng dụng đăng ký trong Microsoft Entra ID (quyền ủy quyền `Mail.Send`, bật *Allow public client fl' +
+    'ows*). Thư qua Graph tối đa 4 MB nên đính kèm giới hạn 2 MB.' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --mail-login --client-id <Client ID> --tenant congty.onmicrosoft.com' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --mail-test --mail-to it@congty.vn' + #10 +
+    'C	rem quay lại SMTP' + #10 +
+    'C	tFolderAudit-cli.exe --mail-via smtp' + #10 +
+    '/C' + #10 +
+    'H2	m9	9. Nguồn quét từ xa – FTP / SFTP / OneDrive / SharePoint (BẢN THỬ NGHIỆM)' + #10 +
+    'P	Đang **khoá** mặc định. Bật cho một lần chạy bằng `--experimental`, hoặc bật hẳn ở **Cài đặt › Tính năng thử nghiệm** (hay biến môi trường `TFA_EXPERIMENTA' +
+    'L=1`). Chỉ đọc danh sách thư mục & file (tên, dung lượng, ngày sửa) – không tải nội dung file, không sửa gì trên máy chủ. OneDrive / SharePoint là PRO.' + #10 +
+    'C	rem tạo kết nối (mật khẩu qua biến môi trường để không lộ trên dòng lệnh)' + #10 +
+    'C	set TFA_REMOTE_PASSWORD=mat-khau' + #10 +
+    'C	tFolderAudit-cli.exe --remote-save NAS01 --kind ftps --host nas01.congty.local --user baocao --root /data --insecure' + #10 +
+    'C	set TFA_REMOTE_PASSWORD=' + #10 +
+    'C	' + #10 +
+    'C	tFolderAudit-cli.exe --remote-list' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --remote-test NAS01' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --scan "ftp://NAS01/Ke toan" --html D:\BaoCao\nas01.html' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --scan "sftp://baocao@10.0.0.5/srv/data" --csv D:\BaoCao\srv.csv' + #10 +
+    '/C' + #10 +
+    'LI	Đường dẫn: `<loại>://<tên kết nối hoặc máy>/<thư mục>` – loại: `ftp`, `ftps`, `sftp`, `onedrive`, `sharepoint`. Ghi thẳng máy chủ (không tạo kết nối) thì không ' +
+    'có mật khẩu: FTP ẩn danh, SFTP dùng khoá SSH của máy.' + #10 +
+    'LI	`--remote-save <tên> --kind …` tạo / sửa: `--host`, `--port`, `--user`, `--password` (nên dùng `TFA_REMOTE_PASSWORD`), `--root`, `--insecure` (FTPS chứng chỉ tự ký), `--hostkey <SHA' +
+    '256>` (SFTP), `--site`, `--library`, `--tenant`, `--client-id` (OneDrive / SharePoint). Xoá: `--remote-delete <tên>`.' + #10 +
+    'LI	OneDrive / SharePoint đăng nhập bằng **mã thiết bị** trong giao diện (nút *Đăng nhập Microsoft…* ở hộp thoại kết nối); cần Client ID ứng dụng đăng ký trong Mi' +
+    'crosoft Entra ID (ứng dụng dùng chung của tinsoftware sẽ có sau).' + #10 +
+    'LI	SFTP trên Windows dùng `curl\curl.exe` có sẵn trong gói portable (thư viện SSH libssh2) – giải nén đủ cả thư mục `curl` cạnh `tFolderAudit.exe`. Nên ghi vân tay khoá máy' +
+    ' chủ `--hostkey SHA256:…` (lấy bằng `ssh-keyscan <máy> | ssh-keygen -lf -` trên máy tin cậy); để trống thì không kiểm tra khoá máy chủ.' + #10 +
+    'LI	Dùng được trong bộ nguồn quét: `--scan "\\fs01\Data|ftp://NAS01/data" --set-name "Tất cả" --experimental`.' + #10 +
+    'H2	m10	10. Công cụ thay đổi dữ liệu – luôn chạy thử trước' + #10 +
+    'P	Các lệnh dưới đây **có thay đổi dữ liệu**. Luôn chạy với `--dry-run` (chỉ lập kế hoạch, kèm `--plan-csv <file>` để xem danh sách) trước khi chạy thật. Mọi ' +
+    'lần chạy thật ghi **nhật ký CSV** và hoàn tác được.' + #10 +
+    'H3		Tạo thư mục hàng loạt' + #10 +
+    'C	tFolderAudit-cli.exe --mkdirs "Phòng ban" --root "\\fs01\Data" --data D:\ds-phong-ban.csv --dry-run' + #10 +
+    'C	tFolderAudit-cli.exe --mkdirs "Phòng ban" --root "\\fs01\Data" --data D:\ds-phong-ban.csv' + #10 +
+    '/C' + #10 +
+    'P	Chỉ tạo thư mục mới – không xoá, đổi tên hay động tới file / phân quyền. `--no-accent` bỏ dấu · `--no-header`.' + #10 +
+    'H3		Sao chép & di chuyển hàng loạt' + #10 +
+    'C	tFolderAudit-cli.exe --copy "D:\Data" --dest "\\nas01\Backup\Data" --conflict newer --dry-run --plan-csv D:\kehoach.csv' + #10 +
+    'C	tFolderAudit-cli.exe --copy "D:\Data" --dest "\\nas01\Backup\Data" --conflict newer --acl --verify' + #10 +
+    'C	tFolderAudit-cli.exe --copy "D:\Scan" --dest "\\fs01\Data\Scan" --move --filter "ext=pdf; age>=1"' + #10 +
+    'C	tFolderAudit-cli.exe --copy-job "Sao lưu tối"' + #10 +
+    'C	tFolderAudit-cli.exe --undo-copy "<nhật ký .csv in ra ở dòng Log:>"' + #10 +
+    '/C' + #10 +
+    'P	`--move` di chuyển · `--mirror` đồng bộ một chiều (PRO – file thừa ở đích chỉ dời đi khi thêm `--confirm-extras`; `--extras quarantine|recycle|keep`) · `--conflict skip|ne' +
+    'wer|diff|always|rename` · `--filter "<điều kiện như --find>"` · `--exclude` · `--acl` giữ quyền NTFS · `--verify` xác minh SHA-256 (PRO) · `--no-backup` · `--subdir` · `--engine auto' +
+    '|builtin|robocopy`.' + #10 +
+    'H3		Sắp xếp file theo quy tắc' + #10 +
+    'C	tFolderAudit-cli.exe --organize-folder "%USERPROFILE%\Downloads" --preset bytype --dry-run' + #10 +
+    'C	tFolderAudit-cli.exe --organize-folder "%USERPROFILE%\Downloads" --preset bytype' + #10 +
+    'C	tFolderAudit-cli.exe --organize "Dọn thư mục Scan" --plan-csv D:\kehoach.csv --dry-run' + #10 +
+    'C	tFolderAudit-cli.exe --undo-organize "<nhật ký .csv in ra ở dòng Log:>"' + #10 +
+    '/C' + #10 +
+    'P	Mẫu dựng sẵn: `bytype` (xếp theo loại) · `photos` (ảnh & video theo năm/tháng) · `archive` (file cũ → Lưu trữ) · `cleanup` (file tạm cũ → Thùng rác); `--recurse` gồm ' +
+    'thư mục con. `--organize-watch <bộ quy tắc>` theo dõi thư mục, tự sắp xếp khi có file mới (PRO, chạy tới khi bấm Ctrl+C).' + #10 +
+    'H3		So sánh thư mục (chỉ đọc)' + #10 +
+    'C	tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Backup\Data" --cmp-html D:\BaoCao\so-sanh.html' + #10 +
+    'C	tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Backup\Data" --content --cmp-csv D:\BaoCao\khac.csv' + #10 +
+    'C	tFolderAudit-cli.exe --verify "E:\Archive\danhmuc_sha256.csv"' + #10 +
+    '/C' + #10 +
+    'P	`--content` so nội dung (PRO) · `--acl` so quyền NTFS (PRO) · `--list-same` · `--against <danh mục .csv/.sha256>` = kiểm tra theo danh mục · `--verify <danh mục> [--root <thư mục>' +
+    '] [--quick]` (PRO). Mã thoát **3** = có khác biệt.' + #10 +
+    'H2	m11	11. Chạy theo lịch' + #10 +
+    'H3		Windows – Task Scheduler' + #10 +
+    'P	Cách dễ nhất: trong giao diện **Xuất báo cáo › Lịch quét & gửi báo cáo qua email…** (tự tạo lịch, có ô xem trước lệnh). Tự tạo bằng `schtasks` (chạy cửa ' +
+    'sổ lệnh với quyền quản trị):' + #10 +
+    'C	schtasks /Create /TN "tFolderAudit\Quét Data" /SC WEEKLY /D MON /ST 07:00 /RL HIGHEST /F ^' + #10 +
+    'C	  /TR "\"C:\Tools\tFolderAudit\tFolderAudit-cli.exe\" --scan \"\\fs01\Data\" --pdf \"D:\BaoCao\{name}_{date}.pdf\" --mail alert"' + #10 +
+    '/C' + #10 +
+    'P	Tài khoản chạy lịch phải đọc được chia sẻ mạng (thường dùng tài khoản dịch vụ, chọn *Run whether user is logged on or not*).' + #10 +
+    'H3		Linux / NAS – cron' + #10 +
+    'C	# 7:00 thứ Hai hằng tuần' + #10 +
+    'C	0 7 * * 1 /usr/local/bin/tfolderaudit --scan /volume1/data --pdf "/volume1/baocao/{name}_{date}.pdf" --mail alert' + #10 +
+    '/C' + #10 +
+    'H3		Bản máy chủ có giao diện web (NAS / Docker / Windows Server)' + #10 +
+    'C	tFolderAudit-cli.exe --serve --port 8080 --data "D:\Shares" --reports "E:\BaoCao"' + #10 +
+    '/C' + #10 +
+    'P	Đặt lịch, chọn thư mục, email trên trình duyệt. Biến môi trường: `TFA_PORT`, `TFA_DATA` (nhiều vùng cách `;`), `TFA_REPORTS`, `TFA_CONFIG`, `TFA_PASSWORD` (mật khẩu quả' +
+    'n trị ban đầu). Chi tiết: `docs/gd6-nas.md`.' + #10 +
+    'H2	m12	12. Kích hoạt Pro' + #10 +
+    'P	Các tính năng **PRO** (email & cảnh báo, quét nhiều nguồn, danh mục SHA-256, OneDrive / SharePoint, lập lịch / đồng bộ / xác minh khi sao chép, theo dõi thư mục, so sánh' +
+    ' theo nội dung / quyền) được **dùng thử 30 ngày** từ lần chạy đầu. Sau đó cần mã kích hoạt; phần miễn phí vẫn dùng bình thường. Khi tính năng PRO đang khoá' +
+    ', lệnh trả mã thoát **2**.' + #10 +
+    'C	rem xem tình trạng + mã máy (mã thoát 0 = Pro đang mở, 2 = đang khoá)' + #10 +
+    'C	tFolderAudit-cli.exe --license' + #10 +
+    'C	' + #10 +
+    'C	rem kích hoạt online bằng mã ngắn (cần Internet – máy chủ đếm số máy)' + #10 +
+    'C	tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR' + #10 +
+    'C	' + #10 +
+    'C	rem kích hoạt offline bằng mã dài / file .lic (máy không ra Internet)' + #10 +
+    'C	tFolderAudit-cli.exe --activate "D:\tFolderAudit.lic"' + #10 +
+    'C	' + #10 +
+    'C	rem gỡ mã khỏi máy này (mã online: trả lại 1 chỗ máy để dùng ở máy khác)' + #10 +
+    'C	tFolderAudit-cli.exe --deactivate' + #10 +
+    '/C' + #10 +
+    'LI	Mã **vĩnh viễn**: dùng mãi; được cập nhật bản mới tới *hạn cập nhật* – bản phát hành sau hạn đó khoá PRO (bản cũ vẫn dùng).' + #10 +
+    'LI	Mã **theo năm**: hết hạn thì tính năng PRO khoá lại cho tới khi gia hạn.' + #10 +
+    'LI	Docker / NAS: đặt `TFA_LICENSE` = mã dài hoặc đường dẫn file `.lic` (gắn file vào container), hoặc nhập ở giao diện web › Cài đặt › Kích hoạt Pro.' + #10 +
+    'LI	Kích hoạt online gửi lên máy chủ tinsoftware: mã ngắn, **mã máy** (mã băm, không lộ thông tin phần cứng), tên máy, số phiên bản – không gửi gì về dữ liệu ' +
+    'đã quét.' + #10 +
+    'H2	m13	13. Cập nhật' + #10 +
+    'C	tFolderAudit-cli.exe --check-update' + #10 +
+    'C	tFolderAudit-cli.exe --update' + #10 +
+    '/C' + #10 +
+    'P	`--check-update` trả mã thoát **10** khi có bản mới · `--update` (Windows) tải, kiểm tra SHA-256 và thay file cạnh exe · `--force` cài lại · `--source 1|2|3` chỉ hỏi một ' +
+    'nguồn.' + #10 +
+    'H2	m14	14. Docker' + #10 +
+    'C	# một lần quét, báo cáo ghi vào ./reports' + #10 +
+    'C	docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
+    'C	  --scan /data --html /reports/data.html --csv /reports/data.csv' + #10 +
+    'C	' + #10 +
+    'C	# gửi email kèm báo cáo (cấu hình SMTP bằng biến môi trường)' + #10 +
+    'C	docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports \' + #10 +
+    'C	  -e TFA_SMTP_HOST=smtp.office365.com -e TFA_SMTP_PORT=587 -e TFA_SMTP_SECURITY=1 \' + #10 +
+    'C	  -e TFA_SMTP_USER=baocao@congty.vn -e TFA_SMTP_PASSWORD=... -e TFA_SMTP_TO=it@congty.vn \' + #10 +
+    'C	  tfolderaudit --scan /data --pdf /reports/data.pdf --mail always' + #10 +
+    '/C' + #10 +
+    'P	Gắn thư mục dữ liệu ở chế độ chỉ đọc (`:ro`) khi chỉ kiểm kê.' + #10 +
+    'H2	m15	15. Biến môi trường' + #10 +
+    'TR	Biến	Tác dụng' + #10 +
+    'TR	`TFA_LANG`	`vi` / `en`' + #10 +
+    'TR	`TFA_CONFIG`	thư mục cấu hình cố định' + #10 +
+    'TR	`TFA_PORT`, `TFA_DATA`, `TFA_REPORTS`, `TFA_PASSWORD`	bản máy chủ' + #10 +
+    'TR	`TFA_SMTP_HOST` … `TFA_SMTP_TO`	ghi đè cấu hình email (mục 8)' + #10 +
+    'TR	`TFA_EXPERIMENTAL=1`	bật tính năng thử nghiệm (nguồn quét từ xa)' + #10 +
+    'TR	`TFA_REMOTE_PASSWORD`	mật khẩu cho `--remote-save`' + #10 +
+    'TR	`TFA_LICENSE`	mã kích hoạt Pro (mã dài hoặc đường dẫn file `.lic`) – tiện cho Docker / NAS' + #10 +
+    '/T' + #10 +
+    'H2	m16	16. Công thức hay dùng' + #10 +
+    'TR	Việc	Lệnh' + #10 +
+    'TR	Báo cáo dung lượng hằng tuần cho lãnh đạo, gửi email	`--scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf" --mail always`' + #10 +
+    'TR	Mỗi phòng ban một báo cáo	`--scan "\\fs01\Data" --units "*" --split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`' + #10 +
+    'TR	Tìm file Outlook (.pst) lớn	`--scan "\\fs01\Users" --find "ext=pst; size>=2GB" --find-csv D:\BaoCao\pst.csv`' + #10 +
+    'TR	File không ai sửa hơn 3 năm	`--scan "\\fs01\Data" --find "age>=1095" --find-csv D:\BaoCao\cu.csv`' + #10 +
+    'TR	Cảnh báo mã độc tống tiền mỗi giờ	lịch mỗi giờ: `--scan "\\fs01\Data" --alerts --mail alert --no-history`' + #10 +
+    'TR	Kiểm tra quyền thư mục mỗi quý	`--perm "\\fs01\Data" --perm-profile "Kiểm tra quý" --xlsx "D:\BaoCao\quyen_{date}.xlsx"`' + #10 +
+    'TR	Kiểm tra bản sao lưu còn nguyên	`--verify "E:\Backup\danhmuc_sha256.csv"` (mã 3 = có khác biệt)' + #10 +
+    'TR	Sơ đồ thư mục dán vào tài liệu	`--scan "\\fs01\Data" --tree-txt D:\cay.txt --tree-depth 3 --tree-unicode`' + #10 +
+    '/T' + #10;
+
+const
   CLI_GUIDE_HTML_EN: string =
     '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Command-line guide – tFolderAudit</title><style>' + #10 +
     ':root{--navy:#0F172A;--ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--soft:#F8FAFC;--blue:#2563EB;--gold:#D99A00}' + #10 +
@@ -558,3 +839,282 @@ const
     'perm-profile &quot;Quarterly review&quot; --xlsx &quot;D:\Reports\permissions_{date}.xlsx&quot;</code></td></tr><tr><td>Check that a backup is intact</td><td><code class="s">--verify &quot;E:\Backup\m' +
     'anifest_sha256.csv&quot;</code> (code 3 = differences)</td></tr><tr><td>Folder diagram for documentation</td><td><code>--scan &quot;\\fs01\Data&quot; --tree-txt D:\tree.txt --tree-depth 3 --tree-unico' +
     'de</code></td></tr></table></main><footer>tFolderAudit · tinsoftware.net</footer></body></html>' + #10;
+
+const
+  CLI_GUIDE_DOC_EN: string =
+    'H1	Command-line guide – tFolderAudit' + #10 +
+    'P	The command-line edition does almost everything the GUI does: scan disk usage, export reports, audit permissions and security, find duplicate files, send email, and run the folder tools. Use it to *' +
+    '*run on a schedule** (Task Scheduler, cron), on **headless servers / NAS**, or from **scripts** (PowerShell, batch, bash).' + #10 +
+    'P	Quick list of every option: `tFolderAudit-cli.exe --help`. This guide explains the options by task, with examples.' + #10 +
+    'H2	m1	1. Getting started' + #10 +
+    'H3		Which file to run' + #10 +
+    'TR	System	Command	Notes' + #10 +
+    'TR	Windows	`tFolderAudit-cli.exe`	next to `tFolderAudit.exe` in the portable package – **use this in scripts**: waits until done and returns an exit code' + #10 +
+    'TR	Windows	`tFolderAudit.exe --scan …`	also works, but it is a GUI program, so scripts cannot wait for it or read its exit code' + #10 +
+    'TR	Linux / NAS (SPK package)	`tfolderaudit`	' + #10 +
+    'TR	Docker	`docker run --rm … tfolderaudit <options>`	see section 14' + #10 +
+    '/T' + #10 +
+    'P	On Windows, **run as administrator** when scanning company-wide drives / shares: the app enables the *Backup privilege* to read folders that deny access – still **read-only**, permissions are neve' +
+    'r changed.' + #10 +
+    'H3		General rules' + #10 +
+    'LI	Paths with spaces must be in **double quotes**: `--scan "D:\My Projects"`.' + #10 +
+    'LI	Network shares use UNC paths: `"\\fs01\Data"` (no drive mapping needed).' + #10 +
+    'LI	**File name patterns** in `--html`, `--pdf`, `--csv`…: `{name}` scanned folder name · `{date}` date (yyyy-mm-dd) · `{time}` time · `{host}` computer name. E.g. `--pdf "D:\Reports\{name}_{date}' +
+    '.pdf"` → `Data_2026-12-08.pdf`. Missing target folders are created.' + #10 +
+    'LI	**Language** of reports & messages: `--lang en` · `--lang vi` (or the `TFA_LANG` environment variable).' + #10 +
+    'LI	**Report profiles** created in the GUI (*Report profile* button) work on the command line: `--profile "<name>"`. List them: `--list-profiles`. Options given on the command line **override** the pro' +
+    'file.' + #10 +
+    'LI	Settings (profiles, source sets, email, connections…) are shared with the GUI: the portable edition (writable exe folder, not under Program Files) keeps them next to the exe; installed editions u' +
+    'se `%APPDATA%\tinsoftware\tFolderAudit` (Windows), `~/.config/tFolderAudit` (Linux). Override with the environment variable `TFA_CONFIG=<folder>`.' + #10 +
+    'H3		Exit codes (for scripts)' + #10 +
+    'TR	Code	Meaning' + #10 +
+    'TR	0	done' + #10 +
+    'TR	1	error (unreadable folder, email failed, some files failed to copy…)' + #10 +
+    'TR	2	wrong options / missing configuration / feature locked' + #10 +
+    'TR	3	compare / manifest check: **differences found**' + #10 +
+    'TR	10	`--check-update`: a new version is available' + #10 +
+    '/T' + #10 +
+    'P	PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.' + #10 +
+    'H2	m2	2. Scan disk usage & export reports' + #10 +
+    'P	Basic command: `--scan <folder>` + at least one output (`--html`, `--pdf`, `--csv`, `--tree-txt`, `--find`…).' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf "D:\Reports\{name}_{date}.pdf"' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\ --html D:\Reports\drive-D.html --csv D:\Reports\drive-D.csv' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Management summary" --pdf "D:\Reports\{name}_{date}.pdf"' + #10 +
+    '/C' + #10 +
+    'TR	Option	Effect' + #10 +
+    'TR	`--html <file>` · `--pdf <file>`	formatted report according to the profile' + #10 +
+    'TR	`--csv <file>`	the whole folder tree (opens in Excel); with data groups also `<name>_units.csv`' + #10 +
+    'TR	`--tree-txt <file>`	text tree diagram (like `tree /A`); `--tree-files` include files · `--tree-depth <n>` · `--tree-size` · `--tree-by-size` · `--tree-unicode`' + #10 +
+    'TR	`--threads <n>`	scan threads (default: network drives 12, local drives 4)' + #10 +
+    'TR	`--exclude "<pattern;…>"`	skip folders, e.g. `"node_modules;.git;$RECYCLE.BIN"` (Synology NAS: `"#recycle;@eaDir;#snapshot"`)' + #10 +
+    'TR	`--compare last|<.tfs file>|none`	compare with a previous scan (default `last`)' + #10 +
+    'TR	`--no-history`	do not save this scan to history' + #10 +
+    'TR	`--no-trend`	omit the *Storage trend & disk-full forecast* section' + #10 +
+    'TR	`--owners`	add the *Usage by owner* section (reads each file''s owner – slow)' + #10 +
+    'TR	`--with-perm`	add the *Usage & permissions* section (read-only) · `--perm-depth <n>` · `--perm-profile <name>`' + #10 +
+    'TR	`--manifest`	also export a SHA-256 manifest (`<name>_sha256.csv` + `<name>.sha256`) – reads every file, slow · PRO' + #10 +
+    '/T' + #10 +
+    'H3		Data groups (departments, projects…)' + #10 +
+    'P	`--units` groups folders so the report is broken down by department. Paths are relative to the scanned folder, separated by `;`:' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf D:\Reports\data.pdf ^' + #10 +
+    'C	  --units "Accounting = Accounting dept | Back office; Sales\* ; Projects\2026\*"' + #10 +
+    '/C' + #10 +
+    'LI	`*` = every subfolder is a group; `= Display name`; `| Division` = combine groups into a division.' + #10 +
+    'LI	A group inside another group: by default its size is **subtracted** from the parent (each byte counted once); `--units-gross` = do not subtract · `--units-net` = subtract.' + #10 +
+    'LI	`--scope units` = report only on the data groups · `--scope all` = the whole folder.' + #10 +
+    'H3		Splitting reports' + #10 +
+    'TR	Option	Effect' + #10 +
+    'TR	`--split unit`	one report per data group (`{unit}` in the file name), plus a summary report' + #10 +
+    'TR	`--split group`	one report per division' + #10 +
+    'TR	`--split none`	no splitting' + #10 +
+    'TR	`--no-summary`	when splitting: omit the summary report' + #10 +
+    'TR	`--one-file`	when splitting: a single file – overview first, each group on the following pages (`--separate-files` = several files)' + #10 +
+    '/T' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "By department" --split unit --pdf "D:\Reports\{unit}_{date}.pdf"' + #10 +
+    '/C' + #10 +
+    'H3		Layout & report details' + #10 +
+    'LI	Fonts, paper: `--font "Exo 2"` (`--font-body` / `--font-head` separately) · `--font-size 10` · `--paper A4|A3|A5|Letter` · `--landscape` · `--margin 15` · `--color #2563EB`.' + #10 +
+    'LI	Text fields: `--title`, `--subtitle`, `--doc-no "RPT-{year}-01/IT"`, `--report-date`, `--date-style 0|1|2`, `--to`, `--classif "Internal"`, `--org`, `--author`, `--footer`. Placeholders: `{name} {d' +
+    'ate} {day} {month} {quarter} {year} {host}`.' + #10 +
+    'LI	`--hide-tech` hides technical details (computer, account, scan time) · `--clean` clean report (no app name / logo).' + #10 +
+    'H2	m3	3. Find files by criteria' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --find "ext=pst,ost; size>=1GB" --find-csv D:\Reports\pst.csv' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --find "age>=365; path=Archive" --find-csv D:\Reports\old.csv' + #10 +
+    '/C' + #10 +
+    'P	Criteria separated by `;` (all must match): `name=` `notname=` (masks `*` `?`) · `ext=` (several extensions with `,`) · `path=` · `size>=` `size<` (`500KB`, `1GB`) · `age>=` `age<=` (days since ' +
+    'last modified) · `after=` `before=` (`yyyy-mm-dd`) · `attr=` `noattr=` (`R H S A C E O L`). Without `--find-csv` only a summary is printed.' + #10 +
+    'H2	m4	4. Duplicate files' + #10 +
+    'P	**Report only** – the command line never deletes / moves files (handle them in the GUI, Find files › Duplicates tab).' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --dup-html D:\Reports\dups.html --dup-csv D:\Reports\dups.csv --dup-min 1MB' + #10 +
+    '/C' + #10 +
+    'P	`--dup-min <size>` (default 500KB) · `--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other` · `--dup-keep oldest|newest|shortest|<preferred folder>` (suggested copy to ' +
+    'keep) · `--no-dup-cache`.' + #10 +
+    'H2	m5	5. Security & compliance (read-only)' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --sec-html D:\Reports\security.html --sec-csv D:\Reports\security.csv' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --sec-html D:\Reports\security.html --sec-deep' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --open-csv D:\Reports\open-files.csv' + #10 +
+    '/C' + #10 +
+    'P	Checks: ransomware indicators, EFS-encrypted files, CLSID folders, hidden files, over-long paths, invalid names; volumes (BitLocker, Shadow Copies, quotas) and SMB shares. `--sec-deep` also reads al' +
+    'ternate data streams (ADS), EFS users, `desktop.ini`, owners – slower. `--no-volume` skips the volume & share part. `--open-csv` lists open files (who has them, read / write) – it **never** closes' +
+    ' files.' + #10 +
+    'H2	m6	6. Permission matrix (read-only)' + #10 +
+    'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx' + #10 +
+    'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Quarterly review" --html "D:\Reports\permissions_{date}.html"' + #10 +
+    '/C' + #10 +
+    'TR	Option	Effect' + #10 +
+    'TR	`--depth <n>`	number of levels (root = 1, default 3) · `--depth-at "Accounting=4;Projects\2026=5"` per-branch depth' + #10 +
+    'TR	`--skip-dirs` · `--skip-users`	exclude folders (whole branch) / accounts from the audit' + #10 +
+    'TR	`--hide-dirs` · `--hide-users`	hide from the table (still audited) · `--hide-cols name;dept;note`' + #10 +
+    'TR	`--usermap <file.csv>`	`account;full name;department` – display names' + #10 +
+    'TR	`--codes icacls|custom|"R1=R/RX:Read only;RW=M/F:Read write"`	permission codes in the table' + #10 +
+    'TR	`--show-admins`	also show SYSTEM, Administrators, CREATOR OWNER…' + #10 +
+    'TR	`--no-ldap`	do not query Active Directory' + #10 +
+    'TR	`--with-size`	show the size under each folder name' + #10 +
+    'TR	`--user-sort account|name` · `--folder-sort az|za`	sorting' + #10 +
+    'TR	`--omit legend;includes;groups;changes;risks;details;data`	omit report parts' + #10 +
+    'TR	`--compare last|<.tps file>|none` · `--no-history`	compare with the previous audit' + #10 +
+    '/T' + #10 +
+    'H2	m7	7. Multi-source scan (PRO)' + #10 +
+    'P	Combines several drives / folders / shares into **one tree** – one branch per source. By default exports a summary report plus one report per source.' + #10 +
+    'C	rem a source set saved in the GUI (Sources ▾ › Source sets…)' + #10 +
+    'C	tFolderAudit-cli.exe --sources "File servers" --pdf "D:\Reports\{unit}_{date}.pdf"' + #10 +
+    'C	' + #10 +
+    'C	rem or list the sources directly, separated by |' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data|\\fs02\Projects|E:\Archive" --set-name "File servers" --html D:\Reports\all.html' + #10 +
+    '/C' + #10 +
+    'P	`--split none` = summary report only. Sources that cannot be opened are skipped with a warning; the rest are still scanned. Trends & scan comparison use the set name (`--set-name`).' + #10 +
+    'H2	m8	8. Email & threshold alerts (PRO)' + #10 +
+    'P	Configure the SMTP server, recipients and thresholds once in the GUI: **Settings › Email & alerts** (server edition: the Settings page).' + #10 +
+    'C	rem test the email settings' + #10 +
+    'C	tFolderAudit-cli.exe --mail-test --mail-to it@company.com' + #10 +
+    'C	' + #10 +
+    'C	rem scan and always send the report (PDF attached)' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf "D:\Reports\{name}_{date}.pdf" --mail always' + #10 +
+    'C	' + #10 +
+    'C	rem send only when there is an alert (disk almost full, sudden growth, quota exceeded, ransomware)' + #10 +
+    'C	tFolderAudit-cli.exe --sources "File servers" --pdf "D:\Reports\{unit}_{date}.pdf" --mail alert --mail-to "it@company.com;boss@company.com"' + #10 +
+    'C	' + #10 +
+    'C	rem only check the thresholds and print the result' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --alerts' + #10 +
+    '/C' + #10 +
+    'P	`--mail always|alert|never` · `--mail-to "<address;…>"` overrides the saved recipients. Alerts appear at the top of the email, reports are attached (above the size limit only the path is included' +
+    '). Ransomware indicators are flagged **URGENT** in the subject. Environment variables override the settings (handy for Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`, `TFA_SMTP_SECURITY` (0 none · 1 START' +
+    'TLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.' + #10 +
+    'P	**Send via Microsoft 365 (Microsoft Graph – EXPERIMENTAL, needs `--experimental`):** no SMTP server / password – sign in once with a device code (`Mail.Send` permission); mail is sent from that ' +
+    'account''s mailbox. Requires the Client ID of an app registered in Microsoft Entra ID (delegated `Mail.Send`, *Allow public client flows* on). Graph messages are limited to 4 MB, so attachments are cap' +
+    'ped at 2 MB.' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --mail-login --client-id <Client ID> --tenant company.onmicrosoft.com' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --mail-test --mail-to it@company.com' + #10 +
+    'C	rem back to SMTP' + #10 +
+    'C	tFolderAudit-cli.exe --mail-via smtp' + #10 +
+    '/C' + #10 +
+    'H2	m9	9. Remote sources – FTP / SFTP / OneDrive / SharePoint (EXPERIMENTAL)' + #10 +
+    'P	**Locked** by default. Enable for one run with `--experimental`, or permanently in **Settings › Experimental features** (or the environment variable `TFA_EXPERIMENTAL=1`). Only folder & file listi' +
+    'ngs are read (name, size, modified date) – file contents are never downloaded and nothing is changed on the server. OneDrive / SharePoint are PRO.' + #10 +
+    'C	rem create a connection (password via an environment variable so it does not appear on the command line)' + #10 +
+    'C	set TFA_REMOTE_PASSWORD=secret' + #10 +
+    'C	tFolderAudit-cli.exe --remote-save NAS01 --kind ftps --host nas01.company.local --user report --root /data --insecure' + #10 +
+    'C	set TFA_REMOTE_PASSWORD=' + #10 +
+    'C	' + #10 +
+    'C	tFolderAudit-cli.exe --remote-list' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --remote-test NAS01' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --scan "ftp://NAS01/Accounting" --html D:\Reports\nas01.html' + #10 +
+    'C	tFolderAudit-cli.exe --experimental --scan "sftp://report@10.0.0.5/srv/data" --csv D:\Reports\srv.csv' + #10 +
+    '/C' + #10 +
+    'LI	Path: `<kind>://<connection name or host>/<folder>` – kinds: `ftp`, `ftps`, `sftp`, `onedrive`, `sharepoint`. A host given directly (no saved connection) has no password: anonymous FTP, SFTP uses' +
+    ' this computer''s SSH keys.' + #10 +
+    'LI	`--remote-save <name> --kind …` creates / edits: `--host`, `--port`, `--user`, `--password` (prefer `TFA_REMOTE_PASSWORD`), `--root`, `--insecure` (FTPS self-signed certificate), `--hostkey <SHA2' +
+    '56>` (SFTP), `--site`, `--library`, `--tenant`, `--client-id` (OneDrive / SharePoint). Delete: `--remote-delete <name>`.' + #10 +
+    'LI	OneDrive / SharePoint sign in with a **device code** in the GUI (*Sign in to Microsoft…* button in the connection dialog); requires the Client ID of an app registered in Microsoft Entra ID (a sha' +
+    'red tinsoftware app will come later).' + #10 +
+    'LI	SFTP on Windows uses `curl\curl.exe` bundled in the portable package (libssh2 SSH library) – extract the whole `curl` folder next to `tFolderAudit.exe`. Set the server key fingerprint `--hostkey ' +
+    'SHA256:…` (get it with `ssh-keyscan <host> | ssh-keygen -lf -` on a trusted machine); left blank, the server key is not verified.' + #10 +
+    'LI	Works in source sets: `--scan "\\fs01\Data|ftp://NAS01/data" --set-name "Everything" --experimental`.' + #10 +
+    'H2	m10	10. Tools that change data – always do a dry run first' + #10 +
+    'P	The commands below **change data**. Always run them with `--dry-run` first (plans only; add `--plan-csv <file>` to see the list) before running for real. Every real run writes a **CSV log** and can ' +
+    'be undone.' + #10 +
+    'H3		Bulk folder creation' + #10 +
+    'C	tFolderAudit-cli.exe --mkdirs "Departments" --root "\\fs01\Data" --data D:\departments.csv --dry-run' + #10 +
+    'C	tFolderAudit-cli.exe --mkdirs "Departments" --root "\\fs01\Data" --data D:\departments.csv' + #10 +
+    '/C' + #10 +
+    'P	Only creates new folders – never deletes, renames or touches files / permissions. `--no-accent` strips diacritics · `--no-header`.' + #10 +
+    'H3		Bulk copy & move' + #10 +
+    'C	tFolderAudit-cli.exe --copy "D:\Data" --dest "\\nas01\Backup\Data" --conflict newer --dry-run --plan-csv D:\plan.csv' + #10 +
+    'C	tFolderAudit-cli.exe --copy "D:\Data" --dest "\\nas01\Backup\Data" --conflict newer --acl --verify' + #10 +
+    'C	tFolderAudit-cli.exe --copy "D:\Scan" --dest "\\fs01\Data\Scan" --move --filter "ext=pdf; age>=1"' + #10 +
+    'C	tFolderAudit-cli.exe --copy-job "Nightly backup"' + #10 +
+    'C	tFolderAudit-cli.exe --undo-copy "<.csv log printed on the Log: line>"' + #10 +
+    '/C' + #10 +
+    'P	`--move` move · `--mirror` one-way sync (PRO – extra files at the target are moved away only with `--confirm-extras`; `--extras quarantine|recycle|keep`) · `--conflict skip|newer|diff|always|ren' +
+    'ame` · `--filter "<criteria as in --find>"` · `--exclude` · `--acl` keep NTFS permissions · `--verify` SHA-256 verification (PRO) · `--no-backup` · `--subdir` · `--engine auto|builtin|robocopy`' +
+    '.' + #10 +
+    'H3		Organize files by rules' + #10 +
+    'C	tFolderAudit-cli.exe --organize-folder "%USERPROFILE%\Downloads" --preset bytype --dry-run' + #10 +
+    'C	tFolderAudit-cli.exe --organize-folder "%USERPROFILE%\Downloads" --preset bytype' + #10 +
+    'C	tFolderAudit-cli.exe --organize "Tidy scan folder" --plan-csv D:\plan.csv --dry-run' + #10 +
+    'C	tFolderAudit-cli.exe --undo-organize "<.csv log printed on the Log: line>"' + #10 +
+    '/C' + #10 +
+    'P	Built-in presets: `bytype` (by type) · `photos` (photos & videos by year/month) · `archive` (old files → Archive) · `cleanup` (old temp files → Recycle Bin); `--recurse` includes subfolders. ' +
+    '`--organize-watch <rule set>` watches a folder and organizes new files automatically (PRO, runs until Ctrl+C).' + #10 +
+    'H3		Compare folders (read-only)' + #10 +
+    'C	tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Backup\Data" --cmp-html D:\Reports\compare.html' + #10 +
+    'C	tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Backup\Data" --content --cmp-csv D:\Reports\diff.csv' + #10 +
+    'C	tFolderAudit-cli.exe --verify "E:\Archive\manifest_sha256.csv"' + #10 +
+    '/C' + #10 +
+    'P	`--content` compare contents (PRO) · `--acl` compare NTFS permissions (PRO) · `--list-same` · `--against <.csv/.sha256 manifest>` = check against a manifest · `--verify <manifest> [--root <folde' +
+    'r>] [--quick]` (PRO). Exit code **3** = differences found.' + #10 +
+    'H2	m11	11. Scheduling' + #10 +
+    'H3		Windows – Task Scheduler' + #10 +
+    'P	Easiest: in the GUI, **Export report › Scan schedule & email reports…** (creates the task, with a command preview). To create it yourself with `schtasks` (from an elevated command prompt):' + #10 +
+    'C	schtasks /Create /TN "tFolderAudit\Scan Data" /SC WEEKLY /D MON /ST 07:00 /RL HIGHEST /F ^' + #10 +
+    'C	  /TR "\"C:\Tools\tFolderAudit\tFolderAudit-cli.exe\" --scan \"\\fs01\Data\" --pdf \"D:\Reports\{name}_{date}.pdf\" --mail alert"' + #10 +
+    '/C' + #10 +
+    'P	The account running the task must be able to read the network shares (usually a service account, with *Run whether user is logged on or not*).' + #10 +
+    'H3		Linux / NAS – cron' + #10 +
+    'C	# every Monday at 7:00' + #10 +
+    'C	0 7 * * 1 /usr/local/bin/tfolderaudit --scan /volume1/data --pdf "/volume1/reports/{name}_{date}.pdf" --mail alert' + #10 +
+    '/C' + #10 +
+    'H3		Server edition with a web interface (NAS / Docker / Windows Server)' + #10 +
+    'C	tFolderAudit-cli.exe --serve --port 8080 --data "D:\Shares" --reports "E:\Reports"' + #10 +
+    '/C' + #10 +
+    'P	Schedule jobs, pick folders and configure email in the browser. Environment variables: `TFA_PORT`, `TFA_DATA` (several areas separated by `;`), `TFA_REPORTS`, `TFA_CONFIG`, `TFA_PASSWORD` (initial a' +
+    'dmin password). Details: `docs/gd6-nas.md`.' + #10 +
+    'H2	m12	12. Activating Pro' + #10 +
+    'P	**PRO** features (email & alerts, multi-source scan, SHA-256 manifest, OneDrive / SharePoint, scheduled / mirror / verified copy, folder watching, compare by content / permissions) come with a **30-' +
+    'day trial** from the first run. After that an activation key is required; the free features keep working. When a PRO feature is locked the command returns exit code **2**.' + #10 +
+    'C	rem status + machine ID (exit code 0 = Pro available, 2 = locked)' + #10 +
+    'C	tFolderAudit-cli.exe --license' + #10 +
+    'C	' + #10 +
+    'C	rem activate online with a short key (needs Internet – the server counts computers)' + #10 +
+    'C	tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR' + #10 +
+    'C	' + #10 +
+    'C	rem activate offline with a long key / .lic file (computers without Internet)' + #10 +
+    'C	tFolderAudit-cli.exe --activate "D:\tFolderAudit.lic"' + #10 +
+    'C	' + #10 +
+    'C	rem remove the key from this computer (online key: frees 1 seat for another computer)' + #10 +
+    'C	tFolderAudit-cli.exe --deactivate' + #10 +
+    '/C' + #10 +
+    'LI	**Perpetual** key: works forever; includes new versions until the *updates-until* date – builds released after that date lock PRO (older builds keep working).' + #10 +
+    'LI	**Annual** key: PRO features lock when it expires, until renewed.' + #10 +
+    'LI	Docker / NAS: set `TFA_LICENSE` = the long key or the path to a `.lic` file (mounted into the container), or enter it in the web interface › Settings › Activate Pro.' + #10 +
+    'LI	Online activation sends to the tinsoftware server: the short key, a **machine ID** (a hash – reveals nothing about the hardware), the computer name and the version number – nothing about scanne' +
+    'd data.' + #10 +
+    'H2	m13	13. Updates' + #10 +
+    'C	tFolderAudit-cli.exe --check-update' + #10 +
+    'C	tFolderAudit-cli.exe --update' + #10 +
+    '/C' + #10 +
+    'P	`--check-update` returns exit code **10** when a new version is available · `--update` (Windows) downloads, verifies the SHA-256 and replaces the files next to the exe · `--force` reinstall · `--' +
+    'source 1|2|3` ask only one source.' + #10 +
+    'H2	m14	14. Docker' + #10 +
+    'C	# one-off scan, reports written to ./reports' + #10 +
+    'C	docker run --rm -v /srv/company:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
+    'C	  --scan /data --html /reports/data.html --csv /reports/data.csv' + #10 +
+    'C	' + #10 +
+    'C	# email the report (SMTP configured via environment variables)' + #10 +
+    'C	docker run --rm -v /srv/company:/data:ro -v ./reports:/reports \' + #10 +
+    'C	  -e TFA_SMTP_HOST=smtp.office365.com -e TFA_SMTP_PORT=587 -e TFA_SMTP_SECURITY=1 \' + #10 +
+    'C	  -e TFA_SMTP_USER=reports@company.com -e TFA_SMTP_PASSWORD=... -e TFA_SMTP_TO=it@company.com \' + #10 +
+    'C	  tfolderaudit --scan /data --pdf /reports/data.pdf --mail always' + #10 +
+    '/C' + #10 +
+    'P	Mount data folders read-only (`:ro`) when you only take inventory.' + #10 +
+    'H2	m15	15. Environment variables' + #10 +
+    'TR	Variable	Effect' + #10 +
+    'TR	`TFA_LANG`	`en` / `vi`' + #10 +
+    'TR	`TFA_CONFIG`	fixed settings folder' + #10 +
+    'TR	`TFA_PORT`, `TFA_DATA`, `TFA_REPORTS`, `TFA_PASSWORD`	server edition' + #10 +
+    'TR	`TFA_SMTP_HOST` … `TFA_SMTP_TO`	override email settings (section 8)' + #10 +
+    'TR	`TFA_EXPERIMENTAL=1`	enable experimental features (remote sources)' + #10 +
+    'TR	`TFA_REMOTE_PASSWORD`	password for `--remote-save`' + #10 +
+    'TR	`TFA_LICENSE`	Pro activation key (long key or path to a `.lic` file) – handy for Docker / NAS' + #10 +
+    '/T' + #10 +
+    'H2	m16	16. Recipes' + #10 +
+    'TR	Task	Command' + #10 +
+    'TR	Weekly usage report for management, by email	`--scan "\\fs01\Data" --profile "Management summary" --pdf "D:\Reports\{name}_{date}.pdf" --mail always`' + #10 +
+    'TR	One report per department	`--scan "\\fs01\Data" --units "*" --split unit --pdf "D:\Reports\{unit}_{date}.pdf"`' + #10 +
+    'TR	Find large Outlook (.pst) files	`--scan "\\fs01\Users" --find "ext=pst; size>=2GB" --find-csv D:\Reports\pst.csv`' + #10 +
+    'TR	Files nobody changed for 3+ years	`--scan "\\fs01\Data" --find "age>=1095" --find-csv D:\Reports\old.csv`' + #10 +
+    'TR	Hourly ransomware alert	hourly task: `--scan "\\fs01\Data" --alerts --mail alert --no-history`' + #10 +
+    'TR	Quarterly permission review	`--perm "\\fs01\Data" --perm-profile "Quarterly review" --xlsx "D:\Reports\permissions_{date}.xlsx"`' + #10 +
+    'TR	Check that a backup is intact	`--verify "E:\Backup\manifest_sha256.csv"` (code 3 = differences)' + #10 +
+    'TR	Folder diagram for documentation	`--scan "\\fs01\Data" --tree-txt D:\tree.txt --tree-depth 3 --tree-unicode`' + #10 +
+    '/T' + #10;

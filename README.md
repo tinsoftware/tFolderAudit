@@ -366,8 +366,9 @@ Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính 
 
 ## Hướng dẫn sử dụng
 
-**F1** mở hướng dẫn sử dụng đúng mục của thẻ đang xem (hoặc **ⓘ › Hướng dẫn sử dụng**) – từng thẻ, kèm ảnh chụp màn hình,
-tiếng Việt / tiếng Anh theo ngôn ngữ giao diện. Gói portable có sẵn `Huong-dan-su-dung.html`, `User-guide.html` và thư mục ảnh
+**F1** mở cửa sổ hướng dẫn **ngay trong app** đúng mục của thẻ đang xem (hoặc **ⓘ › Hướng dẫn sử dụng / dòng lệnh**): mục lục
+bên trái nhấp để nhảy tới mục, tìm trong trang, nút Sao chép ở khối lệnh, màu & phông tinsoftware; từng thẻ, kèm ảnh chụp màn hình,
+tiếng Việt / tiếng Anh (mặc định theo ngôn ngữ giao diện, đổi được trong cửa sổ). Gói portable có sẵn `Huong-dan-su-dung.html`, `User-guide.html` và thư mục ảnh
 `guide\vi\`, `guide\en\` (CI chụp trên Windows). Nguồn: [`docs/huong-dan-su-dung.md`](docs/huong-dan-su-dung.md),
 [`docs/user-guide.md`](docs/user-guide.md); dòng lệnh `tFolderAudit-cli.exe --user-guide [file.html]`.
 
@@ -523,6 +524,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_remote.pas`, `tfa_remoteform.pas` | Nguồn quét từ xa (thử nghiệm): kết nối `remote.ini`, đọc danh sách FTP / FTPS / SFTP qua curl, Microsoft Graph (OneDrive / SharePoint, mã thiết bị), khoá thử nghiệm · hộp thoại kết nối |
 | `src/tfa_cliguide.pas`, `tfa_cliguide.inc`, `scripts/gen_cliguide.py` | Hướng dẫn dòng lệnh nhúng trong app (sinh từ `docs/huong-dan-dong-lenh.md`, `docs/cli-guide.md`) |
 | `src/tfa_userguide.pas`, `tfa_userguide.inc` | Hướng dẫn sử dụng giao diện (F1) – sinh từ `docs/huong-dan-su-dung.md`, `docs/user-guide.md`; ảnh ở `guide\<vi\|en>\` cạnh exe |
+| `src/tfa_guideform.pas` | Cửa sổ hướng dẫn trong app (F1, ⓘ): mục lục trái, tìm, khối lệnh có nút Sao chép, bảng, ảnh – tự vẽ bằng màu & phông tinsoftware |
 | `src/tfa_pro.pas`, `tfa_subnav.pas` | Cổng tính năng Pro (thử nghiệm) · thanh thẻ con ngang / dọc |
 | `src/tfa_treetxt.pas`, `tfa_treetxtform.pas` | Sơ đồ cây thư mục dạng văn bản (như `tree /A /F`) – lõi dùng chung giao diện & dòng lệnh, hộp thoại xem trước / sao chép / lưu |
 | `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền hiệu lực qua mạng (chia sẻ × NTFS), file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |

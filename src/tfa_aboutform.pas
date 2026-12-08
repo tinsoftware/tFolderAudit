@@ -9,13 +9,13 @@ uses
   Classes, SysUtils, StrUtils, Math, Forms, Controls, Graphics, StdCtrls, ExtCtrls, LCLIntf;
 
 procedure ShowAbout(AOwner: TComponent; ASettings: TObject = nil);
-{ mở hướng dẫn sử dụng trong trình duyệt, Anchor = mục (VD 'perm', '' = đầu trang) }
+{ mở cửa sổ hướng dẫn sử dụng trong app, Anchor = mục (VD 'perm', '' = đầu trang) }
 procedure OpenUserGuide(const Anchor: string);
 
 implementation
 
 uses
-  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n, tfa_updateform, tfa_cliguide, tfa_userguide, tfa_license, tfa_proform;
+  tfa_brand, tfa_ui, tfa_sys, tfa_profiles, tfa_i18n, tfa_updateform, tfa_cliguide, tfa_userguide, tfa_license, tfa_proform, tfa_guideform;
 
 type
   TAboutForm = class(TForm)
@@ -197,12 +197,8 @@ begin
 end;
 
 procedure TAboutForm.GuideClick(Sender: TObject);
-var
-  f: string;
 begin
-  f := WriteCliGuide('');
-  if f <> '' then
-    OpenDocument(f);
+  ShowGuide(gkCli);
 end;
 
 procedure TAboutForm.UserGuideClick(Sender: TObject);
@@ -211,12 +207,8 @@ begin
 end;
 
 procedure OpenUserGuide(const Anchor: string);
-var
-  f: string;
 begin
-  f := WriteUserGuide('', Anchor);
-  if f <> '' then
-    OpenDocument(f);
+  ShowGuide(gkUser, Anchor);
 end;
 
 procedure TAboutForm.CloseClick(Sender: TObject);

@@ -1,6 +1,8 @@
 # tFolderAudit user guide
 
 A tab-by-tab guide to the interface. In the app, press **F1** to open the section for the current tab, or use **ⓘ › User guide**.
+The guide window has the contents on the left (click to jump), a search box (Ctrl+F, Enter / F3 for the next match), a guide
+language picker, a **Copy** button on every command block and **Open in browser** for printing.
 The command line (Task Scheduler, Server Core, NAS) has its own guide: **ⓘ › Command-line guide**.
 
 The **audit** tabs (Folder tree → Volumes & shares) are **read-only**: they never rename, delete, change permissions or

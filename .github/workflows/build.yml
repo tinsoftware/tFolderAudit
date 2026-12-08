@@ -612,6 +612,24 @@ jobs:
             }
           }
           Remove-Item Env:TFA_DEMO, Env:TFA_LANG, Env:TFA_FIND, Env:TFA_CMP_A, Env:TFA_CMP_B -ErrorAction SilentlyContinue
+          # cửa sổ hướng dẫn trong app (F1): mục lục trái, ảnh từ guide\<vi|en>\ cạnh exe
+          if (Test-Path guide) { Copy-Item guide bin/ -Recurse -Force }
+          foreach ($g in @(@('guide', 'vi', 'perm'), @('guide', 'en', 'start'), @('guidecli', 'vi', 'm9'))) {
+            $env:TFA_DEMO = $g[0]; $env:TFA_LANG = $g[1]; $env:TFA_DEMO_ANCHOR = $g[2]
+            $p = Start-Process ./bin/tFolderAudit.exe -ArgumentList '"C:\Windows\Web"' -PassThru
+            Start-Sleep -Seconds 10
+            $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $gr = [System.Drawing.Graphics]::FromImage($bmp)
+            $gr.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            New-Item -ItemType Directory -Force shots | Out-Null
+            $bmp.Save("shots/huong-dan-$($g[0])-$($g[1]).png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $gr.Dispose(); $bmp.Dispose()
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 1
+          }
+          Remove-Item Env:TFA_DEMO, Env:TFA_LANG, Env:TFA_DEMO_ANCHOR -ErrorAction SilentlyContinue
+          Remove-Item bin/guide -Recurse -Force -ErrorAction SilentlyContinue
           Get-ChildItem guide -Recurse | Measure-Object | Select-Object Count
 
       - name: Đóng gói portable

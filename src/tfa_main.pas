@@ -375,7 +375,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform;
 
 const
   // ảnh trong cây
@@ -2078,6 +2078,8 @@ begin
   else if d = 'profiles' then BtnProfilesClick(nil)
   else if (d = 'style') and (FProfiles.Count > 0) then EditReportStyle(Self, FProfiles[0], FRoot)
   else if d = 'about' then BtnAboutClick(nil)
+  else if d = 'guide' then OpenUserGuide(GetEnvironmentVariable('TFA_DEMO_ANCHOR'))
+  else if d = 'guidecli' then ShowGuide(gkCli, GetEnvironmentVariable('TFA_DEMO_ANCHOR'))
   else if d = 'head' then
   begin
     hd := FSettings.PermHead;

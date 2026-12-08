@@ -6,6 +6,7 @@
                            (F1, ⓘ › Hướng dẫn sử dụng, --user-guide). Ảnh "![chú thích](tên)" → {IMG}tên.png – app thay {IMG}
                            bằng thư mục ảnh guide/<vi|en>/ của gói portable, không có ảnh thì bỏ khung ảnh.
   Tiêu đề "## Tên {#id}" → neo #id (F1 mở đúng mục của thẻ đang xem).
+  Mỗi file có thêm hằng *_DOC_VI/EN (bản khối, convert_doc) cho cửa sổ hướng dẫn trong app (src/tfa_guideform.pas).
 Chạy lại mỗi khi sửa tài liệu:  python3 scripts/gen_cliguide.py
 """
 import html, os, re
@@ -153,6 +154,77 @@ def convert(md, lang='vi', sub=''):
             '<footer>tFolderAudit · tinsoftware.net</footer></body></html>')
 
 
+def convert_doc(md):
+    """bản khối cho cửa sổ hướng dẫn trong app (tfa_guideform): mỗi dòng một khối, các trường cách nhau bằng TAB.
+    H1 chữ · H2 neo chữ · H3 neo chữ · P chữ · LI chữ · OL số chữ · C dòng mã … /C · IMG tên chú thích · TR ô ô … (dòng TR
+    đầu = tiêu đề bảng, /T kết thúc bảng). Chữ giữ **đậm**, *nghiêng*, `mã`."""
+    lines, out, i = md.split('\n'), [], 0
+    para, items, ordered = [], [], False
+    T = lambda x: x.replace('\t', '    ')
+
+    def flush():
+        nonlocal para, items
+        if para:
+            out.append('P\t' + T(' '.join(para)))
+            para = []
+        for n, x in enumerate(items):
+            out.append(('OL\t%d.\t' % (n + 1) if ordered else 'LI\t') + T(x))
+        items = []
+
+    while i < len(lines):
+        l = lines[i]
+        if l.startswith('```'):
+            flush()
+            i += 1
+            while i < len(lines) and not lines[i].startswith('```'):
+                out.append('C\t' + T(lines[i]))
+                i += 1
+            out.append('/C')
+        elif l.startswith('|'):
+            flush()
+            n = 0
+            while i < len(lines) and lines[i].startswith('|'):
+                cells = [c.strip().replace('\\|', '|') for c in re.split(r'(?<!\\)\|', lines[i].strip())[1:-1]]
+                if n != 1:
+                    out.append('TR\t' + '\t'.join(T(c) for c in cells))
+                n += 1
+                i += 1
+            i -= 1
+            out.append('/T')
+        elif re.match(r'!\[[^\]]*\]\([\w-]+\)\s*$', l):
+            flush()
+            cap, name = re.match(r'!\[([^\]]*)\]\(([\w-]+)\)', l).groups()
+            out.append('IMG\t%s\t%s' % (name, T(cap)))
+        elif l.startswith('### '):
+            flush()
+            t, a = head_id(l[4:])
+            out.append('H3\t%s\t%s' % (a, T(t)))
+        elif l.startswith('## '):
+            flush()
+            t, a = head_id(l[3:])
+            out.append('H2\t%s\t%s' % (a or slug(t), T(t)))
+        elif l.startswith('# '):
+            flush()
+            out.append('H1\t' + T(l[2:]))
+        elif l.startswith('- ') or re.match(r'\d+\. ', l):
+            o = not l.startswith('- ')
+            if para or (items and o != ordered):
+                flush()
+            ordered = o
+            items.append(l[2:] if not o else re.sub(r'^\d+\. ', '', l))
+        elif l.startswith('  ') and items:
+            items[-1] += ' ' + l.strip()
+        elif l.strip() == '':
+            flush()
+        else:
+            if items:
+                flush()
+            para.append(l.strip())
+        i += 1
+    flush()
+    return '\n'.join(out)
+
+
 def pascal_const(name, s, head=''):
     # chuỗi Pascal: chia đoạn ≤ 200 byte, dấu ' nhân đôi; ký tự xuống dòng = #10
     b = s.encode('utf-8')
@@ -182,5 +254,6 @@ for inc, const, src, subs in JOBS:
         page = convert(open(f, encoding='utf-8').read(), k.lower(), subs[k.lower()])
         head = '' if out else ' + '.join('docs/' + os.path.basename(x) for x in src.values())
         out.append(pascal_const(const + k, page, head))
+        out.append(pascal_const(const.replace('_HTML_', '_DOC_') + k, convert_doc(open(f, encoding='utf-8').read())))
         print(inc, k, len(page.encode('utf-8')), 'byte')
     open(os.path.join(ROOT, 'src', inc), 'w', encoding='utf-8').write('\n'.join(out))

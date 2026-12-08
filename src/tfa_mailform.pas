@@ -21,7 +21,7 @@ implementation
 
 uses
   Dialogs, Math, StrUtils, tfa_ui, tfa_i18n, tfa_mail, tfa_alerts, tfa_sources, tfa_pro, tfa_brand, tfa_sys, tfa_scan,
-  tfa_copy, tfa_cliguide, tfa_remote, Clipbrd, LCLIntf;
+  tfa_copy, tfa_guideform, tfa_remote, Clipbrd, LCLIntf;
 
 { ================= Email & cảnh báo ================= }
 
@@ -1014,12 +1014,8 @@ begin
 end;
 
 procedure TSchedForm.GuideClick(Sender: TObject);
-var
-  f: string;
 begin
-  f := WriteCliGuide('');
-  if f <> '' then
-    OpenDocument(f);
+  ShowGuide(gkCli);
 end;
 
 procedure TSchedForm.CloseClick(Sender: TObject);

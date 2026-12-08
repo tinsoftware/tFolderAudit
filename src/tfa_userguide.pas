@@ -14,6 +14,10 @@ function UserGuideHtml(const Img: string; const Anchor: string = ''): string;
 function WriteUserGuide(const F: string; const Anchor: string = ''): string;
 { thư mục ảnh của ngôn ngữ đang dùng cạnh exe ('' nếu không có) }
 function GuideImgDir: string;
+{ thư mục ảnh của ngôn ngữ chọn (tiếng Việt / tiếng Anh, thiếu thì lấy bản kia) }
+function GuideImgDirLang(Vi: Boolean): string;
+{ bản khối cho cửa sổ hướng dẫn trong app (tfa_guideform) }
+function UserGuideDoc(Vi: Boolean): string;
 
 implementation
 
@@ -30,13 +34,33 @@ begin
     Result := 'en';
 end;
 
-function GuideImgDir: string;
-var
-  l: string;
+function UserGuideDoc(Vi: Boolean): string;
 begin
-  for l in [LangSub, 'en', 'vi'] do
+  if Vi then
+    Result := USER_GUIDE_DOC_VI
+  else
+    Result := USER_GUIDE_DOC_EN;
+end;
+
+function GuideImgDir: string;
+begin
+  Result := GuideImgDirLang(IsVi);
+end;
+
+function GuideImgDirLang(Vi: Boolean): string;
+var
+  l: array[0..2] of string;
+  i: Integer;
+begin
+  if Vi then
+    l[0] := 'vi'
+  else
+    l[0] := 'en';
+  l[1] := 'en';
+  l[2] := 'vi';
+  for i := 0 to 2 do
   begin
-    Result := ExeDir + 'guide' + PathDelim + l + PathDelim;
+    Result := ExeDir + 'guide' + PathDelim + l[i] + PathDelim;
     if FileExists(Result + 'tree.png') then
       Exit;
   end;

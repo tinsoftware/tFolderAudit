@@ -97,6 +97,10 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
   dòng lệnh, liên kết ở Lịch quét & gửi báo cáo, `--guide [file.html]`, và có sẵn `Huong-dan-dong-lenh.html` trong gói portable.
 - **7h4 – Hướng dẫn sử dụng giao diện**: `docs/huong-dan-su-dung.md` / `docs/user-guide.md` – từng thẻ, F1 mở đúng mục của thẻ
   đang xem, ⓘ › Hướng dẫn sử dụng, `--user-guide`; CI chụp ảnh từng thẻ trên Windows (VI + EN) vào `guide\` của gói portable.
+  Mở trong **cửa sổ của app** (`src/tfa_guideform.pas`, không qua trình duyệt): mục lục trái nhảy mục & tự đánh dấu mục đang
+  đọc, tìm (bỏ dấu), khối lệnh nền tối có nút Sao chép, bảng, ảnh thu nhỏ mịn; hai hướng dẫn (sử dụng / dòng lệnh) × hai ngôn
+  ngữ chuyển ngay trong cửa sổ. Nội dung lấy từ hằng `*_DOC_VI/EN` do `gen_cliguide.py` sinh cùng bản HTML (bản HTML vẫn
+  dùng cho *Mở trong trình duyệt* để in, `--guide`, `--user-guide` và gói portable).
 - **7h2 – Hoàn thiện nguồn từ xa** (vẫn BẢN THỬ NGHIỆM):
   - SFTP trên Windows: gói portable kèm `curl\curl.exe` bản chính thức của curl.se (win64, liên kết tĩnh libssh2 – CI kiểm
     tra SHA-256 khi tải); app ưu tiên curl đi kèm cho SFTP, FTP / FTPS vẫn dùng curl của Windows. Vân tay `SHA256:…` chuẩn

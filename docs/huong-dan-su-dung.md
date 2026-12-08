@@ -1,6 +1,8 @@
 # Hướng dẫn sử dụng tFolderAudit
 
 Hướng dẫn từng thẻ của giao diện. Trong app: bấm **F1** để mở đúng mục của thẻ đang xem, hoặc **ⓘ › Hướng dẫn sử dụng**.
+Cửa sổ hướng dẫn: mục lục bên trái (nhấp để nhảy tới mục), ô tìm (Ctrl+F, Enter / F3 kết quả kế), chọn ngôn ngữ hướng dẫn,
+nút **Sao chép** ở mỗi khối lệnh, **Mở trong trình duyệt** để in.
 Dòng lệnh (Task Scheduler, Server Core, NAS) có tài liệu riêng: **ⓘ › Hướng dẫn dòng lệnh**.
 
 Các thẻ **kiểm tra** (Cây thư mục → Ổ đĩa & chia sẻ) **chỉ đọc**: không đổi tên, không xoá, không sửa quyền / Active Directory,

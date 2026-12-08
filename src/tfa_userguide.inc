@@ -32,8 +32,9 @@ const
     '#sec">Bảo mật</a> <a href="#vol">Ổ đĩa &amp; chia sẻ</a> <a href="#tools">Công cụ</a> <a href="#export">Xuất báo cáo</a> <a href="#profiles">Hồ sơ báo cáo</a> <a href="#settings"' +
     '>Cài đặt</a> <a href="#pro">Kích hoạt Pro</a> <a href="#keys">Phím tắt</a> <a href="#data">Dữ liệu &amp; quyền riêng tư</a></nav><main><h1>Hướng dẫn sử dụng tFolderAudit</h1' +
     '>' + #10 +
-    '<p>Hướng dẫn từng thẻ của giao diện. Trong app: bấm <b>F1</b> để mở đúng mục của thẻ đang xem, hoặc <b>ⓘ › Hướng dẫn sử dụng</b>. Dòng lệnh (Task Schedul' +
-    'er, Server Core, NAS) có tài liệu riêng: <b>ⓘ › Hướng dẫn dòng lệnh</b>.</p>' + #10 +
+    '<p>Hướng dẫn từng thẻ của giao diện. Trong app: bấm <b>F1</b> để mở đúng mục của thẻ đang xem, hoặc <b>ⓘ › Hướng dẫn sử dụng</b>. Cửa sổ hướng dẫn:' +
+    ' mục lục bên trái (nhấp để nhảy tới mục), ô tìm (Ctrl+F, Enter / F3 kết quả kế), chọn ngôn ngữ hướng dẫn, nút <b>Sao chép</b> ở mỗi khối lệnh, <b>Mở tron' +
+    'g trình duyệt</b> để in. Dòng lệnh (Task Scheduler, Server Core, NAS) có tài liệu riêng: <b>ⓘ › Hướng dẫn dòng lệnh</b>.</p>' + #10 +
     '<p>Các thẻ <b>kiểm tra</b> (Cây thư mục → Ổ đĩa &amp; chia sẻ) <b>chỉ đọc</b>: không đổi tên, không xoá, không sửa quyền / Active Directory, không đóng file, khôn' +
     'g ngắt phiên. Chỉ thẻ <b>Công cụ</b> thay đổi dữ liệu – luôn có chạy thử, hỏi lại, nhật ký và hoàn tác khi làm được.</p>' + #10 +
     '<h2 id="start">Bắt đầu: quét một ổ đĩa / thư mục</h2>' + #10 +
@@ -198,6 +199,192 @@ const
     'ản mới và kích hoạt Pro online mới liên lạc máy chủ (chi tiết ở <b>ⓘ › Quyền riêng tư</b>).</li></ul></main><footer>tFolderAudit · tinsoftware.net</footer></body></html>' + #10;
 
 const
+  USER_GUIDE_DOC_VI: string =
+    'H1	Hướng dẫn sử dụng tFolderAudit' + #10 +
+    'P	Hướng dẫn từng thẻ của giao diện. Trong app: bấm **F1** để mở đúng mục của thẻ đang xem, hoặc **ⓘ › Hướng dẫn sử dụng**. Cửa sổ hướng dẫn: mục ' +
+    'lục bên trái (nhấp để nhảy tới mục), ô tìm (Ctrl+F, Enter / F3 kết quả kế), chọn ngôn ngữ hướng dẫn, nút **Sao chép** ở mỗi khối lệnh, **Mở trong trình du' +
+    'yệt** để in. Dòng lệnh (Task Scheduler, Server Core, NAS) có tài liệu riêng: **ⓘ › Hướng dẫn dòng lệnh**.' + #10 +
+    'P	Các thẻ **kiểm tra** (Cây thư mục → Ổ đĩa & chia sẻ) **chỉ đọc**: không đổi tên, không xoá, không sửa quyền / Active Directory, không đóng file, không ngắt ph' +
+    'iên. Chỉ thẻ **Công cụ** thay đổi dữ liệu – luôn có chạy thử, hỏi lại, nhật ký và hoàn tác khi làm được.' + #10 +
+    'H2	start	Bắt đầu: quét một ổ đĩa / thư mục' + #10 +
+    'IMG	tree	Màn hình chính sau khi quét' + #10 +
+    'OL	1.	Chọn nguồn ở ô **Ổ đĩa / thư mục**: gõ đường dẫn (`D:\Data`, `\\maychu\share`), bấm **Nguồn quét ▾** để chọn ổ đĩa / chia sẻ, hoặc **Chọn thư mục…' +
+    '**.' + #10 +
+    'OL	2.	Bấm **QUÉT** (F5). Thanh trạng thái hiện tiến độ; **Dừng** (Esc) để ngừng – phần đã quét vẫn xem được.' + #10 +
+    'OL	3.	Xong, các thẻ phía dưới dùng chung kết quả quét. F5 = quét lại cả thư mục gốc; Shift+F5 = chỉ quét lại nhánh đang chọn trong cây (nhanh hơn khi vừa dọn mộ' +
+    't thư mục).' + #10 +
+    'LI	**Chạy quyền quản trị**: nút trên thanh đầu mở lại app bằng UAC – đọc được cả thư mục bị chặn quyền (bật `SeBackupPrivilege`).' + #10 +
+    'LI	**Quét nhiều nguồn** (PRO): **Nguồn quét ▾ › Bộ nguồn quét…** gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây, mỗi nguồn một nhánh c' +
+    'ấp 1. Ô đường dẫn cũng nhận `nguồn 1|nguồn 2`.' + #10 +
+    'LI	**Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.' + #10 +
+    'LI	Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Cài đặt** (Ctrl+,), **ⓘ** Giới thiệu & kích hoạt Pro.' + #10 +
+    'LI	Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).' + #10 +
+    'H2	tree	Cây thư mục' + #10 +
+    'P	Cây dung lượng: mỗi dòng một thư mục (tuỳ chọn hiện cả file), thanh % so với thư mục cha, số file / thư mục, ngày sửa.' + #10 +
+    'LI	Bấm tiêu đề cột để sắp xếp; chuột phải tiêu đề cột để chọn cột hiện / ẩn.' + #10 +
+    'LI	Nút mở rộng theo cấp (1, 2, 3 cấp / *Mở rộng hết*), lùi / tiến / lên thư mục cha (Alt+← / Alt+→ / Alt+↑), thanh đường dẫn, **Ctrl+F** tìm trong cây (F3 / Shift+F' +
+    '3 kết quả kế / trước).' + #10 +
+    'LI	**Lọc** (menu Hiển thị): ẩn thư mục rỗng, chỉ hiện một loại file (ảnh, video…), lọc theo mẫu tên.' + #10 +
+    'LI	**Bản đồ dung lượng** bên phải (treemap): ô càng to càng nặng; nhấp ô để chọn thư mục trong cây.' + #10 +
+    'LI	**Chuột phải** một thư mục: Mở, Hiện trong Explorer, Sao chép đường dẫn, Quét thư mục này, Quét lại nhánh, Xuất báo cáo thư mục này, Xuất sơ đồ cây thư ' +
+    'mục, Đặt làm nhóm dữ liệu, Loại khỏi kết quả, CMD / PowerShell tại đây, Xoá… – kèm menu chuột phải của Windows (Shift + chuột phải: thêm lệnh mở rộng).' + #10 +
+    'LI	**Del** = vào Thùng rác, **Shift+Del** = xoá vĩnh viễn (có hỏi lại). Kết quả tự cập nhật, không cần quét lại.' + #10 +
+    'LI	**Xuất bảng như đang hiển thị** (Ctrl+Shift+E): PDF / HTML / CSV đúng các cột, thứ tự, sắp xếp, bộ lọc và các nhánh đang mở.' + #10 +
+    'H2	units	Nhóm dữ liệu' + #10 +
+    'IMG	units	Thẻ Nhóm dữ liệu' + #10 +
+    'P	Nhóm dữ liệu = các thư mục là "khoá" của báo cáo (phòng ban, dự án…), ở cấp nào cũng được.' + #10 +
+    'LI	Đặt nhanh: chuột phải thư mục trong cây › **Đặt làm nhóm dữ liệu** / **Đặt các thư mục con làm nhóm dữ liệu**.' + #10 +
+    'LI	**Sửa nhóm dữ liệu…**: lưới *Thư mục → Tên hiển thị → Nhóm* (VD `Ke toan` → *Phòng Kế toán* → *Khối Văn phòng*); chọn nhiều thư mục một lần bằng **' +
+    'Chọn thư mục…**. Các nhóm dữ liệu cùng nhóm được gom thêm một bảng trên báo cáo.' + #10 +
+    'LI	**Trừ nhóm con khỏi nhóm cha** (mặc định bật): khi chọn cả `Ke toan` và `Ke toan\Hoa don`, mỗi byte chỉ tính cho một nhóm, tổng = 100%. Bỏ chọn để nhóm cha tính' +
+    ' cả thư mục như Properties của Windows.' + #10 +
+    'LI	Cột **So với lần trước** cho biết tăng / giảm từ lần quét trước.' + #10 +
+    'LI	Cuối thẻ: **Xu hướng dung lượng** – biểu đồ tổng và các nhóm lớn nhất (tối đa 180 ngày), tốc độ tăng / tháng, ngày ổ dự kiến đầy.' + #10 +
+    'LI	Nhóm dữ liệu lưu trong **hồ sơ báo cáo** đang chọn (ô *Hồ sơ* trên thẻ).' + #10 +
+    'H2	class	Phân loại file' + #10 +
+    'P	Ba thẻ con, đều có bản đồ dung lượng và xuất như đang hiển thị.' + #10 +
+    'H3	types	Theo loại file' + #10 +
+    'IMG	types	Theo loại file' + #10 +
+    'P	Dung lượng & số file theo nhóm loại (tài liệu, ảnh, video, âm thanh, nén & sao lưu, mã nguồn…) và theo từng đuôi file. Mở một nhóm để xem các đuôi bên trong; ch' +
+    'uột phải để lọc cây theo loại đó.' + #10 +
+    'H3	ages	Theo tuổi file' + #10 +
+    'P	Dung lượng theo ngày sửa cuối (dưới 30 ngày, 1–6 tháng, 6–12 tháng, 1–2 năm, 2–5 năm, trên 5 năm) – để lên kế hoạch lưu trữ hoặc dọn dữ liệu cũ. Ngư' +
+    'ỡng "file cũ" đặt trong hồ sơ báo cáo.' + #10 +
+    'H3	denied	Không đọc được' + #10 +
+    'P	Thư mục / file không đọc được khi quét (bị chặn quyền, đường dẫn hỏng, đang khoá) kèm lý do. Nhiều dòng *Access denied* → chạy lại bằng **Chạy quyền qu' +
+    'ản trị**.' + #10 +
+    'H2	findgrp	Tìm file' + #10 +
+    'H3	find	Theo điều kiện' + #10 +
+    'IMG	findq	Tìm file theo điều kiện' + #10 +
+    'P	Tìm trong kết quả quét (không đọc lại đĩa): tên / trừ tên (mẫu `* ?`), đuôi, thư mục chứa, dung lượng, ngày sửa, thuộc tính (ẩn, hệ thống, chỉ đọc, ch' +
+    'ỉ lưu trên mây…) – mọi điều kiện cùng đúng.' + #10 +
+    'LI	10 bộ có sẵn (Outlook .pst, video lớn, file cũ hơn 1 năm…); **Lưu** bộ điều kiện riêng để dùng lại.' + #10 +
+    'LI	Gõ thẳng cú pháp ngắn, VD `ext=pst,ost; size>=1GB; age>=365` (giống dòng lệnh `--find`).' + #10 +
+    'LI	Chuột phải kết quả: mở, hiện trong Explorer, sao chép đường dẫn, xoá… Xuất PDF / HTML / CSV.' + #10 +
+    'H3	files	File lớn nhất' + #10 +
+    'P	1.000 file lớn nhất trong kết quả quét, sắp theo dung lượng; dùng chung menu chuột phải với *Theo điều kiện*.' + #10 +
+    'H3	dup	Trùng lặp' + #10 +
+    'IMG	dup	Tìm file trùng lặp' + #10 +
+    'P	Tìm file **trùng nội dung** (giống từng byte, không xét tên hay ngày). Bấm **Tìm trùng**.' + #10 +
+    'LI	Cách tìm đọc đĩa ít nhất: cùng kích thước → băm phần đầu / giữa / cuối → băm toàn bộ (xxHash64). Có bộ nhớ đệm – lần sau chỉ băm file đã đổi.' + #10 +
+    'LI	Không tính nhầm: hard link, file chỉ có trên mây (OneDrive chưa tải về), file hệ thống được bỏ qua.' + #10 +
+    'LI	Mặc định bỏ file < 500 KB, lọc được theo loại. **Dung lượng lãng phí** = (số bản − 1) × kích thước, xem theo nhóm dữ liệu.' + #10 +
+    'LI	**Bản giữ lại** theo quy tắc (cũ nhất, mới nhất, đường dẫn ngắn nhất, thư mục ưu tiên); chuột phải › *Giữ lại bản này* để chọn tay.' + #10 +
+    'LI	Mặc định **chỉ báo cáo**. **Xử lý…** chỉ áp cho bản thừa đã tích chọn, theo bậc: dời vào thư mục cách ly (hoàn tác được) · Thùng rác · thay bằng hard ' +
+    'link · xoá vĩnh viễn. Mỗi bậc có cảnh báo, phải tích xác nhận; bậc nặng phải gõ số file. Ngay trước khi xử lý, file được băm lại – file đã đổi / đang k' +
+    'hoá bị bỏ qua. Nhật ký ở `dup-log\`.' + #10 +
+    'H2	perm	Phân quyền' + #10 +
+    'IMG	perm	Ma trận phân quyền' + #10 +
+    'P	Ma trận **tài khoản × thư mục** theo quyền NTFS (chỉ đọc). Chọn độ sâu rồi bấm **Lập ma trận**.' + #10 +
+    'LI	Mã quyền theo chuẩn icacls: **F** Toàn quyền · **M** Sửa · **RX** Đọc & thực thi · **R** Đọc · **W** Ghi; **`*`** = có quyền đặc biệt / Deny một phần (bấm ô đ' +
+    'ể xem chi tiết); **✕** = bị từ chối. Ô tô màu theo level nơi quyền được đặt.' + #10 +
+    'LI	**Tra Active Directory**: mở nhóm thành thành viên (kể cả nhóm lồng nhau), lấy họ tên / phòng ban. Bỏ chọn để chỉ dùng nhóm cục bộ.' + #10 +
+    'LI	Thao tác trên ma trận: tiêu đề có **▸N** = còn N thư mục con → nhấp đúp để xem sâu thêm; chuột phải tiêu đề để thu gọn nhánh, đưa thư mục ra ngoài ph' +
+    'ạm vi; nhấp đúp ô họ tên / phòng ban để sửa rồi **Lưu họ tên** (file CSV ánh xạ).' + #10 +
+    'LI	**Sắp xếp & ẩn**: đổi thứ tự tài khoản / thư mục (Alt+mũi tên), tạm ẩn, ẩn / hiện cột *Họ tên*, *Phòng ban*, *Ghi chú*.' + #10 +
+    'LI	**Ngoài phạm vi (N)**: thư mục / tài khoản không đưa vào kiểm tra (VD tài khoản sao lưu) – báo cáo luôn ghi rõ phạm vi.' + #10 +
+    'LI	Chế độ xem **Ngoại lệ & rủi ro**: nhóm chung có quyền ghi, cấp quyền trực tiếp cho người dùng, Toàn quyền cho tài khoản thường, SID mồ côi, tài khoản bị ' +
+    'vô hiệu hoá, Deny, tắt kế thừa… kèm khuyến nghị.' + #10 +
+    'LI	Chế độ xem **Thay đổi**: so với lần kiểm tra trước (quyền mới cấp, bị thu hồi, tài khoản mới / không còn).' + #10 +
+    'LI	**Hồ sơ** phân quyền (ô *Hồ sơ*, nút ⋯) ghi nhớ độ sâu, nhánh riêng, họ tên, phạm vi, màu và cách hiển thị.' + #10 +
+    'LI	**Xuất…**: Excel (.xlsx) có màu, HTML, CSV – *như đang hiển thị* hoặc *đầy đủ*, chọn cột / tài khoản / thư mục, có xem trước. **Thông tin báo cáo…** để ' +
+    'đặt tiêu đề, số hiệu, kính gửi, mức độ mật; **Báo cáo sạch** bỏ thương hiệu tFolderAudit.' + #10 +
+    'LI	Đã quét dung lượng cùng thư mục gốc thì tiêu đề thư mục ghi thêm dung lượng cả nhánh.' + #10 +
+    'H2	sec	Bảo mật' + #10 +
+    'IMG	security	Thẻ Bảo mật' + #10 +
+    'P	Kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); **Kiểm tra sâu** đọc thêm (chạy nền, có việc cần quyền quản trị). Chọn một nhóm / dòng đ' +
+    'ể xem ý nghĩa & khuyến nghị. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.' + #10 +
+    'LI	Dấu hiệu **mã độc tống tiền**: đuôi của họ mã độc đã biết, file "hướng dẫn chuộc dữ liệu", nhiều tài liệu cùng bị thêm một đuôi lạ, nhiều file ' +
+    'bị sửa trong cùng một giờ.' + #10 +
+    'LI	**Mã hoá EFS** (cao nếu không có tác nhân khôi phục), **thư mục ngụy trang CLSID**, **luồng dữ liệu phụ (ADS)**, **chủ sở hữu** là tài khoản đã xoá, file / thư' +
+    ' mục **ẩn**, đường dẫn quá dài, tên lỗi, liên kết, file nén / thưa / trên mây.' + #10 +
+    'LI	**Kiểm toán truy cập (Auditing – SACL)** (kiểm tra sâu, cần quyền quản trị): mục kiểm toán của thư mục, đối chiếu chính sách *Audit File System* của máy.' + #10 +
+    'LI	Xuất HTML / CSV.' + #10 +
+    'H2	vol	Ổ đĩa & chia sẻ' + #10 +
+    'IMG	volume	Thẻ Ổ đĩa & chia sẻ' + #10 +
+    'P	Thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó – cần quyền quản trị). Bấm **Kiểm tra**.' + #10 +
+    'LI	**BitLocker**: trạng thái, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá, không có mật khẩu khôi phục.' + #10 +
+    'LI	**Shadow Copy / VSS**: số bản, cũ nhất / mới nhất. **Hạn mức** NTFS và FSRM.' + #10 +
+    'LI	**Chia sẻ & quyền hiệu lực**: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.' + #10 +
+    'LI	**File đang mở** (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; **Phiên SMB**; **Ứng dụng giữ file** trên chính máy này.' + #10 +
+    'H2	tools	Công cụ' + #10 +
+    'P	Bốn công cụ – ba công cụ đầu **thay đổi dữ liệu**: luôn bấm **Chạy thử** để xem kế hoạch trước, **Chạy…** hỏi lại kèm tóm tắt, mọi thao tác ghi nh' +
+    'ật ký CSV và **Hoàn tác…** được.' + #10 +
+    'H3	mk	Tạo thư mục' + #10 +
+    'IMG	mkdir	Tạo thư mục hàng loạt' + #10 +
+    'P	Dựng cả cây thư mục theo **mẫu** + **danh sách** (dán từ Excel, mở CSV hoặc lấy từ nhóm dữ liệu).' + #10 +
+    'LI	Mỗi dòng mẫu một thư mục, thụt lề = thư mục con; biến `{ten}`, `{yyyy}`, `{t:00}`…; cuối dòng `[lặp: t = 1..12]`, `[nếu: kho = có]`, `[sắp: cột]`.' + #10 +
+    'LI	Xem trước: xanh = sẽ tạo · xám = đã có · đỏ = lỗi. Chỉ **tạo** thư mục mới, không đụng file, không sửa quyền.' + #10 +
+    'LI	**Hoàn tác** lần tạo gần nhất = xoá các thư mục do lần đó tạo **nếu vẫn rỗng**. Lưu mẫu để dùng lại (có 3 mẫu ví dụ).' + #10 +
+    'H3	copy	Sao chép & di chuyển' + #10 +
+    'IMG	copy	Sao chép & di chuyển' + #10 +
+    'P	Nhiều nguồn → một đích: **Sao chép**, **Di chuyển** (chép đủ rồi mới xoá nguồn) hoặc **Đồng bộ một chiều** (PRO).' + #10 +
+    'LI	Trùng tên: bỏ qua · ghi đè nếu nguồn mới hơn · nếu khác · luôn ghi đè · giữ cả hai. Lọc file theo cú pháp Tìm file, bỏ qua thư mục.' + #10 +
+    'LI	Giữ quyền NTFS, xác minh SHA-256 (PRO), cất bản bị ghi đè. Trên Windows dùng robocopy khi được (đa luồng).' + #10 +
+    'LI	Lưu tác vụ; chọn nhiều tác vụ = hàng đợi; **Lịch…** (PRO) đặt Task Scheduler chạy bản dòng lệnh.' + #10 +
+    'H3	org	Sắp xếp theo quy tắc' + #10 +
+    'IMG	organize	Sắp xếp file theo quy tắc' + #10 +
+    'P	Bộ quy tắc **NẾU – VÀ / HOẶC – THÌ** cho một hay nhiều thư mục (VD Downloads).' + #10 +
+    'LI	Điều kiện: tên, đuôi, loại, dung lượng, ngày sửa / tạo, đường dẫn, thuộc tính. Hành động: dời / chép vào thư mục, đổi tên, cách ly, Thùng rác, giữ ngu' +
+    'yên. Đích dùng mẫu `{year} {month} {category}…`. Mỗi file theo quy tắc khớp đầu tiên.' + #10 +
+    'LI	Mẫu dựng sẵn: xếp theo loại, ảnh & video theo năm/tháng, file cũ → Lưu trữ, file tạm cũ → Thùng rác.' + #10 +
+    'LI	Chạy tay (miễn phí), **Lịch…** hoặc **Theo dõi thư mục** (PRO – chạy nền ở khay hệ thống).' + #10 +
+    'H3	cmp	So sánh thư mục' + #10 +
+    'IMG	cmp	So sánh thư mục' + #10 +
+    'P	So **A ↔ B** (chỉ đọc) theo tên + dung lượng + ngày sửa; theo nội dung từng byte hoặc theo quyền NTFS (PRO); hoặc kiểm tra theo **danh mục SHA-256** đã xuất trước ' +
+    'đó (khớp / đã sửa / thiếu / mới).' + #10 +
+    'LI	Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.' + #10 +
+    'LI	**Chép phần thiếu…** mở *Sao chép & di chuyển* với đúng các mục chỉ có ở A.' + #10 +
+    'H2	export	Xuất báo cáo' + #10 +
+    'IMG	export	Xuất báo cáo' + #10 +
+    'P	Nút **Xuất báo cáo** (Ctrl+E) – báo cáo đầy đủ theo **hồ sơ báo cáo** đang chọn: HTML, PDF (nhúng phông, không cần máy in ảo), CSV.' + #10 +
+    'LI	**Xem trước** bên phải, đổi hồ sơ / tuỳ chọn là cập nhật ngay; *Mở trên trình duyệt* = bản HTML.' + #10 +
+    'LI	**Tách theo nhóm dữ liệu**: mỗi nhóm (hoặc mỗi khối) một báo cáo riêng + báo cáo tổng hợp, hoặc một file nhiều phần.' + #10 +
+    'LI	Ô **Kèm phân quyền**, **Kèm dung lượng theo chủ sở hữu**, **Kèm danh mục SHA-256** (PRO) – các phần chậm, chỉ đọc khi xuất.' + #10 +
+    'LI	Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, **Lịch quét & gửi báo cáo qua email…** (PRO).' + #10 +
+    'H2	profiles	Hồ sơ báo cáo' + #10 +
+    'IMG	profiles	Hồ sơ báo cáo' + #10 +
+    'P	Bộ thiết lập báo cáo có tên: *Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo.' + #10 +
+    'LI	Chọn phần báo cáo, số cấp cây, top N, ngưỡng file cũ, ngưỡng cảnh báo ổ đầy, **phạm vi** (toàn bộ / chỉ nhóm dữ liệu), nhóm dữ liệu.' + #10 +
+    'LI	**Số hiệu, ngày…**: tiêu đề, kỳ báo cáo, số hiệu, kính gửi, mức độ mật, đơn vị, người lập, logo; mẫu `{month}`, `{year}`…' + #10 +
+    'LI	**Trình bày…**: phông, cỡ chữ, khổ giấy, lề, màu chủ đạo – có xem trước. **Báo cáo sạch**: bỏ thương hiệu tFolderAudit.' + #10 +
+    'H2	settings	Cài đặt' + #10 +
+    'IMG	settings	Cài đặt' + #10 +
+    'P	Nút bánh răng (Ctrl+,) – mọi tuỳ chọn ở một bảng, đổi là áp dụng ngay: hiển thị cây & danh sách, bản đồ dung lượng, đơn vị / số thập phân, menu chuột' +
+    ' phải (gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer), thư mục luôn bỏ qua khi quét, tự cập nhật, **Email & cảnh báo…** (PRO), tính năng th' +
+    'ử nghiệm (nguồn quét từ xa).' + #10 +
+    'LI	**Email & cảnh báo…**: chọn mẫu máy chủ (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu ' +
+    '→ mở trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).' + #10 +
+    'LI	**Nguồn quét từ xa** (thử nghiệm): SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable – giữ nguyên thư mục `curl` cạnh `tFolderAudit.exe`.' + #10 +
+    'H2	pro	Kích hoạt Pro' + #10 +
+    'IMG	pro	Kích hoạt Pro' + #10 +
+    'P	Tính năng **PRO** dùng thử 30 ngày; hết hạn thì cần mã – phần miễn phí vẫn dùng bình thường. Mở **ⓘ › Kích hoạt Pro**.' + #10 +
+    'LI	**Mã ngắn** `TFA-XXXX-XXXX-XXXX-XXXX`: dán vào ô rồi bấm **Kích hoạt** (cần Internet – máy chủ tinsoftware đếm số máy).' + #10 +
+    'LI	Máy không ra Internet: dán **mã dài** `TFA1-…` hoặc **Mở file .lic…** do tinsoftware gửi.' + #10 +
+    'LI	**Chép mã máy** khi cần mã dài gắn riêng một máy. **Gỡ mã khỏi máy này** để trả lại chỗ trước khi chuyển sang máy khác.' + #10 +
+    'LI	Gói vĩnh viễn (dùng mãi, được cập nhật tới hạn cập nhật) hoặc theo năm.' + #10 +
+    'H2	keys	Phím tắt' + #10 +
+    'TR	Phím	Tác dụng' + #10 +
+    'TR	F1	Hướng dẫn sử dụng – mục của thẻ đang xem' + #10 +
+    'TR	F5 / Shift+F5	Quét lại cả thư mục gốc / chỉ quét lại nhánh đang chọn' + #10 +
+    'TR	Esc	Dừng quét' + #10 +
+    'TR	Enter	Mở' + #10 +
+    'TR	Del / Shift+Del	Xoá vào Thùng rác / xoá vĩnh viễn' + #10 +
+    'TR	Ctrl+C	Sao chép đường dẫn' + #10 +
+    'TR	Ctrl+F · F3	Tìm trong cây · kết quả kế' + #10 +
+    'TR	Alt+← / Alt+→ / Alt+↑	Lùi / tiến / thư mục cha' + #10 +
+    'TR	Ctrl+E	Xuất báo cáo đầy đủ' + #10 +
+    'TR	Ctrl+Shift+E	Xuất thẻ đang xem như đang hiển thị' + #10 +
+    'TR	Ctrl+,	Cài đặt' + #10 +
+    'TR	Menu / Shift+F10	Menu chuột phải' + #10 +
+    '/T' + #10 +
+    'H2	data	Dữ liệu & quyền riêng tư' + #10 +
+    'LI	Bản portable lưu cài đặt, hồ sơ, lịch sử quét, nhật ký **cạnh file exe** (mang theo USB được); thư mục exe không ghi được thì lưu ở `%APPDATA%\tinsoftware\tFolde' +
+    'rAudit`. Đường dẫn xem ở **ⓘ**.' + #10 +
+    'LI	Quét hoàn toàn trên máy – không gửi tên file, đường dẫn hay báo cáo lên mạng. Chỉ kiểm tra bản mới và kích hoạt Pro online mới liên lạc máy chủ (chi tiết' +
+    ' ở **ⓘ › Quyền riêng tư**).' + #10;
+
+const
   USER_GUIDE_HTML_EN: string =
     '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>tFolderAudit user guide</title><style>' + #10 +
     ':root{--navy:#0F172A;--ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--soft:#F8FAFC;--blue:#2563EB;--gold:#D99A00}' + #10 +
@@ -229,8 +416,9 @@ const
     'Folder tree</a> <a href="#units">Data groups</a> <a href="#class">File breakdown</a> <a href="#findgrp">Find files</a> <a href="#perm">Permissions</a> <a href="#sec">Security</a> <a href="#vol">Volume' +
     's &amp; shares</a> <a href="#tools">Tools</a> <a href="#export">Export report</a> <a href="#profiles">Report profile</a> <a href="#settings">Settings</a> <a href="#pro">Activate Pro</a> <a href="#keys' +
     '">Keyboard shortcuts</a> <a href="#data">Data &amp; privacy</a></nav><main><h1>tFolderAudit user guide</h1>' + #10 +
-    '<p>A tab-by-tab guide to the interface. In the app, press <b>F1</b> to open the section for the current tab, or use <b>ⓘ › User guide</b>. The command line (Task Scheduler, Server Core, NAS) has i' +
-    'ts own guide: <b>ⓘ › Command-line guide</b>.</p>' + #10 +
+    '<p>A tab-by-tab guide to the interface. In the app, press <b>F1</b> to open the section for the current tab, or use <b>ⓘ › User guide</b>. The guide window has the contents on the left (click to j' +
+    'ump), a search box (Ctrl+F, Enter / F3 for the next match), a guide language picker, a <b>Copy</b> button on every command block and <b>Open in browser</b> for printing. The command line (Task Schedul' +
+    'er, Server Core, NAS) has its own guide: <b>ⓘ › Command-line guide</b>.</p>' + #10 +
     '<p>The <b>audit</b> tabs (Folder tree → Volumes &amp; shares) are <b>read-only</b>: they never rename, delete, change permissions or Active Directory, close files or disconnect sessions. Only the <b' +
     '>Tools</b> tab changes data – always with a dry run, a confirmation, a log and undo where possible.</p>' + #10 +
     '<h2 id="start">Getting started: scan a drive / folder</h2>' + #10 +
@@ -377,3 +565,182 @@ const
     '<ul><li>The portable edition keeps settings, profiles, scan history and logs <b>next to the exe</b> (works from a USB drive); if the exe folder is not writable they go to <code class="s">%APPDATA%\tin' +
     'software\tFolderAudit</code>. The location is shown in <b>ⓘ</b>.</li><li>Scanning happens entirely on this computer – no file names, paths or reports are sent anywhere. Only the update check and o' +
     'nline Pro activation contact a server (details in <b>ⓘ › Privacy</b>).</li></ul></main><footer>tFolderAudit · tinsoftware.net</footer></body></html>' + #10;
+
+const
+  USER_GUIDE_DOC_EN: string =
+    'H1	tFolderAudit user guide' + #10 +
+    'P	A tab-by-tab guide to the interface. In the app, press **F1** to open the section for the current tab, or use **ⓘ › User guide**. The guide window has the contents on the left (click to jump), a' +
+    ' search box (Ctrl+F, Enter / F3 for the next match), a guide language picker, a **Copy** button on every command block and **Open in browser** for printing. The command line (Task Scheduler, Server Co' +
+    're, NAS) has its own guide: **ⓘ › Command-line guide**.' + #10 +
+    'P	The **audit** tabs (Folder tree → Volumes & shares) are **read-only**: they never rename, delete, change permissions or Active Directory, close files or disconnect sessions. Only the **Tools** tab' +
+    ' changes data – always with a dry run, a confirmation, a log and undo where possible.' + #10 +
+    'H2	start	Getting started: scan a drive / folder' + #10 +
+    'IMG	tree	Main window after a scan' + #10 +
+    'OL	1.	Pick a source in the **Drive / folder** box: type a path (`D:\Data`, `\\server\share`), click **Sources ▾** to choose a drive / share, or **Browse folder…**.' + #10 +
+    'OL	2.	Click **SCAN** (F5). The status bar shows progress; **Stop** (Esc) ends the scan – what has been scanned stays available.' + #10 +
+    'OL	3.	All tabs below share the scan result. F5 rescans the whole root; Shift+F5 rescans only the branch selected in the tree (faster right after cleaning up one folder).' + #10 +
+    'LI	**Run as administrator**: the button in the top bar restarts the app through UAC so it can read folders you are denied (enables `SeBackupPrivilege`).' + #10 +
+    'LI	**Multi-source scan** (PRO): **Sources ▾ › Source sets…** groups several drives / shares into a named set, scanned as one tree with one level-1 branch per source. The path box also accepts `s' +
+    'ource 1|source 2`.' + #10 +
+    'LI	**Remote sources** (experimental, enable in Settings): **Sources ▾ › FTP / SFTP · OneDrive / SharePoint…**.' + #10 +
+    'LI	The top bar also has the language button, font size **Aa**, **Settings** (Ctrl+,) and **ⓘ** About & Pro activation.' + #10 +
+    'LI	Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).' + #10 +
+    'H2	tree	Folder tree' + #10 +
+    'P	The size tree: one row per folder (optionally files too), a % bar relative to the parent folder, file / folder counts, modified date.' + #10 +
+    'LI	Click a column header to sort; right-click a header to show / hide columns.' + #10 +
+    'LI	Expand-level button (1, 2, 3 levels / *Expand all*), back / forward / parent folder (Alt+← / Alt+→ / Alt+↑), path bar, **Ctrl+F** to find in the tree (F3 / Shift+F3 next / previous match).' + #10 +
+    'LI	**Filter** (View menu): hide empty folders, show only one file category (images, video…), filter by name pattern.' + #10 +
+    'LI	**Storage map** on the right (treemap): bigger boxes are heavier; click a box to select that folder in the tree.' + #10 +
+    'LI	**Right-click** a folder: Open, Show in Explorer, Copy path, Scan this folder, Rescan branch, Export report for this folder, Export folder tree diagram, Set as data group, Exclude from results, CMD' +
+    ' / PowerShell here, Delete… – plus the Windows context menu (Shift + right-click: extended commands).' + #10 +
+    'LI	**Del** = Recycle Bin, **Shift+Del** = delete permanently (asks first). Results update without rescanning.' + #10 +
+    'LI	**Export this table as shown** (Ctrl+Shift+E): PDF / HTML / CSV with exactly the visible columns, order, sorting, filters and expanded branches.' + #10 +
+    'H2	units	Data groups' + #10 +
+    'IMG	units	Data groups tab' + #10 +
+    'P	Data groups are the folders a report is keyed on (departments, projects…), at any level.' + #10 +
+    'LI	Quick setup: right-click a folder in the tree › **Set as data group** / **Set subfolders as data groups**.' + #10 +
+    'LI	**Edit data groups…**: a *Folder → Display name → Group* grid (e.g. `Accounting` → *Accounting Dept.* → *Back office*); pick many folders at once with **Browse folder…**. Data groups sh' +
+    'aring a group get an extra table in the report.' + #10 +
+    'LI	**Exclude nested groups from parent** (on by default): when both `Accounting` and `Accounting\Invoices` are chosen, each byte counts for one group only and the total is 100%. Turn it off to count t' +
+    'he parent like Windows Properties does.' + #10 +
+    'LI	The **vs. previous** column shows growth / shrink since the previous scan.' + #10 +
+    'LI	At the bottom: **Storage trend** – total and largest groups (up to 180 days), growth per month, predicted date the drive fills up.' + #10 +
+    'LI	Data groups are stored in the selected **report profile** (the *Profile* box on the tab).' + #10 +
+    'H2	class	File breakdown' + #10 +
+    'P	Three sub-tabs, each with a storage map and export as shown.' + #10 +
+    'H3	types	By file type' + #10 +
+    'IMG	types	By file type' + #10 +
+    'P	Size and file count by category (documents, images, video, audio, archives & backups, source code…) and by extension. Open a category to see its extensions; right-click to filter the tree by that ' +
+    'type.' + #10 +
+    'H3	ages	By file age' + #10 +
+    'P	Size by last-modified date (under 30 days, 1–6 months, 6–12 months, 1–2 years, 2–5 years, over 5 years) – for archiving plans or cleaning up old data. The "old file" threshold is set in th' +
+    'e report profile.' + #10 +
+    'H3	denied	Inaccessible' + #10 +
+    'P	Folders / files that could not be read during the scan (access denied, broken path, locked) with the reason. Many *Access denied* rows → scan again with **Run as administrator**.' + #10 +
+    'H2	findgrp	Find files' + #10 +
+    'H3	find	By conditions' + #10 +
+    'IMG	findq	Find files by conditions' + #10 +
+    'P	Searches the scan result (no extra disk reads): name / exclude name (`* ?` patterns), extension, containing folder, size, modified date, attributes (hidden, system, read-only, online-only…) – al' +
+    'l conditions must match.' + #10 +
+    'LI	10 built-in sets (Outlook .pst, large videos, files older than 1 year…); **Save** your own sets.' + #10 +
+    'LI	Type the short syntax directly, e.g. `ext=pst,ost; size>=1GB; age>=365` (same as the `--find` command-line option).' + #10 +
+    'LI	Right-click a result: open, show in Explorer, copy path, delete… Export PDF / HTML / CSV.' + #10 +
+    'H3	files	Largest files' + #10 +
+    'P	The 1,000 largest files in the scan result, sorted by size; same context menu as *By conditions*.' + #10 +
+    'H3	dup	Duplicates' + #10 +
+    'IMG	dup	Find duplicate files' + #10 +
+    'P	Finds files with **identical content** (byte for byte, regardless of name or date). Click **Find duplicates**.' + #10 +
+    'LI	Reads as little as possible: same size → hash of start / middle / end → full hash (xxHash64). A hash cache means later runs only hash changed files.' + #10 +
+    'LI	No false matches: hard links, online-only files (OneDrive not downloaded) and system files are skipped.' + #10 +
+    'LI	Files < 500 KB are skipped by default; filter by category. **Wasted space** = (copies − 1) × size, also per data group.' + #10 +
+    'LI	The **copy to keep** follows a rule (oldest, newest, shortest path, preferred folder); right-click › *Keep this copy* to choose manually.' + #10 +
+    'LI	Default is **report only**. **Process…** acts only on the ticked surplus copies, by level: move to a quarantine folder (undoable) · Recycle Bin · replace with a hard link · delete permanently.' +
+    ' Every level shows a warning and needs a tick; the heavy ones need you to type the number of files. Files are re-hashed right before processing – changed / locked files are skipped. Logs in `dup-log' +
+    '\`.' + #10 +
+    'H2	perm	Permissions' + #10 +
+    'IMG	perm	Permission matrix' + #10 +
+    'P	An **account × folder** matrix of NTFS permissions (read-only). Choose a depth and click **Build matrix**.' + #10 +
+    'LI	icacls codes: **F** Full control · **M** Modify · **RX** Read & execute · **R** Read · **W** Write; **`*`** = special permissions / partial Deny (click the cell for details); **✕** = denied. ' +
+    'Cells are coloured by the level where the permission is set.' + #10 +
+    'LI	**Query Active Directory**: expands groups into members (including nested groups) and reads names / departments. Untick to use local groups only.' + #10 +
+    'LI	On the matrix: **▸N** on a header = N more subfolders → double-click to go one level deeper; right-click a header to collapse a branch or exclude a folder; double-click a name / department cell' +
+    ' to edit it, then **Save names** (CSV mapping file).' + #10 +
+    'LI	**Sort & hide**: reorder accounts / folders (Alt+arrows), hide temporarily, show / hide the *Name*, *Department*, *Note* columns.' + #10 +
+    'LI	**Excluded (N)**: folders / accounts left out of the audit (e.g. a backup service account) – reports always state the scope.' + #10 +
+    'LI	**Exceptions & risks** view: broad groups with write access, permissions granted directly to users, Full control for normal accounts, orphaned SIDs, disabled accounts, Deny, inheritance turned off' +
+    '… with recommendations.' + #10 +
+    'LI	**Changes** view: compared with the previous audit (newly granted, revoked, new / removed accounts).' + #10 +
+    'LI	Permission **profiles** (*Profile* box, ⋯ button) remember depth, per-branch depth, names, scope, colours and view settings.' + #10 +
+    'LI	**Export…**: colour Excel (.xlsx), HTML, CSV – *as shown* or *full*, choose columns / accounts / folders, with preview. **Report details…** sets title, document number, recipient, classificat' +
+    'ion; **Unbranded report** removes tFolderAudit branding.' + #10 +
+    'LI	If the same root has been scanned for size, folder headers also show the size of each branch.' + #10 +
+    'H2	sec	Security' + #10 +
+    'IMG	security	Security tab' + #10 +
+    'P	A quick check runs from the scan result (no extra disk reads); **Deep check** reads more (in the background, some items need administrator rights). Select a group / row for its meaning and recommend' +
+    'ation. Findings are hints to investigate – false positives are possible.' + #10 +
+    'LI	**Ransomware** signs: extensions of known families, ransom-note files, many documents with the same odd extension added, many files modified within one hour.' + #10 +
+    'LI	**EFS encryption** (high if there is no recovery agent), **CLSID-disguised folders**, **alternate data streams (ADS)**, **owners** that are deleted accounts, **hidden** files / folders, over-long p' +
+    'aths, invalid names, links, compressed / sparse / cloud files.' + #10 +
+    'LI	**Access auditing (SACL)** (deep check, needs administrator): audit entries of the folders, compared with the computer''s *Audit File System* policy.' + #10 +
+    'LI	Export HTML / CSV.' + #10 +
+    'H2	vol	Volumes & shares' + #10 +
+    'IMG	volume	Volumes & shares tab' + #10 +
+    'P	Information about the drive / server holding the selected folder (for `\\server\share` the server is queried – needs administrator rights). Click **Check**.' + #10 +
+    'LI	**BitLocker**: status, algorithm, protectors – warns about unencrypted data drives or missing recovery passwords.' + #10 +
+    'LI	**Shadow Copy / VSS**: number of copies, oldest / newest. NTFS and FSRM **quotas**.' + #10 +
+    'LI	**Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.' + #10 +
+    'LI	**Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.' + #10 +
+    'H2	tools	Tools' + #10 +
+    'P	Four tools – the first three **change data**: always click **Dry run** to see the plan first, **Run…** asks again with a summary, every operation is logged to CSV and can be reverted with **Undo' +
+    '…**.' + #10 +
+    'H3	mk	Create folders' + #10 +
+    'IMG	mkdir	Create folders in bulk' + #10 +
+    'P	Builds whole folder trees from a **template** + a **list** (pasted from Excel, opened from CSV or taken from data groups).' + #10 +
+    'LI	One folder per template line, indentation = subfolder; variables `{ten}`, `{yyyy}`, `{t:00}`…; line suffixes `[loop: t = 1..12]`, `[if: store = yes]`, `[sort: column]`.' + #10 +
+    'LI	Preview: green = will be created · grey = exists · red = error. Only **creates** new folders – never touches files or permissions.' + #10 +
+    'LI	**Undo** the last run = remove the folders it created **if they are still empty**. Save templates for reuse (3 examples included).' + #10 +
+    'H3	copy	Copy & move' + #10 +
+    'IMG	copy	Copy & move' + #10 +
+    'P	Many sources → one destination: **Copy**, **Move** (copies everything before deleting the source) or **One-way sync (mirror)** (PRO).' + #10 +
+    'LI	Name conflicts: skip · overwrite if source is newer · if different · always overwrite · keep both. Filter files with the Find-files syntax, skip folders.' + #10 +
+    'LI	Keep NTFS permissions, SHA-256 verification (PRO), keep overwritten copies. On Windows robocopy is used when possible (multi-threaded).' + #10 +
+    'LI	Save jobs; selecting several jobs = a queue; **Schedule…** (PRO) creates a Task Scheduler task running the command-line edition.' + #10 +
+    'H3	org	Organize by rules' + #10 +
+    'IMG	organize	Organize files by rules' + #10 +
+    'P	**IF – AND / OR – THEN** rule sets for one or more folders (e.g. Downloads).' + #10 +
+    'LI	Conditions: name, extension, category, size, modified / created date, path, attributes. Actions: move / copy to a folder, rename, quarantine, Recycle Bin, leave as is. Destinations use patterns suc' +
+    'h as `{year} {month} {category}…`. Each file follows the first matching rule.' + #10 +
+    'LI	Built-in presets: sort by type, photos & videos by year/month, old files → Archive, old temp files → Recycle Bin.' + #10 +
+    'LI	Run manually (free), **Schedule…** or **Watch folders** (PRO – runs in the background from the system tray).' + #10 +
+    'H3	cmp	Compare folders' + #10 +
+    'IMG	cmp	Compare folders' + #10 +
+    'P	Compares **A ↔ B** (read-only) by name + size + modified date; by byte content or NTFS permissions (PRO); or verifies against a previously exported **SHA-256 manifest** (match / modified / missing' +
+    ' / new).' + #10 +
+    'LI	Filter by status, sort by column, export HTML / CSV.' + #10 +
+    'LI	**Copy missing…** opens *Copy & move* with exactly the items found only in A.' + #10 +
+    'H2	export	Export report' + #10 +
+    'IMG	export	Export report' + #10 +
+    'P	The **Export report** button (Ctrl+E) – a full report following the selected **report profile**: HTML, PDF (fonts embedded, no PDF printer needed), CSV.' + #10 +
+    'LI	Live **preview** on the right, updated as you change profile / options; *Open in browser* = the HTML version.' + #10 +
+    'LI	**Split by data group**: one report per group (or per group of groups) plus a summary, or a single file with several parts.' + #10 +
+    'LI	**Include permissions**, **Include size by owner**, **Include SHA-256 manifest** (PRO) – slow parts, read only when exporting.' + #10 +
+    'LI	The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO).' + #10 +
+    'H2	profiles	Report profile' + #10 +
+    'IMG	profiles	Report profiles' + #10 +
+    'P	Named report settings: *Detailed for IT*, *Executive summary*, *Cleanup & archiving*, *By department* + your own.' + #10 +
+    'LI	Choose report sections, tree depth, top N, old-file threshold, full-drive warning threshold, **scope** (everything / data groups only), data groups.' + #10 +
+    'LI	**Doc no., date…**: title, period, document number, recipient, classification, organisation, author, logo; patterns `{month}`, `{year}`…' + #10 +
+    'LI	**Layout…**: fonts, sizes, paper, margins, accent colour – with preview. **Unbranded report**: removes tFolderAudit branding.' + #10 +
+    'H2	settings	Settings' + #10 +
+    'IMG	settings	Settings' + #10 +
+    'P	The gear button (Ctrl+,) – every option on one page, applied immediately: tree & list display, storage map, units / decimals, context menu (compact / extended, Windows menu, "Scan with tFolderAudi' +
+    't" in Explorer), folders always skipped when scanning, automatic updates, **Email & alerts…** (PRO), experimental features (remote sources).' + #10 +
+    'LI	**Email & alerts…**: pick a server preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental): no SMTP password; click Save → the Microsoft sign-in page' +
+    ' opens, enter the code shown (needs your organization''s app Client ID).' + #10 +
+    'LI	**Remote sources** (experimental): SFTP on Windows uses `curl\curl.exe` bundled with the portable package – keep the `curl` folder next to `tFolderAudit.exe`.' + #10 +
+    'H2	pro	Activate Pro' + #10 +
+    'IMG	pro	Activate Pro' + #10 +
+    'P	**PRO** features have a 30-day trial; after that a key is needed – the free features keep working. Open **ⓘ › Activate Pro**.' + #10 +
+    'LI	**Short key** `TFA-XXXX-XXXX-XXXX-XXXX`: paste it and click **Activate** (needs Internet – the tinsoftware server counts computers).' + #10 +
+    'LI	Computers without Internet: paste the **long key** `TFA1-…` or **Open .lic file…** sent by tinsoftware.' + #10 +
+    'LI	**Copy machine ID** when you need a long key bound to one computer. **Remove key from this computer** frees its seat before moving to another computer.' + #10 +
+    'LI	Perpetual (use forever, updates until the update date) or annual plans.' + #10 +
+    'H2	keys	Keyboard shortcuts' + #10 +
+    'TR	Key	Action' + #10 +
+    'TR	F1	User guide – section for the current tab' + #10 +
+    'TR	F5 / Shift+F5	Rescan the whole root / rescan only the selected branch' + #10 +
+    'TR	Esc	Stop scanning' + #10 +
+    'TR	Enter	Open' + #10 +
+    'TR	Del / Shift+Del	Delete to Recycle Bin / delete permanently' + #10 +
+    'TR	Ctrl+C	Copy path' + #10 +
+    'TR	Ctrl+F · F3	Find in tree · next match' + #10 +
+    'TR	Alt+← / Alt+→ / Alt+↑	Back / forward / parent folder' + #10 +
+    'TR	Ctrl+E	Export full report' + #10 +
+    'TR	Ctrl+Shift+E	Export the current tab as shown' + #10 +
+    'TR	Ctrl+,	Settings' + #10 +
+    'TR	Menu / Shift+F10	Context menu' + #10 +
+    '/T' + #10 +
+    'H2	data	Data & privacy' + #10 +
+    'LI	The portable edition keeps settings, profiles, scan history and logs **next to the exe** (works from a USB drive); if the exe folder is not writable they go to `%APPDATA%\tinsoftware\tFolderAudit`.' +
+    ' The location is shown in **ⓘ**.' + #10 +
+    'LI	Scanning happens entirely on this computer – no file names, paths or reports are sent anywhere. Only the update check and online Pro activation contact a server (details in **ⓘ › Privacy**).' + #10;

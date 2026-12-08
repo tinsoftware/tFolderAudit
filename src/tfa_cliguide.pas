@@ -8,6 +8,8 @@ unit tfa_cliguide;
 interface
 
 function CliGuideHtml: string;
+{ bản khối cho cửa sổ hướng dẫn trong app (tfa_guideform) }
+function CliGuideDoc(Vi: Boolean): string;
 { ghi trang hướng dẫn ra file (F = '' → thư mục tạm trong thư mục cấu hình); trả về đường dẫn, '' nếu lỗi }
 function WriteCliGuide(const F: string): string;
 
@@ -24,6 +26,14 @@ begin
     Result := CLI_GUIDE_HTML_VI
   else
     Result := CLI_GUIDE_HTML_EN;
+end;
+
+function CliGuideDoc(Vi: Boolean): string;
+begin
+  if Vi then
+    Result := CLI_GUIDE_DOC_VI
+  else
+    Result := CLI_GUIDE_DOC_EN;
 end;
 
 function WriteCliGuide(const F: string): string;
