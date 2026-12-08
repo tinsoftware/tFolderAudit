@@ -228,6 +228,11 @@ hiển thị cây & danh sách, bản đồ dung lượng, đơn vị / số th�
 thêm "Quét bằng tFolderAudit" vào Explorer), thư mục luôn bỏ qua khi quét, tự cập nhật, **Email & cảnh báo…** (PRO),
 tính năng thử nghiệm (nguồn quét từ xa).
 
+- **Email & cảnh báo…**: chọn mẫu máy chủ (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm):
+  không cần mật khẩu SMTP, bấm Lưu → mở trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).
+- **Nguồn quét từ xa** (thử nghiệm): SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable – giữ nguyên thư mục `curl`
+  cạnh `tFolderAudit.exe`.
+
 ## Kích hoạt Pro {#pro}
 
 ![Kích hoạt Pro](pro)

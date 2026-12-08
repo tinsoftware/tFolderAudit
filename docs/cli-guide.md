@@ -200,6 +200,18 @@ email, reports are attached (above the size limit only the path is included). Ra
 in the subject. Environment variables override the settings (handy for Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`,
 `TFA_SMTP_SECURITY` (0 none · 1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.
 
+**Send via Microsoft 365 (Microsoft Graph – EXPERIMENTAL, needs `--experimental`):** no SMTP server / password – sign in
+once with a device code (`Mail.Send` permission); mail is sent from that account's mailbox. Requires the Client ID of an
+app registered in Microsoft Entra ID (delegated `Mail.Send`, *Allow public client flows* on). Graph messages are limited
+to 4 MB, so attachments are capped at 2 MB.
+
+```bat
+tFolderAudit-cli.exe --experimental --mail-login --client-id <Client ID> --tenant company.onmicrosoft.com
+tFolderAudit-cli.exe --experimental --mail-test --mail-to it@company.com
+rem back to SMTP
+tFolderAudit-cli.exe --mail-via smtp
+```
+
 ## 9. Remote sources – FTP / SFTP / OneDrive / SharePoint (EXPERIMENTAL)
 
 **Locked** by default. Enable for one run with `--experimental`, or permanently in **Settings › Experimental features**
@@ -225,7 +237,9 @@ tFolderAudit-cli.exe --experimental --scan "sftp://report@10.0.0.5/srv/data" --c
   `--client-id` (OneDrive / SharePoint). Delete: `--remote-delete <name>`.
 - OneDrive / SharePoint sign in with a **device code** in the GUI (*Sign in to Microsoft…* button in the connection dialog);
   requires the Client ID of an app registered in Microsoft Entra ID (a shared tinsoftware app will come later).
-- Windows: the `curl.exe` shipped with Windows has no SFTP – SFTP currently works only on Linux / NAS.
+- SFTP on Windows uses `curl\curl.exe` bundled in the portable package (libssh2 SSH library) – extract the whole `curl`
+  folder next to `tFolderAudit.exe`. Set the server key fingerprint `--hostkey SHA256:…` (get it with
+  `ssh-keyscan <host> | ssh-keygen -lf -` on a trusted machine); left blank, the server key is not verified.
 - Works in source sets: `--scan "\\fs01\Data|ftp://NAS01/data" --set-name "Everything" --experimental`.
 
 ## 10. Tools that change data – always do a dry run first

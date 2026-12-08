@@ -21,7 +21,7 @@ implementation
 
 uses
   Dialogs, Math, StrUtils, tfa_ui, tfa_i18n, tfa_mail, tfa_alerts, tfa_sources, tfa_pro, tfa_brand, tfa_sys, tfa_scan,
-  tfa_copy, tfa_cliguide, LCLIntf;
+  tfa_copy, tfa_cliguide, tfa_remote, Clipbrd, LCLIntf;
 
 { ================= Email & cảnh báo ================= }
 
@@ -35,7 +35,9 @@ type
     MmQuotas: TMemo;
     LblMsg: TLabel;
     FHadPass: Boolean;
+    FGraphIdx: Integer;   // mục "Microsoft 365 – Graph" trong Dịch vụ (-1 = chưa bật tính năng thử nghiệm)
     procedure PresetChange(Sender: TObject);
+    function GraphLogin: Boolean;
     procedure SaveClick(Sender: TObject);
     procedure TestClick(Sender: TObject);
     procedure CloseClick(Sender: TObject);
@@ -140,6 +142,12 @@ begin
   for i := 0 to High(MAIL_PRESETS) do
     if SameText(MAIL_PRESETS[i].Host, c.Host) then
       CbPreset.ItemIndex := i + 1;
+  // gửi qua Microsoft Graph (không cần SMTP AUTH – nhiều tenant Microsoft 365 đã tắt) – thử nghiệm
+  FGraphIdx := -1;
+  if RemoteEnabled or (c.Via = MAIL_VIA_GRAPH) then
+    FGraphIdx := CbPreset.Items.Add(_('Microsoft 365 – gửi qua Microsoft Graph (thử nghiệm)'));
+  if (c.Via = MAIL_VIA_GRAPH) and (FGraphIdx >= 0) then
+    CbPreset.ItemIndex := FGraphIdx;
   CbPreset.SetBounds(x0, y + S(20), cw, S(28));
   CbPreset.OnChange := @PresetChange;
   Inc(y, S(54));
@@ -243,6 +251,12 @@ procedure TMailForm.PresetChange(Sender: TObject);
 var
   k: Integer;
 begin
+  if (FGraphIdx >= 0) and (CbPreset.ItemIndex = FGraphIdx) then
+  begin
+    LblMsg.Font.Color := ClrMuted;
+    LblMsg.Caption := _('Graph: không dùng máy chủ SMTP / mật khẩu – bấm Lưu để đăng nhập Microsoft 365 bằng mã thiết bị (quyền Mail.Send).');
+    Exit;
+  end;
   k := CbPreset.ItemIndex - 1;
   if (k < 0) or (k > High(MAIL_PRESETS)) then
     Exit;
@@ -267,6 +281,10 @@ begin
   C.ToList := Trim(EdTo.Text);
   C.Prefix := Trim(EdPrefix.Text);
   C.MaxAttachMB := EnsureRange(StrToIntDef(EdMax.Text, 15), 0, 100);
+  if (FGraphIdx >= 0) and (CbPreset.ItemIndex = FGraphIdx) then
+    C.Via := MAIL_VIA_GRAPH
+  else
+    C.Via := MAIL_VIA_SMTP;
   A := LoadAlertCfg;
   A.DiskOn := ChkDisk.Checked;
   A.DiskPct := EnsureRange(StrToIntDef(EdDiskPct.Text, 90), 1, 100);
@@ -297,8 +315,77 @@ begin
     Exit;
   SaveMailCfg(c);
   SaveAlertCfg(a);
+  if (c.Via = MAIL_VIA_GRAPH) and (c.GRefresh = '') and not GraphLogin then
+    Exit;
   LblMsg.Font.Color := ClrOk;
   LblMsg.Caption := _('Đã lưu.') + ' ' + MailIniFile;
+end;
+
+{ đăng nhập Microsoft 365 để gửi thư qua Graph: Client ID ứng dụng (Microsoft Entra ID) → mã thiết bị → chờ người dùng đăng nhập }
+function TMailForm.GraphLogin: Boolean;
+var
+  c: TMailCfg;
+  cid, ten, code, url, dev, err: string;
+  iv, tries: Integer;
+  pend: Boolean;
+begin
+  Result := False;
+  c := LoadMailCfg;
+  cid := c.GClientId;
+  ten := c.GTenant;
+  if not InputQuery(AppName, _('Client ID ứng dụng (Microsoft Entra ID, quyền ủy quyền Mail.Send):'), cid) then
+    Exit;
+  if not InputQuery(AppName, _('Tenant (để trống = organizations):'), ten) then
+    Exit;
+  c.GClientId := Trim(cid);
+  c.GTenant := Trim(ten);
+  SaveMailCfg(c);
+  Screen.Cursor := crHourGlass;
+  try
+    if not MailGraphLoginStart(code, url, dev, iv, err) then
+    begin
+      LblMsg.Font.Color := ClrDanger;
+      LblMsg.Caption := err;
+      Exit;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  Clipboard.AsText := code;
+  OpenURL(url);
+  while True do
+  begin
+    if MessageDlg(AppName, Format(_('Mở %s (đã mở trong trình duyệt) và nhập mã: %s – mã đã chép vào bộ nhớ tạm. Đăng nhập xong thì bấm OK.'), [url, code]), mtInformation, [mbOK, mbCancel], 0) <> mrOK then
+    begin
+      LblMsg.Font.Color := ClrMuted;
+      LblMsg.Caption := _('Đã huỷ đăng nhập.');
+      Exit;
+    end;
+    for tries := 1 to 3 do
+    begin
+      Screen.Cursor := crHourGlass;
+      try
+        if MailGraphLoginPoll(dev, pend, err) then
+        begin
+          c := LoadMailCfg;
+          EdFrom.Text := c.From;
+          LblMsg.Font.Color := ClrOk;
+          LblMsg.Caption := _('Đã đăng nhập Microsoft 365 – gửi thư từ: ') + c.GAccount;
+          Exit(True);
+        end;
+      finally
+        Screen.Cursor := crDefault;
+      end;
+      if not pend then
+      begin
+        LblMsg.Font.Color := ClrDanger;
+        LblMsg.Caption := err;
+        Exit;
+      end;
+      Sleep(Max(iv, 2) * 1000);
+      Application.ProcessMessages;
+    end;
+  end;
 end;
 
 procedure TMailForm.TestClick(Sender: TObject);
@@ -311,6 +398,12 @@ begin
     Exit;
   SaveMailCfg(c);
   SaveAlertCfg(a);
+  if (c.Via = MAIL_VIA_GRAPH) and (c.GRefresh = '') then
+  begin
+    if not GraphLogin then
+      Exit;
+    c := LoadMailCfg;
+  end;
   LblMsg.Font.Color := ClrMuted;
   LblMsg.Caption := _('Đang gửi thư thử…');
   Application.ProcessMessages;

@@ -176,6 +176,9 @@ const
     '<p>Nút bánh răng (Ctrl+,) – mọi tuỳ chọn ở một bảng, đổi là áp dụng ngay: hiển thị cây &amp; danh sách, bản đồ dung lượng, đơn vị / số thập phân, menu ch' +
     'uột phải (gọn / mở rộng, menu Windows, thêm &quot;Quét bằng tFolderAudit&quot; vào Explorer), thư mục luôn bỏ qua khi quét, tự cập nhật, <b>Email &amp; cảnh báo…</b> (' +
     'PRO), tính năng thử nghiệm (nguồn quét từ xa).</p>' + #10 +
+    '<ul><li><b>Email &amp; cảnh báo…</b>: chọn mẫu máy chủ (Gmail, Microsoft 365, …) hoặc <b>Microsoft 365 – gửi qua Microsoft Graph</b> (thử nghiệm): không cần mật khẩu SMT' +
+    'P, bấm Lưu → mở trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).</li><li><b>Nguồn quét từ xa</b> (thử nghiệm): SFTP t' +
+    'rên Windows dùng <code class="s">curl\curl.exe</code> đi kèm gói portable – giữ nguyên thư mục <code class="s">curl</code> cạnh <code class="s">tFolderAudit.exe</code>.</li></ul>' + #10 +
     '<h2 id="pro">Kích hoạt Pro</h2>' + #10 +
     '<figure><img src="{IMG}pro.png" alt="Kích hoạt Pro" onerror="this.parentNode.remove()"><figcaption>Kích hoạt Pro</figcaption></figure>' + #10 +
     '<p>Tính năng <b>PRO</b> dùng thử 30 ngày; hết hạn thì cần mã – phần miễn phí vẫn dùng bình thường. Mở <b>ⓘ › Kích hoạt Pro</b>.</p>' + #10 +
@@ -356,6 +359,9 @@ const
     '<figure><img src="{IMG}settings.png" alt="Settings" onerror="this.parentNode.remove()"><figcaption>Settings</figcaption></figure>' + #10 +
     '<p>The gear button (Ctrl+,) – every option on one page, applied immediately: tree &amp; list display, storage map, units / decimals, context menu (compact / extended, Windows menu, &quot;Scan with t' +
     'FolderAudit&quot; in Explorer), folders always skipped when scanning, automatic updates, <b>Email &amp; alerts…</b> (PRO), experimental features (remote sources).</p>' + #10 +
+    '<ul><li><b>Email &amp; alerts…</b>: pick a server preset (Gmail, Microsoft 365, …) or <b>Microsoft 365 – send via Microsoft Graph</b> (experimental): no SMTP password; click Save → the Microso' +
+    'ft sign-in page opens, enter the code shown (needs your organization&#x27;s app Client ID).</li><li><b>Remote sources</b> (experimental): SFTP on Windows uses <code class="s">curl\curl.exe</code> bund' +
+    'led with the portable package – keep the <code class="s">curl</code> folder next to <code class="s">tFolderAudit.exe</code>.</li></ul>' + #10 +
     '<h2 id="pro">Activate Pro</h2>' + #10 +
     '<figure><img src="{IMG}pro.png" alt="Activate Pro" onerror="this.parentNode.remove()"><figcaption>Activate Pro</figcaption></figure>' + #10 +
     '<p><b>PRO</b> features have a 30-day trial; after that a key is needed – the free features keep working. Open <b>ⓘ › Activate Pro</b>.</p>' + #10 +

@@ -12,7 +12,7 @@ unit tfa_remote;
 interface
 
 uses
-  Classes, SysUtils, SyncObjs;
+  Classes, SysUtils, SyncObjs, tfa_mail;
 
 type
   TRemoteKind = (rkFtp, rkFtps, rkSftp, rkOneDrive, rkSharePoint);
@@ -57,6 +57,8 @@ const
   { ứng dụng Microsoft 365 dùng chung của tinsoftware – CHƯA đăng ký (để trống: chỉ dùng được Client ID riêng) }
   M365_SHARED_CLIENT_ID = '';
   M365_SCOPES = 'offline_access User.Read Files.Read.All Sites.Read.All';
+  { gửi email qua Microsoft Graph (Cài đặt › Email & cảnh báo › Microsoft 365) }
+  M365_MAIL_SCOPES = 'offline_access User.Read Mail.Send';
 
 { ---- khoá thử nghiệm ---- }
 { nguồn quét từ xa đã bật chưa: Cài đặt › Tính năng thử nghiệm · --experimental · TFA_EXPERIMENTAL=1 }
@@ -93,15 +95,25 @@ function TestRemote(const Uri: string; out Msg: string): Boolean;
 function M365ClientId(const P: TRemoteProfile): string;
 { bước 1: lấy mã – người dùng mở VerifyUrl, nhập UserCode }
 function M365DeviceStart(const P: TRemoteProfile; out UserCode, VerifyUrl, DeviceCode: string; out Interval: Integer;
-  out Err: string): Boolean;
+  out Err: string; const Scope: string = ''): Boolean;
 { bước 2: hỏi lại; True = đã đăng nhập (lưu mã làm mới vào kết nối); Pending = người dùng chưa xong }
 function M365DevicePoll(var P: TRemoteProfile; const DeviceCode: string; out Pending: Boolean; out Err: string): Boolean;
+{ mã truy cập từ mã làm mới (P.Refresh đổi khi Microsoft cấp mã làm mới mới – người gọi tự lưu) }
+function M365AccessToken(var P: TRemoteProfile; const Scope: string; out Access, Err: string): Boolean;
+{ gọi Microsoft Graph: Method GET/POST, BodyFile = file nội dung ('' = không có), trả về mã HTTP + nội dung }
+function GraphCall(const Access, Method, Url, ContentType, BodyFile: string; out Status: Integer; out Body, Err: string): Boolean;
+
+{ Email qua Microsoft 365 (Graph): đăng nhập mã thiết bị bằng tenant / Client ID trong mail.ini; xong thì lưu mã làm mới
+  + hộp thư vào mail.ini. Gửi: thư MIME (base64) → POST /me/sendMail. }
+function MailGraphLoginStart(out UserCode, VerifyUrl, DeviceCode: string; out Interval: Integer; out Err: string): Boolean;
+function MailGraphLoginPoll(const DeviceCode: string; out Pending: Boolean; out Err: string): Boolean;
+function SendViaGraph(const C: TMailCfg; const Mime: string; out Err: string): Boolean;
 
 implementation
 
 uses
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
-  IniFiles, DateUtils, StrUtils, Math, fpjson, jsonparser, tfa_profiles, tfa_mail, tfa_i18n;
+  IniFiles, DateUtils, StrUtils, Math, base64, fpjson, jsonparser, tfa_profiles, tfa_i18n, tfa_sys;
 
 var
   GSession: Boolean = False;
@@ -426,24 +438,44 @@ begin
 end;
 
 var
-  GCurlProto: string = '';
+  GCurlProto: array[Boolean] of string = ('', '');
 
-{ curl trên máy này hỗ trợ giao thức không (Windows: curl.exe của hệ thống không có SFTP) }
-function CurlHas(const Proto: string): Boolean;
+{ curl đóng kèm gói portable (curl\curl.exe – bản chính thức curl.se, có sẵn thư viện SSH libssh2) – dùng cho SFTP vì
+  curl.exe của Windows không có SFTP. Không có thì dùng curl của hệ thống. }
+function BundledCurl: string;
+begin
+  Result := ExeDir + 'curl' + PathDelim + 'curl' {$IFDEF WINDOWS} + '.exe' {$ENDIF};
+  if not FileExists(Result) then
+    Result := '';
+end;
+
+{ curl trên máy này hỗ trợ giao thức không (Bundled = bản đóng kèm) }
+function CurlHasIn(const Exe: string; Bundled: Boolean; const Proto: string): Boolean;
 var
   o: string;
   c: Integer;
 begin
-  if CurlExe = '' then
+  if Exe = '' then
     Exit(False);
-  if GCurlProto = '' then
+  if GCurlProto[Bundled] = '' then
   begin
-    if RunCapture(CurlExe, ['-V'], o, c) then
-      GCurlProto := ' ' + LowerCase(Copy(o, Pos('Protocols:', o) + 10, MaxInt)) + ' '
+    if RunCapture(Exe, ['-V'], o, c) then
+      GCurlProto[Bundled] := ' ' + LowerCase(Copy(o, Pos('Protocols:', o) + 10, MaxInt)) + ' '
     else
-      GCurlProto := ' ';
+      GCurlProto[Bundled] := ' ';
   end;
-  Result := Pos(' ' + LowerCase(Proto) + ' ', StringReplace(GCurlProto, #10, ' ', [rfReplaceAll])) > 0;
+  Result := Pos(' ' + LowerCase(Proto) + ' ', StringReplace(GCurlProto[Bundled], #10, ' ', [rfReplaceAll])) > 0;
+end;
+
+{ curl dùng cho SFTP: bản đóng kèm nếu có SFTP, rồi curl của hệ thống; '' = không có curl nào hỗ trợ SFTP }
+function SftpCurlExe: string;
+begin
+  Result := BundledCurl;
+  if (Result <> '') and CurlHasIn(Result, True, 'sftp') then
+    Exit;
+  Result := CurlExe;
+  if not CurlHasIn(Result, False, 'sftp') then
+    Result := '';
 end;
 
 { ================= FTP / FTPS / SFTP qua curl ================= }
@@ -452,6 +484,7 @@ type
   TCurlLister = class(TRemoteLister)
   private
     FCfg: string;     // file cấu hình curl (tài khoản) – xoá khi huỷ
+    FExe: string;     // curl chạy (SFTP: bản đóng kèm có libssh2)
     FUrlBase: string; // ftp://máy:cổng/
   public
     constructor Create(const P: TRemoteProfile; const ABase: string);
@@ -557,6 +590,17 @@ begin
   Result := (E.Name <> '') and (E.Name <> '.') and (E.Name <> '..');
 end;
 
+{ vân tay khoá SSH như ssh-keygen -lf / ssh-keyscan in ra ("SHA256:abc…" không có "=") → dạng curl --hostpubsha256
+  (base64 đủ "=") }
+function NormHostKey(const S: string): string;
+begin
+  Result := Trim(S);
+  if SameText(Copy(Result, 1, 7), 'SHA256:') then
+    Delete(Result, 1, 7);
+  while (Result <> '') and (Length(Result) mod 4 <> 0) do
+    Result := Result + '=';
+end;
+
 constructor TCurlLister.Create(const P: TRemoteProfile; const ABase: string);
 var
   sl: TStringList;
@@ -568,9 +612,15 @@ begin
   else
     port := '';
   if P.Kind = rkSftp then
-    FUrlBase := 'sftp://' + P.Host + port + '/'
+  begin
+    FUrlBase := 'sftp://' + P.Host + port + '/';
+    FExe := SftpCurlExe;
+  end
   else
+  begin
     FUrlBase := 'ftp://' + P.Host + port + '/';
+    FExe := CurlExe;
+  end;
   sl := TStringList.Create;
   try
     sl.Add('silent');
@@ -587,7 +637,7 @@ begin
     end;
     if P.Kind = rkSftp then
       if P.HostKey <> '' then
-        sl.Add('hostpubsha256 = ' + CurlQuote(P.HostKey))
+        sl.Add('hostpubsha256 = ' + CurlQuote(NormHostKey(P.HostKey)))
       else
         sl.Add('insecure');
     FCfg := TmpFile('.curl');
@@ -618,7 +668,7 @@ begin
   url := FUrlBase + UrlPath(path);
   if (path <> '') then
     url := url + '/';
-  if not RunCapture(CurlExe, ['-K', FCfg, url], o, code) then
+  if not RunCapture(FExe, ['-K', FCfg, url], o, code) then
   begin
     Err := _('Không chạy được curl: ') + o;
     Exit(False);
@@ -661,8 +711,20 @@ type
     function List(const Rel: string; out E: TRemoteEntries; out Denied: Boolean; out Err: string): Boolean; override;
   end;
 
-const
-  GRAPH = 'https://graph.microsoft.com/v1.0';
+{ địa chỉ Microsoft Graph / máy chủ đăng nhập – biến môi trường TFA_GRAPH_URL / TFA_LOGIN_URL để kiểm thử với máy chủ giả lập }
+function GRAPH: string;
+begin
+  Result := SysUtils.GetEnvironmentVariable('TFA_GRAPH_URL');
+  if Result = '' then
+    Result := 'https://graph.microsoft.com/v1.0';
+end;
+
+function LOGIN_MS: string;
+begin
+  Result := SysUtils.GetEnvironmentVariable('TFA_LOGIN_URL');
+  if Result = '' then
+    Result := 'https://login.microsoftonline.com/';
+end;
 
 function M365ClientId(const P: TRemoteProfile): string;
 begin
@@ -748,7 +810,7 @@ begin
 end;
 
 function M365DeviceStart(const P: TRemoteProfile; out UserCode, VerifyUrl, DeviceCode: string; out Interval: Integer;
-  out Err: string): Boolean;
+  out Err: string; const Scope: string): Boolean;
 var
   body: string;
   o: TJSONObject;
@@ -766,8 +828,8 @@ begin
       Err := _('Chưa nhập Client ID.');
     Exit;
   end;
-  if not PostForm('https://login.microsoftonline.com/' + TenantOf(P) + '/oauth2/v2.0/devicecode',
-    ['client_id=' + M365ClientId(P), 'scope=' + M365_SCOPES], body, Err) then
+  if not PostForm(LOGIN_MS + TenantOf(P) + '/oauth2/v2.0/devicecode',
+    ['client_id=' + M365ClientId(P), 'scope=' + IfThen(Scope <> '', Scope, M365_SCOPES)], body, Err) then
     Exit;
   o := ParseObj(body);
   if o = nil then
@@ -795,7 +857,7 @@ var
 begin
   Result := False;
   Pending := False;
-  if not PostForm('https://login.microsoftonline.com/' + TenantOf(P) + '/oauth2/v2.0/token',
+  if not PostForm(LOGIN_MS + TenantOf(P) + '/oauth2/v2.0/token',
     ['grant_type=urn:ietf:params:oauth:grant-type:device_code', 'client_id=' + M365ClientId(P),
      'device_code=' + DeviceCode], body, Err) then
     Exit;
@@ -823,6 +885,185 @@ begin
       SaveRemoteProfile(P);
   finally
     o.Free;
+  end;
+end;
+
+function M365AccessToken(var P: TRemoteProfile; const Scope: string; out Access, Err: string): Boolean;
+var
+  body: string;
+  o: TJSONObject;
+begin
+  Result := False;
+  Access := '';
+  if P.Refresh = '' then
+  begin
+    Err := _('Chưa đăng nhập Microsoft 365.');
+    Exit;
+  end;
+  if not PostForm(LOGIN_MS + TenantOf(P) + '/oauth2/v2.0/token',
+    ['grant_type=refresh_token', 'client_id=' + M365ClientId(P), 'refresh_token=' + P.Refresh, 'scope=' + Scope], body, Err) then
+    Exit;
+  o := ParseObj(body);
+  if o = nil then
+  begin
+    Err := Trim(body);
+    Exit;
+  end;
+  try
+    Access := JStr(o, 'access_token');
+    if Access = '' then
+    begin
+      Err := JStr(o, 'error_description');
+      Exit;
+    end;
+    if JStr(o, 'refresh_token') <> '' then
+      P.Refresh := JStr(o, 'refresh_token');
+    Result := True;
+  finally
+    o.Free;
+  end;
+end;
+
+function GraphCall(const Access, Method, Url, ContentType, BodyFile: string; out Status: Integer; out Body, Err: string): Boolean;
+var
+  sl: TStringList;
+  f, o: string;
+  code, k: Integer;
+begin
+  Result := False;
+  Status := 0;
+  Body := '';
+  Err := '';
+  if CurlExe = '' then
+  begin
+    Err := _('Không tìm thấy curl.');
+    Exit;
+  end;
+  sl := TStringList.Create;
+  f := TmpFile('.curl');
+  try
+    sl.Add('silent');
+    sl.Add('show-error');
+    sl.Add('connect-timeout = 20');
+    sl.Add('max-time = 300');
+    sl.Add('request = ' + Method);
+    sl.Add('header = ' + CurlQuote('Authorization: Bearer ' + Access));
+    if ContentType <> '' then
+      sl.Add('header = ' + CurlQuote('Content-Type: ' + ContentType));
+    if BodyFile <> '' then
+      sl.Add('data-binary = ' + CurlQuote('@' + BodyFile));
+    sl.Add('write-out = "\n%{http_code}"');
+    sl.Add('url = ' + CurlQuote(Url));
+    WriteSecretFile(f, sl);
+    if not RunCapture(CurlExe, ['-K', f], o, code) then
+      Err := _('Không chạy được curl: ') + o
+    else if code <> 0 then
+      Err := Format(_('curl báo lỗi %d: %s'), [code, Trim(o)])
+    else
+    begin
+      k := RPos(#10, o);
+      Status := StrToIntDef(Trim(Copy(o, k + 1, MaxInt)), 0);
+      Body := Copy(o, 1, k - 1);
+      Result := True;
+    end;
+  finally
+    SysUtils.DeleteFile(f);
+    sl.Free;
+  end;
+end;
+
+function MailGraphProfile(const C: TMailCfg): TRemoteProfile;
+begin
+  Result := DefaultRemoteProfile(rkOneDrive);
+  Result.Tenant := C.GTenant;
+  Result.ClientId := C.GClientId;
+  Result.AuthMode := IfThen(Trim(C.GClientId) <> '', 1, 0);
+  Result.Refresh := C.GRefresh;
+end;
+
+function MailGraphLoginStart(out UserCode, VerifyUrl, DeviceCode: string; out Interval: Integer; out Err: string): Boolean;
+begin
+  Result := M365DeviceStart(MailGraphProfile(LoadMailCfg), UserCode, VerifyUrl, DeviceCode, Interval, Err, M365_MAIL_SCOPES);
+end;
+
+function MailGraphLoginPoll(const DeviceCode: string; out Pending: Boolean; out Err: string): Boolean;
+var
+  c: TMailCfg;
+  p: TRemoteProfile;
+  tok, body, f: string;
+  st: Integer;
+  o: TJSONObject;
+begin
+  c := LoadMailCfg;
+  p := MailGraphProfile(c);
+  Result := M365DevicePoll(p, DeviceCode, Pending, Err);
+  if not Result then
+    Exit;
+  c.GRefresh := p.Refresh;
+  c.Via := MAIL_VIA_GRAPH;
+  // hộp thư đã đăng nhập = địa chỉ gửi
+  if M365AccessToken(p, M365_MAIL_SCOPES, tok, f) and GraphCall(tok, 'GET', GRAPH + '/me?$select=mail,userPrincipalName', '', '', st, body, f)
+    and (st = 200) then
+  begin
+    o := ParseObj(body);
+    if o <> nil then
+    try
+      c.GAccount := JStr(o, 'mail');
+      if c.GAccount = '' then
+        c.GAccount := JStr(o, 'userPrincipalName');
+    finally
+      o.Free;
+    end;
+    c.GRefresh := p.Refresh;
+  end;
+  if c.GAccount <> '' then
+    c.From := c.GAccount;
+  SaveMailCfg(c);
+end;
+
+function SendViaGraph(const C: TMailCfg; const Mime: string; out Err: string): Boolean;
+var
+  p: TRemoteProfile;
+  c2: TMailCfg;
+  tok, body, f, b64: string;
+  st: Integer;
+  fs: TFileStream;
+begin
+  Result := False;
+  p := MailGraphProfile(C);
+  if not M365AccessToken(p, M365_MAIL_SCOPES, tok, Err) then
+  begin
+    Err := _('Microsoft 365: ') + Err;
+    Exit;
+  end;
+  // Microsoft có thể cấp mã làm mới mới – lưu lại để lần sau không phải đăng nhập lại
+  if p.Refresh <> C.GRefresh then
+  begin
+    c2 := LoadMailCfg;
+    c2.GRefresh := p.Refresh;
+    SaveMailCfg(c2);
+  end;
+  b64 := EncodeStringBase64(Mime);
+  if Length(b64) > 4000000 then
+  begin
+    Err := _('Thư quá lớn để gửi qua Microsoft Graph (tối đa 4 MB) – giảm "Đính kèm tối đa".');
+    Exit;
+  end;
+  f := TmpFile('.b64');
+  try
+    fs := TFileStream.Create(f, fmCreate);
+    try
+      fs.WriteBuffer(b64[1], Length(b64));
+    finally
+      fs.Free;
+    end;
+    if not GraphCall(tok, 'POST', GRAPH + '/me/sendMail', 'text/plain', f, st, body, Err) then
+      Exit;
+    if st = 202 then
+      Exit(True);
+    Err := Format(_('Microsoft Graph trả về %d: %s'), [st, Trim(body)]);
+  finally
+    SysUtils.DeleteFile(f);
   end;
 end;
 
@@ -855,7 +1096,7 @@ begin
       Err := _('Chưa đăng nhập Microsoft 365 – bấm Đăng nhập Microsoft… ở kết nối này.');
       Exit;
     end;
-    if not PostForm('https://login.microsoftonline.com/' + TenantOf(FProf) + '/oauth2/v2.0/token',
+    if not PostForm(LOGIN_MS + TenantOf(FProf) + '/oauth2/v2.0/token',
       ['grant_type=refresh_token', 'client_id=' + M365ClientId(FProf), 'refresh_token=' + FProf.Refresh,
        'scope=' + M365_SCOPES], body, Err) then
       Exit;
@@ -1176,14 +1417,14 @@ begin
   end
   else
   begin
-    if CurlExe = '' then
+    if (p.Kind = rkSftp) and (SftpCurlExe = '') then
     begin
-      Err := _('Không tìm thấy curl.');
+      Err := _('Không có curl hỗ trợ SFTP: gói portable có sẵn curl\curl.exe (thư viện SSH libssh2) – hãy giải nén đủ cả thư mục curl cạnh tFolderAudit.exe.');
       Exit;
     end;
-    if (p.Kind = rkSftp) and not CurlHas('sftp') then
+    if (p.Kind <> rkSftp) and (CurlExe = '') then
     begin
-      Err := _('curl trên máy này không hỗ trợ SFTP (curl.exe của Windows không có) – bản chính thức sẽ dùng thư viện SSH riêng.');
+      Err := _('Không tìm thấy curl.');
       Exit;
     end;
     L := TCurlLister.Create(p, path);

@@ -359,8 +359,10 @@ Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính 
 - **Nguồn quét từ xa – FTP / FTPS / SFTP, OneDrive / SharePoint (BẢN THỬ NGHIỆM, khoá mặc định)**: nút **Nguồn quét ▾ ›
   FTP / SFTP · OneDrive / SharePoint…** để lưu kết nối; bật ở **Cài đặt › Tính năng thử nghiệm**. Quét bằng đường dẫn
   `ftp://<kết nối>/<thư mục>` (cũng dùng được trong bộ nguồn quét). Chỉ đọc danh sách thư mục & file – không tải nội dung,
-  không sửa gì trên máy chủ. OneDrive / SharePoint (PRO) đăng nhập bằng mã thiết bị, hiện cần Client ID riêng (Microsoft
-  Entra ID) và chưa thử với tài khoản thật.
+  không sửa gì trên máy chủ. SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable (thư viện SSH libssh2). Bản máy chủ:
+  thêm kết nối ở trang Cài đặt, công việc quét dùng đường dẫn `sftp://<kết nối>/…`. OneDrive / SharePoint (PRO) đăng nhập
+  bằng mã thiết bị, hiện cần Client ID riêng (Microsoft Entra ID) và chưa thử với tài khoản thật. Email có thể gửi qua
+  **Microsoft 365 (Microsoft Graph, thử nghiệm)** – không cần mật khẩu SMTP.
 
 ## Hướng dẫn sử dụng
 
@@ -410,6 +412,7 @@ Nguồn từ xa (thử nghiệm): `--experimental --scan ftp://<kết nối>/<th
 nút ⓘ › Hướng dẫn dòng lệnh, hoặc `tFolderAudit-cli.exe --guide [file.html]`; gói portable có sẵn `Huong-dan-dong-lenh.html` (tiếng Việt) và `CLI-guide.html` (tiếng Anh – app tự chọn theo ngôn ngữ giao diện; nguồn `docs/cli-guide.md`).
 Nhiều nguồn (PRO): `--sources <bộ nguồn>` · `--scan "<nguồn 1>|<nguồn 2>" --set-name <tên>` (mặc định báo cáo tổng + mỗi nguồn;
 `--split none` = chỉ tổng). Cảnh báo & email (PRO): `--alerts` · `--mail always|alert|never` `--mail-to <địa chỉ;…>` · `--mail-test`
+· Microsoft 365 (thử nghiệm): `--experimental --mail-login --client-id <id> [--tenant <tenant>]` · `--mail-via smtp|graph`
 · biến môi trường `TFA_SMTP_HOST/PORT/SECURITY/USER/PASSWORD/FROM/TO` ghi đè cấu hình (Docker).
 Tách theo nhóm dữ liệu: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
@@ -512,9 +515,11 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_organize.pas`, `tfa_orgpanel.pas` | Sắp xếp file theo quy tắc: điều kiện / hành động, kế hoạch, chạy + nhật ký & hoàn tác, bộ quy tắc `organize.ini`, mẫu dựng sẵn, theo dõi thư mục (luồng nền) – lõi dùng chung (GUI + `--organize`); thẻ Công cụ › Sắp xếp theo quy tắc, khay hệ thống |
 | `src/tfa_cmpdir.pas`, `tfa_cmppanel.pas` | So sánh thư mục A ↔ B / theo danh mục (tên, dung lượng, ngày, nội dung, quyền NTFS) · báo cáo HTML / CSV – lõi dùng chung; thẻ Công cụ › So sánh thư mục |
 | `src/tfa_sources.pas` | Bộ nguồn quét (`sources.ini`), tên ngắn từng nguồn, nhóm dữ liệu theo nguồn – quét nhiều nguồn thành một cây |
-| `src/tfa_mail.pas`, `tfa_alerts.pas`, `tfa_mailform.pas` | Gửi email SMTP (curl / PowerShell, MIME, mật khẩu DPAPI) · ngưỡng cảnh báo & soạn thư sau khi quét (`mail.ini`) · hộp thoại Email & cảnh báo, Bộ nguồn quét, Lịch quét & gửi báo cáo |
+| `src/tfa_mail.pas`, `tfa_alerts.pas`, `tfa_mailform.pas` | Gửi email SMTP (curl / PowerShell, MIME, mật khẩu DPAPI) hoặc Microsoft Graph (thử nghiệm) · ngưỡng cảnh báo & soạn thư sau khi quét (`mail.ini`) · hộp thoại Email & cảnh báo, Bộ nguồn quét, Lịch quét & gửi báo cáo |
 | `src/tfa_license.pas`, `tfa_ed25519.pas`, `tfa_proform.pas` | Kích hoạt Pro: mã ký số Ed25519 (xác minh offline), kích hoạt online, dùng thử 30 ngày · hộp thoại Kích hoạt Pro |
 | `scripts/license/tfa_license.py` | Công cụ cấp mã (chỉ chạy ở máy tinsoftware – cần khoá bí mật) |
+| `curl\` (trong gói portable) | curl bản chính thức curl.se (win64, libssh2) – chỉ dùng cho nguồn quét SFTP; kèm giấy phép |
+| `scripts/test_ftpd.py`, `test_sftpd.py`, `test_m365.py` | Máy chủ thử cho CI: FTP, SFTP (paramiko), Microsoft 365 giả lập (đăng nhập mã thiết bị + gửi thư Graph) |
 | `src/tfa_remote.pas`, `tfa_remoteform.pas` | Nguồn quét từ xa (thử nghiệm): kết nối `remote.ini`, đọc danh sách FTP / FTPS / SFTP qua curl, Microsoft Graph (OneDrive / SharePoint, mã thiết bị), khoá thử nghiệm · hộp thoại kết nối |
 | `src/tfa_cliguide.pas`, `tfa_cliguide.inc`, `scripts/gen_cliguide.py` | Hướng dẫn dòng lệnh nhúng trong app (sinh từ `docs/huong-dan-dong-lenh.md`, `docs/cli-guide.md`) |
 | `src/tfa_userguide.pas`, `tfa_userguide.inc` | Hướng dẫn sử dụng giao diện (F1) – sinh từ `docs/huong-dan-su-dung.md`, `docs/user-guide.md`; ảnh ở `guide\<vi\|en>\` cạnh exe |

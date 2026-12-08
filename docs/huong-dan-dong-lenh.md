@@ -199,6 +199,18 @@ tFolderAudit-cli.exe --scan "\\fs01\Data" --alerts
 Biến môi trường ghi đè cấu hình (tiện cho Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`, `TFA_SMTP_SECURITY` (0 không mã hoá ·
 1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.
 
+**Gửi qua Microsoft 365 (Microsoft Graph – BẢN THỬ NGHIỆM, cần `--experimental`):** không cần máy chủ SMTP / mật khẩu – đăng
+nhập một lần bằng mã thiết bị (quyền `Mail.Send`), thư gửi từ hộp thư của tài khoản đó. Cần Client ID ứng dụng đăng ký trong
+Microsoft Entra ID (quyền ủy quyền `Mail.Send`, bật *Allow public client flows*). Thư qua Graph tối đa 4 MB nên đính kèm
+giới hạn 2 MB.
+
+```bat
+tFolderAudit-cli.exe --experimental --mail-login --client-id <Client ID> --tenant congty.onmicrosoft.com
+tFolderAudit-cli.exe --experimental --mail-test --mail-to it@congty.vn
+rem quay lại SMTP
+tFolderAudit-cli.exe --mail-via smtp
+```
+
 ## 9. Nguồn quét từ xa – FTP / SFTP / OneDrive / SharePoint (BẢN THỬ NGHIỆM)
 
 Đang **khoá** mặc định. Bật cho một lần chạy bằng `--experimental`, hoặc bật hẳn ở **Cài đặt › Tính năng thử nghiệm**
@@ -224,7 +236,9 @@ tFolderAudit-cli.exe --experimental --scan "sftp://baocao@10.0.0.5/srv/data" --c
   `--client-id` (OneDrive / SharePoint). Xoá: `--remote-delete <tên>`.
 - OneDrive / SharePoint đăng nhập bằng **mã thiết bị** trong giao diện (nút *Đăng nhập Microsoft…* ở hộp thoại kết nối);
   cần Client ID ứng dụng đăng ký trong Microsoft Entra ID (ứng dụng dùng chung của tinsoftware sẽ có sau).
-- Windows: `curl.exe` đi kèm Windows không có SFTP – SFTP hiện chỉ chạy trên Linux / NAS.
+- SFTP trên Windows dùng `curl\curl.exe` có sẵn trong gói portable (thư viện SSH libssh2) – giải nén đủ cả thư mục `curl`
+  cạnh `tFolderAudit.exe`. Nên ghi vân tay khoá máy chủ `--hostkey SHA256:…` (lấy bằng
+  `ssh-keyscan <máy> | ssh-keygen -lf -` trên máy tin cậy); để trống thì không kiểm tra khoá máy chủ.
 - Dùng được trong bộ nguồn quét: `--scan "\\fs01\Data|ftp://NAS01/data" --set-name "Tất cả" --experimental`.
 
 ## 10. Công cụ thay đổi dữ liệu – luôn chạy thử trước

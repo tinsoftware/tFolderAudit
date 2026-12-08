@@ -19,6 +19,8 @@ const
   MAIL_SEC_NONE = 0;
   MAIL_SEC_STARTTLS = 1;
   MAIL_SEC_SSL = 2;
+  MAIL_VIA_SMTP = 0;
+  MAIL_VIA_GRAPH = 1;   // Microsoft 365 qua Microsoft Graph (đăng nhập mã thiết bị, quyền Mail.Send) – thử nghiệm
 
 type
   TMailCfg = record
@@ -30,6 +32,10 @@ type
     ToList: string;        // ngăn cách ; hoặc ,
     Prefix: string;        // tiền tố tiêu đề, VD [tFolderAudit]
     MaxAttachMB: Integer;  // tổng đính kèm vượt mức này thì chỉ ghi đường dẫn
+    Via: Integer;          // MAIL_VIA_*
+    GTenant, GClientId: string;  // Microsoft Graph: tenant (trống = organizations), Client ID ứng dụng Entra ID
+    GRefresh: string;      // mã làm mới (đã giải mã)
+    GAccount: string;      // hộp thư đã đăng nhập (gửi từ địa chỉ này)
   end;
 
   TMailPreset = record
@@ -72,7 +78,7 @@ implementation
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
-  IniFiles, base64, Process, DateUtils, tfa_profiles, tfa_brand, tfa_i18n;
+  IniFiles, base64, Process, DateUtils, Math, tfa_profiles, tfa_brand, tfa_i18n, tfa_remote;
 
 function DefaultMailCfg: TMailCfg;
 begin
@@ -210,6 +216,11 @@ begin
       Result.ToList := ini.ReadString('smtp', 'to', '');
       Result.Prefix := ini.ReadString('smtp', 'prefix', Result.Prefix);
       Result.MaxAttachMB := ini.ReadInteger('smtp', 'maxattachmb', Result.MaxAttachMB);
+      Result.Via := ini.ReadInteger('smtp', 'via', MAIL_VIA_SMTP);
+      Result.GTenant := ini.ReadString('graph', 'tenant', '');
+      Result.GClientId := ini.ReadString('graph', 'clientid', '');
+      Result.GRefresh := UnprotectSecret(ini.ReadString('graph', 'refresh', ''));
+      Result.GAccount := ini.ReadString('graph', 'account', '');
     finally
       ini.Free;
     end;
@@ -235,6 +246,8 @@ begin
   if e <> '' then Result.From := e;
   e := SysUtils.GetEnvironmentVariable('TFA_SMTP_TO');
   if e <> '' then Result.ToList := e;
+  if (Result.Via = MAIL_VIA_GRAPH) and (Result.GAccount <> '') then
+    Result.From := Result.GAccount;
   if Result.From = '' then
     Result.From := Result.User;
 end;
@@ -256,6 +269,11 @@ begin
     ini.WriteString('smtp', 'to', C.ToList);
     ini.WriteString('smtp', 'prefix', C.Prefix);
     ini.WriteInteger('smtp', 'maxattachmb', C.MaxAttachMB);
+    ini.WriteInteger('smtp', 'via', C.Via);
+    ini.WriteString('graph', 'tenant', C.GTenant);
+    ini.WriteString('graph', 'clientid', C.GClientId);
+    ini.WriteString('graph', 'refresh', ProtectSecret(C.GRefresh));
+    ini.WriteString('graph', 'account', C.GAccount);
     ini.UpdateFile;
   finally
     ini.Free;
@@ -286,6 +304,16 @@ begin
   if SysUtils.GetEnvironmentVariable('TFA_MAIL_DROP') <> '' then
   begin
     if Length(SplitAddrs(C.ToList)) = 0 then
+      Result := _('Chưa có người nhận.');
+    Exit;
+  end;
+  if C.Via = MAIL_VIA_GRAPH then
+  begin
+    if not RemoteEnabled then
+      Result := _('Gửi qua Microsoft 365 (Graph) là tính năng thử nghiệm – bật ở Cài đặt › Tính năng thử nghiệm (dòng lệnh: --experimental).')
+    else if C.GRefresh = '' then
+      Result := _('Chưa đăng nhập Microsoft 365 để gửi thư (Email & cảnh báo › Đăng nhập Microsoft…; dòng lệnh: --mail-login).')
+    else if Length(SplitAddrs(C.ToList)) = 0 then
       Result := _('Chưa có người nhận.');
     Exit;
   end;
@@ -657,7 +685,7 @@ var
   mime, drop, f, subj: string;
   total: Int64;
   att: array of string;
-  i: Integer;
+  i, maxmb: Integer;
   txt, htm: string;
 begin
   Result := False;
@@ -676,11 +704,15 @@ begin
     end;
   txt := TextBody;
   htm := HtmlBody;
-  if (C.MaxAttachMB > 0) and (total > Int64(C.MaxAttachMB) * 1024 * 1024) then
+  // Microsoft Graph nhận cả thư tối đa 4 MB (sau mã hoá base64) → đính kèm tối đa 2 MB
+  maxmb := C.MaxAttachMB;
+  if C.Via = MAIL_VIA_GRAPH then
+    maxmb := IfThen(maxmb > 0, Min(maxmb, 2), 2);
+  if (maxmb > 0) and (total > Int64(maxmb) * 1024 * 1024) then
   begin
-    txt := txt + LineEnding + LineEnding + Format(_('Báo cáo lớn hơn %d MB nên không đính kèm – xem tại:'), [C.MaxAttachMB]) + LineEnding;
+    txt := txt + LineEnding + LineEnding + Format(_('Báo cáo lớn hơn %d MB nên không đính kèm – xem tại:'), [maxmb]) + LineEnding;
     if htm <> '' then
-      htm := htm + '<p>' + HtmlEsc(Format(_('Báo cáo lớn hơn %d MB nên không đính kèm – xem tại:'), [C.MaxAttachMB])) + '</p><ul>';
+      htm := htm + '<p>' + HtmlEsc(Format(_('Báo cáo lớn hơn %d MB nên không đính kèm – xem tại:'), [maxmb])) + '</p><ul>';
     for f in att do
     begin
       txt := txt + '  ' + f + LineEnding;
@@ -702,7 +734,9 @@ begin
     WriteText(IncludeTrailingPathDelimiter(drop) + 'mail-' + FormatDateTime('yyyymmdd-hhnnsszzz', Now) + '.eml', mime);
     Exit(True);
   end;
-  if CurlExe <> '' then
+  if C.Via = MAIL_VIA_GRAPH then
+    Result := SendViaGraph(C, mime, Err)
+  else if CurlExe <> '' then
     Result := SendCurl(C, mime, Err)
   else
   begin

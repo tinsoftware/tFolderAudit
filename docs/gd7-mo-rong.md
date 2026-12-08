@@ -71,9 +71,8 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
   thật**; ứng dụng dùng chung của tinsoftware chưa đăng ký (`M365_SHARED_CLIENT_ID` trống) nên hiện chỉ dùng Client ID riêng.
   Dòng lệnh `--remote-list`, `--remote-test`, `--remote-save`, `--remote-delete`.
   **Còn lại khi mở chính thức:** đăng ký ứng dụng Microsoft 365 dùng chung (quyền `Files.Read.All`, `Sites.Read.All`,
-  `offline_access`) → điền `M365_SHARED_CLIENT_ID`; thử OneDrive / SharePoint với tài khoản thật; SFTP trên Windows (thư viện
-  SSH); gửi email qua Graph; giao diện web bản máy chủ chưa nhận nguồn từ xa; các thao tác xoá / mở file không áp dụng cho
-  nguồn từ xa.
+  `offline_access`) → điền `M365_SHARED_CLIENT_ID`; thử OneDrive / SharePoint với tài khoản thật; các thao tác xoá / mở file không
+  áp dụng cho nguồn từ xa. (SFTP trên Windows, gửi email qua Graph, nguồn từ xa trên web: xong ở 7h2.)
 - **7h1 – Kích hoạt Pro** (người dùng chốt 08/12/2026: kiểm tra *cả online lẫn offline*, gắn *tên tổ chức + số máy*, gói
   *vĩnh viễn và theo năm*, *đóng – dùng thử 30 ngày*):
   - Mã dài `TFA1-<base64url JSON>.<chữ ký Ed25519>` – app chỉ giữ khoá công khai (`PUB_KEYS` trong `src/tfa_license.pas`,
@@ -98,4 +97,14 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
   dòng lệnh, liên kết ở Lịch quét & gửi báo cáo, `--guide [file.html]`, và có sẵn `Huong-dan-dong-lenh.html` trong gói portable.
 - **7h4 – Hướng dẫn sử dụng giao diện**: `docs/huong-dan-su-dung.md` / `docs/user-guide.md` – từng thẻ, F1 mở đúng mục của thẻ
   đang xem, ⓘ › Hướng dẫn sử dụng, `--user-guide`; CI chụp ảnh từng thẻ trên Windows (VI + EN) vào `guide\` của gói portable.
+- **7h2 – Hoàn thiện nguồn từ xa** (vẫn BẢN THỬ NGHIỆM):
+  - SFTP trên Windows: gói portable kèm `curl\curl.exe` bản chính thức của curl.se (win64, liên kết tĩnh libssh2 – CI kiểm
+    tra SHA-256 khi tải); app ưu tiên curl đi kèm cho SFTP, FTP / FTPS vẫn dùng curl của Windows. Vân tay `SHA256:…` chuẩn
+    hoá sang base64 có `=` như `--hostpubsha256` cần. CI Windows thử SFTP thật (máy chủ paramiko `scripts/test_sftpd.py`):
+    quét đúng dung lượng, sai vân tay thì từ chối.
+  - Bản máy chủ (web): thẻ *Nguồn quét từ xa* ở trang Cài đặt – bật thử nghiệm, thêm / sửa / xoá / thử kết nối, đăng nhập
+    Microsoft 365 (mã thiết bị); công việc quét nhận đường dẫn `sftp://…`, `onedrive://…`.
+  - Email qua Microsoft Graph (`/me/sendMail`, quyền ủy quyền `Mail.Send`, đăng nhập mã thiết bị, mã làm mới lưu mã hoá trong
+    `mail.ini` `[graph]`): giao diện (mẫu *Microsoft 365 – gửi qua Microsoft Graph*), web, dòng lệnh `--mail-login`,
+    `--mail-via`. CI Linux thử với máy chủ giả lập `scripts/test_m365.py`. **Chưa thử với tài khoản Microsoft 365 thật.**
 - **7h3 – Hướng dẫn dòng lệnh tiếng Anh**: `docs/cli-guide.md` → `CLI-guide.html`; app mở bản theo ngôn ngữ giao diện (tiếng Việt / còn lại tiếng Anh).

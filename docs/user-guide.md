@@ -231,6 +231,11 @@ tree & list display, storage map, units / decimals, context menu (compact / exte
 "Scan with tFolderAudit" in Explorer), folders always skipped when scanning, automatic updates, **Email & alerts…** (PRO),
 experimental features (remote sources).
 
+- **Email & alerts…**: pick a server preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental):
+  no SMTP password; click Save → the Microsoft sign-in page opens, enter the code shown (needs your organization's app Client ID).
+- **Remote sources** (experimental): SFTP on Windows uses `curl\curl.exe` bundled with the portable package – keep the `curl`
+  folder next to `tFolderAudit.exe`.
+
 ## Activate Pro {#pro}
 
 ![Activate Pro](pro)

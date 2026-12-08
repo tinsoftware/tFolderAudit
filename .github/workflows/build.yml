@@ -83,6 +83,22 @@ jobs:
           Move-Item -Force bin/tfacli.exe bin/tFolderAudit-cli.exe
           Get-ChildItem bin | Format-Table Name, Length
 
+      - name: curl đóng kèm (SFTP – thư viện SSH libssh2)
+        run: |
+          # bản chính thức curl.se (static, có libssh2) – ghim phiên bản + SHA-256; dùng riêng cho SFTP (curl.exe của Windows không có)
+          $v = '8.23.0_11'; $sha = '95e9a72971c5e84ddf601884abdcc05e7eb6c2507100133283aa79e83c8cb610'
+          Invoke-WebRequest "https://curl.se/windows/dl-$v/curl-$v-win64-mingw.zip" -OutFile curlw.zip
+          if ((Get-FileHash curlw.zip -Algorithm SHA256).Hash -ne $sha) { throw 'SHA-256 của curl không khớp' }
+          Expand-Archive curlw.zip -DestinationPath curlw -Force
+          $d = "curlw/curl-$v-win64-mingw"
+          New-Item -ItemType Directory -Force bin/curl/licenses | Out-Null
+          Copy-Item "$d/bin/curl.exe" bin/curl/
+          Copy-Item "$d/COPYING.txt" bin/curl/licenses/curl-COPYING.txt
+          Get-ChildItem "$d/dep" -Directory | ForEach-Object { Get-ChildItem $_.FullName -Include COPYING*, LICENSE* -Recurse | Select-Object -First 1 | Copy-Item -Destination "bin/curl/licenses/$($_.Name)-LICENSE.txt" }
+          $p = ./bin/curl/curl.exe -V
+          $p
+          if (($p -join ' ') -notmatch 'libssh2' -or ($p -join ' ') -notmatch ' sftp ') { throw 'curl đóng kèm thiếu SFTP' }
+
       - name: Chạy thử dòng lệnh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -508,6 +524,22 @@ jobs:
           $c = Get-Content out/f.csv -Encoding UTF8 -Raw
           if ($c -notmatch 'ftp://NAS01/Chung;1;5000;' -or $c -notmatch 'ftp://NAS01/Kế toán/2024;2;') { throw "quét FTP sai`n$c" }
           Stop-Process -Id $ftpd.Id -Force
+          # GĐ7h2: SFTP qua curl đóng kèm (bin/curl/curl.exe – libssh2), kiểm tra vân tay khoá máy chủ
+          python -m pip install -q sftpserver paramiko
+          $sftpd = Start-Process python -ArgumentList 'scripts/test_sftpd.py', "$PWD/out/ftp", '2222', "$PWD/out/sftp-fp.txt" -PassThru -WindowStyle Hidden
+          Start-Sleep 5
+          $fp = (Get-Content out/sftp-fp.txt -Raw).Trim()
+          $env:TFA_REMOTE_PASSWORD = 'p@ss w'
+          ./bin/tFolderAudit-cli.exe --remote-save SF1 --kind sftp --host 127.0.0.1 --port 2222 --user u --hostkey "SHA256:$fp" | Out-Null
+          ./bin/tFolderAudit-cli.exe --remote-save SF2 --kind sftp --host 127.0.0.1 --port 2222 --user u --hostkey 'SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' | Out-Null
+          Remove-Item Env:TFA_REMOTE_PASSWORD
+          $o = ./bin/tFolderAudit-cli.exe --lang en --experimental --scan sftp://SF1 --csv out/sf.csv --no-history
+          if ($LASTEXITCODE -ne 0) { throw "quét SFTP lỗi`n$o" }
+          $c = Get-Content out/sf.csv -Encoding UTF8 -Raw
+          if ($c -notmatch 'sftp://SF1/Chung;1;5000;' -or $c -notmatch 'sftp://SF1/Kế toán/2024;2;') { throw "quét SFTP sai`n$c" }
+          $o = ./bin/tFolderAudit-cli.exe --lang en --experimental --remote-test SF2
+          if ($LASTEXITCODE -eq 0) { throw "SFTP sai vân tay khoá máy chủ phải bị từ chối`n$o" }
+          Stop-Process -Id $sftpd.Id -Force
           # GĐ7h1: Pro – dùng thử 30 ngày, mã kích hoạt ký số (mã mẫu tests/license/*.lic: ký thật nhưng không mở Pro)
           New-Item -ItemType Directory -Force out/lic | Out-Null
           $env:TFA_CONFIG = (Resolve-Path out/lic).Path
@@ -586,6 +618,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force pkg | Out-Null
           Copy-Item bin/tFolderAudit.exe, bin/tFolderAudit-cli.exe, README.md pkg/
+          Copy-Item bin/curl pkg/ -Recurse   # curl\curl.exe (SFTP) + giấy phép
           # hướng dẫn sử dụng: ảnh ở pkg/guide/<vi|en>/ (thiếu ảnh thì trang vẫn đủ chữ)
           if (Test-Path guide) { Copy-Item guide pkg/ -Recurse }
           ./bin/tFolderAudit-cli.exe --lang vi --user-guide pkg/Huong-dan-su-dung.html | Out-Null
@@ -787,6 +820,20 @@ jobs:
           set +e; TFA_CONFIG=$T/rc ./bin/tfacli --experimental --scan ftp://NAS01/khong-co --csv $T/x.csv; rc=$?; set -e
           test $rc = 1 || { echo "thư mục FTP không có phải trả mã 1, được $rc"; exit 1; }
           kill $FTPD
+          # GĐ7h2: gửi thư qua Microsoft 365 (Graph) – máy chủ giả lập: đăng nhập mã thiết bị → gửi thư → .eml
+          mkdir -p $T/g/c $T/g/out && printf '[smtp]\nto=b@example.com\n' > $T/g/c/mail.ini
+          python3 scripts/test_m365.py 8197 $T/g/out & GM=$!
+          sleep 1
+          G="env TFA_CONFIG=$T/g/c TFA_LOGIN_URL=http://127.0.0.1:8197/ TFA_GRAPH_URL=http://127.0.0.1:8197/v1.0"
+          set +e; $G ./bin/tfacli --mail-login --client-id 00000000-1111-2222-3333-444444444444; rc=$?; set -e
+          test $rc = 2 || { echo "Graph phải đang khoá (thử nghiệm), được $rc"; exit 1; }
+          $G ./bin/tfacli --lang en --experimental --mail-login --client-id 00000000-1111-2222-3333-444444444444 > $T/g/l.txt || { cat $T/g/l.txt; exit 1; }
+          grep -q 'ABCD-1234' $T/g/l.txt && grep -q 'it@contoso.example' $T/g/l.txt || { echo '--mail-login sai'; cat $T/g/l.txt; exit 1; }
+          grep -q '^via=1' $T/g/c/mail.ini && ! grep -q 'RT-1' $T/g/c/mail.ini || { echo 'mail.ini Graph sai (mã làm mới phải được bảo vệ)'; cat $T/g/c/mail.ini; exit 1; }
+          $G ./bin/tfacli --lang en --experimental --mail-test || { echo '--mail-test qua Graph lỗi'; exit 1; }
+          grep -q '^To: b@example.com' $T/g/out/graph-1.eml || { echo 'thư Graph sai'; ls $T/g/out; exit 1; }
+          $G ./bin/tfacli --mail-via smtp > /dev/null && grep -q '^via=0' $T/g/c/mail.ini || { echo '--mail-via sai'; exit 1; }
+          kill $GM
           # GĐ7h1: Pro – dùng thử 30 ngày, mã kích hoạt ký số (mã mẫu tests/license/*.lic: ký thật nhưng không mở Pro)
           L="env HOME=$T/lic/h TFA_CONFIG=$T/lic/c TFA_LANG=vi"; mkdir -p $T/lic/h
           $L ./bin/tfacli --license | grep -q 'Dùng thử Pro: còn 30 ngày' || { echo 'dùng thử Pro sai'; exit 1; }
@@ -834,6 +881,13 @@ jobs:
           # GĐ7h1: trang Cài đặt web – thẻ Kích hoạt Pro
           curl -s -b $C $B/settings | grep -q 'id="pro"' || { echo 'thiếu thẻ Kích hoạt Pro'; exit 1; }
           curl -s -b $C -L --data-urlencode "csrf=$CS" --data-urlencode "lic@tests/license/expired.lic" $B/settings/license | grep -q 'hết hạn' || { echo '/settings/license sai'; exit 1; }
+          # GĐ7h2: nguồn từ xa trên web – bật thử nghiệm, lưu kết nối (mật khẩu không lưu chữ thường), xoá
+          curl -s -o /dev/null -b $C --data-urlencode "csrf=$CS" -d on=1 $B/settings/remoteon
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b $C --data-urlencode "csrf=$CS" -d name=SF9 -d kind=sftp -d host=10.0.0.9 -d user=u -d pass=BiMatSftp -d hostkey=SHA256:abc $B/settings/remotesave)" = 303
+          grep -q '^\[conn:SF9\]' $T/cfg/remote.ini && ! grep -q 'BiMatSftp' $T/cfg/remote.ini || { echo '/settings/remotesave sai'; cat $T/cfg/remote.ini; exit 1; }
+          curl -s -b $C $B/settings | grep -q 'sftp://SF9' || { echo 'thiếu kết nối trên trang Cài đặt'; exit 1; }
+          curl -s -o /dev/null -b $C --data-urlencode "csrf=$CS" "$B/settings/remotedel?name=SF9"
+          ! grep -q '^\[conn:SF9\]' $T/cfg/remote.ini || { echo '/settings/remotedel sai'; exit 1; }
           kill $SRV
 
       - name: Gói Synology (SPK) & ảnh Docker

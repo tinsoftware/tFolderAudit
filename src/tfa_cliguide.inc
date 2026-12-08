@@ -155,6 +155,13 @@ const
     'đính kèm (quá giới hạn dung lượng thì chỉ ghi đường dẫn). Dấu hiệu mã độc tống tiền được đánh dấu <b>KHẨN</b> ở tiêu đề. Biến môi trường ghi đè ' +
     'cấu hình (tiện cho Docker): <code class="s">TFA_SMTP_HOST</code>, <code class="s">TFA_SMTP_PORT</code>, <code class="s">TFA_SMTP_SECURITY</code> (0 không mã hoá · 1 STARTTLS · 2 SSL), <code ' +
     'class="s">TFA_SMTP_USER</code>, <code class="s">TFA_SMTP_PASSWORD</code>, <code class="s">TFA_SMTP_FROM</code>, <code class="s">TFA_SMTP_TO</code>.</p>' + #10 +
+    '<p>**Gửi qua Microsoft 365 (Microsoft Graph – BẢN THỬ NGHIỆM, cần <code class="s">--experimental</code>):** không cần máy chủ SMTP / mật khẩu – đăng nhập một lần bằng' +
+    ' mã thiết bị (quyền <code class="s">Mail.Send</code>), thư gửi từ hộp thư của tài khoản đó. Cần Client ID ứng dụng đăng ký trong Microsoft Entra ID (quyền ủy quyền' +
+    ' <code class="s">Mail.Send</code>, bật <i>Allow public client flows</i>). Thư qua Graph tối đa 4 MB nên đính kèm giới hạn 2 MB.</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --experimental --mail-login --client-id &lt;Client ID&gt; --tenant congty.onmicrosoft.com' + #10 +
+    'tFolderAudit-cli.exe --experimental --mail-test --mail-to it@congty.vn' + #10 +
+    'rem quay lại SMTP' + #10 +
+    'tFolderAudit-cli.exe --mail-via smtp</code></pre>' + #10 +
     '<h2 id="m9">9. Nguồn quét từ xa – FTP / SFTP / OneDrive / SharePoint (BẢN THỬ NGHIỆM)</h2>' + #10 +
     '<p>Đang <b>khoá</b> mặc định. Bật cho một lần chạy bằng <code class="s">--experimental</code>, hoặc bật hẳn ở <b>Cài đặt › Tính năng thử nghiệm</b> (hay biến mô' +
     'i trường <code class="s">TFA_EXPERIMENTAL=1</code>). Chỉ đọc danh sách thư mục &amp; file (tên, dung lượng, ngày sửa) – không tải nội dung file, không sửa gì trên máy c' +
@@ -174,9 +181,10 @@ const
     'password</code> (nên dùng <code class="s">TFA_REMOTE_PASSWORD</code>), <code class="s">--root</code>, <code class="s">--insecure</code> (FTPS chứng chỉ tự ký), <code class="s">--hostkey &lt;S' +
     'HA256&gt;</code> (SFTP), <code class="s">--site</code>, <code class="s">--library</code>, <code class="s">--tenant</code>, <code class="s">--client-id</code> (OneDrive / SharePoint). Xoá: <code class' +
     '="s">--remote-delete &lt;tên&gt;</code>.</li><li>OneDrive / SharePoint đăng nhập bằng <b>mã thiết bị</b> trong giao diện (nút <i>Đăng nhập Microsoft…</i> ở hộp thoại kết n' +
-    'ối); cần Client ID ứng dụng đăng ký trong Microsoft Entra ID (ứng dụng dùng chung của tinsoftware sẽ có sau).</li><li>Windows: <code class="s">curl.exe</code> đi kèm Windows kh' +
-    'ông có SFTP – SFTP hiện chỉ chạy trên Linux / NAS.</li><li>Dùng được trong bộ nguồn quét: <code>--scan &quot;\\fs01\Data|ftp://NAS01/data&quot; --set-name &quot;Tất cả&quot; -' +
-    '-experimental</code>.</li></ul>' + #10 +
+    'ối); cần Client ID ứng dụng đăng ký trong Microsoft Entra ID (ứng dụng dùng chung của tinsoftware sẽ có sau).</li><li>SFTP trên Windows dùng <code class="s">curl\curl.exe</code>' +
+    ' có sẵn trong gói portable (thư viện SSH libssh2) – giải nén đủ cả thư mục <code class="s">curl</code> cạnh <code class="s">tFolderAudit.exe</code>. Nên ghi vân tay khoá máy ' +
+    'chủ <code class="s">--hostkey SHA256:…</code> (lấy bằng <code class="s">ssh-keyscan &lt;máy&gt; | ssh-keygen -lf -</code> trên máy tin cậy); để trống thì không kiểm tra khoá má' +
+    'y chủ.</li><li>Dùng được trong bộ nguồn quét: <code>--scan &quot;\\fs01\Data|ftp://NAS01/data&quot; --set-name &quot;Tất cả&quot; --experimental</code>.</li></ul>' + #10 +
     '<h2 id="m10">10. Công cụ thay đổi dữ liệu – luôn chạy thử trước</h2>' + #10 +
     '<p>Các lệnh dưới đây <b>có thay đổi dữ liệu</b>. Luôn chạy với <code class="s">--dry-run</code> (chỉ lập kế hoạch, kèm <code class="s">--plan-csv &lt;file&gt;</code> đ' +
     'ể xem danh sách) trước khi chạy thật. Mọi lần chạy thật ghi <b>nhật ký CSV</b> và hoàn tác được.</p>' + #10 +
@@ -426,6 +434,13 @@ const
     're attached (above the size limit only the path is included). Ransomware indicators are flagged <b>URGENT</b> in the subject. Environment variables override the settings (handy for Docker): <code clas' +
     's="s">TFA_SMTP_HOST</code>, <code class="s">TFA_SMTP_PORT</code>, <code class="s">TFA_SMTP_SECURITY</code> (0 none · 1 STARTTLS · 2 SSL), <code class="s">TFA_SMTP_USER</code>, <code class="s">TFA_SM' +
     'TP_PASSWORD</code>, <code class="s">TFA_SMTP_FROM</code>, <code class="s">TFA_SMTP_TO</code>.</p>' + #10 +
+    '<p>**Send via Microsoft 365 (Microsoft Graph – EXPERIMENTAL, needs <code class="s">--experimental</code>):** no SMTP server / password – sign in once with a device code (<code class="s">Mail.Send<' +
+    '/code> permission); mail is sent from that account&#x27;s mailbox. Requires the Client ID of an app registered in Microsoft Entra ID (delegated <code class="s">Mail.Send</code>, <i>Allow public client' +
+    ' flows</i> on). Graph messages are limited to 4 MB, so attachments are capped at 2 MB.</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --experimental --mail-login --client-id &lt;Client ID&gt; --tenant company.onmicrosoft.com' + #10 +
+    'tFolderAudit-cli.exe --experimental --mail-test --mail-to it@company.com' + #10 +
+    'rem back to SMTP' + #10 +
+    'tFolderAudit-cli.exe --mail-via smtp</code></pre>' + #10 +
     '<h2 id="m9">9. Remote sources – FTP / SFTP / OneDrive / SharePoint (EXPERIMENTAL)</h2>' + #10 +
     '<p><b>Locked</b> by default. Enable for one run with <code class="s">--experimental</code>, or permanently in <b>Settings › Experimental features</b> (or the environment variable <code class="s">TFA' +
     '_EXPERIMENTAL=1</code>). Only folder &amp; file listings are read (name, size, modified date) – file contents are never downloaded and nothing is changed on the server. OneDrive / SharePoint are PRO' +
@@ -445,8 +460,10 @@ const
     'ass="s">TFA_REMOTE_PASSWORD</code>), <code class="s">--root</code>, <code class="s">--insecure</code> (FTPS self-signed certificate), <code class="s">--hostkey &lt;SHA256&gt;</code> (SFTP), <code clas' +
     's="s">--site</code>, <code class="s">--library</code>, <code class="s">--tenant</code>, <code class="s">--client-id</code> (OneDrive / SharePoint). Delete: <code class="s">--remote-delete &lt;name&gt;' +
     '</code>.</li><li>OneDrive / SharePoint sign in with a <b>device code</b> in the GUI (<i>Sign in to Microsoft…</i> button in the connection dialog); requires the Client ID of an app registered in Mic' +
-    'rosoft Entra ID (a shared tinsoftware app will come later).</li><li>Windows: the <code class="s">curl.exe</code> shipped with Windows has no SFTP – SFTP currently works only on Linux / NAS.</li><li>' +
-    'Works in source sets: <code>--scan &quot;\\fs01\Data|ftp://NAS01/data&quot; --set-name &quot;Everything&quot; --experimental</code>.</li></ul>' + #10 +
+    'rosoft Entra ID (a shared tinsoftware app will come later).</li><li>SFTP on Windows uses <code class="s">curl\curl.exe</code> bundled in the portable package (libssh2 SSH library) – extract the whol' +
+    'e <code class="s">curl</code> folder next to <code class="s">tFolderAudit.exe</code>. Set the server key fingerprint <code class="s">--hostkey SHA256:…</code> (get it with <code class="s">ssh-keysca' +
+    'n &lt;host&gt; | ssh-keygen -lf -</code> on a trusted machine); left blank, the server key is not verified.</li><li>Works in source sets: <code>--scan &quot;\\fs01\Data|ftp://NAS01/data&quot; --set-na' +
+    'me &quot;Everything&quot; --experimental</code>.</li></ul>' + #10 +
     '<h2 id="m10">10. Tools that change data – always do a dry run first</h2>' + #10 +
     '<p>The commands below <b>change data</b>. Always run them with <code class="s">--dry-run</code> first (plans only; add <code class="s">--plan-csv &lt;file&gt;</code> to see the list) before running fo' +
     'r real. Every real run writes a <b>CSV log</b> and can be undone.</p>' + #10 +

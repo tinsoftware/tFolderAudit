@@ -23,7 +23,7 @@ implementation
 
 uses
   Classes, SysUtils, IniFiles, DateUtils, StrUtils, Math, SyncObjs, Process, fphttpserver, httpdefs, sha1, hmac,
-  tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro, tfa_license;
+  tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro, tfa_license, tfa_remote;
 
 type
   TJob = record
@@ -61,6 +61,9 @@ var
   RunStart: TDateTime;
   StopReq: Boolean;
   StartedAt: TDateTime;
+  // OneDrive / SharePoint đang đăng nhập bằng mã thiết bị (Cài đặt › Nguồn quét từ xa)
+  M365Name, M365Dev, M365Code, M365Url: string;
+  M365Until: TDateTime;
 
 { ---------- tiện ích ---------- }
 
@@ -1086,6 +1089,8 @@ var
   a: TStringArray;
   mc: TMailCfg;
   ac: TAlertCfg;
+  rp: TRemoteProfile;
+  rk: TRemoteKind;
 
   function F(const N: string): string;
   begin
@@ -1136,6 +1141,90 @@ var
       '</p></div>';
   end;
 
+  { Cài đặt › Nguồn quét từ xa (thử nghiệm) – dùng chung remote.ini với app & dòng lệnh }
+  function RemoteForm: string;
+  var
+    sl: TStringList;
+    rp: TRemoteProfile;
+    qi: Integer;
+    rk: TRemoteKind;
+    ed: string;
+
+    function Inp(const N, Cap, V: string; const Typ: string = 'text'; const Ph: string = ''): string;
+    begin
+      Result := '<div><label>' + H(Cap) + '</label><input type="' + Typ + '" name="' + N + '" value="' + H(V) + '"' +
+        IfThen(Ph <> '', ' placeholder="' + H(Ph) + '"') + '></div>';
+    end;
+
+    function Btn(const Act, Name, Cap: string; const Cls: string = ''; const Conf: string = ''): string;
+    begin
+      Result := '<form method="post" action="' + Act + '?name=' + UrlEnc(Name) + '" style="display:inline"' +
+        IfThen(Conf <> '', ' onsubmit="return confirm(''' + H(Conf) + ''')"') + '><input type="hidden" name="csrf" value="' +
+        csrf + '"><button class="btn ' + Cls + '">' + H(Cap) + '</button></form> ';
+    end;
+
+  begin
+    Result := '<div class="card" id="remote"><h2>' + H(_('Nguồn quét từ xa')) + ' <span class="note">' + H(_('thử nghiệm')) +
+      '</span></h2><p class="note">' + H(_('FTP / FTPS / SFTP, OneDrive / SharePoint (PRO) – chỉ đọc danh sách thư mục & file, không tải nội dung, không sửa gì trên máy chủ. Công việc quét dùng đường dẫn <loại>://<tên kết nối>/<thư mục>, VD sftp://NAS01/data.')) + '</p>' +
+      '<form method="post" action="/settings/remoteon"><input type="hidden" name="csrf" value="' + csrf + '">' +
+      '<label><input type="checkbox" name="on" value="1"' + IfThen(RemoteEnabled, ' checked') + ' onchange="this.form.submit()"> ' +
+      H(_('Bật nguồn quét từ xa (bản thử nghiệm, chưa kiểm thử đầy đủ)')) + '</label></form>';
+    if not RemoteEnabled then
+      Exit(Result + '</div>');
+    // đang đăng nhập OneDrive / SharePoint
+    if (M365Name <> '') and (M365Name <> '#mail') and (Now < M365Until) then
+      Result := Result + '<div class="msg">' + H(Format(_('Đăng nhập %s: mở %s và nhập mã %s, đăng nhập xong bấm "Đã đăng nhập".'),
+        [M365Name, M365Url, M365Code])) + ' ' + Btn('/settings/remotepoll', M365Name, _('Đã đăng nhập'), 'pr') + '</div>';
+    sl := ListRemoteProfiles;
+    try
+      if sl.Count > 0 then
+      begin
+        Result := Result + '<table><thead><tr><th>' + H(_('Tên')) + '</th><th>' + H(_('Đường dẫn quét')) + '</th><th>' +
+          H(_('Máy chủ / tài khoản')) + '</th><th></th></tr></thead><tbody>';
+        for qi := 0 to sl.Count - 1 do
+          if LoadRemoteProfile(sl[qi], rp) then
+            Result := Result + '<tr><td><a href="/settings?remote=' + UrlEnc(rp.Name) + '#remote">' + H(rp.Name) + '</a></td><td><code>' +
+              H(ProfileUri(rp)) + '</code></td><td>' + H(IfThen(IsM365Kind(rp.Kind), IfThen(rp.Account <> '', rp.Account,
+              _('chưa đăng nhập')), rp.User + IfThen(rp.User <> '', '@') + rp.Host + IfThen(rp.Port > 0, ':' + IntToStr(rp.Port)))) +
+              '</td><td style="white-space:nowrap">' + Btn('/settings/remotetest', rp.Name, _('Thử')) +
+              IfThen(IsM365Kind(rp.Kind), Btn('/settings/remotelogin', rp.Name, _('Đăng nhập'))) +
+              Btn('/settings/remotedel', rp.Name, _('Xoá'), 'dg', _('Xoá kết nối này?')) + '</td></tr>';
+        Result := Result + '</tbody></table>';
+      end;
+    finally
+      sl.Free;
+    end;
+    // thêm / sửa kết nối
+    ed := Q('remote');
+    if (ed = '') or not LoadRemoteProfile(ed, rp) then
+    begin
+      rp := DefaultRemoteProfile(rkSftp);
+      ed := '';
+    end;
+    Result := Result + '<form method="post" action="/settings/remotesave" style="margin-top:14px"><input type="hidden" name="csrf" value="' +
+      csrf + '"><h3>' + H(IfThen(ed = '', _('Thêm kết nối'), _('Sửa kết nối ') + ed)) + '</h3><div class="row">' +
+      Inp('name', _('Tên kết nối'), rp.Name, 'text', 'NAS01') + '<div><label>' + H(_('Loại')) + '</label><select name="kind">';
+    for rk := Low(TRemoteKind) to High(TRemoteKind) do
+      Result := Result + '<option value="' + REMOTE_SCHEMES[rk] + '"' + IfThen(rk = rp.Kind, ' selected') + '>' +
+        H(RemoteKindName(rk)) + '</option>';
+    Result := Result + '</select></div>' + Inp('host', _('Máy chủ'), rp.Host, 'text', '10.0.0.5') +
+      Inp('port', _('Cổng (0 = mặc định)'), IntToStr(rp.Port), 'number') + '</div><div class="row">' +
+      Inp('user', _('Tài khoản'), rp.User) + '<div><label>' + H(_('Mật khẩu')) + '</label><input type="password" name="pass" placeholder="' +
+      H(IfThen(rp.Pass <> '', _('đã lưu – để trống nếu không đổi'), '')) + '"></div>' +
+      Inp('root', _('Thư mục gốc (tuỳ chọn)'), rp.Root, 'text', '/volume1/data') + '</div><div class="row">' +
+      Inp('hostkey', _('SFTP: vân tay SHA256 khoá máy chủ'), rp.HostKey, 'text', 'SHA256:…') +
+      '<div><label>&nbsp;</label><label><input type="checkbox" name="insecure" value="1"' + IfThen(rp.IgnoreCert, ' checked') + '> ' +
+      H(_('FTPS: chấp nhận chứng chỉ tự ký')) + '</label></div></div>' +
+      '<details' + IfThen(IsM365Kind(rp.Kind), ' open') + '><summary>' + H(_('OneDrive / SharePoint (PRO)')) + '</summary><div class="row">' +
+      Inp('site', _('Địa chỉ site SharePoint'), rp.SiteUrl, 'text', 'https://contoso.sharepoint.com/sites/KeToan') +
+      Inp('library', _('Thư viện tài liệu'), rp.DocLib) + '</div><div class="row">' +
+      Inp('tenant', _('Tenant (tuỳ chọn)'), rp.Tenant, 'text', 'contoso.onmicrosoft.com') +
+      Inp('clientid', _('Client ID (Microsoft Entra ID)'), rp.ClientId) + '</div></details>' +
+      '<p class="note">' + H(_('Vân tay khoá SSH: chạy ssh-keyscan <máy> | ssh-keygen -lf - trên máy tin cậy (dạng SHA256:…). Để trống = không kiểm tra khoá máy chủ (không an toàn).')) + '</p>' +
+      '<p><button class="btn pr">' + H(_('Lưu kết nối')) + '</button>' + IfThen(ed <> '', ' <a class="btn" href="/settings#remote">' +
+      H(_('Thêm kết nối khác')) + '</a>') + '</p></form></div>';
+  end;
+
   function MailForm: string;
   var
     c: TMailCfg;
@@ -1159,6 +1248,12 @@ var
     Result := '<form method="post" action="/settings/mail" class="card" id="mail"><input type="hidden" name="csrf" value="' + csrf + '">' +
       '<h2>' + H(_('Email & cảnh báo')) + ' <span class="note">PRO</span></h2>' +
       '<p class="note">' + H(_('Gửi báo cáo / cảnh báo sau mỗi lần chạy theo lựa chọn của từng công việc. Biến môi trường TFA_SMTP_* ghi đè các ô này.')) + '</p>' +
+      IfThen(RemoteEnabled or (c.Via = MAIL_VIA_GRAPH), '<div class="row"><div><label>' + H(_('Cách gửi')) + '</label><select name="via">' +
+      '<option value="0">SMTP</option><option value="1"' + IfThen(c.Via = MAIL_VIA_GRAPH, ' selected') + '>' +
+      H(_('Microsoft 365 – Microsoft Graph (thử nghiệm)')) + '</option></select></div>' +
+      Inp('gclientid', _('Graph: Client ID (Microsoft Entra ID)'), c.GClientId) + Inp('gtenant', _('Graph: tenant (tuỳ chọn)'), c.GTenant, 'text', 'organizations') +
+      '</div><p class="note">' + H(IfThen(c.GAccount <> '', _('Đã đăng nhập Microsoft 365: ') + c.GAccount,
+      _('Graph: lưu rồi bấm "Đăng nhập Microsoft 365" ở cuối thẻ (mã thiết bị, quyền Mail.Send) – không cần máy chủ SMTP / mật khẩu.'))) + '</p>') +
       '<div class="row">' + Inp('host', _('Máy chủ SMTP'), c.Host, 'text', 'smtp.office365.com') +
       Inp('port', _('Cổng'), IntToStr(c.Port), 'number') +
       '<div><label>' + H(_('Bảo mật')) + '</label><select name="security">';
@@ -1185,7 +1280,11 @@ var
       Inp('a_quotawarn', _('Báo trước khi chạm (%)'), IntToStr(al.QuotaWarnPct), 'number') + '</div>' +
       '<div class="chk">' + Ck('a_ransom', _('Dấu hiệu mã độc tống tiền (gửi ngay, đánh dấu KHẨN)'), al.RansomOn) + '</div>' +
       '<p><button class="btn pr">' + H(_('Lưu')) + '</button> <button class="btn" formaction="/settings/mailtest">' +
-      H(_('Lưu & gửi thư thử')) + '</button></p></form>';
+      H(_('Lưu & gửi thư thử')) + '</button>' + IfThen(c.Via = MAIL_VIA_GRAPH, ' <button class="btn" formaction="/settings/remotemaillogin">' +
+      H(_('Đăng nhập Microsoft 365')) + '</button>') + '</p>' +
+      IfThen((M365Name = '#mail') and (Now < M365Until), '<div class="msg">' + H(Format(_('Mở %s và nhập mã %s, đăng nhập xong bấm "Đã đăng nhập".'),
+      [M365Url, M365Code])) + ' <button class="btn pr" formaction="/settings/remotemailpoll">' + H(_('Đã đăng nhập')) + '</button></div>') +
+      '</form>';
   end;
 
   procedure SetupPage(const Err: string);
@@ -1477,7 +1576,7 @@ begin
     // ----- thao tác (POST) -----
     if (path = '/run') or (path = '/stop') or (path = '/job/delete') or (path = '/job/save') or (path = '/settings/save') or
       (path = '/settings/mail') or (path = '/settings/mailtest') or (path = '/settings/license') or
-      (path = '/settings/unlicense') then
+      (path = '/settings/unlicense') or (Copy(path, 1, 16) = '/settings/remote') then
     begin
       if not PostOk then
       begin
@@ -1571,6 +1670,12 @@ begin
           for s in SplitSources(j.Path) do
             if msg <> '' then
               Break
+            else if IsRemoteUri(s) then
+            begin
+              // nguồn từ xa: không thuộc vùng dữ liệu trên máy – chỉ cần đã bật & kết nối hợp lệ (bấm Thử ở Cài đặt)
+              if not RemoteEnabled then
+                msg := RemoteLockedMsg;
+            end
             else if not PathAllowed(s) then
               msg := _('Thư mục phải nằm trong vùng dữ liệu được phép.')
             else if not DirectoryExists(s) then
@@ -1626,6 +1731,12 @@ begin
         mc.ToList := Trim(F('to'));
         mc.Prefix := Trim(F('prefix'));
         mc.MaxAttachMB := EnsureRange(StrToIntDef(F('maxmb'), 15), 0, 100);
+        mc.Via := EnsureRange(StrToIntDef(F('via'), 0), 0, 1);
+        if F('via') <> '' then
+        begin
+          mc.GTenant := Trim(F('gtenant'));
+          mc.GClientId := Trim(F('gclientid'));
+        end;
         ac := LoadAlertCfg;
         ac.DiskOn := F('a_disk') = '1';
         ac.DiskPct := EnsureRange(StrToIntDef(F('a_diskpct'), 90), 1, 100);
@@ -1678,6 +1789,139 @@ begin
           Redirect(AResponse, '/settings?err=' + UrlEnc(msg) + '#pro')
         else
           Redirect(AResponse, '/settings?ok=1#pro');
+      end
+      else if Copy(path, 1, 16) = '/settings/remote' then
+      begin
+        msg := '';
+        s := '';
+        Lock.Acquire;
+        try
+          if path = '/settings/remoteon' then
+            SetRemoteEnabled(F('on') = '1')
+          else if path = '/settings/remotesave' then
+          begin
+            if not LoadRemoteProfile(Trim(F('name')), rp) then
+              rp := DefaultRemoteProfile(rkSftp);
+            rp.Name := Trim(F('name'));
+            if not RemoteKindOf(F('kind') + '://x', rk) then
+              rk := rkSftp;
+            rp.Kind := rk;
+            rp.Host := Trim(F('host'));
+            rp.Port := EnsureRange(StrToIntDef(F('port'), 0), 0, 65535);
+            rp.User := Trim(F('user'));
+            if F('pass') <> '' then
+              rp.Pass := F('pass');
+            rp.Root := Trim(F('root'));
+            rp.HostKey := Trim(F('hostkey'));
+            rp.IgnoreCert := F('insecure') = '1';
+            rp.SiteUrl := Trim(F('site'));
+            rp.DocLib := Trim(F('library'));
+            rp.Tenant := Trim(F('tenant'));
+            if Trim(F('clientid')) <> rp.ClientId then
+            begin
+              rp.ClientId := Trim(F('clientid'));
+              rp.AuthMode := IfThen(rp.ClientId <> '', 1, 0);
+            end;
+            if (rp.Name = '') or (Pos('/', rp.Name) > 0) or (Pos('|', rp.Name) > 0) or (Pos(':', rp.Name) > 0) then
+              msg := _('Lỗi: tên kết nối không được trống hoặc chứa / | :')
+            else if not IsM365Kind(rp.Kind) and (rp.Host = '') then
+              msg := _('Cần nhập máy chủ.')
+            else
+            begin
+              SaveRemoteProfile(rp);
+              s := _('Đã lưu kết nối ') + ProfileUri(rp);
+            end;
+          end
+          else if path = '/settings/remotemaillogin' then
+          begin
+            // nút nằm trong thẻ Email: lưu luôn Client ID / tenant đang nhập
+            mc := LoadMailCfg;
+            mc.Via := MAIL_VIA_GRAPH;
+            if F('via') <> '' then
+            begin
+              mc.GTenant := Trim(F('gtenant'));
+              mc.GClientId := Trim(F('gclientid'));
+            end;
+            SaveMailCfg(mc);
+            if not ProAllowed(pfEmail) then
+              msg := ProLockedMsg(pfEmail)
+            else if MailGraphLoginStart(M365Code, M365Url, M365Dev, i, msg) then
+            begin
+              M365Name := '#mail';
+              M365Until := Now + 14 / MinsPerDay;
+            end;
+            s := '#mail';
+          end
+          else if path = '/settings/remotemailpoll' then
+          begin
+            if (M365Name <> '#mail') or (Now > M365Until) then
+              msg := _('Mã đăng nhập đã hết hạn – bấm Đăng nhập lại.')
+            else if MailGraphLoginPoll(M365Dev, lok, msg) then
+            begin
+              M365Name := '';
+              s := _('Đã đăng nhập Microsoft 365 – gửi thư từ: ') + LoadMailCfg.GAccount;
+            end
+            else if lok then
+              msg := _('Chưa đăng nhập xong – hoàn tất trên trình duyệt rồi bấm lại.');
+          end
+          else if path = '/settings/remotedel' then
+          begin
+            if LoadRemoteProfile(Q('name'), rp) then
+              DeleteRemoteProfile(rp.Name);
+          end
+          else if not LoadRemoteProfile(Q('name'), rp) then
+            msg := _('Lỗi: không có kết nối tên ') + Q('name')
+          else if path = '/settings/remotetest' then
+          begin
+            if TestRemote(ProfileUri(rp), msg) then
+            begin
+              s := ProfileUri(rp) + ': ' + msg;
+              msg := '';
+            end
+            else
+              msg := ProfileUri(rp) + ': ' + msg;
+          end
+          else if path = '/settings/remotelogin' then
+          begin
+            if not ProAllowed(pfM365) then
+              msg := ProLockedMsg(pfM365)
+            else if M365DeviceStart(rp, M365Code, M365Url, M365Dev, i, msg) then
+            begin
+              M365Name := rp.Name;
+              M365Until := Now + 14 / MinsPerDay;
+            end;
+          end
+          else if path = '/settings/remotepoll' then
+          begin
+            if (M365Name <> rp.Name) or (Now > M365Until) then
+              msg := _('Mã đăng nhập đã hết hạn – bấm Đăng nhập lại.')
+            else if M365DevicePoll(rp, M365Dev, lok, msg) then
+            begin
+              SaveRemoteProfile(rp);
+              M365Name := '';
+              s := _('Đã đăng nhập: ') + rp.Account;
+            end
+            else if lok then
+              msg := _('Chưa đăng nhập xong – hoàn tất trên trình duyệt rồi bấm lại.');
+          end;
+        finally
+          Lock.Release;
+        end;
+        if Pos('/settings/remotemail', path) = 1 then
+        begin
+          if msg <> '' then
+            Redirect(AResponse, '/settings?err=' + UrlEnc(msg) + '#mail')
+          else if (s <> '') and (s <> '#mail') then
+            Redirect(AResponse, '/settings?okmsg=' + UrlEnc(s) + '#mail')
+          else
+            Redirect(AResponse, '/settings#mail');
+        end
+        else if msg <> '' then
+          Redirect(AResponse, '/settings?err=' + UrlEnc(msg) + '#remote')
+        else if s <> '' then
+          Redirect(AResponse, '/settings?okmsg=' + UrlEnc(s) + '#remote')
+        else
+          Redirect(AResponse, '/settings?ok=1#remote');
       end
       else if path = '/settings/save' then
       begin
@@ -1883,13 +2127,14 @@ begin
         IfThen(Q('ok') = '1', '<div class="msg">' + H(_('Đã lưu.')) + '</div>') +
         IfThen(Q('err') <> '', '<div class="err">' + H(Q('err')) + '</div>') +
         IfThen(Q('mailok') = '1', '<div class="msg">' + H(_('Đã gửi thư thử.')) + '</div>') +
+        IfThen(Q('okmsg') <> '', '<div class="msg">' + H(Q('okmsg')) + '</div>') +
         '<form method="post" action="/settings/save" class="card"><input type="hidden" name="csrf" value="' + csrf + '">' +
         '<h2>' + H(_('Ngôn ngữ')) + '</h2><select name="lang"><option value="vi"' + IfThen(CurLang = 'vi', ' selected') +
         '>Tiếng Việt</option><option value="en"' + IfThen(CurLang = 'en', ' selected') + '>English</option></select>' + {noi18n}
         '<h2 style="margin-top:18px">' + H(_('Đổi mật khẩu')) + '</h2><div class="row"><div><label>' + H(_('Mật khẩu hiện tại')) +
         '</label><input type="password" name="old"></div><div><label>' + H(_('Mật khẩu mới')) +
         '</label><input type="password" name="p1"></div><div><label>' + H(_('Nhập lại')) + '</label><input type="password" name="p2"></div></div>' +
-        '<p><button class="btn pr">' + H(_('Lưu')) + '</button></p></form>' + ProForm + MailForm +
+        '<p><button class="btn pr">' + H(_('Lưu')) + '</button></p></form>' + ProForm + MailForm + RemoteForm +
         '<div class="card"><h2>' + H(_('Máy chủ')) + '</h2><table><tbody>' +
         '<tr><th>' + H(_('Phiên bản')) + '</th><td>' + AppName + ' ' + AppVersion + '</td></tr>' +
         '<tr><th>' + H(_('Vùng dữ liệu (chỉ đọc)')) + '</th><td>' + IfThen(s <> '', '<ul style="margin:0;padding-left:18px">' + s + '</ul>',

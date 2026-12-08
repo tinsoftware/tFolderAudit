@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or HasFlag('--mail-test') or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -348,6 +348,8 @@ begin
   Say(_('  --mail [always|alert|never]  gửi email sau khi quét (mặc định always; alert = chỉ khi có cảnh báo), đính kèm báo cáo;'));
   Say(_('                      --mail-to <địa chỉ;…> thay người nhận · cấu hình SMTP & ngưỡng: Cài đặt › Email & cảnh báo · PRO'));
   Say(_('  --mail-test [--mail-to <địa chỉ>]  gửi thư thử theo cấu hình SMTP đã lưu'));
+  Say(_('  --mail-login [--tenant <tenant>] [--client-id <id>]  gửi thư qua Microsoft 365 (Graph – thử nghiệm): đăng nhập mã thiết bị'));
+  Say(_('  --mail-via smtp|graph  chọn cách gửi thư đã lưu'));
   Say(_('  Pro: dùng thử 30 ngày từ lần chạy đầu, sau đó cần mã kích hoạt.'));
   Say(_('  --license           tình trạng Pro + mã máy (mã thoát 2 khi Pro đang khoá) · --machine-id'));
   Say(_('  --activate <mã | file.lic>  kích hoạt: mã ngắn TFA-XXXX-XXXX-XXXX-XXXX (online, cần Internet) hoặc'));
@@ -1177,7 +1179,7 @@ var
   rk: TRemoteKind;
   rs: string;
   lic: TLicense;
-  licErr: string;
+  licErr, msgErr: string;
   ok: Boolean;
   isMulti, doMail, doAlerts: Boolean;
   mailMode: TMailMode;
@@ -1445,6 +1447,62 @@ begin
       Exit(0);
     end;
     Say(_('Lỗi: ') + v + ': ' + outHtml);
+    Exit(1);
+  end;
+  if ArgValue('--mail-via', v) and not HasFlag('--help') then
+  begin
+    mc := LoadMailCfg;
+    if SameText(Trim(v), 'graph') then
+      mc.Via := MAIL_VIA_GRAPH
+    else if SameText(Trim(v), 'smtp') then
+      mc.Via := MAIL_VIA_SMTP
+    else
+    begin
+      Say(_('Lỗi: --mail-via phải là smtp hoặc graph'));
+      Exit(2);
+    end;
+    SaveMailCfg(mc);
+    Say(_('Cách gửi thư: ') + LowerCase(Trim(v)));
+    Exit(0);
+  end;
+  if HasFlag('--mail-login') and not HasFlag('--help') then
+  begin
+    if not RemoteEnabled then
+    begin
+      Say(_('Gửi qua Microsoft 365 (Graph) là tính năng thử nghiệm – bật ở Cài đặt › Tính năng thử nghiệm (dòng lệnh: --experimental).'));
+      Exit(2);
+    end;
+    if not ProAllowed(pfEmail) then
+    begin
+      Say(ProLockedMsg(pfEmail));
+      Exit(2);
+    end;
+    mc := LoadMailCfg;
+    ArgSet('--tenant', mc.GTenant);
+    ArgSet('--client-id', mc.GClientId);
+    SaveMailCfg(mc);
+    if not MailGraphLoginStart(rs, outHtml, v, i, msgErr) then
+    begin
+      Say(_('Lỗi: ') + msgErr);
+      Exit(1);
+    end;
+    Say(Format(_('Mở %s trên máy bất kỳ và nhập mã: %s (chờ tối đa 15 phút)…'), [outHtml, rs]));
+    for k := 1 to (15 * 60) div Max(i, 2) do
+    begin
+      Sleep(Max(i, 2) * 1000);
+      if MailGraphLoginPoll(v, ok, msgErr) then
+      begin
+        mc := LoadMailCfg;
+        Say(_('Đã đăng nhập Microsoft 365 – gửi thư từ: ') + mc.GAccount);
+        Exit(0);
+      end;
+      if not ok then
+      begin
+        Say(_('Lỗi: ') + msgErr);
+        Exit(1);
+      end;
+    end;
+    Say(_('Lỗi: hết thời gian chờ đăng nhập.'));
     Exit(1);
   end;
   if HasFlag('--mail-test') and not HasFlag('--help') then
