@@ -400,7 +400,7 @@ Pro: `--license` (tình trạng + mã máy) · `--activate <mã ngắn | mã dà
 Nguồn từ xa (thử nghiệm): `--experimental --scan ftp://<kết nối>/<thư mục>` · `--remote-list` · `--remote-test <kết nối>` ·
 `--remote-save <tên> --kind ftp|ftps|sftp|onedrive|sharepoint …` · `--remote-delete <tên>`.
 **Hướng dẫn dòng lệnh đầy đủ (theo việc, kèm ví dụ):** [`docs/huong-dan-dong-lenh.md`](docs/huong-dan-dong-lenh.md) – trong app:
-nút ⓘ › Hướng dẫn dòng lệnh, hoặc `tFolderAudit-cli.exe --guide [file.html]`; gói portable có sẵn `Huong-dan-dong-lenh.html`.
+nút ⓘ › Hướng dẫn dòng lệnh, hoặc `tFolderAudit-cli.exe --guide [file.html]`; gói portable có sẵn `Huong-dan-dong-lenh.html` (tiếng Việt) và `CLI-guide.html` (tiếng Anh – app tự chọn theo ngôn ngữ giao diện; nguồn `docs/cli-guide.md`).
 Nhiều nguồn (PRO): `--sources <bộ nguồn>` · `--scan "<nguồn 1>|<nguồn 2>" --set-name <tên>` (mặc định báo cáo tổng + mỗi nguồn;
 `--split none` = chỉ tổng). Cảnh báo & email (PRO): `--alerts` · `--mail always|alert|never` `--mail-to <địa chỉ;…>` · `--mail-test`
 · biến môi trường `TFA_SMTP_HOST/PORT/SECURITY/USER/PASSWORD/FROM/TO` ghi đè cấu hình (Docker).

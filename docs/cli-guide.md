@@ -1,0 +1,392 @@
+# Command-line guide – tFolderAudit
+
+The command-line edition does almost everything the GUI does: scan disk usage, export reports, audit permissions and
+security, find duplicate files, send email, and run the folder tools. Use it to **run on a schedule** (Task Scheduler,
+cron), on **headless servers / NAS**, or from **scripts** (PowerShell, batch, bash).
+
+Quick list of every option: `tFolderAudit-cli.exe --help`. This guide explains the options by task, with examples.
+
+## 1. Getting started
+
+### Which file to run
+
+| System | Command | Notes |
+|---|---|---|
+| Windows | `tFolderAudit-cli.exe` | next to `tFolderAudit.exe` in the portable package – **use this in scripts**: waits until done and returns an exit code |
+| Windows | `tFolderAudit.exe --scan …` | also works, but it is a GUI program, so scripts cannot wait for it or read its exit code |
+| Linux / NAS (SPK package) | `tfolderaudit` | |
+| Docker | `docker run --rm … tfolderaudit <options>` | see section 14 |
+
+On Windows, **run as administrator** when scanning company-wide drives / shares: the app enables the *Backup privilege*
+to read folders that deny access – still **read-only**, permissions are never changed.
+
+### General rules
+
+- Paths with spaces must be in **double quotes**: `--scan "D:\My Projects"`.
+- Network shares use UNC paths: `"\\fs01\Data"` (no drive mapping needed).
+- **File name patterns** in `--html`, `--pdf`, `--csv`…: `{name}` scanned folder name · `{date}` date (yyyy-mm-dd) · `{time}` time ·
+  `{host}` computer name. E.g. `--pdf "D:\Reports\{name}_{date}.pdf"` → `Data_2026-12-08.pdf`. Missing target folders are created.
+- **Language** of reports & messages: `--lang en` · `--lang vi` (or the `TFA_LANG` environment variable).
+- **Report profiles** created in the GUI (*Report profile* button) work on the command line: `--profile "<name>"`.
+  List them: `--list-profiles`. Options given on the command line **override** the profile.
+- Settings (profiles, source sets, email, connections…) are shared with the GUI: the portable edition (writable exe folder,
+  not under Program Files) keeps them next to the exe; installed editions use `%APPDATA%\tinsoftware\tFolderAudit` (Windows),
+  `~/.config/tFolderAudit` (Linux). Override with the environment variable `TFA_CONFIG=<folder>`.
+
+### Exit codes (for scripts)
+
+| Code | Meaning |
+|---|---|
+| 0 | done |
+| 1 | error (unreadable folder, email failed, some files failed to copy…) |
+| 2 | wrong options / missing configuration / feature locked |
+| 3 | compare / manifest check: **differences found** |
+| 10 | `--check-update`: a new version is available |
+
+PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.
+
+## 2. Scan disk usage & export reports
+
+Basic command: `--scan <folder>` + at least one output (`--html`, `--pdf`, `--csv`, `--tree-txt`, `--find`…).
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf "D:\Reports\{name}_{date}.pdf"
+tFolderAudit-cli.exe --scan D:\ --html D:\Reports\drive-D.html --csv D:\Reports\drive-D.csv
+tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Management summary" --pdf "D:\Reports\{name}_{date}.pdf"
+```
+
+| Option | Effect |
+|---|---|
+| `--html <file>` · `--pdf <file>` | formatted report according to the profile |
+| `--csv <file>` | the whole folder tree (opens in Excel); with data groups also `<name>_units.csv` |
+| `--tree-txt <file>` | text tree diagram (like `tree /A`); `--tree-files` include files · `--tree-depth <n>` · `--tree-size` · `--tree-by-size` · `--tree-unicode` |
+| `--threads <n>` | scan threads (default: network drives 12, local drives 4) |
+| `--exclude "<pattern;…>"` | skip folders, e.g. `"node_modules;.git;$RECYCLE.BIN"` (Synology NAS: `"#recycle;@eaDir;#snapshot"`) |
+| `--compare last\|<.tfs file>\|none` | compare with a previous scan (default `last`) |
+| `--no-history` | do not save this scan to history |
+| `--no-trend` | omit the *Storage trend & disk-full forecast* section |
+| `--owners` | add the *Usage by owner* section (reads each file's owner – slow) |
+| `--with-perm` | add the *Usage & permissions* section (read-only) · `--perm-depth <n>` · `--perm-profile <name>` |
+| `--manifest` | also export a SHA-256 manifest (`<name>_sha256.csv` + `<name>.sha256`) – reads every file, slow · PRO |
+
+### Data groups (departments, projects…)
+
+`--units` groups folders so the report is broken down by department. Paths are relative to the scanned folder, separated by `;`:
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf D:\Reports\data.pdf ^
+  --units "Accounting = Accounting dept | Back office; Sales\* ; Projects\2026\*"
+```
+
+- `*` = every subfolder is a group; `= Display name`; `| Division` = combine groups into a division.
+- A group inside another group: by default its size is **subtracted** from the parent (each byte counted once);
+  `--units-gross` = do not subtract · `--units-net` = subtract.
+- `--scope units` = report only on the data groups · `--scope all` = the whole folder.
+
+### Splitting reports
+
+| Option | Effect |
+|---|---|
+| `--split unit` | one report per data group (`{unit}` in the file name), plus a summary report |
+| `--split group` | one report per division |
+| `--split none` | no splitting |
+| `--no-summary` | when splitting: omit the summary report |
+| `--one-file` | when splitting: a single file – overview first, each group on the following pages (`--separate-files` = several files) |
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "By department" --split unit --pdf "D:\Reports\{unit}_{date}.pdf"
+```
+
+### Layout & report details
+
+- Fonts, paper: `--font "Exo 2"` (`--font-body` / `--font-head` separately) · `--font-size 10` · `--paper A4|A3|A5|Letter` ·
+  `--landscape` · `--margin 15` · `--color #2563EB`.
+- Text fields: `--title`, `--subtitle`, `--doc-no "RPT-{year}-01/IT"`, `--report-date`, `--date-style 0|1|2`, `--to`,
+  `--classif "Internal"`, `--org`, `--author`, `--footer`. Placeholders: `{name} {date} {day} {month} {quarter} {year} {host}`.
+- `--hide-tech` hides technical details (computer, account, scan time) · `--clean` clean report (no app name / logo).
+
+## 3. Find files by criteria
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --find "ext=pst,ost; size>=1GB" --find-csv D:\Reports\pst.csv
+tFolderAudit-cli.exe --scan D:\Data --find "age>=365; path=Archive" --find-csv D:\Reports\old.csv
+```
+
+Criteria separated by `;` (all must match): `name=` `notname=` (masks `*` `?`) · `ext=` (several extensions with `,`) · `path=` ·
+`size>=` `size<` (`500KB`, `1GB`) · `age>=` `age<=` (days since last modified) · `after=` `before=` (`yyyy-mm-dd`) ·
+`attr=` `noattr=` (`R H S A C E O L`). Without `--find-csv` only a summary is printed.
+
+## 4. Duplicate files
+
+**Report only** – the command line never deletes / moves files (handle them in the GUI, Find files › Duplicates tab).
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --dup-html D:\Reports\dups.html --dup-csv D:\Reports\dups.csv --dup-min 1MB
+```
+
+`--dup-min <size>` (default 500KB) · `--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other` ·
+`--dup-keep oldest|newest|shortest|<preferred folder>` (suggested copy to keep) · `--no-dup-cache`.
+
+## 5. Security & compliance (read-only)
+
+```bat
+tFolderAudit-cli.exe --scan "\\fs01\Data" --sec-html D:\Reports\security.html --sec-csv D:\Reports\security.csv
+tFolderAudit-cli.exe --scan D:\Data --sec-html D:\Reports\security.html --sec-deep
+tFolderAudit-cli.exe --scan "\\fs01\Data" --open-csv D:\Reports\open-files.csv
+```
+
+Checks: ransomware indicators, EFS-encrypted files, CLSID folders, hidden files, over-long paths, invalid names; volumes
+(BitLocker, Shadow Copies, quotas) and SMB shares. `--sec-deep` also reads alternate data streams (ADS), EFS users,
+`desktop.ini`, owners – slower. `--no-volume` skips the volume & share part. `--open-csv` lists open files (who has them,
+read / write) – it **never** closes files.
+
+## 6. Permission matrix (read-only)
+
+```bat
+tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx
+tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Quarterly review" --html "D:\Reports\permissions_{date}.html"
+```
+
+| Option | Effect |
+|---|---|
+| `--depth <n>` | number of levels (root = 1, default 3) · `--depth-at "Accounting=4;Projects\2026=5"` per-branch depth |
+| `--skip-dirs` · `--skip-users` | exclude folders (whole branch) / accounts from the audit |
+| `--hide-dirs` · `--hide-users` | hide from the table (still audited) · `--hide-cols name;dept;note` |
+| `--usermap <file.csv>` | `account;full name;department` – display names |
+| `--codes icacls\|custom\|"R1=R/RX:Read only;RW=M/F:Read write"` | permission codes in the table |
+| `--show-admins` | also show SYSTEM, Administrators, CREATOR OWNER… |
+| `--no-ldap` | do not query Active Directory |
+| `--with-size` | show the size under each folder name |
+| `--user-sort account\|name` · `--folder-sort az\|za` | sorting |
+| `--omit legend;includes;groups;changes;risks;details;data` | omit report parts |
+| `--compare last\|<.tps file>\|none` · `--no-history` | compare with the previous audit |
+
+## 7. Multi-source scan (PRO)
+
+Combines several drives / folders / shares into **one tree** – one branch per source. By default exports a summary report
+plus one report per source.
+
+```bat
+rem a source set saved in the GUI (Sources ▾ › Source sets…)
+tFolderAudit-cli.exe --sources "File servers" --pdf "D:\Reports\{unit}_{date}.pdf"
+
+rem or list the sources directly, separated by |
+tFolderAudit-cli.exe --scan "\\fs01\Data|\\fs02\Projects|E:\Archive" --set-name "File servers" --html D:\Reports\all.html
+```
+
+`--split none` = summary report only. Sources that cannot be opened are skipped with a warning; the rest are still scanned.
+Trends & scan comparison use the set name (`--set-name`).
+
+## 8. Email & threshold alerts (PRO)
+
+Configure the SMTP server, recipients and thresholds once in the GUI: **Settings › Email & alerts** (server edition: the Settings page).
+
+```bat
+rem test the email settings
+tFolderAudit-cli.exe --mail-test --mail-to it@company.com
+
+rem scan and always send the report (PDF attached)
+tFolderAudit-cli.exe --scan "\\fs01\Data" --pdf "D:\Reports\{name}_{date}.pdf" --mail always
+
+rem send only when there is an alert (disk almost full, sudden growth, quota exceeded, ransomware)
+tFolderAudit-cli.exe --sources "File servers" --pdf "D:\Reports\{unit}_{date}.pdf" --mail alert --mail-to "it@company.com;boss@company.com"
+
+rem only check the thresholds and print the result
+tFolderAudit-cli.exe --scan "\\fs01\Data" --alerts
+```
+
+`--mail always|alert|never` · `--mail-to "<address;…>"` overrides the saved recipients. Alerts appear at the top of the
+email, reports are attached (above the size limit only the path is included). Ransomware indicators are flagged **URGENT**
+in the subject. Environment variables override the settings (handy for Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`,
+`TFA_SMTP_SECURITY` (0 none · 1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.
+
+## 9. Remote sources – FTP / SFTP / OneDrive / SharePoint (EXPERIMENTAL)
+
+**Locked** by default. Enable for one run with `--experimental`, or permanently in **Settings › Experimental features**
+(or the environment variable `TFA_EXPERIMENTAL=1`). Only folder & file listings are read (name, size, modified date) –
+file contents are never downloaded and nothing is changed on the server. OneDrive / SharePoint are PRO.
+
+```bat
+rem create a connection (password via an environment variable so it does not appear on the command line)
+set TFA_REMOTE_PASSWORD=secret
+tFolderAudit-cli.exe --remote-save NAS01 --kind ftps --host nas01.company.local --user report --root /data --insecure
+set TFA_REMOTE_PASSWORD=
+
+tFolderAudit-cli.exe --remote-list
+tFolderAudit-cli.exe --experimental --remote-test NAS01
+tFolderAudit-cli.exe --experimental --scan "ftp://NAS01/Accounting" --html D:\Reports\nas01.html
+tFolderAudit-cli.exe --experimental --scan "sftp://report@10.0.0.5/srv/data" --csv D:\Reports\srv.csv
+```
+
+- Path: `<kind>://<connection name or host>/<folder>` – kinds: `ftp`, `ftps`, `sftp`, `onedrive`, `sharepoint`.
+  A host given directly (no saved connection) has no password: anonymous FTP, SFTP uses this computer's SSH keys.
+- `--remote-save <name> --kind …` creates / edits: `--host`, `--port`, `--user`, `--password` (prefer `TFA_REMOTE_PASSWORD`),
+  `--root`, `--insecure` (FTPS self-signed certificate), `--hostkey <SHA256>` (SFTP), `--site`, `--library`, `--tenant`,
+  `--client-id` (OneDrive / SharePoint). Delete: `--remote-delete <name>`.
+- OneDrive / SharePoint sign in with a **device code** in the GUI (*Sign in to Microsoft…* button in the connection dialog);
+  requires the Client ID of an app registered in Microsoft Entra ID (a shared tinsoftware app will come later).
+- Windows: the `curl.exe` shipped with Windows has no SFTP – SFTP currently works only on Linux / NAS.
+- Works in source sets: `--scan "\\fs01\Data|ftp://NAS01/data" --set-name "Everything" --experimental`.
+
+## 10. Tools that change data – always do a dry run first
+
+The commands below **change data**. Always run them with `--dry-run` first (plans only; add `--plan-csv <file>` to see
+the list) before running for real. Every real run writes a **CSV log** and can be undone.
+
+### Bulk folder creation
+
+```bat
+tFolderAudit-cli.exe --mkdirs "Departments" --root "\\fs01\Data" --data D:\departments.csv --dry-run
+tFolderAudit-cli.exe --mkdirs "Departments" --root "\\fs01\Data" --data D:\departments.csv
+```
+
+Only creates new folders – never deletes, renames or touches files / permissions. `--no-accent` strips diacritics · `--no-header`.
+
+### Bulk copy & move
+
+```bat
+tFolderAudit-cli.exe --copy "D:\Data" --dest "\\nas01\Backup\Data" --conflict newer --dry-run --plan-csv D:\plan.csv
+tFolderAudit-cli.exe --copy "D:\Data" --dest "\\nas01\Backup\Data" --conflict newer --acl --verify
+tFolderAudit-cli.exe --copy "D:\Scan" --dest "\\fs01\Data\Scan" --move --filter "ext=pdf; age>=1"
+tFolderAudit-cli.exe --copy-job "Nightly backup"
+tFolderAudit-cli.exe --undo-copy "<.csv log printed on the Log: line>"
+```
+
+`--move` move · `--mirror` one-way sync (PRO – extra files at the target are moved away only with `--confirm-extras`;
+`--extras quarantine|recycle|keep`) · `--conflict skip|newer|diff|always|rename` · `--filter "<criteria as in --find>"` ·
+`--exclude` · `--acl` keep NTFS permissions · `--verify` SHA-256 verification (PRO) · `--no-backup` · `--subdir` ·
+`--engine auto|builtin|robocopy`.
+
+### Organize files by rules
+
+```bat
+tFolderAudit-cli.exe --organize-folder "%USERPROFILE%\Downloads" --preset bytype --dry-run
+tFolderAudit-cli.exe --organize-folder "%USERPROFILE%\Downloads" --preset bytype
+tFolderAudit-cli.exe --organize "Tidy scan folder" --plan-csv D:\plan.csv --dry-run
+tFolderAudit-cli.exe --undo-organize "<.csv log printed on the Log: line>"
+```
+
+Built-in presets: `bytype` (by type) · `photos` (photos & videos by year/month) · `archive` (old files → Archive) ·
+`cleanup` (old temp files → Recycle Bin); `--recurse` includes subfolders. `--organize-watch <rule set>` watches a folder and
+organizes new files automatically (PRO, runs until Ctrl+C).
+
+### Compare folders (read-only)
+
+```bat
+tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Backup\Data" --cmp-html D:\Reports\compare.html
+tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Backup\Data" --content --cmp-csv D:\Reports\diff.csv
+tFolderAudit-cli.exe --verify "E:\Archive\manifest_sha256.csv"
+```
+
+`--content` compare contents (PRO) · `--acl` compare NTFS permissions (PRO) · `--list-same` · `--against <.csv/.sha256 manifest>` =
+check against a manifest · `--verify <manifest> [--root <folder>] [--quick]` (PRO). Exit code **3** = differences found.
+
+## 11. Scheduling
+
+### Windows – Task Scheduler
+
+Easiest: in the GUI, **Export report › Scan schedule & email reports…** (creates the task, with a command preview).
+To create it yourself with `schtasks` (from an elevated command prompt):
+
+```bat
+schtasks /Create /TN "tFolderAudit\Scan Data" /SC WEEKLY /D MON /ST 07:00 /RL HIGHEST /F ^
+  /TR "\"C:\Tools\tFolderAudit\tFolderAudit-cli.exe\" --scan \"\\fs01\Data\" --pdf \"D:\Reports\{name}_{date}.pdf\" --mail alert"
+```
+
+The account running the task must be able to read the network shares (usually a service account, with *Run whether user
+is logged on or not*).
+
+### Linux / NAS – cron
+
+```bash
+# every Monday at 7:00
+0 7 * * 1 /usr/local/bin/tfolderaudit --scan /volume1/data --pdf "/volume1/reports/{name}_{date}.pdf" --mail alert
+```
+
+### Server edition with a web interface (NAS / Docker / Windows Server)
+
+```bat
+tFolderAudit-cli.exe --serve --port 8080 --data "D:\Shares" --reports "E:\Reports"
+```
+
+Schedule jobs, pick folders and configure email in the browser. Environment variables: `TFA_PORT`, `TFA_DATA` (several areas
+separated by `;`), `TFA_REPORTS`, `TFA_CONFIG`, `TFA_PASSWORD` (initial admin password). Details: `docs/gd6-nas.md`.
+
+## 12. Activating Pro
+
+**PRO** features (email & alerts, multi-source scan, SHA-256 manifest, OneDrive / SharePoint, scheduled / mirror /
+verified copy, folder watching, compare by content / permissions) come with a **30-day trial** from the first run. After
+that an activation key is required; the free features keep working. When a PRO feature is locked the command returns exit code **2**.
+
+```bat
+rem status + machine ID (exit code 0 = Pro available, 2 = locked)
+tFolderAudit-cli.exe --license
+
+rem activate online with a short key (needs Internet – the server counts computers)
+tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR
+
+rem activate offline with a long key / .lic file (computers without Internet)
+tFolderAudit-cli.exe --activate "D:\tFolderAudit.lic"
+
+rem remove the key from this computer (online key: frees 1 seat for another computer)
+tFolderAudit-cli.exe --deactivate
+```
+
+- **Perpetual** key: works forever; includes new versions until the *updates-until* date – builds released after that date
+  lock PRO (older builds keep working).
+- **Annual** key: PRO features lock when it expires, until renewed.
+- Docker / NAS: set `TFA_LICENSE` = the long key or the path to a `.lic` file (mounted into the container), or enter it in
+  the web interface › Settings › Activate Pro.
+- Online activation sends to the tinsoftware server: the short key, a **machine ID** (a hash – reveals nothing about the
+  hardware), the computer name and the version number – nothing about scanned data.
+
+## 13. Updates
+
+```bat
+tFolderAudit-cli.exe --check-update
+tFolderAudit-cli.exe --update
+```
+
+`--check-update` returns exit code **10** when a new version is available · `--update` (Windows) downloads, verifies the
+SHA-256 and replaces the files next to the exe · `--force` reinstall · `--source 1|2|3` ask only one source.
+
+## 14. Docker
+
+```bash
+# one-off scan, reports written to ./reports
+docker run --rm -v /srv/company:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \
+  --scan /data --html /reports/data.html --csv /reports/data.csv
+
+# email the report (SMTP configured via environment variables)
+docker run --rm -v /srv/company:/data:ro -v ./reports:/reports \
+  -e TFA_SMTP_HOST=smtp.office365.com -e TFA_SMTP_PORT=587 -e TFA_SMTP_SECURITY=1 \
+  -e TFA_SMTP_USER=reports@company.com -e TFA_SMTP_PASSWORD=... -e TFA_SMTP_TO=it@company.com \
+  tfolderaudit --scan /data --pdf /reports/data.pdf --mail always
+```
+
+Mount data folders read-only (`:ro`) when you only take inventory.
+
+## 15. Environment variables
+
+| Variable | Effect |
+|---|---|
+| `TFA_LANG` | `en` / `vi` |
+| `TFA_CONFIG` | fixed settings folder |
+| `TFA_PORT`, `TFA_DATA`, `TFA_REPORTS`, `TFA_PASSWORD` | server edition |
+| `TFA_SMTP_HOST` … `TFA_SMTP_TO` | override email settings (section 8) |
+| `TFA_EXPERIMENTAL=1` | enable experimental features (remote sources) |
+| `TFA_REMOTE_PASSWORD` | password for `--remote-save` |
+| `TFA_LICENSE` | Pro activation key (long key or path to a `.lic` file) – handy for Docker / NAS |
+
+## 16. Recipes
+
+| Task | Command |
+|---|---|
+| Weekly usage report for management, by email | `--scan "\\fs01\Data" --profile "Management summary" --pdf "D:\Reports\{name}_{date}.pdf" --mail always` |
+| One report per department | `--scan "\\fs01\Data" --units "*" --split unit --pdf "D:\Reports\{unit}_{date}.pdf"` |
+| Find large Outlook (.pst) files | `--scan "\\fs01\Users" --find "ext=pst; size>=2GB" --find-csv D:\Reports\pst.csv` |
+| Files nobody changed for 3+ years | `--scan "\\fs01\Data" --find "age>=1095" --find-csv D:\Reports\old.csv` |
+| Hourly ransomware alert | hourly task: `--scan "\\fs01\Data" --alerts --mail alert --no-history` |
+| Quarterly permission review | `--perm "\\fs01\Data" --perm-profile "Quarterly review" --xlsx "D:\Reports\permissions_{date}.xlsx"` |
+| Check that a backup is intact | `--verify "E:\Backup\manifest_sha256.csv"` (code 3 = differences) |
+| Folder diagram for documentation | `--scan "\\fs01\Data" --tree-txt D:\tree.txt --tree-depth 3 --tree-unicode` |

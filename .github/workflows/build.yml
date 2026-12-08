@@ -556,7 +556,8 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force pkg | Out-Null
           Copy-Item bin/tFolderAudit.exe, bin/tFolderAudit-cli.exe, README.md pkg/
-          ./bin/tFolderAudit-cli.exe --guide pkg/Huong-dan-dong-lenh.html | Out-Null
+          ./bin/tFolderAudit-cli.exe --lang vi --guide pkg/Huong-dan-dong-lenh.html | Out-Null
+          ./bin/tFolderAudit-cli.exe --lang en --guide pkg/CLI-guide.html | Out-Null
           Copy-Item assets/fonts/OFL-*.txt pkg/
           Compress-Archive -Path pkg/* -DestinationPath tFolderAudit-win64.zip -Force
           # mã SHA-256 để app tự cập nhật kiểm tra gói tải về (định dạng sha256sum: "hash  tên-file")

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""tFolderAudit – dựng hướng dẫn dòng lệnh từ docs/huong-dan-dong-lenh.md:
-  - src/tfa_cliguide.inc : trang HTML nhúng vào app (--guide, menu ⓘ › Hướng dẫn dòng lệnh)
+"""tFolderAudit – dựng hướng dẫn dòng lệnh từ docs/huong-dan-dong-lenh.md (tiếng Việt) và docs/cli-guide.md (tiếng Anh):
+  - src/tfa_cliguide.inc : hai trang HTML nhúng vào app (--guide, menu ⓘ › Hướng dẫn dòng lệnh) – app chọn theo ngôn ngữ
 Chạy lại mỗi khi sửa tài liệu:  python3 scripts/gen_cliguide.py
 """
 import html, os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'docs', 'huong-dan-dong-lenh.md')
+SRC = {'VI': os.path.join(ROOT, 'docs', 'huong-dan-dong-lenh.md'), 'EN': os.path.join(ROOT, 'docs', 'cli-guide.md')}
 INC = os.path.join(ROOT, 'src', 'tfa_cliguide.inc')
 
 CSS = """
@@ -53,7 +53,7 @@ def slug(s):
     return 'm' + re.sub(r'[^0-9]', '', s.split('.')[0]) if re.match(r'\d+\.', s) else ''
 
 
-def convert(md):
+def convert(md, lang='vi'):
     lines = md.split('\n')
     body, nav, i = [], [], 0
     para, items = [], []
@@ -118,15 +118,16 @@ def convert(md):
             para.append(l.strip())
         i += 1
     flush()
-    return ('<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8">'
+    sub = 'Command-line guide · tinsoftware.net' if lang == 'en' else 'Hướng dẫn dòng lệnh · tinsoftware.net'
+    return ('<!DOCTYPE html><html lang="' + lang + '"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>' + html.escape(title) + '</title><style>' + CSS + '</style></head><body>'
-            '<header><b><span>t</span><em>FolderAudit</em></b><div>Hướng dẫn dòng lệnh · tinsoftware.net</div></header>'
+            '<header><b><span>t</span><em>FolderAudit</em></b><div>' + sub + '</div></header>'
             '<nav>' + ' '.join(nav) + '</nav><main>' + '\n'.join(body) + '</main>'
             '<footer>tFolderAudit · tinsoftware.net</footer></body></html>')
 
 
-def pascal_const(name, s):
+def pascal_const(name, s, head=True):
     # chuỗi Pascal: chia đoạn ≤ 200 byte, dấu ' nhân đôi; ký tự xuống dòng = #10
     b = s.encode('utf-8')
     out, chunk = [], b''
@@ -145,11 +146,14 @@ def pascal_const(name, s):
         nl = t.endswith('\n')
         t = t.rstrip('\n').replace("'", "''")
         parts.append("'" + t + "'" + (' + #10' if nl else ''))
-    return ('{ sinh tự động bởi scripts/gen_cliguide.py từ docs/huong-dan-dong-lenh.md – không sửa tay }\n'
-            'const\n  %s: string =\n    ' % name + ' +\n    '.join(parts) + ';\n')
+    return (('{ sinh tự động bởi scripts/gen_cliguide.py từ docs/huong-dan-dong-lenh.md + docs/cli-guide.md – không sửa tay }\n'
+             if head else '') + 'const\n  %s: string =\n    ' % name + ' +\n    '.join(parts) + ';\n')
 
 
-md = open(SRC, encoding='utf-8').read()
-page = convert(md)
-open(INC, 'w', encoding='utf-8').write(pascal_const('CLI_GUIDE_HTML_VI', page))
-print('ghi', INC, len(page.encode('utf-8')), 'byte')
+out = []
+for k, f in SRC.items():
+    page = convert(open(f, encoding='utf-8').read(), k.lower())
+    out.append(pascal_const('CLI_GUIDE_HTML_' + k, page, not out))
+    print(k, len(page.encode('utf-8')), 'byte')
+open(INC, 'w', encoding='utf-8').write('\n'.join(out))
+print('ghi', INC)

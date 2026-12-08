@@ -324,7 +324,7 @@ rem kích hoạt online bằng mã ngắn (cần Internet – máy chủ đếm 
 tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR
 
 rem kích hoạt offline bằng mã dài / file .lic (máy không ra Internet)
-tFolderAudit-cli.exe --activate "D:	FolderAudit.lic"
+tFolderAudit-cli.exe --activate "D:\tFolderAudit.lic"
 
 rem gỡ mã khỏi máy này (mã online: trả lại 1 chỗ máy để dùng ở máy khác)
 tFolderAudit-cli.exe --deactivate
