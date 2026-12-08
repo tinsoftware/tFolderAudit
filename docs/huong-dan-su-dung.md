@@ -22,7 +22,7 @@ không đóng file, không ngắt phiên. Chỉ thẻ **Công cụ** thay đổi
 - **Quét nhiều nguồn** (PRO): **Nguồn quét ▾ › Bộ nguồn quét…** gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây,
   mỗi nguồn một nhánh cấp 1. Ô đường dẫn cũng nhận `nguồn 1|nguồn 2`.
 - **Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.
-- Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Cài đặt** (Ctrl+,), **ⓘ** Giới thiệu & kích hoạt Pro.
+- Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ngoài cùng bên phải).
 - Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).
 
 ## Cây thư mục {#tree}

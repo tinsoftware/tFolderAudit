@@ -1251,14 +1251,15 @@ begin
   h := S(34);
   y := (Header.Height - h) div 2;
   x := Header.Width - S(14);
-  BtnAbout.Height := h;
-  BtnAbout.FitWidth;
-  Dec(x, BtnAbout.Width);
-  BtnAbout.SetBounds(x, y, BtnAbout.Width, h);
+  // góc phải (tGKIT): … Hướng dẫn · Giới thiệu · Cài đặt (ngoài cùng)
   BtnSettings.Height := h;
   BtnSettings.FitWidth;
-  Dec(x, BtnSettings.Width + S(4));
+  Dec(x, BtnSettings.Width);
   BtnSettings.SetBounds(x, y, BtnSettings.Width, h);
+  BtnAbout.Height := h;
+  BtnAbout.FitWidth;
+  Dec(x, BtnAbout.Width + S(4));
+  BtnAbout.SetBounds(x, y, BtnAbout.Width, h);
   BtnZoom.Height := h;
   BtnZoom.FitWidth;
   Dec(x, BtnZoom.Width + S(4));

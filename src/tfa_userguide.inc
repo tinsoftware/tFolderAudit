@@ -46,8 +46,8 @@ const
     '<ul><li><b>Chạy quyền quản trị</b>: nút trên thanh đầu mở lại app bằng UAC – đọc được cả thư mục bị chặn quyền (bật <code class="s">SeBackupPrivilege</code>).<' +
     '/li><li><b>Quét nhiều nguồn</b> (PRO): <b>Nguồn quét ▾ › Bộ nguồn quét…</b> gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây, mỗi nguồn mộ' +
     't nhánh cấp 1. Ô đường dẫn cũng nhận <code class="s">nguồn 1|nguồn 2</code>.</li><li><b>Nguồn từ xa</b> (thử nghiệm, bật ở Cài đặt): <b>Nguồn quét ▾ › FTP / SFT' +
-    'P · OneDrive / SharePoint…</b>.</li><li>Thanh đầu còn có: ngôn ngữ, cỡ chữ <b>Aa</b>, <b>Cài đặt</b> (Ctrl+,), <b>ⓘ</b> Giới thiệu &amp; kích hoạt Pro.</li><li>Mỗi lần ' +
-    'quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).</li></ul>' + #10 +
+    'P · OneDrive / SharePoint…</b>.</li><li>Thanh đầu còn có: ngôn ngữ, cỡ chữ <b>Aa</b>, <b>ⓘ</b> Giới thiệu &amp; kích hoạt Pro, <b>Cài đặt</b> (Ctrl+, – ngoài cùng bên ' +
+    'phải).</li><li>Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).</li></ul>' + #10 +
     '<h2 id="tree">Cây thư mục</h2>' + #10 +
     '<p>Cây dung lượng: mỗi dòng một thư mục (tuỳ chọn hiện cả file), thanh % so với thư mục cha, số file / thư mục, ngày sửa.</p>' + #10 +
     '<ul><li>Bấm tiêu đề cột để sắp xếp; chuột phải tiêu đề cột để chọn cột hiện / ẩn.</li><li>Nút mở rộng theo cấp (1, 2, 3 cấp / <i>Mở rộng hết</i>), l' +
@@ -217,7 +217,7 @@ const
     'LI	**Quét nhiều nguồn** (PRO): **Nguồn quét ▾ › Bộ nguồn quét…** gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây, mỗi nguồn một nhánh c' +
     'ấp 1. Ô đường dẫn cũng nhận `nguồn 1|nguồn 2`.' + #10 +
     'LI	**Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.' + #10 +
-    'LI	Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Cài đặt** (Ctrl+,), **ⓘ** Giới thiệu & kích hoạt Pro.' + #10 +
+    'LI	Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ngoài cùng bên phải).' + #10 +
     'LI	Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).' + #10 +
     'H2	tree	Cây thư mục' + #10 +
     'P	Cây dung lượng: mỗi dòng một thư mục (tuỳ chọn hiện cả file), thanh % so với thư mục cha, số file / thư mục, ngày sửa.' + #10 +
@@ -429,8 +429,8 @@ const
     '<ul><li><b>Run as administrator</b>: the button in the top bar restarts the app through UAC so it can read folders you are denied (enables <code class="s">SeBackupPrivilege</code>).</li><li><b>Multi-s' +
     'ource scan</b> (PRO): <b>Sources ▾ › Source sets…</b> groups several drives / shares into a named set, scanned as one tree with one level-1 branch per source. The path box also accepts <code cla' +
     'ss="s">source 1|source 2</code>.</li><li><b>Remote sources</b> (experimental, enable in Settings): <b>Sources ▾ › FTP / SFTP · OneDrive / SharePoint…</b>.</li><li>The top bar also has the langu' +
-    'age button, font size <b>Aa</b>, <b>Settings</b> (Ctrl+,) and <b>ⓘ</b> About &amp; Pro activation.</li><li>Each scan saves a small summary on this computer for later comparison (trend, growth / shri' +
-    'nk).</li></ul>' + #10 +
+    'age button, font size <b>Aa</b>, <b>ⓘ</b> About &amp; Pro activation and <b>Settings</b> (Ctrl+, – far right).</li><li>Each scan saves a small summary on this computer for later comparison (trend,' +
+    ' growth / shrink).</li></ul>' + #10 +
     '<h2 id="tree">Folder tree</h2>' + #10 +
     '<p>The size tree: one row per folder (optionally files too), a % bar relative to the parent folder, file / folder counts, modified date.</p>' + #10 +
     '<ul><li>Click a column header to sort; right-click a header to show / hide columns.</li><li>Expand-level button (1, 2, 3 levels / <i>Expand all</i>), back / forward / parent folder (Alt+← / Alt+→ ' +
@@ -583,7 +583,7 @@ const
     'LI	**Multi-source scan** (PRO): **Sources ▾ › Source sets…** groups several drives / shares into a named set, scanned as one tree with one level-1 branch per source. The path box also accepts `s' +
     'ource 1|source 2`.' + #10 +
     'LI	**Remote sources** (experimental, enable in Settings): **Sources ▾ › FTP / SFTP · OneDrive / SharePoint…**.' + #10 +
-    'LI	The top bar also has the language button, font size **Aa**, **Settings** (Ctrl+,) and **ⓘ** About & Pro activation.' + #10 +
+    'LI	The top bar also has the language button, font size **Aa**, **ⓘ** About & Pro activation and **Settings** (Ctrl+, – far right).' + #10 +
     'LI	Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).' + #10 +
     'H2	tree	Folder tree' + #10 +
     'P	The size tree: one row per folder (optionally files too), a % bar relative to the parent folder, file / folder counts, modified date.' + #10 +

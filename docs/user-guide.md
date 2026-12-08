@@ -24,7 +24,7 @@ a confirmation, a log and undo where possible.
 - **Multi-source scan** (PRO): **Sources ▾ › Source sets…** groups several drives / shares into a named set, scanned as one tree
   with one level-1 branch per source. The path box also accepts `source 1|source 2`.
 - **Remote sources** (experimental, enable in Settings): **Sources ▾ › FTP / SFTP · OneDrive / SharePoint…**.
-- The top bar also has the language button, font size **Aa**, **Settings** (Ctrl+,) and **ⓘ** About & Pro activation.
+- The top bar also has the language button, font size **Aa**, **ⓘ** About & Pro activation and **Settings** (Ctrl+, – far right).
 - Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).
 
 ## Folder tree {#tree}
