@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6001] of string = (
+  EMB_EN: array[0..6003] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -2500,6 +2500,8 @@ const
     'Command-line guide: ',
     'Hướng dẫn sử dụng (F1)',
     'User guide (F1)',
+    'Hướng dẫn sử dụng (F1) – mở đúng mục của thẻ đang xem',
+    'User guide (F1) – opens the section for the current tab',
     'Hướng dẫn sử dụng giao diện (trang HTML): --user-guide [file.html] · trong app: F1 hoặc ⓘ › Hướng dẫn sử dụng',
     'User guide for the interface (HTML page): --user-guide [file.html] · in the app: F1 or ⓘ › User guide',
     'Hướng dẫn sử dụng: ',

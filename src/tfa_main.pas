@@ -58,7 +58,7 @@ type
     FMenuItems: TSelItems;
     FShown: Boolean;
     Header: TTfaHeader;
-    BtnAdmin, BtnProfiles, BtnExport, BtnAbout, BtnZoom, BtnLang, BtnSettings: TTfaButton;
+    BtnAdmin, BtnProfiles, BtnExport, BtnGuide, BtnAbout, BtnZoom, BtnLang, BtnSettings: TTfaButton;
     ExportMenu: TPopupMenu;
     FSetSync: Boolean;
     FSetChk: array of TCheckBox;
@@ -348,6 +348,7 @@ type
     procedure BtnAdminClick(Sender: TObject);
     procedure BtnProfilesClick(Sender: TObject);
     procedure BtnExportClick(Sender: TObject);
+    procedure BtnGuideClick(Sender: TObject);
     procedure BtnAboutClick(Sender: TObject);
     procedure BtnZoomClick(Sender: TObject);
     procedure ZoomItemClick(Sender: TObject);
@@ -681,6 +682,15 @@ begin
   Header.Align := alTop;
   Header.Height := S(60);
   Header.OnResize := @LayoutHeader;
+
+  BtnGuide := TTfaButton.Create(Self);
+  BtnGuide.Parent := Header;
+  BtnGuide.Kind := bkGhost;
+  BtnGuide.Icon := 'book-open';
+  BtnGuide.IconOnly := True;
+  BtnGuide.Hint := _('Hướng dẫn sử dụng (F1) – mở đúng mục của thẻ đang xem');
+  BtnGuide.ShowHint := True;
+  BtnGuide.OnClick := @BtnGuideClick;
 
   BtnAbout := TTfaButton.Create(Self);
   BtnAbout.Parent := Header;
@@ -1260,6 +1270,10 @@ begin
   BtnAbout.FitWidth;
   Dec(x, BtnAbout.Width + S(4));
   BtnAbout.SetBounds(x, y, BtnAbout.Width, h);
+  BtnGuide.Height := h;
+  BtnGuide.FitWidth;
+  Dec(x, BtnGuide.Width + S(4));
+  BtnGuide.SetBounds(x, y, BtnGuide.Width, h);
   BtnZoom.Height := h;
   BtnZoom.FitWidth;
   Dec(x, BtnZoom.Width + S(4));
@@ -6444,6 +6458,11 @@ begin
       d := items[0].Dir;
   end;
   ReportFor(d);
+end;
+
+procedure TMainForm.BtnGuideClick(Sender: TObject);
+begin
+  OpenUserGuide(GuideAnchor);
 end;
 
 procedure TMainForm.BtnAboutClick(Sender: TObject);
