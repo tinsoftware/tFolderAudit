@@ -342,6 +342,17 @@ Quyết định & thứ tự: [docs/gd7-mo-rong.md](docs/gd7-mo-rong.md). Tính 
   theo năm/tháng, file cũ hơn 1 năm → Lưu trữ, file tạm cũ → Thùng rác. Chạy tay (miễn phí), **Lịch…** (PRO) hoặc **Theo dõi
   thư mục** (PRO): chạy nền, đóng cửa sổ thì xuống khay hệ thống, tuỳ chọn khởi động cùng Windows (`--tray`). Mọi lần chạy
   (kể cả theo dõi / lịch) ghi nhật ký `organize-log` và **Hoàn tác…** được.
+- **Quét nhiều nguồn** (PRO – nút **Nguồn quét ▾ › Bộ nguồn quét…**): gom nhiều ổ đĩa / thư mục / chia sẻ mạng
+  (`\\fs01\Data`, `\\fs02\Projects`…) thành một bộ có tên, quét chung thành **một cây** – mỗi nguồn một nhánh cấp 1, mọi thẻ
+  xem cả bộ. Báo cáo: tổng hợp cả bộ + mỗi nguồn một báo cáo riêng. Nguồn không mở được thì vẫn quét các nguồn còn lại và ghi
+  chú. Xu hướng & so sánh lần quét theo tên bộ. Ô đường dẫn cũng nhận `nguồn 1|nguồn 2`.
+- **Email & cảnh báo theo ngưỡng** (PRO – Cài đặt › Email & cảnh báo): máy chủ SMTP (mẫu Microsoft 365, Gmail, Zoho, Yahoo
+  hoặc tự nhập; mật khẩu mã hoá DPAPI), người nhận, tiền tố tiêu đề, giới hạn đính kèm. Ngưỡng kiểm tra sau mỗi lần quét:
+  **ổ sắp đầy** (≥ X% hoặc dự báo đầy trong ≤ N ngày) · **tăng đột biến** so với lần trước (≥ X% hoặc ≥ Y GB, cả bộ và từng
+  nguồn) · **nhóm dữ liệu vượt hạn mức** (`Kế toán = 500 GB`, báo trước khi chạm 90%) · **dấu hiệu mã độc tống tiền** (KHẨN).
+  **Xuất báo cáo › Lịch quét & gửi báo cáo qua email…** đặt lịch Task Scheduler chạy bản dòng lệnh, mỗi lịch chọn **Luôn gửi
+  báo cáo · Chỉ gửi khi có cảnh báo · Không gửi**; thư có cảnh báo ở đầu, báo cáo đính kèm (quá lớn thì chỉ ghi đường dẫn).
+  Bản máy chủ: chọn ở từng công việc, cấu hình ở trang Cài đặt.
 
 ## Phím tắt
 
@@ -377,6 +388,9 @@ Sao chép & di chuyển: `--copy <nguồn>[|<nguồn 2>] --dest <đích>` `--mov
 `--dry-run` `--plan-csv <file>` · `--copy-job <tên>` (tác vụ đã lưu) · `--undo-copy <nhật ký.csv>` – mã thoát 0 xong · 1 có lỗi · 2 sai tham số.
 Sắp xếp theo quy tắc: `--organize <bộ quy tắc>` · `--organize-folder <thư mục> --preset bytype|photos|archive|cleanup [--recurse]`
 · `--organize-watch <bộ quy tắc>` (PRO, chạy tới khi dừng) · `--dry-run` `--plan-csv <file>` · `--undo-organize <nhật ký.csv>`.
+Nhiều nguồn (PRO): `--sources <bộ nguồn>` · `--scan "<nguồn 1>|<nguồn 2>" --set-name <tên>` (mặc định báo cáo tổng + mỗi nguồn;
+`--split none` = chỉ tổng). Cảnh báo & email (PRO): `--alerts` · `--mail always|alert|never` `--mail-to <địa chỉ;…>` · `--mail-test`
+· biến môi trường `TFA_SMTP_HOST/PORT/SECURITY/USER/PASSWORD/FROM/TO` ghi đè cấu hình (Docker).
 Tách theo nhóm dữ liệu: `--split unit|group|none` `--no-summary` `--one-file` (VD `--split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`).
 Phạm vi & trình bày (ghi đè hồ sơ): `--scope units|all` `--font <tên>` (`--font-body` / `--font-head` riêng) `--font-size <pt>`
 `--paper A4|A3|A5|Letter` `--landscape` `--margin <mm>` `--color #RRGGBB`.
@@ -477,6 +491,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_copy.pas`, `tfa_copypanel.pas` | Sao chép / di chuyển / đồng bộ một chiều: kế hoạch, bộ chép tích hợp + robocopy, nhật ký & hoàn tác, tác vụ đã lưu, lịch Task Scheduler – lõi dùng chung (GUI + `--copy`); thẻ Công cụ › Sao chép & di chuyển |
 | `src/tfa_organize.pas`, `tfa_orgpanel.pas` | Sắp xếp file theo quy tắc: điều kiện / hành động, kế hoạch, chạy + nhật ký & hoàn tác, bộ quy tắc `organize.ini`, mẫu dựng sẵn, theo dõi thư mục (luồng nền) – lõi dùng chung (GUI + `--organize`); thẻ Công cụ › Sắp xếp theo quy tắc, khay hệ thống |
 | `src/tfa_cmpdir.pas`, `tfa_cmppanel.pas` | So sánh thư mục A ↔ B / theo danh mục (tên, dung lượng, ngày, nội dung, quyền NTFS) · báo cáo HTML / CSV – lõi dùng chung; thẻ Công cụ › So sánh thư mục |
+| `src/tfa_sources.pas` | Bộ nguồn quét (`sources.ini`), tên ngắn từng nguồn, nhóm dữ liệu theo nguồn – quét nhiều nguồn thành một cây |
+| `src/tfa_mail.pas`, `tfa_alerts.pas`, `tfa_mailform.pas` | Gửi email SMTP (curl / PowerShell, MIME, mật khẩu DPAPI) · ngưỡng cảnh báo & soạn thư sau khi quét (`mail.ini`) · hộp thoại Email & cảnh báo, Bộ nguồn quét, Lịch quét & gửi báo cáo |
 | `src/tfa_pro.pas`, `tfa_subnav.pas` | Cổng tính năng Pro (thử nghiệm) · thanh thẻ con ngang / dọc |
 | `src/tfa_treetxt.pas`, `tfa_treetxtform.pas` | Sơ đồ cây thư mục dạng văn bản (như `tree /A /F`) – lõi dùng chung giao diện & dòng lệnh, hộp thoại xem trước / sao chép / lưu |
 | `src/tfa_vol.pas` | Ổ đĩa & chia sẻ: BitLocker, Shadow Copy, hạn mức NTFS / FSRM (WMI), chia sẻ SMB, quyền hiệu lực qua mạng (chia sẻ × NTFS), file đang mở / phiên SMB / Restart Manager · báo cáo HTML / CSV |

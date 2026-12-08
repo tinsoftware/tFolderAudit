@@ -89,6 +89,8 @@ type
     FQuitting, FTrayStart, FTrayTold: Boolean;
     SecPanel: TSecPanel;
     VolPanel: TVolPanel;
+    FScanSet: string;       // quét nhiều nguồn: tên bộ nguồn ('' = một nguồn)
+    FScanSetPending: string; // tên bộ nguồn chọn từ menu / hộp thoại cho lần quét sắp chạy
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
     UnitsBar: TPanel;
     TrendView: TTrendView;
@@ -143,6 +145,12 @@ type
     procedure SetCmbChange(Sender: TObject);
     procedure SetExclChange(Sender: TObject);
     procedure SetUpdNowClick(Sender: TObject);
+    procedure SetMailClick(Sender: TObject);
+    procedure SourceSetsClick(Sender: TObject);
+    procedure SourceSetItemClick(Sender: TObject);
+    function RootScanSpec: string;
+    procedure CheckAlerts;
+    procedure ScheduleScanClick;
     procedure SetCloseClick(Sender: TObject);
     procedure BtnSettingsClick(Sender: TObject);
     procedure ExportMenuClick(Sender: TObject);
@@ -362,7 +370,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail;
 
 const
   // ảnh trong cây
@@ -791,8 +799,8 @@ begin
   BtnDrives := TTfaButton.Create(Self);
   BtnDrives.Parent := Tool;
   BtnDrives.Icon := 'hard-drive';
-  BtnDrives.Caption := _('Ổ đĩa');
-  BtnDrives.Hint := _('Chọn nhanh ổ đĩa trên máy');
+  BtnDrives.Caption := _('Nguồn quét');
+  BtnDrives.Hint := _('Chọn nhanh ổ đĩa trên máy, bộ nguồn quét (quét nhiều nguồn – PRO)');
   BtnDrives.ShowHint := True;
   BtnDrives.OnClick := @BtnDrivesClick;
 
@@ -1636,11 +1644,75 @@ end;
 
 procedure TMainForm.StartScan(const APath: string);
 var
-  p: string;
+  p, miss: string;
   opt: TScanOptions;
+  srcs: TStringArray;
+  i, ok: Integer;
+  setsL: TStringList;
+  ss: TSourceSet;
 begin
   if (FJob <> nil) or (FRescanJob <> nil) then
     Exit;
+  // quét nhiều nguồn: "nguồn 1|nguồn 2|…" (PRO) – gốc ảo mang tên bộ nguồn
+  if IsMultiSource(APath) then
+  begin
+    if not ProAllowed(pfMultiSource) then
+    begin
+      MessageDlg(AppName, _('Quét nhiều nguồn là tính năng PRO.'), mtInformation, [mbOK], 0);
+      Exit;
+    end;
+    srcs := SplitSources(APath);
+    miss := '';
+    ok := 0;
+    for i := 0 to High(srcs) do
+      if DirectoryExists(NormalizeScanPath(srcs[i])) then
+        Inc(ok)
+      else
+        miss := miss + LineEnding + '  ' + srcs[i];
+    if ok = 0 then
+    begin
+      MessageDlg(AppName, _('Không mở được nguồn nào:') + miss, mtWarning, [mbOK], 0);
+      Exit;
+    end;
+    if (miss <> '') and (MessageDlg(AppName, _('Không mở được các nguồn sau – vẫn quét các nguồn còn lại?') + miss,
+      mtWarning, [mbYes, mbNo], 0) <> mrYes) then
+      Exit;
+    p := JoinSources(srcs);
+    if FScanSetPending <> '' then
+      FScanSet := FScanSetPending
+    else
+    begin
+      FScanSet := _('Nhiều nguồn');
+      setsL := ListSourceSets;
+      try
+        for i := 0 to setsL.Count - 1 do
+          if LoadSourceSet(setsL[i], ss) and SameText(JoinSources(ss.Paths), p) then
+            FScanSet := ss.Name;
+      finally
+        setsL.Free;
+      end;
+    end;
+    FScanSetPending := '';
+    CbPath.Text := p;
+    FSettings.AddRecent(p);
+    FSettings.LastPath := p;
+    CbPath.Items.Assign(FSettings.Recent);
+    CbPath.Text := p;
+    ClearResults;
+    UpdateDrive(srcs[0]);
+    LblSum.Caption := _('Đang quét…');
+    LblSum2.Caption := FScanSet + ' (' + IntToStr(Length(srcs)) + ')';
+    opt := DefaultScanOptions;
+    opt.Threads := FSettings.Threads;
+    opt.Excludes := FSettings.Excludes;
+    FJob := TScanJob.CreateMulti(FScanSet, srcs, opt);
+    FJob.Start;
+    SetBusy(True);
+    Timer.Enabled := True;
+    Exit;
+  end;
+  FScanSet := '';
+  FScanSetPending := '';
   p := NormalizeScanPath(APath);
   if p = '' then
   begin
@@ -1708,7 +1780,11 @@ begin
 end;
 
 procedure TMainForm.ScanFinished;
+var
+  i: Integer;
+  miss: string;
 begin
+  miss := '';
   FInfo.Path := FJob.Path;
   FInfo.ScanMs := FJob.ElapsedMs;
   FInfo.Partial := FJob.Cancelled;
@@ -1720,12 +1796,21 @@ begin
   FPrevSnap := '';
   if FSettings.History then
     FPrevSnap := FindPrevSnapshot(FRoot.FullPath, FInfo.ScanEnd);
-  if (dfError in FRoot.Flags) and (FRoot.DirCount = 0) and (FRoot.FileCount = 0) then
+  if FRoot.Virtual then
+  begin
+    for i := 0 to FRoot.DirCount - 1 do
+      if dfError in FRoot.Dirs[i].Flags then
+        miss := miss + LineEnding + '  ' + FRoot.Dirs[i].Name + ' – ' + ErrorText(FRoot.Dirs[i].ErrorCode);
+    if miss <> '' then
+      MessageDlg(AppName, _('Không đọc được nguồn:') + miss, mtWarning, [mbOK], 0);
+  end
+  else if (dfError in FRoot.Flags) and (FRoot.DirCount = 0) and (FRoot.FileCount = 0) then
   begin
     LblStatus.Caption := _('Không đọc được ') + FRoot.FullPath + ' – ' + ErrorText(FRoot.ErrorCode);
     MessageDlg(AppName, _('Không đọc được ') + FRoot.FullPath + LineEnding + ErrorText(FRoot.ErrorCode), mtError, [mbOK], 0);
   end;
   FillResults;
+  CheckAlerts;
   // lưu lần quét này vào lịch sử (trên máy) để lần sau so sánh
   if FSettings.History and not FInfo.Partial and (FRoot.TotalFiles + FRoot.TotalDirs > 0) then
     SaveSnapshot(FRoot, FUnits, FInfo.ScanEnd);
@@ -1767,6 +1852,21 @@ var
 begin
   TTimer(Sender).Enabled := False;
   d := LowerCase(GetEnvironmentVariable('TFA_DEMO'));
+  if d = 'mail' then
+  begin
+    ShowMailSettings(Self);
+    Exit;
+  end;
+  if d = 'sources' then
+  begin
+    SourceSetsClick(nil);
+    Exit;
+  end;
+  if d = 'schedule' then
+  begin
+    ScheduleScanClick;
+    Exit;
+  end;
   if d = 'find' then
   begin
     // tìm trong cây: TFA_DEMO_FIND = chuỗi cần tìm (mặc định "log")
@@ -3297,6 +3397,23 @@ begin
     b.FitWidth;
     b.SetBounds(S(4), cy[1], b.Width, S(32));
     b.OnClick := @SetUpdNowClick;
+    Inc(cy[1], S(40));
+    Sec(1, _('Email & cảnh báo') + ' · ' + ProTag);
+    lb := TLabel.Create(f);
+    lb.Parent := col[1];
+    lb.AutoSize := False;
+    lb.WordWrap := True;
+    lb.Font.Color := ClrMuted;
+    lb.Caption := _('Máy chủ SMTP, người nhận; ngưỡng: ổ sắp đầy, tăng đột biến, vượt hạn mức, mã độc tống tiền.');
+    lb.SetBounds(S(4), cy[1], cw - S(4), S(40));
+    Inc(cy[1], S(42));
+    b := TTfaButton.Create(f);
+    b.Parent := col[1];
+    b.Icon := 'mail';
+    b.Caption := _('Email & cảnh báo…');
+    b.FitWidth;
+    b.SetBounds(S(4), cy[1], b.Width, S(32));
+    b.OnClick := @SetMailClick;
     Inc(cy[1], S(40));
 
     col[0].SetBounds(S(20), hd.Height + S(12), cw, Max(cy[0], cy[1]));
@@ -5367,7 +5484,7 @@ end;
 procedure TMainForm.LblExclClick(Sender: TObject);
 begin
   if (FRoot <> nil) and (FJob = nil) and (FRescanJob = nil) then
-    StartScan(FRoot.FullPath);
+    StartScan(RootScanSpec);
 end;
 
 procedure TMainForm.EditExcludes;
@@ -5411,7 +5528,8 @@ begin
     Exit;
   if D.Parent = nil then
   begin
-    StartScan(D.FullPath);
+    FScanSetPending := FScanSet;
+    StartScan(RootScanSpec);
     Exit;
   end;
   opt := DefaultScanOptions;
@@ -5782,6 +5900,7 @@ end;
 
 procedure TMainForm.BtnDrivesClick(Sender: TObject);
 var
+  sets: TStringList;
   drives: TDriveInfoArray;
   i: Integer;
   mi: TMenuItem;
@@ -5808,8 +5927,131 @@ begin
     mi.ImageIndex := AddIconToList(DrivesMenu.Images, DriveIcon(drives[i].Kind), 'D');
     DrivesMenu.Items.Add(mi);
   end;
+  // bộ nguồn quét (quét nhiều nguồn – PRO)
+  DrivesMenu.Items.AddSeparator;
+  sets := ListSourceSets;
+  try
+    for i := 0 to sets.Count - 1 do
+    begin
+      mi := TMenuItem.Create(DrivesMenu);
+      mi.Caption := sets[i];
+      mi.Hint := sets[i];
+      mi.OnClick := @SourceSetItemClick;
+      mi.ImageIndex := AddIconToList(DrivesMenu.Images, 'layers', 'S');
+      DrivesMenu.Items.Add(mi);
+    end;
+  finally
+    sets.Free;
+  end;
+  mi := TMenuItem.Create(DrivesMenu);
+  mi.Caption := _('Bộ nguồn quét…') + ProSuffix;
+  mi.OnClick := @SourceSetsClick;
+  mi.ImageIndex := AddIconToList(DrivesMenu.Images, 'layers', 'S');
+  DrivesMenu.Items.Add(mi);
   p := BtnDrives.ClientToScreen(Point(0, BtnDrives.Height));
   DrivesMenu.PopUp(p.X, p.Y);
+end;
+
+procedure TMainForm.SourceSetItemClick(Sender: TObject);
+var
+  ss: TSourceSet;
+begin
+  if not LoadSourceSet(TMenuItem(Sender).Hint, ss) then
+    Exit;
+  FScanSetPending := ss.Name;
+  StartScan(JoinSources(ss.Paths));
+end;
+
+procedure TMainForm.SourceSetsClick(Sender: TObject);
+var
+  nm, paths: string;
+begin
+  if not ProAllowed(pfMultiSource) then
+  begin
+    MessageDlg(AppName, _('Quét nhiều nguồn là tính năng PRO.'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  if ShowSourceSets(Self, FScanSet, nm, paths) then
+  begin
+    FScanSetPending := nm;
+    StartScan(paths);
+  end;
+end;
+
+{ đường dẫn để quét lại cả cây: một nguồn = thư mục gốc; nhiều nguồn = "nguồn 1|nguồn 2|…" }
+function TMainForm.RootScanSpec: string;
+var
+  i: Integer;
+begin
+  Result := '';
+  if FRoot = nil then
+    Exit;
+  if not FRoot.Virtual then
+    Exit(FRoot.FullPath);
+  for i := 0 to FRoot.DirCount - 1 do
+    Result := Result + IfThen(i > 0, '|') + FRoot.Dirs[i].Name;
+end;
+
+{ cảnh báo theo ngưỡng sau khi quét (PRO) – chỉ khi đã thiết lập ở Cài đặt › Email & cảnh báo }
+procedure TMainForm.CheckAlerts;
+var
+  a: TAlertArray;
+  dt: TMsgDlgType;
+begin
+  if (FRoot = nil) or FInfo.Partial or not ProAllowed(pfEmail) or not FileExists(MailIniFile) or
+    (GetEnvironmentVariable('TFA_DEMO') <> '') then
+    Exit;
+  a := EvaluateAlerts(FRoot, FUnits, LoadAlertCfg, FInfo.ScanEnd, FPrevSnap);
+  if Length(a) = 0 then
+    Exit;
+  if HasCritical(a) then
+    dt := mtError
+  else
+    dt := mtWarning;
+  MessageDlg(AppName, Format(_('Cảnh báo theo ngưỡng (%d):'), [Length(a)]) + LineEnding + LineEnding + TrimRight(AlertsText(a)) +
+    LineEnding + LineEnding + _('Đổi ngưỡng: Cài đặt › Email & cảnh báo.'), dt, [mbOK], 0);
+end;
+
+procedure TMainForm.ScheduleScanClick;
+var
+  names: TStringList;
+  i: Integer;
+  spec, dir: string;
+begin
+  if not ProAllowed(pfEmail) then
+  begin
+    MessageDlg(AppName, _('Gửi email & cảnh báo theo ngưỡng là tính năng PRO.'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  spec := RootScanSpec;
+  if spec = '' then
+    spec := Trim(CbPath.Text);
+  if spec = '' then
+  begin
+    MessageDlg(AppName, _('Hãy nhập hoặc chọn ổ đĩa / thư mục cần quét.'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  names := TStringList.Create;
+  try
+    for i := 0 to FProfiles.Count - 1 do
+      names.Add(FProfiles[i].Name);
+    dir := FSettings.ExportDir;
+    if dir = '' then
+      dir := IncludeTrailingPathDelimiter(GetUserDir) + 'tFolderAudit';
+    ShowScanSchedule(Self, spec, FScanSet, names, FSettings.LastProfile, dir);
+  finally
+    names.Free;
+  end;
+end;
+
+procedure TMainForm.SetMailClick(Sender: TObject);
+begin
+  if not ProAllowed(pfEmail) then
+  begin
+    MessageDlg(AppName, _('Gửi email & cảnh báo theo ngưỡng là tính năng PRO.'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  ShowMailSettings(Self);
 end;
 
 procedure TMainForm.DriveItemClick(Sender: TObject);
@@ -5880,6 +6122,8 @@ begin
   Add(Format(_('Thẻ "%s" như đang hiển thị – CSV (Excel)…'), [tab]), 3);
   Add('-', 0);
   Add(_('Sơ đồ cây thư mục (.txt, như lệnh tree)…'), 9);
+  Add('-', 0);
+  Add(_('Lịch quét & gửi báo cáo qua email…') + ProSuffix, 10);
   p := BtnExport.ClientToScreen(Point(0, BtnExport.Height));
   ExportMenu.PopUp(p.X, p.Y);
 end;
@@ -5890,6 +6134,8 @@ begin
     FullReport
   else if TMenuItem(Sender).Tag = 9 then
     ShowTreeTextDialog(Self, FRoot, FInfo.ScanEnd)
+  else if TMenuItem(Sender).Tag = 10 then
+    ScheduleScanClick
   else
     ExportView(nil, TMenuItem(Sender).Tag);
 end;

@@ -19,7 +19,6 @@ type
   end;
   TFileRefArray = array of TFileRef;
   PFileRefArray = ^TFileRefArray;
-  TDirNodeArray = array of TDirNode;
 
   TStatRow = record
     Key: string;        // đuôi file / mã nhóm
@@ -1085,6 +1084,20 @@ begin
       segs := pats[i].Split(['\']);
       SetLength(cur, 1);
       cur[0] := Root;
+      // quét nhiều nguồn: nhánh cấp 1 mang đường dẫn đầy đủ – mẫu bắt đầu bằng đường dẫn một nguồn thì đi từ nguồn đó
+      if Root.Virtual then
+        for k := 0 to Root.DirCount - 1 do
+        begin
+          rel := CleanUnitPath(Root.Dirs[k].Name);   // cùng cách chuẩn hoá với mẫu (\\máy\chia sẻ → máy\chia sẻ)
+          if SameText(pats[i], rel) or SameText(Copy(pats[i], 1, Length(rel) + 1), rel + '\') then
+          begin
+            cur[0] := Root.Dirs[k];
+            segs := Copy(pats[i], Length(rel) + 2, MaxInt).Split(['\']);
+            if (Length(segs) = 1) and (segs[0] = '') then
+              segs := nil;
+            Break;
+          end;
+        end;
       for si := 0 to High(segs) do
       begin
         nxt := nil;

@@ -48,6 +48,7 @@ type
     TotalFiles, TotalDirs: Int64;
     NewestMTime: TDateTime;
     DeniedCount: Int64;      // số thư mục không đọc được trong nhánh
+    Virtual: Boolean;        // gốc ảo của bộ nguồn quét (quét nhiều nguồn): Name = tên bộ, con = đường dẫn đầy đủ từng nguồn
     constructor Create(const AName: string; AParent: TDirNode);
     destructor Destroy; override;
     function AddDir(const AName: string): TDirNode;
@@ -56,6 +57,9 @@ type
     function FilePath(Index: Integer): string;
     function Depth: Integer;
     function IsRoot: Boolean;
+    function IsVirtual: Boolean;
+    { là gốc của một nguồn (gốc thật, hoặc nhánh cấp 1 của gốc ảo) }
+    function IsSourceRoot: Boolean;
     function LiveFileCount: Integer;
     { k-th file chưa xoá (0-based) → chỉ số trong Files }
     function LiveFileIndex(K: Integer): Integer;
@@ -68,6 +72,8 @@ type
     { thay nội dung bằng kết quả quét mới (Src bị lấy hết con, Src vẫn phải Free) }
     procedure TakeContentFrom(Src: TDirNode);
   end;
+
+  TDirNodeArray = array of TDirNode;
 
   TDirVisitor = procedure(Node: TDirNode; Data: Pointer);
 
@@ -122,9 +128,19 @@ begin
   Inc(FileCount);
 end;
 
+function TDirNode.IsVirtual: Boolean;
+begin
+  Result := Virtual;
+end;
+
+function TDirNode.IsSourceRoot: Boolean;
+begin
+  Result := ((Parent = nil) and not Virtual) or ((Parent <> nil) and Parent.Virtual);
+end;
+
 function TDirNode.FullPath: string;
 begin
-  if Parent = nil then
+  if (Parent = nil) or Parent.Virtual then
     Result := Name
   else
     Result := IncludeTrailingPathDelimiter(Parent.FullPath) + Name;

@@ -62,13 +62,117 @@ msgstr "Command line: tFolderAudit-cli.exe --help"
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
 msgstr "Fonts Chakra Petch, Exo 2 (SIL OFL) · Lucide icons (ISC)."
 
-#: src/tfa_aboutform.pas:137 src/tfa_main.pas:3296
+#: src/tfa_aboutform.pas:137 src/tfa_main.pas:3396
 msgid "Kiểm tra bản mới"
 msgstr "Check for updates"
 
-#: src/tfa_aboutform.pas:146 src/tfa_exportform.pas:685 src/tfa_main.pas:3307 src/tfa_treetxtform.pas:134
+#: src/tfa_aboutform.pas:146 src/tfa_exportform.pas:685 src/tfa_mailform.pas:217 src/tfa_mailform.pas:456
 msgid "Đóng"
 msgstr "Close"
+
+#: src/tfa_alerts.pas:174 src/tfa_mailform.pas:184 src/tfa_server.pas:1150
+msgid "Ổ đĩa sắp đầy"
+msgstr "Disk almost full"
+
+#: src/tfa_alerts.pas:175
+msgid "Dự báo đầy ổ"
+msgstr "Disk full forecast"
+
+#: src/tfa_alerts.pas:176
+msgid "Tăng đột biến"
+msgstr "Sudden growth"
+
+#: src/tfa_alerts.pas:177
+msgid "Vượt hạn mức"
+msgstr "Quota exceeded"
+
+#: src/tfa_alerts.pas:178 src/tfa_sec.pas:153
+msgid "Dấu hiệu mã độc tống tiền"
+msgstr "Ransomware indicators"
+
+#: src/tfa_alerts.pas:293
+msgid "Ổ %s đã dùng %.0f%%"
+msgstr "Disk %s is %.0f%% used"
+
+#: src/tfa_alerts.pas:294
+msgid "Còn trống %s / %s (ngưỡng %d%%)."
+msgstr "Free %s / %s (threshold %d%%)."
+
+#: src/tfa_alerts.pas:304
+msgid "Ổ %s dự báo đầy trong %s ngày"
+msgstr "Disk %s is forecast to be full in %s days"
+
+#: src/tfa_alerts.pas:321 src/tfa_alerts.pas:338
+msgid "%s tăng %s (%s) so với lần quét trước"
+msgstr "%s grew by %s (%s) since the previous scan"
+
+#: src/tfa_alerts.pas:323
+msgid "Lần trước %s (%s) → nay %s."
+msgstr "Previously %s (%s) → now %s."
+
+#: src/tfa_alerts.pas:340
+msgid "Lần trước %s → nay %s."
+msgstr "Previously %s → now %s."
+
+#: src/tfa_alerts.pas:352
+msgid "Hạn mức không hiểu"
+msgstr "Unrecognized quota"
+
+#: src/tfa_alerts.pas:380
+msgid "%s vượt hạn mức: %s / %s (%.0f%%)"
+msgstr "%s exceeds its quota: %s / %s (%.0f%%)"
+
+#: src/tfa_alerts.pas:383
+msgid "%s chạm %.0f%% hạn mức: %s / %s"
+msgstr "%s reached %.0f%% of its quota: %s / %s"
+
+#: src/tfa_alerts.pas:408
+msgid "Phát hiện %s dấu hiệu mã độc tống tiền"
+msgstr "Found %s ransomware indicators"
+
+#: src/tfa_alerts.pas:409
+msgid "Kiểm tra ngay, ngắt máy nghi nhiễm khỏi mạng, KHÔNG trả tiền chuộc; đối chiếu bản sao lưu."
+msgstr "Check immediately, disconnect suspected machines from the network, do NOT pay the ransom; verify your backups."
+
+#: src/tfa_alerts.pas:458
+msgid "Luôn gửi báo cáo"
+msgstr "Always send the report"
+
+#: src/tfa_alerts.pas:459
+msgid "Chỉ gửi khi có cảnh báo"
+msgstr "Only send when there are alerts"
+
+#: src/tfa_alerts.pas:461
+msgid "Không gửi"
+msgstr "Don't send"
+
+#: src/tfa_alerts.pas:474
+msgid "KHẨN – %d cảnh báo – %s"
+msgstr "URGENT – %d alerts – %s"
+
+#: src/tfa_alerts.pas:476
+msgid "%d cảnh báo – %s"
+msgstr "%d alerts – %s"
+
+#: src/tfa_alerts.pas:478
+msgid "Báo cáo dung lượng – %s"
+msgstr "Storage report – %s"
+
+#: src/tfa_alerts.pas:480
+msgid "%s · %s file · %s thư mục · quét %s"
+msgstr "%s · %s files · %s folders · scanned %s"
+
+#: src/tfa_alerts.pas:484
+msgid "Cảnh báo:"
+msgstr "Alerts:"
+
+#: src/tfa_alerts.pas:486 src/tfa_alerts.pas:513
+msgid "Không có cảnh báo nào vượt ngưỡng."
+msgstr "No alerts exceeded their thresholds."
+
+#: src/tfa_alerts.pas:489 src/tfa_alerts.pas:516
+msgid "Báo cáo:"
+msgstr "Reports:"
 
 #: src/tfa_brand.pas:13
 msgid "Dung lượng & phân quyền thư mục"
@@ -90,7 +194,7 @@ msgstr "Update check: only asks GitHub for the version number, when the app star
 msgid "Đang quét dung lượng "
 msgstr "Scanning capacity of "
 
-#: src/tfa_cli.pas:160 src/tfa_html.pas:743 src/tfa_main.pas:5122
+#: src/tfa_cli.pas:160 src/tfa_html.pas:743 src/tfa_main.pas:5239
 msgid "Dung lượng: "
 msgstr "Size: "
 
@@ -138,7 +242,7 @@ msgstr "Exceptions & risks: %d (high %d · medium %d · low %d · info %d)"
 msgid "So với "
 msgstr "Compared with "
 
-#: src/tfa_cli.pas:303 src/tfa_cli.pas:779 src/tfa_cli.pas:816 src/tfa_cli.pas:938
+#: src/tfa_cli.pas:303 src/tfa_cli.pas:786 src/tfa_cli.pas:823 src/tfa_cli.pas:945
 msgid "Lỗi: "
 msgstr "Error: "
 
@@ -235,656 +339,756 @@ msgid "  --manifest          xuất kèm danh mục SHA-256 (<tên>_sha256.csv +
 msgstr "  --manifest          also export a SHA-256 manifest (<name>_sha256.csv + <name>.sha256) – reads every file, slow · PRO"
 
 #: src/tfa_cli.pas:344
+msgid "  --sources <bộ nguồn>  quét nhiều nguồn đã lưu (nút Nguồn quét ▾ › Bộ nguồn quét…) thành một cây – thay cho --scan · PRO;"
+msgstr "  --sources <source set>  scan a saved source set (Sources ▾ button › Source sets…) as one tree – instead of --scan · PRO;"
+
+#: src/tfa_cli.pas:345
+msgid "                      hoặc --scan \"<nguồn 1>|<nguồn 2>|…\" [--set-name <tên>]. Mặc định: báo cáo tổng + mỗi nguồn một báo cáo"
+msgstr "                      or --scan \"<source 1>|<source 2>|…\" [--set-name <name>]. Default: summary report + one report per source"
+
+#: src/tfa_cli.pas:346
+msgid "                      (--split none = chỉ báo cáo tổng)"
+msgstr "                      (--split none = summary report only)"
+
+#: src/tfa_cli.pas:347
+msgid "  --alerts            kiểm tra ngưỡng cảnh báo (ổ sắp đầy, tăng đột biến, vượt hạn mức, mã độc tống tiền) · PRO"
+msgstr "  --alerts            check alert thresholds (disk almost full, sudden growth, quota exceeded, ransomware) · PRO"
+
+#: src/tfa_cli.pas:348
+msgid "  --mail [always|alert|never]  gửi email sau khi quét (mặc định always; alert = chỉ khi có cảnh báo), đính kèm báo cáo;"
+msgstr "  --mail [always|alert|never]  send an email after the scan (default always; alert = only when there are alerts), reports attached;"
+
+#: src/tfa_cli.pas:349
+msgid "                      --mail-to <địa chỉ;…> thay người nhận · cấu hình SMTP & ngưỡng: Cài đặt › Email & cảnh báo · PRO"
+msgstr "                      --mail-to <address;…> overrides recipients · SMTP & thresholds: Settings › Email & alerts · PRO"
+
+#: src/tfa_cli.pas:350
+msgid "  --mail-test [--mail-to <địa chỉ>]  gửi thư thử theo cấu hình SMTP đã lưu"
+msgstr "  --mail-test [--mail-to <address>]  send a test email using the saved SMTP settings"
+
+#: src/tfa_cli.pas:351
 msgid "  --compare-dirs <A> --against <B>  so sánh hai thư mục (tên + dung lượng + ngày sửa) – chỉ đọc; kèm --content"
 msgstr "  --compare-dirs <A> --against <B>  compare two folders (name + size + modified date) – read-only; add --content"
 
-#: src/tfa_cli.pas:345
+#: src/tfa_cli.pas:352
 msgid "                      (so nội dung từng byte · PRO), --acl (so quyền NTFS · PRO), --list-same, --cmp-csv <file>,"
 msgstr "                      (byte-by-byte content · PRO), --acl (NTFS permissions · PRO), --list-same, --cmp-csv <file>,"
 
-#: src/tfa_cli.pas:346
+#: src/tfa_cli.pas:353
 msgid "                      --cmp-html <file>. --against là file danh mục (.csv / .sha256) = kiểm tra theo danh mục"
 msgstr "                      --cmp-html <file>. If --against is a manifest file (.csv / .sha256) = verify against the manifest"
 
-#: src/tfa_cli.pas:347
+#: src/tfa_cli.pas:354
 msgid "  --verify <danh mục> [--root <thư mục>]  kiểm tra thư mục theo danh mục SHA-256 (mặc định: thư mục chứa danh mục;"
 msgstr "  --verify <manifest> [--root <folder>]  verify a folder against a SHA-256 manifest (default: the manifest's folder;"
 
-#: src/tfa_cli.pas:348
+#: src/tfa_cli.pas:355
 msgid "                      --quick = chỉ so dung lượng + ngày sửa) · PRO. Mã thoát: 0 giống / khớp, 3 có khác biệt"
 msgstr "                      --quick = size + modified date only) · PRO. Exit code: 0 identical / match, 3 differences found"
 
-#: src/tfa_cli.pas:349
+#: src/tfa_cli.pas:356
 msgid "  --copy <nguồn>[|<nguồn 2>] --dest <đích>  sao chép hàng loạt: --move (di chuyển) · --mirror (đồng bộ một chiều · PRO;"
 msgstr "  --copy <source>[|<source 2>] --dest <target>  bulk copy: --move (move) · --mirror (one-way sync · PRO;"
 
-#: src/tfa_cli.pas:350
+#: src/tfa_cli.pas:357
 msgid "                      file thừa ở đích chỉ dời đi khi kèm --confirm-extras, --extras quarantine|recycle|keep)"
 msgstr "                      extra files at the target are only moved away with --confirm-extras, --extras quarantine|recycle|keep)"
 
-#: src/tfa_cli.pas:351
+#: src/tfa_cli.pas:358
 msgid "                      --conflict skip|newer|diff|always|rename (mặc định newer) · --filter \"<điều kiện như --find>\""
 msgstr "                      --conflict skip|newer|diff|always|rename (default newer) · --filter \"<criteria as in --find>\""
 
-#: src/tfa_cli.pas:352
+#: src/tfa_cli.pas:359
 msgid "                      --exclude <thư mục> · --acl (giữ quyền NTFS) · --verify (SHA-256 · PRO) · --no-backup"
 msgstr "                      --exclude <folders> · --acl (keep NTFS permissions) · --verify (SHA-256 · PRO) · --no-backup"
 
-#: src/tfa_cli.pas:353
+#: src/tfa_cli.pas:360
 msgid "                      --engine auto|builtin|robocopy · --dry-run (chỉ lập kế hoạch) · --plan-csv <file>"
 msgstr "                      --engine auto|builtin|robocopy · --dry-run (plan only) · --plan-csv <file>"
 
-#: src/tfa_cli.pas:354
+#: src/tfa_cli.pas:361
 msgid "  --copy-job <tên>    chạy tác vụ sao chép đã lưu ở Công cụ › Sao chép & di chuyển (dùng cho lịch) · --dry-run"
 msgstr "  --copy-job <name>   run a copy job saved in Tools › Copy & move (used by schedules) · --dry-run"
 
-#: src/tfa_cli.pas:355
+#: src/tfa_cli.pas:362
 msgid "  --undo-copy <nhật ký .csv>  hoàn tác một lần sao chép / di chuyển theo nhật ký"
 msgstr "  --undo-copy <log .csv>  undo one copy / move run using its log"
 
-#: src/tfa_cli.pas:356
+#: src/tfa_cli.pas:363
 msgid "  --organize <bộ quy tắc>  sắp xếp file theo bộ quy tắc đã lưu ở Công cụ › Sắp xếp theo quy tắc · --dry-run · --plan-csv <file>"
 msgstr "  --organize <rule set>  organize files with a rule set saved in Tools › Organize by rules · --dry-run · --plan-csv <file>"
 
-#: src/tfa_cli.pas:357
+#: src/tfa_cli.pas:364
 msgid "  --organize-folder <thư mục> --preset bytype|photos|archive|cleanup [--recurse]  sắp xếp theo mẫu dựng sẵn"
 msgstr "  --organize-folder <folder> --preset bytype|photos|archive|cleanup [--recurse]  organize with a built-in preset"
 
-#: src/tfa_cli.pas:358
+#: src/tfa_cli.pas:365
 msgid "  --organize-watch <bộ quy tắc>  theo dõi thư mục, tự sắp xếp khi có file mới (chạy tới khi dừng – Ctrl+C) · PRO"
 msgstr "  --organize-watch <rule set>  watch folders and organize new files automatically (runs until stopped – Ctrl+C) · PRO"
 
-#: src/tfa_cli.pas:359
+#: src/tfa_cli.pas:366
 msgid "  --undo-organize <nhật ký .csv>  hoàn tác một lần sắp xếp"
 msgstr "  --undo-organize <log .csv>  undo one organize run"
 
-#: src/tfa_cli.pas:360
+#: src/tfa_cli.pas:367
 msgid "  --split unit|group|none  mỗi nhóm dữ liệu / mỗi khối một báo cáo riêng (tên file: {unit} hoặc thêm _<nhóm dữ liệu>)"
 msgstr "  --split unit|group|none  a separate report per data group / per division (file name: {unit} or _<data group> appended)"
 
-#: src/tfa_cli.pas:361
+#: src/tfa_cli.pas:368
 msgid "  --no-summary        khi tách: không xuất báo cáo tổng hợp"
 msgstr "  --no-summary        when splitting: skip the summary report"
 
-#: src/tfa_cli.pas:362
+#: src/tfa_cli.pas:369
 msgid "  --one-file          khi tách: một file – tổng quan trước, chi tiết từng nhóm dữ liệu ở các trang sau (--separate-files = nhiều file)"
 msgstr "  --one-file          when splitting: one file – overview first, each data group's details on the following pages (--separate-files = many files)"
 
-#: src/tfa_cli.pas:363
+#: src/tfa_cli.pas:370
 msgid "  --perm-depth <n>    số level đọc quyền cho mục đó (mặc định 2) · --perm-profile <tên> hồ sơ phân quyền"
 msgstr "  --perm-depth <n>    levels of permissions to read for that section (default 2) · --perm-profile <name> permission profile"
 
-#: src/tfa_cli.pas:364
+#: src/tfa_cli.pas:371
 msgid "  --font <tên>        phông báo cáo (Exo 2, Chakra Petch, Arial, Calibri, Segoe UI, Tahoma, Verdana,"
 msgstr "  --font <name>       report font (Exo 2, Chakra Petch, Arial, Calibri, Segoe UI, Tahoma, Verdana,"
 
-#: src/tfa_cli.pas:365
+#: src/tfa_cli.pas:372
 msgid "                      Times New Roman, Cambria) · --font-body / --font-head riêng · --font-size <pt>"
 msgstr "                      Times New Roman, Cambria) · --font-body / --font-head separately · --font-size <pt>"
 
-#: src/tfa_cli.pas:366
+#: src/tfa_cli.pas:373
 msgid "  --paper A4|A3|A5|Letter · --landscape · --margin <mm> · --color #RRGGBB  (mặc định theo hồ sơ)"
 msgstr "  --paper A4|A3|A5|Letter · --landscape · --margin <mm> · --color #RRGGBB  (default: from profile)"
 
-#: src/tfa_cli.pas:367
+#: src/tfa_cli.pas:374
 msgid "  --scope <x>         phạm vi báo cáo: all (toàn bộ thư mục đã quét) · units (chỉ các nhóm dữ liệu đã ánh xạ –"
 msgstr "  --scope <x>         report scope: all (the whole scanned folder) · units (mapped data groups only –"
 
-#: src/tfa_cli.pas:368
+#: src/tfa_cli.pas:375
 msgid "                      mọi mục tính trên thư mục nhóm dữ liệu, đường dẫn ghi theo tên hiển thị); mặc định theo hồ sơ"
 msgstr "                      every section covers the data group folders only, paths use display names); default from profile"
 
-#: src/tfa_cli.pas:369
+#: src/tfa_cli.pas:376
 msgid "  --units-gross       nhóm dữ liệu nằm trong nhóm dữ liệu khác: KHÔNG trừ dung lượng nhóm con khỏi nhóm cha"
 msgstr "  --units-gross       nested groups: do NOT subtract a nested group's size from its parent group"
 
-#: src/tfa_cli.pas:370
+#: src/tfa_cli.pas:377
 msgid "                      (mặc định theo hồ sơ – thường là trừ, để mỗi byte chỉ tính cho một nhóm dữ liệu; --units-net)"
 msgstr "                      (default from the profile – normally subtracted so each byte counts once; --units-net)"
 
-#: src/tfa_cli.pas:371
+#: src/tfa_cli.pas:378
 msgid "  --compare <x>       so sánh với: last (lần quét trước – mặc định) · đường dẫn file .tfs · none"
 msgstr "  --compare <x>       compare with: last (previous scan – default) · path to a .tfs file · none"
 
-#: src/tfa_cli.pas:372
+#: src/tfa_cli.pas:379
 msgid "  --no-history        không lưu lần quét này vào lịch sử (dùng để so sánh lần sau)"
 msgstr "  --no-history        do not save this scan to history (used for the next comparison)"
 
-#: src/tfa_cli.pas:373
+#: src/tfa_cli.pas:380
 msgid "  --list-profiles     liệt kê hồ sơ báo cáo"
 msgstr "  --list-profiles     list report profiles"
 
-#: src/tfa_cli.pas:374
+#: src/tfa_cli.pas:381
 msgid "  --check-update      xem có bản mới không (mã thoát 10 = có bản mới); hỏi lần lượt GitHub tFolderAudit-releases,"
 msgstr "  --check-update      check for a new version (exit code 10 = update available); asks GitHub tFolderAudit-releases,"
 
-#: src/tfa_cli.pas:375
+#: src/tfa_cli.pas:382
 msgid "                      GitHub tFolderAudit, tinsoftware.net – --source 1|2|3 chỉ hỏi một nguồn"
 msgstr "                      GitHub tFolderAudit, tinsoftware.net in turn – --source 1|2|3 asks one source only"
 
-#: src/tfa_cli.pas:376
+#: src/tfa_cli.pas:383
 msgid "  --update [--force]  (Windows) tải bản mới, kiểm tra SHA-256, thay file cạnh exe; --force = cài lại kể cả khi đã mới nhất"
 msgstr "  --update [--force]  (Windows) download the new version, verify SHA-256, replace the files next to the exe; --force = reinstall even if up to date"
 
-#: src/tfa_cli.pas:378
+#: src/tfa_cli.pas:385
 msgid "File trùng lặp – TrungLap (chỉ báo cáo; dòng lệnh không xoá / dời file):"
 msgstr "Duplicate files (report only; the command line never deletes / moves files):"
 
-#: src/tfa_cli.pas:379
+#: src/tfa_cli.pas:386
 msgid "  --dup-html <file>   báo cáo HTML file trùng · --dup-csv <file> danh sách đầy đủ (dùng cùng --scan)"
 msgstr "  --dup-html <file>   duplicate files HTML report · --dup-csv <file> full list (use with --scan)"
 
-#: src/tfa_cli.pas:380
+#: src/tfa_cli.pas:387
 msgid "  --dup-min <cỡ>      cỡ tối thiểu, VD 500KB (mặc định), 1MB"
 msgstr "  --dup-min <size>    minimum size, e.g. 500KB (default), 1MB"
 
-#: src/tfa_cli.pas:381
+#: src/tfa_cli.pas:388
 msgid "  --dup-types <ds>    loại file: video;image;audio;doc;email;archive;db;software;code;temp;font;other"
 msgstr "  --dup-types <list>  file types: video;image;audio;doc;email;archive;db;software;code;temp;font;other"
 
-#: src/tfa_cli.pas:382
+#: src/tfa_cli.pas:389
 msgid "  --dup-keep <x>      bản giữ lại: oldest (mặc định) · newest · shortest · <thư mục ưu tiên>"
 msgstr "  --dup-keep <x>      copy to keep: oldest (default) · newest · shortest · <preferred folder>"
 
-#: src/tfa_cli.pas:383
+#: src/tfa_cli.pas:390
 msgid "  --no-dup-cache      không dùng bộ nhớ đệm mã băm"
 msgstr "  --no-dup-cache      do not use the hash cache"
 
-#: src/tfa_cli.pas:385
+#: src/tfa_cli.pas:392
 msgid "Bảo mật & tuân thủ (chỉ đọc – dùng cùng --scan):"
 msgstr "Security & compliance (read-only – use with --scan):"
 
-#: src/tfa_cli.pas:386
+#: src/tfa_cli.pas:393
 msgid "  --sec-html <file>   báo cáo HTML: dấu hiệu mã độc tống tiền, EFS, CLSID, file ẩn, đường dẫn dài, tên lỗi,"
 msgstr "  --sec-html <file>   HTML report: ransomware indicators, EFS, CLSID, hidden files, long paths, bad names,"
 
-#: src/tfa_cli.pas:387
+#: src/tfa_cli.pas:394
 msgid "                      ổ đĩa (BitLocker, Shadow Copy, hạn mức) và chia sẻ SMB · --sec-csv <file> danh sách phát hiện"
 msgstr "                      volumes (BitLocker, Shadow Copy, quotas) and SMB shares · --sec-csv <file> list of findings"
 
-#: src/tfa_cli.pas:388
+#: src/tfa_cli.pas:395
 msgid "  --sec-deep          kiểm tra sâu: luồng dữ liệu phụ (ADS), người dùng & tác nhân khôi phục EFS, desktop.ini,"
 msgstr "  --sec-deep          deep check: alternate data streams (ADS), EFS users & recovery agents, desktop.ini,"
 
-#: src/tfa_cli.pas:389
+#: src/tfa_cli.pas:396
 msgid "                      chủ sở hữu file (đọc thêm đĩa – chậm hơn)"
 msgstr "                      file owners (reads more from disk – slower)"
 
-#: src/tfa_cli.pas:390
+#: src/tfa_cli.pas:397
 msgid "  --no-volume         không kiểm tra ổ đĩa & chia sẻ"
 msgstr "  --no-volume         skip the volume & share check"
 
-#: src/tfa_cli.pas:391
+#: src/tfa_cli.pas:398
 msgid "  --open-csv <file>   danh sách file đang mở trong thư mục (ai mở, chế độ đọc / ghi) – chỉ liệt kê, không đóng file"
 msgstr "  --open-csv <file>   list of open files in the folder (who opened them, read / write mode) – list only, files are not closed"
 
-#: src/tfa_cli.pas:393
+#: src/tfa_cli.pas:400
 msgid "Bản máy chủ (NAS / Docker / Windows Server) – lịch quét & giao diện web:"
 msgstr "Server edition (NAS / Docker / Windows Server) – scheduled scans & web interface:"
 
-#: src/tfa_cli.pas:394
+#: src/tfa_cli.pas:401
 msgid "  tFolderAudit-cli --serve [--port 8080] [--reports <thư mục báo cáo>] [--data <vùng dữ liệu;…>]"
 msgstr "  tFolderAudit-cli --serve [--port 8080] [--reports <report folder>] [--data <data area;…>]"
 
-#: src/tfa_cli.pas:395
+#: src/tfa_cli.pas:402
 msgid "  (biến môi trường: TFA_PORT, TFA_REPORTS, TFA_DATA, TFA_CONFIG, TFA_PASSWORD – mật khẩu quản trị ban đầu)"
 msgstr "  (environment variables: TFA_PORT, TFA_REPORTS, TFA_DATA, TFA_CONFIG, TFA_PASSWORD – initial admin password)"
 
-#: src/tfa_cli.pas:397
+#: src/tfa_cli.pas:404
 msgid "Ma trận phân quyền (chỉ đọc, không thay đổi quyền):"
 msgstr "Permission matrix (read-only, never changes permissions):"
 
-#: src/tfa_cli.pas:398
+#: src/tfa_cli.pas:405
 msgid "  tFolderAudit.exe --perm <thư mục> --html <file> [--xlsx <file>] [--csv <file>] [tuỳ chọn]"
 msgstr "  tFolderAudit.exe --perm <folder> --html <file> [--xlsx <file>] [--csv <file>] [options]"
 
-#: src/tfa_cli.pas:399
+#: src/tfa_cli.pas:406
 msgid "  --xlsx <file>       Excel có màu: ma trận, chú giải, chi tiết, dữ liệu dạng dọc (lọc / pivot)"
 msgstr "  --xlsx <file>       color-coded Excel: matrix, legend, details, flat data (filter / pivot)"
 
-#: src/tfa_cli.pas:400
+#: src/tfa_cli.pas:407
 msgid "  --depth <n>         số level hiển thị, thư mục gốc = level 1 (mặc định 3)"
 msgstr "  --depth <n>         levels shown, root folder = level 1 (default 3)"
 
-#: src/tfa_cli.pas:401
+#: src/tfa_cli.pas:408
 msgid "  --depth-at <ds>     độ sâu riêng từng nhánh, VD \"Ke toan=4;Du an\\2026=5\""
 msgstr "  --depth-at <list>   per-branch depth, e.g. \"Accounting=4;Projects\\2026=5\""
 
-#: src/tfa_cli.pas:402
+#: src/tfa_cli.pas:409
 msgid "  --skip-dirs <ds>    thư mục ngoài phạm vi kiểm tra (cả nhánh con), VD \"Backup;Du an\\Luu tru\""
 msgstr "  --skip-dirs <list>  folders excluded from the audit scope (incl. subfolders), e.g. \"Backup;Projects\\Archive\""
 
-#: src/tfa_cli.pas:403
+#: src/tfa_cli.pas:410
 msgid "  --skip-users <ds>   tài khoản ngoài phạm vi kiểm tra, VD \"CONTOSO\\svc_backup;ad1\""
 msgstr "  --skip-users <list> accounts excluded from the audit scope, e.g. \"CONTOSO\\svc_backup;ad1\""
 
-#: src/tfa_cli.pas:404
+#: src/tfa_cli.pas:411
 msgid "  --usermap <file>    CSV tài khoản;họ tên;phòng ban – thay tên hiển thị trên báo cáo"
 msgstr "  --usermap <file>    CSV account;full name;department – overrides display names in the report"
 
-#: src/tfa_cli.pas:405
+#: src/tfa_cli.pas:412
 msgid "  --colors <ds>       màu level, VD \"1=#FCA5A5;2=#93C5FD;3=#86EFAC\""
 msgstr "  --colors <list>     level colors, e.g. \"1=#FCA5A5;2=#93C5FD;3=#86EFAC\""
 
-#: src/tfa_cli.pas:406
+#: src/tfa_cli.pas:413
 msgid "  --codes <x>         mã quyền: icacls (mặc định – F, M, RX, R, W) · custom (nhóm tự đặt trong hồ sơ) ·"
 msgstr "  --codes <x>         permission codes: icacls (default – F, M, RX, R, W) · custom (custom code groups in the profile) ·"
 
-#: src/tfa_cli.pas:407
+#: src/tfa_cli.pas:414
 msgid "                      hoặc nhóm tự đặt, VD \"R1=R/RX:Chỉ đọc;RW=M/F:Đọc ghi\" (tên không trùng mã icacls)"
 msgstr "                      or custom code groups, e.g. \"R1=R/RX:Read only;RW=M/F:Read/write\" (names must not clash with icacls codes)"
 
-#: src/tfa_cli.pas:408
+#: src/tfa_cli.pas:415
 msgid "  --show-admins       hiện cả SYSTEM, Administrators, CREATOR OWNER…"
 msgstr "  --show-admins       also show SYSTEM, Administrators, CREATOR OWNER…"
 
-#: src/tfa_cli.pas:409
+#: src/tfa_cli.pas:416
 msgid "  --no-ldap           không tra Active Directory (chỉ tên tài khoản & nhóm cục bộ)"
 msgstr "  --no-ldap           do not query Active Directory (local account & group names only)"
 
-#: src/tfa_cli.pas:410
+#: src/tfa_cli.pas:417
 msgid "  --perm-profile <tên> dùng hồ sơ phân quyền đã lưu trong giao diện (tham số khác ghi đè lên)"
 msgstr "  --perm-profile <name> use a permission profile saved in the GUI (other options override it)"
 
-#: src/tfa_cli.pas:411
+#: src/tfa_cli.pas:418
 msgid "  --with-size         quét dung lượng rồi ghi dung lượng (cả nhánh) dưới tên từng thư mục"
 msgstr "  --with-size         scan capacity and show each folder's size (whole branch) under its name"
 
-#: src/tfa_cli.pas:412
+#: src/tfa_cli.pas:419
 msgid "  --user-sort <x>     sắp xếp tài khoản: account · name (mặc định: nhóm chung → phòng ban → họ tên)"
 msgstr "  --user-sort <x>     sort accounts: account · name (default: broad groups → department → full name)"
 
-#: src/tfa_cli.pas:413
+#: src/tfa_cli.pas:420
 msgid "  --folder-sort <x>   sắp xếp thư mục trong cùng thư mục cha: az · za"
 msgstr "  --folder-sort <x>   sort folders within the same parent: az · za"
 
-#: src/tfa_cli.pas:414
+#: src/tfa_cli.pas:421
 msgid "  --hide-cols <ds>    bỏ cột: name;dept;note"
 msgstr "  --hide-cols <list>  remove columns: name;dept;note"
 
-#: src/tfa_cli.pas:415
+#: src/tfa_cli.pas:422
 msgid "  --hide-users <ds>   bỏ tài khoản khỏi bảng (vẫn kiểm tra) · --hide-dirs <ds> bỏ thư mục (cả nhánh)"
 msgstr "  --hide-users <list> remove accounts from the table (still audited) · --hide-dirs <list> remove folders (whole branch)"
 
-#: src/tfa_cli.pas:416
+#: src/tfa_cli.pas:423
 msgid "  --omit <ds>         bỏ phần: legend;includes;groups;changes;risks;details;data"
 msgstr "  --omit <list>       omit parts: legend;includes;groups;changes;risks;details;data"
 
-#: src/tfa_cli.pas:417
+#: src/tfa_cli.pas:424
 msgid "  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none"
 msgstr "  --compare <x>       compare with the previous audit: last (default) · .tps file · none"
 
-#: src/tfa_cli.pas:418
+#: src/tfa_cli.pas:425
 msgid "  --no-history        không lưu ảnh chụp quyền lần này"
 msgstr "  --no-history        do not save a permission snapshot for this run"
 
-#: src/tfa_cli.pas:420
+#: src/tfa_cli.pas:427
 msgid "Tạo thư mục hàng loạt – TaoThuMuc (chỉ tạo thư mục mới; không xoá / đổi tên / động tới file / phân quyền):"
 msgstr "Bulk folder creation – TaoThuMuc (only creates new folders; never deletes / renames / touches files / permissions):"
 
-#: src/tfa_cli.pas:421
+#: src/tfa_cli.pas:428
 msgid "  tFolderAudit.exe --mkdirs <tên mẫu | file mẫu> --root <thư mục gốc> [tuỳ chọn]"
 msgstr "  tFolderAudit.exe --mkdirs <template name | template file> --root <root folder> [options]"
 
-#: src/tfa_cli.pas:422
+#: src/tfa_cli.pas:429
 msgid "  --data <file>       danh sách CSV / TXT (thay danh sách lưu trong mẫu)"
 msgstr "  --data <file>       CSV / TXT list (replaces the list saved in the template)"
 
-#: src/tfa_cli.pas:423
+#: src/tfa_cli.pas:430
 msgid "  --dry-run           chạy thử: in danh sách thư mục sẽ tạo (+ mới · = đã có · X lỗi), không tạo"
 msgstr "  --dry-run           dry run: print the folders to create (+ new · = exists · X error), create nothing"
 
-#: src/tfa_cli.pas:424
+#: src/tfa_cli.pas:431
 msgid "  --no-accent         bỏ dấu tiếng Việt trong tên thư mục · --no-header danh sách không có dòng tên cột"
 msgstr "  --no-accent         strip Vietnamese accents from folder names · --no-header the list has no header row"
 
-#: src/tfa_cli.pas:426
+#: src/tfa_cli.pas:433
 msgid "Thông tin báo cáo (cả --scan và --perm; --scan mặc định lấy theo hồ sơ):"
 msgstr "Report details (both --scan and --perm; --scan defaults to the profile):"
 
-#: src/tfa_cli.pas:427
+#: src/tfa_cli.pas:434
 msgid "  --title <chữ>       tiêu đề · --subtitle <chữ> phụ đề / kỳ báo cáo"
 msgstr "  --title <text>      title · --subtitle <text> subtitle / reporting period"
 
-#: src/tfa_cli.pas:428
+#: src/tfa_cli.pas:435
 msgid "  --doc-no <chữ>      số hiệu, VD \"BC-{year}-01/CNTT\""
 msgstr "  --doc-no <text>     document no., e.g. \"RPT-{year}-01/IT\""
 
-#: src/tfa_cli.pas:429
+#: src/tfa_cli.pas:436
 msgid "  --report-date <chữ> ngày báo cáo tự nhập (mặc định: ngày quét)"
 msgstr "  --report-date <text> custom report date (default: scan date)"
 
-#: src/tfa_cli.pas:430
+#: src/tfa_cli.pas:437
 msgid "  --date-style <n>    kiểu ngày: 0 dd/mm/yyyy hh:nn · 1 dd/mm/yyyy · 2 Ngày dd tháng mm năm yyyy"
 msgstr "  --date-style <n>    date style: 0 date & time · 1 date · 2 long date (December 3, 2026)"
 
-#: src/tfa_cli.pas:431
+#: src/tfa_cli.pas:438
 msgid "  --to <chữ>          kính gửi · --classif <chữ> mức độ mật (Nội bộ, Mật…)"
 msgstr "  --to <text>         to (attention) · --classif <text> classification (Internal, Confidential…)"
 
-#: src/tfa_cli.pas:432
+#: src/tfa_cli.pas:439
 msgid "  --org <chữ>         đơn vị · --author <chữ> người lập · --footer <chữ> chân trang"
 msgstr "  --org <text>        organization · --author <text> prepared by · --footer <text> footer"
 
-#: src/tfa_cli.pas:433
+#: src/tfa_cli.pas:440
 msgid "  --hide-tech         ẩn thông tin kỹ thuật (máy, tài khoản chạy, thời gian quét)"
 msgstr "  --hide-tech         hide technical details (computer, run-as account, scan time)"
 
-#: src/tfa_cli.pas:434
+#: src/tfa_cli.pas:441
 msgid "  --clean             báo cáo sạch: không ghi tên, logo, chân trang tFolderAudit (giữ logo & tên đơn vị)"
 msgstr "  --clean             unbranded report: no tFolderAudit name, logo or footer (keeps your logo & organization)"
 
-#: src/tfa_cli.pas:435
+#: src/tfa_cli.pas:442
 msgid "  Mẫu trong các ô chữ: {name} {date} {day} {month} {quarter} {year} {host}"
 msgstr "  Placeholders in text fields: {name} {date} {day} {month} {quarter} {year} {host}"
 
-#: src/tfa_cli.pas:437
+#: src/tfa_cli.pas:444
 msgid "Ngôn ngữ: --lang vi|en|auto (mặc định: theo cài đặt, rồi theo ngôn ngữ Windows; biến môi trường TFA_LANG)"
 msgstr "Language: --lang vi|en|auto (default: settings, then the Windows display language; environment variable TFA_LANG)"
 
-#: src/tfa_cli.pas:438
+#: src/tfa_cli.pas:445
 msgid "Mẫu tên file: {name} {date} {time} {host}"
 msgstr "File name placeholders: {name} {date} {time} {host}"
 
-#: src/tfa_cli.pas:439
+#: src/tfa_cli.pas:446
 msgid "VD: tFolderAudit.exe --scan \"\\\\fs01\\Data\" --profile \"Tóm tắt cho lãnh đạo\" --pdf \"D:\\BaoCao\\{name}_{date}.pdf\""
 msgstr "E.g.: tFolderAudit.exe --scan \"\\\\fs01\\Data\" --profile \"Executive summary\" --pdf \"D:\\Reports\\{name}_{date}.pdf\""
 
-#: src/tfa_cli.pas:440
+#: src/tfa_cli.pas:447
 msgid "Mã thoát: 0 xong · 1 lỗi · 2 sai tham số"
 msgstr "Exit codes: 0 success · 1 error · 2 invalid arguments"
 
-#: src/tfa_cli.pas:441
+#: src/tfa_cli.pas:448
 msgid "Trong script / PowerShell nên dùng bản dòng lệnh tFolderAudit-cli.exe (chờ chạy xong, trả mã thoát)."
 msgstr "In scripts / PowerShell use the console build tFolderAudit-cli.exe (waits for completion, returns an exit code)."
 
-#: src/tfa_cli.pas:458
+#: src/tfa_cli.pas:465
 msgid "Lỗi: không tìm thấy mẫu / file mẫu: "
 msgstr "Error: template / template file not found: "
 
-#: src/tfa_cli.pas:471
+#: src/tfa_cli.pas:478
 msgid "Lỗi: thiếu --root <thư mục gốc>"
 msgstr "Error: missing --root <root folder>"
 
-#: src/tfa_cli.pas:478
+#: src/tfa_cli.pas:485
 msgid "Lỗi: không có file danh sách: "
 msgstr "Error: list file not found: "
 
-#: src/tfa_cli.pas:495
+#: src/tfa_cli.pas:502
 msgid "Sẽ tạo %d · đã có %d · lỗi %d"
 msgstr "To create %d · existing %d · errors %d"
 
-#: src/tfa_cli.pas:500
+#: src/tfa_cli.pas:507
 msgid "Chạy thử (--dry-run): chưa tạo thư mục nào."
 msgstr "Dry run (--dry-run): no folders were created."
 
-#: src/tfa_cli.pas:504
+#: src/tfa_cli.pas:511
 msgid "Đã tạo %d thư mục."
 msgstr "Created %d folders."
 
-#: src/tfa_cli.pas:506 src/tfa_cli.pas:972 src/tfa_cli.pas:1117 src/tfa_duppanel.pas:1312
+#: src/tfa_cli.pas:513 src/tfa_cli.pas:979 src/tfa_cli.pas:1124 src/tfa_duppanel.pas:1312
 msgid "Nhật ký: "
 msgstr "Log: "
 
-#: src/tfa_cli.pas:538
+#: src/tfa_cli.pas:545
 msgid "Lỗi: --dup-min không hợp lệ, VD 500KB, 1MB, 2GB"
 msgstr "Error: invalid --dup-min, e.g. 500KB, 1MB, 2GB"
 
-#: src/tfa_cli.pas:556
+#: src/tfa_cli.pas:563
 msgid "Đang tìm file trùng (≥ %s)…"
 msgstr "Finding duplicate files (≥ %s)…"
 
-#: src/tfa_cli.pas:559
+#: src/tfa_cli.pas:566
 msgid "Trùng lặp: %s nhóm · %s bản thừa · lãng phí %s · đọc %s · %s"
 msgstr "Duplicates: %s groups · %s extra copies · %s wasted · read %s · %s"
 
-#: src/tfa_cli.pas:575
+#: src/tfa_cli.pas:582
 msgid "  %d file không đọc được (đang khoá / không có quyền)"
 msgstr "  %d files could not be read (locked / access denied)"
 
-#: src/tfa_cli.pas:596
+#: src/tfa_cli.pas:603
 msgid "Đang kiểm tra bảo mật…"
 msgstr "Checking security…"
 
-#: src/tfa_cli.pas:603
+#: src/tfa_cli.pas:610
 msgid "Kiểm tra sâu %s mục…"
 msgstr "Deep check of %s items…"
 
-#: src/tfa_cli.pas:617
+#: src/tfa_cli.pas:624
 msgid "Bảo mật: "
 msgstr "Security: "
 
-#: src/tfa_cli.pas:617
+#: src/tfa_cli.pas:624
 msgid " · ổ đĩa & chia sẻ: %d mục cần chú ý"
 msgstr " · volumes & shares: %d items need attention"
 
-#: src/tfa_cli.pas:643 src/tfa_vol.pas:1382
+#: src/tfa_cli.pas:650 src/tfa_vol.pas:1382
 msgid "Đang đọc file đang mở…"
 msgstr "Reading open files…"
 
-#: src/tfa_cli.pas:649
+#: src/tfa_cli.pas:656
 msgid "File đang mở: %d trong thư mục · %d phiên SMB"
 msgstr "Open files: %d in the folder · %d SMB sessions"
 
-#: src/tfa_cli.pas:684 src/tfa_cli.pas:1384
+#: src/tfa_cli.pas:691 src/tfa_cli.pas:1497
 msgid "Đang quét "
 msgstr "Scanning "
 
-#: src/tfa_cli.pas:691 src/tfa_orgpanel.pas:1800
+#: src/tfa_cli.pas:698 src/tfa_orgpanel.pas:1800
 msgid "Xong: "
 msgstr "Done: "
 
-#: src/tfa_cli.pas:691
+#: src/tfa_cli.pas:698
 msgid " file"
 msgstr " files"
 
-#: src/tfa_cli.pas:722
+#: src/tfa_cli.pas:729
 msgid "Lỗi: thiếu --against <thư mục B hoặc file danh mục>"
 msgstr "Error: missing --against <folder B or manifest file>"
 
-#: src/tfa_cli.pas:733 src/tfa_cli.pas:738
+#: src/tfa_cli.pas:740 src/tfa_cli.pas:745
 msgid "Lỗi: không thấy thư mục "
 msgstr "Error: folder not found: "
 
-#: src/tfa_cli.pas:743
+#: src/tfa_cli.pas:750
 msgid "Kiểm tra theo danh mục là tính năng PRO."
 msgstr "Verifying against a manifest is a PRO feature."
 
-#: src/tfa_cli.pas:752
+#: src/tfa_cli.pas:759
 msgid "So theo nội dung là tính năng PRO – bỏ qua."
 msgstr "Content comparison is a PRO feature – skipped."
 
-#: src/tfa_cli.pas:759
+#: src/tfa_cli.pas:766
 msgid "So quyền NTFS là tính năng PRO – bỏ qua."
 msgstr "NTFS permission comparison is a PRO feature – skipped."
 
-#: src/tfa_cli.pas:782
+#: src/tfa_cli.pas:789
 msgid "Danh mục: %s file · %s"
 msgstr "Manifest: %s files · %s"
 
-#: src/tfa_cli.pas:794 src/tfa_cmpdir.pas:988
+#: src/tfa_cli.pas:801 src/tfa_cmpdir.pas:988
 msgid "Thư mục khác quyền"
 msgstr "Folders with different permissions"
 
-#: src/tfa_cli.pas:795 src/tfa_cmpdir.pas:835 src/tfa_cmpdir.pas:844 src/tfa_cmpdir.pas:989
+#: src/tfa_cli.pas:802 src/tfa_cmpdir.pas:835 src/tfa_cmpdir.pas:844 src/tfa_cmpdir.pas:989
 msgid "Lỗi đọc"
 msgstr "Read errors"
 
-#: src/tfa_cli.pas:808 src/tfa_cmpdir.pas:981 src/tfa_cmppanel.pas:790
+#: src/tfa_cli.pas:815 src/tfa_cmpdir.pas:981 src/tfa_cmppanel.pas:790
 msgid "Thư mục khớp hoàn toàn với danh mục."
 msgstr "The folder fully matches the manifest."
 
-#: src/tfa_cli.pas:808 src/tfa_cmpdir.pas:982 src/tfa_cmppanel.pas:790
+#: src/tfa_cli.pas:815 src/tfa_cmpdir.pas:982 src/tfa_cmppanel.pas:790
 msgid "Hai thư mục giống nhau."
 msgstr "The two folders are identical."
 
-#: src/tfa_cli.pas:845
+#: src/tfa_cli.pas:852
 msgid "  đang quét: %s file…"
 msgstr "  scanning: %s files…"
 
-#: src/tfa_cli.pas:865 src/tfa_cli.pas:1024
+#: src/tfa_cli.pas:872 src/tfa_cli.pas:1031
 msgid "Lỗi: không đọc được nhật ký "
 msgstr "Error: cannot read log "
 
-#: src/tfa_cli.pas:868 src/tfa_cli.pas:1027 src/tfa_copypanel.pas:1379 src/tfa_orgpanel.pas:1940
+#: src/tfa_cli.pas:875 src/tfa_cli.pas:1034 src/tfa_copypanel.pas:1379 src/tfa_orgpanel.pas:1940
 msgid "Đã hoàn tác %d mục."
 msgstr "Undid %d items."
 
-#: src/tfa_cli.pas:880
+#: src/tfa_cli.pas:887
 msgid "Lỗi: không có tác vụ sao chép tên "
 msgstr "Error: no copy job named "
 
-#: src/tfa_cli.pas:903
+#: src/tfa_cli.pas:910
 msgid "Lỗi: --conflict skip|newer|diff|always|rename"
 msgstr "Error: --conflict skip|newer|diff|always|rename"
 
-#: src/tfa_cli.pas:930
+#: src/tfa_cli.pas:937
 msgid "Đồng bộ một chiều là tính năng PRO."
 msgstr "One-way sync is a PRO feature."
 
-#: src/tfa_cli.pas:947
+#: src/tfa_cli.pas:954
 msgid "Lập kế hoạch (quét nguồn + đích)…"
 msgstr "Planning (scanning source + target)…"
 
-#: src/tfa_cli.pas:951
+#: src/tfa_cli.pas:958
 msgid "Kế hoạch: %s file cần chép (%s) · %s giống · %s bỏ qua · %s thư mục mới · %s thừa ở đích (%s)"
 msgstr "Plan: %s files to copy (%s) · %s identical · %s skipped · %s new folders · %s extra at target (%s)"
 
-#: src/tfa_cli.pas:955
+#: src/tfa_cli.pas:962
 msgid "File thừa ở đích: "
 msgstr "Extra files at target: "
 
-#: src/tfa_cli.pas:963 src/tfa_cli.pas:1109
+#: src/tfa_cli.pas:970 src/tfa_cli.pas:1116
 msgid "Chạy thử – chưa thay đổi gì."
 msgstr "Dry run – nothing changed."
 
-#: src/tfa_cli.pas:967
+#: src/tfa_cli.pas:974
 msgid "Xong: %d làm xong · %d lỗi · %d bỏ qua · %s · %s (%s)"
 msgstr "Done: %d completed · %d failed · %d skipped · %s · %s (%s)"
 
-#: src/tfa_cli.pas:972 src/tfa_cli.pas:1117 src/tfa_copypanel.pas:1187
+#: src/tfa_cli.pas:979 src/tfa_cli.pas:1124 src/tfa_copypanel.pas:1187
 msgid "Cách ly: "
 msgstr "Quarantine: "
 
-#: src/tfa_cli.pas:996
+#: src/tfa_cli.pas:1003
 msgid "  đang xét: %s file…"
 msgstr "  scanning: %s files…"
 
-#: src/tfa_cli.pas:1001 src/tfa_main.pas:504
+#: src/tfa_cli.pas:1008 src/tfa_main.pas:512
 msgid "Đã sắp xếp %d file"
 msgstr "Organized %d files"
 
-#: src/tfa_cli.pas:1002 src/tfa_main.pas:505 src/tfa_orgpanel.pas:1581
+#: src/tfa_cli.pas:1009 src/tfa_main.pas:513 src/tfa_orgpanel.pas:1581
 msgid "%d lỗi"
 msgstr "%d errors"
 
-#: src/tfa_cli.pas:1049
+#: src/tfa_cli.pas:1056
 msgid "Lỗi: --preset bytype|photos|archive|cleanup"
 msgstr "Error: --preset bytype|photos|archive|cleanup"
 
-#: src/tfa_cli.pas:1060
+#: src/tfa_cli.pas:1067
 msgid "Lỗi: không có bộ quy tắc tên "
 msgstr "Error: no rule set named "
 
-#: src/tfa_cli.pas:1077
+#: src/tfa_cli.pas:1084
 msgid "Theo dõi thư mục là tính năng PRO."
 msgstr "Folder watching is a PRO feature."
 
-#: src/tfa_cli.pas:1080
+#: src/tfa_cli.pas:1087
 msgid "Theo dõi %s – Ctrl+C để dừng."
 msgstr "Watching %s – Ctrl+C to stop."
 
-#: src/tfa_cli.pas:1097 src/tfa_orgpanel.pas:1843
+#: src/tfa_cli.pas:1104 src/tfa_orgpanel.pas:1843
 msgid "Kế hoạch: đã xét %s file · %s file sẽ sắp xếp (%s) · %s giữ nguyên · %s trùng tên bỏ qua · %s không khớp quy tắc nào"
 msgstr "Plan: scanned %s files · %s files to organize (%s) · %s kept · %s name conflicts skipped · %s matched no rule"
 
-#: src/tfa_cli.pas:1113
+#: src/tfa_cli.pas:1120
 msgid "Xong: %d file · %d lỗi · %d bỏ qua · %s"
 msgstr "Done: %d files · %d errors · %d skipped · %s"
 
-#: src/tfa_cli.pas:1196
+#: src/tfa_cli.pas:1210
 msgid "Nguồn: "
 msgstr "Source: "
 
-#: src/tfa_cli.pas:1204 src/tfa_cli.pas:1212 src/tfa_cli.pas:1239
+#: src/tfa_cli.pas:1218 src/tfa_cli.pas:1226 src/tfa_cli.pas:1253
 msgid "Đang dùng bản mới nhất (%s)."
 msgstr "You are on the latest version (%s)."
 
-#: src/tfa_cli.pas:1207 src/tfa_cli.pas:1242 src/tfa_updateform.pas:450
+#: src/tfa_cli.pas:1221 src/tfa_cli.pas:1256 src/tfa_updateform.pas:450
 msgid "Không kiểm tra được bản mới: "
 msgstr "Could not check for updates: "
 
-#: src/tfa_cli.pas:1216
+#: src/tfa_cli.pas:1230
 msgid "Đang tải và cài bản %s…"
 msgstr "Downloading and installing version %s…"
 
-#: src/tfa_cli.pas:1220 src/tfa_updateform.pas:257
+#: src/tfa_cli.pas:1234 src/tfa_updateform.pas:257
 msgid "Không cập nhật được: "
 msgstr "Update failed: "
 
-#: src/tfa_cli.pas:1223
+#: src/tfa_cli.pas:1237
 msgid "Đã cài bản %s cạnh %s – lần chạy sau dùng bản mới."
 msgstr "Version %s installed next to %s – the next run uses the new version."
 
-#: src/tfa_cli.pas:1226
+#: src/tfa_cli.pas:1240
 msgid "Chỉ bản Windows tự cập nhật được – máy chủ / NAS / Docker: cập nhật bằng gói / image mới."
 msgstr "Only the Windows version updates itself – servers / NAS / Docker: update with a new package / image."
 
-#: src/tfa_cli.pas:1234
+#: src/tfa_cli.pas:1248
 msgid "Có bản mới: %s (đang dùng %s) – %s"
 msgstr "Update available: %s (current %s) – %s"
 
-#: src/tfa_cli.pas:1296
+#: src/tfa_cli.pas:1263 src/tfa_mailform.pas:319 src/tfa_server.pas:1624
+msgid "Thư thử"
+msgstr "Test email"
+
+#: src/tfa_cli.pas:1263 src/tfa_mailform.pas:319
+msgid "Thư thử từ %s trên máy %s – cấu hình email đã dùng được."
+msgstr "Test email from %s on %s – your email settings work."
+
+#: src/tfa_cli.pas:1266 src/tfa_cli.pas:1694 src/tfa_mailform.pas:328 src/tfa_server.pas:1626
+msgid "Không gửi được email: "
+msgstr "Could not send email: "
+
+#: src/tfa_cli.pas:1269 src/tfa_mailform.pas:323
+msgid "Đã gửi thư thử tới "
+msgstr "Test email sent to "
+
+#: src/tfa_cli.pas:1304
+msgid "Lỗi: không có bộ nguồn quét tên "
+msgstr "Error: no source set named "
+
+#: src/tfa_cli.pas:1309
+msgid "Lỗi: bộ nguồn quét chưa có nguồn nào: "
+msgstr "Error: the source set has no sources: "
+
+#: src/tfa_cli.pas:1340
 msgid "Lỗi: điều kiện tìm không hiểu: "
 msgstr "Error: unrecognised find condition: "
 
-#: src/tfa_cli.pas:1303
+#: src/tfa_cli.pas:1353
+msgid "Lỗi: --mail phải là always, alert hoặc never"
+msgstr "Error: --mail must be always, alert or never"
+
+#: src/tfa_cli.pas:1360 src/tfa_mailform.pas:869 src/tfa_main.pas:6023 src/tfa_main.pas:6051
+msgid "Gửi email & cảnh báo theo ngưỡng là tính năng PRO."
+msgstr "Email & threshold alerts is a PRO feature."
+
+#: src/tfa_cli.pas:1370
+msgid "Lỗi: cấu hình email chưa đủ – "
+msgstr "Error: email settings incomplete – "
+
+#: src/tfa_cli.pas:1377 src/tfa_main.pas:1661 src/tfa_main.pas:5971 src/tfa_server.pas:1541
+msgid "Quét nhiều nguồn là tính năng PRO."
+msgstr "Multi-source scanning is a PRO feature."
+
+#: src/tfa_cli.pas:1383
 msgid "Lỗi: cần ít nhất một trong --html, --pdf, --csv, --tree-txt, --find, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv"
 msgstr "Error: at least one of --html, --pdf, --csv, --tree-txt, --find, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv is required"
 
-#: src/tfa_cli.pas:1312
+#: src/tfa_cli.pas:1392
 msgid "Lỗi: không có hồ sơ \""
 msgstr "Error: report profile \""
 
-#: src/tfa_cli.pas:1312
+#: src/tfa_cli.pas:1392
 msgid "\". Dùng --list-profiles để xem danh sách."
 msgstr "\" not found. Use --list-profiles to see the list."
 
-#: src/tfa_cli.pas:1402
+#: src/tfa_cli.pas:1468 src/tfa_main.pas:1685
+msgid "Nhiều nguồn"
+msgstr "Multiple sources"
+
+#: src/tfa_cli.pas:1470
+msgid "Đang quét bộ nguồn \"%s\" (%d nguồn):"
+msgstr "Scanning source set \"%s\" (%d sources):"
+
+#: src/tfa_cli.pas:1518
+msgid "Cảnh báo: không đọc được nguồn "
+msgstr "Warning: cannot read source "
+
+#: src/tfa_cli.pas:1521
+msgid "Lỗi: không đọc được nguồn nào của bộ "
+msgstr "Error: none of the sources could be read in set "
+
+#: src/tfa_cli.pas:1527
 msgid "Lỗi: không đọc được "
 msgstr "Error: cannot read "
 
-#: src/tfa_cli.pas:1410
+#: src/tfa_cli.pas:1535
 msgid "Xong: %s · %s file · %s thư mục · %s"
 msgstr "Done: %s · %s files · %s folders · %s"
 
-#: src/tfa_cli.pas:1428
+#: src/tfa_cli.pas:1553
 msgid "Sơ đồ cây: "
 msgstr "Tree diagram: "
 
-#: src/tfa_cli.pas:1437
+#: src/tfa_cli.pas:1562
 msgid "Tìm file (%s): %s file · %s"
 msgstr "Find files (%s): %s files · %s"
 
-#: src/tfa_cli.pas:1441
+#: src/tfa_cli.pas:1566
 msgid "  … và %s file khác"
 msgstr "  … and %s more files"
 
-#: src/tfa_cli.pas:1447
+#: src/tfa_cli.pas:1572
 msgid " (giới hạn %s dòng)"
 msgstr " (limited to %s rows)"
 
-#: src/tfa_cli.pas:1483
+#: src/tfa_cli.pas:1608
 msgid "Lỗi: --split phải là unit, group hoặc none"
 msgstr "Error: --split must be unit, group or none"
 
-#: src/tfa_cli.pas:1490
+#: src/tfa_cli.pas:1615
 msgid "Lưu ý: hồ sơ chưa có nhóm dữ liệu (--units) – không tách được, xuất một báo cáo."
 msgstr "Note: the profile has no data groups (--units) – cannot split, writing one report."
 
-#: src/tfa_cli.pas:1522
+#: src/tfa_cli.pas:1647
 msgid "Lỗi khi ghi báo cáo: "
 msgstr "Error writing report: "
+
+#: src/tfa_cli.pas:1658
+msgid "Cảnh báo: không có mục nào vượt ngưỡng."
+msgstr "Alerts: nothing exceeded the thresholds."
+
+#: src/tfa_cli.pas:1661
+msgid "Cảnh báo (%d):"
+msgstr "Alerts (%d):"
+
+#: src/tfa_cli.pas:1691
+msgid "Đã gửi email tới "
+msgstr "Email sent to "
+
+#: src/tfa_cli.pas:1699
+msgid "Không có cảnh báo – không gửi email."
+msgstr "No alerts – email not sent."
 
 #: src/tfa_cmpdir.pas:253
 msgid "Từ chối"
@@ -942,7 +1146,7 @@ msgstr "Match"
 msgid "Đã sửa"
 msgstr "Modified"
 
-#: src/tfa_cmpdir.pas:832 src/tfa_copypanel.pas:338 src/tfa_orgpanel.pas:775
+#: src/tfa_cmpdir.pas:832 src/tfa_copypanel.pas:338 src/tfa_mailform.pas:446 src/tfa_orgpanel.pas:775
 msgid "Mới"
 msgstr "New"
 
@@ -1166,7 +1370,7 @@ msgstr "Compare"
 msgid "Quét A và B (hoặc đọc danh mục) rồi so – chỉ đọc, không thay đổi gì"
 msgstr "Scan A and B (or read the manifest) and compare – read-only, nothing is changed"
 
-#: src/tfa_cmppanel.pas:357 src/tfa_copypanel.pas:428 src/tfa_duppanel.pas:359 src/tfa_main.pas:818
+#: src/tfa_cmppanel.pas:357 src/tfa_copypanel.pas:428 src/tfa_duppanel.pas:359 src/tfa_main.pas:826
 msgid "Dừng"
 msgstr "Stop"
 
@@ -1218,7 +1422,7 @@ msgstr "Open location in A"
 msgid "Mở vị trí ở B"
 msgstr "Open location in B"
 
-#: src/tfa_cmppanel.pas:447 src/tfa_copypanel.pas:500 src/tfa_duppanel.pas:499 src/tfa_main.pas:4837
+#: src/tfa_cmppanel.pas:447 src/tfa_copypanel.pas:500 src/tfa_duppanel.pas:499 src/tfa_main.pas:4954
 msgid "Sao chép đường dẫn"
 msgstr "Copy path"
 
@@ -1290,7 +1494,7 @@ msgstr "A and B are the same folder."
 msgid "Đang quét %s: %s file…"
 msgstr "Scanning %s: %s files…"
 
-#: src/tfa_cmppanel.pas:720 src/tfa_report.pas:1450 src/tfa_report.pas:1482
+#: src/tfa_cmppanel.pas:720 src/tfa_report.pas:1463 src/tfa_report.pas:1495
 msgid "thư mục"
 msgstr "folder"
 
@@ -1354,7 +1558,7 @@ msgstr "Modified (manifest)"
 msgid "Dung lượng"
 msgstr "Size"
 
-#: src/tfa_cmppanel.pas:808 src/tfa_find.pas:444 src/tfa_html.pas:871 src/tfa_main.pas:1085
+#: src/tfa_cmppanel.pas:808 src/tfa_find.pas:444 src/tfa_html.pas:871 src/tfa_main.pas:1093
 msgid "Sửa lần cuối"
 msgstr "Last modified"
 
@@ -1426,7 +1630,7 @@ msgstr "Automatic"
 msgid "Bộ chép tích hợp"
 msgstr "Built-in copier"
 
-#: src/tfa_copy.pas:236 src/tfa_main.pas:946 src/tfa_mkpanel.pas:200 src/tfa_mkpanel.pas:807
+#: src/tfa_copy.pas:236 src/tfa_main.pas:954 src/tfa_mkpanel.pas:200 src/tfa_mkpanel.pas:807
 msgid "Tạo thư mục"
 msgstr "Create folders"
 
@@ -1538,7 +1742,7 @@ msgstr "filter has both name and extension"
 msgid "điều kiện lọc có file không đuôi"
 msgstr "filter has files without extension"
 
-#: src/tfa_copy.pas:955 src/tfa_copy.pas:1029 src/tfa_server.pas:979
+#: src/tfa_copy.pas:955 src/tfa_copy.pas:1029 src/tfa_server.pas:992
 msgid "đã dừng"
 msgstr "stopped"
 
@@ -1614,7 +1818,7 @@ msgstr "Source last modified"
 msgid "Đích sửa lần cuối"
 msgstr "Target last modified"
 
-#: src/tfa_copy.pas:1740 src/tfa_copypanel.pas:492 src/tfa_orgpanel.pas:931 src/tfa_server.pas:1665
+#: src/tfa_copy.pas:1740 src/tfa_copypanel.pas:492 src/tfa_orgpanel.pas:931 src/tfa_server.pas:1798
 msgid "Kết quả"
 msgstr "Result"
 
@@ -1650,7 +1854,7 @@ msgstr "Schedule…"
 msgid "Chạy tác vụ đã lưu theo lịch (Windows Task Scheduler, chạy bản dòng lệnh)"
 msgstr "Run the saved job on a schedule (Windows Task Scheduler, runs the command-line edition)"
 
-#: src/tfa_copypanel.pas:364 src/tfa_main.pas:979 src/tfa_orgpanel.pas:802 src/tfa_vol.pas:1800
+#: src/tfa_copypanel.pas:364 src/tfa_main.pas:987 src/tfa_orgpanel.pas:802 src/tfa_vol.pas:1800
 msgid "Tên"
 msgstr "Name"
 
@@ -1854,7 +2058,7 @@ msgstr "Save the job, then select exactly one job in the list to schedule it."
 msgid "Lịch chạy – "
 msgstr "Schedule – "
 
-#: src/tfa_copypanel.pas:831 src/tfa_orgpanel.pas:1256
+#: src/tfa_copypanel.pas:831 src/tfa_mailform.pas:728 src/tfa_orgpanel.pas:1256
 msgid "Chạy"
 msgstr "Run"
 
@@ -1862,11 +2066,11 @@ msgstr "Run"
 msgid "Không theo lịch"
 msgstr "Not scheduled"
 
-#: src/tfa_copypanel.pas:833 src/tfa_orgpanel.pas:1258 src/tfa_server.pas:1158
+#: src/tfa_copypanel.pas:833 src/tfa_mailform.pas:729 src/tfa_orgpanel.pas:1258 src/tfa_server.pas:1231
 msgid "Hằng ngày"
 msgstr "Daily"
 
-#: src/tfa_copypanel.pas:834 src/tfa_orgpanel.pas:1259 src/tfa_server.pas:1159
+#: src/tfa_copypanel.pas:834 src/tfa_mailform.pas:729 src/tfa_orgpanel.pas:1259 src/tfa_server.pas:1232
 msgid "Hằng tuần"
 msgstr "Weekly"
 
@@ -1906,11 +2110,11 @@ msgstr "Cancel"
 msgid "Đã gỡ lịch chạy."
 msgstr "Schedule removed."
 
-#: src/tfa_copypanel.pas:879 src/tfa_orgpanel.pas:1319
+#: src/tfa_copypanel.pas:879 src/tfa_mailform.pas:889 src/tfa_orgpanel.pas:1319
 msgid "Đã đặt lịch trong Task Scheduler: "
 msgstr "Scheduled in Task Scheduler: "
 
-#: src/tfa_copypanel.pas:1021 src/tfa_copypanel.pas:1067 src/tfa_copypanel.pas:1201 src/tfa_main.pas:947
+#: src/tfa_copypanel.pas:1021 src/tfa_copypanel.pas:1067 src/tfa_copypanel.pas:1201 src/tfa_main.pas:955
 msgid "Sao chép & di chuyển"
 msgstr "Copy & move"
 
@@ -2022,39 +2226,39 @@ msgstr "kept"
 msgid "giữ nguyên, chỉ báo cáo"
 msgstr "kept, report only"
 
-#: src/tfa_dup.pas:50 src/tfa_organize.pas:1124 src/tfa_organize.pas:1125 src/tfa_report.pas:239
+#: src/tfa_dup.pas:50 src/tfa_organize.pas:1124 src/tfa_organize.pas:1125 src/tfa_report.pas:238
 msgid "Ảnh"
 msgstr "Images"
 
-#: src/tfa_dup.pas:50 src/tfa_report.pas:240
+#: src/tfa_dup.pas:50 src/tfa_report.pas:239
 msgid "Âm thanh"
 msgstr "Audio"
 
-#: src/tfa_dup.pas:51 src/tfa_report.pas:241
+#: src/tfa_dup.pas:51 src/tfa_report.pas:240
 msgid "Tài liệu"
 msgstr "Documents"
 
-#: src/tfa_dup.pas:51 src/tfa_report.pas:243
+#: src/tfa_dup.pas:51 src/tfa_report.pas:242
 msgid "Nén & sao lưu"
 msgstr "Archives & backups"
 
-#: src/tfa_dup.pas:52 src/tfa_report.pas:244
+#: src/tfa_dup.pas:52 src/tfa_report.pas:243
 msgid "Cơ sở dữ liệu"
 msgstr "Databases"
 
-#: src/tfa_dup.pas:52 src/tfa_report.pas:245
+#: src/tfa_dup.pas:52 src/tfa_report.pas:244
 msgid "Phần mềm"
 msgstr "Software"
 
-#: src/tfa_dup.pas:52 src/tfa_report.pas:246
+#: src/tfa_dup.pas:52 src/tfa_report.pas:245
 msgid "Mã nguồn"
 msgstr "Source code"
 
-#: src/tfa_dup.pas:53 src/tfa_report.pas:247 src/tfa_report.pas:1963
+#: src/tfa_dup.pas:53 src/tfa_report.pas:246 src/tfa_report.pas:1976
 msgid "Tạm & nhật ký"
 msgstr "Temporary & log files"
 
-#: src/tfa_dup.pas:53 src/tfa_organize.pas:1115 src/tfa_report.pas:257 src/tfa_report.pas:261
+#: src/tfa_dup.pas:53 src/tfa_organize.pas:1115 src/tfa_report.pas:256 src/tfa_report.pas:260
 msgid "Khác"
 msgstr "Other"
 
@@ -2110,7 +2314,7 @@ msgstr "Move to quarantine folder"
 msgid "Thay bằng hard link"
 msgstr "Replace with hard link"
 
-#: src/tfa_dupact.pas:69 src/tfa_main.pas:5125 src/tfa_main.pas:5126
+#: src/tfa_dupact.pas:69 src/tfa_main.pas:5242 src/tfa_main.pas:5243
 msgid "Xoá vĩnh viễn"
 msgstr "Delete permanently"
 
@@ -2198,7 +2402,7 @@ msgstr "Find duplicates"
 msgid "Tìm file trùng nội dung trong kết quả quét hiện tại (chỉ đọc file)"
 msgstr "Find files with identical content in the current scan (reads files only)"
 
-#: src/tfa_duppanel.pas:360 src/tfa_exportform.pas:253 src/tfa_main.pas:744 src/tfa_secpanel.pas:380
+#: src/tfa_duppanel.pas:360 src/tfa_exportform.pas:253 src/tfa_main.pas:752 src/tfa_secpanel.pas:380
 msgid "Xuất báo cáo"
 msgstr "Export report"
 
@@ -2226,7 +2430,7 @@ msgstr "Send to Recycle Bin (local drives)…"
 msgid "Thay bằng hard link (không khuyên dùng)…"
 msgstr "Replace with hard link (not recommended)…"
 
-#: src/tfa_duppanel.pas:374 src/tfa_main.pas:4893
+#: src/tfa_duppanel.pas:374 src/tfa_main.pas:5010
 msgid "Xoá vĩnh viễn…"
 msgstr "Delete permanently…"
 
@@ -2258,7 +2462,7 @@ msgstr "Extra copy"
 msgid "Lãng phí"
 msgstr "Wasted"
 
-#: src/tfa_duppanel.pas:437 src/tfa_dupreport.pas:115 src/tfa_main.pas:918 src/tfa_profileform.pas:253
+#: src/tfa_duppanel.pas:437 src/tfa_dupreport.pas:115 src/tfa_main.pas:926 src/tfa_profileform.pas:253
 msgid "Theo loại file"
 msgstr "By file type"
 
@@ -2282,7 +2486,7 @@ msgstr "Select all extra copies for processing"
 msgid "Bỏ chọn tất cả"
 msgstr "Clear selection"
 
-#: src/tfa_duppanel.pas:497 src/tfa_main.pas:4834
+#: src/tfa_duppanel.pas:497 src/tfa_main.pas:4951
 msgid "Mở file"
 msgstr "Open file"
 
@@ -2718,7 +2922,7 @@ msgstr "Choose quarantine folder"
 msgid "Xuất báo cáo – "
 msgstr "Export report – "
 
-#: src/tfa_exportform.pas:104 src/tfa_server.pas:1716 src/tfa_server.pas:1788
+#: src/tfa_exportform.pas:104 src/tfa_server.pas:1850 src/tfa_server.pas:1922
 msgid "Thư mục báo cáo"
 msgstr "Report folder"
 
@@ -2726,7 +2930,7 @@ msgstr "Report folder"
 msgid "%s · %s file · %s thư mục"
 msgstr "%s · %s files · %s folders"
 
-#: src/tfa_exportform.pas:115 src/tfa_main.pas:753 src/tfa_server.pas:1148
+#: src/tfa_exportform.pas:115 src/tfa_mailform.pas:722 src/tfa_main.pas:761 src/tfa_server.pas:1216
 msgid "Hồ sơ báo cáo"
 msgstr "Report profile"
 
@@ -2822,7 +3026,7 @@ msgstr "Preview:"
 msgid "Lưu vào thư mục"
 msgstr "Save to folder"
 
-#: src/tfa_exportform.pas:223 src/tfa_profileform.pas:204 src/tfa_server.pas:1151
+#: src/tfa_exportform.pas:223 src/tfa_mailform.pas:745 src/tfa_profileform.pas:204 src/tfa_server.pas:1220
 msgid "Chọn…"
 msgstr "Browse…"
 
@@ -2906,7 +3110,7 @@ msgstr "SHA-256 manifest: %s / %s (%d%%) – click Cancel to stop"
 msgid "Hồ sơ này chưa có nhóm dữ liệu – thêm ở Sửa hồ sơ… › Nhóm dữ liệu"
 msgstr "This profile has no data groups – add them in Edit profile… › Data groups"
 
-#: src/tfa_exportform.pas:508 src/tfa_exportform.pas:525 src/tfa_mkdir.pas:1626 src/tfa_server.pas:965
+#: src/tfa_exportform.pas:508 src/tfa_exportform.pas:525 src/tfa_mkdir.pas:1626 src/tfa_server.pas:978
 msgid "Báo cáo"
 msgstr "Report"
 
@@ -2946,7 +3150,7 @@ msgstr "… and %d more files"
 msgid "Đã xuất %d file vào %s:"
 msgstr "Exported %d files to %s:"
 
-#: src/tfa_exportform.pas:685 src/tfa_main.pas:4832 src/tfa_permpanel.pas:1559
+#: src/tfa_exportform.pas:685 src/tfa_main.pas:4949 src/tfa_permpanel.pas:1559
 msgid "Mở thư mục"
 msgstr "Open folder"
 
@@ -2994,11 +3198,11 @@ msgstr "without attributes "
 msgid "mọi file"
 msgstr "all files"
 
-#: src/tfa_find.pas:443 src/tfa_findbar.pas:79 src/tfa_html.pas:871 src/tfa_main.pas:1082
+#: src/tfa_find.pas:443 src/tfa_findbar.pas:79 src/tfa_html.pas:871 src/tfa_main.pas:1090
 msgid "Tên file"
 msgstr "File name"
 
-#: src/tfa_find.pas:444 src/tfa_main.pas:1109 src/tfa_organize.pas:187
+#: src/tfa_find.pas:444 src/tfa_main.pas:1117 src/tfa_organize.pas:187
 msgid "Thuộc tính"
 msgstr "Attributes"
 
@@ -3226,11 +3430,11 @@ msgstr "Delete search \"%s\"?"
 msgid " giây"
 msgstr " s"
 
-#: src/tfa_fmt.pas:157 src/tfa_server.pas:205
+#: src/tfa_fmt.pas:157 src/tfa_server.pas:206
 msgid "%d phút %d giây"
 msgstr "%d min %d s"
 
-#: src/tfa_fmt.pas:159 src/tfa_server.pas:207 src/tfa_vol.pas:207
+#: src/tfa_fmt.pas:159 src/tfa_server.pas:208 src/tfa_vol.pas:207
 msgid "%d giờ %d phút"
 msgstr "%d h %d min"
 
@@ -3358,7 +3562,7 @@ msgstr "Unbranded report (no name, logo or footer of "
 msgid "Mẫu dùng được: "
 msgstr "Available placeholders: "
 
-#: src/tfa_headform.pas:162 src/tfa_orgpanel.pas:863 src/tfa_permcodeform.pas:105 src/tfa_server.pas:1105
+#: src/tfa_headform.pas:162 src/tfa_mailform.pas:227 src/tfa_orgpanel.pas:863 src/tfa_permcodeform.pas:105
 msgid "Lưu"
 msgstr "Save"
 
@@ -3486,15 +3690,15 @@ msgstr "The \"writable / readable by broad groups\" and \"direct grants\" sizes 
 msgid "thư mục sâu hơn được tính theo thư mục cha gần nhất trong bảng. Chi tiết từng ô quyền: xuất ma trận ở thẻ Phân quyền.</p></section>"
 msgstr "deeper folders are counted with their nearest parent in the table. For per-cell details, export the matrix from the Permissions tab.</p></section>"
 
-#: src/tfa_html.pas:427 src/tfa_html.pas:427 src/tfa_main.pas:1064 src/tfa_pdf.pas:946
+#: src/tfa_html.pas:427 src/tfa_html.pas:427 src/tfa_main.pas:1072 src/tfa_pdf.pas:946
 msgid "Khối"
 msgstr "Division"
 
-#: src/tfa_html.pas:429 src/tfa_html.pas:789 src/tfa_main.pas:982 src/tfa_main.pas:1084
+#: src/tfa_html.pas:429 src/tfa_html.pas:789 src/tfa_main.pas:990 src/tfa_main.pas:1092
 msgid "Trên đĩa"
 msgstr "On disk"
 
-#: src/tfa_html.pas:431 src/tfa_main.pas:1065
+#: src/tfa_html.pas:431 src/tfa_main.pas:1073
 msgid "So với lần trước"
 msgstr "vs. previous"
 
@@ -3510,7 +3714,7 @@ msgstr "Files older than "
 msgid " năm"
 msgstr " years"
 
-#: src/tfa_html.pas:433 src/tfa_html.pas:790 src/tfa_html.pas:858 src/tfa_main.pas:986
+#: src/tfa_html.pas:433 src/tfa_html.pas:790 src/tfa_html.pas:858 src/tfa_main.pas:994
 msgid "Sửa gần nhất"
 msgstr "Last modified"
 
@@ -3694,7 +3898,7 @@ msgstr "Before"
 msgid "Nay"
 msgstr "Now"
 
-#: src/tfa_html.pas:657 src/tfa_html.pas:697 src/tfa_main.pas:1805 src/tfa_pdf.pas:1313
+#: src/tfa_html.pas:657 src/tfa_html.pas:697 src/tfa_main.pas:1905 src/tfa_pdf.pas:1313
 msgid "Thay đổi"
 msgstr "Change"
 
@@ -3826,7 +4030,7 @@ msgstr " (inaccessible)</span>"
 msgid "<section class=\"card\"><h2>Theo nhóm & loại file</h2><div class=\"two\">"
 msgstr "<section class=\"card\"><h2>By file category & type</h2><div class=\"two\">"
 
-#: src/tfa_html.pas:819 src/tfa_html.pas:826 src/tfa_main.pas:1123 src/tfa_pdf.pas:1482
+#: src/tfa_html.pas:819 src/tfa_html.pas:826 src/tfa_main.pas:1131 src/tfa_pdf.pas:1482
 msgid "@cat|Nhóm"
 msgstr "Category"
 
@@ -3858,7 +4062,7 @@ msgstr " largest files</h2><div class=\"tw\"><table><thead><tr>"
 msgid "<section class=\"card\"><h2>Thư mục không đọc được ("
 msgstr "<section class=\"card\"><h2>Inaccessible folders ("
 
-#: src/tfa_html.pas:884 src/tfa_main.pas:1158 src/tfa_pdf.pas:1546
+#: src/tfa_html.pas:884 src/tfa_main.pas:1166 src/tfa_pdf.pas:1546
 msgid "Lý do"
 msgstr "Reason"
 
@@ -3878,1043 +4082,1427 @@ msgstr "<section class=\"card\"><h2>Details by data group</h2><p style=\"margin:
 msgid "Mỗi nhóm dữ liệu có phần riêng ở các trang sau (khi in, mỗi phần bắt đầu ở trang mới).</p>"
 msgstr "Each data group has its own part on the following pages (when printed, each part starts on a new page).</p>"
 
-#: src/tfa_main.pas:416 src/tfa_main.pas:3018
-msgid "Quét bằng tFolderAudit"
-msgstr "Scan with tFolderAudit"
+#: src/tfa_mail.pas:284 src/tfa_mail.pas:292
+msgid "Chưa có người nhận."
+msgstr "No recipients yet."
 
-#: src/tfa_main.pas:480
-msgid "Mở tFolderAudit"
-msgstr "Open tFolderAudit"
+#: src/tfa_mail.pas:288
+msgid "Chưa có máy chủ SMTP."
+msgstr "No SMTP server yet."
 
-#: src/tfa_main.pas:481
-msgid "Dừng theo dõi tất cả"
-msgstr "Stop all watching"
+#: src/tfa_mail.pas:290
+msgid "Chưa có địa chỉ gửi."
+msgstr "No sender address yet."
 
-#: src/tfa_main.pas:483
-msgid "Thoát"
-msgstr "Exit"
+#: src/tfa_mail.pas:298
+msgid "Không mã hoá"
+msgstr "No encryption"
 
-#: src/tfa_main.pas:488
-msgid "đang theo dõi: "
-msgstr "watching: "
+#: src/tfa_mail.pas:556
+msgid "Không chạy được curl: "
+msgstr "Could not run curl: "
 
-#: src/tfa_main.pas:503 src/tfa_main.pas:948 src/tfa_orgpanel.pas:1677 src/tfa_orgpanel.pas:1694
-msgid "Sắp xếp theo quy tắc"
-msgstr "Organize by rules"
+#: src/tfa_mail.pas:558
+msgid "curl báo lỗi %d: %s"
+msgstr "curl error %d: %s"
 
-#: src/tfa_main.pas:677
-msgid "Giới thiệu, phím tắt, quyền riêng tư"
-msgstr "About, keyboard shortcuts, privacy"
+#: src/tfa_mail.pas:583
+msgid "Máy này không có curl – PowerShell chỉ gửi được qua STARTTLS (cổng 587) hoặc không mã hoá."
+msgstr "This machine has no curl – PowerShell can only send via STARTTLS (port 587) or without encryption."
 
-#: src/tfa_main.pas:686
-msgid "Cài đặt: hiển thị, số liệu, menu chuột phải, quét, cập nhật (Ctrl+,)"
-msgstr "Settings: display, figures, context menu, scanning, updates (Ctrl+,)"
+#: src/tfa_mail.pas:625
+msgid "Không chạy được PowerShell: "
+msgstr "Could not run PowerShell: "
 
-#: src/tfa_main.pas:696
-msgid "Cỡ chữ ("
-msgstr "Font size ("
+#: src/tfa_mail.pas:627
+msgid "PowerShell báo lỗi %d: %s"
+msgstr "PowerShell error %d: %s"
 
-#: src/tfa_main.pas:703
-msgid " (mặc định)"
-msgstr " (default)"
+#: src/tfa_mail.pas:676 src/tfa_mail.pas:678
+msgid "Báo cáo lớn hơn %d MB nên không đính kèm – xem tại:"
+msgstr "Reports larger than %d MB are not attached – see:"
 
-#: src/tfa_main.pas:716
-msgid "Ngôn ngữ giao diện & báo cáo"
-msgstr "Interface & report language"
+#: src/tfa_mail.pas:707
+msgid "Không tìm thấy curl – cài gói curl để gửi email."
+msgstr "curl not found – install the curl package to send email."
 
-#: src/tfa_main.pas:722
-msgid "Tự động – theo ngôn ngữ Windows"
-msgstr "Automatic – Windows display language"
+#: src/tfa_mailform.pas:110 src/tfa_main.pas:3401 src/tfa_server.pas:1135
+msgid "Email & cảnh báo"
+msgstr "Email & alerts"
 
-#: src/tfa_main.pas:745
-msgid "Báo cáo đầy đủ theo hồ sơ (Ctrl+E) hoặc thẻ đang xem như đang hiển thị (Ctrl+Shift+E)"
-msgstr "Full report by profile (Ctrl+E) or the current tab as displayed (Ctrl+Shift+E)"
+#: src/tfa_mailform.pas:123
+msgid "Email & cảnh báo theo ngưỡng"
+msgstr "Email & threshold alerts"
 
-#: src/tfa_main.pas:754
-msgid "Tạo / sửa bộ hồ sơ báo cáo tuỳ chỉnh"
-msgstr "Create / edit custom report profiles"
+#: src/tfa_mailform.pas:131
+msgid "Máy chủ gửi thư (SMTP)"
+msgstr "Mail server (SMTP)"
 
-#: src/tfa_main.pas:776
-msgid "Ổ đĩa / thư mục"
-msgstr "Drive / folder"
+#: src/tfa_mailform.pas:132 src/tfa_secpanel.pas:1087
+msgid "Dịch vụ"
+msgstr "Service"
 
-#: src/tfa_main.pas:788
-msgid "Gõ hoặc dán đường dẫn (VD D:\\Data, \\\\maychu\\share) rồi Enter"
-msgstr "Type or paste a path (e.g. D:\\Data, \\\\server\\share) and press Enter"
+#: src/tfa_mailform.pas:136
+msgid "Tự nhập (máy chủ riêng, Exchange…)"
+msgstr "Custom (own server, Exchange…)"
 
-#: src/tfa_main.pas:794
-msgid "Ổ đĩa"
-msgstr "Drives"
+#: src/tfa_mailform.pas:147 src/tfa_server.pas:1137
+msgid "Máy chủ SMTP"
+msgstr "SMTP server"
 
-#: src/tfa_main.pas:795
-msgid "Chọn nhanh ổ đĩa trên máy"
-msgstr "Quick-select a drive on this computer"
+#: src/tfa_mailform.pas:149 src/tfa_server.pas:1138
+msgid "Cổng"
+msgstr "Port"
 
-#: src/tfa_main.pas:802 src/tfa_profileform.pas:338
-msgid "Chọn thư mục…"
-msgstr "Browse folder…"
-
-#: src/tfa_main.pas:810 src/tfa_main.pas:3257
-msgid "Quét"
-msgstr "Scan"
-
-#: src/tfa_main.pas:811
-msgid "Quét dung lượng (F5 · Shift+F5: quét lại nhánh đang chọn)"
-msgstr "Scan storage (F5 · Shift+F5: rescan selected branch)"
-
-#: src/tfa_main.pas:841
-msgid "Chưa quét"
-msgstr "Not scanned"
-
-#: src/tfa_main.pas:847
-msgid "Chọn ổ đĩa hoặc thư mục rồi bấm QUÉT."
-msgstr "Select a drive or folder and click SCAN."
-
-#: src/tfa_main.pas:866
-msgid "Sẵn sàng"
-msgstr "Ready"
-
-#: src/tfa_main.pas:875
-msgid "Bấm để quét lại và hiện lại các mục đã loại"
-msgstr "Click to rescan and bring back excluded items"
-
-#: src/tfa_main.pas:893
-msgid "Hiện ô giới thiệu app tinsoftware"
-msgstr "Show tinsoftware app spotlight"
-
-#: src/tfa_main.pas:907 src/tfa_pdf.pas:1437 src/tfa_profileform.pas:237
-msgid "Cây thư mục"
-msgstr "Folder tree"
-
-#: src/tfa_main.pas:914 src/tfa_main.pas:2034
-msgid "Phân loại file"
-msgstr "File breakdown"
-
-#: src/tfa_main.pas:919 src/tfa_pdf.pas:1503 src/tfa_profileform.pas:257
-msgid "Theo tuổi file"
-msgstr "By file age"
-
-#: src/tfa_main.pas:920 src/tfa_pdf.pas:1215
-msgid "Không đọc được"
-msgstr "Inaccessible"
-
-#: src/tfa_main.pas:921
-msgid "Thư mục / file không đọc được khi quét (thiếu quyền, lỗi)"
-msgstr "Folders / files that could not be read during the scan (no access, errors)"
-
-#: src/tfa_main.pas:924
-msgid "Tìm file"
-msgstr "Find files"
-
-#: src/tfa_main.pas:928
-msgid "Theo điều kiện"
-msgstr "By conditions"
-
-#: src/tfa_main.pas:929 src/tfa_pdf.pas:1531 src/tfa_profileform.pas:249
-msgid "File lớn nhất"
-msgstr "Largest files"
-
-#: src/tfa_main.pas:930 src/tfa_server.pas:1012
-msgid "Trùng lặp"
-msgstr "Duplicates"
-
-#: src/tfa_main.pas:932
-msgid "Phân quyền"
-msgstr "Permissions"
-
-#: src/tfa_main.pas:935 src/tfa_server.pas:1010 src/tfa_server.pas:1155
+#: src/tfa_mailform.pas:151 src/tfa_main.pas:943 src/tfa_server.pas:1023 src/tfa_server.pas:1139
 msgid "Bảo mật"
 msgstr "Security"
 
-#: src/tfa_main.pas:938
+#: src/tfa_mailform.pas:160 src/tfa_perm.pas:1250 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:755
+msgid "Tài khoản"
+msgstr "Account"
+
+#: src/tfa_mailform.pas:162 src/tfa_server.pas:1143
+msgid "Mật khẩu / mật khẩu ứng dụng"
+msgstr "Password / app password"
+
+#: src/tfa_mailform.pas:163 src/tfa_server.pas:1144
+msgid "đã lưu – để trống nếu không đổi"
+msgstr "saved – leave blank to keep"
+
+#: src/tfa_mailform.pas:166 src/tfa_server.pas:1146
+msgid "Địa chỉ gửi"
+msgstr "Sender address"
+
+#: src/tfa_mailform.pas:166
+msgid "mặc định = tài khoản"
+msgstr "default = account"
+
+#: src/tfa_mailform.pas:168 src/tfa_server.pas:1146
+msgid "Tên người gửi"
+msgstr "Sender name"
+
+#: src/tfa_mailform.pas:169 src/tfa_server.pas:1147
+msgid "Người nhận (ngăn cách ;)"
+msgstr "Recipients (separated by ;)"
+
+#: src/tfa_mailform.pas:171 src/tfa_server.pas:1147
+msgid "Tiền tố tiêu đề"
+msgstr "Subject prefix"
+
+#: src/tfa_mailform.pas:173 src/tfa_server.pas:1148
+msgid "Đính kèm tối đa (MB)"
+msgstr "Max attachments (MB)"
+
+#: src/tfa_mailform.pas:175
+msgid "Mật khẩu mã hoá bằng DPAPI của Windows. Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng."
+msgstr "The password is encrypted with Windows DPAPI. For Gmail / Microsoft 365 with 2-step verification, use an app password."
+
+#: src/tfa_mailform.pas:176
+msgid "Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng."
+msgstr "For Gmail / Microsoft 365 with 2-step verification, use an app password."
+
+#: src/tfa_mailform.pas:183
+msgid "Ngưỡng cảnh báo (kiểm tra sau mỗi lần quét)"
+msgstr "Alert thresholds (checked after every scan)"
+
+#: src/tfa_mailform.pas:185
+msgid "đã dùng ≥ (%)"
+msgstr "used ≥ (%)"
+
+#: src/tfa_mailform.pas:186
+msgid "dự báo đầy trong ≤ (ngày)"
+msgstr "forecast full within ≤ (days)"
+
+#: src/tfa_mailform.pas:188 src/tfa_server.pas:1153
+msgid "Tăng đột biến so với lần quét trước"
+msgstr "Sudden growth since the previous scan"
+
+#: src/tfa_mailform.pas:189
+msgid "tăng ≥ (%)"
+msgstr "grew ≥ (%)"
+
+#: src/tfa_mailform.pas:190 src/tfa_server.pas:1154
+msgid "và ít nhất (MB)"
+msgstr "and at least (MB)"
+
+#: src/tfa_mailform.pas:191
+msgid "hoặc ≥ (GB)"
+msgstr "or ≥ (GB)"
+
+#: src/tfa_mailform.pas:193 src/tfa_server.pas:1156
+msgid "Nhóm dữ liệu / thư mục vượt hạn mức"
+msgstr "Data group / folder over quota"
+
+#: src/tfa_mailform.pas:194
+msgid "Mỗi dòng: tên nhóm dữ liệu hoặc thư mục = dung lượng"
+msgstr "One per line: data group or folder name = size"
+
+#: src/tfa_mailform.pas:203
+msgid "báo trước khi chạm (%)"
+msgstr "warn before reaching (%)"
+
+#: src/tfa_mailform.pas:205
+msgid "Dấu hiệu mã độc tống tiền (đánh dấu KHẨN)"
+msgstr "Ransomware indicators (marked URGENT)"
+
+#: src/tfa_mailform.pas:206
+msgid "Gửi email khi nào: chọn ở từng lịch (Xuất báo cáo › Lịch quét & gửi báo cáo; bản máy chủ: từng công việc)."
+msgstr "When to send email: choose per schedule (Export report › Scan schedule & email reports; server edition: per job)."
+
+#: src/tfa_mailform.pas:235 src/tfa_server.pas:1163
+msgid "Lưu & gửi thư thử"
+msgstr "Save & send test email"
+
+#: src/tfa_mailform.pas:287 src/tfa_server.pas:1618
+msgid "Hạn mức không hiểu: "
+msgstr "Unrecognized quota: "
+
+#: src/tfa_mailform.pas:287
+msgid "VD Kế toán = 500 GB"
+msgstr "e.g. Accounting = 500 GB"
+
+#: src/tfa_mailform.pas:301 src/tfa_server.pas:1836
+msgid "Đã lưu."
+msgstr "Saved."
+
+#: src/tfa_mailform.pas:315
+msgid "Đang gửi thư thử…"
+msgstr "Sending test email…"
+
+#: src/tfa_mailform.pas:396
+msgid "Bộ nguồn quét"
+msgstr "Source sets"
+
+#: src/tfa_mailform.pas:410
+msgid "Quét nhiều nguồn thành một cây"
+msgstr "Scan multiple sources as one tree"
+
+#: src/tfa_mailform.pas:418
+msgid "Mỗi nguồn (ổ đĩa, thư mục, chia sẻ mạng \\\\máy\\chia sẻ) là một nhánh cấp 1. Các thẻ xem chung cả bộ; báo cáo: tổng hợp + mỗi nguồn một báo cáo. Dòng lệnh / lịch: --sources \"<tên bộ>\"."
+msgstr "Each source (drive, folder, network share \\\\server\\share) is a level-1 branch. All tabs show the whole set; reports: a summary + one report per source. Command line / schedule: --sources \"<set name>\"."
+
+#: src/tfa_mailform.pas:427
+msgid "Tên bộ nguồn"
+msgstr "Source set name"
+
+#: src/tfa_mailform.pas:431
+msgid "VD Máy chủ file"
+msgstr "e.g. File servers"
+
+#: src/tfa_mailform.pas:435
+msgid "Nguồn – mỗi dòng một đường dẫn"
+msgstr "Sources – one path per line"
+
+#: src/tfa_mailform.pas:443
+msgid "Thêm thư mục…"
+msgstr "Add folder…"
+
+#: src/tfa_mailform.pas:444
+msgid "Lưu bộ"
+msgstr "Save set"
+
+#: src/tfa_mailform.pas:445
+msgid "Xoá bộ"
+msgstr "Delete set"
+
+#: src/tfa_mailform.pas:460
+msgid "Quét bộ này"
+msgstr "Scan this set"
+
+#: src/tfa_mailform.pas:516
+msgid "Thêm nguồn quét"
+msgstr "Add scan source"
+
+#: src/tfa_mailform.pas:533
+msgid "Hãy đặt tên bộ nguồn."
+msgstr "Please name the source set."
+
+#: src/tfa_mailform.pas:535
+msgid "Tên bộ nguồn không được có ký tự |"
+msgstr "The source set name must not contain |"
+
+#: src/tfa_mailform.pas:537
+msgid "Chưa có nguồn nào."
+msgstr "No sources yet."
+
+#: src/tfa_mailform.pas:547
+msgid "Hiện không mở được: "
+msgstr "Currently unavailable: "
+
+#: src/tfa_mailform.pas:565
+msgid "Đã lưu bộ nguồn "
+msgstr "Source set saved: "
+
+#: src/tfa_mailform.pas:573
+msgid "Xoá bộ nguồn \"%s\"? (Không đụng tới dữ liệu.)"
+msgstr "Delete source set \"%s\"? (Your data is not touched.)"
+
+#: src/tfa_mailform.pas:698
+msgid "Lịch quét & gửi báo cáo"
+msgstr "Scan schedule & email reports"
+
+#: src/tfa_mailform.pas:710
+msgid "Lịch quét & gửi báo cáo qua email"
+msgstr "Scan schedule & email reports"
+
+#: src/tfa_mailform.pas:718
+msgid "Quét: "
+msgstr "Scan: "
+
+#: src/tfa_mailform.pas:721
+msgid "Tên lịch"
+msgstr "Schedule name"
+
+#: src/tfa_mailform.pas:729 src/tfa_orgpanel.pas:1260
+msgid "Mỗi vài giờ"
+msgstr "Every few hours"
+
+#: src/tfa_mailform.pas:730
+msgid "Giờ"
+msgstr "Time"
+
+#: src/tfa_mailform.pas:732
+msgid "Thứ (hằng tuần)"
+msgstr "Day (weekly)"
+
+#: src/tfa_mailform.pas:733 src/tfa_server.pas:219
+msgid "Thứ Hai"
+msgstr "Monday"
+
+#: src/tfa_mailform.pas:733 src/tfa_server.pas:220
+msgid "Thứ Ba"
+msgstr "Tuesday"
+
+#: src/tfa_mailform.pas:733 src/tfa_server.pas:221
+msgid "Thứ Tư"
+msgstr "Wednesday"
+
+#: src/tfa_mailform.pas:733 src/tfa_server.pas:222
+msgid "Thứ Năm"
+msgstr "Thursday"
+
+#: src/tfa_mailform.pas:733 src/tfa_server.pas:223
+msgid "Thứ Sáu"
+msgstr "Friday"
+
+#: src/tfa_mailform.pas:734 src/tfa_server.pas:224
+msgid "Thứ Bảy"
+msgstr "Saturday"
+
+#: src/tfa_mailform.pas:734 src/tfa_server.pas:226
+msgid "Chủ Nhật"
+msgstr "Sunday"
+
+#: src/tfa_mailform.pas:735 src/tfa_orgpanel.pas:1285
+msgid "Cách (giờ)"
+msgstr "Every (hours)"
+
+#: src/tfa_mailform.pas:739 src/tfa_mailform.pas:851
+msgid "Lưu báo cáo vào thư mục"
+msgstr "Save reports to folder"
+
+#: src/tfa_mailform.pas:752
+msgid "kèm báo cáo Bảo mật"
+msgstr "include Security report"
+
+#: src/tfa_mailform.pas:754
+msgid "Gửi email sau khi quét"
+msgstr "Email after scanning"
+
+#: src/tfa_mailform.pas:756
+msgid "Máy chủ SMTP, người nhận, ngưỡng: Cài đặt › Email & cảnh báo."
+msgstr "SMTP server, recipients, thresholds: Settings › Email & alerts."
+
+#: src/tfa_mailform.pas:758
+msgid "Lệnh sẽ chạy (bản dòng lệnh – dùng được cho Task Scheduler / cron trên máy khác):"
+msgstr "Command to run (command-line edition – also usable in Task Scheduler / cron on other machines):"
+
+#: src/tfa_mailform.pas:782
+msgid "Đặt lịch"
+msgstr "Schedule"
+
+#: src/tfa_mailform.pas:790
+msgid "Gỡ lịch"
+msgstr "Remove schedule"
+
+#: src/tfa_mailform.pas:800 src/tfa_main.pas:818 src/tfa_main.pas:3357
+msgid "Quét"
+msgstr "Scan"
+
+#: src/tfa_mailform.pas:875
+msgid "Cần tên lịch và thư mục lưu báo cáo."
+msgstr "A schedule name and an output folder are required."
+
+#: src/tfa_mailform.pas:905
+msgid "Đã gỡ lịch "
+msgstr "Schedule removed: "
+
+#: src/tfa_main.pas:424 src/tfa_main.pas:3118
+msgid "Quét bằng tFolderAudit"
+msgstr "Scan with tFolderAudit"
+
+#: src/tfa_main.pas:488
+msgid "Mở tFolderAudit"
+msgstr "Open tFolderAudit"
+
+#: src/tfa_main.pas:489
+msgid "Dừng theo dõi tất cả"
+msgstr "Stop all watching"
+
+#: src/tfa_main.pas:491
+msgid "Thoát"
+msgstr "Exit"
+
+#: src/tfa_main.pas:496
+msgid "đang theo dõi: "
+msgstr "watching: "
+
+#: src/tfa_main.pas:511 src/tfa_main.pas:956 src/tfa_orgpanel.pas:1677 src/tfa_orgpanel.pas:1694
+msgid "Sắp xếp theo quy tắc"
+msgstr "Organize by rules"
+
+#: src/tfa_main.pas:685
+msgid "Giới thiệu, phím tắt, quyền riêng tư"
+msgstr "About, keyboard shortcuts, privacy"
+
+#: src/tfa_main.pas:694
+msgid "Cài đặt: hiển thị, số liệu, menu chuột phải, quét, cập nhật (Ctrl+,)"
+msgstr "Settings: display, figures, context menu, scanning, updates (Ctrl+,)"
+
+#: src/tfa_main.pas:704
+msgid "Cỡ chữ ("
+msgstr "Font size ("
+
+#: src/tfa_main.pas:711
+msgid " (mặc định)"
+msgstr " (default)"
+
+#: src/tfa_main.pas:724
+msgid "Ngôn ngữ giao diện & báo cáo"
+msgstr "Interface & report language"
+
+#: src/tfa_main.pas:730
+msgid "Tự động – theo ngôn ngữ Windows"
+msgstr "Automatic – Windows display language"
+
+#: src/tfa_main.pas:753
+msgid "Báo cáo đầy đủ theo hồ sơ (Ctrl+E) hoặc thẻ đang xem như đang hiển thị (Ctrl+Shift+E)"
+msgstr "Full report by profile (Ctrl+E) or the current tab as displayed (Ctrl+Shift+E)"
+
+#: src/tfa_main.pas:762
+msgid "Tạo / sửa bộ hồ sơ báo cáo tuỳ chỉnh"
+msgstr "Create / edit custom report profiles"
+
+#: src/tfa_main.pas:784
+msgid "Ổ đĩa / thư mục"
+msgstr "Drive / folder"
+
+#: src/tfa_main.pas:796
+msgid "Gõ hoặc dán đường dẫn (VD D:\\Data, \\\\maychu\\share) rồi Enter"
+msgstr "Type or paste a path (e.g. D:\\Data, \\\\server\\share) and press Enter"
+
+#: src/tfa_main.pas:802
+msgid "Nguồn quét"
+msgstr "Sources"
+
+#: src/tfa_main.pas:803
+msgid "Chọn nhanh ổ đĩa trên máy, bộ nguồn quét (quét nhiều nguồn – PRO)"
+msgstr "Quickly pick a local drive or a source set (multi-source scanning – PRO)"
+
+#: src/tfa_main.pas:810 src/tfa_profileform.pas:338
+msgid "Chọn thư mục…"
+msgstr "Browse folder…"
+
+#: src/tfa_main.pas:819
+msgid "Quét dung lượng (F5 · Shift+F5: quét lại nhánh đang chọn)"
+msgstr "Scan storage (F5 · Shift+F5: rescan selected branch)"
+
+#: src/tfa_main.pas:849
+msgid "Chưa quét"
+msgstr "Not scanned"
+
+#: src/tfa_main.pas:855
+msgid "Chọn ổ đĩa hoặc thư mục rồi bấm QUÉT."
+msgstr "Select a drive or folder and click SCAN."
+
+#: src/tfa_main.pas:874
+msgid "Sẵn sàng"
+msgstr "Ready"
+
+#: src/tfa_main.pas:883
+msgid "Bấm để quét lại và hiện lại các mục đã loại"
+msgstr "Click to rescan and bring back excluded items"
+
+#: src/tfa_main.pas:901
+msgid "Hiện ô giới thiệu app tinsoftware"
+msgstr "Show tinsoftware app spotlight"
+
+#: src/tfa_main.pas:915 src/tfa_pdf.pas:1437 src/tfa_profileform.pas:237
+msgid "Cây thư mục"
+msgstr "Folder tree"
+
+#: src/tfa_main.pas:922 src/tfa_main.pas:2134
+msgid "Phân loại file"
+msgstr "File breakdown"
+
+#: src/tfa_main.pas:927 src/tfa_pdf.pas:1503 src/tfa_profileform.pas:257
+msgid "Theo tuổi file"
+msgstr "By file age"
+
+#: src/tfa_main.pas:928 src/tfa_pdf.pas:1215
+msgid "Không đọc được"
+msgstr "Inaccessible"
+
+#: src/tfa_main.pas:929
+msgid "Thư mục / file không đọc được khi quét (thiếu quyền, lỗi)"
+msgstr "Folders / files that could not be read during the scan (no access, errors)"
+
+#: src/tfa_main.pas:932
+msgid "Tìm file"
+msgstr "Find files"
+
+#: src/tfa_main.pas:936
+msgid "Theo điều kiện"
+msgstr "By conditions"
+
+#: src/tfa_main.pas:937 src/tfa_pdf.pas:1531 src/tfa_profileform.pas:249
+msgid "File lớn nhất"
+msgstr "Largest files"
+
+#: src/tfa_main.pas:938 src/tfa_server.pas:1025
+msgid "Trùng lặp"
+msgstr "Duplicates"
+
+#: src/tfa_main.pas:940
+msgid "Phân quyền"
+msgstr "Permissions"
+
+#: src/tfa_main.pas:946
 msgid "Ổ đĩa && chia sẻ"
 msgstr "Volumes && shares"
 
-#: src/tfa_main.pas:942
+#: src/tfa_main.pas:950
 msgid "Công cụ"
 msgstr "Tools"
 
-#: src/tfa_main.pas:962 src/tfa_main.pas:2948 src/tfa_main.pas:3246
+#: src/tfa_main.pas:970 src/tfa_main.pas:3048 src/tfa_main.pas:3346
 msgid "Hiện file trong cây"
 msgstr "Show files in tree"
 
-#: src/tfa_main.pas:969
+#: src/tfa_main.pas:977
 msgid "Menu chuột phải của Windows"
 msgstr "Windows context menu"
 
-#: src/tfa_main.pas:983 src/tfa_main.pas:3345 src/tfa_report.pas:2021
+#: src/tfa_main.pas:991 src/tfa_main.pas:3462 src/tfa_report.pas:2034
 msgid "% thư mục cha"
 msgstr "% of parent"
 
-#: src/tfa_main.pas:985 src/tfa_main.pas:1061
+#: src/tfa_main.pas:993 src/tfa_main.pas:1069
 msgid "Thư mục con"
 msgstr "Subfolders"
 
-#: src/tfa_main.pas:1014 src/tfa_permpanel.pas:293
+#: src/tfa_main.pas:1022 src/tfa_permpanel.pas:293
 msgid "Hồ sơ"
 msgstr "Profile"
 
-#: src/tfa_main.pas:1026
+#: src/tfa_main.pas:1034
 msgid "Sửa nhóm dữ liệu…"
 msgstr "Edit data groups…"
 
-#: src/tfa_main.pas:1032
+#: src/tfa_main.pas:1040
 msgid "Trừ nhóm con khỏi nhóm cha"
 msgstr "Exclude nested groups from parent"
 
-#: src/tfa_main.pas:1033
+#: src/tfa_main.pas:1041
 msgid "Có nhóm dữ liệu nằm trong nhóm dữ liệu khác (VD Kế toán và Kế toán\\Hoá đơn)."
 msgstr "Some data groups are inside other data groups (e.g. Accounting and Accounting\\Invoices)."
 
-#: src/tfa_main.pas:1034
+#: src/tfa_main.pas:1042
 msgid "Bật: dung lượng nhóm cha không gồm phần của nhóm con – mỗi byte chỉ tính một lần, tổng các dòng = 100%."
 msgstr "On: the parent group excludes its nested groups – each byte is counted once and the rows add up to 100%."
 
-#: src/tfa_main.pas:1035
+#: src/tfa_main.pas:1043
 msgid "Tắt: nhóm cha tính cả thư mục (như Properties của Windows); nhóm con không cộng trùng khi gom nhóm."
 msgstr "Off: the parent group counts the whole folder (like Windows Properties); nested groups are not double-counted in division totals."
 
-#: src/tfa_main.pas:1062 src/tfa_pdf.pas:946 src/tfa_pdf.pas:949
+#: src/tfa_main.pas:1070 src/tfa_pdf.pas:946 src/tfa_pdf.pas:949
 msgid "File cũ"
 msgstr "Old files"
 
-#: src/tfa_main.pas:1122 src/tfa_organize.pas:180 src/tfa_pdf.pas:1489
+#: src/tfa_main.pas:1130 src/tfa_organize.pas:180 src/tfa_pdf.pas:1489
 msgid "Đuôi file"
 msgstr "Extension"
 
-#: src/tfa_main.pas:1139
+#: src/tfa_main.pas:1147
 msgid "Lần sửa cuối"
 msgstr "Last modified"
 
-#: src/tfa_main.pas:1167
+#: src/tfa_main.pas:1175
 msgid "Bản đồ nhóm dữ liệu"
 msgstr "Data group map"
 
-#: src/tfa_main.pas:1168
+#: src/tfa_main.pas:1176
 msgid "Bản đồ theo loại file"
 msgstr "Map by file type"
 
-#: src/tfa_main.pas:1169
+#: src/tfa_main.pas:1177
 msgid "Bản đồ theo tuổi file"
 msgstr "Map by file age"
 
-#: src/tfa_main.pas:1170
+#: src/tfa_main.pas:1178
 msgid "Bản đồ file lớn nhất"
 msgstr "Largest files map"
 
-#: src/tfa_main.pas:1218
+#: src/tfa_main.pas:1226
 msgid "Quyền quản trị"
 msgstr "Administrator"
 
-#: src/tfa_main.pas:1219
+#: src/tfa_main.pas:1227
 msgid "Đang chạy với quyền quản trị (Admin) – đã bật SeBackupPrivilege, đọc được thư mục bị chặn quyền"
 msgstr "Running as administrator – SeBackupPrivilege enabled, can read folders with restricted permissions"
 
-#: src/tfa_main.pas:1226
+#: src/tfa_main.pas:1234
 msgid "Chạy quyền quản trị"
 msgstr "Run as administrator"
 
-#: src/tfa_main.pas:1227
+#: src/tfa_main.pas:1235
 msgid "Mở lại với quyền quản trị (Admin, qua UAC) để đọc cả thư mục hệ thống / bị chặn quyền"
 msgstr "Restart as administrator (UAC) to read system folders / folders with restricted permissions"
 
-#: src/tfa_main.pas:1411
+#: src/tfa_main.pas:1419
 msgid "Đang tải bản mới %s ở nền…"
 msgstr "Downloading new version %s in the background…"
 
-#: src/tfa_main.pas:1431
+#: src/tfa_main.pas:1439
 msgid "Không tự cập nhật được: "
 msgstr "Automatic update failed: "
 
-#: src/tfa_main.pas:1438
+#: src/tfa_main.pas:1446
 msgid "Đã tải bản mới %s – sẽ khởi động lại khi quét xong."
 msgstr "New version %s downloaded – will restart when the scan finishes."
 
-#: src/tfa_main.pas:1450
+#: src/tfa_main.pas:1458
 msgid "Bản %s đã cài – dùng từ lần mở app sau."
 msgstr "Version %s installed – used the next time the app starts."
 
-#: src/tfa_main.pas:1531
+#: src/tfa_main.pas:1539
 msgid "Vẫn đang theo dõi thư mục ở khay hệ thống. Thoát hẳn: chuột phải biểu tượng › Thoát."
 msgstr "Still watching folders from the system tray. To quit completely: right-click the icon › Exit."
 
-#: src/tfa_main.pas:1538
+#: src/tfa_main.pas:1546
 msgid "Đang sao chép – dừng lại và thoát? (Chạy lại tác vụ sau sẽ làm tiếp phần còn lại.)"
 msgstr "Copying in progress – stop and quit? (Running the job again later continues with the rest.)"
 
-#: src/tfa_main.pas:1647
-msgid "Hãy nhập hoặc chọn ổ đĩa / thư mục cần quét."
-msgstr "Enter or choose a drive / folder to scan."
+#: src/tfa_main.pas:1674
+msgid "Không mở được nguồn nào:"
+msgstr "None of the sources could be opened:"
 
-#: src/tfa_main.pas:1652
-msgid "Không tìm thấy hoặc không mở được:"
-msgstr "Not found or cannot be opened:"
+#: src/tfa_main.pas:1677
+msgid "Không mở được các nguồn sau – vẫn quét các nguồn còn lại?"
+msgstr "These sources cannot be opened – scan the remaining ones anyway?"
 
-#: src/tfa_main.pas:1662
+#: src/tfa_main.pas:1703 src/tfa_main.pas:1734
 msgid "Đang quét…"
 msgstr "Scanning…"
 
-#: src/tfa_main.pas:1679
+#: src/tfa_main.pas:1719 src/tfa_main.pas:6031
+msgid "Hãy nhập hoặc chọn ổ đĩa / thư mục cần quét."
+msgstr "Enter or choose a drive / folder to scan."
+
+#: src/tfa_main.pas:1724
+msgid "Không tìm thấy hoặc không mở được:"
+msgstr "Not found or cannot be opened:"
+
+#: src/tfa_main.pas:1751
 msgid "Đang dừng…"
 msgstr "Stopping…"
 
-#: src/tfa_main.pas:1703
+#: src/tfa_main.pas:1775
 msgid "Đang quét: %s file · %s thư mục · %s · %s – %s"
 msgstr "Scanning: %s files · %s folders · %s · %s – %s"
 
-#: src/tfa_main.pas:1707
+#: src/tfa_main.pas:1779
 msgid "Đang quét… "
 msgstr "Scanning… "
 
-#: src/tfa_main.pas:1725 src/tfa_main.pas:1726
+#: src/tfa_main.pas:1805
+msgid "Không đọc được nguồn:"
+msgstr "Cannot read source:"
+
+#: src/tfa_main.pas:1809 src/tfa_main.pas:1810
 msgid "Không đọc được "
 msgstr "Cannot read "
 
-#: src/tfa_main.pas:1735
+#: src/tfa_main.pas:1820
 msgid "Đã dừng sau %s – số liệu chưa đầy đủ."
 msgstr "Stopped after %s – results are incomplete."
 
-#: src/tfa_main.pas:1737
+#: src/tfa_main.pas:1822
 msgid "Hoàn tất quét trong %s · %s · %s file · %s thư mục · %s thư mục không đọc được"
 msgstr "Scan completed in %s · %s · %s files · %s folders · %s inaccessible folders"
 
-#: src/tfa_main.pas:1805
+#: src/tfa_main.pas:1905
 msgid "Bản đồ dung lượng ở mọi thẻ"
 msgstr "Storage map on every tab"
 
-#: src/tfa_main.pas:1806
+#: src/tfa_main.pas:1906
 msgid "Sửa lỗi khi quét ổ mạng"
 msgstr "Fixed scanning network drives"
 
-#: src/tfa_main.pas:1830 src/tfa_main.pas:5929 src/tfa_pdf.pas:1186 src/tfa_permpanel.pas:795
+#: src/tfa_main.pas:1930 src/tfa_main.pas:6175 src/tfa_pdf.pas:1186 src/tfa_permpanel.pas:795
 msgid "Thư mục: "
 msgstr "Folder: "
 
-#: src/tfa_main.pas:1949
+#: src/tfa_main.pas:2049
 msgid "Kỳ báo cáo: Quý {quarter}/{year}"
 msgstr "Reporting period: Q{quarter} {year}"
 
-#: src/tfa_main.pas:1951 src/tfa_rephead.pas:31
+#: src/tfa_main.pas:2051 src/tfa_rephead.pas:31
 msgid "Nội bộ"
 msgstr "Internal"
 
-#: src/tfa_main.pas:1952
+#: src/tfa_main.pas:2052
 msgid "Ban Giám đốc"
 msgstr "Board of Directors"
 
-#: src/tfa_main.pas:1954
+#: src/tfa_main.pas:2054
 msgid "Tài liệu nội bộ – không phát tán"
 msgstr "Internal use only – do not distribute"
 
-#: src/tfa_main.pas:2032
+#: src/tfa_main.pas:2132
 msgid "Phân loại file (%s ⚠)"
 msgstr "File breakdown (%s ⚠)"
 
-#: src/tfa_main.pas:2181
+#: src/tfa_main.pas:2281
 msgid "%s  ·  %s file  ·  %s thư mục"
 msgstr "%s  ·  %s files  ·  %s folders"
 
-#: src/tfa_main.pas:2183
+#: src/tfa_main.pas:2283
 msgid "Trên đĩa "
 msgstr "On disk "
 
-#: src/tfa_main.pas:2183
+#: src/tfa_main.pas:2283
 msgid " · quét "
 msgstr " · scanned in "
 
-#: src/tfa_main.pas:2183 src/tfa_permxlsx.pas:447
+#: src/tfa_main.pas:2283 src/tfa_permxlsx.pas:447
 msgid " lúc "
 msgstr " at "
 
-#: src/tfa_main.pas:2186
+#: src/tfa_main.pas:2286
 msgid " thư mục không đọc được"
 msgstr " inaccessible folders"
 
-#: src/tfa_main.pas:2188
+#: src/tfa_main.pas:2288
 msgid " · ĐÃ DỪNG GIỮA CHỪNG"
 msgstr " · STOPPED BEFORE COMPLETION"
 
-#: src/tfa_main.pas:2207
+#: src/tfa_main.pas:2307
 msgid "cụm %s"
 msgstr "cluster %s"
 
-#: src/tfa_main.pas:2211
+#: src/tfa_main.pas:2311
 msgid "Ổ %s · đã dùng %s / %s · còn trống %s"
 msgstr "Drive %s · used %s / %s · free %s"
 
-#: src/tfa_main.pas:2350
+#: src/tfa_main.pas:2450
 msgid "  (không có quyền)"
 msgstr "  (access denied)"
 
-#: src/tfa_main.pas:2352
+#: src/tfa_main.pas:2452
 msgid "  (liên kết – bỏ qua)"
 msgstr "  (link – skipped)"
 
-#: src/tfa_main.pas:2683
+#: src/tfa_main.pas:2783
 msgid "Lùi (Alt+←)"
 msgstr "Back (Alt+←)"
 
-#: src/tfa_main.pas:2684
+#: src/tfa_main.pas:2784
 msgid "Tiến (Alt+→)"
 msgstr "Forward (Alt+→)"
 
-#: src/tfa_main.pas:2685
+#: src/tfa_main.pas:2785
 msgid "Lên thư mục cha (Alt+↑ / Backspace)"
 msgstr "Up to parent folder (Alt+↑ / Backspace)"
 
-#: src/tfa_main.pas:2686 src/tfa_main.pas:3282 src/tfa_main.pas:4843
+#: src/tfa_main.pas:2786 src/tfa_main.pas:3382 src/tfa_main.pas:4960
 msgid "Mở rộng"
 msgstr "Expand"
 
-#: src/tfa_main.pas:2686
+#: src/tfa_main.pas:2786
 msgid "Mở rộng cây đến cấp…"
 msgstr "Expand the tree to level…"
 
-#: src/tfa_main.pas:2687
+#: src/tfa_main.pas:2787
 msgid "Hiển thị"
 msgstr "View"
 
-#: src/tfa_main.pas:2687
+#: src/tfa_main.pas:2787
 msgid "Tuỳ chọn hiển thị cây"
 msgstr "Tree view options"
 
-#: src/tfa_main.pas:2688
+#: src/tfa_main.pas:2788
 msgid "Lọc"
 msgstr "Filter"
 
-#: src/tfa_main.pas:2688 src/tfa_main.pas:3570
+#: src/tfa_main.pas:2788 src/tfa_main.pas:3687
 msgid "Ẩn thư mục rỗng, lọc file theo mẫu (VD *.mp4;*.mkv)"
 msgstr "Hide empty folders, filter files by pattern (e.g. *.mp4;*.mkv)"
 
-#: src/tfa_main.pas:2696
+#: src/tfa_main.pas:2796
 msgid "Bấm một đoạn đường dẫn để chuyển tới thư mục đó"
 msgstr "Click a part of the path to go to that folder"
 
-#: src/tfa_main.pas:2701
+#: src/tfa_main.pas:2801
 msgid "Tìm trong cây…  Ctrl+F"
 msgstr "Find in tree…  Ctrl+F"
 
-#: src/tfa_main.pas:2702
+#: src/tfa_main.pas:2802
 msgid "Tìm theo tên thư mục / file (không phân biệt hoa thường, có dấu hay không dấu)."
 msgstr "Find by folder / file name (case- and accent-insensitive)."
 
-#: src/tfa_main.pas:2703
+#: src/tfa_main.pas:2803
 msgid "Enter / F3: kết quả kế tiếp · Shift+Enter / Shift+F3: kết quả trước · Esc: xoá"
 msgstr "Enter / F3: next match · Shift+Enter / Shift+F3: previous match · Esc: clear"
 
-#: src/tfa_main.pas:2725
+#: src/tfa_main.pas:2825
 msgid "Đến cấp %d"
 msgstr "To level %d"
 
-#: src/tfa_main.pas:2731
+#: src/tfa_main.pas:2831
 msgid "Mở rộng hết"
 msgstr "Expand all"
 
-#: src/tfa_main.pas:2738
+#: src/tfa_main.pas:2838
 msgid "Thu gọn hết"
 msgstr "Collapse all"
 
-#: src/tfa_main.pas:2950 src/tfa_main.pas:3284
+#: src/tfa_main.pas:3050 src/tfa_main.pas:3384
 msgid "Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)"
 msgstr "Windows right-click menu (Open with, Send to, 7-Zip…)"
 
-#: src/tfa_main.pas:2952 src/tfa_main.pas:3254 src/tfa_main.pas:4170 src/tfa_main.pas:4242
+#: src/tfa_main.pas:3052 src/tfa_main.pas:3354 src/tfa_main.pas:4287 src/tfa_main.pas:4359
 msgid "Bản đồ dung lượng"
 msgstr "Storage map"
 
-#: src/tfa_main.pas:2953
+#: src/tfa_main.pas:3053
 msgid "Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất"
 msgstr "Storage map on the Data groups, By file type, By file age and Largest files tabs"
 
-#: src/tfa_main.pas:2956 src/tfa_main.pas:3247
+#: src/tfa_main.pas:3056 src/tfa_main.pas:3347
 msgid "Tô màu dung lượng theo đơn vị (TB đỏ đậm → KB xám)"
 msgstr "Color sizes by unit (TB dark red → KB gray)"
 
-#: src/tfa_main.pas:2957 src/tfa_main.pas:3248
+#: src/tfa_main.pas:3057 src/tfa_main.pas:3348
 msgid "In đậm mục lớn (≥ 10% thư mục cha)"
 msgstr "Bold large items (≥ 10% of parent)"
 
-#: src/tfa_main.pas:2958 src/tfa_main.pas:3249
+#: src/tfa_main.pas:3058 src/tfa_main.pas:3349
 msgid "Thanh dung lượng làm nền cột Tên"
 msgstr "Size bar behind the Name column"
 
-#: src/tfa_main.pas:2959 src/tfa_main.pas:3250
+#: src/tfa_main.pas:3059 src/tfa_main.pas:3350
 msgid "Ghi dung lượng trước tên"
 msgstr "Show size before the name"
 
-#: src/tfa_main.pas:2961 src/tfa_main.pas:3252
+#: src/tfa_main.pas:3061 src/tfa_main.pas:3352
 msgid "Tô màu mục nén (xanh dương) / mã hoá (xanh lá)"
 msgstr "Color compressed (blue) / encrypted (green) items"
 
-#: src/tfa_main.pas:2963 src/tfa_main.pas:3278
+#: src/tfa_main.pas:3063 src/tfa_main.pas:3378
 msgid "% thư mục cha tính theo"
 msgstr "% of parent based on"
 
-#: src/tfa_main.pas:2965 src/tfa_main.pas:3278
+#: src/tfa_main.pas:3065 src/tfa_main.pas:3378
 msgid "Dung lượng trên đĩa"
 msgstr "Size on disk"
 
-#: src/tfa_main.pas:2967 src/tfa_main.pas:3279
+#: src/tfa_main.pas:3067 src/tfa_main.pas:3379
 msgid "Đơn vị dung lượng"
 msgstr "Size unit"
 
-#: src/tfa_main.pas:2968 src/tfa_main.pas:2974 src/tfa_main.pas:3279 src/tfa_main.pas:3280
+#: src/tfa_main.pas:3068 src/tfa_main.pas:3074 src/tfa_main.pas:3379 src/tfa_main.pas:3380
 msgid "Tự động"
 msgstr "Automatic"
 
-#: src/tfa_main.pas:2973 src/tfa_main.pas:3280
+#: src/tfa_main.pas:3073 src/tfa_main.pas:3380
 msgid "Số chữ số thập phân"
 msgstr "Decimal places"
 
-#: src/tfa_main.pas:2977
+#: src/tfa_main.pas:3077
 msgid "Menu chuột phải của tFolderAudit"
 msgstr "tFolderAudit right-click menu"
 
-#: src/tfa_main.pas:2978
+#: src/tfa_main.pas:3078
 msgid "Mở rộng (lệnh chính ở ngoài, lệnh khác trong menu con)"
 msgstr "Expanded (main commands on top, others in a submenu)"
 
-#: src/tfa_main.pas:2979
+#: src/tfa_main.pas:3079
 msgid "Gọn (1 mục tFolderAudit ▸ chứa mọi lệnh)"
 msgstr "Compact (one tFolderAudit ▸ entry with all commands)"
 
-#: src/tfa_main.pas:2981
+#: src/tfa_main.pas:3081
 msgid "Thư mục luôn bỏ qua khi quét…"
 msgstr "Folders always skipped when scanning…"
 
-#: src/tfa_main.pas:2983 src/tfa_main.pas:3287
+#: src/tfa_main.pas:3083 src/tfa_main.pas:3387
 msgid "Thêm \"Quét bằng tFolderAudit\" vào menu chuột phải của Explorer"
 msgstr "Add \"Scan with tFolderAudit\" to the Explorer right-click menu"
 
-#: src/tfa_main.pas:2986
+#: src/tfa_main.pas:3086
 msgid "Tất cả cài đặt…"
 msgstr "All settings…"
 
-#: src/tfa_main.pas:3009
+#: src/tfa_main.pas:3109
 msgid "Đã gỡ \"Quét bằng tFolderAudit\" khỏi menu Explorer."
 msgstr "Removed \"Scan with tFolderAudit\" from the Explorer menu."
 
-#: src/tfa_main.pas:3011
+#: src/tfa_main.pas:3111
 msgid "Thêm mục \"Quét bằng tFolderAudit\" vào menu chuột phải của thư mục và ổ đĩa trong Explorer?"
 msgstr "Add \"Scan with tFolderAudit\" to the right-click menu of folders and drives in Explorer?"
 
-#: src/tfa_main.pas:3013
+#: src/tfa_main.pas:3113
 msgid "• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền quản trị, gỡ được bất cứ lúc nào ở đây."
 msgstr "• Written for the current Windows account only (HKCU), no admin rights needed, removable here at any time."
 
-#: src/tfa_main.pas:3014
+#: src/tfa_main.pas:3114
 msgid "• Windows 11: nằm trong \"Hiện thêm tuỳ chọn\" (Shift+F10)."
 msgstr "• Windows 11: under \"Show more options\" (Shift+F10)."
 
-#: src/tfa_main.pas:3015
+#: src/tfa_main.pas:3115
 msgid "• Bản portable: nếu dời thư mục chứa tFolderAudit, mở app một lần để tự cập nhật đường dẫn."
 msgstr "• Portable copy: if you move the tFolderAudit folder, open the app once to update the path."
 
-#: src/tfa_main.pas:3019
+#: src/tfa_main.pas:3119
 msgid "Đã thêm \"Quét bằng tFolderAudit\" vào menu chuột phải của Explorer."
 msgstr "Added \"Scan with tFolderAudit\" to the Explorer right-click menu."
 
-#: src/tfa_main.pas:3021
+#: src/tfa_main.pas:3121
 msgid "Không ghi được vào registry (HKCU)."
 msgstr "Could not write to the registry (HKCU)."
 
-#: src/tfa_main.pas:3222 src/tfa_server.pas:965 src/tfa_server.pas:1702 src/tfa_server.pas:1721
+#: src/tfa_main.pas:3322 src/tfa_server.pas:978 src/tfa_server.pas:1835 src/tfa_server.pas:1855
 msgid "Cài đặt"
 msgstr "Settings"
 
-#: src/tfa_main.pas:3233
+#: src/tfa_main.pas:3333
 msgid "Cài đặt – đổi là áp dụng ngay (cũng có ở menu Hiển thị)"
 msgstr "Settings – changes apply immediately (also in the View menu)"
 
-#: src/tfa_main.pas:3245
+#: src/tfa_main.pas:3345
 msgid "Cây thư mục & danh sách"
 msgstr "Folder tree & lists"
 
-#: src/tfa_main.pas:3255
+#: src/tfa_main.pas:3355
 msgid "Dưới cây thư mục"
 msgstr "Below the folder tree"
 
-#: src/tfa_main.pas:3256
+#: src/tfa_main.pas:3356
 msgid "Bên phải các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất"
 msgstr "Right of the Data groups, By file type, By file age and Largest files tabs"
 
-#: src/tfa_main.pas:3260
+#: src/tfa_main.pas:3360
 msgid "Thư mục luôn bỏ qua (ngăn cách ; – dùng được * ?):"
 msgstr "Folders always skipped (separate with ; – * ? allowed):"
 
-#: src/tfa_main.pas:3272
+#: src/tfa_main.pas:3372
 msgid "Áp dụng từ lần quét sau (F5)."
 msgstr "Applies from the next scan (F5)."
 
-#: src/tfa_main.pas:3277
+#: src/tfa_main.pas:3377
 msgid "Số liệu"
 msgstr "Figures"
 
-#: src/tfa_main.pas:3281
+#: src/tfa_main.pas:3381
 msgid "Menu chuột phải"
 msgstr "Context menu"
 
-#: src/tfa_main.pas:3282
+#: src/tfa_main.pas:3382
 msgid "Menu của tFolderAudit"
 msgstr "tFolderAudit menu"
 
-#: src/tfa_main.pas:3282
+#: src/tfa_main.pas:3382
 msgid "Gọn (1 mục tFolderAudit ▸)"
 msgstr "Compact (1 tFolderAudit ▸ item)"
 
-#: src/tfa_main.pas:3285
+#: src/tfa_main.pas:3385
 msgid "Thêm \"Quét bằng tFolderAudit\" vào Explorer"
 msgstr "Add \"Scan with tFolderAudit\" to Explorer"
 
-#: src/tfa_main.pas:3289
+#: src/tfa_main.pas:3389
 msgid "Cập nhật"
 msgstr "Updates"
 
-#: src/tfa_main.pas:3290
+#: src/tfa_main.pas:3390
 msgid "Tự cập nhật: tự tải bản mới và khởi động lại"
 msgstr "Auto-update: download new versions and restart"
 
-#: src/tfa_main.pas:3292
+#: src/tfa_main.pas:3392
 msgid "Hỏi GitHub có bản mới khi mở app (cách nhau ≥ 6 giờ) – không gửi dữ liệu"
 msgstr "Asks GitHub for a new version when the app starts (≥ 6 hours apart) – no data is sent"
 
-#: src/tfa_main.pas:3342
+#: src/tfa_main.pas:3407
+msgid "Máy chủ SMTP, người nhận; ngưỡng: ổ sắp đầy, tăng đột biến, vượt hạn mức, mã độc tống tiền."
+msgstr "SMTP server, recipients; thresholds: disk almost full, sudden growth, quota exceeded, ransomware."
+
+#: src/tfa_main.pas:3413
+msgid "Email & cảnh báo…"
+msgstr "Email & alerts…"
+
+#: src/tfa_main.pas:3459
 msgid "% cha (trên đĩa)"
 msgstr "% of parent (on disk)"
 
-#: src/tfa_main.pas:3343
+#: src/tfa_main.pas:3460
 msgid "% cha (số file)"
 msgstr "% of parent (files)"
 
-#: src/tfa_main.pas:3394
+#: src/tfa_main.pas:3511
 msgid "Xuất bảng này như đang hiển thị (PDF / HTML / CSV)…"
 msgstr "Export this table as displayed (PDF / HTML / CSV)…"
 
-#: src/tfa_main.pas:3402
+#: src/tfa_main.pas:3519
 msgid "Bản đồ dung lượng bên phải"
 msgstr "Storage map on the right"
 
-#: src/tfa_main.pas:3568 src/tfa_main.pas:3656
+#: src/tfa_main.pas:3685 src/tfa_main.pas:3773
 msgid "Đang lọc %s: %s file · %s"
 msgstr "Filtering %s: %s files · %s"
 
-#: src/tfa_main.pas:3594
+#: src/tfa_main.pas:3711
 msgid "Ẩn thư mục rỗng (không có file)"
 msgstr "Hide empty folders (no files)"
 
-#: src/tfa_main.pas:3597
+#: src/tfa_main.pas:3714
 msgid "Lọc theo mẫu: %s…"
 msgstr "Filter by pattern: %s…"
 
-#: src/tfa_main.pas:3599
+#: src/tfa_main.pas:3716
 msgid "Lọc file theo mẫu…"
 msgstr "Filter files by pattern…"
 
-#: src/tfa_main.pas:3600
+#: src/tfa_main.pas:3717
 msgid "Chỉ video (*.mp4;*.mkv;*.avi;*.mov…)"
 msgstr "Videos only (*.mp4;*.mkv;*.avi;*.mov…)"
 
-#: src/tfa_main.pas:3601
+#: src/tfa_main.pas:3718
 msgid "Chỉ ảnh (*.jpg;*.png;*.heic…)"
 msgstr "Images only (*.jpg;*.png;*.heic…)"
 
-#: src/tfa_main.pas:3602
+#: src/tfa_main.pas:3719
 msgid "Chỉ file nén / sao lưu (*.zip;*.rar;*.7z;*.bak…)"
 msgstr "Archives / backups only (*.zip;*.rar;*.7z;*.bak…)"
 
-#: src/tfa_main.pas:3603
+#: src/tfa_main.pas:3720
 msgid "Chỉ ảnh đĩa / máy ảo (*.iso;*.vhdx;*.vmdk…)"
 msgstr "Disk images / VMs only (*.iso;*.vhdx;*.vmdk…)"
 
-#: src/tfa_main.pas:3605
+#: src/tfa_main.pas:3722
 msgid "Bỏ lọc"
 msgstr "Clear filter"
 
-#: src/tfa_main.pas:3620
+#: src/tfa_main.pas:3737
 msgid "Mẫu tên file, ngăn cách bằng dấu ; (VD: *.mp4;*.mkv · bao*cao* · không có * thì tìm chứa chuỗi)"
 msgstr "File name patterns separated by ; (e.g. *.mp4;*.mkv · report* · without * it matches names containing the text)"
 
-#: src/tfa_main.pas:3658
+#: src/tfa_main.pas:3775
 msgid "Đang ẩn thư mục rỗng."
 msgstr "Hiding empty folders."
 
-#: src/tfa_main.pas:3660
+#: src/tfa_main.pas:3777
 msgid "Đã bỏ lọc."
 msgstr "Filter cleared."
 
-#: src/tfa_main.pas:3753
+#: src/tfa_main.pas:3870
 msgid "không thấy"
 msgstr "not found"
 
-#: src/tfa_main.pas:3783
+#: src/tfa_main.pas:3900
 msgid "File \"%s\" nằm trong thư mục này – bật Hiển thị › Hiện file trong cây để thấy file."
 msgstr "File \"%s\" is in this folder – turn on View › Show files in tree to see it."
 
-#: src/tfa_main.pas:3902
+#: src/tfa_main.pas:4019
 msgid "Ẩn bản đồ (bật lại: chuột phải tiêu đề cột)"
 msgstr "Hide map (turn back on: right-click a column header)"
 
-#: src/tfa_main.pas:3984 src/tfa_report.pas:919 src/tfa_report.pas:946 src/tfa_report.pas:1273
+#: src/tfa_main.pas:4101 src/tfa_report.pas:918 src/tfa_report.pas:945 src/tfa_report.pas:1286
 msgid "Phần còn lại"
 msgstr "Remainder"
 
-#: src/tfa_main.pas:4097
+#: src/tfa_main.pas:4214
 msgid "Về thư mục gốc của lần quét"
 msgstr "Back to the scanned root folder"
 
-#: src/tfa_main.pas:4106
+#: src/tfa_main.pas:4223
 msgid "Lên thư mục cha"
 msgstr "Up to parent folder"
 
-#: src/tfa_main.pas:4123
+#: src/tfa_main.pas:4240
 msgid "%d cấp"
 msgstr "%d levels"
 
-#: src/tfa_main.pas:4125
+#: src/tfa_main.pas:4242
 msgid "Số cấp thư mục lồng nhau trên bản đồ"
 msgstr "Number of nested folder levels on the map"
 
-#: src/tfa_main.pas:4132
+#: src/tfa_main.pas:4249
 msgid "Màu theo cấp"
 msgstr "Color by level"
 
-#: src/tfa_main.pas:4133
+#: src/tfa_main.pas:4250
 msgid "Màu theo loại file"
 msgstr "Color by file type"
 
-#: src/tfa_main.pas:4149
+#: src/tfa_main.pas:4266
 msgid "Ẩn bản đồ dung lượng"
 msgstr "Hide the storage map"
 
-#: src/tfa_main.pas:4171
+#: src/tfa_main.pas:4288
 msgid "Hiện / ẩn bản đồ dung lượng (treemap): mỗi ô là một thư mục, diện tích theo dung lượng"
 msgstr "Show / hide the storage map (treemap): each box is a folder, its area by size"
 
-#: src/tfa_main.pas:4193
+#: src/tfa_main.pas:4310
 msgid "Đưa bản đồ sang bên phải"
 msgstr "Move the map to the right"
 
-#: src/tfa_main.pas:4203
+#: src/tfa_main.pas:4320
 msgid "Đưa bản đồ xuống dưới"
 msgstr "Move the map to the bottom"
 
-#: src/tfa_main.pas:4609 src/tfa_pdf.pas:957
+#: src/tfa_main.pas:4726 src/tfa_pdf.pas:957
 msgid "Phần còn lại (không thuộc nhóm dữ liệu nào)"
 msgstr "Remainder (not in any data group)"
 
-#: src/tfa_main.pas:4611
+#: src/tfa_main.pas:4728
 msgid "  (không tìm thấy "
 msgstr "  (not found: "
 
-#: src/tfa_main.pas:4613
+#: src/tfa_main.pas:4730
 msgid "  (%s thư mục không đọc được)"
 msgstr "  (%s inaccessible folders)"
 
-#: src/tfa_main.pas:4621
+#: src/tfa_main.pas:4738
 msgid "   (đã trừ: "
 msgstr "   (excludes: "
 
-#: src/tfa_main.pas:4623
+#: src/tfa_main.pas:4740
 msgid "   (nằm trong "
 msgstr "   (inside "
 
-#: src/tfa_main.pas:4632 src/tfa_pdf.pas:975 src/tfa_pdf.pas:1321
+#: src/tfa_main.pas:4749 src/tfa_pdf.pas:975 src/tfa_pdf.pas:1321
 msgid "mới"
 msgstr "new"
 
-#: src/tfa_main.pas:4835
+#: src/tfa_main.pas:4952
 msgid "Hiện trong Explorer"
 msgstr "Show in Explorer"
 
-#: src/tfa_main.pas:4840
+#: src/tfa_main.pas:4957
 msgid "Quét lại nhánh này"
 msgstr "Rescan this branch"
 
-#: src/tfa_main.pas:4844
+#: src/tfa_main.pas:4961
 msgid "1 cấp"
 msgstr "1 level"
 
-#: src/tfa_main.pas:4845
+#: src/tfa_main.pas:4962
 msgid "2 cấp"
 msgstr "2 levels"
 
-#: src/tfa_main.pas:4846
+#: src/tfa_main.pas:4963
 msgid "3 cấp"
 msgstr "3 levels"
 
-#: src/tfa_main.pas:4847 src/tfa_secpanel.pas:692 src/tfa_treetxtform.pas:97
+#: src/tfa_main.pas:4964 src/tfa_secpanel.pas:692 src/tfa_treetxtform.pas:97
 msgid "Tất cả"
 msgstr "All"
 
-#: src/tfa_main.pas:4849
+#: src/tfa_main.pas:4966
 msgid "Thu gọn"
 msgstr "Collapse"
 
-#: src/tfa_main.pas:4858
+#: src/tfa_main.pas:4975
 msgid "Quét thư mục này (làm gốc)"
 msgstr "Scan this folder (as root)"
 
-#: src/tfa_main.pas:4859
+#: src/tfa_main.pas:4976
 msgid "Xuất báo cáo thư mục này…"
 msgstr "Export report for this folder…"
 
-#: src/tfa_main.pas:4860
+#: src/tfa_main.pas:4977
 msgid "Xuất sơ đồ cây thư mục…"
 msgstr "Export directory tree diagram…"
 
-#: src/tfa_main.pas:4863
+#: src/tfa_main.pas:4980
 msgid "Đặt làm nhóm dữ liệu"
 msgstr "Set as data group"
 
-#: src/tfa_main.pas:4865
+#: src/tfa_main.pas:4982
 msgid "Đặt các thư mục con làm nhóm dữ liệu"
 msgstr "Set subfolders as data groups"
 
-#: src/tfa_main.pas:4871
+#: src/tfa_main.pas:4988
 msgid "Loại khỏi kết quả (lần quét này)"
 msgstr "Exclude from results (this scan)"
 
-#: src/tfa_main.pas:4875
+#: src/tfa_main.pas:4992
 msgid "Luôn bỏ qua thư mục tên \"%s\" khi quét…"
 msgstr "Always skip folders named \"%s\" when scanning…"
 
-#: src/tfa_main.pas:4877
+#: src/tfa_main.pas:4994
 msgid "Luôn bỏ qua các thư mục cùng tên này khi quét…"
 msgstr "Always skip folders with these names when scanning…"
 
-#: src/tfa_main.pas:4885
+#: src/tfa_main.pas:5002
 msgid "Mở CMD tại đây"
 msgstr "Open Command Prompt here"
 
-#: src/tfa_main.pas:4886
+#: src/tfa_main.pas:5003
 msgid "Mở PowerShell tại đây"
 msgstr "Open PowerShell here"
 
-#: src/tfa_main.pas:4892 src/tfa_main.pas:5133 src/tfa_main.pas:5134
+#: src/tfa_main.pas:5009 src/tfa_main.pas:5250 src/tfa_main.pas:5251
 msgid "Xoá vào Thùng rác"
 msgstr "Move to Recycle Bin"
 
-#: src/tfa_main.pas:4947
+#: src/tfa_main.pas:5064
 msgid "Đã sao chép đường dẫn."
 msgstr "Path copied."
 
-#: src/tfa_main.pas:5091
+#: src/tfa_main.pas:5208
 msgid "Không xoá thư mục gốc đang quét."
 msgstr "The root folder being scanned cannot be deleted."
 
-#: src/tfa_main.pas:5112
+#: src/tfa_main.pas:5229
 msgid "%d file:"
 msgstr "%d files:"
 
-#: src/tfa_main.pas:5114
+#: src/tfa_main.pas:5231
 msgid "%d thư mục:"
 msgstr "%d folders:"
 
-#: src/tfa_main.pas:5116
+#: src/tfa_main.pas:5233
 msgid "%d thư mục, %d file:"
 msgstr "%d folders, %d files:"
 
-#: src/tfa_main.pas:5120
+#: src/tfa_main.pas:5237
 msgid "… và %d mục khác"
 msgstr "… and %d more"
 
-#: src/tfa_main.pas:5125
+#: src/tfa_main.pas:5242
 msgid "XOÁ VĨNH VIỄN (không vào Thùng rác, không khôi phục được):"
 msgstr "DELETE PERMANENTLY (bypasses the Recycle Bin, cannot be recovered):"
 
-#: src/tfa_main.pas:5132
+#: src/tfa_main.pas:5249
 msgid "Lưu ý: ổ mạng không có Thùng rác – Windows sẽ hỏi xoá vĩnh viễn."
 msgstr "Note: network drives have no Recycle Bin – Windows will ask to delete permanently."
 
-#: src/tfa_main.pas:5133
+#: src/tfa_main.pas:5250
 msgid "Chuyển vào Thùng rác:"
 msgstr "Move to Recycle Bin:"
 
-#: src/tfa_main.pas:5253
+#: src/tfa_main.pas:5370
 msgid "Đã xoá %d mục khỏi kết quả."
 msgstr "Removed %d items from the results."
 
-#: src/tfa_main.pas:5327
+#: src/tfa_main.pas:5444
 msgid "Các lần quét sau sẽ luôn bỏ qua mọi thư mục có tên:"
 msgstr "Future scans will always skip every folder named:"
 
-#: src/tfa_main.pas:5330
+#: src/tfa_main.pas:5447
 msgid "Bỏ lại ở nút Hiển thị › Thư mục luôn bỏ qua khi quét."
 msgstr "Undo via View › Folders always skipped when scanning."
 
-#: src/tfa_main.pas:5348
+#: src/tfa_main.pas:5465
 msgid "Đã loại %d mục; thêm vào danh sách luôn bỏ qua khi quét."
 msgstr "Excluded %d item(s); added to the always-skip list."
 
-#: src/tfa_main.pas:5350
+#: src/tfa_main.pas:5467
 msgid "Đã loại %d mục khỏi kết quả (file trên đĩa không bị đụng tới)."
 msgstr "Excluded %d item(s) from results (files on disk are untouched)."
 
-#: src/tfa_main.pas:5363
+#: src/tfa_main.pas:5480
 msgid "Đang loại %d mục · Quét lại"
 msgstr "%d item(s) excluded · Rescan"
 
-#: src/tfa_main.pas:5378
+#: src/tfa_main.pas:5495
 msgid "Tên thư mục luôn bỏ qua khi quét, ngăn cách bằng dấu ; (có thể dùng * ?, VD: node_modules;.git;*.tmp)"
 msgstr "Folder names always skipped when scanning, separated by ; (wildcards * ? allowed, e.g. node_modules;.git;*.tmp)"
 
-#: src/tfa_main.pas:5382
+#: src/tfa_main.pas:5499
 msgid "Đã lưu. Áp dụng từ lần quét sau (F5)."
 msgstr "Saved. Applies from the next scan (F5)."
 
-#: src/tfa_main.pas:5460
+#: src/tfa_main.pas:5578
 msgid "Đã quét lại "
 msgstr "Rescanned "
 
-#: src/tfa_main.pas:5526
+#: src/tfa_main.pas:5644
 msgid "Hồ sơ này chưa có nhóm dữ liệu – bấm \"Sửa nhóm dữ liệu…\" hoặc chuột phải thư mục › Đặt làm nhóm dữ liệu."
 msgstr "This profile has no data groups – click \"Edit data groups…\" or right-click a folder › Set as data group."
 
-#: src/tfa_main.pas:5534
+#: src/tfa_main.pas:5652
 msgid "* (mọi thư mục cấp 1)"
 msgstr "* (every level-1 folder)"
 
-#: src/tfa_main.pas:5543
+#: src/tfa_main.pas:5661
 msgid "Nhóm dữ liệu: "
 msgstr "Data groups: "
 
-#: src/tfa_main.pas:5543
+#: src/tfa_main.pas:5661
 msgid "   (chưa bật trong báo cáo)"
 msgstr "   (not enabled in the report)"
 
-#: src/tfa_main.pas:5559
+#: src/tfa_main.pas:5677
 msgid "Nhóm dữ liệu (%d)"
 msgstr "Data groups (%d)"
 
-#: src/tfa_main.pas:5584
+#: src/tfa_main.pas:5702
 msgid "Điều kiện chưa đúng: "
 msgstr "Invalid conditions: "
 
-#: src/tfa_main.pas:5589 src/tfa_treetxtform.pas:271
+#: src/tfa_main.pas:5707 src/tfa_treetxtform.pas:271
 msgid "Chưa có kết quả quét – chọn thư mục rồi bấm QUÉT trước."
 msgstr "No scan results yet – choose a folder and press SCAN first."
 
-#: src/tfa_main.pas:5594
+#: src/tfa_main.pas:5712
 msgid "Chưa đặt điều kiện nào – nhập ít nhất một điều kiện (hoặc chọn bộ có sẵn)."
 msgstr "No conditions set – enter at least one condition (or choose a built-in search)."
 
-#: src/tfa_main.pas:5610
+#: src/tfa_main.pas:5728
 msgid "%s file khớp (%s) – hiện %s file lớn nhất. Điều kiện: %s"
 msgstr "%s files match (%s) – showing the %s largest. Conditions: %s"
 
-#: src/tfa_main.pas:5613
+#: src/tfa_main.pas:5731
 msgid "%s file khớp · tổng %s · điều kiện: %s"
 msgstr "%s files match · total %s · conditions: %s"
 
-#: src/tfa_main.pas:5625
+#: src/tfa_main.pas:5743
 msgid "Chưa có kết quả để xuất – bấm TÌM trước."
 msgstr "No results to export – press FIND first."
 
-#: src/tfa_main.pas:5646
+#: src/tfa_main.pas:5764
 msgid "đang tắt lưu lịch sử quét (Cài đặt) – bật lên để theo dõi tốc độ tăng."
 msgstr "scan history is turned off (Settings) – turn it on to track the growth rate."
 
-#: src/tfa_main.pas:5688 src/tfa_main.pas:5734 src/tfa_profileform.pas:901
+#: src/tfa_main.pas:5806 src/tfa_main.pas:5852 src/tfa_profileform.pas:901
 msgid "Không lưu được hồ sơ: "
 msgstr "Cannot save profile: "
 
-#: src/tfa_main.pas:5737
+#: src/tfa_main.pas:5855
 msgid "Đã thêm \"%s\" vào nhóm dữ liệu của hồ sơ \"%s\"."
 msgstr "Added \"%s\" to the data groups of profile \"%s\"."
 
-#: src/tfa_main.pas:5758
+#: src/tfa_main.pas:5876
 msgid "Chọn thư mục cần quét"
 msgstr "Choose a folder to scan"
 
-#: src/tfa_main.pas:5773 src/tfa_sys.pas:399
+#: src/tfa_main.pas:5891 src/tfa_sys.pas:399
 msgid "USB / thẻ nhớ"
 msgstr "USB / memory card"
 
-#: src/tfa_main.pas:5775 src/tfa_sys.pas:401
+#: src/tfa_main.pas:5893 src/tfa_sys.pas:401
 msgid "Ổ mạng"
 msgstr "Network drive"
 
-#: src/tfa_main.pas:5801
+#: src/tfa_main.pas:5920
 msgid "   (%s – trống %s / %s)"
 msgstr "   (%s – %s free of %s)"
 
-#: src/tfa_main.pas:5835
+#: src/tfa_main.pas:5947
+msgid "Bộ nguồn quét…"
+msgstr "Source sets…"
+
+#: src/tfa_main.pas:6011
+msgid "Cảnh báo theo ngưỡng (%d):"
+msgstr "Threshold alerts (%d):"
+
+#: src/tfa_main.pas:6012
+msgid "Đổi ngưỡng: Cài đặt › Email & cảnh báo."
+msgstr "Change thresholds: Settings › Email & alerts."
+
+#: src/tfa_main.pas:6077
 msgid "Không mở lại được với quyền quản trị (đã huỷ hoặc tài khoản không có quyền)."
 msgstr "Could not restart as administrator (cancelled, or the account lacks administrator rights)."
 
-#: src/tfa_main.pas:5876
+#: src/tfa_main.pas:6118
 msgid "Báo cáo đầy đủ theo hồ sơ (HTML / PDF / CSV)…"
 msgstr "Full report by profile (HTML / PDF / CSV)…"
 
-#: src/tfa_main.pas:5878
+#: src/tfa_main.pas:6120
 msgid "Thẻ \"%s\" như đang hiển thị – PDF…"
 msgstr "\"%s\" tab as displayed – PDF…"
 
-#: src/tfa_main.pas:5879
+#: src/tfa_main.pas:6121
 msgid "Thẻ \"%s\" như đang hiển thị – HTML…"
 msgstr "\"%s\" tab as displayed – HTML…"
 
-#: src/tfa_main.pas:5880
+#: src/tfa_main.pas:6122
 msgid "Thẻ \"%s\" như đang hiển thị – CSV (Excel)…"
 msgstr "\"%s\" tab as displayed – CSV (Excel)…"
 
-#: src/tfa_main.pas:5882
+#: src/tfa_main.pas:6124
 msgid "Sơ đồ cây thư mục (.txt, như lệnh tree)…"
 msgstr "Directory tree diagram (.txt, like the tree command)…"
 
-#: src/tfa_main.pas:5914
+#: src/tfa_main.pas:6126
+msgid "Lịch quét & gửi báo cáo qua email…"
+msgstr "Scan schedule & email reports…"
+
+#: src/tfa_main.pas:6160
 msgid "Thẻ \"%s\" chưa có bảng nào để xuất."
 msgstr "The \"%s\" tab has no table to export."
 
-#: src/tfa_main.pas:5921
+#: src/tfa_main.pas:6167
 msgid "Thẻ \"%s\" chưa có dữ liệu để xuất (hãy quét hoặc tải dữ liệu trước)."
 msgstr "The \"%s\" tab has no data to export yet (scan or load data first)."
 
-#: src/tfa_main.pas:5929
+#: src/tfa_main.pas:6175
 msgid "quét lúc "
 msgstr "scanned at "
 
-#: src/tfa_main.pas:5933
+#: src/tfa_main.pas:6179
 msgid "Điều kiện: "
 msgstr "Conditions: "
 
-#: src/tfa_main.pas:5935
+#: src/tfa_main.pas:6181
 msgid "Đang lọc: "
 msgstr "Filtered: "
 
-#: src/tfa_main.pas:5936
+#: src/tfa_main.pas:6182
 msgid "ẩn thư mục rỗng"
 msgstr "empty folders hidden"
 
-#: src/tfa_main.pas:5938
+#: src/tfa_main.pas:6184
 msgid "Cây xuất đúng các nhánh đang mở."
 msgstr "The tree is exported with exactly the branches currently expanded."
 
-#: src/tfa_main.pas:5941
+#: src/tfa_main.pas:6187
 msgid "Xuất thẻ \"%s\" như đang hiển thị"
 msgstr "Export the \"%s\" tab as displayed"
 
-#: src/tfa_main.pas:6010
+#: src/tfa_main.pas:6256
 msgid "Đã xuất %s dòng: %s"
 msgstr "Exported %s rows: %s"
 
-#: src/tfa_main.pas:6024
+#: src/tfa_main.pas:6270
 msgid "Hãy quét một ổ đĩa / thư mục trước khi xuất báo cáo."
 msgstr "Scan a drive / folder before exporting a report."
 
-#: src/tfa_main.pas:6073
+#: src/tfa_main.pas:6319
 msgid "Ngôn ngữ mới sẽ áp dụng khi mở lại tFolderAudit."
 msgstr "The new language takes effect when tFolderAudit restarts."
 
-#: src/tfa_main.pas:6074 src/tfa_main.pas:6091
+#: src/tfa_main.pas:6320 src/tfa_main.pas:6337
 msgid "Mở lại ngay? (kết quả quét đang xem sẽ đóng)"
 msgstr "Restart now? (the scan results shown will be closed)"
 
-#: src/tfa_main.pas:6090
+#: src/tfa_main.pas:6336
 msgid "Cỡ chữ "
 msgstr "Font size "
 
-#: src/tfa_main.pas:6090
+#: src/tfa_main.pas:6336
 msgid "% sẽ áp dụng khi mở lại tFolderAudit."
 msgstr "% takes effect when tFolderAudit restarts."
 
@@ -4946,7 +5534,7 @@ msgstr "Created"
 msgid "Không tạo được"
 msgstr "Failed"
 
-#: src/tfa_mkdir.pas:220 src/tfa_server.pas:1384
+#: src/tfa_mkdir.pas:220 src/tfa_server.pas:1458
 msgid "Lỗi"
 msgstr "Error"
 
@@ -5994,14 +6582,6 @@ msgstr "Rule set name:"
 msgid "Lưu bộ quy tắc rồi chọn nó trong danh sách để đặt lịch."
 msgstr "Save the rule set, then select it in the list to schedule it."
 
-#: src/tfa_orgpanel.pas:1260
-msgid "Mỗi vài giờ"
-msgstr "Every few hours"
-
-#: src/tfa_orgpanel.pas:1285
-msgid "Cách (giờ)"
-msgstr "Every (hours)"
-
 #: src/tfa_orgpanel.pas:1299
 msgid "Lịch chạy dùng bộ quy tắc đã lưu; mỗi lần chạy có nhật ký riêng, hoàn tác được."
 msgstr "The schedule uses the saved rule set; each run has its own log and can be undone."
@@ -6362,7 +6942,7 @@ msgstr "%d largest files"
 msgid "Thư mục không đọc được (%s)"
 msgstr "Inaccessible folders (%s)"
 
-#: src/tfa_pdf.pas:1545 src/tfa_profileform.pas:267 src/tfa_report.pas:1266
+#: src/tfa_pdf.pas:1545 src/tfa_profileform.pas:267 src/tfa_report.pas:1279
 msgid "Thư mục không đọc được"
 msgstr "Inaccessible folders"
 
@@ -6517,10 +7097,6 @@ msgstr "Resolving account names & group membership…"
 #: src/tfa_perm.pas:1172
 msgid "Rà soát ngoại lệ & rủi ro…"
 msgstr "Reviewing exceptions & risks…"
-
-#: src/tfa_perm.pas:1250 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:755 src/tfa_permpanel.pas:771
-msgid "Tài khoản"
-msgstr "Account"
 
 #: src/tfa_perm.pas:1250 src/tfa_permexport.pas:125 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:330
 msgid "Họ tên"
@@ -7222,7 +7798,7 @@ msgstr "• Double-click a full name / department cell to edit it (Save names �
 msgid "An toàn: chỉ ĐỌC danh sách quyền và thông tin tài khoản; không gọi bất kỳ lệnh sửa quyền hay sửa Active Directory nào."
 msgstr "Safe: only READS ACLs and account information; never calls any API that changes permissions or Active Directory."
 
-#: src/tfa_permpanel.pas:755 src/tfa_permxlsx.pas:464 src/tfa_sec.pas:1317 src/tfa_secpanel.pas:469
+#: src/tfa_permpanel.pas:755 src/tfa_permxlsx.pas:464 src/tfa_sec.pas:1322 src/tfa_secpanel.pas:469
 msgid "Mức"
 msgstr "Severity"
 
@@ -8206,7 +8782,7 @@ msgstr "Name and division are optional. Data groups in the same division get an 
 msgid "Thư mục (VD Kế toán, Kinh doanh\\*) – bấm … để chọn"
 msgstr "Folder (e.g. Accounting, Sales\\*) – click … to browse"
 
-#: src/tfa_profileform.pas:310 src/tfa_report.pas:1264
+#: src/tfa_profileform.pas:310 src/tfa_report.pas:1277
 msgid "Tên hiển thị"
 msgstr "Display name"
 
@@ -8314,7 +8890,7 @@ msgstr " (copy)"
 msgid "Cần giữ lại ít nhất một hồ sơ."
 msgstr "At least one profile must be kept."
 
-#: src/tfa_profileform.pas:833 src/tfa_server.pas:1611
+#: src/tfa_profileform.pas:833 src/tfa_server.pas:1744
 msgid "Xoá"
 msgstr "Delete"
 
@@ -8410,173 +8986,169 @@ msgstr "<span>Report date: <b>"
 msgid "<span>Người lập: <b>"
 msgstr "<span>Prepared by: <b>"
 
-#: src/tfa_report.pas:170
+#: src/tfa_report.pas:169
 msgid "Dưới 30 ngày"
 msgstr "Under 30 days"
 
-#: src/tfa_report.pas:170
+#: src/tfa_report.pas:169
 msgid "1 – 6 tháng"
 msgstr "1 – 6 months"
 
-#: src/tfa_report.pas:170
+#: src/tfa_report.pas:169
 msgid "6 – 12 tháng"
 msgstr "6 – 12 months"
 
-#: src/tfa_report.pas:171
+#: src/tfa_report.pas:170
 msgid "1 – 2 năm"
 msgstr "1 – 2 years"
 
-#: src/tfa_report.pas:171
+#: src/tfa_report.pas:170
 msgid "2 – 5 năm"
 msgstr "2 – 5 years"
 
-#: src/tfa_report.pas:171
+#: src/tfa_report.pas:170
 msgid "Trên 5 năm"
 msgstr "Over 5 years"
 
-#: src/tfa_report.pas:516
+#: src/tfa_report.pas:515
 msgid "(không có đuôi)"
 msgstr "(no extension)"
 
-#: src/tfa_report.pas:630
+#: src/tfa_report.pas:629
 msgid "Không tìm thấy"
 msgstr "Not found"
 
-#: src/tfa_report.pas:631 src/tfa_report.pas:2008
+#: src/tfa_report.pas:630 src/tfa_report.pas:2021
 msgid "Không có quyền truy cập"
 msgstr "Access denied"
 
-#: src/tfa_report.pas:632
+#: src/tfa_report.pas:631
 msgid "Đang bị chương trình khác dùng"
 msgstr "In use by another program"
 
-#: src/tfa_report.pas:633
+#: src/tfa_report.pas:632
 msgid "Không kết nối được máy chủ / ổ mạng"
 msgstr "Cannot connect to the server / network drive"
 
-#: src/tfa_report.pas:634
+#: src/tfa_report.pas:633
 msgid "Liên kết không truy cập được"
 msgstr "Link target not accessible"
 
-#: src/tfa_report.pas:636
+#: src/tfa_report.pas:635
 msgid "Lỗi "
 msgstr "Error "
 
-#: src/tfa_report.pas:950
+#: src/tfa_report.pas:949
 msgid "(chưa xếp nhóm)"
 msgstr "(ungrouped)"
 
-#: src/tfa_report.pas:1264 src/tfa_report.pas:2020
+#: src/tfa_report.pas:1277 src/tfa_report.pas:2033
 msgid "Trên đĩa (byte)"
 msgstr "On disk (bytes)"
 
-#: src/tfa_report.pas:1265
+#: src/tfa_report.pas:1278
 msgid "File cũ (byte)"
 msgstr "Old files (bytes)"
 
-#: src/tfa_report.pas:1266
+#: src/tfa_report.pas:1279
 msgid "So với lần trước (byte)"
 msgstr "vs. previous (bytes)"
 
-#: src/tfa_report.pas:1274
+#: src/tfa_report.pas:1287
 msgid "Dữ liệu không thuộc nhóm dữ liệu nào"
 msgstr "Data not in any data group"
 
-#: src/tfa_report.pas:1277
+#: src/tfa_report.pas:1290
 msgid "Không tìm thấy thư mục"
 msgstr "Folder not found"
 
-#: src/tfa_report.pas:1279
+#: src/tfa_report.pas:1292
 msgid "Không gồm nhóm con: "
 msgstr "Excludes nested group: "
 
-#: src/tfa_report.pas:1281
+#: src/tfa_report.pas:1294
 msgid "Đã trừ khỏi "
 msgstr "Subtracted from "
 
-#: src/tfa_report.pas:1283
+#: src/tfa_report.pas:1296
 msgid "Nằm trong "
 msgstr "Inside "
 
-#: src/tfa_report.pas:1450 src/tfa_report.pas:1482
+#: src/tfa_report.pas:1463 src/tfa_report.pas:1495
 msgid "Dung lượng theo "
 msgstr "Size by "
 
-#: src/tfa_report.pas:1450 src/tfa_report.pas:1482
+#: src/tfa_report.pas:1463 src/tfa_report.pas:1495
 msgid "nhóm dữ liệu"
 msgstr "data group"
 
-#: src/tfa_report.pas:1450
+#: src/tfa_report.pas:1463
 msgid " × loại file"
 msgstr " × file category"
 
-#: src/tfa_report.pas:1482
+#: src/tfa_report.pas:1495
 msgid " × tuổi file (lần sửa cuối)"
 msgstr " × file age (last modified)"
 
-#: src/tfa_report.pas:1759 src/tfa_report.pas:1851
+#: src/tfa_report.pas:1772 src/tfa_report.pas:1864
 msgid "Phạm vi báo cáo (%d nhóm dữ liệu)"
 msgstr "Report scope (%d data groups)"
 
-#: src/tfa_report.pas:1772 src/tfa_treemap.pas:231
+#: src/tfa_report.pas:1785 src/tfa_treemap.pas:231
 msgid "[%s file]"
 msgstr "[%s files]"
 
-#: src/tfa_report.pas:1774 src/tfa_treemap.pas:233
+#: src/tfa_report.pas:1787 src/tfa_treemap.pas:233
 msgid "[%s mục nhỏ]"
 msgstr "[%s small items]"
 
-#: src/tfa_report.pas:1934
+#: src/tfa_report.pas:1947
 msgid "Quét bị dừng giữa chừng – số liệu trong báo cáo chưa đầy đủ."
 msgstr "The scan was stopped before completion – the figures in this report are incomplete."
 
-#: src/tfa_report.pas:1938
+#: src/tfa_report.pas:1951
 msgid "Ổ %s đã dùng %s dung lượng (ngưỡng cảnh báo %d%%), chỉ còn trống %s – cần dọn dẹp hoặc mở rộng."
 msgstr "Drive %s is %s full (warning threshold %d%%), only %s free – clean up or expand it."
 
-#: src/tfa_report.pas:1941
+#: src/tfa_report.pas:1954
 msgid "Ổ %s đã dùng %s, còn trống %s – trong ngưỡng an toàn (dưới %d%%)."
 msgstr "Drive %s is %s full, %s free – within the safe threshold (below %d%%)."
 
-#: src/tfa_report.pas:1953
+#: src/tfa_report.pas:1966
 msgid "Thư mục \"%s\" chiếm %s tổng dung lượng (%s) – nên xem kỹ nhánh này trước."
 msgstr "Folder \"%s\" holds %s of the total size (%s) – review this branch first."
 
-#: src/tfa_report.pas:1957
+#: src/tfa_report.pas:1970
 msgid "Nhóm \"%s\" chiếm %s dung lượng (%s, %s file)."
 msgstr "Category \"%s\" accounts for %s of the size (%s, %s files)."
 
-#: src/tfa_report.pas:1960
+#: src/tfa_report.pas:1973
 msgid "%s file (%s, %s) không thay đổi hơn %d năm – cân nhắc chuyển sang kho lưu trữ."
 msgstr "%s files (%s, %s) unchanged for more than %d years – consider moving them to archive storage."
 
-#: src/tfa_report.pas:1964
+#: src/tfa_report.pas:1977
 msgid "File tạm & nhật ký chiếm %s (%s file) – thường dọn được."
 msgstr "Temporary & log files take up %s (%s files) – usually safe to clean up."
 
-#: src/tfa_report.pas:1967
+#: src/tfa_report.pas:1980
 msgid "Dung lượng trên đĩa ít hơn dung lượng thật %s (file nén NTFS, file chỉ lưu trên mạng như OneDrive, hoặc sparse)."
 msgstr "Size on disk is %s less than the actual size (NTFS-compressed files, cloud-only files such as OneDrive, or sparse files)."
 
-#: src/tfa_report.pas:1972
+#: src/tfa_report.pas:1985
 msgid "%s thư mục không đọc được dù đã chạy quyền quản trị – kiểm tra phân quyền hoặc kết nối mạng."
 msgstr "%s folders are inaccessible even when running as administrator – check the permissions or the network connection."
 
-#: src/tfa_report.pas:1975
+#: src/tfa_report.pas:1988
 msgid "%s thư mục không đọc được – chạy lại với quyền quản trị (Admin) để có số liệu đầy đủ."
 msgstr "%s folders are inaccessible – run again as administrator for complete figures."
 
-#: src/tfa_report.pas:2020 src/tfa_viewtable.pas:116
+#: src/tfa_report.pas:2033 src/tfa_viewtable.pas:116
 msgid "Cấp"
 msgstr "Level"
 
-#: src/tfa_report.pas:2021
+#: src/tfa_report.pas:2034
 msgid "Số thư mục con"
 msgstr "Subfolders"
-
-#: src/tfa_sec.pas:153
-msgid "Dấu hiệu mã độc tống tiền"
-msgstr "Ransomware indicators"
 
 #: src/tfa_sec.pas:154
 msgid "Mã hoá EFS"
@@ -8842,83 +9414,83 @@ msgstr "folder is a link (junction / symbolic link) – contents not scanned"
 msgid "thư mục ẩn + hệ thống"
 msgstr "hidden + system folder"
 
-#: src/tfa_sec.pas:718
+#: src/tfa_sec.pas:720
 msgid "%d file đuôi %s – đuôi của một họ mã độc tống tiền đã biết"
 msgstr "%d files with extension %s – used by a known ransomware family"
 
-#: src/tfa_sec.pas:726
+#: src/tfa_sec.pas:728
 msgid "%d file tài liệu bị thêm cùng đuôi lạ %s (kiểu baocao.docx%s) – dấu hiệu bị mã hoá hàng loạt"
 msgstr "%d documents with the same unusual extension %s appended (like report.docx%s) – sign of mass encryption"
 
-#: src/tfa_sec.pas:735
+#: src/tfa_sec.pas:737
 msgid "%s file (%s%%) bị sửa trong cùng một giờ (%s:00 ngày %s/%s/%s) – có thể do sao chép / khôi phục hàng loạt, hoặc bị mã hoá"
 msgstr "%s files (%s%%) modified within one hour (%s:00 on %s/%s/%s) – possibly a bulk copy / restore, or encryption"
 
-#: src/tfa_sec.pas:744
+#: src/tfa_sec.pas:746
 msgid "%s file là liên kết / reparse point"
 msgstr "%s files are links / reparse points"
 
-#: src/tfa_sec.pas:746
+#: src/tfa_sec.pas:748
 msgid "%s file nén NTFS / file thưa"
 msgstr "%s NTFS-compressed / sparse files"
 
-#: src/tfa_sec.pas:748
+#: src/tfa_sec.pas:750
 msgid "%s file chỉ có trên mây / offline"
 msgstr "%s cloud-only / offline files"
 
-#: src/tfa_sec.pas:1101
+#: src/tfa_sec.pas:1106
 msgid "Không đọc được Auditing (SACL) – cần chạy quyền quản trị (SeSecurityPrivilege)."
 msgstr "Cannot read Auditing (SACL) – run as administrator (SeSecurityPrivilege)."
 
-#: src/tfa_sec.pas:1114
+#: src/tfa_sec.pas:1119
 msgid " (kế thừa)"
 msgstr " (inherited)"
 
-#: src/tfa_sec.pas:1184
+#: src/tfa_sec.pas:1189
 msgid "luồng phụ: "
 msgstr "streams: "
 
-#: src/tfa_sec.pas:1218
+#: src/tfa_sec.pas:1223
 msgid "KHÔNG có tác nhân khôi phục (DRA) – mất chứng chỉ của người mã hoá là mất file"
 msgstr "NO recovery agent (DRA) – losing the encrypting user's certificate means losing the file"
 
-#: src/tfa_sec.pas:1219
+#: src/tfa_sec.pas:1224
 msgid " · người mở được: "
 msgstr " · users who can open: "
 
-#: src/tfa_sec.pas:1222
+#: src/tfa_sec.pas:1227
 msgid "người mở được: "
 msgstr "users who can open: "
 
-#: src/tfa_sec.pas:1222
+#: src/tfa_sec.pas:1227
 msgid " · tác nhân khôi phục: "
 msgstr " · recovery agents: "
 
-#: src/tfa_sec.pas:1232
+#: src/tfa_sec.pas:1237
 msgid "desktop.ini đổi cách Explorer hiển thị thư mục: "
 msgstr "desktop.ini changes how Explorer shows the folder: "
 
-#: src/tfa_sec.pas:1251
+#: src/tfa_sec.pas:1256
 msgid "Có đặt Auditing nhưng chính sách \"Audit File System\" đang TẮT – Windows không ghi nhật ký. Bật bằng auditpol /set /subcategory:\"File System\" /success:enable /failure:enable hoặc Group Policy › Advanced Audit Policy › Object Access."
 msgstr "Auditing is set but the \"Audit File System\" policy is OFF – Windows does not write any log. Turn it on with auditpol /set /subcategory:\"File System\" /success:enable /failure:enable or Group Policy › Advanced Audit Policy › Object Access."
 
-#: src/tfa_sec.pas:1254
+#: src/tfa_sec.pas:1259
 msgid "Chưa đặt Auditing cho thư mục – không truy được ai đã xoá / sửa / đổi quyền file"
 msgstr "No Auditing on the folder – you cannot trace who deleted / changed / re-permissioned files"
 
-#: src/tfa_sec.pas:1255
+#: src/tfa_sec.pas:1260
 msgid " · chính sách Audit File System: "
 msgstr " · Audit File System policy: "
 
-#: src/tfa_sec.pas:1272
+#: src/tfa_sec.pas:1277
 msgid "%s là chủ sở hữu của %s file, %s thư mục – tài khoản đã bị xoá"
 msgstr "%s owns %s files, %s folders – the account has been deleted"
 
-#: src/tfa_sec.pas:1317 src/tfa_secpanel.pas:431 src/tfa_secpanel.pas:440 src/tfa_secpanel.pas:470
+#: src/tfa_sec.pas:1322 src/tfa_secpanel.pas:431 src/tfa_secpanel.pas:440 src/tfa_secpanel.pas:470
 msgid "Loại vấn đề"
 msgstr "Finding type"
 
-#: src/tfa_sec.pas:1317 src/tfa_secpanel.pas:472
+#: src/tfa_sec.pas:1322 src/tfa_secpanel.pas:472
 msgid "Số mục"
 msgstr "Items"
 
@@ -9018,7 +9590,7 @@ msgstr "Read BitLocker, Shadow Copy, quotas and SMB shares of the volume / serve
 msgid "Chia sẻ && quyền hiệu lực"
 msgstr "Shares && effective access"
 
-#: src/tfa_secpanel.pas:1041 src/tfa_secpanel.pas:1254 src/tfa_server.pas:1014 src/tfa_server.pas:1156
+#: src/tfa_secpanel.pas:1041 src/tfa_secpanel.pas:1254 src/tfa_server.pas:1027 src/tfa_server.pas:1225
 msgid "File đang mở"
 msgstr "Open files"
 
@@ -9057,10 +9629,6 @@ msgstr "Idle"
 #: src/tfa_secpanel.pas:1085
 msgid "Ứng dụng"
 msgstr "Application"
-
-#: src/tfa_secpanel.pas:1087
-msgid "Dịch vụ"
-msgstr "Service"
 
 #: src/tfa_secpanel.pas:1096
 msgid "Chia sẻ SMB"
@@ -9158,7 +9726,7 @@ msgstr "Nothing needs attention"
 msgid "%d bản · %s → %s · %s / %s"
 msgstr "%d copies · %s → %s · %s / %s"
 
-#: src/tfa_secpanel.pas:1306 src/tfa_server.pas:1715 src/tfa_server.pas:1787 src/tfa_vol.pas:1717
+#: src/tfa_secpanel.pas:1306 src/tfa_server.pas:1849 src/tfa_server.pas:1921 src/tfa_vol.pas:1717
 msgid "không giới hạn"
 msgstr "unlimited"
 
@@ -9218,471 +9786,499 @@ msgstr "Volumes"
 msgid "Xuất ổ đĩa & chia sẻ"
 msgstr "Export volumes & shares"
 
-#: src/tfa_server.pas:203 src/tfa_vol.pas:203
+#: src/tfa_server.pas:204 src/tfa_vol.pas:203
 msgid "%d giây"
 msgstr "%d s"
 
-#: src/tfa_server.pas:218
-msgid "Thứ Hai"
-msgstr "Monday"
-
-#: src/tfa_server.pas:219
-msgid "Thứ Ba"
-msgstr "Tuesday"
-
-#: src/tfa_server.pas:220
-msgid "Thứ Tư"
-msgstr "Wednesday"
-
-#: src/tfa_server.pas:221
-msgid "Thứ Năm"
-msgstr "Thursday"
-
-#: src/tfa_server.pas:222
-msgid "Thứ Sáu"
-msgstr "Friday"
-
-#: src/tfa_server.pas:223
-msgid "Thứ Bảy"
-msgstr "Saturday"
-
-#: src/tfa_server.pas:225
-msgid "Chủ Nhật"
-msgstr "Sunday"
-
-#: src/tfa_server.pas:323
+#: src/tfa_server.pas:324
 msgid "mỗi giờ"
 msgstr "every hour"
 
-#: src/tfa_server.pas:325
+#: src/tfa_server.pas:326
 msgid "hằng ngày lúc %.2d:%.2d"
 msgstr "daily at %.2d:%.2d"
 
-#: src/tfa_server.pas:332
+#: src/tfa_server.pas:333
 msgid "hằng tuần (%s) lúc %.2d:%.2d"
 msgstr "weekly (%s) at %.2d:%.2d"
 
-#: src/tfa_server.pas:335
+#: src/tfa_server.pas:336
 msgid "ngày %d hằng tháng lúc %.2d:%.2d"
 msgstr "monthly on day %d at %.2d:%.2d"
 
-#: src/tfa_server.pas:337
+#: src/tfa_server.pas:338
 msgid "chạy thủ công"
 msgstr "manual"
 
-#: src/tfa_server.pas:655
+#: src/tfa_server.pas:658
 msgid "Đang bắt đầu…"
 msgstr "Starting…"
 
-#: src/tfa_server.pas:663
+#: src/tfa_server.pas:666
 msgid "Chạy công việc"
 msgstr "Running job"
 
-#: src/tfa_server.pas:790
+#: src/tfa_server.pas:803
 msgid "Xong"
 msgstr "Done"
 
-#: src/tfa_server.pas:790
+#: src/tfa_server.pas:803
 msgid "mã thoát"
 msgstr "exit code"
 
-#: src/tfa_server.pas:962
+#: src/tfa_server.pas:975
 msgid "Bản máy chủ · lịch quét & báo cáo qua web"
 msgstr "Server edition · scheduled scans & web reports"
 
-#: src/tfa_server.pas:964 src/tfa_server.pas:1548 src/tfa_server.pas:1586
+#: src/tfa_server.pas:977 src/tfa_server.pas:1681 src/tfa_server.pas:1719
 msgid "Tổng quan"
 msgstr "Overview"
 
-#: src/tfa_server.pas:964 src/tfa_server.pas:1471 src/tfa_server.pas:1561 src/tfa_server.pas:1566
+#: src/tfa_server.pas:977 src/tfa_server.pas:1556 src/tfa_server.pas:1694 src/tfa_server.pas:1699
 msgid "Công việc"
 msgstr "Jobs"
 
-#: src/tfa_server.pas:966
+#: src/tfa_server.pas:979
 msgid "Đăng xuất"
 msgstr "Sign out"
 
-#: src/tfa_server.pas:968
+#: src/tfa_server.pas:981
 msgid " · Nhà phát triển "
 msgstr " · Developer "
 
-#: src/tfa_server.pas:969
+#: src/tfa_server.pas:982
 msgid "Chỉ đọc vùng dữ liệu – không sửa, xoá hay đổi quyền file."
 msgstr "Read-only on data – never modifies, deletes or changes file permissions."
 
-#: src/tfa_server.pas:975 src/tfa_server.pas:1550
+#: src/tfa_server.pas:988 src/tfa_server.pas:1683
 msgid "đang chạy"
 msgstr "running"
 
-#: src/tfa_server.pas:977
+#: src/tfa_server.pas:990
 msgid "xong"
 msgstr "done"
 
-#: src/tfa_server.pas:981
+#: src/tfa_server.pas:994
 msgid "chưa chạy"
 msgstr "not run yet"
 
-#: src/tfa_server.pas:983
+#: src/tfa_server.pas:996
 msgid "lỗi (mã %d)"
 msgstr "error (code %d)"
 
-#: src/tfa_server.pas:1011
+#: src/tfa_server.pas:1024
 msgid "Bảo mật CSV"
 msgstr "Security CSV"
 
-#: src/tfa_server.pas:1013
+#: src/tfa_server.pas:1026
 msgid "Trùng lặp CSV"
 msgstr "Duplicates CSV"
 
-#: src/tfa_server.pas:1016
+#: src/tfa_server.pas:1029
 msgid "Nhật ký"
 msgstr "Log"
 
-#: src/tfa_server.pas:1091 src/tfa_server.pas:1091 src/tfa_server.pas:1095
+#: src/tfa_server.pas:1106 src/tfa_server.pas:1106 src/tfa_server.pas:1110
 msgid "Đăng nhập"
 msgstr "Sign in"
 
-#: src/tfa_server.pas:1093
+#: src/tfa_server.pas:1108
 msgid "Mật khẩu quản trị"
 msgstr "Admin password"
 
-#: src/tfa_server.pas:1100 src/tfa_server.pas:1100
+#: src/tfa_server.pas:1136
+msgid "Gửi báo cáo / cảnh báo sau mỗi lần chạy theo lựa chọn của từng công việc. Biến môi trường TFA_SMTP_* ghi đè các ô này."
+msgstr "Send reports / alerts after each run, as chosen per job. TFA_SMTP_* environment variables override these fields."
+
+#: src/tfa_server.pas:1145
+msgid "Xoá mật khẩu đã lưu"
+msgstr "Clear saved password"
+
+#: src/tfa_server.pas:1149
+msgid "Ngưỡng cảnh báo"
+msgstr "Alert thresholds"
+
+#: src/tfa_server.pas:1151
+msgid "Đã dùng ≥ (%)"
+msgstr "Used ≥ (%)"
+
+#: src/tfa_server.pas:1152
+msgid "Dự báo đầy trong ≤ (ngày, 0 = tắt)"
+msgstr "Forecast full within ≤ (days, 0 = off)"
+
+#: src/tfa_server.pas:1154
+msgid "Tăng ≥ (%)"
+msgstr "Grew ≥ (%)"
+
+#: src/tfa_server.pas:1155
+msgid "hoặc tăng ≥ (GB)"
+msgstr "or grew ≥ (GB)"
+
+#: src/tfa_server.pas:1157
+msgid "Hạn mức (mỗi dòng: tên nhóm dữ liệu hoặc thư mục = dung lượng)"
+msgstr "Quotas (one per line: data group or folder name = size)"
+
+#: src/tfa_server.pas:1160
+msgid "Báo trước khi chạm (%)"
+msgstr "Warn before reaching (%)"
+
+#: src/tfa_server.pas:1161
+msgid "Dấu hiệu mã độc tống tiền (gửi ngay, đánh dấu KHẨN)"
+msgstr "Ransomware indicators (sent immediately, marked URGENT)"
+
+#: src/tfa_server.pas:1168 src/tfa_server.pas:1168
 msgid "Thiết lập lần đầu"
 msgstr "First-time setup"
 
-#: src/tfa_server.pas:1101
+#: src/tfa_server.pas:1169
 msgid "Đặt mật khẩu quản trị cho giao diện web (ít nhất 8 ký tự). Có thể đặt sẵn bằng biến môi trường TFA_PASSWORD."
 msgstr "Set the admin password for the web interface (at least 8 characters). It can also be preset with the TFA_PASSWORD environment variable."
 
-#: src/tfa_server.pas:1103
+#: src/tfa_server.pas:1171
 msgid "Mật khẩu"
 msgstr "Password"
 
-#: src/tfa_server.pas:1104
+#: src/tfa_server.pas:1172
 msgid "Nhập lại mật khẩu"
 msgstr "Confirm password"
 
-#: src/tfa_server.pas:1131
+#: src/tfa_server.pas:1199
 msgid "(mặc định)"
 msgstr "(default)"
 
-#: src/tfa_server.pas:1143
+#: src/tfa_server.pas:1211
 msgid "Thêm công việc quét"
 msgstr "Add scan job"
 
-#: src/tfa_server.pas:1143
+#: src/tfa_server.pas:1211
 msgid "Sửa công việc"
 msgstr "Edit job"
 
-#: src/tfa_server.pas:1147
+#: src/tfa_server.pas:1215
 msgid "Tên công việc"
 msgstr "Job name"
 
-#: src/tfa_server.pas:1149
+#: src/tfa_server.pas:1217
 msgid "Thư mục cần quét"
 msgstr "Folder to scan"
 
-#: src/tfa_server.pas:1152
+#: src/tfa_server.pas:1217
+msgid "nhiều nguồn (PRO): ngăn cách bằng |"
+msgstr "multiple sources (PRO): separate with |"
+
+#: src/tfa_server.pas:1221
 msgid "Vùng dữ liệu được phép: "
 msgstr "Allowed data areas: "
 
-#: src/tfa_server.pas:1153
+#: src/tfa_server.pas:1222
 msgid "Báo cáo cần tạo"
 msgstr "Reports to create"
 
-#: src/tfa_server.pas:1154
+#: src/tfa_server.pas:1223
 msgid "Dung lượng HTML"
 msgstr "Storage HTML"
 
-#: src/tfa_server.pas:1155
+#: src/tfa_server.pas:1224
 msgid "kèm phân quyền"
 msgstr "with permissions"
 
-#: src/tfa_server.pas:1155
+#: src/tfa_server.pas:1224
 msgid "Bảo mật – kiểm tra sâu"
 msgstr "Security – deep check"
 
-#: src/tfa_server.pas:1156
+#: src/tfa_server.pas:1225
 msgid "File trùng lặp"
 msgstr "Duplicate files"
 
-#: src/tfa_server.pas:1158
+#: src/tfa_server.pas:1226
+msgid "Gửi email sau khi chạy"
+msgstr "Email after running"
+
+#: src/tfa_server.pas:1229
+msgid "Máy chủ SMTP, người nhận & ngưỡng cảnh báo: Cài đặt › Email & cảnh báo."
+msgstr "SMTP server, recipients & alert thresholds: Settings › Email & alerts."
+
+#: src/tfa_server.pas:1231
 msgid "Thủ công (bấm Chạy ngay)"
 msgstr "Manual (click Run now)"
 
-#: src/tfa_server.pas:1158
+#: src/tfa_server.pas:1231
 msgid "Mỗi giờ"
 msgstr "Hourly"
 
-#: src/tfa_server.pas:1159
+#: src/tfa_server.pas:1232
 msgid "Hằng tháng"
 msgstr "Monthly"
 
-#: src/tfa_server.pas:1160
+#: src/tfa_server.pas:1233
 msgid "Giờ chạy"
 msgstr "Run time"
 
-#: src/tfa_server.pas:1161
+#: src/tfa_server.pas:1234
 msgid "Ngày trong tháng (hằng tháng)"
 msgstr "Day of month (monthly)"
 
-#: src/tfa_server.pas:1162
+#: src/tfa_server.pas:1235
 msgid "Thứ trong tuần (hằng tuần)"
 msgstr "Days of week (weekly)"
 
-#: src/tfa_server.pas:1165
+#: src/tfa_server.pas:1238
 msgid "Giữ lại (số lần chạy gần nhất)"
 msgstr "Keep (most recent runs)"
 
-#: src/tfa_server.pas:1167
+#: src/tfa_server.pas:1240
 msgid "Tham số dòng lệnh thêm (tuỳ chọn)"
 msgstr "Extra command-line options (optional)"
 
-#: src/tfa_server.pas:1169
+#: src/tfa_server.pas:1242
 msgid "Bật lịch chạy"
 msgstr "Schedule enabled"
 
-#: src/tfa_server.pas:1174
+#: src/tfa_server.pas:1247
 msgid "(vùng dữ liệu)"
 msgstr "(data areas)"
 
-#: src/tfa_server.pas:1204
+#: src/tfa_server.pas:1277
 msgid "Không có thư mục này"
 msgstr "Folder not found"
 
-#: src/tfa_server.pas:1290 src/tfa_server.pas:1521
+#: src/tfa_server.pas:1363 src/tfa_server.pas:1654
 msgid "Mật khẩu cần ít nhất 8 ký tự."
 msgstr "Password must be at least 8 characters."
 
-#: src/tfa_server.pas:1292 src/tfa_server.pas:1523
+#: src/tfa_server.pas:1365 src/tfa_server.pas:1656
 msgid "Hai lần nhập không khớp."
 msgstr "The two entries do not match."
 
-#: src/tfa_server.pas:1322
+#: src/tfa_server.pas:1395
 msgid "Sai mật khẩu."
 msgstr "Wrong password."
 
-#: src/tfa_server.pas:1384
+#: src/tfa_server.pas:1458
 msgid "Yêu cầu không hợp lệ (hết phiên?) – tải lại trang."
 msgstr "Invalid request (session expired?) – reload the page."
 
-#: src/tfa_server.pas:1464
+#: src/tfa_server.pas:1539
 msgid "Cần đặt tên công việc."
 msgstr "Please enter a job name."
 
-#: src/tfa_server.pas:1466
+#: src/tfa_server.pas:1549
 msgid "Thư mục phải nằm trong vùng dữ liệu được phép."
 msgstr "The folder must be inside an allowed data area."
 
-#: src/tfa_server.pas:1468
+#: src/tfa_server.pas:1551 src/tfa_server.pas:1553
 msgid "Không tìm thấy thư mục: "
 msgstr "Folder not found: "
 
-#: src/tfa_server.pas:1519
+#: src/tfa_server.pas:1624
+msgid "Thư thử từ %s (bản máy chủ) – cấu hình email đã dùng được."
+msgstr "Test email from %s (server edition) – your email settings work."
+
+#: src/tfa_server.pas:1652
 msgid "Mật khẩu hiện tại không đúng."
 msgstr "Current password is incorrect."
 
-#: src/tfa_server.pas:1549
+#: src/tfa_server.pas:1682
 msgid "công việc quét"
 msgstr "scan jobs"
 
-#: src/tfa_server.pas:1550
+#: src/tfa_server.pas:1683
 msgid "rảnh"
 msgstr "idle"
 
-#: src/tfa_server.pas:1551
+#: src/tfa_server.pas:1684
 msgid "trạng thái"
 msgstr "status"
 
-#: src/tfa_server.pas:1551
+#: src/tfa_server.pas:1684
 msgid "%d chờ"
 msgstr "%d queued"
 
-#: src/tfa_server.pas:1552
+#: src/tfa_server.pas:1685
 msgid "giờ máy chủ"
 msgstr "server time"
 
-#: src/tfa_server.pas:1557
+#: src/tfa_server.pas:1690
 msgid "Đang chạy: "
 msgstr "Running: "
 
-#: src/tfa_server.pas:1558
+#: src/tfa_server.pas:1691
 msgid "Bắt đầu "
 msgstr "Started "
 
-#: src/tfa_server.pas:1559
+#: src/tfa_server.pas:1692
 msgid "Dừng công việc đang chạy?"
 msgstr "Stop the running job?"
 
-#: src/tfa_server.pas:1563 src/tfa_server.pas:1614 src/tfa_server.pas:1690
+#: src/tfa_server.pas:1696 src/tfa_server.pas:1747 src/tfa_server.pas:1823
 msgid "Chưa có công việc nào."
 msgstr "No jobs yet."
 
-#: src/tfa_server.pas:1563 src/tfa_server.pas:1593
+#: src/tfa_server.pas:1696 src/tfa_server.pas:1726
 msgid "Thêm công việc"
 msgstr "Add job"
 
-#: src/tfa_server.pas:1566 src/tfa_server.pas:1595
+#: src/tfa_server.pas:1699 src/tfa_server.pas:1728
 msgid "Lịch"
 msgstr "Schedule"
 
-#: src/tfa_server.pas:1567
+#: src/tfa_server.pas:1700
 msgid "Lần chạy gần nhất"
 msgstr "Last run"
 
-#: src/tfa_server.pas:1567
+#: src/tfa_server.pas:1700
 msgid "Lần tới"
 msgstr "Next run"
 
-#: src/tfa_server.pas:1575 src/tfa_server.pas:1608
+#: src/tfa_server.pas:1708 src/tfa_server.pas:1741
 msgid "lịch đang tắt"
 msgstr "schedule off"
 
-#: src/tfa_server.pas:1576
+#: src/tfa_server.pas:1709
 msgid "đang chờ"
 msgstr "queued"
 
-#: src/tfa_server.pas:1578
+#: src/tfa_server.pas:1711
 msgid "Chạy ngay"
 msgstr "Run now"
 
-#: src/tfa_server.pas:1593
+#: src/tfa_server.pas:1726
 msgid "Công việc quét"
 msgstr "Scan jobs"
 
-#: src/tfa_server.pas:1595
+#: src/tfa_server.pas:1728
 msgid "Giữ"
 msgstr "Keep"
 
-#: src/tfa_server.pas:1603
+#: src/tfa_server.pas:1736
 msgid "phân quyền"
 msgstr "permissions"
 
-#: src/tfa_server.pas:1604
+#: src/tfa_server.pas:1737
 msgid "bảo mật"
 msgstr "security"
 
-#: src/tfa_server.pas:1604
+#: src/tfa_server.pas:1737
 msgid " (sâu)"
 msgstr " (deep)"
 
-#: src/tfa_server.pas:1605
+#: src/tfa_server.pas:1738
 msgid "trùng lặp"
 msgstr "duplicates"
 
-#: src/tfa_server.pas:1606
+#: src/tfa_server.pas:1739
 msgid "file đang mở"
 msgstr "open files"
 
-#: src/tfa_server.pas:1607
+#: src/tfa_server.pas:1740
 msgid "(hồ sơ mặc định)"
 msgstr "(default profile)"
 
-#: src/tfa_server.pas:1610
+#: src/tfa_server.pas:1743
 msgid "@edit|Sửa"
 msgstr "Edit"
 
-#: src/tfa_server.pas:1610
+#: src/tfa_server.pas:1743
 msgid "Lịch sử"
 msgstr "History"
 
-#: src/tfa_server.pas:1611
+#: src/tfa_server.pas:1744
 msgid "Xoá công việc này? (báo cáo đã tạo vẫn giữ)"
 msgstr "Delete this job? (existing reports are kept)"
 
-#: src/tfa_server.pas:1662
+#: src/tfa_server.pas:1795
 msgid "Chưa có lần chạy nào."
 msgstr "No runs yet."
 
-#: src/tfa_server.pas:1665
+#: src/tfa_server.pas:1798
 msgid "Lần chạy"
 msgstr "Run"
 
-#: src/tfa_server.pas:1666
+#: src/tfa_server.pas:1799
 msgid "Thời gian"
 msgstr "Duration"
 
-#: src/tfa_server.pas:1682
+#: src/tfa_server.pas:1815
 msgid "Xem cả %d lần chạy"
 msgstr "View all %d runs"
 
-#: src/tfa_server.pas:1703
-msgid "Đã lưu."
-msgstr "Saved."
+#: src/tfa_server.pas:1838
+msgid "Đã gửi thư thử."
+msgstr "Test email sent."
 
-#: src/tfa_server.pas:1706
+#: src/tfa_server.pas:1840
 msgid "Ngôn ngữ"
 msgstr "Language"
 
-#: src/tfa_server.pas:1708
+#: src/tfa_server.pas:1842
 msgid "Đổi mật khẩu"
 msgstr "Change password"
 
-#: src/tfa_server.pas:1708
+#: src/tfa_server.pas:1842
 msgid "Mật khẩu hiện tại"
 msgstr "Current password"
 
-#: src/tfa_server.pas:1709
+#: src/tfa_server.pas:1843
 msgid "Mật khẩu mới"
 msgstr "New password"
 
-#: src/tfa_server.pas:1710
+#: src/tfa_server.pas:1844
 msgid "Nhập lại"
 msgstr "Confirm"
 
-#: src/tfa_server.pas:1712
+#: src/tfa_server.pas:1846
 msgid "Máy chủ"
 msgstr "Server"
 
-#: src/tfa_server.pas:1713
+#: src/tfa_server.pas:1847
 msgid "Phiên bản"
 msgstr "Version"
 
-#: src/tfa_server.pas:1714
+#: src/tfa_server.pas:1848
 msgid "Vùng dữ liệu (chỉ đọc)"
 msgstr "Data areas (read-only)"
 
-#: src/tfa_server.pas:1717 src/tfa_server.pas:1789
+#: src/tfa_server.pas:1851 src/tfa_server.pas:1923
 msgid "Cấu hình"
 msgstr "Configuration"
 
-#: src/tfa_server.pas:1718
+#: src/tfa_server.pas:1852
 msgid "Chạy từ"
 msgstr "Running since"
 
-#: src/tfa_server.pas:1719
+#: src/tfa_server.pas:1853
 msgid "Truy cập từ Internet: đặt sau reverse proxy HTTPS của NAS (Synology: Control Panel › Login Portal › Advanced › Reverse Proxy)."
 msgstr "Access from the Internet: put it behind the NAS HTTPS reverse proxy (Synology: Control Panel › Login Portal › Advanced › Reverse Proxy)."
 
-#: src/tfa_server.pas:1724
+#: src/tfa_server.pas:1858
 msgid "Không có trang này."
 msgstr "Page not found."
 
-#: src/tfa_server.pas:1724
+#: src/tfa_server.pas:1858
 msgid "Về Tổng quan"
 msgstr "Back to Overview"
 
-#: src/tfa_server.pas:1785
+#: src/tfa_server.pas:1919
 msgid "bản máy chủ"
 msgstr "server edition"
 
-#: src/tfa_server.pas:1786
+#: src/tfa_server.pas:1920
 msgid "Giao diện web"
 msgstr "Web interface"
 
-#: src/tfa_server.pas:1786
+#: src/tfa_server.pas:1920
 msgid "máy chủ"
 msgstr "server"
 
-#: src/tfa_server.pas:1787
+#: src/tfa_server.pas:1921
 msgid "Vùng dữ liệu"
 msgstr "Data areas"
 
-#: src/tfa_server.pas:1791
+#: src/tfa_server.pas:1925
 msgid "Chưa có mật khẩu – mở giao diện web để đặt (hoặc đặt biến TFA_PASSWORD)."
 msgstr "No password yet – open the web interface to set one (or set TFA_PASSWORD)."
 
-#: src/tfa_server.pas:1805
+#: src/tfa_server.pas:1939
 msgid "Lỗi máy chủ web: "
 msgstr "Web server error: "
 
@@ -10732,6 +11328,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 #~ msgid "Chạy quyền Admin"
 #~ msgstr "Run as administrator"
 
+#~ msgid "Chọn nhanh ổ đĩa trên máy"
+#~ msgstr "Quick-select a drive on this computer"
+
 #~ msgid "Excel – bảng ma trận có màu (*.xlsx)|*.xlsx|HTML – bảng ma trận (*.html)|*.html|"
 #~ msgstr "Excel – color-coded matrix (*.xlsx)|*.xlsx|HTML – matrix table (*.html)|*.html|"
 
@@ -10851,6 +11450,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 
 #~ msgid "đọc & ghi (Sửa, Toàn quyền)"
 #~ msgstr "read & write (Modify, Full control)"
+
+#~ msgid "Ổ đĩa"
+#~ msgstr "Drives"
 
 #~ msgid "• Mã quyền: R chỉ đọc · RW đọc & ghi · * khác quyền chuẩn (xem chi tiết) · ✕ bị từ chối."
 #~ msgstr "• Permission codes: R read-only · RW read & write · * non-standard permission (see details) · ✕ denied."

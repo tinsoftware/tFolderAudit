@@ -50,3 +50,13 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
   `pfOrgSchedule`, `--organize`), theo dõi thư mục (PRO `pfOrgWatch`, luồng nền chờ file ghi xong, khay hệ thống, khởi động
   cùng Windows `--tray`, `--organize-watch`); nhật ký `organize-log\*.csv` + hoàn tác (`--undo-organize`). Công cụ xếp lại:
   Tạo thư mục · Sao chép & di chuyển · Sắp xếp theo quy tắc · So sánh thư mục.
+- **7f** (xong): **Quét nhiều nguồn** (PRO `pfMultiSource`, `src/tfa_sources.pas`): bộ nguồn lưu ở `sources.ini`, quét gộp
+  MỘT cây (gốc ảo = tên bộ, mỗi nguồn một nhánh cấp 1), mọi thẻ xem cả bộ; báo cáo tổng + mỗi nguồn một báo cáo (nguồn tự thành
+  nhóm dữ liệu khi hồ sơ chưa có); nguồn không mở được vẫn quét phần còn lại và ghi chú; xu hướng / so sánh theo tên bộ.
+  **Email & cảnh báo ngưỡng** (PRO `pfEmail`, `src/tfa_mail.pas`, `tfa_alerts.pas`, `tfa_mailform.pas`): SMTP qua curl (Windows
+  `System32\curl.exe`, dự phòng PowerShell), mật khẩu DPAPI máy (Windows) / làm rối (Linux), 4 mẫu M365 / Gmail / Zoho / Yahoo;
+  4 loại cảnh báo: ổ sắp đầy (% hoặc dự báo đầy ≤ N ngày), tăng đột biến (% hoặc GB, cả bộ và từng nguồn), nhóm dữ liệu vượt
+  hạn mức, dấu hiệu mã độc tống tiền (KHẨN); thư: cảnh báo đầu thư + báo cáo đính kèm (quá lớn thì chỉ ghi đường dẫn). Mỗi lịch
+  tự chọn Luôn gửi · Chỉ khi có cảnh báo · Không gửi: Xuất báo cáo › Lịch quét & gửi báo cáo (Task Scheduler), bản máy chủ
+  theo từng công việc. Dòng lệnh `--sources`, `--scan "a|b" --set-name`, `--alerts`, `--mail`, `--mail-to`, `--mail-test`.
+  Gửi qua Microsoft Graph (không cần mật khẩu SMTP) làm cùng 7g khi đã kết nối M365.

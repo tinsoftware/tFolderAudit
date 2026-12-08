@@ -23,13 +23,14 @@ implementation
 
 uses
   Classes, SysUtils, IniFiles, DateUtils, StrUtils, Math, SyncObjs, Process, fphttpserver, httpdefs, sha1, hmac,
-  tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles;
+  tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro;
 
 type
   TJob = record
     Id, Name, Path, Profile, Schedule, Extra: string;
     Html, Pdf, Csv, SecOn, SecDeep, Dup, Perm, OpenF, Enabled: Boolean;
     Keep: Integer;
+    Mail: Integer;      // gửi email sau khi chạy: 0 không · 1 luôn gửi báo cáo · 2 chỉ khi có cảnh báo (PRO)
     Created, LastRun, LastEnd: TDateTime;
     LastCode: Integer;
     LastDir: string;
@@ -390,6 +391,7 @@ begin
         ini.WriteBool(sec, 'OpenFiles', OpenF);
         ini.WriteBool(sec, 'Enabled', Enabled);
         ini.WriteInteger(sec, 'Keep', Keep);
+        ini.WriteInteger(sec, 'Mail', Mail);
         ini.WriteFloat(sec, 'Created', Created);
       end;
     ini.UpdateFile;
@@ -461,6 +463,7 @@ begin
       j.OpenF := ini.ReadBool(sec, 'OpenFiles', False);
       j.Enabled := ini.ReadBool(sec, 'Enabled', True);
       j.Keep := ini.ReadInteger(sec, 'Keep', 30);
+      j.Mail := EnsureRange(ini.ReadInteger(sec, 'Mail', 0), 0, 2);
       j.Created := ini.ReadFloat(sec, 'Created', Now);
       j.LastRun := st.ReadFloat(j.Id, 'LastRun', 0);
       j.LastEnd := st.ReadFloat(j.Id, 'LastEnd', 0);
@@ -720,6 +723,16 @@ begin
     begin
       Arg('--html');
       Arg(dir + 'report.html');
+    end;
+    if IsMultiSource(j.Path) then
+    begin
+      Arg('--set-name');
+      Arg(j.Name);
+    end;
+    if j.Mail > 0 then
+    begin
+      Arg('--mail');
+      if j.Mail = 2 then Arg('alert') else Arg('always');
     end;
     if Trim(j.Extra) <> '' then
     begin
@@ -1070,6 +1083,8 @@ var
   ini: TIniFile;
   fs: TFileStream;
   a: TStringArray;
+  mc: TMailCfg;
+  ac: TAlertCfg;
 
   function F(const N: string): string;
   begin
@@ -1093,6 +1108,59 @@ var
       '<form method="post" action="/login"><label>' + H(_('Mật khẩu quản trị')) +
       '</label><input type="password" name="password" autofocus required>' +
       '<p><button class="btn pr">' + H(_('Đăng nhập')) + '</button></p></form></div>', ''));
+  end;
+
+  { Cài đặt › Email & cảnh báo (PRO) – dùng chung mail.ini với dòng lệnh }
+  function MailForm: string;
+  var
+    c: TMailCfg;
+    al: TAlertCfg;
+    q: Integer;
+
+    function Inp(const N, Cap, V: string; const Typ: string = 'text'; const Ph: string = ''): string;
+    begin
+      Result := '<div><label>' + H(Cap) + '</label><input type="' + Typ + '" name="' + N + '" value="' + H(V) + '"' +
+        IfThen(Ph <> '', ' placeholder="' + H(Ph) + '"') + '></div>';
+    end;
+
+    function Ck(const N, Cap: string; V: Boolean): string;
+    begin
+      Result := '<label><input type="checkbox" name="' + N + '" value="1"' + IfThen(V, ' checked') + '> ' + H(Cap) + '</label>';
+    end;
+
+  begin
+    c := LoadMailCfg;
+    al := LoadAlertCfg;
+    Result := '<form method="post" action="/settings/mail" class="card" id="mail"><input type="hidden" name="csrf" value="' + csrf + '">' +
+      '<h2>' + H(_('Email & cảnh báo')) + ' <span class="note">PRO</span></h2>' +
+      '<p class="note">' + H(_('Gửi báo cáo / cảnh báo sau mỗi lần chạy theo lựa chọn của từng công việc. Biến môi trường TFA_SMTP_* ghi đè các ô này.')) + '</p>' +
+      '<div class="row">' + Inp('host', _('Máy chủ SMTP'), c.Host, 'text', 'smtp.office365.com') +
+      Inp('port', _('Cổng'), IntToStr(c.Port), 'number') +
+      '<div><label>' + H(_('Bảo mật')) + '</label><select name="security">';
+    for q := 0 to 2 do
+      Result := Result + '<option value="' + IntToStr(q) + '"' + IfThen(c.Security = q, ' selected') + '>' + H(MailSecName(q)) + '</option>';
+    Result := Result + '</select></div></div><div class="row">' + Inp('user', _('Tài khoản'), c.User) +
+      '<div><label>' + H(_('Mật khẩu / mật khẩu ứng dụng')) + '</label><input type="password" name="pass" placeholder="' +
+      H(IfThen(c.Pass <> '', _('đã lưu – để trống nếu không đổi'), '')) + '"></div></div>' +
+      '<div class="chk">' + Ck('clearpass', _('Xoá mật khẩu đã lưu'), False) + '</div>' +
+      '<div class="row">' + Inp('from', _('Địa chỉ gửi'), c.From, 'email') + Inp('fromname', _('Tên người gửi'), c.FromName, 'text', AppName) + '</div>' +
+      '<div class="row">' + Inp('to', _('Người nhận (ngăn cách ;)'), c.ToList) + Inp('prefix', _('Tiền tố tiêu đề'), c.Prefix) +
+      Inp('maxmb', _('Đính kèm tối đa (MB)'), IntToStr(c.MaxAttachMB), 'number') + '</div>' +
+      '<h2 style="margin-top:18px">' + H(_('Ngưỡng cảnh báo')) + '</h2>' +
+      '<div class="chk">' + Ck('a_disk', _('Ổ đĩa sắp đầy'), al.DiskOn) + '</div><div class="row">' +
+      Inp('a_diskpct', _('Đã dùng ≥ (%)'), IntToStr(al.DiskPct), 'number') +
+      Inp('a_fulldays', _('Dự báo đầy trong ≤ (ngày, 0 = tắt)'), IntToStr(al.FullDays), 'number') + '</div>' +
+      '<div class="chk">' + Ck('a_grow', _('Tăng đột biến so với lần quét trước'), al.GrowOn) + '</div><div class="row">' +
+      Inp('a_growpct', _('Tăng ≥ (%)'), IntToStr(al.GrowPct), 'number') + Inp('a_growmin', _('và ít nhất (MB)'), IntToStr(al.GrowMinMB), 'number') +
+      Inp('a_growgb', _('hoặc tăng ≥ (GB)'), IntToStr(al.GrowGB), 'number') + '</div>' +
+      '<div class="chk">' + Ck('a_quota', _('Nhóm dữ liệu / thư mục vượt hạn mức'), al.QuotaOn) + '</div>' +
+      '<label>' + H(_('Hạn mức (mỗi dòng: tên nhóm dữ liệu hoặc thư mục = dung lượng)')) + '</label>' +
+      '<textarea name="a_quotas" rows="3" style="width:100%" placeholder="' + H('Kế toán = 500 GB' + #10 + 'Du an6 = 2 TB') + '">' + {noi18n}
+      H(StringReplace(al.Quotas, ';', #10, [rfReplaceAll])) + '</textarea><div class="row">' +
+      Inp('a_quotawarn', _('Báo trước khi chạm (%)'), IntToStr(al.QuotaWarnPct), 'number') + '</div>' +
+      '<div class="chk">' + Ck('a_ransom', _('Dấu hiệu mã độc tống tiền (gửi ngay, đánh dấu KHẨN)'), al.RansomOn) + '</div>' +
+      '<p><button class="btn pr">' + H(_('Lưu')) + '</button> <button class="btn" formaction="/settings/mailtest">' +
+      H(_('Lưu & gửi thư thử')) + '</button></p></form>';
   end;
 
   procedure SetupPage(const Err: string);
@@ -1146,7 +1214,8 @@ var
       '<input type="hidden" name="id" value="' + H(J.Id) + '">' +
       '<div class="row"><div><label>' + H(_('Tên công việc')) + '</label><input type="text" name="name" required value="' +
       H(J.Name) + '"></div><div><label>' + H(_('Hồ sơ báo cáo')) + '</label><select name="profile">' + opts + '</select></div></div>' +
-      '<label>' + H(_('Thư mục cần quét')) + '</label><div class="row"><div style="flex:4 1 300px"><input type="text" id="path" name="path" required value="' +
+      '<label>' + H(_('Thư mục cần quét')) + ' <span class="note">' + H(_('nhiều nguồn (PRO): ngăn cách bằng |')) +
+      '</span></label><div class="row"><div style="flex:4 1 300px"><input type="text" id="path" name="path" required value="' +
       H(J.Path) + '"></div><div style="flex:0 0 auto"><button type="button" class="btn" onclick="pick(document.getElementById(''path'').value)">' +
       H(_('Chọn…')) + '</button></div></div><div id="pick"></div>' +
       IfThen(roots <> '', '<p class="note">' + H(_('Vùng dữ liệu được phép: ')) + H(roots) + '</p>') +
@@ -1154,6 +1223,10 @@ var
       Chk('html', _('Dung lượng HTML'), J.Html) + Chk('pdf', 'PDF', J.Pdf) + Chk('csv', 'CSV', J.Csv) +
       Chk('perm', _('kèm phân quyền'), J.Perm) + Chk('sec', _('Bảo mật'), J.SecOn) + Chk('secdeep', _('Bảo mật – kiểm tra sâu'), J.SecDeep) +
       Chk('dup', _('File trùng lặp'), J.Dup) + Chk('openf', _('File đang mở'), J.OpenF) + '</div>' +
+      '<label>' + H(_('Gửi email sau khi chạy')) + ' <span class="note">PRO</span></label><select name="mail">' +
+      Opt('0', MailModeName(mmNever), IntToStr(J.Mail)) + Opt('1', MailModeName(mmAlways), IntToStr(J.Mail)) +
+      Opt('2', MailModeName(mmAlert), IntToStr(J.Mail)) + '</select>' +
+      '<p class="note">' + H(_('Máy chủ SMTP, người nhận & ngưỡng cảnh báo: Cài đặt › Email & cảnh báo.')) + '</p>' +
       '<div class="row"><div><label>' + H(_('Lịch chạy')) + '</label><select name="kind">' +
       Opt('', _('Thủ công (bấm Chạy ngay)'), kind) + Opt('hourly', _('Mỗi giờ'), kind) + Opt('daily', _('Hằng ngày'), kind) +
       Opt('weekly', _('Hằng tuần'), kind) + Opt('monthly', _('Hằng tháng'), kind) + '</select></div>' +
@@ -1377,7 +1450,8 @@ begin
       Exit;
     end;
     // ----- thao tác (POST) -----
-    if (path = '/run') or (path = '/stop') or (path = '/job/delete') or (path = '/job/save') or (path = '/settings/save') then
+    if (path = '/run') or (path = '/stop') or (path = '/job/delete') or (path = '/job/save') or (path = '/settings/save') or
+      (path = '/settings/mail') or (path = '/settings/mailtest') then
     begin
       if not PostOk then
       begin
@@ -1439,6 +1513,7 @@ begin
         j.OpenF := F('openf') = '1';
         j.Enabled := F('enabled') = '1';
         j.Keep := EnsureRange(StrToIntDef(F('keep'), 30), 1, 1000);
+        j.Mail := EnsureRange(StrToIntDef(F('mail'), 0), 0, 2);
         j.Extra := Trim(F('extra'));
         s := F('kind');
         if s = 'hourly' then
@@ -1462,9 +1537,19 @@ begin
         msg := '';
         if j.Name = '' then
           msg := _('Cần đặt tên công việc.')
-        else if not PathAllowed(j.Path) then
-          msg := _('Thư mục phải nằm trong vùng dữ liệu được phép.')
-        else if not DirectoryExists(j.Path) then
+        else if IsMultiSource(j.Path) and not ProAllowed(pfMultiSource) then
+          msg := _('Quét nhiều nguồn là tính năng PRO.')
+        else if (j.Mail > 0) and not ProAllowed(pfEmail) then
+          msg := _('Gửi email & cảnh báo theo ngưỡng là tính năng PRO.')
+        else
+          for s in SplitSources(j.Path) do
+            if msg <> '' then
+              Break
+            else if not PathAllowed(s) then
+              msg := _('Thư mục phải nằm trong vùng dữ liệu được phép.')
+            else if not DirectoryExists(s) then
+              msg := _('Không tìm thấy thư mục: ') + s;
+        if (msg = '') and (Length(SplitSources(j.Path)) = 0) then
           msg := _('Không tìm thấy thư mục: ') + j.Path;
         if msg <> '' then
         begin
@@ -1498,6 +1583,54 @@ begin
           Lock.Release;
         end;
         Redirect(AResponse, '/jobs');
+      end
+      else if (path = '/settings/mail') or (path = '/settings/mailtest') then
+      begin
+        mc := LoadMailCfg;
+        mc.Host := Trim(F('host'));
+        mc.Port := EnsureRange(StrToIntDef(F('port'), 587), 1, 65535);
+        mc.Security := EnsureRange(StrToIntDef(F('security'), 1), 0, 2);
+        mc.User := Trim(F('user'));
+        if F('pass') <> '' then
+          mc.Pass := F('pass');
+        if F('clearpass') = '1' then
+          mc.Pass := '';
+        mc.From := Trim(F('from'));
+        mc.FromName := Trim(F('fromname'));
+        mc.ToList := Trim(F('to'));
+        mc.Prefix := Trim(F('prefix'));
+        mc.MaxAttachMB := EnsureRange(StrToIntDef(F('maxmb'), 15), 0, 100);
+        ac := LoadAlertCfg;
+        ac.DiskOn := F('a_disk') = '1';
+        ac.DiskPct := EnsureRange(StrToIntDef(F('a_diskpct'), 90), 1, 100);
+        ac.FullDays := EnsureRange(StrToIntDef(F('a_fulldays'), 30), 0, 3650);
+        ac.GrowOn := F('a_grow') = '1';
+        ac.GrowPct := EnsureRange(StrToIntDef(F('a_growpct'), 20), 0, 10000);
+        ac.GrowGB := EnsureRange(StrToIntDef(F('a_growgb'), 50), 0, 1000000);
+        ac.GrowMinMB := EnsureRange(StrToIntDef(F('a_growmin'), 100), 0, 10000000);
+        ac.QuotaOn := F('a_quota') = '1';
+        ac.Quotas := StringReplace(StringReplace(Trim(F('a_quotas')), #13, '', [rfReplaceAll]), #10, '; ', [rfReplaceAll]);
+        ac.QuotaWarnPct := EnsureRange(StrToIntDef(F('a_quotawarn'), 90), 1, 100);
+        ac.RansomOn := F('a_ransom') = '1';
+        msg := '';
+        ParseQuotas(ac.Quotas, s);
+        if s <> '' then
+          msg := _('Hạn mức không hiểu: ') + s;
+        if msg = '' then
+        begin
+          SaveMailCfg(mc);
+          SaveAlertCfg(ac);
+          if path = '/settings/mailtest' then
+            if not SendMail(mc, _('Thư thử'), Format(_('Thư thử từ %s (bản máy chủ) – cấu hình email đã dùng được.'),
+              [AppName + ' ' + AppVersion]), '', [], s) then
+              msg := _('Không gửi được email: ') + s;
+        end;
+        if msg <> '' then
+          Redirect(AResponse, '/settings?err=' + UrlEnc(msg) + '#mail')
+        else if path = '/settings/mailtest' then
+          Redirect(AResponse, '/settings?mailok=1#mail')
+        else
+          Redirect(AResponse, '/settings?ok=1#mail');
       end
       else if path = '/settings/save' then
       begin
@@ -1702,13 +1835,14 @@ begin
       body := '<h1>' + H(_('Cài đặt')) + '</h1>' +
         IfThen(Q('ok') = '1', '<div class="msg">' + H(_('Đã lưu.')) + '</div>') +
         IfThen(Q('err') <> '', '<div class="err">' + H(Q('err')) + '</div>') +
+        IfThen(Q('mailok') = '1', '<div class="msg">' + H(_('Đã gửi thư thử.')) + '</div>') +
         '<form method="post" action="/settings/save" class="card"><input type="hidden" name="csrf" value="' + csrf + '">' +
         '<h2>' + H(_('Ngôn ngữ')) + '</h2><select name="lang"><option value="vi"' + IfThen(CurLang = 'vi', ' selected') +
         '>Tiếng Việt</option><option value="en"' + IfThen(CurLang = 'en', ' selected') + '>English</option></select>' + {noi18n}
         '<h2 style="margin-top:18px">' + H(_('Đổi mật khẩu')) + '</h2><div class="row"><div><label>' + H(_('Mật khẩu hiện tại')) +
         '</label><input type="password" name="old"></div><div><label>' + H(_('Mật khẩu mới')) +
         '</label><input type="password" name="p1"></div><div><label>' + H(_('Nhập lại')) + '</label><input type="password" name="p2"></div></div>' +
-        '<p><button class="btn pr">' + H(_('Lưu')) + '</button></p></form>' +
+        '<p><button class="btn pr">' + H(_('Lưu')) + '</button></p></form>' + MailForm +
         '<div class="card"><h2>' + H(_('Máy chủ')) + '</h2><table><tbody>' +
         '<tr><th>' + H(_('Phiên bản')) + '</th><td>' + AppName + ' ' + AppVersion + '</td></tr>' +
         '<tr><th>' + H(_('Vùng dữ liệu (chỉ đọc)')) + '</th><td>' + IfThen(s <> '', '<ul style="margin:0;padding-left:18px">' + s + '</ul>',

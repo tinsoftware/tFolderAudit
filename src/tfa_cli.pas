@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or HasFlag('--mail-test') or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -341,6 +341,13 @@ begin
   Say(_('  --owners            thêm mục "Dung lượng theo chủ sở hữu" (đọc chủ sở hữu từng file – chậm)'));
   Say(_('  --no-trend          bỏ mục "Xu hướng dung lượng" (mặc định theo hồ sơ)'));
   Say(_('  --manifest          xuất kèm danh mục SHA-256 (<tên>_sha256.csv + <tên>.sha256) – đọc nội dung từng file, chậm · PRO'));
+  Say(_('  --sources <bộ nguồn>  quét nhiều nguồn đã lưu (nút Nguồn quét ▾ › Bộ nguồn quét…) thành một cây – thay cho --scan · PRO;'));
+  Say(_('                      hoặc --scan "<nguồn 1>|<nguồn 2>|…" [--set-name <tên>]. Mặc định: báo cáo tổng + mỗi nguồn một báo cáo'));
+  Say(_('                      (--split none = chỉ báo cáo tổng)'));
+  Say(_('  --alerts            kiểm tra ngưỡng cảnh báo (ổ sắp đầy, tăng đột biến, vượt hạn mức, mã độc tống tiền) · PRO'));
+  Say(_('  --mail [always|alert|never]  gửi email sau khi quét (mặc định always; alert = chỉ khi có cảnh báo), đính kèm báo cáo;'));
+  Say(_('                      --mail-to <địa chỉ;…> thay người nhận · cấu hình SMTP & ngưỡng: Cài đặt › Email & cảnh báo · PRO'));
+  Say(_('  --mail-test [--mail-to <địa chỉ>]  gửi thư thử theo cấu hình SMTP đã lưu'));
   Say(_('  --compare-dirs <A> --against <B>  so sánh hai thư mục (tên + dung lượng + ngày sửa) – chỉ đọc; kèm --content'));
   Say(_('                      (so nội dung từng byte · PRO), --acl (so quyền NTFS · PRO), --list-same, --cmp-csv <file>,'));
   Say(_('                      --cmp-html <file>. --against là file danh mục (.csv / .sha256) = kiểm tra theo danh mục'));
@@ -1147,6 +1154,13 @@ var
   fsDot: TFormatSettings;
   lastTick: QWord;
   st: TAppSettings;
+  srcSet, msubj, mtext, mhtml: string;
+  srcs: TSourceSet;
+  srcList, att: TStringArray;
+  isMulti, doMail, doAlerts: Boolean;
+  mailMode: TMailMode;
+  mc: TMailCfg;
+  alerts: TAlertArray;
 begin
   Result := 0;
   {$IF DEFINED(WINDOWS) AND NOT DEFINED(TFA_CONSOLE)}
@@ -1242,6 +1256,19 @@ begin
     Say(_('Không kiểm tra được bản mới: ') + upd.Error);
     Exit(1);
   end;
+  if HasFlag('--mail-test') and not HasFlag('--help') then
+  begin
+    mc := LoadMailCfg;
+    ArgSet('--mail-to', mc.ToList);
+    if not SendMail(mc, _('Thư thử'), Format(_('Thư thử từ %s trên máy %s – cấu hình email đã dùng được.'),
+      [AppName + ' ' + AppVersion, MachineName]), '', [], v) then
+    begin
+      Say(_('Không gửi được email: ') + v);
+      Exit(1);
+    end;
+    Say(_('Đã gửi thư thử tới ') + mc.ToList);
+    Exit(0);
+  end;
   profiles := TProfileList.Create;
   try
     profiles.LoadAll;
@@ -1269,6 +1296,23 @@ begin
       ArgValue('--data', outCsv);
       Exit(RunServer(v, outHtml, outCsv));
     end;
+    srcSet := '';
+    if ArgValue('--sources', srcSet) and not HasFlag('--help') then
+    begin
+      if not LoadSourceSet(srcSet, srcs) then
+      begin
+        Say(_('Lỗi: không có bộ nguồn quét tên ') + srcSet + ' (' + SourcesFile + ')');
+        Exit(2);
+      end;
+      if Length(srcs.Paths) = 0 then
+      begin
+        Say(_('Lỗi: bộ nguồn quét chưa có nguồn nào: ') + srcSet);
+        Exit(2);
+      end;
+      path := JoinSources(srcs.Paths);
+      srcSet := srcs.Name;
+    end
+    else
     if not ArgValue('--scan', path) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') then
     begin
       Usage;
@@ -1297,8 +1341,44 @@ begin
         Exit(2);
       end;
     end;
+    doMail := HasFlag('--mail');
+    mailMode := mmNever;
+    if doMail then
+    begin
+      ArgValue('--mail', v);
+      if Copy(v, 1, 2) = '--' then
+        v := '';
+      if not MailModeFromText(v, mailMode) then
+      begin
+        Say(_('Lỗi: --mail phải là always, alert hoặc never'));
+        Exit(2);
+      end;
+    end;
+    doAlerts := HasFlag('--alerts') or (mailMode <> mmNever);
+    if (doAlerts or (mailMode <> mmNever)) and not ProAllowed(pfEmail) then
+    begin
+      Say(_('Gửi email & cảnh báo theo ngưỡng là tính năng PRO.'));
+      Exit(2);
+    end;
+    if mailMode <> mmNever then
+    begin
+      mc := LoadMailCfg;
+      ArgSet('--mail-to', mc.ToList);
+      v := MailCfgProblem(mc);
+      if v <> '' then
+      begin
+        Say(_('Lỗi: cấu hình email chưa đủ – ') + v);
+        Exit(2);
+      end;
+    end;
+    isMulti := (srcSet <> '') or IsMultiSource(path);
+    if isMulti and not ProAllowed(pfMultiSource) then
+    begin
+      Say(_('Quét nhiều nguồn là tính năng PRO.'));
+      Exit(2);
+    end;
     if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') and (secHtml = '') and
-      (secCsv = '') and (openCsv = '') and (treeTxt = '') and (findQ = '') then
+      (secCsv = '') and (openCsv = '') and (treeTxt = '') and (findQ = '') and not doAlerts then
     begin
       Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --tree-txt, --find, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv'));
       Exit(2);
@@ -1380,9 +1460,43 @@ begin
     ArgSet('--exclude', opt.Excludes);
     if IsElevated then
       EnableBackupPrivilege;
-    path := NormalizeScanPath(path);
-    Say(_('Đang quét ') + path + ' …');
-    job := TScanJob.Create(path, opt);
+    if isMulti then
+    begin
+      srcList := SplitSources(path);
+      if srcSet = '' then
+        if not ArgValue('--set-name', srcSet) or (Trim(srcSet) = '') then
+          srcSet := _('Nhiều nguồn');
+      path := srcSet;
+      Say(Format(_('Đang quét bộ nguồn "%s" (%d nguồn):'), [srcSet, Length(srcList)]));
+      for i := 0 to High(srcList) do
+        Say('  ' + srcList[i]);
+      job := TScanJob.CreateMulti(srcSet, srcList, opt);
+      // báo cáo: mỗi nguồn là một nhóm dữ liệu (khi hồ sơ chưa có) – báo cáo tổng + từng nguồn
+      if not p.SecUnits or (Trim(p.Units) = '') or (Trim(p.Units) = '*') then
+      begin
+        // chỉ các nguồn mở được (nguồn thiếu không có báo cáo riêng – đã ghi trong báo cáo tổng)
+        srcList := nil;
+        for i := 0 to job.Root.DirCount - 1 do
+          if DirectoryExists(job.Root.Dirs[i].Name) then
+          begin
+            SetLength(srcList, Length(srcList) + 1);
+            srcList[High(srcList)] := job.Root.Dirs[i].Name;
+          end;
+        p.Units := SourcesUnitSpec(srcList);
+        p.SecUnits := True;
+        if not ArgValue('--split', v) and (Length(srcList) > 1) then
+        begin
+          p.SplitBy := SPLIT_UNIT;
+          p.SplitSummary := True;
+        end;
+      end;
+    end
+    else
+    begin
+      path := NormalizeScanPath(path);
+      Say(_('Đang quét ') + path + ' …');
+      job := TScanJob.Create(path, opt);
+    end;
     try
       job.Start;
       lastTick := GetTickCount64;
@@ -1397,7 +1511,18 @@ begin
         end;
       end;
       root := job.Root;
-      if (dfError in root.Flags) and (root.DirCount = 0) and (root.FileCount = 0) then
+      if root.IsVirtual then
+      begin
+        for i := 0 to root.DirCount - 1 do
+          if dfError in root.Dirs[i].Flags then
+            Say(_('Cảnh báo: không đọc được nguồn ') + root.Dirs[i].Name + ' (' + ErrorText(root.Dirs[i].ErrorCode) + ')');
+        if dfError in root.Flags then
+        begin
+          Say(_('Lỗi: không đọc được nguồn nào của bộ ') + path);
+          Exit(1);
+        end;
+      end
+      else if (dfError in root.Flags) and (root.DirCount = 0) and (root.FileCount = 0) then
       begin
         Say(_('Lỗi: không đọc được ') + path + ' (' + ErrorText(root.ErrorCode) + ')');
         Exit(1);
@@ -1524,6 +1649,54 @@ begin
               DumpExceptionBackTrace(Output);
             Result := 1;
           end;
+        end;
+        // cảnh báo theo ngưỡng + email (trước khi lưu ảnh chụp lần này: so với lần trước)
+        if doAlerts then
+        begin
+          alerts := EvaluateAlerts(root, unitRows, LoadAlertCfg, info.ScanEnd, FindPrevSnapshot(root.FullPath, info.ScanEnd));
+          if Length(alerts) = 0 then
+            Say(_('Cảnh báo: không có mục nào vượt ngưỡng.'))
+          else
+          begin
+            Say(Format(_('Cảnh báo (%d):'), [Length(alerts)]));
+            Say(TrimRight(AlertsText(alerts)));
+          end;
+          if (mailMode = mmAlways) or ((mailMode = mmAlert) and (Length(alerts) > 0)) then
+          begin
+            SetLength(att, 0);
+            for i := 0 to done.Count - 1 do
+              if FileExists(done[i]) then
+              begin
+                SetLength(att, Length(att) + 1);
+                att[High(att)] := done[i];
+              end;
+            if treeTxt <> '' then
+              treeTxt := ExpandOutName(treeTxt, path);
+            for k := 0 to 2 do
+            begin
+              case k of
+                0: v := secHtml;
+                1: v := dupHtml;
+              else
+                v := treeTxt;
+              end;
+              if (v <> '') and FileExists(v) then
+              begin
+                SetLength(att, Length(att) + 1);
+                att[High(att)] := v;
+              end;
+            end;
+            ComposeScanMail(path, root, info.ScanEnd, info.ScanMs, alerts, att, msubj, mtext, mhtml);
+            if SendMail(mc, msubj, mtext, mhtml, att, v) then
+              Say(_('Đã gửi email tới ') + mc.ToList)
+            else
+            begin
+              Say(_('Không gửi được email: ') + v);
+              Result := 1;
+            end;
+          end
+          else if mailMode = mmAlert then
+            Say(_('Không có cảnh báo – không gửi email.'));
         end;
         if not HasFlag('--no-history') and not info.Partial then
           SaveSnapshot(root, unitRows, info.ScanEnd);

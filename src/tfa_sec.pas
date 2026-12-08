@@ -670,7 +670,9 @@ begin
     why := BadName(nm);
     if why <> '' then
       R.Add(SC_NAME, slLow, cr, True, N.Dirs[i].TotalFiles, N.Dirs[i].TotalSize, why);
-    if not dirLong then
+    if N.Virtual then   // quét nhiều nguồn: nhánh cấp 1 mang đường dẫn đầy đủ của nguồn
+      Walk(N.Dirs[i], cr, ExcludeTrailingPathDelimiter(nm), UniLen(ExcludeTrailingPathDelimiter(nm)))
+    else if not dirLong then
       Walk(N.Dirs[i], cr, IncludeTrailingPathDelimiter(Full) + nm, FullLen + 1 + UniLen(nm));
   end;
 end;
@@ -793,7 +795,10 @@ var
               N.Files[i].Attr, False);
     for i := 0 to N.DirCount - 1 do
       if not (dfReparse in N.Dirs[i].Flags) then
-        Walk(N.Dirs[i], IncludeTrailingPathDelimiter(Full) + N.Dirs[i].Name, JoinRel(Rel, N.Dirs[i].Name));
+        if N.Virtual then
+          Walk(N.Dirs[i], ExcludeTrailingPathDelimiter(N.Dirs[i].Name), JoinRel(Rel, N.Dirs[i].Name))
+        else
+          Walk(N.Dirs[i], IncludeTrailingPathDelimiter(Full) + N.Dirs[i].Name, JoinRel(Rel, N.Dirs[i].Name));
   end;
 
 begin

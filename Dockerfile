@@ -13,7 +13,7 @@ COPY tfacli.lpr ./
 RUN mkdir -p lib/cli bin && fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr && strip bin/tfacli
 
 FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tzdata acl attr && rm -rf /var/lib/apt/lists/* \
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tzdata acl attr curl && rm -rf /var/lib/apt/lists/* \
  && mkdir -p /data /reports /config
 COPY --from=build /src/bin/tfacli /usr/local/bin/tfolderaudit
 ENV TFA_CONFIG=/config TFA_REPORTS=/reports TFA_DATA=/data TFA_PORT=8080 TZ=Asia/Ho_Chi_Minh

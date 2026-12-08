@@ -470,6 +470,23 @@ jobs:
           ./bin/tFolderAudit-cli.exe --lang en --undo-organize $log
           if ($LASTEXITCODE -ne 0 -or -not (Test-Path out/oS/a.pdf) -or -not (Test-Path out/oS/sub/b.jpg) -or (Test-Path out/oS/Documents)) { throw '--undo-organize không trả lại đúng' }
           ./bin/tFolderAudit-cli.exe --organize khong-co-bo-nay ; if ($LASTEXITCODE -ne 2) { throw 'bộ quy tắc không có phải trả mã 2' }
+          # GĐ7f: quét nhiều nguồn (báo cáo tổng + mỗi nguồn), bộ nguồn đã lưu, cảnh báo ngưỡng, email ghi ra .eml
+          New-Item -ItemType Directory -Force out/msA/x, out/msB/y, out/ms/cfg, out/ms/drop | Out-Null
+          Set-Content out/msA/x/a.txt 'a'; Set-Content out/msB/y/b.txt 'b'; Set-Content out/msB/y/HOW_TO_DECRYPT.txt 'r'
+          $A = (Resolve-Path out/msA).Path; $Bs = (Resolve-Path out/msB).Path
+          $o = ./bin/tFolderAudit-cli.exe --lang en --scan "$A|$Bs|C:\khong-co-nguon" --set-name Bo1 --html out/ms/r.html --no-history
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path out/ms/r_msA.html) -or -not (Test-Path out/ms/r_msB.html) -or (($o -join "`n") -notmatch 'cannot read source')) { throw "quét nhiều nguồn sai`n$o" }
+          Set-Content out/ms/cfg/sources.ini "[set:Bo2]`npaths=$A|$Bs" -Encoding UTF8
+          Set-Content out/ms/cfg/mail.ini "[alerts]`nquota=1`nquotas=msA = 1 B`nransom=1" -Encoding UTF8
+          $env:TFA_CONFIG = (Resolve-Path out/ms/cfg).Path; $env:TFA_MAIL_DROP = (Resolve-Path out/ms/drop).Path
+          $env:TFA_SMTP_HOST = 'smtp.example.com'; $env:TFA_SMTP_FROM = 'a@example.com'; $env:TFA_SMTP_TO = 'b@example.com'
+          $o = ./bin/tFolderAudit-cli.exe --lang en --sources Bo2 --html out/ms/s.html --split none --mail alert --no-history
+          $o
+          if ($LASTEXITCODE -ne 0 -or (($o -join "`n") -notmatch 'ransomware') -or (($o -join "`n") -notmatch 'exceeds its quota')) { throw 'cảnh báo ngưỡng sai' }
+          $eml = Get-ChildItem out/ms/drop/*.eml | Select-Object -First 1
+          if (-not $eml -or -not (Select-String -Path $eml.FullName -Pattern 'Content-Disposition: attachment' -Quiet)) { throw 'email (.eml) sai' }
+          ./bin/tFolderAudit-cli.exe --sources khong-co-bo --html out/ms/z.html ; if ($LASTEXITCODE -ne 2) { throw '--sources bộ không có phải trả mã 2' }
+          Remove-Item Env:TFA_CONFIG, Env:TFA_MAIL_DROP, Env:TFA_SMTP_HOST, Env:TFA_SMTP_FROM, Env:TFA_SMTP_TO
           $global:LASTEXITCODE = 0
           # sai tham số → mã 2
           ./bin/tFolderAudit-cli.exe --scan C:\ ; if ($LASTEXITCODE -ne 2) { throw 'Thiếu --html/--pdf phải trả mã 2' }
@@ -656,6 +673,21 @@ jobs:
           test -f $T/oS/a.pdf && test -f $T/oS/sub/b.jpg && ! test -e $T/oS/Documents || { echo '--undo-organize sai'; exit 1; }
           set +e; ./bin/tfacli --organize khong-co-bo-nay; rc=$?; set -e
           test $rc = 2 || { echo "--organize bộ không có phải trả mã 2, được $rc"; exit 1; }
+          # GĐ7f: quét nhiều nguồn (báo cáo tổng + mỗi nguồn), bộ nguồn đã lưu, cảnh báo ngưỡng, email (thư ghi ra .eml)
+          mkdir -p $T/msA/x $T/msB/y $T/ms/cfg && echo a > $T/msA/x/a.txt && echo b > $T/msB/y/b.txt && echo r > $T/msB/y/HOW_TO_DECRYPT.txt
+          ./bin/tfacli --lang en --scan "$T/msA|$T/msB|$T/khong-co" --set-name Bo1 --html $T/ms/r.html --no-history > $T/ms.txt || { echo 'quét nhiều nguồn lỗi'; cat $T/ms.txt; exit 1; }
+          grep -q 'cannot read source' $T/ms.txt && test "$(ls $T/ms/*.html | wc -l)" -ge 3 || { echo 'quét nhiều nguồn: thiếu báo cáo từng nguồn'; ls $T/ms; cat $T/ms.txt; exit 1; }
+          printf '[set:Bo2]\npaths=%s|%s\n' "$T/msA" "$T/msB" > $T/ms/cfg/sources.ini
+          printf '[alerts]\nquota=1\nquotas=msA = 1 B\nransom=1\n' > $T/ms/cfg/mail.ini
+          mkdir -p $T/ms/drop
+          set +e; TFA_CONFIG=$T/ms/cfg TFA_MAIL_DROP=$T/ms/drop TFA_SMTP_HOST=smtp.example.com TFA_SMTP_FROM=a@example.com TFA_SMTP_TO=b@example.com \
+            ./bin/tfacli --lang en --sources Bo2 --html $T/ms/s.html --split none --mail alert --no-history > $T/ms2.txt; rc=$?; set -e
+          cat $T/ms2.txt
+          test $rc = 0 && grep -q 'ransomware' $T/ms2.txt && grep -q 'exceeds its quota' $T/ms2.txt || { echo "cảnh báo sai (mã $rc)"; exit 1; }
+          E=$(ls $T/ms/drop/*.eml | head -1); test -n "$E" && grep -q '^To: b@example.com' "$E" && grep -q 'Content-Disposition: attachment' "$E" || { echo 'email (.eml) sai'; exit 1; }
+          set +e; TFA_CONFIG=$T/ms/cfg ./bin/tfacli --sources khong-co-bo --html $T/ms/z.html; rc=$?; set -e
+          test $rc = 2 || { echo "--sources bộ không có phải trả mã 2, được $rc"; exit 1; }
+          TFA_CONFIG=$T/ms/cfg TFA_MAIL_DROP=$T/ms/drop TFA_SMTP_HOST=smtp.example.com TFA_SMTP_FROM=a@example.com ./bin/tfacli --lang en --mail-test --mail-to c@example.com | grep -q 'Test email sent' || { echo '--mail-test sai'; exit 1; }
           grep -q 'an-du-lieu.txt' $T/sec.csv || { echo 'xattr (luồng phụ Samba) không phát hiện'; exit 1; }
           TFA_CONFIG=$T/cfg TFA_PASSWORD=matkhau123 ./bin/tfacli --serve --port 8099 --data $T/data --reports $T/rep > $T/srv.log 2>&1 &
           sleep 2
@@ -675,6 +707,9 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -b $C "$B/files/$D/$R/report.html")" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' -b $C "$B/files/$D/..%2F..%2Fcfg/server.ini")" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' "$B/files/$D/$R/report.html")" = 303   # chưa đăng nhập
+          # GĐ7f: lưu cấu hình email & ngưỡng – mật khẩu không lưu dạng chữ thường
+          test "$(curl -s -o /dev/null -w '%{http_code}' -b $C --data-urlencode "csrf=$CS" -d host=smtp.example.com -d port=587 -d security=1 -d user=u@example.com -d pass=BiMat123 -d to=b@example.com -d a_quota=1 --data-urlencode 'a_quotas=KeToan = 1 GB' $B/settings/mail)" = 303
+          grep -q 'host=smtp.example.com' $T/cfg/mail.ini && grep -q 'KeToan = 1 GB' $T/cfg/mail.ini && ! grep -q 'BiMat123' $T/cfg/mail.ini || { echo '/settings/mail sai'; cat $T/cfg/mail.ini; exit 1; }
           kill %1
 
       - name: Gói Synology (SPK) & ảnh Docker

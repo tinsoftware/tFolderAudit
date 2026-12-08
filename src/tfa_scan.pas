@@ -65,6 +65,8 @@ type
     {$ENDIF}
   public
     constructor Create(const APath: string; const AOpt: TScanOptions);
+    { quét nhiều nguồn: gốc ảo tên ASetName, mỗi nguồn là một nhánh cấp 1 (quét song song chung một hàng đợi) }
+    constructor CreateMulti(const ASetName: string; const APaths: array of string; const AOpt: TScanOptions);
     destructor Destroy; override;
     procedure Start;
     procedure Cancel;
@@ -224,6 +226,49 @@ begin
   end;
 end;
 
+constructor TScanJob.CreateMulti(const ASetName: string; const APaths: array of string; const AOpt: TScanOptions);
+var
+  i, k: Integer;
+  parts: TStringArray;
+  p: string;
+  n: TDirNode;
+  dup: Boolean;
+begin
+  inherited Create;
+  FPath := ASetName;
+  FOpt := AOpt;
+  FLock := SyncObjs.TCriticalSection.Create;
+  FEvent := RTLEventCreate;
+  FRoot := TDirNode.Create(ASetName, nil);
+  FRoot.Virtual := True;
+  FOwnsRoot := True;
+  FExcl := TStringList.Create;
+  parts := AOpt.Excludes.Split([';', ',', '|']);
+  for i := 0 to High(parts) do
+    if Trim(parts[i]) <> '' then
+      FExcl.Add(Trim(parts[i]));
+  FUtcOffset := -GetLocalTimeOffset / 1440.0;
+  for i := 0 to High(APaths) do
+  begin
+    if Trim(APaths[i]) = '' then
+      Continue;
+    p := NormalizeScanPath(Trim(APaths[i]));
+    dup := False;
+    for k := 0 to FRoot.DirCount - 1 do
+      if SameText(FRoot.Dirs[k].Name, p) then
+        dup := True;
+    if dup then
+      Continue;
+    n := FRoot.AddDir(p);
+    try
+      if FileAge(p) <> -1 then
+        n.MTime := FileDateToDateTime(FileAge(p));
+    except
+      n.MTime := 0;
+    end;
+  end;
+end;
+
 destructor TScanJob.Destroy;
 var
   i: Integer;
@@ -263,6 +308,45 @@ begin
       n := 12
     else
       n := 4;
+  if FRoot.Virtual then
+  begin
+    // quét nhiều nguồn: có ổ mạng thì dùng nhiều luồng hơn; nguồn không có → đánh dấu lỗi, quét các nguồn còn lại
+    if FOpt.Threads <= 0 then
+      for i := 0 to FRoot.DirCount - 1 do
+        if IsNetworkPath(FRoot.Dirs[i].Name) then
+          n := 12;
+    if n > 32 then
+      n := 32;
+    SetLength(FQueue, 256 + FRoot.DirCount * 2);
+    FQCount := 0;
+    for i := 0 to FRoot.DirCount - 1 do
+      if DirectoryExists(FRoot.Dirs[i].Name) then
+      begin
+        FQueue[FQCount] := FRoot.Dirs[i];
+        Inc(FQCount);
+      end
+      else
+      begin
+        Include(FRoot.Dirs[i].Flags, dfError);
+        FRoot.Dirs[i].ErrorCode := 3;
+      end;
+    if FQCount = 0 then
+    begin
+      Include(FRoot.Flags, dfError);
+      FRoot.ErrorCode := 3;
+      FRoot.Aggregate;
+      FElapsed := 0;
+      FDone := 1;
+      Exit;
+    end;
+    SetLength(FWorkers, n);
+    FRunning := n;
+    for i := 0 to n - 1 do
+      FWorkers[i] := TScanWorker.Create(Self);
+    for i := 0 to n - 1 do
+      FWorkers[i].Start;
+    Exit;
+  end;
   if n > 32 then
     n := 32;
   if not DirectoryExists(FPath) then
