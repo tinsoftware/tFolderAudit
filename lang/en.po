@@ -10,73 +10,73 @@ msgstr ""
 "X-Source-Language: vi\n"
 "Language: en\n"
 
-#: src/tfa_aboutform.pas:102
+#: src/tfa_aboutform.pas:167
 msgid "Giới thiệu "
 msgstr "About "
 
-#: src/tfa_aboutform.pas:115
-msgid "Phiên bản "
-msgstr "Version "
-
-#: src/tfa_aboutform.pas:119
-msgid "Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. "
-msgstr "Disk and folder storage inventory, cleanup, HTML / PDF / CSV reports by profile. "
-
-#: src/tfa_aboutform.pas:120
-msgid "Phân quyền NTFS & Active Directory: giai đoạn 2."
-msgstr "NTFS permissions & Active Directory: phase 2."
-
-#: src/tfa_aboutform.pas:121
-msgid "Phát triển bởi "
-msgstr "Developed by "
-
-#: src/tfa_aboutform.pas:131
-msgid "Quyền riêng tư"
-msgstr "Privacy"
-
-#: src/tfa_aboutform.pas:134
-msgid "Cài đặt & hồ sơ lưu tại: "
-msgstr "Settings & profiles stored in: "
-
-#: src/tfa_aboutform.pas:134
-msgid "  (portable – cạnh file exe)"
-msgstr "  (portable – next to the exe file)"
-
-#: src/tfa_aboutform.pas:137
-msgid "Phím tắt"
-msgstr "Keyboard shortcuts"
-
-#: src/tfa_aboutform.pas:138
-msgid "F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · "
-msgstr "F1 guide · F5 scan · Del move to Recycle Bin · Shift+Del delete permanently · Enter open · Ctrl+C copy path · "
-
-#: src/tfa_aboutform.pas:139
-msgid "Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows"
-msgstr "Ctrl+E export report · Menu key / Shift+F10 context menu · Shift+right-click: more Windows commands"
-
-#: src/tfa_aboutform.pas:141
-msgid "Hướng dẫn sử dụng (F1) – mở trong trình duyệt"
-msgstr "User guide (F1) – opens in the browser"
-
-#: src/tfa_aboutform.pas:145
-msgid "Hướng dẫn dòng lệnh (tFolderAudit-cli.exe) – mở trong trình duyệt"
-msgstr "Command-line guide (tFolderAudit-cli.exe) – open in browser"
-
-#: src/tfa_aboutform.pas:149
-msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
-msgstr "Fonts Chakra Petch, Exo 2 (SIL OFL) · Lucide icons (ISC)."
-
-#: src/tfa_aboutform.pas:153 src/tfa_main.pas:3477
+#: src/tfa_aboutform.pas:197 src/tfa_main.pas:3477
 msgid "Kiểm tra bản mới"
 msgstr "Check for updates"
 
-#: src/tfa_aboutform.pas:161 src/tfa_proform.pas:74 src/tfa_proform.pas:86 src/tfa_server.pas:1126
+#: src/tfa_aboutform.pas:198 src/tfa_proform.pas:74 src/tfa_proform.pas:86 src/tfa_server.pas:1126
 msgid "Kích hoạt Pro"
 msgstr "Activate Pro"
 
-#: src/tfa_aboutform.pas:170 src/tfa_exportform.pas:685 src/tfa_mailform.pas:225 src/tfa_mailform.pas:549
+#: src/tfa_aboutform.pas:203 src/tfa_exportform.pas:685 src/tfa_mailform.pas:225 src/tfa_mailform.pas:549
 msgid "Đóng"
 msgstr "Close"
+
+#: src/tfa_aboutform.pas:218
+msgid "Phiên bản "
+msgstr "Version "
+
+#: src/tfa_aboutform.pas:222
+msgid "Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. "
+msgstr "Disk and folder storage inventory, cleanup, HTML / PDF / CSV reports by profile. "
+
+#: src/tfa_aboutform.pas:223
+msgid "Phân quyền NTFS & Active Directory: giai đoạn 2."
+msgstr "NTFS permissions & Active Directory: phase 2."
+
+#: src/tfa_aboutform.pas:226
+msgid "Phát triển bởi "
+msgstr "Developed by "
+
+#: src/tfa_aboutform.pas:234
+msgid "Hướng dẫn sử dụng (F1)"
+msgstr "User guide (F1)"
+
+#: src/tfa_aboutform.pas:236 src/tfa_mailform.pas:853
+msgid "Hướng dẫn dòng lệnh"
+msgstr "Command-line guide"
+
+#: src/tfa_aboutform.pas:239
+msgid "Quyền riêng tư"
+msgstr "Privacy"
+
+#: src/tfa_aboutform.pas:242
+msgid "Cài đặt & hồ sơ lưu tại: "
+msgstr "Settings & profiles stored in: "
+
+#: src/tfa_aboutform.pas:242
+msgid "  (portable – cạnh file exe)"
+msgstr "  (portable – next to the exe file)"
+
+#: src/tfa_aboutform.pas:245
+msgid "Phím tắt"
+msgstr "Keyboard shortcuts"
+
+#: src/tfa_aboutform.pas:246
+msgid "F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · "
+msgstr "F1 guide · F5 scan · Del move to Recycle Bin · Shift+Del delete permanently · Enter open · Ctrl+C copy path · "
+
+#: src/tfa_aboutform.pas:247
+msgid "Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows"
+msgstr "Ctrl+E export report · Menu key / Shift+F10 context menu · Shift+right-click: more Windows commands"
+
+#: src/tfa_aboutform.pas:250
+msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
+msgstr "Fonts Chakra Petch, Exo 2 (SIL OFL) · Lucide icons (ISC)."
 
 #: src/tfa_alerts.pas:174 src/tfa_mailform.pas:192 src/tfa_server.pas:1270
 msgid "Ổ đĩa sắp đầy"
@@ -1738,7 +1738,7 @@ msgstr "Export comparison results (CSV)"
 msgid " và %d người khác"
 msgstr " and %d others"
 
-#: src/tfa_copy.pas:194 src/tfa_copy.pas:1874 src/tfa_guideform.pas:656 src/tfa_guideform.pas:972
+#: src/tfa_copy.pas:194 src/tfa_copy.pas:1874 src/tfa_guideform.pas:688 src/tfa_guideform.pas:1004
 msgid "Sao chép"
 msgstr "Copy"
 
@@ -3642,39 +3642,39 @@ msgstr "Choose the root folder (scanned folder)"
 msgid "Chọn ít nhất một thư mục trong cây."
 msgstr "Select at least one folder in the tree."
 
-#: src/tfa_guideform.pas:656 src/tfa_guideform.pas:970
+#: src/tfa_guideform.pas:688 src/tfa_guideform.pas:1002
 msgid "Đã sao chép"
 msgstr "Copied"
 
-#: src/tfa_guideform.pas:1113
+#: src/tfa_guideform.pas:1145
 msgid "Sử dụng"
 msgstr "User guide"
 
-#: src/tfa_guideform.pas:1114
+#: src/tfa_guideform.pas:1146
 msgid "Dòng lệnh"
 msgstr "Command line"
 
-#: src/tfa_guideform.pas:1121
+#: src/tfa_guideform.pas:1153
 msgid "Tìm trong hướng dẫn… (Enter: kết quả kế)"
 msgstr "Search the guide… (Enter: next match)"
 
-#: src/tfa_guideform.pas:1133
+#: src/tfa_guideform.pas:1165
 msgid "Mục lục"
 msgstr "Contents"
 
-#: src/tfa_guideform.pas:1150
+#: src/tfa_guideform.pas:1182
 msgid "Ngôn ngữ hướng dẫn"
 msgstr "Guide language"
 
-#: src/tfa_guideform.pas:1164
+#: src/tfa_guideform.pas:1196
 msgid "Mở trong trình duyệt (in)"
 msgstr "Open in browser (print)"
 
-#: src/tfa_guideform.pas:1326
+#: src/tfa_guideform.pas:1358
 msgid "Enter / F3: kết quả kế"
 msgstr "Enter / F3: next match"
 
-#: src/tfa_guideform.pas:1331
+#: src/tfa_guideform.pas:1363
 msgid "Không tìm thấy."
 msgstr "Not found."
 
@@ -4733,10 +4733,6 @@ msgstr "SMTP server, recipients, thresholds: Settings › Email & alerts."
 #: src/tfa_mailform.pas:852
 msgid "Lệnh sẽ chạy (bản dòng lệnh – dùng được cho Task Scheduler / cron trên máy khác):"
 msgstr "Command to run (command-line edition – also usable in Task Scheduler / cron on other machines):"
-
-#: src/tfa_mailform.pas:853
-msgid "Hướng dẫn dòng lệnh"
-msgstr "Command-line guide"
 
 #: src/tfa_mailform.pas:884
 msgid "Đặt lịch"
@@ -7218,7 +7214,7 @@ msgstr " · folders: before %s, now %s"
 msgid "đã xoá"
 msgstr "deleted"
 
-#: src/tfa_pdf.pas:1338 src/tfa_pdf.pas:1350 src/tfa_trendview.pas:188
+#: src/tfa_pdf.pas:1338 src/tfa_pdf.pas:1350 src/tfa_trendview.pas:197
 msgid "Xu hướng dung lượng"
 msgstr "Storage trend"
 
@@ -11378,11 +11374,11 @@ msgstr "Drive %s has %s free – at this rate it is expected to fill up in about
 msgid "Dung lượng không tăng đáng kể – chưa cần dự báo đầy ổ."
 msgstr "Size is not growing significantly – no disk-full forecast needed."
 
-#: src/tfa_trendview.pas:199
+#: src/tfa_trendview.pas:208
 msgid "cần ít nhất 2 lần quét thư mục này (lịch sử lưu trên máy này) – quét lại sau vài ngày để xem tốc độ tăng và dự báo đầy ổ."
 msgstr "needs at least 2 scans of this folder (history stored on this computer) – scan again in a few days to see the growth rate and disk-full forecast."
 
-#: src/tfa_trendview.pas:224
+#: src/tfa_trendview.pas:233
 msgid "Nhóm dữ liệu lớn nhất"
 msgstr "Largest data groups"
 
@@ -12135,6 +12131,12 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 
 #~ msgid "Hiện có thể xuất danh sách (Xuất kết quả › CSV) để kiểm tra trước."
 #~ msgstr "For now you can export the list (Export results › CSV) to review it."
+
+#~ msgid "Hướng dẫn dòng lệnh (tFolderAudit-cli.exe) – mở trong trình duyệt"
+#~ msgstr "Command-line guide (tFolderAudit-cli.exe) – open in browser"
+
+#~ msgid "Hướng dẫn sử dụng (F1) – mở trong trình duyệt"
+#~ msgstr "User guide (F1) – opens in the browser"
 
 #~ msgid "Không đọc được (%s)"
 #~ msgstr "Inaccessible (%s)"

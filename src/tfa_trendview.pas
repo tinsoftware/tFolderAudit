@@ -164,7 +164,7 @@ end;
 procedure TTrendView.Paint;
 var
   r, rl, rr: TRect;
-  x, i, lx, ly, mid: Integer;
+  x, i, lx, ly, mid, ty: Integer;
   tx, f: string;
   warn: Boolean;
 begin
@@ -182,10 +182,19 @@ begin
   Canvas.Font.Style := [fsBold];
   Canvas.Font.Color := ClrInk;
   if FInfo.Has then
-    tx := IfThen(FCollapsed, '▸ ', '▾ ')
-  else
-    tx := '';
-  tx := tx + _('Xu hướng dung lượng');
+  begin
+    // tam giác mở / gọn tự vẽ (phông Chakra Petch không có ▸ ▾ – hiện ô vuông)
+    Canvas.Brush.Color := ClrInk;
+    Canvas.Pen.Color := ClrInk;
+    ty := S(5) + Canvas.TextHeight('Ag') div 2;  {noi18n}
+    if FCollapsed then
+      Canvas.Polygon([Point(x, ty - S(4)), Point(x + S(5), ty), Point(x, ty + S(4))])
+    else
+      Canvas.Polygon([Point(x - S(1), ty - S(3)), Point(x + S(7), ty - S(3)), Point(x + S(3), ty + S(2))]);
+    Canvas.Brush.Color := clWhite;
+    Inc(x, S(12));
+  end;
+  tx := _('Xu hướng dung lượng');
   Canvas.TextOut(x, S(5), tx);
   Inc(x, Canvas.TextWidth(tx) + S(12));
   Canvas.Font.Name := UIFontBody;

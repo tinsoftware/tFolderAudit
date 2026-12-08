@@ -33,6 +33,22 @@ type
     constructor CreateDlg(AOwner: TComponent);
   end;
 
+{ độ rộng chữ theo phông của nhãn }
+function TextW(const Txt: string; AFont: TFont): Integer;
+var
+  b: TBitmap;
+begin
+  b := TBitmap.Create;
+  try
+    b.Canvas.Font.Assign(AFont);
+    if b.Canvas.Font.Size = 0 then
+      b.Canvas.Font.Size := FS(9);
+    Result := b.Canvas.TextWidth(Txt);
+  finally
+    b.Free;
+  end;
+end;
+
 { chiều cao thật của đoạn chữ khi ngắt dòng theo độ rộng W (đo bằng phông của nhãn) }
 function WrapHeight(const Txt: string; AFont: TFont; W: Integer): Integer;
 var
@@ -71,15 +87,18 @@ begin
 end;
 
 constructor TAboutForm.CreateDlg(AOwner: TComponent);
+{ bố cục chuẩn tGKIT (docs/tGKIT.md): thanh đầu · nội dung cuộn được · chân cố định (nút cập nhật / Pro / Đóng) }
 var
   hd: TTfaHeader;
-  x, y, w: Integer;
+  sb: TScrollBox;
+  ft, ln: TPanel;
+  x, y, w, tw: Integer;
   btn: TTfaButton;
 
   function L(const Cap: string; Bold: Boolean; Clr: TColor; H: Integer): TLabel;
   begin
     Result := TLabel.Create(Self);
-    Result.Parent := Self;
+    Result.Parent := sb;
     Result.AutoSize := False;
     Result.WordWrap := True;
     Result.ShowAccelChar := False;
@@ -90,13 +109,59 @@ var
       Result.Font.Name := UIFontHead;
       Result.Font.Style := [fsBold];
     end;
-    H := Max(H, WrapHeight(Cap, Result.Font, w - S(48)));
-    Result.SetBounds(S(24), y, w - S(48), H);
-    Inc(y, H + S(6));
+    H := Max(H, WrapHeight(Cap, Result.Font, tw));
+    Result.SetBounds(S(24), y, tw, H);
+    Inc(y, H + S(4));
   end;
 
-var
-  lnk: TLabel;
+  { mục trên một dòng: nhãn tự co, đặt nối tiếp từ x }
+  function R(const Cap: string; Bold: Boolean; Clr: TColor; Click: TNotifyEvent): TLabel;
+  begin
+    Result := TLabel.Create(Self);
+    Result.Parent := sb;
+    Result.ShowAccelChar := False;
+    Result.Caption := Cap;
+    Result.Font.Color := Clr;
+    if Bold then
+    begin
+      Result.Font.Name := UIFontHead;
+      Result.Font.Style := [fsBold];
+    end;
+    if Assigned(Click) then
+    begin
+      Result.Cursor := crHandPoint;
+      Result.Font.Style := Result.Font.Style + [fsUnderline];
+      Result.OnClick := Click;
+    end;
+    // đo bằng canvas (nhãn chưa hiện thì AutoSize chưa tính được độ rộng)
+    Result.AutoSize := False;
+    Result.SetBounds(x, y, TextW(Cap, Result.Font) + S(10), S(22));
+    Inc(x, Result.Width);
+  end;
+
+  procedure Sep;
+  begin
+    R(' · ', False, ClrMuted, nil);
+  end;
+
+  procedure Gap;
+  begin
+    Inc(y, S(10));
+  end;
+
+  function FootBtn(const Cap, Icon: string; Kind: TBtnKind; Click: TNotifyEvent): TTfaButton;
+  begin
+    Result := TTfaButton.Create(Self);
+    Result.Parent := ft;
+    Result.Kind := Kind;
+    Result.Caption := Cap;
+    Result.Icon := Icon;
+    Result.FitWidth;
+    Result.SetBounds(x, S(12), Result.Width, S(36));
+    Result.OnClick := Click;
+    Inc(x, Result.Width + S(8));
+  end;
+
 begin
   inherited CreateNew(AOwner, 1);
   Caption := _('Giới thiệu ') + AppName;
@@ -105,72 +170,87 @@ begin
   Font.Name := UIFontBody;
   Font.Size := FS(9);
   Color := clWhite;
-  w := S(520);
+  w := S(580);
+  tw := w - S(48) - S(16);   // chừa chỗ thanh cuộn
   ClientWidth := w;
   hd := TTfaHeader.Create(Self);
   hd.Parent := Self;
   hd.Align := alTop;
   hd.Height := S(60);
-  y := S(76);
+
+  // chân cố định: luôn thấy nút, dù màn hình thấp
+  ft := TPanel.Create(Self);
+  ft.Parent := Self;
+  ft.Align := alBottom;
+  ft.SetBounds(0, 0, w, S(60));
+  ft.BevelOuter := bvNone;
+  ft.Color := ClrSoft;
+  ft.ParentColor := False;
+  ln := TPanel.Create(Self);
+  ln.Parent := ft;
+  ln.Align := alTop;
+  ln.Height := 1;
+  ln.BevelOuter := bvNone;
+  ln.Color := ClrLine;
+  ln.ParentColor := False;
+  x := S(24);
+  FootBtn(_('Kiểm tra bản mới'), 'refresh-cw', bkLight, @UpdClick);
+  FootBtn(_('Kích hoạt Pro'), 'key', bkLight, @ProClick);
+  btn := TTfaButton.Create(Self);
+  btn.Parent := ft;
+  btn.Kind := bkPrimary;
+  btn.Upper := True;
+  btn.Caption := _('Đóng');
+  btn.SetBounds(w - S(24) - S(110), S(12), S(110), S(36));
+  btn.Anchors := [akTop, akRight];
+  btn.OnClick := @CloseClick;
+
+  sb := TScrollBox.Create(Self);
+  sb.Parent := Self;
+  sb.Align := alClient;
+  sb.BorderStyle := bsNone;
+  sb.Color := clWhite;
+  sb.HorzScrollBar.Visible := False;
+  sb.VertScrollBar.Tracking := True;
+  sb.VertScrollBar.Increment := S(24);
+
+  y := S(14);
   L(_('Phiên bản ') + AppVersion + ' · ' + OSDescription, True, ClrInk, S(20));
   FProLbl := L(ProStatusText, True, IfThen(ProState = psLicensed, ClrOk, IfThen(ProState = psTrial, ClrPrimary, ClrDanger)), S(20));
   FProLbl.Cursor := crHandPoint;
   FProLbl.OnClick := @ProClick;
   L(_('Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. ') +
-    _('Phân quyền NTFS & Active Directory: giai đoạn 2.'), False, ClrText, S(36));
-  L(_('Phát triển bởi ') + Developer, True, ClrInk, S(20));
-  lnk := L(DeveloperUrl, False, ClrPrimary, S(18));
-  lnk.Cursor := crHandPoint;
-  lnk.Font.Style := [fsUnderline];
-  lnk.OnClick := @LinkClick;
-  lnk := L(DeveloperEmail, False, ClrPrimary, S(18));
-  lnk.Cursor := crHandPoint;
-  lnk.Font.Style := [fsUnderline];
-  lnk.OnClick := @MailClick;
-  Inc(y, S(6));
+    _('Phân quyền NTFS & Active Directory: giai đoạn 2.'), False, ClrText, S(20));
+  // tác giả: một dòng
+  x := S(24);
+  R(_('Phát triển bởi ') + Developer, True, ClrInk, nil);
+  Sep;
+  R(StringReplace(DeveloperUrl, 'https://', '', []), False, ClrPrimary, @LinkClick);
+  Sep;
+  R(DeveloperEmail, False, ClrPrimary, @MailClick);
+  Inc(y, S(24));
+  // hướng dẫn: một dòng
+  x := S(24);
+  R(_('Hướng dẫn sử dụng (F1)'), False, ClrPrimary, @UserGuideClick);
+  Sep;
+  R(_('Hướng dẫn dòng lệnh'), False, ClrPrimary, @GuideClick);
+  Inc(y, S(24));
+  Gap;
   L(_('Quyền riêng tư'), True, ClrInk, S(20));
-  L(_(PrivacyNote), False, ClrText, S(36));
-  L(_(UpdateNote), False, ClrMuted, S(36));
+  L(_(PrivacyNote), False, ClrText, S(20));
+  L(_(UpdateNote), False, ClrMuted, S(20));
   L(_('Cài đặt & hồ sơ lưu tại: ') + ConfigDir + IfThen(IsPortable, _('  (portable – cạnh file exe)'), ''),
-    False, ClrMuted, S(36));
-  Inc(y, S(6));
+    False, ClrMuted, S(20));
+  Gap;
   L(_('Phím tắt'), True, ClrInk, S(20));
   L(_('F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ') +
     _('Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows'),
-    False, ClrText, S(52));
-  lnk := L(_('Hướng dẫn sử dụng (F1) – mở trong trình duyệt'), False, ClrPrimary, S(18));
-  lnk.Cursor := crHandPoint;
-  lnk.Font.Style := [fsUnderline];
-  lnk.OnClick := @UserGuideClick;
-  lnk := L(_('Hướng dẫn dòng lệnh (tFolderAudit-cli.exe) – mở trong trình duyệt'), False, ClrPrimary, S(18));
-  lnk.Cursor := crHandPoint;
-  lnk.Font.Style := [fsUnderline];
-  lnk.OnClick := @GuideClick;
+    False, ClrText, S(20));
+  Gap;
   L(_('Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC).'), False, ClrMuted, S(18));
-  Inc(y, S(8));
-  btn := TTfaButton.Create(Self);
-  btn.Parent := Self;
-  btn.Caption := _('Kiểm tra bản mới');
-  btn.Icon := 'refresh-cw';
-  btn.FitWidth;
-  btn.SetBounds(S(24), y, btn.Width, S(36));
-  btn.OnClick := @UpdClick;
-  x := btn.BoundsRect.Right + S(8);
-  btn := TTfaButton.Create(Self);
-  btn.Parent := Self;
-  btn.Caption := _('Kích hoạt Pro');
-  btn.Icon := 'key';
-  btn.FitWidth;
-  btn.SetBounds(x, y, btn.Width, S(36));
-  btn.OnClick := @ProClick;
-  btn := TTfaButton.Create(Self);
-  btn.Parent := Self;
-  btn.Kind := bkPrimary;
-  btn.Upper := True;
-  btn.Caption := _('Đóng');
-  btn.SetBounds(w - S(134), y, S(110), S(36));
-  btn.OnClick := @CloseClick;
-  ClientHeight := y + S(52);
+  Inc(y, S(6));
+  // cao vừa nội dung, tối đa 85% vùng làm việc của màn hình – phần còn lại cuộn
+  ClientHeight := Min(hd.Height + y + ft.Height, Screen.WorkAreaHeight * 85 div 100 - S(40));
 end;
 
 procedure TAboutForm.LinkClick(Sender: TObject);

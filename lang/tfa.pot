@@ -10,72 +10,72 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Source-Language: vi\n"
 
-#: src/tfa_aboutform.pas:102
+#: src/tfa_aboutform.pas:167
 msgid "Giới thiệu "
 msgstr ""
 
-#: src/tfa_aboutform.pas:115
-msgid "Phiên bản "
-msgstr ""
-
-#: src/tfa_aboutform.pas:119
-msgid "Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. "
-msgstr ""
-
-#: src/tfa_aboutform.pas:120
-msgid "Phân quyền NTFS & Active Directory: giai đoạn 2."
-msgstr ""
-
-#: src/tfa_aboutform.pas:121
-msgid "Phát triển bởi "
-msgstr ""
-
-#: src/tfa_aboutform.pas:131
-msgid "Quyền riêng tư"
-msgstr ""
-
-#: src/tfa_aboutform.pas:134
-msgid "Cài đặt & hồ sơ lưu tại: "
-msgstr ""
-
-#: src/tfa_aboutform.pas:134
-msgid "  (portable – cạnh file exe)"
-msgstr ""
-
-#: src/tfa_aboutform.pas:137
-msgid "Phím tắt"
-msgstr ""
-
-#: src/tfa_aboutform.pas:138
-msgid "F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · "
-msgstr ""
-
-#: src/tfa_aboutform.pas:139
-msgid "Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows"
-msgstr ""
-
-#: src/tfa_aboutform.pas:141
-msgid "Hướng dẫn sử dụng (F1) – mở trong trình duyệt"
-msgstr ""
-
-#: src/tfa_aboutform.pas:145
-msgid "Hướng dẫn dòng lệnh (tFolderAudit-cli.exe) – mở trong trình duyệt"
-msgstr ""
-
-#: src/tfa_aboutform.pas:149
-msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
-msgstr ""
-
-#: src/tfa_aboutform.pas:153 src/tfa_main.pas:3477
+#: src/tfa_aboutform.pas:197 src/tfa_main.pas:3477
 msgid "Kiểm tra bản mới"
 msgstr ""
 
-#: src/tfa_aboutform.pas:161 src/tfa_proform.pas:74 src/tfa_proform.pas:86 src/tfa_server.pas:1126
+#: src/tfa_aboutform.pas:198 src/tfa_proform.pas:74 src/tfa_proform.pas:86 src/tfa_server.pas:1126
 msgid "Kích hoạt Pro"
 msgstr ""
 
-#: src/tfa_aboutform.pas:170 src/tfa_exportform.pas:685 src/tfa_mailform.pas:225 src/tfa_mailform.pas:549
+#: src/tfa_aboutform.pas:203 src/tfa_exportform.pas:685 src/tfa_mailform.pas:225 src/tfa_mailform.pas:549
 msgid "Đóng"
+msgstr ""
+
+#: src/tfa_aboutform.pas:218
+msgid "Phiên bản "
+msgstr ""
+
+#: src/tfa_aboutform.pas:222
+msgid "Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. "
+msgstr ""
+
+#: src/tfa_aboutform.pas:223
+msgid "Phân quyền NTFS & Active Directory: giai đoạn 2."
+msgstr ""
+
+#: src/tfa_aboutform.pas:226
+msgid "Phát triển bởi "
+msgstr ""
+
+#: src/tfa_aboutform.pas:234
+msgid "Hướng dẫn sử dụng (F1)"
+msgstr ""
+
+#: src/tfa_aboutform.pas:236 src/tfa_mailform.pas:853
+msgid "Hướng dẫn dòng lệnh"
+msgstr ""
+
+#: src/tfa_aboutform.pas:239
+msgid "Quyền riêng tư"
+msgstr ""
+
+#: src/tfa_aboutform.pas:242
+msgid "Cài đặt & hồ sơ lưu tại: "
+msgstr ""
+
+#: src/tfa_aboutform.pas:242
+msgid "  (portable – cạnh file exe)"
+msgstr ""
+
+#: src/tfa_aboutform.pas:245
+msgid "Phím tắt"
+msgstr ""
+
+#: src/tfa_aboutform.pas:246
+msgid "F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · "
+msgstr ""
+
+#: src/tfa_aboutform.pas:247
+msgid "Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows"
+msgstr ""
+
+#: src/tfa_aboutform.pas:250
+msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
 msgstr ""
 
 #: src/tfa_alerts.pas:174 src/tfa_mailform.pas:192 src/tfa_server.pas:1270
@@ -1738,7 +1738,7 @@ msgstr ""
 msgid " và %d người khác"
 msgstr ""
 
-#: src/tfa_copy.pas:194 src/tfa_copy.pas:1874 src/tfa_guideform.pas:656 src/tfa_guideform.pas:972
+#: src/tfa_copy.pas:194 src/tfa_copy.pas:1874 src/tfa_guideform.pas:688 src/tfa_guideform.pas:1004
 msgid "Sao chép"
 msgstr ""
 
@@ -3642,39 +3642,39 @@ msgstr ""
 msgid "Chọn ít nhất một thư mục trong cây."
 msgstr ""
 
-#: src/tfa_guideform.pas:656 src/tfa_guideform.pas:970
+#: src/tfa_guideform.pas:688 src/tfa_guideform.pas:1002
 msgid "Đã sao chép"
 msgstr ""
 
-#: src/tfa_guideform.pas:1113
+#: src/tfa_guideform.pas:1145
 msgid "Sử dụng"
 msgstr ""
 
-#: src/tfa_guideform.pas:1114
+#: src/tfa_guideform.pas:1146
 msgid "Dòng lệnh"
 msgstr ""
 
-#: src/tfa_guideform.pas:1121
+#: src/tfa_guideform.pas:1153
 msgid "Tìm trong hướng dẫn… (Enter: kết quả kế)"
 msgstr ""
 
-#: src/tfa_guideform.pas:1133
+#: src/tfa_guideform.pas:1165
 msgid "Mục lục"
 msgstr ""
 
-#: src/tfa_guideform.pas:1150
+#: src/tfa_guideform.pas:1182
 msgid "Ngôn ngữ hướng dẫn"
 msgstr ""
 
-#: src/tfa_guideform.pas:1164
+#: src/tfa_guideform.pas:1196
 msgid "Mở trong trình duyệt (in)"
 msgstr ""
 
-#: src/tfa_guideform.pas:1326
+#: src/tfa_guideform.pas:1358
 msgid "Enter / F3: kết quả kế"
 msgstr ""
 
-#: src/tfa_guideform.pas:1331
+#: src/tfa_guideform.pas:1363
 msgid "Không tìm thấy."
 msgstr ""
 
@@ -4732,10 +4732,6 @@ msgstr ""
 
 #: src/tfa_mailform.pas:852
 msgid "Lệnh sẽ chạy (bản dòng lệnh – dùng được cho Task Scheduler / cron trên máy khác):"
-msgstr ""
-
-#: src/tfa_mailform.pas:853
-msgid "Hướng dẫn dòng lệnh"
 msgstr ""
 
 #: src/tfa_mailform.pas:884
@@ -7218,7 +7214,7 @@ msgstr ""
 msgid "đã xoá"
 msgstr ""
 
-#: src/tfa_pdf.pas:1338 src/tfa_pdf.pas:1350 src/tfa_trendview.pas:188
+#: src/tfa_pdf.pas:1338 src/tfa_pdf.pas:1350 src/tfa_trendview.pas:197
 msgid "Xu hướng dung lượng"
 msgstr ""
 
@@ -11376,11 +11372,11 @@ msgstr ""
 msgid "Dung lượng không tăng đáng kể – chưa cần dự báo đầy ổ."
 msgstr ""
 
-#: src/tfa_trendview.pas:199
+#: src/tfa_trendview.pas:208
 msgid "cần ít nhất 2 lần quét thư mục này (lịch sử lưu trên máy này) – quét lại sau vài ngày để xem tốc độ tăng và dự báo đầy ổ."
 msgstr ""
 
-#: src/tfa_trendview.pas:224
+#: src/tfa_trendview.pas:233
 msgid "Nhóm dữ liệu lớn nhất"
 msgstr ""
 

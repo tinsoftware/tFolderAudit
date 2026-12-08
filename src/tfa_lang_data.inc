@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6003] of string = (
+  EMB_EN: array[0..6001] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -2496,12 +2496,10 @@ const
     'Please name the connection (no / | :).',
     'Hướng dẫn dòng lệnh',
     'Command-line guide',
-    'Hướng dẫn dòng lệnh (tFolderAudit-cli.exe) – mở trong trình duyệt',
-    'Command-line guide (tFolderAudit-cli.exe) – open in browser',
     'Hướng dẫn dòng lệnh: ',
     'Command-line guide: ',
-    'Hướng dẫn sử dụng (F1) – mở trong trình duyệt',
-    'User guide (F1) – opens in the browser',
+    'Hướng dẫn sử dụng (F1)',
+    'User guide (F1)',
     'Hướng dẫn sử dụng giao diện (trang HTML): --user-guide [file.html] · trong app: F1 hoặc ⓘ › Hướng dẫn sử dụng',
     'User guide for the interface (HTML page): --user-guide [file.html] · in the app: F1 or ⓘ › User guide',
     'Hướng dẫn sử dụng: ',
