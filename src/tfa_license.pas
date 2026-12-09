@@ -20,7 +20,7 @@ const
   LICENSE_API_DEFAULT = 'https://tbox.tinsoftware.net/api/tkit';
   { mã app trong hệ bản quyền chung tKit – mã của app khác (tiền tố khác) không mở được app này }
   KIT_APP = 'tfa';
-  LICENSE_BUY_URL = 'https://tinsoftware.net/app/tfolderaudit';
+  LICENSE_BUY_URL = 'https://tinsoftware.net/app/tfolderaudit#mua';   // khung Mua bản quyền Pro (gói, giá → trang thanh toán tBox)
 
 type
   TLicPlan = (lpPerpetual, lpAnnual);
