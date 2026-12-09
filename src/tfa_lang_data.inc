@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6003] of string = (
+  EMB_EN: array[0..6007] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -1514,6 +1514,8 @@ const
     'Copy to folder',
     'Chép – đổi tên',
     'Copy – rename',
+    'Chính sách quyền riêng tư',
+    'Privacy policy',
     'Chú giải',
     'Legend',
     'Chú giải (màu level, mã quyền)',
@@ -5506,6 +5508,8 @@ const
     'Hiding empty folders.',
     'Điền danh sách bằng các nhóm dữ liệu đang khai báo (cột Tên, Nhóm)',
     'Fill the list with the declared data groups (Name, Group columns)',
+    'Điều khoản sử dụng',
+    'Terms of use',
     'Điều kiện',
     'Conditions',
     'Điều kiện chưa có giá trị: ',

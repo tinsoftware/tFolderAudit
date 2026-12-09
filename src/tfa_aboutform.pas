@@ -28,6 +28,8 @@ type
     procedure GuideClick(Sender: TObject);
     procedure UserGuideClick(Sender: TObject);
     procedure ProClick(Sender: TObject);
+    procedure PolicyClick(Sender: TObject);
+    procedure TermsClick(Sender: TObject);
   public
     Settings: TAppSettings;
     constructor CreateDlg(AOwner: TComponent);
@@ -241,6 +243,11 @@ begin
   L(_(UpdateNote), False, ClrMuted, S(20));
   L(_('Cài đặt & hồ sơ lưu tại: ') + ConfigDir + IfThen(IsPortable, _('  (portable – cạnh file exe)'), ''),
     False, ClrMuted, S(20));
+  x := S(24);
+  R(_('Chính sách quyền riêng tư'), False, ClrPrimary, @PolicyClick);
+  Sep;
+  R(_('Điều khoản sử dụng'), False, ClrPrimary, @TermsClick);
+  Inc(y, S(24));
   Gap;
   L(_('Phím tắt'), True, ClrInk, S(20));
   L(_('F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · ') +
@@ -256,6 +263,17 @@ end;
 procedure TAboutForm.LinkClick(Sender: TObject);
 begin
   OpenURL(DeveloperUrl);
+end;
+
+{ chính sách & điều khoản: trang riêng dưới trang sản phẩm (song ngữ – bản tiếng Anh ở #en) }
+procedure TAboutForm.PolicyClick(Sender: TObject);
+begin
+  OpenURL('https://tinsoftware.net/app/tfolderaudit/privacy' + IfThen(CurLang = 'en', '#en', ''));  {noi18n}
+end;
+
+procedure TAboutForm.TermsClick(Sender: TObject);
+begin
+  OpenURL('https://tinsoftware.net/app/tfolderaudit/terms' + IfThen(CurLang = 'en', '#en', ''));  {noi18n}
 end;
 
 procedure TAboutForm.MailClick(Sender: TObject);
