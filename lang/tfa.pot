@@ -8142,7 +8142,7 @@ msgstr ""
 msgid "An toàn: chỉ ĐỌC danh sách quyền và thông tin tài khoản; không gọi bất kỳ lệnh sửa quyền hay sửa Active Directory nào."
 msgstr ""
 
-#: src/tfa_permpanel.pas:755 src/tfa_permxlsx.pas:464 src/tfa_sec.pas:1322 src/tfa_secpanel.pas:469
+#: src/tfa_permpanel.pas:755 src/tfa_permxlsx.pas:464 src/tfa_sec.pas:1336 src/tfa_secpanel.pas:469
 msgid "Mức"
 msgstr ""
 
@@ -10080,59 +10080,59 @@ msgstr ""
 msgid "%s file chỉ có trên mây / offline"
 msgstr ""
 
-#: src/tfa_sec.pas:1106
+#: src/tfa_sec.pas:1120
 msgid "Không đọc được Auditing (SACL) – cần chạy quyền quản trị (SeSecurityPrivilege)."
 msgstr ""
 
-#: src/tfa_sec.pas:1119
+#: src/tfa_sec.pas:1133
 msgid " (kế thừa)"
 msgstr ""
 
-#: src/tfa_sec.pas:1189
+#: src/tfa_sec.pas:1203
 msgid "luồng phụ: "
 msgstr ""
 
-#: src/tfa_sec.pas:1223
+#: src/tfa_sec.pas:1237
 msgid "KHÔNG có tác nhân khôi phục (DRA) – mất chứng chỉ của người mã hoá là mất file"
 msgstr ""
 
-#: src/tfa_sec.pas:1224
+#: src/tfa_sec.pas:1238
 msgid " · người mở được: "
 msgstr ""
 
-#: src/tfa_sec.pas:1227
+#: src/tfa_sec.pas:1241
 msgid "người mở được: "
 msgstr ""
 
-#: src/tfa_sec.pas:1227
+#: src/tfa_sec.pas:1241
 msgid " · tác nhân khôi phục: "
 msgstr ""
 
-#: src/tfa_sec.pas:1237
+#: src/tfa_sec.pas:1251
 msgid "desktop.ini đổi cách Explorer hiển thị thư mục: "
 msgstr ""
 
-#: src/tfa_sec.pas:1256
+#: src/tfa_sec.pas:1270
 msgid "Có đặt Auditing nhưng chính sách \"Audit File System\" đang TẮT – Windows không ghi nhật ký. Bật bằng auditpol /set /subcategory:\"File System\" /success:enable /failure:enable hoặc Group Policy › Advanced Audit Policy › Object Access."
 msgstr ""
 
-#: src/tfa_sec.pas:1259
+#: src/tfa_sec.pas:1273
 msgid "Chưa đặt Auditing cho thư mục – không truy được ai đã xoá / sửa / đổi quyền file"
 msgstr ""
 
-#: src/tfa_sec.pas:1260
+#: src/tfa_sec.pas:1274
 msgid " · chính sách Audit File System: "
 msgstr ""
 
-#: src/tfa_sec.pas:1277
+#: src/tfa_sec.pas:1291
 msgid "%s là chủ sở hữu của %s file, %s thư mục – tài khoản đã bị xoá"
 msgstr ""
 
-#: src/tfa_sec.pas:1322 src/tfa_secpanel.pas:431 src/tfa_secpanel.pas:440 src/tfa_secpanel.pas:470
+#: src/tfa_sec.pas:1336 src/tfa_secpanel.pas:431 src/tfa_secpanel.pas:440 src/tfa_secpanel.pas:470
 msgid "Loại vấn đề"
 msgstr ""
 
-#: src/tfa_sec.pas:1322 src/tfa_secpanel.pas:472
+#: src/tfa_sec.pas:1336 src/tfa_secpanel.pas:472
 msgid "Số mục"
 msgstr ""
 
@@ -11228,7 +11228,7 @@ msgstr ""
 msgid "Ổ cục bộ"
 msgstr ""
 
-#: src/tfa_sys.pas:650
+#: src/tfa_sys.pas:654
 msgid "Ổ hệ thống"
 msgstr ""
 

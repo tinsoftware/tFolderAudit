@@ -628,6 +628,9 @@ begin
   if fpStatFS(PChar(Path), @st) = 0 then
   begin
     Cluster := st.bsize;
+    {$IFDEF DARWIN}
+    FsName := StrPas(PChar(@st.fstypename[0]));   // macOS: tên hệ tệp dạng chữ (apfs, smbfs, nfs…)
+    {$ELSE}
     case st.fstype of
       $EF53: FsName := 'ext4';
       $58465342: FsName := 'XFS';
@@ -638,6 +641,7 @@ begin
       $01021994: FsName := 'tmpfs';
       $794C7630: FsName := 'overlay';
     end;
+    {$ENDIF}
     Result := True;
   end;
   {$ENDIF}

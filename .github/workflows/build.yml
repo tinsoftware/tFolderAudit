@@ -988,7 +988,7 @@ jobs:
 
   # Bản macOS – chỉ khi Run workflow tích "all_platforms" (các lần phát hành thường chỉ Windows)
   macos:
-    if: inputs.all_platforms && inputs.release != ''
+    if: inputs.all_platforms   # không nhập thẻ phát hành = chỉ build thử
     runs-on: macos-latest
     continue-on-error: true   # chưa kiểm chứng trên máy Mac thật – không chặn bản Windows
     timeout-minutes: 50
@@ -1049,6 +1049,7 @@ jobs:
             tFolderAudit-macos.zip
             tFolderAudit-macos.zip.sha256
       - name: Release – thêm bản macOS (tFolderAudit-releases)
+        if: inputs.release != ''
         env:
           GH_TOKEN: ${{ secrets.TFA_GH_TOKEN || secrets.RELEASES_TOKEN || secrets.RELEASE_TOKEN }}
         run: |
