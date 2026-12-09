@@ -301,7 +301,7 @@ Xuất HTML (in / lưu PDF từ trình duyệt) và CSV. Dòng lệnh: `--scan <
 quét theo lịch (mỗi giờ / ngày / tuần / tháng), giữ N lần gần nhất, xem & tải báo cáo qua **giao diện web** có đăng nhập.
 Chỉ đọc vùng dữ liệu (Docker gắn `/data` ở chế độ `:ro`). Có sẵn `Dockerfile`, `docker-compose.yml` và gói **Synology SPK**.
 Phân quyền trên NAS: Synology ACL, NFSv4 ACL, POSIX ACL; ADS của Samba (xattr) trong kiểm tra sâu.
-Chi tiết, cài trên Synology Container Manager, bảo mật: [docs/gd6-nas.md](docs/gd6-nas.md).
+Chi tiết, bảo mật: [docs/gd6-nas.md](docs/gd6-nas.md) · **Cài trên NAS** (Synology, QNAP, TrueNAS SCALE, Unraid – từng bước): [docs/cai-tren-nas.md](docs/cai-tren-nas.md) (EN [docs/nas-install.md](docs/nas-install.md)), file cài sẵn ở `deploy/`.
 
 ## Giai đoạn 7 – Mở rộng (đang làm)
 

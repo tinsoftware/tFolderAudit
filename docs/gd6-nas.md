@@ -31,6 +31,14 @@ hoặc như dịch vụ trên Windows Server: quét theo lịch, xem và tải b
 - Máy chủ chạy **HTTP**; truy cập từ ngoài mạng nội bộ hãy đặt sau **reverse proxy HTTPS** của NAS
   (Synology: *Control Panel › Login Portal › Advanced › Reverse Proxy*).
 
+## Hướng dẫn cài cho người dùng
+
+Từng bước theo NAS – Synology (SPK / Container Manager), **QNAP** (Container Station), **TrueNAS SCALE** (Install via YAML),
+**Unraid** (mẫu Docker): `docs/cai-tren-nas.md` (EN `docs/nas-install.md`). File cài sẵn từng nền tảng ở `deploy/`
+(`qnap/docker-compose.yml`, `truenas/docker-compose.yaml`, `unraid/tfolderaudit.xml`); image nạp sẵn
+`tfolderaudit-docker-x86_64.tar.gz` (`docker load` / Import) – CI build cùng gói SPK (Artifacts *tFolderAudit-linux-nas*,
+CI chạy thử đúng file TrueNAS). Gói gốc QNAP (QPKG) chưa làm – cần bộ công cụ QDK của QNAP.
+
 ## Cài trên Synology (Container Manager)
 
 1. Tạo thư mục `docker/tfolderaudit` trên NAS, chép `Dockerfile`, `docker-compose.yml` và mã nguồn (hoặc dùng image đã build).

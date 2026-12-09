@@ -918,6 +918,16 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8098/login)" = 200
           docker rm -f tfa
           cp bin/tfacli pkg/tfolderaudit-linux-x86_64
+          # image nạp sẵn cho QNAP / TrueNAS / Unraid (docker load) + file cài từng nền tảng
+          docker save tfolderaudit:latest | gzip -9 > pkg/tfolderaudit-docker-x86_64.tar.gz
+          python3 -c "import xml.dom.minidom as m; m.parse('deploy/unraid/tfolderaudit.xml')"
+          for f in deploy/qnap/docker-compose.yml deploy/truenas/docker-compose.yaml; do docker compose -f $f config -q; done
+          # chạy thử đúng file TrueNAS (đổi đường dẫn dữ liệu sang thư mục thử)
+          sed -e "s#/mnt/tank/CongTy#$PWD/t/data#" -e "s#/mnt/tank/apps/tfolderaudit#$PWD/t/truenas#" deploy/truenas/docker-compose.yaml > t/tn.yaml
+          docker compose -f t/tn.yaml up -d; sleep 3
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/login)" = 200 || { docker compose -f t/tn.yaml logs; exit 1; }
+          docker compose -f t/tn.yaml down
+          mkdir -p pkg/deploy && cp -r deploy/qnap deploy/truenas deploy/unraid docs/cai-tren-nas.md docs/nas-install.md pkg/deploy/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -925,3 +935,5 @@ jobs:
           path: |
             pkg/*.spk
             pkg/tfolderaudit-linux-x86_64
+            pkg/tfolderaudit-docker-x86_64.tar.gz
+            pkg/deploy

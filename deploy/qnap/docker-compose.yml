@@ -1,0 +1,24 @@
+# tFolderAudit – QNAP (QTS / QuTS hero) · Container Station › Applications › Create › dán nội dung này.
+# Hướng dẫn: docs/cai-tren-nas.md (mục QNAP). Chỉ NAS x86_64 (Intel / AMD).
+# Trước đó: Container Station › Images › Import › chọn tfolderaudit-docker-x86_64.tar.gz (hoặc dùng image công khai khi có).
+services:
+  tfolderaudit:
+    image: tfolderaudit:latest
+    container_name: tfolderaudit
+    restart: unless-stopped
+    ports:
+      - "8091:8080"                 # QTS dùng sẵn cổng 8080 → mở http://<NAS>:8091/
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+      - TFA_LANG=vi                 # vi | en
+      - TFA_PASSWORD=doi-mat-khau-nay   # mật khẩu quản trị ban đầu – đổi lại trong Cài đặt, rồi xoá dòng này
+      # - TFA_LICENSE=/config/license.lic  # mã kích hoạt Pro (mã dài hoặc file .lic đặt trong thư mục config)
+    volumes:
+      # thư mục chia sẻ cần kiểm tra – CHỈ ĐỌC (:ro). Dùng đường dẫn thật /share/CACHEDEV1_DATA/<thư mục chia sẻ>
+      - /share/CACHEDEV1_DATA/CongTy:/data/CongTy:ro
+      # báo cáo & cấu hình – nên tạo sẵn thư mục chia sẻ "tfolderaudit" (hoặc Container)
+      - /share/CACHEDEV1_DATA/Container/tfolderaudit/reports:/reports
+      - /share/CACHEDEV1_DATA/Container/tfolderaudit/config:/config
+      # tên người dùng / nhóm của NAS cho thẻ Phân quyền (tuỳ chọn)
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro

@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<!-- tFolderAudit – mẫu Docker cho Unraid 6.12 / 7.x.
+     Chép file này vào /boot/config/plugins/dockerMan/templates-user/my-tFolderAudit.xml
+     rồi Docker › Add Container › Template: tFolderAudit. Hướng dẫn: docs/cai-tren-nas.md (mục Unraid).
+     Trước đó (Terminal): docker load -i /mnt/user/<thư mục>/tfolderaudit-docker-x86_64.tar.gz -->
+<Container version="2">
+  <Name>tFolderAudit</Name>
+  <Repository>tfolderaudit:latest</Repository>
+  <Registry/>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://tinsoftware.net/app/tfolderaudit</Support>
+  <Project>https://tinsoftware.net/app/tfolderaudit</Project>
+  <Overview>Kiểm kê dung lượng, nhóm dữ liệu, file trùng lặp, phân quyền và bảo mật thư mục chia sẻ theo lịch – xem báo cáo qua trình duyệt. Chỉ đọc dữ liệu. / Scheduled storage, permission and security audit of shares – read-only, reports in the browser.</Overview>
+  <Category>Tools: Backup:</Category>
+  <WebUI>http://[IP]:[PORT:8080]/</WebUI>
+  <ExtraParams>--restart unless-stopped</ExtraParams>
+  <Config Name="Giao diện web / Web UI" Target="8080" Default="8080" Mode="tcp" Description="Cổng giao diện web" Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Dữ liệu cần kiểm tra (chỉ đọc) / Data (read-only)" Target="/data/shares" Default="/mnt/user" Mode="ro" Description="Thư mục chia sẻ cần kiểm tra – gắn CHỈ ĐỌC" Type="Path" Display="always" Required="true" Mask="false">/mnt/user</Config>
+  <Config Name="Báo cáo / Reports" Target="/reports" Default="/mnt/user/appdata/tfolderaudit/reports" Mode="rw" Description="Nơi lưu báo cáo" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tfolderaudit/reports</Config>
+  <Config Name="Cấu hình / Config" Target="/config" Default="/mnt/user/appdata/tfolderaudit/config" Mode="rw" Description="Cấu hình, công việc quét, mật khẩu (băm)" Type="Path" Display="advanced" Required="true" Mask="false">/mnt/user/appdata/tfolderaudit/config</Config>
+  <Config Name="Mật khẩu quản trị ban đầu / Initial admin password" Target="TFA_PASSWORD" Default="" Mode="" Description="Đặt lần đầu – đổi lại trong Cài đặt rồi xoá" Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Ngôn ngữ / Language" Target="TFA_LANG" Default="vi|en" Mode="" Description="vi | en" Type="Variable" Display="always" Required="false" Mask="false">vi</Config>
+  <Config Name="Múi giờ / Time zone" Target="TZ" Default="Asia/Ho_Chi_Minh" Mode="" Description="" Type="Variable" Display="advanced" Required="false" Mask="false">Asia/Ho_Chi_Minh</Config>
+  <Config Name="Mã kích hoạt Pro / Pro license" Target="TFA_LICENSE" Default="" Mode="" Description="Mã dài TFA1-… hoặc /config/license.lic" Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Tên người dùng NAS / NAS users" Target="/etc/passwd" Default="/etc/passwd" Mode="ro" Description="Hiện tên thay cho số uid ở thẻ Phân quyền" Type="Path" Display="advanced" Required="false" Mask="false">/etc/passwd</Config>
+  <Config Name="Nhóm NAS / NAS groups" Target="/etc/group" Default="/etc/group" Mode="ro" Description="" Type="Path" Display="advanced" Required="false" Mask="false">/etc/group</Config>
+</Container>

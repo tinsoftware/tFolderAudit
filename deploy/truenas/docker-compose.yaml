@@ -1,0 +1,25 @@
+# tFolderAudit – TrueNAS SCALE 24.10 (Electric Eel) trở lên · Apps › Discover Apps › ⋮ › Install via YAML › dán nội dung này.
+# Hướng dẫn: docs/cai-tren-nas.md (mục TrueNAS). TrueNAS CORE (FreeBSD) chưa hỗ trợ.
+# Trước đó (System › Shell, quyền admin): sudo docker load -i /mnt/<pool>/<thư mục>/tfolderaudit-docker-x86_64.tar.gz
+services:
+  tfolderaudit:
+    image: tfolderaudit:latest
+    pull_policy: never              # image nạp sẵn bằng docker load – không kéo từ mạng
+    container_name: tfolderaudit
+    restart: unless-stopped
+    ports:
+      - "8080:8080"                 # mở http://<NAS>:8080/
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+      - TFA_LANG=vi                 # vi | en
+      - TFA_PASSWORD=doi-mat-khau-nay   # mật khẩu quản trị ban đầu – đổi lại trong Cài đặt, rồi xoá dòng này
+      # - TFA_LICENSE=/config/license.lic
+    volumes:
+      # dataset cần kiểm tra – CHỈ ĐỌC (:ro). ACL NFSv4 của TrueNAS đọc được ở thẻ Phân quyền
+      - /mnt/tank/CongTy:/data/CongTy:ro
+      # báo cáo & cấu hình – nên tạo dataset riêng, VD tank/apps/tfolderaudit
+      - /mnt/tank/apps/tfolderaudit/reports:/reports
+      - /mnt/tank/apps/tfolderaudit/config:/config
+      # tên người dùng / nhóm cục bộ của TrueNAS cho thẻ Phân quyền (tuỳ chọn)
+      - /etc/passwd:/etc/passwd:ro
+      - /etc/group:/etc/group:ro
