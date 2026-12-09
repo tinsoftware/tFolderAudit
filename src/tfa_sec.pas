@@ -923,8 +923,22 @@ begin
 end;
 {$ELSE}
 
+{$IFDEF DARWIN}
+{ macOS: getxattr / listxattr có thêm vị trí & tuỳ chọn; XATTR_NOFOLLOW = 1 (như lgetxattr / llistxattr của Linux) }
+function XGetxattrMac(Path, Name: PChar; Value: Pointer; Size: PtrUInt; Position: Cardinal; Options: Integer): PtrInt; cdecl; external 'c' name 'getxattr';
+function XLGetXattr(Path, Name: PChar; Value: Pointer; Size: PtrUInt): PtrInt;
+begin
+  Result := XGetxattrMac(Path, Name, Value, Size, 0, 1);
+end;
+function XListxattrMac(Path: PChar; List: PChar; Size: PtrUInt; Options: Integer): PtrInt; cdecl; external 'c' name 'listxattr';
+function XLListXattr(Path: PChar; List: PChar; Size: PtrUInt): PtrInt;
+begin
+  Result := XListxattrMac(Path, List, Size, 1);
+end;
+{$ELSE}
 function XLListXattr(Path: PChar; List: PChar; Size: PtrUInt): PtrInt; cdecl; external 'c' name 'llistxattr';
 function XLGetXattr(Path, Name: PChar; Value: Pointer; Size: PtrUInt): PtrInt; cdecl; external 'c' name 'lgetxattr';
+{$ENDIF}
 
 { Linux / NAS: luồng phụ Windows lưu thành thuộc tính mở rộng (xattr) khi chia sẻ qua Samba (vfs_streams_xattr:
   "user.DosStream.<tên>:$DATA") + các xattr "user.*" khác ngoài loại thông thường (DOSATTRIB, macOS, Synology…) }

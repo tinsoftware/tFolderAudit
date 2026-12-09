@@ -119,7 +119,7 @@
   menu Hiển thị (`DoViewTag` / `ViewState`) – tuỳ chọn mới thêm vào cả hai. Xuất thẻ đang xem: `tfa_viewexp` lấy bảng từ
   TLazVirtualStringTree / TListView (cột đang hiện, dòng đang hiện) → `tfa_viewtable` (CSV, HTML) / `WritePdfTable` (`tfa_pdf`).
   Bảng mới trong thẻ tự xuất được, không cần mã riêng.
-- **Phiên bản & tự cập nhật**: `AppVersion` (`src/tfa_brand.pas`) **giữ nguyên cho tới khi người dùng yêu cầu đổi** – không tự tăng. Release chỉ đăng bản Windows (zip + .sha256); Linux / SPK chỉ ở Artifacts.
+- **Phiên bản & tự cập nhật**: `AppVersion` (`src/tfa_brand.pas`) **giữ nguyên cho tới khi người dùng yêu cầu đổi** – không tự tăng. Release chỉ đăng bản Windows (zip + .sha256); Linux / SPK chỉ ở Artifacts. **Ngoại lệ do người dùng yêu cầu từng lần**: Run workflow tích `all_platforms` → lần đó kèm Linux (GTK2), macOS (.app chưa ký), NAS (SPK, image Docker, `tFolderAudit-nas-deploy.zip`) – lần sau mặc định lại chỉ Windows (v1.0.6 đã làm một lần).
   CI dừng nếu thẻ phát hành ≠ `v` + AppVersion. App (`tfa_update`, `tfa_updateform`) hỏi `releases/latest` khi mở app, cách lần trước ≥ 6 giờ,
   lần lượt 3 nguồn `UpdSources` (nguồn trước lỗi / 404 thì hỏi nguồn sau; `--check-update --source N` thử từng nguồn):
   1. `tinsoftware/tFolderAudit-releases` (public – chỉ bản phát hành, CI đẩy bằng secret `TFA_GH_TOKEN`) ·

@@ -14,6 +14,11 @@ on:
         description: 'Tạo GitHub Release với thẻ (VD v1.0.0) – để trống nếu chỉ build'
         required: false
         default: ''
+      all_platforms:
+        description: 'Lần này phát hành thêm Linux, macOS, NAS (SPK, image Docker, file cài QNAP / TrueNAS / Unraid) – mặc định chỉ Windows'
+        type: boolean
+        required: false
+        default: false
       source_release:
         description: 'Tạo thêm Release ở repo mã nguồn tFolderAudit (nguồn cập nhật dự phòng 2) – mặc định không'
         type: boolean
@@ -929,6 +934,49 @@ jobs:
           docker compose -f t/tn.yaml down
           mkdir -p pkg/deploy && cp -r deploy/qnap deploy/truenas deploy/unraid docs/cai-tren-nas.md docs/nas-install.md pkg/deploy/
 
+      # ---------- chỉ khi tích "all_platforms": bản Linux có giao diện + đưa bản Linux / NAS vào Release ----------
+      - uses: gcarreno/setup-lazarus@v3
+        if: inputs.all_platforms && inputs.release != ''
+        with:
+          lazarus-version: stable
+          with-cache: false
+      - name: Bản Linux có giao diện (GTK2) – đóng gói
+        if: inputs.all_platforms && inputs.release != ''
+        run: |
+          set -e
+          sudo apt-get install -y --no-install-recommends libgtk2.0-dev
+          lazbuild --ws=gtk2 tfa.lpi
+          V=$(sed -n "s/.*AppVersion *= *'\([^']*\)'.*/\1/p" src/tfa_brand.pas | head -1)
+          D=rel/tFolderAudit-linux-x86_64; mkdir -p $D
+          cp bin/tFolderAudit $D/tFolderAudit; cp bin/tfacli $D/tfolderaudit-cli; strip $D/* || true
+          cp README.md docs/huong-dan-su-dung.md docs/user-guide.md docs/huong-dan-dong-lenh.md docs/cli-guide.md assets/fonts/OFL-*.txt $D/
+          tar -C rel -czf rel/tFolderAudit-linux-x86_64.tar.gz tFolderAudit-linux-x86_64
+          cp pkg/tFolderAudit-x86_64-$V.spk pkg/tfolderaudit-docker-x86_64.tar.gz rel/
+          (cd pkg && zip -qr ../rel/tFolderAudit-nas-deploy.zip deploy)
+          cd rel && for f in tFolderAudit-linux-x86_64.tar.gz tFolderAudit-x86_64-$V.spk tfolderaudit-docker-x86_64.tar.gz tFolderAudit-nas-deploy.zip; do sha256sum $f > $f.sha256; done
+          ls -la
+      - name: Release – thêm bản Linux & NAS (tFolderAudit-releases)
+        if: inputs.all_platforms && inputs.release != ''
+        env:
+          GH_TOKEN: ${{ secrets.TFA_GH_TOKEN || secrets.RELEASES_TOKEN || secrets.RELEASE_TOKEN }}
+        run: |
+          set -e
+          [ -n "$GH_TOKEN" ] || { echo '::warning::Chưa có secret TFA_GH_TOKEN'; exit 0; }
+          tag='${{ inputs.release }}'; repo=tinsoftware/tFolderAudit-releases
+          # bản Windows tạo Release – chờ tối đa ~40 phút
+          for i in $(seq 1 80); do gh release view $tag --repo $repo >/dev/null 2>&1 && break; sleep 30; done
+          gh release upload $tag rel/*.tar.gz rel/*.spk rel/*.zip rel/*.sha256 --repo $repo --clobber
+          body=$(gh release view $tag --repo $repo --json body -q .body)
+          case "$body" in *'Bản Linux'*) ;; *)
+            printf '%s\n\n%s\n' "$body" "Bản Linux / NAS (lần phát hành này):
+          - tFolderAudit-linux-x86_64.tar.gz – Linux x86_64: tFolderAudit (giao diện GTK2) + tfolderaudit-cli
+          - tFolderAudit-x86_64-*.spk – Synology DSM 7 (Package Center › Manual Install)
+          - tfolderaudit-docker-x86_64.tar.gz – image Docker cho QNAP / TrueNAS SCALE / Unraid (Import / docker load)
+          - tFolderAudit-nas-deploy.zip – file cài từng NAS + hướng dẫn (cai-tren-nas.md / nas-install.md)" > notes.md
+            sed -i 's/^          //' notes.md
+            gh release edit $tag --repo $repo --notes-file notes.md ;;
+          esac
+
       - uses: actions/upload-artifact@v4
         with:
           name: tFolderAudit-linux-nas
@@ -937,3 +985,79 @@ jobs:
             pkg/tfolderaudit-linux-x86_64
             pkg/tfolderaudit-docker-x86_64.tar.gz
             pkg/deploy
+
+  # Bản macOS – chỉ khi Run workflow tích "all_platforms" (các lần phát hành thường chỉ Windows)
+  macos:
+    if: inputs.all_platforms && inputs.release != ''
+    runs-on: macos-latest
+    continue-on-error: true   # chưa kiểm chứng trên máy Mac thật – không chặn bản Windows
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      # cask "lazarus" của Homebrew đã bị gỡ → FPC từ Homebrew + tự build lazbuild từ mã nguồn Lazarus (có cache)
+      - uses: actions/cache@v4
+        with:
+          path: ~/lazarus
+          key: lazarus-4.4-macos-${{ runner.arch }}
+      - name: Cài Free Pascal (Homebrew) + build lazbuild
+        run: |
+          brew install fpc
+          # trình liên kết mới của Xcode 15+ không đọc được mã Objective-C của FPC 3.2.2 → dùng ld cổ điển
+          echo "-k-ld_classic" >> "$(brew --prefix)/etc/fpc.cfg"
+          if [ ! -x ~/lazarus/lazbuild ]; then
+            curl -sSL https://gitlab.com/freepascal.org/lazarus/lazarus/-/archive/lazarus_4_4/lazarus-lazarus_4_4.tar.gz | tar xz -C ~
+            mv ~/lazarus-lazarus_4_4 ~/lazarus
+            make -C ~/lazarus lazbuild LCL_PLATFORM=cocoa
+          fi
+          echo "$HOME/lazarus" >> $GITHUB_PATH
+      - name: Build (Cocoa + dòng lệnh)
+        run: |
+          lazbuild --ws=cocoa --lazarusdir=$HOME/lazarus tfa.lpi
+          mkdir -p lib/cli && fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr
+          ./bin/tfacli --version || ./bin/tfacli --help | head -5
+      - name: Đóng gói .app
+        run: |
+          set -e
+          V=$(sed -n "s/.*AppVersion *= *'\([^']*\)'.*/\1/p" src/tfa_brand.pas | head -1)
+          APP=pkg/tFolderAudit.app/Contents
+          mkdir -p $APP/MacOS $APP/Resources
+          cp bin/tFolderAudit $APP/MacOS/tFolderAudit
+          cp bin/tfacli $APP/MacOS/tfolderaudit-cli
+          mkdir tfa.iconset
+          for z in 16 32 128 256; do sips -z $z $z assets/brand/spk-icon-256.png --out tfa.iconset/icon_${z}x${z}.png >/dev/null; done
+          iconutil -c icns tfa.iconset -o $APP/Resources/tfa.icns
+          cat > $APP/Info.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>tFolderAudit</string>
+            <key>CFBundleIdentifier</key><string>net.tinsoftware.tfolderaudit</string>
+            <key>CFBundleExecutable</key><string>tFolderAudit</string>
+            <key>CFBundleIconFile</key><string>tfa</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>$V</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          EOF
+          sed -i '' 's/^          //' $APP/Info.plist
+          cd pkg && ditto -c -k --keepParent tFolderAudit.app ../tFolderAudit-macos.zip && cd ..
+          shasum -a 256 tFolderAudit-macos.zip > tFolderAudit-macos.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tFolderAudit-macos
+          path: |
+            tFolderAudit-macos.zip
+            tFolderAudit-macos.zip.sha256
+      - name: Release – thêm bản macOS (tFolderAudit-releases)
+        env:
+          GH_TOKEN: ${{ secrets.TFA_GH_TOKEN || secrets.RELEASES_TOKEN || secrets.RELEASE_TOKEN }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo '::warning::Chưa có secret TFA_GH_TOKEN'; exit 0; }
+          tag='${{ inputs.release }}'; repo=tinsoftware/tFolderAudit-releases
+          for i in $(seq 1 80); do gh release view $tag --repo $repo >/dev/null 2>&1 && break; sleep 30; done
+          gh release upload $tag tFolderAudit-macos.zip tFolderAudit-macos.zip.sha256 --repo $repo --clobber
+          body=$(gh release view $tag --repo $repo --json body -q .body)
+          case "$body" in *'Bản macOS'*) ;; *)
+            printf '%s\n\n%s\n' "$body" "Bản macOS (lần phát hành này, chưa ký – mở lần đầu: chuột phải › Open): tFolderAudit-macos.zip" > notes.md
+            gh release edit $tag --repo $repo --notes-file notes.md ;;
+          esac

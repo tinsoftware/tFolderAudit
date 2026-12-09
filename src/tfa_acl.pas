@@ -1005,7 +1005,16 @@ end;
   → POSIX ACL (xattr system.posix_acl_access – setfacl) → quyền chủ / nhóm / người khác (mode).
   Mã chủ thể: "uid:<số>", "gid:<số>", "un:<tên người dùng>", "gn:<tên nhóm>", Everyone = S-1-1-0. }
 
+{$IFDEF DARWIN}
+{ macOS: getxattr / listxattr có thêm vị trí & tuỳ chọn; XATTR_NOFOLLOW = 1 (như lgetxattr / llistxattr của Linux) }
+function XGetxattrMac(Path, Name: PChar; Value: Pointer; Size: PtrUInt; Position: Cardinal; Options: Integer): PtrInt; cdecl; external 'c' name 'getxattr';
+function XLGetXattr(Path, Name: PChar; Value: Pointer; Size: PtrUInt): PtrInt;
+begin
+  Result := XGetxattrMac(Path, Name, Value, Size, 0, 1);
+end;
+{$ELSE}
 function XLGetXattr(Path, Name: PChar; Value: Pointer; Size: PtrUInt): PtrInt; cdecl; external 'c' name 'lgetxattr';
+{$ENDIF}
 
 function GetXattr(const Path, Name: string; out Data: TBytes): Boolean;
 var
