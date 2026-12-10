@@ -110,16 +110,20 @@ type
     FDone: Boolean;
     Bar1: TPanel;
     BtnRun, BtnExport: TTfaButton;
-    LblInfo, LblNotes, LblVols, LblShares, LblEff: TLabel;
+    LblInfo, LblNotes, LblShares, LblEff: TLabel;
     LvNotes, LvVols, LvShares, LvEff: TListView;
     LvOpenDirs, LvOpen, LvSess, LvProcs: TListView;
-    BotPanel: TPanel;
+    BotPanel, TopArea: TPanel;
     BotPages: TPageControl;
-    TsShares, TsOpen, TsSess, TsProcs: TTabSheet;
+    BotSplit: TSplitter;
+    FUserSplit: Boolean;   // người dùng đã tự kéo thanh chia → giữ nguyên chiều cao
+    TsVols, TsShares, TsOpen, TsSess, TsProcs: TTabSheet;
     FOpenDirs: TOpenFolderArray;
     PopExport: TPopupMenu;
     Timer: TTimer;
     procedure BuildUI;
+    procedure AreaResize(Sender: TObject);
+    procedure BotSplitMoved(Sender: TObject);
     procedure LayoutBar(Sender: TObject);
     procedure RunClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
@@ -1026,15 +1030,29 @@ begin
   NewMi(PopExport, _('Báo cáo HTML (in / lưu PDF từ trình duyệt)…'), 'file-text', @ExportHtmlClick);
   NewMi(PopExport, _('Danh sách CSV (Excel)…'), 'sheet', @ExportCsvClick);
 
-  // dưới: thẻ Chia sẻ & quyền hiệu lực | File đang mở | Phiên SMB | Ứng dụng giữ file
+  // dưới: thẻ Ổ đĩa | Chia sẻ & quyền hiệu lực | File đang mở | Phiên SMB | Ứng dụng giữ file
   BotPages := TPageControl.Create(Self);
   BotPages.Parent := Self;
   BotPages.Align := alBottom;
   BotPages.Height := S(240);
-  sp := TSplitter.Create(Self);
-  sp.Parent := Self;
-  sp.Align := alBottom;
-  sp.Height := S(5);
+  BotPages.Constraints.MinHeight := S(120);
+  BotSplit := TSplitter.Create(Self);
+  BotSplit.Parent := Self;
+  BotSplit.Align := alBottom;
+  BotSplit.Height := S(5);
+  BotSplit.MinSize := S(120);
+  BotSplit.ResizeStyle := rsUpdate;
+  BotSplit.OnMoved := @BotSplitMoved;
+  // trên: Cần chú ý + Ổ đĩa trong một khung riêng (tự cắt) – cửa sổ thấp thì không đè lên dãy thẻ phía dưới
+  TopArea := TPanel.Create(Self);
+  TopArea.Parent := Self;
+  TopArea.Align := alClient;
+  TopArea.BevelOuter := bvNone;
+  TopArea.Color := clWhite;
+  TopArea.Constraints.MinHeight := S(120);
+  OnResize := @AreaResize;
+  TsVols := BotPages.AddTabSheet;
+  TsVols.Caption := _('Ổ đĩa: BitLocker · Shadow Copy · hạn mức');
   TsShares := BotPages.AddTabSheet;
   TsShares.Caption := _('Chia sẻ && quyền hiệu lực');
   TsOpen := BotPages.AddTabSheet;
@@ -1113,20 +1131,17 @@ begin
   AddCol(LvEff, _('Quyền NTFS (gốc)'), S(150));
   AddCol(LvEff, _('Quyền hiệu lực qua mạng'), S(150));
 
-  LblNotes := Lbl(Self, _('Cần chú ý'));
-  LblNotes.Top := S(50);
-  LvNotes := MkLv(Self, Self);
-  LvNotes.Top := S(80);
-  LvNotes.Align := alTop;
-  LvNotes.Height := S(124);
+  LblNotes := Lbl(TopArea, _('Cần chú ý'));
+  LblNotes.Top := 0;
+  LvNotes := MkLv(Self, TopArea);
+  LvNotes.Top := S(30);
   AddCol(LvNotes, _('Mức'), S(96));
   AddCol(LvNotes, _('Mục'), S(110));
   AddCol(LvNotes, _('Phát hiện'), S(360));
   AddCol(LvNotes, _('Chi tiết & khuyến nghị'), S(560));
   LvNotes.OnCustomDrawSubItem := @NotesDraw;
-  LblVols := Lbl(Self, _('Ổ đĩa: BitLocker · Shadow Copy · hạn mức'));
-  LblVols.Top := S(260);
-  LvVols := MkLv(Self, Self);
+  LvNotes.Align := alClient;
+  LvVols := MkLv(Self, TsVols);
   LvVols.Align := alClient;
   AddCol(LvVols, _('Ổ'), S(130));
   AddCol(LvVols, _('Dung lượng'), S(90), True);
@@ -1153,6 +1168,24 @@ begin
   BtnExport.SetBounds(Bar1.Width - S(10) - BtnExport.Width, y, BtnExport.Width, S(30));
   x := S(10) + BtnRun.Width + S(12);
   LblInfo.SetBounds(x, 0, Max(S(50), BtnExport.Left - x - S(10)), Bar1.Height);
+end;
+
+{ chia chiều cao theo tỉ lệ (dãy thẻ dưới ~58%, Cần chú ý phần còn lại) cho tới khi người dùng tự kéo thanh chia }
+procedure TVolPanel.AreaResize(Sender: TObject);
+var
+  avail: Integer;
+begin
+  avail := ClientHeight - Bar1.Height - BotSplit.Height;
+  if avail <= 0 then
+    Exit;
+  if not FUserSplit then
+    BotPages.Height := Max(S(120), Min(avail - S(120), avail * 58 div 100));
+end;
+
+procedure TVolPanel.BotSplitMoved(Sender: TObject);
+begin
+  FUserSplit := True;
+  AreaResize(nil);
 end;
 
 procedure TVolPanel.Activated;
