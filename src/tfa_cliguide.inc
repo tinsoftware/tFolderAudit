@@ -151,10 +151,17 @@ const
     '' + #10 +
     'rem chỉ kiểm tra ngưỡng, in ra màn hình' + #10 +
     'tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --alerts</code></pre>' + #10 +
-    '<p><code class="s">--mail always|alert|never</code> · <code class="s">--mail-to &quot;&lt;địa chỉ;…&gt;&quot;</code> thay người nhận đã lưu. Thư có cảnh báo ở đầu, báo cáo ' +
-    'đính kèm (quá giới hạn dung lượng thì chỉ ghi đường dẫn). Dấu hiệu mã độc tống tiền được đánh dấu <b>KHẨN</b> ở tiêu đề. Biến môi trường ghi đè ' +
-    'cấu hình (tiện cho Docker): <code class="s">TFA_SMTP_HOST</code>, <code class="s">TFA_SMTP_PORT</code>, <code class="s">TFA_SMTP_SECURITY</code> (0 không mã hoá · 1 STARTTLS · 2 SSL), <code ' +
-    'class="s">TFA_SMTP_USER</code>, <code class="s">TFA_SMTP_PASSWORD</code>, <code class="s">TFA_SMTP_FROM</code>, <code class="s">TFA_SMTP_TO</code>.</p>' + #10 +
+    '<p><code class="s">--mail always|alert|never</code> · <code class="s">--mail-to &quot;&lt;địa chỉ;…&gt;&quot;</code> thay người nhận đã lưu. Thư có cảnh báo ở đầu, tóm tắt' +
+    ' thay đổi so với lần quét trước (5 thư mục tăng nhiều nhất), báo cáo đính kèm (quá giới hạn dung lượng thì chỉ ghi đường dẫn). Dấu hiệu mã độc tống t' +
+    'iền được đánh dấu <b>KHẨN</b> ở tiêu đề và gửi thêm danh sách <i>Cảnh báo KHẨN gửi thêm tới</i>.</p>' + #10 +
+    '<ul><li><b>Chống gửi lặp</b>: <code class="s">--mail alert</code> chỉ gửi khi có cảnh báo <b>mới</b>, <b>nặng hơn</b> hoặc tới hạn <b>nhắc lại</b> (Cài đặt › Email &' +
+    'amp; cảnh báo › Chống làm phiền); cảnh báo đã hết được ghi &quot;đã hết&quot;. Khoá theo thư mục quét, đổi bằng <code class="s">--mail-scope &lt;khoá&gt;</code>.</l' +
+    'i><li><code class="s">--mail-attach link</code> chỉ ghi đường dẫn báo cáo (không đính kèm) · <code class="s">--mail-attach none</code> không nhắc tới file.</li><li><code class="s">' +
+    '--mail-units</code>: tách báo cáo theo nhóm dữ liệu và gửi mỗi nhóm cho người nhận của nhóm (Cài đặt › Người nhận báo cáo); người nhận chung vẫn nhận bản ' +
+    'tổng hợp.</li><li>Kiểm tra quyền (<code class="s">--perm</code>) và kiểm tra SHA-256 (<code class="s">--verify</code>) cũng nhận <code class="s">--alerts</code> / <code class="s">--mail<' +
+    '/code>: rủi ro mức cao / trung bình, quyền thay đổi so với lần trước · file bị sửa / thiếu / mới so với danh mục.</li></ul>' + #10 +
+    '<p>Biến môi trường ghi đè cấu hình (tiện cho Docker): <code class="s">TFA_SMTP_HOST</code>, <code class="s">TFA_SMTP_PORT</code>, <code class="s">TFA_SMTP_SECURITY</code> (0 không mã ho' +
+    'á · 1 STARTTLS · 2 SSL), <code class="s">TFA_SMTP_USER</code>, <code class="s">TFA_SMTP_PASSWORD</code>, <code class="s">TFA_SMTP_FROM</code>, <code class="s">TFA_SMTP_TO</code>.</p>' + #10 +
     '<p>**Gửi qua Microsoft 365 (Microsoft Graph – BẢN THỬ NGHIỆM, cần <code class="s">--experimental</code>):** không cần máy chủ SMTP / mật khẩu – đăng nhập một lần bằng' +
     ' mã thiết bị (quyền <code class="s">Mail.Send</code>), thư gửi từ hộp thư của tài khoản đó. Cần Client ID ứng dụng đăng ký trong Microsoft Entra ID (quyền ủy quyền' +
     ' <code class="s">Mail.Send</code>, bật <i>Allow public client flows</i>). Thư qua Graph tối đa 4 MB nên đính kèm giới hạn 2 MB.</p>' + #10 +
@@ -217,9 +224,17 @@ const
     '<p><code class="s">--content</code> so nội dung (PRO) · <code class="s">--acl</code> so quyền NTFS (PRO) · <code class="s">--list-same</code> · <code class="s">--against &lt;danh mục .csv/.sh' +
     'a256&gt;</code> = kiểm tra theo danh mục · <code>--verify &lt;danh mục&gt; [--root &lt;thư mục&gt;] [--quick]</code> (PRO). Mã thoát <b>3</b> = có khác biệt.</p>' + #10 +
     '<h2 id="m11">11. Chạy theo lịch</h2>' + #10 +
-    '<h3>Windows – Task Scheduler</h3>' + #10 +
-    '<p>Cách dễ nhất: trong giao diện <b>Xuất báo cáo › Lịch quét &amp; gửi báo cáo qua email…</b> (tự tạo lịch, có ô xem trước lệnh). Tự tạo bằng <code class="s">s' +
-    'chtasks</code> (chạy cửa sổ lệnh với quyền quản trị):</p>' + #10 +
+    '<h3>Lịch &amp; tác vụ (khuyên dùng)</h3>' + #10 +
+    '<p>Tạo lịch trong giao diện: <b>Cài đặt › Lịch &amp; tác vụ › Lịch mới</b> – quét dung lượng, kiểm tra quyền, dung lượng + phân quyền, kiểm tra SHA-256, sao ch' +
+    'ép, sắp xếp. Lịch lưu ở <code class="s">jobs.ini</code> (thư mục cấu hình); Task Scheduler chỉ gọi:</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --list-jobs' + #10 +
+    'tFolderAudit-cli.exe --job &lt;mã lịch | tên lịch&gt;</code></pre>' + #10 +
+    '<p>Mỗi lần chạy: thư mục <code class="s">&lt;thư mục lưu&gt;\&lt;yyyy-mm-dd_hhnnss&gt;\</code> (báo cáo + <code class="s">run.log</code>), nhật ký <code class="s">job-log\&lt;mã&gt;' +
+    '.csv</code>, giữ N lần gần nhất; không chạy chồng (lịch khác đang chạy thì chờ tới 90 phút); lịch lỗi / lịch khác không chạy đúng hẹn → email (Cài đặt › ' +
+    'Email &amp; cảnh báo). Tác vụ Windows tạo bằng XML: <b>chạy bù khi lỡ giờ</b> (máy tắt), không chạy chồng, giới hạn 12 giờ; chọn <i>Tài khoản khác</i> để chạy' +
+    ' cả khi không đăng nhập (mật khẩu chỉ đưa cho Windows, không lưu).</p>' + #10 +
+    '<h3>Windows – Task Scheduler (tự tạo)</h3>' + #10 +
+    '<p>Tự tạo bằng <code class="s">schtasks</code> (chạy cửa sổ lệnh với quyền quản trị):</p>' + #10 +
     '<pre><code>schtasks /Create /TN &quot;tFolderAudit\Quét Data&quot; /SC WEEKLY /D MON /ST 07:00 /RL HIGHEST /F ^' + #10 +
     '  /TR &quot;\&quot;C:\Tools\tFolderAudit\tFolderAudit-cli.exe\&quot; --scan \&quot;\\fs01\Data\&quot; --pdf \&quot;D:\BaoCao\{name}_{date}.pdf\&quot; --mail alert&quot;</code></pre>' + #10 +
     '<p>Tài khoản chạy lịch phải đọc được chia sẻ mạng (thường dùng tài khoản dịch vụ, chọn <i>Run whether user is logged on or not</i>).</p>' + #10 +
@@ -241,7 +256,9 @@ const
     'rem kích hoạt online bằng mã ngắn (cần Internet – máy chủ đếm số máy)' + #10 +
     'tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR' + #10 +
     '' + #10 +
-    'rem kích hoạt offline bằng mã dài / file .lic (máy không ra Internet)' + #10 +
+    'rem máy không ra Internet: xem mã máy, lấy mã dài cho đúng máy này ở tbox.tinsoftware.net/activate/tfolderaudit' + #10 +
+    'rem (bằng điện thoại / máy khác – nhập mã ngắn + mã máy), rồi kích hoạt bằng mã dài / file .lic' + #10 +
+    'tFolderAudit-cli.exe --machine-id' + #10 +
     'tFolderAudit-cli.exe --activate &quot;D:\tFolderAudit.lic&quot;' + #10 +
     '' + #10 +
     'rem gỡ mã khỏi máy này (mã online: trả lại 1 chỗ máy để dùng ở máy khác)' + #10 +
@@ -420,9 +437,18 @@ const
     'C	rem chỉ kiểm tra ngưỡng, in ra màn hình' + #10 +
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --alerts' + #10 +
     '/C' + #10 +
-    'P	`--mail always|alert|never` · `--mail-to "<địa chỉ;…>"` thay người nhận đã lưu. Thư có cảnh báo ở đầu, báo cáo đính kèm (quá giới hạn dung lượng thì chỉ ghi' +
-    ' đường dẫn). Dấu hiệu mã độc tống tiền được đánh dấu **KHẨN** ở tiêu đề. Biến môi trường ghi đè cấu hình (tiện cho Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PO' +
-    'RT`, `TFA_SMTP_SECURITY` (0 không mã hoá · 1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.' + #10 +
+    'P	`--mail always|alert|never` · `--mail-to "<địa chỉ;…>"` thay người nhận đã lưu. Thư có cảnh báo ở đầu, tóm tắt thay đổi so với lần quét trước (5 thư mục t' +
+    'ăng nhiều nhất), báo cáo đính kèm (quá giới hạn dung lượng thì chỉ ghi đường dẫn). Dấu hiệu mã độc tống tiền được đánh dấu **KHẨN** ở tiêu đề và' +
+    ' gửi thêm danh sách *Cảnh báo KHẨN gửi thêm tới*.' + #10 +
+    'LI	**Chống gửi lặp**: `--mail alert` chỉ gửi khi có cảnh báo **mới**, **nặng hơn** hoặc tới hạn **nhắc lại** (Cài đặt › Email & cảnh báo › Chống làm phiền)' +
+    '; cảnh báo đã hết được ghi "đã hết". Khoá theo thư mục quét, đổi bằng `--mail-scope <khoá>`.' + #10 +
+    'LI	`--mail-attach link` chỉ ghi đường dẫn báo cáo (không đính kèm) · `--mail-attach none` không nhắc tới file.' + #10 +
+    'LI	`--mail-units`: tách báo cáo theo nhóm dữ liệu và gửi mỗi nhóm cho người nhận của nhóm (Cài đặt › Người nhận báo cáo); người nhận chung vẫn nhận bản t' +
+    'ổng hợp.' + #10 +
+    'LI	Kiểm tra quyền (`--perm`) và kiểm tra SHA-256 (`--verify`) cũng nhận `--alerts` / `--mail`: rủi ro mức cao / trung bình, quyền thay đổi so với lần trước · file bị sử' +
+    'a / thiếu / mới so với danh mục.' + #10 +
+    'P	Biến môi trường ghi đè cấu hình (tiện cho Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`, `TFA_SMTP_SECURITY` (0 không mã hoá · 1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`' +
+    ', `TFA_SMTP_FROM`, `TFA_SMTP_TO`.' + #10 +
     'P	**Gửi qua Microsoft 365 (Microsoft Graph – BẢN THỬ NGHIỆM, cần `--experimental`):** không cần máy chủ SMTP / mật khẩu – đăng nhập một lần bằng mã thiết bị (quy' +
     'ền `Mail.Send`), thư gửi từ hộp thư của tài khoản đó. Cần Client ID ứng dụng đăng ký trong Microsoft Entra ID (quyền ủy quyền `Mail.Send`, bật *Allow public client fl' +
     'ows*). Thư qua Graph tối đa 4 MB nên đính kèm giới hạn 2 MB.' + #10 +
@@ -487,9 +513,17 @@ const
     'P	`--content` so nội dung (PRO) · `--acl` so quyền NTFS (PRO) · `--list-same` · `--against <danh mục .csv/.sha256>` = kiểm tra theo danh mục · `--verify <danh mục> [--root <thư mục>' +
     '] [--quick]` (PRO). Mã thoát **3** = có khác biệt.' + #10 +
     'H2	m11	11. Chạy theo lịch' + #10 +
-    'H3		Windows – Task Scheduler' + #10 +
-    'P	Cách dễ nhất: trong giao diện **Xuất báo cáo › Lịch quét & gửi báo cáo qua email…** (tự tạo lịch, có ô xem trước lệnh). Tự tạo bằng `schtasks` (chạy cửa ' +
-    'sổ lệnh với quyền quản trị):' + #10 +
+    'H3		Lịch & tác vụ (khuyên dùng)' + #10 +
+    'P	Tạo lịch trong giao diện: **Cài đặt › Lịch & tác vụ › Lịch mới** – quét dung lượng, kiểm tra quyền, dung lượng + phân quyền, kiểm tra SHA-256, sao chép, s' +
+    'ắp xếp. Lịch lưu ở `jobs.ini` (thư mục cấu hình); Task Scheduler chỉ gọi:' + #10 +
+    'C	tFolderAudit-cli.exe --list-jobs' + #10 +
+    'C	tFolderAudit-cli.exe --job <mã lịch | tên lịch>' + #10 +
+    '/C' + #10 +
+    'P	Mỗi lần chạy: thư mục `<thư mục lưu>\<yyyy-mm-dd_hhnnss>\` (báo cáo + `run.log`), nhật ký `job-log\<mã>.csv`, giữ N lần gần nhất; không chạy chồng (lịch khác đang' +
+    ' chạy thì chờ tới 90 phút); lịch lỗi / lịch khác không chạy đúng hẹn → email (Cài đặt › Email & cảnh báo). Tác vụ Windows tạo bằng XML: **chạy bù khi lỡ gi' +
+    'ờ** (máy tắt), không chạy chồng, giới hạn 12 giờ; chọn *Tài khoản khác* để chạy cả khi không đăng nhập (mật khẩu chỉ đưa cho Windows, không lưu).' + #10 +
+    'H3		Windows – Task Scheduler (tự tạo)' + #10 +
+    'P	Tự tạo bằng `schtasks` (chạy cửa sổ lệnh với quyền quản trị):' + #10 +
     'C	schtasks /Create /TN "tFolderAudit\Quét Data" /SC WEEKLY /D MON /ST 07:00 /RL HIGHEST /F ^' + #10 +
     'C	  /TR "\"C:\Tools\tFolderAudit\tFolderAudit-cli.exe\" --scan \"\\fs01\Data\" --pdf \"D:\BaoCao\{name}_{date}.pdf\" --mail alert"' + #10 +
     '/C' + #10 +
@@ -513,7 +547,9 @@ const
     'C	rem kích hoạt online bằng mã ngắn (cần Internet – máy chủ đếm số máy)' + #10 +
     'C	tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR' + #10 +
     'C	' + #10 +
-    'C	rem kích hoạt offline bằng mã dài / file .lic (máy không ra Internet)' + #10 +
+    'C	rem máy không ra Internet: xem mã máy, lấy mã dài cho đúng máy này ở tbox.tinsoftware.net/activate/tfolderaudit' + #10 +
+    'C	rem (bằng điện thoại / máy khác – nhập mã ngắn + mã máy), rồi kích hoạt bằng mã dài / file .lic' + #10 +
+    'C	tFolderAudit-cli.exe --machine-id' + #10 +
     'C	tFolderAudit-cli.exe --activate "D:\tFolderAudit.lic"' + #10 +
     'C	' + #10 +
     'C	rem gỡ mã khỏi máy này (mã online: trả lại 1 chỗ máy để dùng ở máy khác)' + #10 +
@@ -711,10 +747,17 @@ const
     '' + #10 +
     'rem only check the thresholds and print the result' + #10 +
     'tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --alerts</code></pre>' + #10 +
-    '<p><code class="s">--mail always|alert|never</code> · <code class="s">--mail-to &quot;&lt;address;…&gt;&quot;</code> overrides the saved recipients. Alerts appear at the top of the email, reports a' +
-    're attached (above the size limit only the path is included). Ransomware indicators are flagged <b>URGENT</b> in the subject. Environment variables override the settings (handy for Docker): <code clas' +
-    's="s">TFA_SMTP_HOST</code>, <code class="s">TFA_SMTP_PORT</code>, <code class="s">TFA_SMTP_SECURITY</code> (0 none · 1 STARTTLS · 2 SSL), <code class="s">TFA_SMTP_USER</code>, <code class="s">TFA_SM' +
-    'TP_PASSWORD</code>, <code class="s">TFA_SMTP_FROM</code>, <code class="s">TFA_SMTP_TO</code>.</p>' + #10 +
+    '<p><code class="s">--mail always|alert|never</code> · <code class="s">--mail-to &quot;&lt;address;…&gt;&quot;</code> overrides the saved recipients. Alerts appear at the top of the email, followed ' +
+    'by a summary of changes since the previous scan (top 5 growing folders); reports are attached (above the size limit only the path is included). Ransomware indicators are flagged <b>URGENT</b> in the s' +
+    'ubject and also sent to the <i>Also send URGENT alerts to</i> list.</p>' + #10 +
+    '<ul><li><b>No repeated alerts</b>: <code class="s">--mail alert</code> only sends when an alert is <b>new</b>, <b>worse</b> or due for a <b>reminder</b> (Settings › Email &amp; alerts › Noise cont' +
+    'rol); cleared alerts are listed as &quot;resolved&quot;. The key is per scanned folder – override with <code class="s">--mail-scope &lt;key&gt;</code>.</li><li><code class="s">--mail-attach link</co' +
+    'de> lists report paths instead of attaching · <code class="s">--mail-attach none</code> does not mention files.</li><li><code class="s">--mail-units</code>: split the report by data group and send ea' +
+    'ch group to its own recipients (Settings › Report recipients); the general recipients still get the summary.</li><li>Permission audits (<code class="s">--perm</code>) and SHA-256 verification (<code' +
+    ' class="s">--verify</code>) also accept <code class="s">--alerts</code> / <code class="s">--mail</code>: high / medium risks, permissions changed since last time · files modified / missing / new comp' +
+    'ared with the catalog.</li></ul>' + #10 +
+    '<p>Environment variables override the settings (handy for Docker): <code class="s">TFA_SMTP_HOST</code>, <code class="s">TFA_SMTP_PORT</code>, <code class="s">TFA_SMTP_SECURITY</code> (0 none · 1 STA' +
+    'RTTLS · 2 SSL), <code class="s">TFA_SMTP_USER</code>, <code class="s">TFA_SMTP_PASSWORD</code>, <code class="s">TFA_SMTP_FROM</code>, <code class="s">TFA_SMTP_TO</code>.</p>' + #10 +
     '<p>**Send via Microsoft 365 (Microsoft Graph – EXPERIMENTAL, needs <code class="s">--experimental</code>):** no SMTP server / password – sign in once with a device code (<code class="s">Mail.Send<' +
     '/code> permission); mail is sent from that account&#x27;s mailbox. Requires the Client ID of an app registered in Microsoft Entra ID (delegated <code class="s">Mail.Send</code>, <i>Allow public client' +
     ' flows</i> on). Graph messages are limited to 4 MB, so attachments are capped at 2 MB.</p>' + #10 +
@@ -777,9 +820,17 @@ const
     '<p><code class="s">--content</code> compare contents (PRO) · <code class="s">--acl</code> compare NTFS permissions (PRO) · <code class="s">--list-same</code> · <code class="s">--against &lt;.csv/.s' +
     'ha256 manifest&gt;</code> = check against a manifest · <code>--verify &lt;manifest&gt; [--root &lt;folder&gt;] [--quick]</code> (PRO). Exit code <b>3</b> = differences found.</p>' + #10 +
     '<h2 id="m11">11. Scheduling</h2>' + #10 +
-    '<h3>Windows – Task Scheduler</h3>' + #10 +
-    '<p>Easiest: in the GUI, <b>Export report › Scan schedule &amp; email reports…</b> (creates the task, with a command preview). To create it yourself with <code class="s">schtasks</code> (from an el' +
-    'evated command prompt):</p>' + #10 +
+    '<h3>Schedules &amp; tasks (recommended)</h3>' + #10 +
+    '<p>Create schedules in the GUI: <b>Settings › Schedules &amp; tasks › New schedule</b> – storage scan, permission audit, storage + permissions, SHA-256 verification, copy, organize. Schedules ar' +
+    'e stored in <code class="s">jobs.ini</code> (config folder); Task Scheduler only calls:</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --list-jobs' + #10 +
+    'tFolderAudit-cli.exe --job &lt;schedule ID | name&gt;</code></pre>' + #10 +
+    '<p>Each run: folder <code class="s">&lt;output folder&gt;\&lt;yyyy-mm-dd_hhnnss&gt;\</code> (reports + <code class="s">run.log</code>), history <code class="s">job-log\&lt;ID&gt;.csv</code>, the N mos' +
+    't recent runs kept; no overlapping runs (another running schedule is waited for up to 90 minutes); failed schedules / schedules that did not run on time → email (Settings › Email &amp; alerts). Th' +
+    'e Windows task is created from XML: <b>runs when missed</b> (computer was off), no overlapping instances, 12-hour limit; choose <i>Another account</i> to run whether signed in or not (the password is ' +
+    'passed to Windows only, never saved).</p>' + #10 +
+    '<h3>Windows – Task Scheduler (by hand)</h3>' + #10 +
+    '<p>To create a task yourself with <code class="s">schtasks</code> (from an elevated command prompt):</p>' + #10 +
     '<pre><code>schtasks /Create /TN &quot;tFolderAudit\Scan Data&quot; /SC WEEKLY /D MON /ST 07:00 /RL HIGHEST /F ^' + #10 +
     '  /TR &quot;\&quot;C:\Tools\tFolderAudit\tFolderAudit-cli.exe\&quot; --scan \&quot;\\fs01\Data\&quot; --pdf \&quot;D:\Reports\{name}_{date}.pdf\&quot; --mail alert&quot;</code></pre>' + #10 +
     '<p>The account running the task must be able to read the network shares (usually a service account, with <i>Run whether user is logged on or not</i>).</p>' + #10 +
@@ -799,7 +850,9 @@ const
     'rem activate online with a short key (needs Internet – the server counts computers)' + #10 +
     'tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR' + #10 +
     '' + #10 +
-    'rem activate offline with a long key / .lic file (computers without Internet)' + #10 +
+    'rem computer without Internet: show the machine ID, get a long key for this computer at' + #10 +
+    'rem tbox.tinsoftware.net/en/activate/tfolderaudit (from a phone / another computer – short key + machine ID), then activate' + #10 +
+    'tFolderAudit-cli.exe --machine-id' + #10 +
     'tFolderAudit-cli.exe --activate &quot;D:\tFolderAudit.lic&quot;' + #10 +
     '' + #10 +
     'rem remove the key from this computer (online key: frees 1 seat for another computer)' + #10 +
@@ -977,9 +1030,16 @@ const
     'C	rem only check the thresholds and print the result' + #10 +
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --alerts' + #10 +
     '/C' + #10 +
-    'P	`--mail always|alert|never` · `--mail-to "<address;…>"` overrides the saved recipients. Alerts appear at the top of the email, reports are attached (above the size limit only the path is included' +
-    '). Ransomware indicators are flagged **URGENT** in the subject. Environment variables override the settings (handy for Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`, `TFA_SMTP_SECURITY` (0 none · 1 START' +
-    'TLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.' + #10 +
+    'P	`--mail always|alert|never` · `--mail-to "<address;…>"` overrides the saved recipients. Alerts appear at the top of the email, followed by a summary of changes since the previous scan (top 5 grow' +
+    'ing folders); reports are attached (above the size limit only the path is included). Ransomware indicators are flagged **URGENT** in the subject and also sent to the *Also send URGENT alerts to* list.' + #10 +
+    'LI	**No repeated alerts**: `--mail alert` only sends when an alert is **new**, **worse** or due for a **reminder** (Settings › Email & alerts › Noise control); cleared alerts are listed as "resolv' +
+    'ed". The key is per scanned folder – override with `--mail-scope <key>`.' + #10 +
+    'LI	`--mail-attach link` lists report paths instead of attaching · `--mail-attach none` does not mention files.' + #10 +
+    'LI	`--mail-units`: split the report by data group and send each group to its own recipients (Settings › Report recipients); the general recipients still get the summary.' + #10 +
+    'LI	Permission audits (`--perm`) and SHA-256 verification (`--verify`) also accept `--alerts` / `--mail`: high / medium risks, permissions changed since last time · files modified / missing / new comp' +
+    'ared with the catalog.' + #10 +
+    'P	Environment variables override the settings (handy for Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`, `TFA_SMTP_SECURITY` (0 none · 1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP' +
+    '_FROM`, `TFA_SMTP_TO`.' + #10 +
     'P	**Send via Microsoft 365 (Microsoft Graph – EXPERIMENTAL, needs `--experimental`):** no SMTP server / password – sign in once with a device code (`Mail.Send` permission); mail is sent from that ' +
     'account''s mailbox. Requires the Client ID of an app registered in Microsoft Entra ID (delegated `Mail.Send`, *Allow public client flows* on). Graph messages are limited to 4 MB, so attachments are cap' +
     'ped at 2 MB.' + #10 +
@@ -1044,8 +1104,17 @@ const
     'P	`--content` compare contents (PRO) · `--acl` compare NTFS permissions (PRO) · `--list-same` · `--against <.csv/.sha256 manifest>` = check against a manifest · `--verify <manifest> [--root <folde' +
     'r>] [--quick]` (PRO). Exit code **3** = differences found.' + #10 +
     'H2	m11	11. Scheduling' + #10 +
-    'H3		Windows – Task Scheduler' + #10 +
-    'P	Easiest: in the GUI, **Export report › Scan schedule & email reports…** (creates the task, with a command preview). To create it yourself with `schtasks` (from an elevated command prompt):' + #10 +
+    'H3		Schedules & tasks (recommended)' + #10 +
+    'P	Create schedules in the GUI: **Settings › Schedules & tasks › New schedule** – storage scan, permission audit, storage + permissions, SHA-256 verification, copy, organize. Schedules are stored' +
+    ' in `jobs.ini` (config folder); Task Scheduler only calls:' + #10 +
+    'C	tFolderAudit-cli.exe --list-jobs' + #10 +
+    'C	tFolderAudit-cli.exe --job <schedule ID | name>' + #10 +
+    '/C' + #10 +
+    'P	Each run: folder `<output folder>\<yyyy-mm-dd_hhnnss>\` (reports + `run.log`), history `job-log\<ID>.csv`, the N most recent runs kept; no overlapping runs (another running schedule is waited for up' +
+    ' to 90 minutes); failed schedules / schedules that did not run on time → email (Settings › Email & alerts). The Windows task is created from XML: **runs when missed** (computer was off), no overla' +
+    'pping instances, 12-hour limit; choose *Another account* to run whether signed in or not (the password is passed to Windows only, never saved).' + #10 +
+    'H3		Windows – Task Scheduler (by hand)' + #10 +
+    'P	To create a task yourself with `schtasks` (from an elevated command prompt):' + #10 +
     'C	schtasks /Create /TN "tFolderAudit\Scan Data" /SC WEEKLY /D MON /ST 07:00 /RL HIGHEST /F ^' + #10 +
     'C	  /TR "\"C:\Tools\tFolderAudit\tFolderAudit-cli.exe\" --scan \"\\fs01\Data\" --pdf \"D:\Reports\{name}_{date}.pdf\" --mail alert"' + #10 +
     '/C' + #10 +
@@ -1068,7 +1137,9 @@ const
     'C	rem activate online with a short key (needs Internet – the server counts computers)' + #10 +
     'C	tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR' + #10 +
     'C	' + #10 +
-    'C	rem activate offline with a long key / .lic file (computers without Internet)' + #10 +
+    'C	rem computer without Internet: show the machine ID, get a long key for this computer at' + #10 +
+    'C	rem tbox.tinsoftware.net/en/activate/tfolderaudit (from a phone / another computer – short key + machine ID), then activate' + #10 +
+    'C	tFolderAudit-cli.exe --machine-id' + #10 +
     'C	tFolderAudit-cli.exe --activate "D:\tFolderAudit.lic"' + #10 +
     'C	' + #10 +
     'C	rem remove the key from this computer (online key: frees 1 seat for another computer)' + #10 +

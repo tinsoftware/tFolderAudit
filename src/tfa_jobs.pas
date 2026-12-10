@@ -31,6 +31,7 @@ type
     Target: string;      // quét: thư mục hoặc "nguồn 1|nguồn 2" · quyền: thư mục · SHA-256: file danh mục · sao chép: tên tác vụ ·
                          // sắp xếp: tên bộ quy tắc
     SetName: string;     // tên bộ nguồn quét ('' = một nguồn)
+    Root: string;        // kiểm tra SHA-256: thư mục cần kiểm tra ('' = thư mục chứa danh mục)
     Profile: string;     // hồ sơ báo cáo (quét) / hồ sơ phân quyền (kiểm tra quyền)
     Schedule: string;    // "daily 07:00" · "weekly mon,thu 07:00" · "monthly 1 07:00" · "monthly last 07:00" ·
                          // "hourly 6 07:00" (mỗi 6 giờ từ 07:00) · '' = chỉ chạy tay
@@ -118,9 +119,7 @@ function StartJobDetached(const J: TJobDef; out Err: string): Boolean;
 implementation
 
 uses
-  IniFiles, DateUtils, StrUtils, Math, Process, tfa_profiles, tfa_i18n, tfa_sys, tfa_copy, tfa_mail
-  {$IFDEF WINDOWS}, Windows{$ENDIF}
-  {$IFDEF UNIX}, BaseUnix{$ENDIF};
+  IniFiles, DateUtils, StrUtils, Math, Process, tfa_profiles, tfa_i18n, tfa_sys, tfa_copy, tfa_mail;
 
 const
   KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize');
@@ -239,6 +238,7 @@ begin
       j.Kind := JobKindFromKey(ini.ReadString(sn, 'Kind', 'scan'));
       j.Target := ini.ReadString(sn, 'Target', ini.ReadString(sn, 'Path', ''));
       j.SetName := ini.ReadString(sn, 'SetName', '');
+      j.Root := ini.ReadString(sn, 'Root', '');
       j.Profile := ini.ReadString(sn, 'Profile', '');
       j.Schedule := ini.ReadString(sn, 'Schedule', '');
       j.Enabled := ini.ReadBool(sn, 'Enabled', True);
@@ -309,6 +309,7 @@ begin
         ini.WriteString(sn, 'Kind', KIND_KEYS[Kind]);
         ini.WriteString(sn, 'Target', Target);
         ini.WriteString(sn, 'SetName', SetName);
+        ini.WriteString(sn, 'Root', Root);
         ini.WriteString(sn, 'Profile', Profile);
         ini.WriteString(sn, 'Schedule', Schedule);
         ini.WriteBool(sn, 'Enabled', Enabled);
@@ -617,8 +618,10 @@ begin
     jkVerify:
       begin
         A2('--verify', J.Target);
-        A2('--html', base + '.html');
-        if J.Csv then A2('--csv', base + '.csv');
+        if J.Root <> '' then
+          A2('--root', J.Root);
+        A2('--cmp-html', base + '.html');
+        if J.Csv then A2('--cmp-csv', base + '.csv');
         case J.Mail of
           1: A2('--mail', 'always');
           2: A2('--mail', 'alert');
@@ -720,7 +723,7 @@ begin
       if (line <> '') and Assigned(OnLine) then
         OnLine(TrimRight(line));
       p.WaitOnExit;
-      Run.Code := p.ExitStatus;
+      Run.Code := p.ExitCode;
     except
       on E: Exception do
       begin
@@ -1039,27 +1042,18 @@ begin
     trig := trig + '</Months></ScheduleByMonth>';
   end
   else if kind = 'hourly' then
-    trig := '<CalendarTrigger><Repetition><Interval>PT' + IntToStr(Max(1, md)) + 'H</Interval><Duration>P1D</Duration>' +
-      '<StopAtDurationEnd>false</StopAtDurationEnd></Repetition><StartBoundary>' + start +
+    trig := '<CalendarTrigger><Repetition><Interval>PT' + IntToStr(Max(1, md)) + 'H</Interval><Duration>P1D</Duration><StopAtDurationEnd>false</StopAtDurationEnd></Repetition><StartBoundary>' + start +
       '</StartBoundary><Enabled>true</Enabled><ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>'
   else
     trig := trig + '<ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay>';
   trig := trig + '</CalendarTrigger>';
   if User <> '' then
-    prin := '<Principal id="Author"><UserId>' + XmlEsc(User) + '</UserId><LogonType>Password</LogonType>' +
-      '<RunLevel>HighestAvailable</RunLevel></Principal>'
+    prin := '<Principal id="Author"><UserId>' + XmlEsc(User) + '</UserId><LogonType>Password</LogonType><RunLevel>HighestAvailable</RunLevel></Principal>'
   else
     prin := '<Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal>';
   Result := '<?xml version="1.0" encoding="UTF-16"?>' + LineEnding +
-    '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">' +
-    '<RegistrationInfo><Author>tFolderAudit</Author><Description>' + XmlEsc(J.Name + ' – ' + JobKindName(J.Kind)) +
-    '</Description></RegistrationInfo><Triggers>' + trig + '</Triggers><Principals>' + prin + '</Principals>' +
-    '<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>' +
-    '<DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>' +
-    '<StartWhenAvailable>true</StartWhenAvailable><RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>' +
-    '<ExecutionTimeLimit>PT12H</ExecutionTimeLimit><Enabled>' + IfThen(J.Enabled, 'true', 'false') + '</Enabled>' +
-    '<Priority>7</Priority></Settings><Actions Context="Author"><Exec><Command>' + XmlEsc(CliExe) + '</Command>' +
-    '<Arguments>--job ' + XmlEsc(J.Id) + '</Arguments><WorkingDirectory>' + XmlEsc(ExcludeTrailingPathDelimiter(ExeDir)) +
+    '<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task"><RegistrationInfo><Author>tFolderAudit</Author><Description>' + XmlEsc(J.Name + ' – ' + JobKindName(J.Kind)) +
+    '</Description></RegistrationInfo><Triggers>' + trig + '</Triggers><Principals>' + prin + '</Principals><Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable><ExecutionTimeLimit>PT12H</ExecutionTimeLimit><Enabled>' + IfThen(J.Enabled, 'true', 'false') + '</Enabled><Priority>7</Priority></Settings><Actions Context="Author"><Exec><Command>' + XmlEsc(CliExe) + '</Command><Arguments>--job ' + XmlEsc(J.Id) + '</Arguments><WorkingDirectory>' + XmlEsc(ExcludeTrailingPathDelimiter(ExeDir)) +
     '</WorkingDirectory></Exec></Actions></Task>';
 end;
 
@@ -1189,8 +1183,8 @@ begin
         begin
           Result.NextRun := Strings[2];
           v := Strings[3];
-          Result.Running := (Pos('Running', v) > 0) or (Pos('Đang chạy', v) > 0);
-          Result.Enabled := not ((Pos('Disabled', v) > 0) or (Pos('Vô hiệu', v) > 0) or (Pos('Đã tắt', v) > 0));
+          Result.Running := (Pos('Running', v) > 0) or (Pos('Đang chạy', v) > 0);   {noi18n}
+          Result.Enabled := not ((Pos('Disabled', v) > 0) or (Pos('Vô hiệu', v) > 0) or (Pos('Đã tắt', v) > 0));   {noi18n}
           Result.LastRun := Strings[5];
           Result.LastResult := Strings[6];
         end;

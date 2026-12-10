@@ -3573,8 +3573,7 @@ begin
   ed.OnChange := @SetExclChange;
   Inc(cy, S(36));
   Sec(_('Lịch sử quét'));
-  Note(_('Mỗi lần quét lưu một ảnh chụp nhỏ trên máy (so sánh, xu hướng dung lượng, cảnh báo tăng đột biến). Giữ tối đa ' +
-    'số lần gần nhất cho mỗi thư mục:'), 40);
+  Note(_('Mỗi lần quét lưu một ảnh chụp nhỏ trên máy (so sánh, xu hướng dung lượng, cảnh báo tăng đột biến). Giữ tối đa số lần gần nhất cho mỗi thư mục:'), 40);
   ed := TEdit.Create(Self);
   ed.Parent := box;
   ed.NumbersOnly := True;
@@ -3625,8 +3624,7 @@ begin
   b := Btn(_('Kích hoạt Pro…'), 'key', x0 + S(4), @SetProClick, bkPrimary);
   b := Btn(_('Mua bản quyền'), 'shopping-cart', b.Left + b.Width + S(10), @SetBuyClick);
   Inc(cy, S(44));
-  Note(_('Máy không có Internet: Kích hoạt Pro hiện "Mã máy này" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate ' +
-    'bằng điện thoại hoặc máy khác.'), 40);
+  Note(_('Máy không có Internet: Kích hoạt Pro hiện "Mã máy này" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác.'), 40);
   Sec(_('Cập nhật'));
   Chk(_('Tự cập nhật: tự tải bản mới và khởi động lại'), 50);
   FSetChk[High(FSetChk)].ShowHint := True;

@@ -503,6 +503,14 @@ begin
   Say(_('  --mail-test [--mail-to <địa chỉ>]  gửi thư thử theo cấu hình SMTP đã lưu'));
   Say(_('  --mail-login [--tenant <tenant>] [--client-id <id>]  gửi thư qua Microsoft 365 (Graph – thử nghiệm): đăng nhập mã thiết bị'));
   Say(_('  --mail-via smtp|graph  chọn cách gửi thư đã lưu'));
+  Say(_('  --mail-attach link|none  không đính kèm: chỉ ghi đường dẫn báo cáo · không nhắc tới file'));
+  Say(_('  --mail-units        gửi riêng báo cáo từng nhóm dữ liệu cho người nhận của nhóm (Cài đặt › Người nhận báo cáo) · PRO'));
+  Say(_('  --mail-scope <khoá> khoá chống gửi lặp cảnh báo (mặc định theo thư mục; lịch dùng mã lịch)'));
+  Say('');
+  Say(_('Lịch & tác vụ (Cài đặt › Lịch & tác vụ – Task Scheduler / cron gọi):'));
+  Say(_('  --list-jobs         liệt kê lịch: loại, lịch, lần chạy gần nhất'));
+  Say(_('  --job <mã | tên>    chạy một lịch: mỗi lần một thư mục báo cáo + nhật ký, giữ N lần, không chạy chồng,'));
+  Say(_('                      báo lịch lỗi / lịch trễ qua email · PRO'));
   Say(_('  Pro: dùng thử 30 ngày từ lần chạy đầu, sau đó cần mã kích hoạt.'));
   Say(_('  --license           tình trạng Pro + mã máy (mã thoát 2 khi Pro đang khoá) · --machine-id'));
   Say(_('  --activate <mã | file.lic>  kích hoạt: mã ngắn TFA-XXXX-XXXX-XXXX-XXXX (online, cần Internet) hoặc'));
@@ -590,6 +598,7 @@ begin
   Say(_('  --hide-users <ds>   bỏ tài khoản khỏi bảng (vẫn kiểm tra) · --hide-dirs <ds> bỏ thư mục (cả nhánh)'));
   Say(_('  --omit <ds>         bỏ phần: legend;includes;groups;changes;risks;details;data'));
   Say(_('  --compare <x>       so sánh với lần kiểm tra trước: last (mặc định) · file .tps · none'));
+  Say(_('  --alerts · --mail [always|alert]  cảnh báo phân quyền (rủi ro cao / trung bình, quyền thay đổi), gửi email · PRO'));
   Say(_('  --no-history        không lưu ảnh chụp quyền lần này'));
   Say('');
   Say(_('Tạo thư mục hàng loạt – TaoThuMuc (chỉ tạo thư mục mới; không xoá / đổi tên / động tới file / phân quyền):'));
@@ -872,6 +881,77 @@ begin
   end;
 end;
 
+{ lịch Kiểm tra SHA-256: file bị sửa / thiếu / thêm so với danh mục → cảnh báo (chống gửi lặp) + email }
+procedure VerifyMail(R: TCmpResult; const Dir, Manifest: string; const Files: array of string; var Code: Integer);
+var
+  mode: TMailMode;
+  v, scope, subj, txt, err, f: string;
+  a: TAlertArray;
+  n, nNotify: Integer;
+  ac: TAlertCfg;
+  mc: TMailCfg;
+  att: TStringArray;
+  sent: Boolean;
+begin
+  mode := mmNever;
+  if HasFlag('--mail') then
+  begin
+    ArgValue('--mail', v);
+    if Copy(v, 1, 2) = '--' then
+      v := '';
+    if not MailModeFromText(v, mode) then
+      mode := mmAlways;
+  end;
+  a := nil;
+  n := R.NChanged + R.NOnlyA + R.NOnlyB;
+  if R.NChanged > 0 then
+    AddAlert(a, akVerify, alCritical, 'verify:' + LowerCase(Manifest), n,
+      Format(_('%d file khác danh mục SHA-256 (%d bị sửa · %d thiếu · %d mới)'), [n, R.NChanged, R.NOnlyB, R.NOnlyA]),
+      Dir + LineEnding + _('Danh mục: ') + Manifest)
+  else if n > 0 then
+    AddAlert(a, akVerify, alWarn, 'verify:' + LowerCase(Manifest), n,
+      Format(_('%d file khác danh mục SHA-256 (%d thiếu · %d mới)'), [n, R.NOnlyB, R.NOnlyA]),
+      Dir + LineEnding + _('Danh mục: ') + Manifest);
+  if not ArgValue('--mail-scope', scope) or (scope = '') then
+    scope := 'verify:' + LowerCase(Manifest);
+  ac := LoadAlertCfg;
+  nNotify := ApplyAlertState(scope, a, ac.RepeatDays, nil);
+  sent := False;
+  if ((mode = mmAlways) or ((mode = mmAlert) and (nNotify > 0))) and ProAllowed(pfEmail) then
+  begin
+    mc := LoadMailCfg;
+    ArgSet('--mail-to', mc.ToList);
+    if MailCfgProblem(mc) = '' then
+    begin
+      subj := IfThen(nNotify > 0, IfThen(R.NChanged > 0, _('KHẨN – '), '') + Format(_('%d file khác danh mục'), [n]),
+        _('Kiểm tra SHA-256: khớp')) + ' – ' + ExtractFileName(ExcludeTrailingPathDelimiter(Dir)) + ' (' +
+        FormatDateTime('dd"/"mm"/"yyyy hh:nn', Now) + ')';
+      txt := AppName + ' – ' + Dir + LineEnding + _('Danh mục: ') + Manifest + LineEnding + LineEnding;
+      if Length(a) > 0 then
+        txt := txt + AlertsText(a) + LineEnding
+      else
+        txt := txt + _('Thư mục khớp hoàn toàn với danh mục.') + LineEnding + LineEnding;
+      att := nil;
+      for f in Files do
+        if (f <> '') and FileExists(f) then
+        begin
+          SetLength(att, Length(att) + 1);
+          att[High(att)] := f;
+        end;
+      txt := txt + '-- ' + LineEnding + AppName + ' ' + AppVersion + ' · tinsoftware.net';
+      if (R.NChanged > 0) and (ac.UrgentTo <> '') then
+        mc.ToList := MergeAddrs(mc.ToList, ac.UrgentTo);
+      sent := SendMail(mc, subj, txt, '', att, err);
+      if sent then
+        Say(_('Đã gửi email tới ') + mc.ToList)
+      else
+        Say(_('Không gửi được email: ') + err);
+    end;
+  end;
+  CommitAlertState(scope, a, sent);
+  WriteRunInfo(Length(a), nNotify, sent, IfThen(n > 0, Format(_('%d file khác danh mục'), [n]), ''));
+end;
+
 function RunCompare: Integer;
 var
   a, b, mf, outCsv, outHtml, e: string;
@@ -938,6 +1018,10 @@ begin
   end;
   ArgValue('--cmp-csv', outCsv);
   ArgValue('--cmp-html', outHtml);
+  if outCsv <> '' then
+    outCsv := ExpandOutName(outCsv, a);
+  if outHtml <> '' then
+    outHtml := ExpandOutName(outHtml, a);
   if IsElevated then
     EnableBackupPrivilege;
   ta := nil;
@@ -987,6 +1071,8 @@ begin
       end
       else
         Result := 3;
+      if mf <> '' then
+        VerifyMail(r, a, mf, [outHtml, outCsv], Result);
     except
       on E: Exception do
       begin
@@ -1553,6 +1639,9 @@ begin
     end;
     try
       RunJobProcess(j, ParamStr(0), @sayer.Line, run);
+      // kiểm tra SHA-256 trả mã 3 khi có file khác danh mục – là cảnh báo (đã báo theo email), không phải lịch lỗi
+      if (j.Kind = jkVerify) and (run.Code = 3) then
+        run.Code := 0;
       if (run.Code <> 0) and (run.Note = '') then
         run.Note := Trim(TailOf(IncludeTrailingPathDelimiter(run.Dir) + 'run.log', 1));
       AppendJobRun(j.Id, run);

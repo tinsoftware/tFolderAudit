@@ -90,7 +90,19 @@
   Unix = xattr `user.DosStream.*` (Samba). Gói SPK: `scripts/spk/build.sh` (x86_64, DSM 7 run-as package, cổng 8090). CI job `linux`.
 - **Thứ tự thẻ** (chuẩn): Dung lượng – Cây thư mục · Nhóm dữ liệu · Theo loại file · Theo tuổi file · File lớn nhất · Trùng lặp ·
   Không đọc được → Bảo mật – Phân quyền · Bảo mật · Ổ đĩa & chia sẻ → Công cụ ghi dữ liệu – Tạo thư mục (luôn cuối).
-- Đề xuất sau: thư mục rỗng, lịch quét + gửi báo cáo. Đã có: i18n Tiếng Việt / English.
+- **Thẻ Cài đặt & Lịch & tác vụ** (thay hộp thoại Cài đặt cố định chiều cao – bị mất phần dưới khi phóng to chữ): thẻ cuối
+  `TsSet` + `NavSet` (cột trái, mỗi trang `TScrollBox`): Hiển thị · Quét (thư mục bỏ qua, **lịch sử quét** `hist.keep` → `SnapKeep`) ·
+  Email & cảnh báo (`CreateMailPane` – khung trong `tfa_mailform`, thêm **Chống làm phiền**) · **Lịch & tác vụ** (`tfa_jobsform`:
+  `TJobsPane` + hộp thoại `TJobDlg` theo tGKIT) · **Người nhận báo cáo** (`CreateUnitMailPane`, mail.ini `[unit-mail]`) · Menu chuột
+  phải · Bản quyền & cập nhật. Khung dựng sẵn lúc mở app (dựng khi trang đang hiện → GTK đặt sai vị trí nhãn).
+  Lõi lịch `tfa_jobs` (không LCL, dùng chung với bản máy chủ – `ParseSchedule`/`NextRun`/`ScheduleText`): sổ `jobs.ini`, loại
+  scan/perm/scanperm/verify/copy/organize; Task Scheduler (XML, `StartWhenAvailable`, `IgnoreNew`, tài khoản chạy) chỉ gọi
+  `--job <mã>`; mỗi lần chạy một thư mục `yyyy-mm-dd_hhnnss` + `run.log`/`run.ini`, nhật ký `job-log\<mã>.csv` (`;`), giữ N lần,
+  khoá `job-run.lock` (không chạy chồng). Cảnh báo chống gửi lặp `ApplyAlertState`/`CommitAlertState` (`alert_state.ini`,
+  khoá ổn định từng cảnh báo: mới · nặng hơn · nhắc lại · vẫn còn · đã hết), KHẨN gửi thêm `urgentto`, báo lịch lỗi / lịch trễ,
+  thư tóm tắt `GrowthSummary`, `--mail-units` (gửi riêng từng nhóm dữ liệu), `--mail-attach`, `--mail-scope`, `--run-info`;
+  `--perm` / `--verify` cũng có `--alerts` / `--mail`. Nút Lịch ở Sao chép / Sắp xếp → `JobScheduleHook`.
+- Đề xuất sau: thư mục rỗng. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã
 

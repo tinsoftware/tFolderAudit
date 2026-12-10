@@ -23,7 +23,8 @@ implementation
 
 uses
   Classes, SysUtils, IniFiles, DateUtils, StrUtils, Math, SyncObjs, Process, fphttpserver, httpdefs, sha1, hmac,
-  tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro, tfa_license, tfa_remote;
+  tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro, tfa_license, tfa_remote,
+  tfa_jobs;
 
 type
   TJob = record
@@ -211,135 +212,7 @@ begin
     Result := Format(_('%d giờ %d phút'), [Sec div 3600, (Sec mod 3600) div 60]);
 end;
 
-{ ---------- lịch ---------- }
-
-const
-  DAY_KEYS: array[1..7] of string = ('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun');
-
-function DayName(D: Integer): string;
-begin
-  case D of
-    1: Result := _('Thứ Hai');
-    2: Result := _('Thứ Ba');
-    3: Result := _('Thứ Tư');
-    4: Result := _('Thứ Năm');
-    5: Result := _('Thứ Sáu');
-    6: Result := _('Thứ Bảy');
-  else
-    Result := _('Chủ Nhật');
-  end;
-end;
-
-{ "daily 02:00" · "weekly mon,thu 02:00" · "monthly 1 02:00" · "hourly" · "" (thủ công) }
-procedure ParseSchedule(const S: string; out Kind: string; out HH, MM, MonthDay: Integer; out Days: string);
-var
-  a: TStringArray;
-  t: string;
-  p: Integer;
-begin
-  Kind := '';
-  HH := 2;
-  MM := 0;
-  MonthDay := 1;
-  Days := '';
-  a := LowerCase(Trim(S)).Split([' '], TStringSplitOptions.ExcludeEmpty);
-  if Length(a) = 0 then
-    Exit;
-  Kind := a[0];
-  t := '';
-  if (Kind = 'daily') and (Length(a) >= 2) then
-    t := a[1]
-  else if (Kind = 'weekly') and (Length(a) >= 3) then
-  begin
-    Days := a[1];
-    t := a[2];
-  end
-  else if (Kind = 'monthly') and (Length(a) >= 3) then
-  begin
-    MonthDay := EnsureRange(StrToIntDef(a[1], 1), 1, 31);
-    t := a[2];
-  end;
-  p := Pos(':', t);
-  if p > 0 then
-  begin
-    HH := EnsureRange(StrToIntDef(Copy(t, 1, p - 1), 2), 0, 23);
-    MM := EnsureRange(StrToIntDef(Copy(t, p + 1, 2), 0), 0, 59);
-  end;
-end;
-
-function NextRun(const Sched: string; After: TDateTime): TDateTime;
-var
-  kind, days: string;
-  hh, mm, md, d, k, y, m, dd: Integer;
-  t, day: TDateTime;
-  yy, mo, dx: Word;
-begin
-  Result := 0;
-  ParseSchedule(Sched, kind, hh, mm, md, days);
-  t := EncodeTime(hh, mm, 0, 0);
-  if kind = 'hourly' then
-    Result := DateOf(After) + (HourOf(After) + 1) / 24
-  else if kind = 'daily' then
-  begin
-    Result := DateOf(After) + t;
-    if Result <= After then
-      Result := Result + 1;
-  end
-  else if kind = 'weekly' then
-  begin
-    if days = '' then
-      Exit;
-    for d := 0 to 7 do
-    begin
-      day := DateOf(After) + d;
-      if (Pos(DAY_KEYS[DayOfTheWeek(day)], days) > 0) and (day + t > After) then
-        Exit(day + t);
-    end;
-  end
-  else if kind = 'monthly' then
-  begin
-    DecodeDate(After, yy, mo, dx);
-    for k := 0 to 13 do
-    begin
-      y := yy;
-      m := mo + k;
-      while m > 12 do
-      begin
-        Dec(m, 12);
-        Inc(y);
-      end;
-      dd := Min(md, DaysInAMonth(y, m));
-      Result := EncodeDate(y, m, dd) + t;
-      if Result > After then
-        Exit;
-    end;
-    Result := 0;
-  end;
-end;
-
-function ScheduleText(const Sched: string): string;
-var
-  kind, days, s: string;
-  hh, mm, md, d: Integer;
-begin
-  ParseSchedule(Sched, kind, hh, mm, md, days);
-  if kind = 'hourly' then
-    Result := _('mỗi giờ')
-  else if kind = 'daily' then
-    Result := Format(_('hằng ngày lúc %.2d:%.2d'), [hh, mm])
-  else if kind = 'weekly' then
-  begin
-    s := '';
-    for d := 1 to 7 do
-      if Pos(DAY_KEYS[d], days) > 0 then
-        s := s + IfThen(s <> '', ', ') + DayName(d);
-    Result := Format(_('hằng tuần (%s) lúc %.2d:%.2d'), [s, hh, mm]);
-  end
-  else if kind = 'monthly' then
-    Result := Format(_('ngày %d hằng tháng lúc %.2d:%.2d'), [md, hh, mm])
-  else
-    Result := _('chạy thủ công');
-end;
+{ ---------- lịch: ParseSchedule / NextRun / ScheduleText / DayName dùng chung (tfa_jobs) ---------- }
 
 { ---------- cấu hình & trạng thái ---------- }
 
@@ -737,6 +610,9 @@ begin
       Arg('--mail');
       if j.Mail = 2 then Arg('alert') else Arg('always');
     end;
+    // chống gửi lặp cảnh báo theo từng công việc
+    Arg('--mail-scope');
+    Arg('srv-' + j.Id);
     if Trim(j.Extra) <> '' then
     begin
       CommandToList(j.Extra, extra);
@@ -758,7 +634,7 @@ begin
       end;
       TakeOutput;
       p.WaitOnExit;
-      code := p.ExitStatus;
+      code := p.ExitCode;
       if StopReq then
         code := 130;
     except

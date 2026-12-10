@@ -196,8 +196,20 @@ tFolderAudit-cli.exe --scan "\\fs01\Data" --alerts
 ```
 
 `--mail always|alert|never` · `--mail-to "<address;…>"` overrides the saved recipients. Alerts appear at the top of the
-email, reports are attached (above the size limit only the path is included). Ransomware indicators are flagged **URGENT**
-in the subject. Environment variables override the settings (handy for Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`,
+email, followed by a summary of changes since the previous scan (top 5 growing folders); reports are attached (above the size
+limit only the path is included). Ransomware indicators are flagged **URGENT** in the subject and also sent to the *Also send
+URGENT alerts to* list.
+
+- **No repeated alerts**: `--mail alert` only sends when an alert is **new**, **worse** or due for a **reminder** (Settings › Email
+  & alerts › Noise control); cleared alerts are listed as "resolved". The key is per scanned folder – override with
+  `--mail-scope <key>`.
+- `--mail-attach link` lists report paths instead of attaching · `--mail-attach none` does not mention files.
+- `--mail-units`: split the report by data group and send each group to its own recipients (Settings › Report recipients);
+  the general recipients still get the summary.
+- Permission audits (`--perm`) and SHA-256 verification (`--verify`) also accept `--alerts` / `--mail`: high / medium risks,
+  permissions changed since last time · files modified / missing / new compared with the catalog.
+
+Environment variables override the settings (handy for Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`,
 `TFA_SMTP_SECURITY` (0 none · 1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.
 
 **Send via Microsoft 365 (Microsoft Graph – EXPERIMENTAL, needs `--experimental`):** no SMTP server / password – sign in
@@ -297,10 +309,25 @@ check against a manifest · `--verify <manifest> [--root <folder>] [--quick]` (P
 
 ## 11. Scheduling
 
-### Windows – Task Scheduler
+### Schedules & tasks (recommended)
 
-Easiest: in the GUI, **Export report › Scan schedule & email reports…** (creates the task, with a command preview).
-To create it yourself with `schtasks` (from an elevated command prompt):
+Create schedules in the GUI: **Settings › Schedules & tasks › New schedule** – storage scan, permission audit, storage +
+permissions, SHA-256 verification, copy, organize. Schedules are stored in `jobs.ini` (config folder); Task Scheduler only calls:
+
+```bat
+tFolderAudit-cli.exe --list-jobs
+tFolderAudit-cli.exe --job <schedule ID | name>
+```
+
+Each run: folder `<output folder>\<yyyy-mm-dd_hhnnss>\` (reports + `run.log`), history `job-log\<ID>.csv`, the N most recent runs
+kept; no overlapping runs (another running schedule is waited for up to 90 minutes); failed schedules / schedules that did not run
+on time → email (Settings › Email & alerts). The Windows task is created from XML: **runs when missed** (computer was off), no
+overlapping instances, 12-hour limit; choose *Another account* to run whether signed in or not (the password is passed to
+Windows only, never saved).
+
+### Windows – Task Scheduler (by hand)
+
+To create a task yourself with `schtasks` (from an elevated command prompt):
 
 ```bat
 schtasks /Create /TN "tFolderAudit\Scan Data" /SC WEEKLY /D MON /ST 07:00 /RL HIGHEST /F ^
@@ -339,7 +366,9 @@ tFolderAudit-cli.exe --license
 rem activate online with a short key (needs Internet – the server counts computers)
 tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR
 
-rem activate offline with a long key / .lic file (computers without Internet)
+rem computer without Internet: show the machine ID, get a long key for this computer at
+rem tbox.tinsoftware.net/en/activate/tfolderaudit (from a phone / another computer – short key + machine ID), then activate
+tFolderAudit-cli.exe --machine-id
 tFolderAudit-cli.exe --activate "D:\tFolderAudit.lic"
 
 rem remove the key from this computer (online key: frees 1 seat for another computer)

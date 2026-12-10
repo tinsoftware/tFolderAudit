@@ -526,9 +526,7 @@ begin
   l.Font.Style := [fsBold];
   l.Font.Size := FS(11);
   Inc(y, S(34));
-  Lbl(_('Mỗi nhóm dữ liệu (phòng ban…) một danh sách người nhận. Lịch quét bật "Gửi riêng báo cáo từng nhóm dữ liệu" thì ' +
-    'mỗi người chỉ nhận báo cáo của nhóm mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. ' +
-    'Tên nhóm dữ liệu đúng như trong báo cáo (thẻ Nhóm dữ liệu).'), y, S(60), True);
+  Lbl(_('Mỗi nhóm dữ liệu (phòng ban…) một danh sách người nhận. Lịch quét bật "Gửi riêng báo cáo từng nhóm dữ liệu" thì mỗi người chỉ nhận báo cáo của nhóm mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. Tên nhóm dữ liệu đúng như trong báo cáo (thẻ Nhóm dữ liệu).'), y, S(60), True);
   Inc(y, S(66));
   Grid := TStringGrid.Create(Self);
   Grid.Parent := Self;
@@ -629,8 +627,7 @@ begin
   begin
     Screen.Cursor := crHourGlass;
     try
-      if not SendMail(c, Format(_('Thư thử – báo cáo nhóm dữ liệu %s'), [nm]), Format(_('Thư thử từ %s: địa chỉ này sẽ nhận ' +
-        'báo cáo định kỳ của nhóm dữ liệu %s.'), [AppName, nm]), '', [], err) then
+      if not SendMail(c, Format(_('Thư thử – báo cáo nhóm dữ liệu %s'), [nm]), Format(_('Thư thử từ %s: địa chỉ này sẽ nhận báo cáo định kỳ của nhóm dữ liệu %s.'), [AppName, nm]), '', [], err) then
         err := _('Không gửi được email: ') + err;
     finally
       Screen.Cursor := crDefault;

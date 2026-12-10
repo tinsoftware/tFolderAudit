@@ -47,8 +47,8 @@ const
     '/li><li><b>Quét nhiều nguồn</b> (PRO): <b>Nguồn quét ▾ › Bộ nguồn quét…</b> gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây, mỗi nguồn mộ' +
     't nhánh cấp 1. Ô đường dẫn cũng nhận <code class="s">nguồn 1|nguồn 2</code>.</li><li><b>Nguồn từ xa</b> (thử nghiệm, bật ở Cài đặt): <b>Nguồn quét ▾ › FTP / SFT' +
     'P · OneDrive / SharePoint…</b>.</li><li>Thanh đầu còn có: ngôn ngữ, cỡ chữ <b>Aa</b>, <b>Hướng dẫn</b> (F1 – mở đúng mục của thẻ đang xem), <b>ⓘ</b> Giới thiệu &' +
-    'amp; kích hoạt Pro, <b>Cài đặt</b> (Ctrl+, – ngoài cùng bên phải).</li><li>Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / g' +
-    'iảm).</li></ul>' + #10 +
+    'amp; kích hoạt Pro, <b>Cài đặt</b> (Ctrl+, – ngoài cùng bên phải, mở thẻ <b>Cài đặt</b> cuối dãy thẻ).</li><li>Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy' +
+    ' để so sánh lần sau (xu hướng, tăng / giảm).</li></ul>' + #10 +
     '<h2 id="tree">Cây thư mục</h2>' + #10 +
     '<p>Cây dung lượng: mỗi dòng một thư mục (tuỳ chọn hiện cả file), thanh % so với thư mục cha, số file / thư mục, ngày sửa.</p>' + #10 +
     '<ul><li>Bấm tiêu đề cột để sắp xếp; chuột phải tiêu đề cột để chọn cột hiện / ẩn.</li><li>Nút mở rộng theo cấp (1, 2, 3 cấp / <i>Mở rộng hết</i>), l' +
@@ -128,9 +128,10 @@ const
     '<p>Thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục <code class="s">\\máy\chia sẻ</code> thì hỏi máy chủ đó – cần quyền quản trị). Bấm <b>Kiểm tra</b>.</' +
     'p>' + #10 +
     '<ul><li><b>BitLocker</b>: trạng thái, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá, không có mật khẩu khôi phục.</li><li><b>Shadow Copy / VSS</b>: số b' +
-    'ản, cũ nhất / mới nhất. <b>Hạn mức</b> NTFS và FSRM.</li><li><b>Chia sẻ &amp; quyền hiệu lực</b>: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ v' +
-    'à quyền NTFS ở gốc chia sẻ.</li><li><b>File đang mở</b> (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; <b>Phiên SMB</b>; <b>Ứng dụng giữ file</b> trên chính' +
-    ' máy này.</li></ul>' + #10 +
+    'ản, cũ nhất / mới nhất. <b>Hạn mức</b> NTFS và FSRM.</li><li>Trên: <b>Cần chú ý</b> (mức, mục, phát hiện, khuyến nghị). Dưới là các thẻ: <b>Ổ đĩa</b> · <b>Chi' +
+    'a sẻ &amp; quyền hiệu lực</b> · <b>File đang mở</b> · <b>Phiên SMB</b> · <b>Ứng dụng giữ file</b> – kéo thanh chia để đổi chiều cao.</li><li><b>Chia sẻ &amp; quyền ' +
+    'hiệu lực</b>: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.</li><li><b>File đang mở</b> (chỉ liệt kê): file đang mở' +
+    ' qua mạng, ai mở, chế độ; <b>Phiên SMB</b>; <b>Ứng dụng giữ file</b> trên chính máy này.</li></ul>' + #10 +
     '<h2 id="tools">Công cụ</h2>' + #10 +
     '<p>Bốn công cụ – ba công cụ đầu <b>thay đổi dữ liệu</b>: luôn bấm <b>Chạy thử</b> để xem kế hoạch trước, <b>Chạy…</b> hỏi lại kèm tóm tắt, mọi thao t' +
     'ác ghi nhật ký CSV và <b>Hoàn tác…</b> được.</p>' + #10 +
@@ -146,14 +147,14 @@ const
     '<p>Nhiều nguồn → một đích: <b>Sao chép</b>, <b>Di chuyển</b> (chép đủ rồi mới xoá nguồn) hoặc <b>Đồng bộ một chiều</b> (PRO).</p>' + #10 +
     '<ul><li>Trùng tên: bỏ qua · ghi đè nếu nguồn mới hơn · nếu khác · luôn ghi đè · giữ cả hai. Lọc file theo cú pháp Tìm file, bỏ qua thư mục.</li><li>Giữ quyền N' +
     'TFS, xác minh SHA-256 (PRO), cất bản bị ghi đè. Trên Windows dùng robocopy khi được (đa luồng).</li><li>Lưu tác vụ; chọn nhiều tác vụ = hàng đợi; <b>Lịch…</b> (PRO' +
-    ') đặt Task Scheduler chạy bản dòng lệnh.</li></ul>' + #10 +
+    ') mở <b>Cài đặt › Lịch &amp; tác vụ</b> với tác vụ đã chọn.</li></ul>' + #10 +
     '<h3 id="org">Sắp xếp theo quy tắc</h3>' + #10 +
     '<figure><img src="{IMG}organize.png" alt="Sắp xếp file theo quy tắc" onerror="this.parentNode.remove()"><figcaption>Sắp xếp file theo quy tắc</figcaption></figure>' + #10 +
     '<p>Bộ quy tắc <b>NẾU – VÀ / HOẶC – THÌ</b> cho một hay nhiều thư mục (VD Downloads).</p>' + #10 +
     '<ul><li>Điều kiện: tên, đuôi, loại, dung lượng, ngày sửa / tạo, đường dẫn, thuộc tính. Hành động: dời / chép vào thư mục, đổi tên, cách ly, Thùng rác, gi' +
     'ữ nguyên. Đích dùng mẫu <code class="s">{year} {month} {category}…</code>. Mỗi file theo quy tắc khớp đầu tiên.</li><li>Mẫu dựng sẵn: xếp theo loại, ảnh &amp; video the' +
-    'o năm/tháng, file cũ → Lưu trữ, file tạm cũ → Thùng rác.</li><li>Chạy tay (miễn phí), <b>Lịch…</b> hoặc <b>Theo dõi thư mục</b> (PRO – chạy nền ở khay hệ thốn' +
-    'g).</li></ul>' + #10 +
+    'o năm/tháng, file cũ → Lưu trữ, file tạm cũ → Thùng rác.</li><li>Chạy tay (miễn phí), <b>Lịch…</b> (mở Cài đặt › Lịch &amp; tác vụ) hoặc <b>Theo dõi thư mục<' +
+    '/b> (PRO – chạy nền ở khay hệ thống).</li></ul>' + #10 +
     '<h3 id="cmp">So sánh thư mục</h3>' + #10 +
     '<figure><img src="{IMG}cmp.png" alt="So sánh thư mục" onerror="this.parentNode.remove()"><figcaption>So sánh thư mục</figcaption></figure>' + #10 +
     '<p>So <b>A ↔ B</b> (chỉ đọc) theo tên + dung lượng + ngày sửa; theo nội dung từng byte hoặc theo quyền NTFS (PRO); hoặc kiểm tra theo <b>danh mục SHA-256</b> đã xuất tr' +
@@ -166,7 +167,7 @@ const
     '<ul><li><b>Xem trước</b> bên phải, đổi hồ sơ / tuỳ chọn là cập nhật ngay; <i>Mở trên trình duyệt</i> = bản HTML.</li><li><b>Tách theo nhóm dữ liệu</b>: mỗi nhóm (' +
     'hoặc mỗi khối) một báo cáo riêng + báo cáo tổng hợp, hoặc một file nhiều phần.</li><li>Ô <b>Kèm phân quyền</b>, <b>Kèm dung lượng theo chủ sở hữu</b>, <b>Kèm d' +
     'anh mục SHA-256</b> (PRO) – các phần chậm, chỉ đọc khi xuất.</li><li>Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, <b>Lịch qu' +
-    'ét &amp; gửi báo cáo qua email…</b> (PRO).</li></ul>' + #10 +
+    'ét &amp; gửi báo cáo qua email…</b> (PRO – mở Cài đặt › Lịch &amp; tác vụ, lịch mới điền sẵn thư mục đang xem).</li></ul>' + #10 +
     '<h2 id="profiles">Hồ sơ báo cáo</h2>' + #10 +
     '<figure><img src="{IMG}profiles.png" alt="Hồ sơ báo cáo" onerror="this.parentNode.remove()"><figcaption>Hồ sơ báo cáo</figcaption></figure>' + #10 +
     '<p>Bộ thiết lập báo cáo có tên: <i>Chi tiết cho IT</i>, <i>Tóm tắt cho lãnh đạo</i>, <i>Dọn dẹp &amp; lưu trữ</i>, <i>Theo phòng ban</i> + tự tạo.</p>' + #10 +
@@ -175,19 +176,42 @@ const
     '>…</li><li><b>Trình bày…</b>: phông, cỡ chữ, khổ giấy, lề, màu chủ đạo – có xem trước. <b>Báo cáo sạch</b>: bỏ thương hiệu tFolderAudit.</li></ul>' + #10 +
     '<h2 id="settings">Cài đặt</h2>' + #10 +
     '<figure><img src="{IMG}settings.png" alt="Cài đặt" onerror="this.parentNode.remove()"><figcaption>Cài đặt</figcaption></figure>' + #10 +
-    '<p>Nút bánh răng (Ctrl+,) – mọi tuỳ chọn ở một bảng, đổi là áp dụng ngay: hiển thị cây &amp; danh sách, bản đồ dung lượng, đơn vị / số thập phân, menu ch' +
-    'uột phải (gọn / mở rộng, menu Windows, thêm &quot;Quét bằng tFolderAudit&quot; vào Explorer), thư mục luôn bỏ qua khi quét, tự cập nhật, <b>Email &amp; cảnh báo…</b> (' +
-    'PRO), tính năng thử nghiệm (nguồn quét từ xa).</p>' + #10 +
-    '<ul><li><b>Email &amp; cảnh báo…</b>: chọn mẫu máy chủ (Gmail, Microsoft 365, …) hoặc <b>Microsoft 365 – gửi qua Microsoft Graph</b> (thử nghiệm): không cần mật khẩu SMT' +
-    'P, bấm Lưu → mở trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).</li><li><b>Nguồn quét từ xa</b> (thử nghiệm): SFTP t' +
-    'rên Windows dùng <code class="s">curl\curl.exe</code> đi kèm gói portable – giữ nguyên thư mục <code class="s">curl</code> cạnh <code class="s">tFolderAudit.exe</code>.</li></ul>' + #10 +
+    '<p>Thẻ <b>Cài đặt</b> cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trái chia nhóm, mỗi trang tự cuộn; đổi là áp dụng ngay:</p>' + #10 +
+    '<ul><li><b>Hiển thị</b>: cây &amp; danh sách, bản đồ dung lượng, % thư mục cha, đơn vị / số thập phân.</li><li><b>Quét</b>: thư mục luôn bỏ qua, <b>lịch sử quét</' +
+    'b> (giữ bao nhiêu lần gần nhất cho mỗi thư mục), bộ nguồn quét, kết nối từ xa, tính năng thử nghiệm (nguồn quét từ xa – SFTP trên Windows dùng <code class="s">c' +
+    'url\curl.exe</code> đi kèm gói portable).</li><li><b>Email &amp; cảnh báo</b> · <b>Lịch &amp; tác vụ</b> · <b>Người nhận báo cáo</b> (PRO) – xem bên dưới.</li><li><b>Menu chu' +
+    'ột phải</b>: menu tFolderAudit gọn / mở rộng, menu Windows, thêm &quot;Quét bằng tFolderAudit&quot; vào Explorer.</li><li><b>Bản quyền &amp; cập nhật</b>: trạng thái Pro, Kí' +
+    'ch hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới.</li></ul>' + #10 +
+    '<h3 id="mail">Email &amp; cảnh báo</h3>' + #10 +
+    '<figure><img src="{IMG}mail.png" alt="Email &amp; cảnh báo" onerror="this.parentNode.remove()"><figcaption>Email &amp; cảnh báo</figcaption></figure>' + #10 +
+    '<ul><li>Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc <b>Microsoft 365 – gửi qua Microsoft Graph</b> (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở ' +
+    'trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).</li><li>Ngưỡng: ổ sắp đầy (% hoặc dự báo đầy), tăng đột biến' +
+    ', nhóm dữ liệu / thư mục vượt hạn mức, dấu hiệu mã độc tống tiền.</li><li><b>Chống làm phiền</b>: cùng một cảnh báo chỉ báo khi <b>mới</b>, <b>nặng hơn</b' +
+    '> hoặc tới hạn <b>nhắc lại</b> (N ngày); cảnh báo đã hết ghi &quot;đã hết&quot; trong thư sau. Cảnh báo <b>KHẨN</b> gửi thêm danh sách riêng. Báo khi lịch chạy l' +
+    'ỗi / một lịch không chạy đúng hẹn.</li></ul>' + #10 +
+    '<h3 id="jobs">Lịch &amp; tác vụ</h3>' + #10 +
+    '<figure><img src="{IMG}jobs.png" alt="Lịch &amp; tác vụ" onerror="this.parentNode.remove()"><figcaption>Lịch &amp; tác vụ</figcaption></figure>' + #10 +
+    '<p>Mọi lịch của app ở một nơi: <b>Quét dung lượng</b>, <b>Kiểm tra quyền</b>, <b>Dung lượng + phân quyền</b>, <b>Kiểm tra SHA-256</b>, <b>Sao chép &amp; di chuyển</b>, <b' +
+    '>Sắp xếp theo quy tắc</b>.</p>' + #10 +
+    '<ul><li><b>Lịch mới ▾</b> → chọn loại; hộp thoại: nguồn / tác vụ, hồ sơ, <b>lặp lại</b> (mỗi vài giờ · hằng ngày · các thứ trong tuần · ngày N hoặc ngày' +
+    ' cuối tháng), thư mục lưu (mỗi lần chạy một thư mục con theo ngày giờ, <b>giữ N lần</b> gần nhất), email (không / luôn / chỉ khi có cảnh báo mới), đính kèm ha' +
+    'y chỉ ghi đường dẫn, người nhận riêng, <b>gửi riêng báo cáo từng nhóm dữ liệu</b>, <b>tài khoản chạy</b> (Windows: chạy cả khi không đăng nhập – mật khẩu ' +
+    'chỉ đưa cho Windows).</li><li>Danh sách: lần chạy gần nhất, kết quả, lần kế tiếp (<b>trễ lịch!</b> khi quá hẹn), email. <b>Chạy ngay</b> (ở nền), <b>Tạm dừng</b' +
+    '> / <b>Bật lại</b>, <b>Sửa</b>, <b>Xoá</b>, <b>Thư mục báo cáo</b>. Dưới: <b>nhật ký chạy</b> – nhấp đúp mở thư mục của lần chạy.</li><li>Windows: chạy bằng Ta' +
+    'sk Scheduler (thư mục <i>tFolderAudit</i>) – không cần mở app; máy tắt đúng giờ thì <b>chạy bù</b> khi bật lại; không chạy chồng (các lịch chờ nhau). Linux / NAS: d' +
+    'òng crontab hiện khi lưu, hoặc dùng bản máy chủ (<code class="s">--serve</code>).</li><li>Dòng lệnh: <code class="s">--list-jobs</code>, <code class="s">--job &lt;mã | tên&gt;</code> ' +
+    '(Task Scheduler / cron gọi đúng lệnh này).</li></ul>' + #10 +
+    '<h3 id="unitmail">Người nhận báo cáo</h3>' + #10 +
+    '<figure><img src="{IMG}unitmail.png" alt="Người nhận báo cáo" onerror="this.parentNode.remove()"><figcaption>Người nhận báo cáo</figcaption></figure>' + #10 +
+    '<p>Mỗi <b>nhóm dữ liệu</b> (phòng ban…) một danh sách người nhận. Lịch quét bật <i>Gửi riêng báo cáo từng nhóm dữ liệu</i> thì mỗi trưởng phòng chỉ nhận b' +
+    'áo cáo của phòng mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. <b>Gửi thư thử tới dòng đang chọn</b> để kiểm tra địa chỉ.</p>' + #10 +
     '<h2 id="pro">Kích hoạt Pro</h2>' + #10 +
     '<figure><img src="{IMG}pro.png" alt="Kích hoạt Pro" onerror="this.parentNode.remove()"><figcaption>Kích hoạt Pro</figcaption></figure>' + #10 +
     '<p>Tính năng <b>PRO</b> dùng thử 30 ngày; hết hạn thì cần mã – phần miễn phí vẫn dùng bình thường. Mở <b>ⓘ › Kích hoạt Pro</b>.</p>' + #10 +
     '<ul><li><b>Mã ngắn</b> <code class="s">TFA-XXXX-XXXX-XXXX-XXXX</code>: dán vào ô rồi bấm <b>Kích hoạt</b> (cần Internet – máy chủ tinsoftware đếm số máy).</li><li>Máy không' +
-    ' ra Internet: dán <b>mã dài</b> <code class="s">TFA1-…</code> hoặc <b>Mở file .lic…</b> do tinsoftware gửi.</li><li><b>Chép mã máy</b> khi cần mã dài gắn riêng một máy. <b>G' +
-    'ỡ mã khỏi máy này</b> để trả lại chỗ trước khi chuyển sang máy khác.</li><li>Gói vĩnh viễn (dùng mãi, được cập nhật tới hạn cập nhật) hoặc theo năm.</li' +
-    '></ul>' + #10 +
+    ' ra Internet: <b>Chép mã máy</b>, rồi dùng điện thoại / máy khác mở <b>tbox.tinsoftware.net/activate/tfolderaudit</b>, nhập mã ngắn + mã máy → nhận <b>mã dài</b> <code clas' +
+    's="s">TFA1-…</code> (hoặc file <b>.lic</b>) chỉ dùng cho đúng máy đó (tính 1 chỗ như kích hoạt online). Dán vào ô hoặc <b>Mở file .lic…</b>. <b>Gỡ mã khỏi máy này</b' +
+    '> để trả lại chỗ trước khi chuyển sang máy khác.</li><li>Gói vĩnh viễn (dùng mãi, được cập nhật tới hạn cập nhật) hoặc theo năm.</li></ul>' + #10 +
     '<h2 id="keys">Phím tắt</h2>' + #10 +
     '<table><tr><th>Phím</th><th>Tác dụng</th></tr><tr><td>F1</td><td>Hướng dẫn sử dụng – mục của thẻ đang xem</td></tr><tr><td>F5 / Shift+F5</td><td>Quét lại cả thư mục gốc' +
     ' / chỉ quét lại nhánh đang chọn</td></tr><tr><td>Esc</td><td>Dừng quét</td></tr><tr><td>Enter</td><td>Mở</td></tr><tr><td>Del / Shift+Del</td><td>Xoá vào Thùng rác / xoá vĩnh viễ' +
@@ -219,7 +243,7 @@ const
     'ấp 1. Ô đường dẫn cũng nhận `nguồn 1|nguồn 2`.' + #10 +
     'LI	**Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.' + #10 +
     'LI	Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ng' +
-    'oài cùng bên phải).' + #10 +
+    'oài cùng bên phải, mở thẻ **Cài đặt** cuối dãy thẻ).' + #10 +
     'LI	Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).' + #10 +
     'H2	tree	Cây thư mục' + #10 +
     'P	Cây dung lượng: mỗi dòng một thư mục (tuỳ chọn hiện cả file), thanh % so với thư mục cha, số file / thư mục, ngày sửa.' + #10 +
@@ -307,6 +331,8 @@ const
     'P	Thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó – cần quyền quản trị). Bấm **Kiểm tra**.' + #10 +
     'LI	**BitLocker**: trạng thái, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá, không có mật khẩu khôi phục.' + #10 +
     'LI	**Shadow Copy / VSS**: số bản, cũ nhất / mới nhất. **Hạn mức** NTFS và FSRM.' + #10 +
+    'LI	Trên: **Cần chú ý** (mức, mục, phát hiện, khuyến nghị). Dưới là các thẻ: **Ổ đĩa** · **Chia sẻ & quyền hiệu lực** · **File đang mở** · **Phiên SMB** · **' +
+    'Ứng dụng giữ file** – kéo thanh chia để đổi chiều cao.' + #10 +
     'LI	**Chia sẻ & quyền hiệu lực**: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.' + #10 +
     'LI	**File đang mở** (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; **Phiên SMB**; **Ứng dụng giữ file** trên chính máy này.' + #10 +
     'H2	tools	Công cụ' + #10 +
@@ -323,14 +349,14 @@ const
     'P	Nhiều nguồn → một đích: **Sao chép**, **Di chuyển** (chép đủ rồi mới xoá nguồn) hoặc **Đồng bộ một chiều** (PRO).' + #10 +
     'LI	Trùng tên: bỏ qua · ghi đè nếu nguồn mới hơn · nếu khác · luôn ghi đè · giữ cả hai. Lọc file theo cú pháp Tìm file, bỏ qua thư mục.' + #10 +
     'LI	Giữ quyền NTFS, xác minh SHA-256 (PRO), cất bản bị ghi đè. Trên Windows dùng robocopy khi được (đa luồng).' + #10 +
-    'LI	Lưu tác vụ; chọn nhiều tác vụ = hàng đợi; **Lịch…** (PRO) đặt Task Scheduler chạy bản dòng lệnh.' + #10 +
+    'LI	Lưu tác vụ; chọn nhiều tác vụ = hàng đợi; **Lịch…** (PRO) mở **Cài đặt › Lịch & tác vụ** với tác vụ đã chọn.' + #10 +
     'H3	org	Sắp xếp theo quy tắc' + #10 +
     'IMG	organize	Sắp xếp file theo quy tắc' + #10 +
     'P	Bộ quy tắc **NẾU – VÀ / HOẶC – THÌ** cho một hay nhiều thư mục (VD Downloads).' + #10 +
     'LI	Điều kiện: tên, đuôi, loại, dung lượng, ngày sửa / tạo, đường dẫn, thuộc tính. Hành động: dời / chép vào thư mục, đổi tên, cách ly, Thùng rác, giữ ngu' +
     'yên. Đích dùng mẫu `{year} {month} {category}…`. Mỗi file theo quy tắc khớp đầu tiên.' + #10 +
     'LI	Mẫu dựng sẵn: xếp theo loại, ảnh & video theo năm/tháng, file cũ → Lưu trữ, file tạm cũ → Thùng rác.' + #10 +
-    'LI	Chạy tay (miễn phí), **Lịch…** hoặc **Theo dõi thư mục** (PRO – chạy nền ở khay hệ thống).' + #10 +
+    'LI	Chạy tay (miễn phí), **Lịch…** (mở Cài đặt › Lịch & tác vụ) hoặc **Theo dõi thư mục** (PRO – chạy nền ở khay hệ thống).' + #10 +
     'H3	cmp	So sánh thư mục' + #10 +
     'IMG	cmp	So sánh thư mục' + #10 +
     'P	So **A ↔ B** (chỉ đọc) theo tên + dung lượng + ngày sửa; theo nội dung từng byte hoặc theo quyền NTFS (PRO); hoặc kiểm tra theo **danh mục SHA-256** đã xuất trước ' +
@@ -343,7 +369,8 @@ const
     'LI	**Xem trước** bên phải, đổi hồ sơ / tuỳ chọn là cập nhật ngay; *Mở trên trình duyệt* = bản HTML.' + #10 +
     'LI	**Tách theo nhóm dữ liệu**: mỗi nhóm (hoặc mỗi khối) một báo cáo riêng + báo cáo tổng hợp, hoặc một file nhiều phần.' + #10 +
     'LI	Ô **Kèm phân quyền**, **Kèm dung lượng theo chủ sở hữu**, **Kèm danh mục SHA-256** (PRO) – các phần chậm, chỉ đọc khi xuất.' + #10 +
-    'LI	Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, **Lịch quét & gửi báo cáo qua email…** (PRO).' + #10 +
+    'LI	Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, **Lịch quét & gửi báo cáo qua email…** (PRO – mở Cài đặt › Lịch & tác v' +
+    'ụ, lịch mới điền sẵn thư mục đang xem).' + #10 +
     'H2	profiles	Hồ sơ báo cáo' + #10 +
     'IMG	profiles	Hồ sơ báo cáo' + #10 +
     'P	Bộ thiết lập báo cáo có tên: *Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo.' + #10 +
@@ -352,18 +379,44 @@ const
     'LI	**Trình bày…**: phông, cỡ chữ, khổ giấy, lề, màu chủ đạo – có xem trước. **Báo cáo sạch**: bỏ thương hiệu tFolderAudit.' + #10 +
     'H2	settings	Cài đặt' + #10 +
     'IMG	settings	Cài đặt' + #10 +
-    'P	Nút bánh răng (Ctrl+,) – mọi tuỳ chọn ở một bảng, đổi là áp dụng ngay: hiển thị cây & danh sách, bản đồ dung lượng, đơn vị / số thập phân, menu chuột' +
-    ' phải (gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer), thư mục luôn bỏ qua khi quét, tự cập nhật, **Email & cảnh báo…** (PRO), tính năng th' +
-    'ử nghiệm (nguồn quét từ xa).' + #10 +
-    'LI	**Email & cảnh báo…**: chọn mẫu máy chủ (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu ' +
-    '→ mở trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).' + #10 +
-    'LI	**Nguồn quét từ xa** (thử nghiệm): SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable – giữ nguyên thư mục `curl` cạnh `tFolderAudit.exe`.' + #10 +
+    'P	Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trái chia nhóm, mỗi trang tự cuộn; đổi là áp dụng ngay:' + #10 +
+    'LI	**Hiển thị**: cây & danh sách, bản đồ dung lượng, % thư mục cha, đơn vị / số thập phân.' + #10 +
+    'LI	**Quét**: thư mục luôn bỏ qua, **lịch sử quét** (giữ bao nhiêu lần gần nhất cho mỗi thư mục), bộ nguồn quét, kết nối từ xa, tính năng thử nghiệm (nguồn ' +
+    'quét từ xa – SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable).' + #10 +
+    'LI	**Email & cảnh báo** · **Lịch & tác vụ** · **Người nhận báo cáo** (PRO) – xem bên dưới.' + #10 +
+    'LI	**Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer.' + #10 +
+    'LI	**Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới.' + #10 +
+    'H3	mail	Email & cảnh báo' + #10 +
+    'IMG	mail	Email & cảnh báo' + #10 +
+    'LI	Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở trang đ' +
+    'ăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).' + #10 +
+    'LI	Ngưỡng: ổ sắp đầy (% hoặc dự báo đầy), tăng đột biến, nhóm dữ liệu / thư mục vượt hạn mức, dấu hiệu mã độc tống tiền.' + #10 +
+    'LI	**Chống làm phiền**: cùng một cảnh báo chỉ báo khi **mới**, **nặng hơn** hoặc tới hạn **nhắc lại** (N ngày); cảnh báo đã hết ghi "đã hết" trong thư sau. C' +
+    'ảnh báo **KHẨN** gửi thêm danh sách riêng. Báo khi lịch chạy lỗi / một lịch không chạy đúng hẹn.' + #10 +
+    'H3	jobs	Lịch & tác vụ' + #10 +
+    'IMG	jobs	Lịch & tác vụ' + #10 +
+    'P	Mọi lịch của app ở một nơi: **Quét dung lượng**, **Kiểm tra quyền**, **Dung lượng + phân quyền**, **Kiểm tra SHA-256**, **Sao chép & di chuyển**, **Sắp xếp theo quy' +
+    ' tắc**.' + #10 +
+    'LI	**Lịch mới ▾** → chọn loại; hộp thoại: nguồn / tác vụ, hồ sơ, **lặp lại** (mỗi vài giờ · hằng ngày · các thứ trong tuần · ngày N hoặc ngày cuối th' +
+    'áng), thư mục lưu (mỗi lần chạy một thư mục con theo ngày giờ, **giữ N lần** gần nhất), email (không / luôn / chỉ khi có cảnh báo mới), đính kèm hay chỉ ghi ' +
+    'đường dẫn, người nhận riêng, **gửi riêng báo cáo từng nhóm dữ liệu**, **tài khoản chạy** (Windows: chạy cả khi không đăng nhập – mật khẩu chỉ đưa cho Wi' +
+    'ndows).' + #10 +
+    'LI	Danh sách: lần chạy gần nhất, kết quả, lần kế tiếp (**trễ lịch!** khi quá hẹn), email. **Chạy ngay** (ở nền), **Tạm dừng** / **Bật lại**, **Sửa**, **Xoá**' +
+    ', **Thư mục báo cáo**. Dưới: **nhật ký chạy** – nhấp đúp mở thư mục của lần chạy.' + #10 +
+    'LI	Windows: chạy bằng Task Scheduler (thư mục *tFolderAudit*) – không cần mở app; máy tắt đúng giờ thì **chạy bù** khi bật lại; không chạy chồng (các lịch chờ nh' +
+    'au). Linux / NAS: dòng crontab hiện khi lưu, hoặc dùng bản máy chủ (`--serve`).' + #10 +
+    'LI	Dòng lệnh: `--list-jobs`, `--job <mã | tên>` (Task Scheduler / cron gọi đúng lệnh này).' + #10 +
+    'H3	unitmail	Người nhận báo cáo' + #10 +
+    'IMG	unitmail	Người nhận báo cáo' + #10 +
+    'P	Mỗi **nhóm dữ liệu** (phòng ban…) một danh sách người nhận. Lịch quét bật *Gửi riêng báo cáo từng nhóm dữ liệu* thì mỗi trưởng phòng chỉ nhận báo cáo ' +
+    'của phòng mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. **Gửi thư thử tới dòng đang chọn** để kiểm tra địa chỉ.' + #10 +
     'H2	pro	Kích hoạt Pro' + #10 +
     'IMG	pro	Kích hoạt Pro' + #10 +
     'P	Tính năng **PRO** dùng thử 30 ngày; hết hạn thì cần mã – phần miễn phí vẫn dùng bình thường. Mở **ⓘ › Kích hoạt Pro**.' + #10 +
     'LI	**Mã ngắn** `TFA-XXXX-XXXX-XXXX-XXXX`: dán vào ô rồi bấm **Kích hoạt** (cần Internet – máy chủ tinsoftware đếm số máy).' + #10 +
-    'LI	Máy không ra Internet: dán **mã dài** `TFA1-…` hoặc **Mở file .lic…** do tinsoftware gửi.' + #10 +
-    'LI	**Chép mã máy** khi cần mã dài gắn riêng một máy. **Gỡ mã khỏi máy này** để trả lại chỗ trước khi chuyển sang máy khác.' + #10 +
+    'LI	Máy không ra Internet: **Chép mã máy**, rồi dùng điện thoại / máy khác mở **tbox.tinsoftware.net/activate/tfolderaudit**, nhập mã ngắn + mã máy → nhận **mã dài** `TFA1' +
+    '-…` (hoặc file **.lic**) chỉ dùng cho đúng máy đó (tính 1 chỗ như kích hoạt online). Dán vào ô hoặc **Mở file .lic…**. **Gỡ mã khỏi máy này** để trả lại chỗ' +
+    ' trước khi chuyển sang máy khác.' + #10 +
     'LI	Gói vĩnh viễn (dùng mãi, được cập nhật tới hạn cập nhật) hoặc theo năm.' + #10 +
     'H2	keys	Phím tắt' + #10 +
     'TR	Phím	Tác dụng' + #10 +
@@ -504,8 +557,9 @@ const
     '<figure><img src="{IMG}volume.png" alt="Volumes &amp; shares tab" onerror="this.parentNode.remove()"><figcaption>Volumes &amp; shares tab</figcaption></figure>' + #10 +
     '<p>Information about the drive / server holding the selected folder (for <code class="s">\\server\share</code> the server is queried – needs administrator rights). Click <b>Check</b>.</p>' + #10 +
     '<ul><li><b>BitLocker</b>: status, algorithm, protectors – warns about unencrypted data drives or missing recovery passwords.</li><li><b>Shadow Copy / VSS</b>: number of copies, oldest / newest. NTFS' +
-    ' and FSRM <b>quotas</b>.</li><li><b>Shares &amp; effective access</b>: SMB shares; network access = the stricter of share and NTFS permissions at the share root.</li><li><b>Open files</b> (listing onl' +
-    'y): files open over the network, who opened them, mode; <b>SMB sessions</b>; <b>Apps holding files</b> on this computer.</li></ul>' + #10 +
+    ' and FSRM <b>quotas</b>.</li><li>Top: <b>Needs attention</b> (severity, area, finding, recommendation). Below, tabs: <b>Volumes</b> · <b>Shares &amp; effective access</b> · <b>Open files</b> · <b>S' +
+    'MB sessions</b> · <b>Apps holding files</b> – drag the splitter to resize.</li><li><b>Shares &amp; effective access</b>: SMB shares; network access = the stricter of share and NTFS permissions at t' +
+    'he share root.</li><li><b>Open files</b> (listing only): files open over the network, who opened them, mode; <b>SMB sessions</b>; <b>Apps holding files</b> on this computer.</li></ul>' + #10 +
     '<h2 id="tools">Tools</h2>' + #10 +
     '<p>Four tools – the first three <b>change data</b>: always click <b>Dry run</b> to see the plan first, <b>Run…</b> asks again with a summary, every operation is logged to CSV and can be reverted w' +
     'ith <b>Undo…</b>.</p>' + #10 +
@@ -520,14 +574,15 @@ const
     '<figure><img src="{IMG}copy.png" alt="Copy &amp; move" onerror="this.parentNode.remove()"><figcaption>Copy &amp; move</figcaption></figure>' + #10 +
     '<p>Many sources → one destination: <b>Copy</b>, <b>Move</b> (copies everything before deleting the source) or <b>One-way sync (mirror)</b> (PRO).</p>' + #10 +
     '<ul><li>Name conflicts: skip · overwrite if source is newer · if different · always overwrite · keep both. Filter files with the Find-files syntax, skip folders.</li><li>Keep NTFS permissions, SHA' +
-    '-256 verification (PRO), keep overwritten copies. On Windows robocopy is used when possible (multi-threaded).</li><li>Save jobs; selecting several jobs = a queue; <b>Schedule…</b> (PRO) creates a Ta' +
-    'sk Scheduler task running the command-line edition.</li></ul>' + #10 +
+    '-256 verification (PRO), keep overwritten copies. On Windows robocopy is used when possible (multi-threaded).</li><li>Save jobs; selecting several jobs = a queue; <b>Schedule…</b> (PRO) opens <b>Set' +
+    'tings › Schedules &amp; tasks</b> with the selected job.</li></ul>' + #10 +
     '<h3 id="org">Organize by rules</h3>' + #10 +
     '<figure><img src="{IMG}organize.png" alt="Organize files by rules" onerror="this.parentNode.remove()"><figcaption>Organize files by rules</figcaption></figure>' + #10 +
     '<p><b>IF – AND / OR – THEN</b> rule sets for one or more folders (e.g. Downloads).</p>' + #10 +
     '<ul><li>Conditions: name, extension, category, size, modified / created date, path, attributes. Actions: move / copy to a folder, rename, quarantine, Recycle Bin, leave as is. Destinations use pattern' +
     's such as <code class="s">{year} {month} {category}…</code>. Each file follows the first matching rule.</li><li>Built-in presets: sort by type, photos &amp; videos by year/month, old files → Archi' +
-    've, old temp files → Recycle Bin.</li><li>Run manually (free), <b>Schedule…</b> or <b>Watch folders</b> (PRO – runs in the background from the system tray).</li></ul>' + #10 +
+    've, old temp files → Recycle Bin.</li><li>Run manually (free), <b>Schedule…</b> (opens Settings › Schedules &amp; tasks) or <b>Watch folders</b> (PRO – runs in the background from the system t' +
+    'ray).</li></ul>' + #10 +
     '<h3 id="cmp">Compare folders</h3>' + #10 +
     '<figure><img src="{IMG}cmp.png" alt="Compare folders" onerror="this.parentNode.remove()"><figcaption>Compare folders</figcaption></figure>' + #10 +
     '<p>Compares <b>A ↔ B</b> (read-only) by name + size + modified date; by byte content or NTFS permissions (PRO); or verifies against a previously exported <b>SHA-256 manifest</b> (match / modified / ' +
@@ -538,7 +593,8 @@ const
     '<p>The <b>Export report</b> button (Ctrl+E) – a full report following the selected <b>report profile</b>: HTML, PDF (fonts embedded, no PDF printer needed), CSV.</p>' + #10 +
     '<ul><li>Live <b>preview</b> on the right, updated as you change profile / options; <i>Open in browser</i> = the HTML version.</li><li><b>Split by data group</b>: one report per group (or per group of ' +
     'groups) plus a summary, or a single file with several parts.</li><li><b>Include permissions</b>, <b>Include size by owner</b>, <b>Include SHA-256 manifest</b> (PRO) – slow parts, read only when expo' +
-    'rting.</li><li>The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, <b>Scan schedule &amp; email reports…</b> (PRO).</li></ul>' + #10 +
+    'rting.</li><li>The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, <b>Scan schedule &amp; email reports…</b> (PRO – opens Settings › Schedules &amp; tasks wit' +
+    'h a new schedule for the folder being viewed).</li></ul>' + #10 +
     '<h2 id="profiles">Report profile</h2>' + #10 +
     '<figure><img src="{IMG}profiles.png" alt="Report profiles" onerror="this.parentNode.remove()"><figcaption>Report profiles</figcaption></figure>' + #10 +
     '<p>Named report settings: <i>Detailed for IT</i>, <i>Executive summary</i>, <i>Cleanup &amp; archiving</i>, <i>By department</i> + your own.</p>' + #10 +
@@ -547,17 +603,38 @@ const
     ' margins, accent colour – with preview. <b>Unbranded report</b>: removes tFolderAudit branding.</li></ul>' + #10 +
     '<h2 id="settings">Settings</h2>' + #10 +
     '<figure><img src="{IMG}settings.png" alt="Settings" onerror="this.parentNode.remove()"><figcaption>Settings</figcaption></figure>' + #10 +
-    '<p>The gear button (Ctrl+,) – every option on one page, applied immediately: tree &amp; list display, storage map, units / decimals, context menu (compact / extended, Windows menu, &quot;Scan with t' +
-    'FolderAudit&quot; in Explorer), folders always skipped when scanning, automatic updates, <b>Email &amp; alerts…</b> (PRO), experimental features (remote sources).</p>' + #10 +
-    '<ul><li><b>Email &amp; alerts…</b>: pick a server preset (Gmail, Microsoft 365, …) or <b>Microsoft 365 – send via Microsoft Graph</b> (experimental): no SMTP password; click Save → the Microso' +
-    'ft sign-in page opens, enter the code shown (needs your organization&#x27;s app Client ID).</li><li><b>Remote sources</b> (experimental): SFTP on Windows uses <code class="s">curl\curl.exe</code> bund' +
-    'led with the portable package – keep the <code class="s">curl</code> folder next to <code class="s">tFolderAudit.exe</code>.</li></ul>' + #10 +
+    '<p>The <b>Settings</b> tab at the end of the tab bar (gear button · Ctrl+,). Groups on the left, each page scrolls; changes apply immediately:</p>' + #10 +
+    '<ul><li><b>View</b>: tree &amp; list, storage map, % of parent, units / decimals.</li><li><b>Scan</b>: folders always skipped, <b>scan history</b> (how many recent scans to keep per folder), source se' +
+    'ts, remote connections, experimental features (remote sources – SFTP on Windows uses <code class="s">curl\curl.exe</code> bundled with the portable package).</li><li><b>Email &amp; alerts</b> · <b>' +
+    'Schedules &amp; tasks</b> · <b>Report recipients</b> (PRO) – see below.</li><li><b>Context menu</b>: compact / extended tFolderAudit menu, Windows menu, &quot;Scan with tFolderAudit&quot; in Explor' +
+    'er.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.</li></ul>' + #10 +
+    '<h3 id="mail">Email &amp; alerts</h3>' + #10 +
+    '<figure><img src="{IMG}mail.png" alt="Email &amp; alerts" onerror="this.parentNode.remove()"><figcaption>Email &amp; alerts</figcaption></figure>' + #10 +
+    '<ul><li>Mail server: pick a preset (Gmail, Microsoft 365, …) or <b>Microsoft 365 – send via Microsoft Graph</b> (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, e' +
+    'nter the code shown (needs your organization&#x27;s app Client ID).</li><li>Thresholds: drive almost full (% or forecast), sudden growth, data group / folder over quota, ransomware indicators.</li><li' +
+    '><b>Noise control</b>: the same alert is sent only when it is <b>new</b>, gets <b>worse</b> or is due for a <b>reminder</b> (N days); cleared alerts are listed as &quot;resolved&quot; in the next emai' +
+    'l. <b>URGENT</b> alerts also go to a separate list. Get notified when a schedule fails or does not run on time.</li></ul>' + #10 +
+    '<h3 id="jobs">Schedules &amp; tasks</h3>' + #10 +
+    '<figure><img src="{IMG}jobs.png" alt="Schedules &amp; tasks" onerror="this.parentNode.remove()"><figcaption>Schedules &amp; tasks</figcaption></figure>' + #10 +
+    '<p>Every schedule in one place: <b>Storage scan</b>, <b>Permission audit</b>, <b>Storage + permissions</b>, <b>SHA-256 verification</b>, <b>Copy &amp; move</b>, <b>Organize by rules</b>.</p>' + #10 +
+    '<ul><li><b>New schedule ▾</b> → choose the type; the dialog: source / task, profile, <b>repeat</b> (every few hours · daily · days of the week · day N or last day of month), output folder (one ' +
+    'date-time subfolder per run, <b>keep N</b> most recent), email (never / always / only on new alerts), attach or list paths only, own recipients, <b>send each data group its own report</b>, <b>run as</' +
+    'b> (Windows: run whether signed in or not – the password is passed to Windows only).</li><li>The list shows last run, result, next run (<b>overdue!</b> when late) and email. <b>Run now</b> (in the b' +
+    'ackground), <b>Pause</b> / <b>Resume</b>, <b>Modify</b>, <b>Delete</b>, <b>Report folder</b>. Below: the <b>run history</b> – double-click opens that run&#x27;s folder.</li><li>Windows: runs through' +
+    ' Task Scheduler (<i>tFolderAudit</i> folder) – the app does not need to be open; a run missed because the computer was off starts when it is back on; no overlapping runs (schedules wait for each oth' +
+    'er). Linux / NAS: the crontab line is shown when saving, or use the server edition (<code class="s">--serve</code>).</li><li>Command line: <code class="s">--list-jobs</code>, <code class="s">--job &lt' +
+    ';ID | name&gt;</code> (exactly what Task Scheduler / cron calls).</li></ul>' + #10 +
+    '<h3 id="unitmail">Report recipients</h3>' + #10 +
+    '<figure><img src="{IMG}unitmail.png" alt="Report recipients" onerror="this.parentNode.remove()"><figcaption>Report recipients</figcaption></figure>' + #10 +
+    '<p>One recipient list per <b>data group</b> (department…). When a scan schedule has <i>Send each data group its own report</i> on, each manager receives only their group&#x27;s report (with the grou' +
+    'p&#x27;s quota alerts); IT still gets the summary. <b>Send a test email to the selected row</b> checks the address.</p>' + #10 +
     '<h2 id="pro">Activate Pro</h2>' + #10 +
     '<figure><img src="{IMG}pro.png" alt="Activate Pro" onerror="this.parentNode.remove()"><figcaption>Activate Pro</figcaption></figure>' + #10 +
     '<p><b>PRO</b> features have a 30-day trial; after that a key is needed – the free features keep working. Open <b>ⓘ › Activate Pro</b>.</p>' + #10 +
     '<ul><li><b>Short key</b> <code class="s">TFA-XXXX-XXXX-XXXX-XXXX</code>: paste it and click <b>Activate</b> (needs Internet – the tinsoftware server counts computers).</li><li>Computers without Inte' +
-    'rnet: paste the <b>long key</b> <code class="s">TFA1-…</code> or <b>Open .lic file…</b> sent by tinsoftware.</li><li><b>Copy machine ID</b> when you need a long key bound to one computer. <b>Remov' +
-    'e key from this computer</b> frees its seat before moving to another computer.</li><li>Perpetual (use forever, updates until the update date) or annual plans.</li></ul>' + #10 +
+    'rnet: <b>Copy machine ID</b>, then on a phone or another computer open <b>tbox.tinsoftware.net/en/activate/tfolderaudit</b>, enter the short key + machine ID → get a <b>long key</b> <code class="s">' +
+    'TFA1-…</code> (or a <b>.lic</b> file) for that computer only (uses one seat, like online activation). Paste it or <b>Open .lic file…</b>. <b>Remove key from this computer</b> frees its seat before' +
+    ' moving to another computer.</li><li>Perpetual (use forever, updates until the update date) or annual plans.</li></ul>' + #10 +
     '<h2 id="keys">Keyboard shortcuts</h2>' + #10 +
     '<table><tr><th>Key</th><th>Action</th></tr><tr><td>F1</td><td>User guide – section for the current tab</td></tr><tr><td>F5 / Shift+F5</td><td>Rescan the whole root / rescan only the selected branch<' +
     '/td></tr><tr><td>Esc</td><td>Stop scanning</td></tr><tr><td>Enter</td><td>Open</td></tr><tr><td>Del / Shift+Del</td><td>Delete to Recycle Bin / delete permanently</td></tr><tr><td>Ctrl+C</td><td>Copy ' +
@@ -670,6 +747,8 @@ const
     'P	Information about the drive / server holding the selected folder (for `\\server\share` the server is queried – needs administrator rights). Click **Check**.' + #10 +
     'LI	**BitLocker**: status, algorithm, protectors – warns about unencrypted data drives or missing recovery passwords.' + #10 +
     'LI	**Shadow Copy / VSS**: number of copies, oldest / newest. NTFS and FSRM **quotas**.' + #10 +
+    'LI	Top: **Needs attention** (severity, area, finding, recommendation). Below, tabs: **Volumes** · **Shares & effective access** · **Open files** · **SMB sessions** · **Apps holding files** – dra' +
+    'g the splitter to resize.' + #10 +
     'LI	**Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.' + #10 +
     'LI	**Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.' + #10 +
     'H2	tools	Tools' + #10 +
@@ -686,14 +765,14 @@ const
     'P	Many sources → one destination: **Copy**, **Move** (copies everything before deleting the source) or **One-way sync (mirror)** (PRO).' + #10 +
     'LI	Name conflicts: skip · overwrite if source is newer · if different · always overwrite · keep both. Filter files with the Find-files syntax, skip folders.' + #10 +
     'LI	Keep NTFS permissions, SHA-256 verification (PRO), keep overwritten copies. On Windows robocopy is used when possible (multi-threaded).' + #10 +
-    'LI	Save jobs; selecting several jobs = a queue; **Schedule…** (PRO) creates a Task Scheduler task running the command-line edition.' + #10 +
+    'LI	Save jobs; selecting several jobs = a queue; **Schedule…** (PRO) opens **Settings › Schedules & tasks** with the selected job.' + #10 +
     'H3	org	Organize by rules' + #10 +
     'IMG	organize	Organize files by rules' + #10 +
     'P	**IF – AND / OR – THEN** rule sets for one or more folders (e.g. Downloads).' + #10 +
     'LI	Conditions: name, extension, category, size, modified / created date, path, attributes. Actions: move / copy to a folder, rename, quarantine, Recycle Bin, leave as is. Destinations use patterns suc' +
     'h as `{year} {month} {category}…`. Each file follows the first matching rule.' + #10 +
     'LI	Built-in presets: sort by type, photos & videos by year/month, old files → Archive, old temp files → Recycle Bin.' + #10 +
-    'LI	Run manually (free), **Schedule…** or **Watch folders** (PRO – runs in the background from the system tray).' + #10 +
+    'LI	Run manually (free), **Schedule…** (opens Settings › Schedules & tasks) or **Watch folders** (PRO – runs in the background from the system tray).' + #10 +
     'H3	cmp	Compare folders' + #10 +
     'IMG	cmp	Compare folders' + #10 +
     'P	Compares **A ↔ B** (read-only) by name + size + modified date; by byte content or NTFS permissions (PRO); or verifies against a previously exported **SHA-256 manifest** (match / modified / missing' +
@@ -706,7 +785,8 @@ const
     'LI	Live **preview** on the right, updated as you change profile / options; *Open in browser* = the HTML version.' + #10 +
     'LI	**Split by data group**: one report per group (or per group of groups) plus a summary, or a single file with several parts.' + #10 +
     'LI	**Include permissions**, **Include size by owner**, **Include SHA-256 manifest** (PRO) – slow parts, read only when exporting.' + #10 +
-    'LI	The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO).' + #10 +
+    'LI	The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO – opens Settings › Schedules & tasks with a new schedule for th' +
+    'e folder being viewed).' + #10 +
     'H2	profiles	Report profile' + #10 +
     'IMG	profiles	Report profiles' + #10 +
     'P	Named report settings: *Detailed for IT*, *Executive summary*, *Cleanup & archiving*, *By department* + your own.' + #10 +
@@ -715,17 +795,42 @@ const
     'LI	**Layout…**: fonts, sizes, paper, margins, accent colour – with preview. **Unbranded report**: removes tFolderAudit branding.' + #10 +
     'H2	settings	Settings' + #10 +
     'IMG	settings	Settings' + #10 +
-    'P	The gear button (Ctrl+,) – every option on one page, applied immediately: tree & list display, storage map, units / decimals, context menu (compact / extended, Windows menu, "Scan with tFolderAudi' +
-    't" in Explorer), folders always skipped when scanning, automatic updates, **Email & alerts…** (PRO), experimental features (remote sources).' + #10 +
-    'LI	**Email & alerts…**: pick a server preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental): no SMTP password; click Save → the Microsoft sign-in page' +
-    ' opens, enter the code shown (needs your organization''s app Client ID).' + #10 +
-    'LI	**Remote sources** (experimental): SFTP on Windows uses `curl\curl.exe` bundled with the portable package – keep the `curl` folder next to `tFolderAudit.exe`.' + #10 +
+    'P	The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups on the left, each page scrolls; changes apply immediately:' + #10 +
+    'LI	**View**: tree & list, storage map, % of parent, units / decimals.' + #10 +
+    'LI	**Scan**: folders always skipped, **scan history** (how many recent scans to keep per folder), source sets, remote connections, experimental features (remote sources – SFTP on Windows uses `curl\' +
+    'curl.exe` bundled with the portable package).' + #10 +
+    'LI	**Email & alerts** · **Schedules & tasks** · **Report recipients** (PRO) – see below.' + #10 +
+    'LI	**Context menu**: compact / extended tFolderAudit menu, Windows menu, "Scan with tFolderAudit" in Explorer.' + #10 +
+    'LI	**License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.' + #10 +
+    'H3	mail	Email & alerts' + #10 +
+    'IMG	mail	Email & alerts' + #10 +
+    'LI	Mail server: pick a preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, enter the' +
+    ' code shown (needs your organization''s app Client ID).' + #10 +
+    'LI	Thresholds: drive almost full (% or forecast), sudden growth, data group / folder over quota, ransomware indicators.' + #10 +
+    'LI	**Noise control**: the same alert is sent only when it is **new**, gets **worse** or is due for a **reminder** (N days); cleared alerts are listed as "resolved" in the next email. **URGENT** alerts' +
+    ' also go to a separate list. Get notified when a schedule fails or does not run on time.' + #10 +
+    'H3	jobs	Schedules & tasks' + #10 +
+    'IMG	jobs	Schedules & tasks' + #10 +
+    'P	Every schedule in one place: **Storage scan**, **Permission audit**, **Storage + permissions**, **SHA-256 verification**, **Copy & move**, **Organize by rules**.' + #10 +
+    'LI	**New schedule ▾** → choose the type; the dialog: source / task, profile, **repeat** (every few hours · daily · days of the week · day N or last day of month), output folder (one date-time s' +
+    'ubfolder per run, **keep N** most recent), email (never / always / only on new alerts), attach or list paths only, own recipients, **send each data group its own report**, **run as** (Windows: run whe' +
+    'ther signed in or not – the password is passed to Windows only).' + #10 +
+    'LI	The list shows last run, result, next run (**overdue!** when late) and email. **Run now** (in the background), **Pause** / **Resume**, **Modify**, **Delete**, **Report folder**. Below: the **run hi' +
+    'story** – double-click opens that run''s folder.' + #10 +
+    'LI	Windows: runs through Task Scheduler (*tFolderAudit* folder) – the app does not need to be open; a run missed because the computer was off starts when it is back on; no overlapping runs (schedule' +
+    's wait for each other). Linux / NAS: the crontab line is shown when saving, or use the server edition (`--serve`).' + #10 +
+    'LI	Command line: `--list-jobs`, `--job <ID | name>` (exactly what Task Scheduler / cron calls).' + #10 +
+    'H3	unitmail	Report recipients' + #10 +
+    'IMG	unitmail	Report recipients' + #10 +
+    'P	One recipient list per **data group** (department…). When a scan schedule has *Send each data group its own report* on, each manager receives only their group''s report (with the group''s quota aler' +
+    'ts); IT still gets the summary. **Send a test email to the selected row** checks the address.' + #10 +
     'H2	pro	Activate Pro' + #10 +
     'IMG	pro	Activate Pro' + #10 +
     'P	**PRO** features have a 30-day trial; after that a key is needed – the free features keep working. Open **ⓘ › Activate Pro**.' + #10 +
     'LI	**Short key** `TFA-XXXX-XXXX-XXXX-XXXX`: paste it and click **Activate** (needs Internet – the tinsoftware server counts computers).' + #10 +
-    'LI	Computers without Internet: paste the **long key** `TFA1-…` or **Open .lic file…** sent by tinsoftware.' + #10 +
-    'LI	**Copy machine ID** when you need a long key bound to one computer. **Remove key from this computer** frees its seat before moving to another computer.' + #10 +
+    'LI	Computers without Internet: **Copy machine ID**, then on a phone or another computer open **tbox.tinsoftware.net/en/activate/tfolderaudit**, enter the short key + machine ID → get a **long key** ' +
+    '`TFA1-…` (or a **.lic** file) for that computer only (uses one seat, like online activation). Paste it or **Open .lic file…**. **Remove key from this computer** frees its seat before moving to ano' +
+    'ther computer.' + #10 +
     'LI	Perpetual (use forever, updates until the update date) or annual plans.' + #10 +
     'H2	keys	Keyboard shortcuts' + #10 +
     'TR	Key	Action' + #10 +

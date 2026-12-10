@@ -153,6 +153,8 @@ Information about the drive / server holding the selected folder (for `\\server\
 
 - **BitLocker**: status, algorithm, protectors – warns about unencrypted data drives or missing recovery passwords.
 - **Shadow Copy / VSS**: number of copies, oldest / newest. NTFS and FSRM **quotas**.
+- Top: **Needs attention** (severity, area, finding, recommendation). Below, tabs: **Volumes** · **Shares & effective access** ·
+  **Open files** · **SMB sessions** · **Apps holding files** – drag the splitter to resize.
 - **Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.
 - **Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.
 
@@ -180,7 +182,7 @@ Many sources → one destination: **Copy**, **Move** (copies everything before d
 
 - Name conflicts: skip · overwrite if source is newer · if different · always overwrite · keep both. Filter files with the Find-files syntax, skip folders.
 - Keep NTFS permissions, SHA-256 verification (PRO), keep overwritten copies. On Windows robocopy is used when possible (multi-threaded).
-- Save jobs; selecting several jobs = a queue; **Schedule…** (PRO) creates a Task Scheduler task running the command-line edition.
+- Save jobs; selecting several jobs = a queue; **Schedule…** (PRO) opens **Settings › Schedules & tasks** with the selected job.
 
 ### Organize by rules {#org}
 
@@ -191,7 +193,7 @@ Many sources → one destination: **Copy**, **Move** (copies everything before d
 - Conditions: name, extension, category, size, modified / created date, path, attributes. Actions: move / copy to a folder, rename,
   quarantine, Recycle Bin, leave as is. Destinations use patterns such as `{year} {month} {category}…`. Each file follows the first matching rule.
 - Built-in presets: sort by type, photos & videos by year/month, old files → Archive, old temp files → Recycle Bin.
-- Run manually (free), **Schedule…** or **Watch folders** (PRO – runs in the background from the system tray).
+- Run manually (free), **Schedule…** (opens Settings › Schedules & tasks) or **Watch folders** (PRO – runs in the background from the system tray).
 
 ### Compare folders {#cmp}
 
@@ -212,7 +214,8 @@ The **Export report** button (Ctrl+E) – a full report following the selected *
 - Live **preview** on the right, updated as you change profile / options; *Open in browser* = the HTML version.
 - **Split by data group**: one report per group (or per group of groups) plus a summary, or a single file with several parts.
 - **Include permissions**, **Include size by owner**, **Include SHA-256 manifest** (PRO) – slow parts, read only when exporting.
-- The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO).
+- The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO – opens
+  Settings › Schedules & tasks with a new schedule for the folder being viewed).
 
 ## Report profile {#profiles}
 
@@ -228,15 +231,51 @@ Named report settings: *Detailed for IT*, *Executive summary*, *Cleanup & archiv
 
 ![Settings](settings)
 
-The gear button (Ctrl+,) – every option on one page, applied immediately:
-tree & list display, storage map, units / decimals, context menu (compact / extended, Windows menu,
-"Scan with tFolderAudit" in Explorer), folders always skipped when scanning, automatic updates, **Email & alerts…** (PRO),
-experimental features (remote sources).
+The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups on the left, each page scrolls; changes apply immediately:
 
-- **Email & alerts…**: pick a server preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental):
-  no SMTP password; click Save → the Microsoft sign-in page opens, enter the code shown (needs your organization's app Client ID).
-- **Remote sources** (experimental): SFTP on Windows uses `curl\curl.exe` bundled with the portable package – keep the `curl`
-  folder next to `tFolderAudit.exe`.
+- **View**: tree & list, storage map, % of parent, units / decimals.
+- **Scan**: folders always skipped, **scan history** (how many recent scans to keep per folder), source sets, remote connections,
+  experimental features (remote sources – SFTP on Windows uses `curl\curl.exe` bundled with the portable package).
+- **Email & alerts** · **Schedules & tasks** · **Report recipients** (PRO) – see below.
+- **Context menu**: compact / extended tFolderAudit menu, Windows menu, "Scan with tFolderAudit" in Explorer.
+- **License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.
+
+### Email & alerts {#mail}
+
+![Email & alerts](mail)
+
+- Mail server: pick a preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental): no SMTP
+  password; click Save → the Microsoft sign-in page opens, enter the code shown (needs your organization's app Client ID).
+- Thresholds: drive almost full (% or forecast), sudden growth, data group / folder over quota, ransomware indicators.
+- **Noise control**: the same alert is sent only when it is **new**, gets **worse** or is due for a **reminder** (N days); cleared
+  alerts are listed as "resolved" in the next email. **URGENT** alerts also go to a separate list. Get notified when a schedule
+  fails or does not run on time.
+
+### Schedules & tasks {#jobs}
+
+![Schedules & tasks](jobs)
+
+Every schedule in one place: **Storage scan**, **Permission audit**, **Storage + permissions**, **SHA-256 verification**,
+**Copy & move**, **Organize by rules**.
+
+- **New schedule ▾** → choose the type; the dialog: source / task, profile, **repeat** (every few hours · daily · days of the week ·
+  day N or last day of month), output folder (one date-time subfolder per run, **keep N** most recent), email (never / always /
+  only on new alerts), attach or list paths only, own recipients, **send each data group its own report**, **run as** (Windows:
+  run whether signed in or not – the password is passed to Windows only).
+- The list shows last run, result, next run (**overdue!** when late) and email. **Run now** (in the background), **Pause** /
+  **Resume**, **Modify**, **Delete**, **Report folder**. Below: the **run history** – double-click opens that run's folder.
+- Windows: runs through Task Scheduler (*tFolderAudit* folder) – the app does not need to be open; a run missed because the
+  computer was off starts when it is back on; no overlapping runs (schedules wait for each other). Linux / NAS: the crontab line
+  is shown when saving, or use the server edition (`--serve`).
+- Command line: `--list-jobs`, `--job <ID | name>` (exactly what Task Scheduler / cron calls).
+
+### Report recipients {#unitmail}
+
+![Report recipients](unitmail)
+
+One recipient list per **data group** (department…). When a scan schedule has *Send each data group its own report* on, each
+manager receives only their group's report (with the group's quota alerts); IT still gets the summary. **Send a test email to the
+selected row** checks the address.
 
 ## Activate Pro {#pro}
 
@@ -245,8 +284,9 @@ experimental features (remote sources).
 **PRO** features have a 30-day trial; after that a key is needed – the free features keep working. Open **ⓘ › Activate Pro**.
 
 - **Short key** `TFA-XXXX-XXXX-XXXX-XXXX`: paste it and click **Activate** (needs Internet – the tinsoftware server counts computers).
-- Computers without Internet: paste the **long key** `TFA1-…` or **Open .lic file…** sent by tinsoftware.
-- **Copy machine ID** when you need a long key bound to one computer. **Remove key from this computer** frees its seat before moving to another computer.
+- Computers without Internet: **Copy machine ID**, then on a phone or another computer open
+  **tbox.tinsoftware.net/en/activate/tfolderaudit**, enter the short key + machine ID → get a **long key** `TFA1-…` (or a **.lic**
+  file) for that computer only (uses one seat, like online activation). Paste it or **Open .lic file…**. **Remove key from this computer** frees its seat before moving to another computer.
 - Perpetual (use forever, updates until the update date) or annual plans.
 
 ## Keyboard shortcuts {#keys}

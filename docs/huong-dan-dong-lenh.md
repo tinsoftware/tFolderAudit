@@ -194,8 +194,17 @@ rem chỉ kiểm tra ngưỡng, in ra màn hình
 tFolderAudit-cli.exe --scan "\\fs01\Data" --alerts
 ```
 
-`--mail always|alert|never` · `--mail-to "<địa chỉ;…>"` thay người nhận đã lưu. Thư có cảnh báo ở đầu, báo cáo đính kèm
-(quá giới hạn dung lượng thì chỉ ghi đường dẫn). Dấu hiệu mã độc tống tiền được đánh dấu **KHẨN** ở tiêu đề.
+`--mail always|alert|never` · `--mail-to "<địa chỉ;…>"` thay người nhận đã lưu. Thư có cảnh báo ở đầu, tóm tắt thay đổi so với
+lần quét trước (5 thư mục tăng nhiều nhất), báo cáo đính kèm (quá giới hạn dung lượng thì chỉ ghi đường dẫn). Dấu hiệu mã độc
+tống tiền được đánh dấu **KHẨN** ở tiêu đề và gửi thêm danh sách *Cảnh báo KHẨN gửi thêm tới*.
+
+- **Chống gửi lặp**: `--mail alert` chỉ gửi khi có cảnh báo **mới**, **nặng hơn** hoặc tới hạn **nhắc lại** (Cài đặt › Email &
+  cảnh báo › Chống làm phiền); cảnh báo đã hết được ghi "đã hết". Khoá theo thư mục quét, đổi bằng `--mail-scope <khoá>`.
+- `--mail-attach link` chỉ ghi đường dẫn báo cáo (không đính kèm) · `--mail-attach none` không nhắc tới file.
+- `--mail-units`: tách báo cáo theo nhóm dữ liệu và gửi mỗi nhóm cho người nhận của nhóm (Cài đặt › Người nhận báo cáo);
+  người nhận chung vẫn nhận bản tổng hợp.
+- Kiểm tra quyền (`--perm`) và kiểm tra SHA-256 (`--verify`) cũng nhận `--alerts` / `--mail`: rủi ro mức cao / trung bình,
+  quyền thay đổi so với lần trước · file bị sửa / thiếu / mới so với danh mục.
 Biến môi trường ghi đè cấu hình (tiện cho Docker): `TFA_SMTP_HOST`, `TFA_SMTP_PORT`, `TFA_SMTP_SECURITY` (0 không mã hoá ·
 1 STARTTLS · 2 SSL), `TFA_SMTP_USER`, `TFA_SMTP_PASSWORD`, `TFA_SMTP_FROM`, `TFA_SMTP_TO`.
 
@@ -296,9 +305,23 @@ kiểm tra theo danh mục · `--verify <danh mục> [--root <thư mục>] [--qu
 
 ## 11. Chạy theo lịch
 
-### Windows – Task Scheduler
+### Lịch & tác vụ (khuyên dùng)
 
-Cách dễ nhất: trong giao diện **Xuất báo cáo › Lịch quét & gửi báo cáo qua email…** (tự tạo lịch, có ô xem trước lệnh).
+Tạo lịch trong giao diện: **Cài đặt › Lịch & tác vụ › Lịch mới** – quét dung lượng, kiểm tra quyền, dung lượng + phân quyền,
+kiểm tra SHA-256, sao chép, sắp xếp. Lịch lưu ở `jobs.ini` (thư mục cấu hình); Task Scheduler chỉ gọi:
+
+```bat
+tFolderAudit-cli.exe --list-jobs
+tFolderAudit-cli.exe --job <mã lịch | tên lịch>
+```
+
+Mỗi lần chạy: thư mục `<thư mục lưu>\<yyyy-mm-dd_hhnnss>\` (báo cáo + `run.log`), nhật ký `job-log\<mã>.csv`, giữ N lần gần
+nhất; không chạy chồng (lịch khác đang chạy thì chờ tới 90 phút); lịch lỗi / lịch khác không chạy đúng hẹn → email (Cài đặt ›
+Email & cảnh báo). Tác vụ Windows tạo bằng XML: **chạy bù khi lỡ giờ** (máy tắt), không chạy chồng, giới hạn 12 giờ; chọn
+*Tài khoản khác* để chạy cả khi không đăng nhập (mật khẩu chỉ đưa cho Windows, không lưu).
+
+### Windows – Task Scheduler (tự tạo)
+
 Tự tạo bằng `schtasks` (chạy cửa sổ lệnh với quyền quản trị):
 
 ```bat
@@ -337,7 +360,9 @@ tFolderAudit-cli.exe --license
 rem kích hoạt online bằng mã ngắn (cần Internet – máy chủ đếm số máy)
 tFolderAudit-cli.exe --activate TFA-ABCD-EFGH-JKLM-NPQR
 
-rem kích hoạt offline bằng mã dài / file .lic (máy không ra Internet)
+rem máy không ra Internet: xem mã máy, lấy mã dài cho đúng máy này ở tbox.tinsoftware.net/activate/tfolderaudit
+rem (bằng điện thoại / máy khác – nhập mã ngắn + mã máy), rồi kích hoạt bằng mã dài / file .lic
+tFolderAudit-cli.exe --machine-id
 tFolderAudit-cli.exe --activate "D:\tFolderAudit.lic"
 
 rem gỡ mã khỏi máy này (mã online: trả lại 1 chỗ máy để dùng ở máy khác)

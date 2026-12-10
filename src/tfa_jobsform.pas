@@ -79,11 +79,11 @@ type
     FJob: TJobDef;
     Body: TScrollBox;
     Foot: TPanel;
-    EdName, EdTarget, EdTime, EdEvery, EdOut, EdKeep, EdMailTo, EdUser, EdPass: TEdit;
+    EdName, EdTarget, EdTime, EdEvery, EdOut, EdKeep, EdMailTo, EdUser, EdPass, EdRoot: TEdit;
     CbKind, CbSet, CbProf, CbFreq, CbMonthDay, CbMail, CbAttach, CbRunAs: TComboBox;
     ChkDay: array[1..7] of TCheckBox;
     ChkPdf, ChkHtml, ChkCsv, ChkXlsx, ChkSec, ChkUnits, ChkEnabled: TCheckBox;
-    LblTarget, LblProf, LblDays, LblMonth, LblEvery, LblTime, LblUser, LblPass, LblMsg: TLabel;
+    LblTarget, LblProf, LblSet, LblDays, LblMonth, LblEvery, LblTime, LblUser, LblPass, LblMsg: TLabel;
     BtnTarget: TTfaButton;
     MmCmd: TMemo;
     FBusy: Boolean;
@@ -233,7 +233,9 @@ begin
   BtnTarget.SetBounds(x0 + w - S(100), y + S(18), S(100), S(32));
   BtnTarget.OnClick := @TargetClick;
   Inc(y, S(56));
-  Lbl(_('Hoặc bộ nguồn quét (quét nhiều nguồn)'), x0, y, S(330));
+  LblSet := Lbl(_('Hoặc bộ nguồn quét (quét nhiều nguồn)'), x0, y, S(330));
+  EdRoot := Ed(x0, y + S(20), S(330), J.Root);
+  EdRoot.TextHint := _('để trống = thư mục chứa danh mục');
   LblProf := Lbl(_('Hồ sơ báo cáo'), x0 + S(350), y, S(330));
   CbSet := Cb(x0, y + S(20), S(330), [_('(không – quét thư mục ở trên)')], 0);
   with ListSourceSets do
@@ -278,8 +280,7 @@ begin
   if not (kind = 'weekly') then
     ChkDay[1].Checked := True;
   Inc(y, S(30));
-  with Lbl(_('Máy tắt đúng giờ hẹn thì chạy bù ngay khi bật lại; một lịch không chạy chồng chính nó, các lịch chờ nhau ' +
-    '(không quét hai thư mục cùng lúc).'), x0, y, w, True) do
+  with Lbl(_('Máy tắt đúng giờ hẹn thì chạy bù ngay khi bật lại; một lịch không chạy chồng chính nó, các lịch chờ nhau (không quét hai thư mục cùng lúc).'), x0, y, w, True) do
     Height := S(36);
   Inc(y, S(40));
 
@@ -448,6 +449,12 @@ begin
   end;
   BtnTarget.Visible := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkCopy, jkOrganize];
   CbSet.Enabled := isScan;
+  CbSet.Visible := k <> jkVerify;
+  EdRoot.Visible := k = jkVerify;
+  if k = jkVerify then
+    LblSet.Caption := _('Thư mục cần kiểm tra')
+  else
+    LblSet.Caption := _('Hoặc bộ nguồn quét (quét nhiều nguồn)');
   CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm];
   ChkPdf.Enabled := isScan;
   ChkHtml.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify];
@@ -509,6 +516,10 @@ begin
   else
     J.Profile := '';
   J.Schedule := SchedFromUi;
+  if J.Kind = jkVerify then
+    J.Root := Trim(EdRoot.Text)
+  else
+    J.Root := '';
   J.Enabled := ChkEnabled.Checked;
   J.OutDir := Trim(EdOut.Text);
   J.Pdf := ChkPdf.Checked and ChkPdf.Enabled;
@@ -823,9 +834,7 @@ begin
   LblInfo.Height := S(40);
   LblInfo.BorderSpacing.Left := S(12);
   LblInfo.BorderSpacing.Right := S(12);
-  LblInfo.Caption := {$IFDEF WINDOWS}_('Lịch chạy bằng Windows Task Scheduler (thư mục tFolderAudit) – không cần mở app. ' +
-    'Máy tắt đúng giờ thì chạy bù khi bật lại.'){$ELSE}_('Linux / NAS: lịch chạy bằng crontab (lệnh hiện khi lưu) hoặc bản ' +
-    'máy chủ (--serve). Chạy ngay dùng được ở mọi nơi.'){$ENDIF} + ' ' + ProTag;
+  LblInfo.Caption := {$IFDEF WINDOWS}_('Lịch chạy bằng Windows Task Scheduler (thư mục tFolderAudit) – không cần mở app. Máy tắt đúng giờ thì chạy bù khi bật lại.'){$ELSE}_('Linux / NAS: lịch chạy bằng crontab (lệnh hiện khi lưu) hoặc bản máy chủ (--serve). Chạy ngay dùng được ở mọi nơi.'){$ENDIF} + ' ' + ProTag;
   LvJobs := Lv(Self);
   LvJobs.Align := alTop;
   LvJobs.Top := S(120);

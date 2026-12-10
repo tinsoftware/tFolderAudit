@@ -22,7 +22,7 @@ không đóng file, không ngắt phiên. Chỉ thẻ **Công cụ** thay đổi
 - **Quét nhiều nguồn** (PRO): **Nguồn quét ▾ › Bộ nguồn quét…** gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây,
   mỗi nguồn một nhánh cấp 1. Ô đường dẫn cũng nhận `nguồn 1|nguồn 2`.
 - **Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.
-- Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ngoài cùng bên phải).
+- Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ngoài cùng bên phải, mở thẻ **Cài đặt** cuối dãy thẻ).
 - Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).
 
 ## Cây thư mục {#tree}
@@ -151,6 +151,8 @@ Thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục `\\máy\c
 
 - **BitLocker**: trạng thái, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá, không có mật khẩu khôi phục.
 - **Shadow Copy / VSS**: số bản, cũ nhất / mới nhất. **Hạn mức** NTFS và FSRM.
+- Trên: **Cần chú ý** (mức, mục, phát hiện, khuyến nghị). Dưới là các thẻ: **Ổ đĩa** · **Chia sẻ & quyền hiệu lực** ·
+  **File đang mở** · **Phiên SMB** · **Ứng dụng giữ file** – kéo thanh chia để đổi chiều cao.
 - **Chia sẻ & quyền hiệu lực**: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.
 - **File đang mở** (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; **Phiên SMB**; **Ứng dụng giữ file** trên chính máy này.
 
@@ -177,7 +179,7 @@ Nhiều nguồn → một đích: **Sao chép**, **Di chuyển** (chép đủ r�
 
 - Trùng tên: bỏ qua · ghi đè nếu nguồn mới hơn · nếu khác · luôn ghi đè · giữ cả hai. Lọc file theo cú pháp Tìm file, bỏ qua thư mục.
 - Giữ quyền NTFS, xác minh SHA-256 (PRO), cất bản bị ghi đè. Trên Windows dùng robocopy khi được (đa luồng).
-- Lưu tác vụ; chọn nhiều tác vụ = hàng đợi; **Lịch…** (PRO) đặt Task Scheduler chạy bản dòng lệnh.
+- Lưu tác vụ; chọn nhiều tác vụ = hàng đợi; **Lịch…** (PRO) mở **Cài đặt › Lịch & tác vụ** với tác vụ đã chọn.
 
 ### Sắp xếp theo quy tắc {#org}
 
@@ -188,7 +190,7 @@ Bộ quy tắc **NẾU – VÀ / HOẶC – THÌ** cho một hay nhiều thư m�
 - Điều kiện: tên, đuôi, loại, dung lượng, ngày sửa / tạo, đường dẫn, thuộc tính. Hành động: dời / chép vào thư mục, đổi tên,
   cách ly, Thùng rác, giữ nguyên. Đích dùng mẫu `{year} {month} {category}…`. Mỗi file theo quy tắc khớp đầu tiên.
 - Mẫu dựng sẵn: xếp theo loại, ảnh & video theo năm/tháng, file cũ → Lưu trữ, file tạm cũ → Thùng rác.
-- Chạy tay (miễn phí), **Lịch…** hoặc **Theo dõi thư mục** (PRO – chạy nền ở khay hệ thống).
+- Chạy tay (miễn phí), **Lịch…** (mở Cài đặt › Lịch & tác vụ) hoặc **Theo dõi thư mục** (PRO – chạy nền ở khay hệ thống).
 
 ### So sánh thư mục {#cmp}
 
@@ -209,7 +211,8 @@ Nút **Xuất báo cáo** (Ctrl+E) – báo cáo đầy đủ theo **hồ sơ b�
 - **Xem trước** bên phải, đổi hồ sơ / tuỳ chọn là cập nhật ngay; *Mở trên trình duyệt* = bản HTML.
 - **Tách theo nhóm dữ liệu**: mỗi nhóm (hoặc mỗi khối) một báo cáo riêng + báo cáo tổng hợp, hoặc một file nhiều phần.
 - Ô **Kèm phân quyền**, **Kèm dung lượng theo chủ sở hữu**, **Kèm danh mục SHA-256** (PRO) – các phần chậm, chỉ đọc khi xuất.
-- Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, **Lịch quét & gửi báo cáo qua email…** (PRO).
+- Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, **Lịch quét & gửi báo cáo qua email…** (PRO –
+  mở Cài đặt › Lịch & tác vụ, lịch mới điền sẵn thư mục đang xem).
 
 ## Hồ sơ báo cáo {#profiles}
 
@@ -225,15 +228,49 @@ Bộ thiết lập báo cáo có tên: *Chi tiết cho IT*, *Tóm tắt cho lãn
 
 ![Cài đặt](settings)
 
-Nút bánh răng (Ctrl+,) – mọi tuỳ chọn ở một bảng, đổi là áp dụng ngay:
-hiển thị cây & danh sách, bản đồ dung lượng, đơn vị / số thập phân, menu chuột phải (gọn / mở rộng, menu Windows,
-thêm "Quét bằng tFolderAudit" vào Explorer), thư mục luôn bỏ qua khi quét, tự cập nhật, **Email & cảnh báo…** (PRO),
-tính năng thử nghiệm (nguồn quét từ xa).
+Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trái chia nhóm, mỗi trang tự cuộn; đổi là áp dụng ngay:
 
-- **Email & cảnh báo…**: chọn mẫu máy chủ (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm):
-  không cần mật khẩu SMTP, bấm Lưu → mở trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).
-- **Nguồn quét từ xa** (thử nghiệm): SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable – giữ nguyên thư mục `curl`
-  cạnh `tFolderAudit.exe`.
+- **Hiển thị**: cây & danh sách, bản đồ dung lượng, % thư mục cha, đơn vị / số thập phân.
+- **Quét**: thư mục luôn bỏ qua, **lịch sử quét** (giữ bao nhiêu lần gần nhất cho mỗi thư mục), bộ nguồn quét, kết nối từ xa,
+  tính năng thử nghiệm (nguồn quét từ xa – SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable).
+- **Email & cảnh báo** · **Lịch & tác vụ** · **Người nhận báo cáo** (PRO) – xem bên dưới.
+- **Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer.
+- **Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới.
+
+### Email & cảnh báo {#mail}
+
+![Email & cảnh báo](mail)
+
+- Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm): không cần
+  mật khẩu SMTP, bấm Lưu → mở trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).
+- Ngưỡng: ổ sắp đầy (% hoặc dự báo đầy), tăng đột biến, nhóm dữ liệu / thư mục vượt hạn mức, dấu hiệu mã độc tống tiền.
+- **Chống làm phiền**: cùng một cảnh báo chỉ báo khi **mới**, **nặng hơn** hoặc tới hạn **nhắc lại** (N ngày); cảnh báo đã hết
+  ghi "đã hết" trong thư sau. Cảnh báo **KHẨN** gửi thêm danh sách riêng. Báo khi lịch chạy lỗi / một lịch không chạy đúng hẹn.
+
+### Lịch & tác vụ {#jobs}
+
+![Lịch & tác vụ](jobs)
+
+Mọi lịch của app ở một nơi: **Quét dung lượng**, **Kiểm tra quyền**, **Dung lượng + phân quyền**, **Kiểm tra SHA-256**,
+**Sao chép & di chuyển**, **Sắp xếp theo quy tắc**.
+
+- **Lịch mới ▾** → chọn loại; hộp thoại: nguồn / tác vụ, hồ sơ, **lặp lại** (mỗi vài giờ · hằng ngày · các thứ trong tuần ·
+  ngày N hoặc ngày cuối tháng), thư mục lưu (mỗi lần chạy một thư mục con theo ngày giờ, **giữ N lần** gần nhất),
+  email (không / luôn / chỉ khi có cảnh báo mới), đính kèm hay chỉ ghi đường dẫn, người nhận riêng,
+  **gửi riêng báo cáo từng nhóm dữ liệu**, **tài khoản chạy** (Windows: chạy cả khi không đăng nhập – mật khẩu chỉ đưa cho Windows).
+- Danh sách: lần chạy gần nhất, kết quả, lần kế tiếp (**trễ lịch!** khi quá hẹn), email. **Chạy ngay** (ở nền), **Tạm dừng** /
+  **Bật lại**, **Sửa**, **Xoá**, **Thư mục báo cáo**. Dưới: **nhật ký chạy** – nhấp đúp mở thư mục của lần chạy.
+- Windows: chạy bằng Task Scheduler (thư mục *tFolderAudit*) – không cần mở app; máy tắt đúng giờ thì **chạy bù** khi bật lại;
+  không chạy chồng (các lịch chờ nhau). Linux / NAS: dòng crontab hiện khi lưu, hoặc dùng bản máy chủ (`--serve`).
+- Dòng lệnh: `--list-jobs`, `--job <mã | tên>` (Task Scheduler / cron gọi đúng lệnh này).
+
+### Người nhận báo cáo {#unitmail}
+
+![Người nhận báo cáo](unitmail)
+
+Mỗi **nhóm dữ liệu** (phòng ban…) một danh sách người nhận. Lịch quét bật *Gửi riêng báo cáo từng nhóm dữ liệu* thì mỗi trưởng
+phòng chỉ nhận báo cáo của phòng mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. **Gửi thư thử tới dòng
+đang chọn** để kiểm tra địa chỉ.
 
 ## Kích hoạt Pro {#pro}
 
@@ -242,8 +279,9 @@ tính năng thử nghiệm (nguồn quét từ xa).
 Tính năng **PRO** dùng thử 30 ngày; hết hạn thì cần mã – phần miễn phí vẫn dùng bình thường. Mở **ⓘ › Kích hoạt Pro**.
 
 - **Mã ngắn** `TFA-XXXX-XXXX-XXXX-XXXX`: dán vào ô rồi bấm **Kích hoạt** (cần Internet – máy chủ tinsoftware đếm số máy).
-- Máy không ra Internet: dán **mã dài** `TFA1-…` hoặc **Mở file .lic…** do tinsoftware gửi.
-- **Chép mã máy** khi cần mã dài gắn riêng một máy. **Gỡ mã khỏi máy này** để trả lại chỗ trước khi chuyển sang máy khác.
+- Máy không ra Internet: **Chép mã máy**, rồi dùng điện thoại / máy khác mở **tbox.tinsoftware.net/activate/tfolderaudit**,
+  nhập mã ngắn + mã máy → nhận **mã dài** `TFA1-…` (hoặc file **.lic**) chỉ dùng cho đúng máy đó (tính 1 chỗ như kích hoạt online).
+  Dán vào ô hoặc **Mở file .lic…**. **Gỡ mã khỏi máy này** để trả lại chỗ trước khi chuyển sang máy khác.
 - Gói vĩnh viễn (dùng mãi, được cập nhật tới hạn cập nhật) hoặc theo năm.
 
 ## Phím tắt {#keys}
