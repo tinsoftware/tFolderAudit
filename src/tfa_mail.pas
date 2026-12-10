@@ -548,6 +548,35 @@ begin
   end;
 end;
 
+{ Gmail / Google Workspace: mật khẩu ứng dụng hiện dạng "abcd efgh ijkl mnop" – người dùng hay dán cả dấu cách → bỏ dấu cách
+  khi bỏ xong còn đúng 16 chữ cái (mật khẩu ứng dụng không bao giờ có dấu cách) }
+function SmtpPass(const C: TMailCfg): string;
+var
+  t: string;
+begin
+  Result := C.Pass;
+  if (Pos('gmail.com', LowerCase(C.Host)) > 0) or (Pos('googlemail.com', LowerCase(C.Host)) > 0) then
+  begin
+    t := StringReplace(StringReplace(Trim(C.Pass), ' ', '', [rfReplaceAll]), #$C2#$A0, '', [rfReplaceAll]);   {noi18n}
+    if (Length(t) = 16) and (t <> C.Pass) then
+      Result := t;
+  end;
+end;
+
+{ curl 67 = máy chủ từ chối đăng nhập: nói rõ cách sửa theo dịch vụ }
+function LoginHint(const C: TMailCfg): string;
+var
+  h: string;
+begin
+  h := LowerCase(C.Host);
+  if (Pos('gmail', h) > 0) or (Pos('google', h) > 0) then
+    Result := _('Gmail / Google Workspace từ chối đăng nhập: dùng Mật khẩu ứng dụng 16 ký tự (myaccount.google.com › Bảo mật › Xác minh 2 bước › Mật khẩu ứng dụng), không dùng mật khẩu Google thường; tài khoản tổ chức: quản trị Google Workspace phải cho phép mật khẩu ứng dụng / SMTP. Tài khoản = địa chỉ Gmail đầy đủ.')
+  else if (Pos('office365', h) > 0) or (Pos('outlook', h) > 0) then
+    Result := _('Microsoft 365 từ chối đăng nhập: quản trị phải bật "Authenticated SMTP" cho hộp thư (nhiều tenant tắt sẵn) – hoặc chọn Microsoft 365 – gửi qua Microsoft Graph (không cần mật khẩu SMTP).')
+  else
+    Result := _('Máy chủ từ chối đăng nhập: kiểm tra tài khoản / mật khẩu (dịch vụ bật xác minh 2 bước thì dùng mật khẩu ứng dụng).');
+end;
+
 function SendCurl(const C: TMailCfg; const Mime: string; out Err: string): Boolean;
 var
   base, eml, cfg, url, outp: string;
@@ -571,7 +600,7 @@ begin
     if C.Security = MAIL_SEC_STARTTLS then
       sl.Add('ssl-reqd');
     if C.User <> '' then
-      sl.Add('user = ' + CurlQuote(C.User + ':' + C.Pass));
+      sl.Add('user = ' + CurlQuote(C.User + ':' + SmtpPass(C)));
     sl.Add('mail-from = ' + CurlQuote(C.From));
     for a in SplitAddrs(C.ToList) do
       sl.Add('mail-rcpt = ' + CurlQuote(a));
@@ -587,6 +616,8 @@ begin
   try
     if not RunCapture(CurlExe, ['-K', cfg], outp, code) then
       Err := _('Không chạy được curl: ') + outp
+    else if code = 67 then
+      Err := LoginHint(C) + ' (curl 67: ' + Trim(outp) + ')'
     else if code <> 0 then
       Err := Format(_('curl báo lỗi %d: %s'), [code, Trim(outp)])
     else
@@ -651,7 +682,7 @@ begin
   finally
     sl.Free;
   end;
-  SetEnvironmentVariableW('TFA_SMTP_PW_RUN', PWideChar(UnicodeString(C.Pass)));
+  SetEnvironmentVariableW('TFA_SMTP_PW_RUN', PWideChar(UnicodeString(SmtpPass(C))));
   try
     if not RunCapture('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', ps1],
       outp, code) then

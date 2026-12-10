@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6285] of string = (
+  EMB_EN: array[0..6291] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -2460,6 +2460,10 @@ const
     'Keep, report only',
     'Giữ quyền NTFS',
     'Keep NTFS permissions',
+    'Gmail / Google Workspace từ chối đăng nhập: dùng Mật khẩu ứng dụng 16 ký tự (myaccount.google.com › Bảo mật › Xác minh 2 bước › Mật khẩu ứng dụng), không dùng mật khẩu Google thường; tài khoản tổ chức' +
+    ': quản trị Google Workspace phải cho phép mật khẩu ứng dụng / SMTP. Tài khoản = địa chỉ Gmail đầy đủ.',
+    'Gmail / Google Workspace rejected the sign-in: use a 16-character App password (myaccount.google.com › Security › 2-Step Verification › App passwords), not your normal Google password; organization ac' +
+    'counts: the Google Workspace admin must allow app passwords / SMTP. Account = the full Gmail address.',
     'Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng.',
     'For Gmail / Microsoft 365 with 2-step verification, use an app password.',
     'Graph: Client ID (Microsoft Entra ID)',
@@ -3316,6 +3320,8 @@ const
     'tFolderAudit right-click menu',
     'Menu của tFolderAudit',
     'tFolderAudit menu',
+    'Microsoft 365 từ chối đăng nhập: quản trị phải bật "Authenticated SMTP" cho hộp thư (nhiều tenant tắt sẵn) – hoặc chọn Microsoft 365 – gửi qua Microsoft Graph (không cần mật khẩu SMTP).',
+    'Microsoft 365 rejected the sign-in: an admin must enable "Authenticated SMTP" for the mailbox (disabled by default in many tenants) – or choose Microsoft 365 – send via Microsoft Graph (no SMTP passwo''rd).',
     'Microsoft 365 – Microsoft Graph (thử nghiệm)',
     'Microsoft 365 – Microsoft Graph (experimental)',
     'Microsoft 365 – gửi qua Microsoft Graph (thử nghiệm)',
@@ -3360,6 +3366,8 @@ const
     'Mail server (SMTP)',
     'Máy chủ kích hoạt trả lời không hợp lệ (HTTP %s).',
     'Invalid response from the activation server (HTTP %s).',
+    'Máy chủ từ chối đăng nhập: kiểm tra tài khoản / mật khẩu (dịch vụ bật xác minh 2 bước thì dùng mật khẩu ứng dụng).',
+    'The server rejected the sign-in: check the account / password (services with 2-step verification need an app password).',
     'Máy không có Internet: Kích hoạt Pro hiện "Mã máy này" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác.',
     'Offline computer: Activate Pro shows "This computer''s machine ID" – get a key for that computer at tbox.tinsoftware.net/activate from your phone or another computer.',
     'Máy này chưa có mã kích hoạt.',

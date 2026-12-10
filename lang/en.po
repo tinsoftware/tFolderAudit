@@ -5054,31 +5054,43 @@ msgstr "No sender address yet."
 msgid "Không mã hoá"
 msgstr "No encryption"
 
-#: src/tfa_mail.pas:589 src/tfa_remote.pas:673 src/tfa_remote.pas:771 src/tfa_remote.pas:959
+#: src/tfa_mail.pas:573
+msgid "Gmail / Google Workspace từ chối đăng nhập: dùng Mật khẩu ứng dụng 16 ký tự (myaccount.google.com › Bảo mật › Xác minh 2 bước › Mật khẩu ứng dụng), không dùng mật khẩu Google thường; tài khoản tổ chức: quản trị Google Workspace phải cho phép mật khẩu ứng dụng / SMTP. Tài khoản = địa chỉ Gmail đầy đủ."
+msgstr "Gmail / Google Workspace rejected the sign-in: use a 16-character App password (myaccount.google.com › Security › 2-Step Verification › App passwords), not your normal Google password; organization accounts: the Google Workspace admin must allow app passwords / SMTP. Account = the full Gmail address."
+
+#: src/tfa_mail.pas:575
+msgid "Microsoft 365 từ chối đăng nhập: quản trị phải bật \"Authenticated SMTP\" cho hộp thư (nhiều tenant tắt sẵn) – hoặc chọn Microsoft 365 – gửi qua Microsoft Graph (không cần mật khẩu SMTP)."
+msgstr "Microsoft 365 rejected the sign-in: an admin must enable \"Authenticated SMTP\" for the mailbox (disabled by default in many tenants) – or choose Microsoft 365 – send via Microsoft Graph (no SMTP password)."
+
+#: src/tfa_mail.pas:577
+msgid "Máy chủ từ chối đăng nhập: kiểm tra tài khoản / mật khẩu (dịch vụ bật xác minh 2 bước thì dùng mật khẩu ứng dụng)."
+msgstr "The server rejected the sign-in: check the account / password (services with 2-step verification need an app password)."
+
+#: src/tfa_mail.pas:618 src/tfa_remote.pas:673 src/tfa_remote.pas:771 src/tfa_remote.pas:959
 msgid "Không chạy được curl: "
 msgstr "Could not run curl: "
 
-#: src/tfa_mail.pas:591 src/tfa_remote.pas:680 src/tfa_remote.pas:773 src/tfa_remote.pas:961
+#: src/tfa_mail.pas:622 src/tfa_remote.pas:680 src/tfa_remote.pas:773 src/tfa_remote.pas:961
 msgid "curl báo lỗi %d: %s"
 msgstr "curl error %d: %s"
 
-#: src/tfa_mail.pas:616
+#: src/tfa_mail.pas:647
 msgid "Máy này không có curl – PowerShell chỉ gửi được qua STARTTLS (cổng 587) hoặc không mã hoá."
 msgstr "This machine has no curl – PowerShell can only send via STARTTLS (port 587) or without encryption."
 
-#: src/tfa_mail.pas:658
+#: src/tfa_mail.pas:689
 msgid "Không chạy được PowerShell: "
 msgstr "Could not run PowerShell: "
 
-#: src/tfa_mail.pas:660
+#: src/tfa_mail.pas:691
 msgid "PowerShell báo lỗi %d: %s"
 msgstr "PowerShell error %d: %s"
 
-#: src/tfa_mail.pas:713 src/tfa_mail.pas:715
+#: src/tfa_mail.pas:744 src/tfa_mail.pas:746
 msgid "Báo cáo lớn hơn %d MB nên không đính kèm – xem tại:"
 msgstr "Reports larger than %d MB are not attached – see:"
 
-#: src/tfa_mail.pas:746
+#: src/tfa_mail.pas:777
 msgid "Không tìm thấy curl – cài gói curl để gửi email."
 msgstr "curl not found – install the curl package to send email."
 
