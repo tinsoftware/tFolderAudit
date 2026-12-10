@@ -27,15 +27,26 @@ type
     Quotas: string;        // "tên / đường dẫn = 500 GB; …"
     QuotaWarnPct: Integer; // báo trước khi chạm X% hạn mức
     RansomOn: Boolean;
+    // chống làm phiền (Cài đặt › Email & cảnh báo)
+    RepeatDays: Integer;   // cảnh báo chưa xử lý: nhắc lại sau N ngày (0 = mỗi lần chạy)
+    UrgentTo: string;      // cảnh báo KHẨN gửi thêm tới (ngăn cách ;)
+    NotifyFail: Boolean;   // báo khi lịch chạy lỗi / không mở được nguồn
+    NotifyLate: Boolean;   // báo khi lịch khác không chạy quá 2 chu kỳ
   end;
 
-  TAlertKind = (akDisk, akFull, akGrow, akQuota, akRansom);
+  TAlertKind = (akDisk, akFull, akGrow, akQuota, akRansom, akPerm, akVerify, akJob);
+  { trạng thái so với lần báo trước (chống gửi lặp) }
+  TAlertStatus = (asNew, asWorse, asRepeat, asOngoing);
   TAlertLevel = (alCritical, alWarn);
 
   TAlert = record
     Kind: TAlertKind;
     Level: TAlertLevel;
     Title, Detail: string;
+    Key: string;           // khoá ổn định (VD "disk:D:\") – để biết cảnh báo cũ / mới
+    Value: Double;         // số đo (% đã dùng, số dấu hiệu…) – tăng rõ = nặng hơn
+    Status: TAlertStatus;
+    Recipients: string;    // người nhận riêng (VD trưởng nhóm dữ liệu vượt hạn mức) – thêm vào người nhận chung
   end;
   TAlertArray = array of TAlert;
 
@@ -58,17 +69,38 @@ function EvaluateAlerts(Root: TDirNode; const Units: TUnitRowArray; const Cfg: T
   const PrevSnap: string): TAlertArray;
 function HasCritical(const A: TAlertArray): Boolean;
 function AlertsText(const A: TAlertArray): string;
+function AlertStatusName(S: TAlertStatus): string;
+procedure AddAlert(var A: TAlertArray; K: TAlertKind; L: TAlertLevel; const Key: string; Value: Double; const T, D: string);
+{ chống gửi lặp: so với trạng thái đã lưu của Scope (mã lịch / thư mục) → đặt Status từng cảnh báo; trả về số cảnh báo
+  cần báo (mới · nặng hơn · tới hạn nhắc lại). Resolved = cảnh báo lần trước nay không còn. Không ghi gì cho tới khi
+  CommitAlertState (gọi sau khi đã gửi thư). }
+function ApplyAlertState(const Scope: string; var A: TAlertArray; RepeatDays: Integer; Resolved: TStrings): Integer;
+procedure CommitAlertState(const Scope: string; const A: TAlertArray; Notified: Boolean);
+function AlertStateFile: string;
+{ người nhận theo nhóm dữ liệu (mail.ini, mục [unit-mail]: tên nhóm dữ liệu = địa chỉ;…) – người gọi giải phóng }
+function LoadUnitRecipients: TStringList;
+procedure SaveUnitRecipients(L: TStrings);
+function UnitRecipientsOf(L: TStrings; const UnitTitle: string): string;
+{ gộp danh sách địa chỉ (ngăn cách ;), bỏ trùng }
+function MergeAddrs(const A, B: string): string;
 function MailModeFromText(const S: string; out M: TMailMode): Boolean;
 function MailModeName(M: TMailMode): string;
 { soạn email sau lần quét }
 procedure ComposeScanMail(const ScanPath: string; Root: TDirNode; ScanEnd: TDateTime; ScanMs: QWord;
   const A: TAlertArray; const Files: array of string; out Subject, TextBody, HtmlBody: string);
+{ bản đầy đủ: LinkOnly = chỉ ghi đường dẫn báo cáo (không đính kèm) · Resolved = cảnh báo lần trước nay đã hết ·
+  Changes = tóm tắt thay đổi so với lần quét trước (GrowthSummary) }
+procedure ComposeScanMailEx(const ScanPath: string; Root: TDirNode; ScanEnd: TDateTime; ScanMs: QWord;
+  const A: TAlertArray; const Files: array of string; LinkOnly: Boolean; Resolved: TStrings; const Changes: string;
+  out Subject, TextBody, HtmlBody: string);
+{ tóm tắt so với lần quét trước: tổng thay đổi + tối đa Top thư mục cấp 1 tăng nhiều nhất ('' nếu chưa có lần trước) }
+function GrowthSummary(Root: TDirNode; const PrevSnap: string; Top: Integer = 5): string;
 
 implementation
 
 uses
   IniFiles, Math, StrUtils, tfa_fmt, tfa_i18n, tfa_brand, tfa_sys, tfa_trend, tfa_snapshot, tfa_sec, tfa_dup,
-  tfa_mail;
+  tfa_mail, tfa_profiles;
 
 function DefaultAlertCfg: TAlertCfg;
 begin
@@ -83,6 +115,9 @@ begin
   Result.QuotaOn := True;
   Result.QuotaWarnPct := 90;
   Result.RansomOn := True;
+  Result.RepeatDays := 7;
+  Result.NotifyFail := True;
+  Result.NotifyLate := True;
 end;
 
 function LoadAlertCfg: TAlertCfg;
@@ -105,6 +140,10 @@ begin
     Result.Quotas := ini.ReadString('alerts', 'quotas', '');
     Result.QuotaWarnPct := EnsureRange(ini.ReadInteger('alerts', 'quotawarn', Result.QuotaWarnPct), 1, 100);
     Result.RansomOn := ini.ReadBool('alerts', 'ransom', Result.RansomOn);
+    Result.RepeatDays := EnsureRange(ini.ReadInteger('alerts', 'repeatdays', Result.RepeatDays), 0, 365);
+    Result.UrgentTo := ini.ReadString('alerts', 'urgentto', '');
+    Result.NotifyFail := ini.ReadBool('alerts', 'notifyfail', Result.NotifyFail);
+    Result.NotifyLate := ini.ReadBool('alerts', 'notifylate', Result.NotifyLate);
   finally
     ini.Free;
   end;
@@ -128,6 +167,10 @@ begin
     ini.WriteString('alerts', 'quotas', C.Quotas);
     ini.WriteInteger('alerts', 'quotawarn', C.QuotaWarnPct);
     ini.WriteBool('alerts', 'ransom', C.RansomOn);
+    ini.WriteInteger('alerts', 'repeatdays', C.RepeatDays);
+    ini.WriteString('alerts', 'urgentto', C.UrgentTo);
+    ini.WriteBool('alerts', 'notifyfail', C.NotifyFail);
+    ini.WriteBool('alerts', 'notifylate', C.NotifyLate);
     ini.UpdateFile;
   finally
     ini.Free;
@@ -176,6 +219,9 @@ begin
     akGrow: Result := _('Tăng đột biến');
     akQuota: Result := _('Vượt hạn mức');
     akRansom: Result := _('Dấu hiệu mã độc tống tiền');
+    akPerm: Result := _('Phân quyền');
+    akVerify: Result := _('Kiểm tra SHA-256');
+    akJob: Result := _('Lịch & tác vụ');
   else
     Result := '';
   end;
@@ -191,13 +237,21 @@ begin
     Result := FormatFloat('+0.0', D * 100.0 / Old) + '%';
 end;
 
-procedure Add(var A: TAlertArray; K: TAlertKind; L: TAlertLevel; const T, D: string);
+procedure AddAlert(var A: TAlertArray; K: TAlertKind; L: TAlertLevel; const Key: string; Value: Double; const T, D: string);
 begin
   SetLength(A, Length(A) + 1);
+  A[High(A)] := Default(TAlert);
   A[High(A)].Kind := K;
   A[High(A)].Level := L;
   A[High(A)].Title := T;
   A[High(A)].Detail := D;
+  A[High(A)].Key := Key;
+  A[High(A)].Value := Value;
+end;
+
+procedure Add(var A: TAlertArray; K: TAlertKind; L: TAlertLevel; const Key: string; Value: Double; const T, D: string);
+begin
+  AddAlert(A, K, L, Key, Value, T, D);
 end;
 
 { tìm thư mục theo đường dẫn tương đối (\ hoặc /) }
@@ -289,7 +343,7 @@ begin
           pct := (tot - fr) * 100.0 / tot;
           if pct >= 97 then lv := alCritical else lv := alWarn;
           if pct >= Cfg.DiskPct then
-            Add(Result, akDisk, lv,
+            Add(Result, akDisk, lv, 'disk:' + LowerCase(vr), pct,
               Format(_('Ổ %s đã dùng %.0f%%'), [vr, pct]),
               Format(_('Còn trống %s / %s (ngưỡng %d%%).'), [FmtSize(fr), FmtSize(tot), Cfg.DiskPct]));
         end;
@@ -301,7 +355,7 @@ begin
     begin
       tr := LoadTrend(Root.FullPath, ScanEnd, Root.TotalSize);
       if (tr.DaysToFull >= 0) and (tr.DaysToFull <= Cfg.FullDays) then
-        Add(Result, akFull, alWarn, Format(_('Ổ %s dự báo đầy trong %s ngày'), [tr.VolPath, FmtInt(Round(tr.DaysToFull))]),
+        Add(Result, akFull, alWarn, 'full:' + LowerCase(tr.VolPath), Cfg.FullDays - tr.DaysToFull, Format(_('Ổ %s dự báo đầy trong %s ngày'), [tr.VolPath, FmtInt(Round(tr.DaysToFull))]),
           TrendForecastText(tr));
     end;
   end;
@@ -317,7 +371,7 @@ begin
         if (d > 0) and (((Cfg.GrowPct > 0) and (old > 0) and (d * 100.0 / old >= Cfg.GrowPct) and
           (d >= Int64(Cfg.GrowMinMB) * 1024 * 1024)) or
           ((Cfg.GrowGB > 0) and (d >= Int64(Cfg.GrowGB) * 1024 * 1024 * 1024))) then
-          Add(Result, akGrow, alWarn,
+          Add(Result, akGrow, alWarn, 'grow:' + LowerCase(Root.Name) + ':' + FormatDateTime('yyyymmddhhnn', snap.Time), d,
             Format(_('%s tăng %s (%s) so với lần quét trước'), [Root.Name, FmtSize(d),
               PctText(d, old)]),
             Format(_('Lần trước %s (%s) → nay %s.'), [FmtSize(old), FormatDateTime('dd"/"mm"/"yyyy hh:nn', snap.Time),
@@ -334,7 +388,7 @@ begin
             if (d > 0) and (((Cfg.GrowPct > 0) and (old > 0) and (d * 100.0 / old >= Cfg.GrowPct) and
           (d >= Int64(Cfg.GrowMinMB) * 1024 * 1024)) or
               ((Cfg.GrowGB > 0) and (d >= Int64(Cfg.GrowGB) * 1024 * 1024 * 1024))) then
-              Add(Result, akGrow, alWarn,
+              Add(Result, akGrow, alWarn, 'grow:' + LowerCase(n.Name) + ':' + FormatDateTime('yyyymmddhhnn', snap.Time), d,
                 Format(_('%s tăng %s (%s) so với lần quét trước'), [n.Name, FmtSize(d),
                   PctText(d, old)]),
                 Format(_('Lần trước %s → nay %s.'), [FmtSize(old), FmtSize(n.TotalSize)]));
@@ -349,7 +403,7 @@ begin
   begin
     qs := ParseQuotas(Cfg.Quotas, bad);
     if bad <> '' then
-      Add(Result, akQuota, alWarn, _('Hạn mức không hiểu'), bad);
+      Add(Result, akQuota, alWarn, 'quota-bad', 0, _('Hạn mức không hiểu'), bad);
     for i := 0 to High(qs) do
     begin
       sz := -1;
@@ -377,10 +431,10 @@ begin
         Continue;
       pct := sz * 100.0 / qs[i].Limit;
       if pct >= 100 then
-        Add(Result, akQuota, alCritical, Format(_('%s vượt hạn mức: %s / %s (%.0f%%)'), [nm, FmtSize(sz),
+        Add(Result, akQuota, alCritical, 'quota:' + LowerCase(qs[i].Key), pct, Format(_('%s vượt hạn mức: %s / %s (%.0f%%)'), [nm, FmtSize(sz),
           FmtSize(qs[i].Limit), pct]), '')
       else if pct >= Cfg.QuotaWarnPct then
-        Add(Result, akQuota, alWarn, Format(_('%s chạm %.0f%% hạn mức: %s / %s'), [nm, pct, FmtSize(sz),
+        Add(Result, akQuota, alWarn, 'quota:' + LowerCase(qs[i].Key), pct, Format(_('%s chạm %.0f%% hạn mức: %s / %s'), [nm, pct, FmtSize(sz),
           FmtSize(qs[i].Limit)]), '');
     end;
   end;
@@ -405,7 +459,7 @@ begin
           end;
         end;
       if hits > 0 then
-        Add(Result, akRansom, alCritical, Format(_('Phát hiện %s dấu hiệu mã độc tống tiền'), [FmtInt(hits)]),
+        Add(Result, akRansom, alCritical, 'ransom:' + LowerCase(Root.FullPath), hits, Format(_('Phát hiện %s dấu hiệu mã độc tống tiền'), [FmtInt(hits)]),
           _('Kiểm tra ngay, ngắt máy nghi nhiễm khỏi mạng, KHÔNG trả tiền chuộc; đối chiếu bản sao lưu.') + lst);
     finally
       sec.Free;
@@ -423,6 +477,235 @@ begin
   Result := False;
 end;
 
+function AlertStatusName(S: TAlertStatus): string;
+begin
+  case S of
+    asNew: Result := _('mới');
+    asWorse: Result := _('nặng hơn');
+    asRepeat: Result := _('nhắc lại – chưa xử lý');
+  else
+    Result := _('vẫn còn');
+  end;
+end;
+
+function AlertStateFile: string;
+begin
+  Result := ConfigDir + 'alert_state.ini';
+end;
+
+{ mức nặng: đo theo loại – % ổ / hạn mức tăng ≥ 3 điểm, số dấu hiệu / rủi ro tăng, chuyển sang KHẨN }
+function Worse(K: TAlertKind; OldLevel, NewLevel: TAlertLevel; OldV, NewV: Double): Boolean;
+begin
+  if (OldLevel = alWarn) and (NewLevel = alCritical) then
+    Exit(True);
+  case K of
+    akDisk, akQuota: Result := NewV >= OldV + 3;
+    akFull: Result := NewV >= OldV + 7;
+  else
+    Result := NewV > OldV;
+  end;
+end;
+
+function ApplyAlertState(const Scope: string; var A: TAlertArray; RepeatDays: Integer; Resolved: TStrings): Integer;
+var
+  ini: TMemIniFile;
+  i, k: Integer;
+  v: string;
+  p: TStringArray;
+  lv: TAlertLevel;
+  oldV, lastSent: Double;
+  keys: TStringList;
+  sec: string;
+begin
+  Result := 0;
+  sec := LowerCase(Scope);
+  ini := TMemIniFile.Create(AlertStateFile);
+  keys := TStringList.Create;
+  try
+    ini.ReadSection(sec, keys);
+    for i := 0 to High(A) do
+    begin
+      v := ini.ReadString(sec, A[i].Key, '');
+      if (v = '') or (Copy(A[i].Key, 1, 5) = 'grow:') then
+        A[i].Status := asNew
+      else
+      begin
+        // "mức|số đo|lần đầu|lần báo gần nhất|tiêu đề"
+        p := v.Split(['|']);
+        if Length(p) >= 4 then
+        begin
+          if p[0] = 'c' then lv := alCritical else lv := alWarn;
+          oldV := StrToFloatDef(p[1], 0, DefaultFormatSettings);
+          lastSent := StrToFloatDef(p[3], 0, DefaultFormatSettings);
+          if Worse(A[i].Kind, lv, A[i].Level, oldV, A[i].Value) then
+            A[i].Status := asWorse
+          else if (lastSent > 0) and (Now - lastSent >= Max(0, RepeatDays)) then
+            A[i].Status := asRepeat
+          else if lastSent <= 0 then
+            A[i].Status := asNew
+          else
+            A[i].Status := asOngoing;
+        end
+        else
+          A[i].Status := asNew;
+      end;
+      if A[i].Status <> asOngoing then
+        Inc(Result);
+      k := keys.IndexOf(A[i].Key);
+      if k >= 0 then
+        keys.Delete(k);
+    end;
+    // còn trong trạng thái mà lần này không thấy = đã hết (đã xử lý)
+    if Resolved <> nil then
+      for i := 0 to keys.Count - 1 do
+      begin
+        p := ini.ReadString(sec, keys[i], '').Split(['|']);
+        if (Length(p) >= 5) and (Copy(keys[i], 1, 5) <> 'grow:') then
+          Resolved.Add(p[4]);
+      end;
+  finally
+    keys.Free;
+    ini.Free;
+  end;
+end;
+
+procedure CommitAlertState(const Scope: string; const A: TAlertArray; Notified: Boolean);
+var
+  ini: TMemIniFile;
+  i, k: Integer;
+  keys: TStringList;
+  found: Boolean;
+  v, sec, first, sent: string;
+  p: TStringArray;
+begin
+  sec := LowerCase(Scope);
+  ForceDirectories(ExtractFileDir(AlertStateFile));
+  ini := TMemIniFile.Create(AlertStateFile);
+  try
+    v := '';
+    first := FloatToStr(Now, DefaultFormatSettings);
+    for i := 0 to High(A) do
+    begin
+      if Copy(A[i].Key, 1, 5) = 'grow:' then
+        Continue;
+      p := ini.ReadString(sec, A[i].Key, '').Split(['|']);
+      if Length(p) >= 4 then
+      begin
+        first := p[2];
+        sent := p[3];
+      end
+      else
+      begin
+        first := FloatToStr(Now, DefaultFormatSettings);
+        sent := '0';
+      end;
+      // chỉ cập nhật số đo khi đã báo (để "nặng hơn" so với lần đã báo, không trôi dần)
+      if Notified and (A[i].Status <> asOngoing) then
+        sent := FloatToStr(Now, DefaultFormatSettings);
+      if (A[i].Status = asOngoing) and (Length(p) >= 2) then
+        v := p[0] + '|' + p[1]
+      else
+        v := IfThen(A[i].Level = alCritical, 'c', 'w') + '|' + FloatToStr(A[i].Value, DefaultFormatSettings);
+      ini.WriteString(sec, A[i].Key, v + '|' + first + '|' + sent + '|' +
+        StringReplace(A[i].Title, '|', '/', [rfReplaceAll]));
+    end;
+    // xoá cảnh báo đã hết (lần này không còn)
+    keys := TStringList.Create;
+    try
+      ini.ReadSection(sec, keys);
+      for i := 0 to keys.Count - 1 do
+      begin
+        found := False;
+        for k := 0 to High(A) do
+          if A[k].Key = keys[i] then
+          begin
+            found := True;
+            Break;
+          end;
+        if not found then
+          ini.DeleteKey(sec, keys[i]);
+      end;
+    finally
+      keys.Free;
+    end;
+    ini.UpdateFile;
+  finally
+    ini.Free;
+  end;
+end;
+
+
+function LoadUnitRecipients: TStringList;
+var
+  ini: TMemIniFile;
+  keys: TStringList;
+  i: Integer;
+begin
+  Result := TStringList.Create;
+  if not FileExists(MailIniFile) then
+    Exit;
+  ini := TMemIniFile.Create(MailIniFile);
+  keys := TStringList.Create;
+  try
+    ini.ReadSection('unit-mail', keys);
+    for i := 0 to keys.Count - 1 do
+      if Trim(ini.ReadString('unit-mail', keys[i], '')) <> '' then
+        Result.Values[keys[i]] := Trim(ini.ReadString('unit-mail', keys[i], ''));
+  finally
+    keys.Free;
+    ini.Free;
+  end;
+end;
+
+procedure SaveUnitRecipients(L: TStrings);
+var
+  ini: TMemIniFile;
+  i: Integer;
+begin
+  ForceDirectories(ExtractFileDir(MailIniFile));
+  ini := TMemIniFile.Create(MailIniFile);
+  try
+    ini.EraseSection('unit-mail');
+    for i := 0 to L.Count - 1 do
+      if (Trim(L.Names[i]) <> '') and (Trim(L.ValueFromIndex[i]) <> '') then
+        ini.WriteString('unit-mail', Trim(L.Names[i]), Trim(L.ValueFromIndex[i]));
+    ini.UpdateFile;
+  finally
+    ini.Free;
+  end;
+end;
+
+function UnitRecipientsOf(L: TStrings; const UnitTitle: string): string;
+var
+  i: Integer;
+begin
+  Result := '';
+  if L = nil then
+    Exit;
+  for i := 0 to L.Count - 1 do
+    if SameText(Trim(L.Names[i]), Trim(UnitTitle)) then
+      Exit(Trim(L.ValueFromIndex[i]));
+end;
+
+function MergeAddrs(const A, B: string): string;
+var
+  l: TStringList;
+  s: string;
+begin
+  l := TStringList.Create;
+  try
+    l.CaseSensitive := False;
+    for s in SplitAddrs(A + ';' + B) do
+      if (Trim(s) <> '') and (l.IndexOf(Trim(s)) < 0) then
+        l.Add(Trim(s));
+    l.Delimiter := ';';
+    l.StrictDelimiter := True;
+    Result := StringReplace(l.DelimitedText, ';', '; ', [rfReplaceAll]);
+  finally
+    l.Free;
+  end;
+end;
+
 function AlertsText(const A: TAlertArray): string;
 var
   x: TAlert;
@@ -430,7 +713,8 @@ begin
   Result := '';
   for x in A do
   begin
-    Result := Result + IfThen(x.Level = alCritical, '[!!] ', '[!] ') + AlertKindName(x.Kind) + ': ' + x.Title + LineEnding;
+    Result := Result + IfThen(x.Level = alCritical, '[!!] ', '[!] ') + AlertKindName(x.Kind) + ': ' + x.Title +
+      IfThen(x.Status <> asNew, ' (' + AlertStatusName(x.Status) + ')') + LineEnding;
     if x.Detail <> '' then
       Result := Result + '     ' + StringReplace(x.Detail, LineEnding, LineEnding + '     ', [rfReplaceAll]) + LineEnding;
   end;
@@ -462,18 +746,101 @@ begin
   end;
 end;
 
+type
+  TGrowItem = record
+    Name: string;
+    D: Int64;
+  end;
+
+function GrowthSummary(Root: TDirNode; const PrevSnap: string; Top: Integer): string;
+var
+  snap: TSnapshot;
+  i, k, n: Integer;
+  d: Int64;
+  names: TStringList;
+  best: array of TGrowItem;
+  tmp: TGrowItem;
+begin
+  Result := '';
+  if (PrevSnap = '') or not FileExists(PrevSnap) then
+    Exit;
+  snap := TSnapshot.Create;
+  names := TStringList.Create;
+  try
+    if not snap.LoadFromFile(PrevSnap) then
+      Exit;
+    d := Root.TotalSize - snap.Size;
+    Result := Format(_('So với lần quét %s: %s → %s (%s%s).'), [FormatDateTime('dd"/"mm"/"yyyy', snap.Time),
+      FmtSize(snap.Size), FmtSize(Root.TotalSize), IfThen(d >= 0, '+', '-'), FmtSize(Abs(d))]);
+    best := nil;
+    for i := 0 to Root.DirCount - 1 do
+    begin
+      k := snap.DirNames.IndexOf(Root.Dirs[i].Name);
+      if k >= 0 then
+        d := Root.Dirs[i].TotalSize - snap.DirSize[PtrInt(snap.DirNames.Objects[k])]
+      else
+        d := Root.Dirs[i].TotalSize;   // thư mục mới
+      if d <= 0 then
+        Continue;
+      n := Length(best);
+      SetLength(best, n + 1);
+      best[n].Name := Root.Dirs[i].Name + IfThen(k < 0, ' (' + _('mới') + ')');
+      best[n].D := d;
+    end;
+    // xếp giảm dần (ít phần tử – chọn đơn giản), giữ Top
+    for i := 0 to High(best) - 1 do
+      for k := i + 1 to High(best) do
+        if best[k].D > best[i].D then
+        begin
+          tmp := best[i];
+          best[i] := best[k];
+          best[k] := tmp;
+        end;
+    if Length(best) > Top then
+      SetLength(best, Top);
+    if Length(best) > 0 then
+    begin
+      Result := Result + LineEnding + _('Tăng nhiều nhất:');
+      for i := 0 to High(best) do
+        Result := Result + LineEnding + '  +' + FmtSize(best[i].D) + '  ' + best[i].Name;
+    end;
+  finally
+    names.Free;
+    snap.Free;
+  end;
+end;
+
 procedure ComposeScanMail(const ScanPath: string; Root: TDirNode; ScanEnd: TDateTime; ScanMs: QWord;
   const A: TAlertArray; const Files: array of string; out Subject, TextBody, HtmlBody: string);
+begin
+  ComposeScanMailEx(ScanPath, Root, ScanEnd, ScanMs, A, Files, False, nil, '', Subject, TextBody, HtmlBody);
+end;
+
+procedure ComposeScanMailEx(const ScanPath: string; Root: TDirNode; ScanEnd: TDateTime; ScanMs: QWord;
+  const A: TAlertArray; const Files: array of string; LinkOnly: Boolean; Resolved: TStrings; const Changes: string;
+  out Subject, TextBody, HtmlBody: string);
 var
   x: TAlert;
-  f, when, sum, clr: string;
-  i: Integer;
+  f, when, sum, clr, tag: string;
+  i, nNew: Integer;
+  crit: Boolean;
 begin
   when := FormatDateTime('dd"/"mm"/"yyyy hh:nn', ScanEnd);
-  if HasCritical(A) then
-    Subject := Format(_('KHẨN – %d cảnh báo – %s'), [Length(A), Root.Name])
+  nNew := 0;
+  crit := False;
+  for x in A do
+    if x.Status <> asOngoing then
+    begin
+      Inc(nNew);
+      if x.Level = alCritical then
+        crit := True;
+    end;
+  if crit then
+    Subject := Format(_('KHẨN – %d cảnh báo – %s'), [nNew, Root.Name])
+  else if nNew > 0 then
+    Subject := Format(_('%d cảnh báo – %s'), [nNew, Root.Name])
   else if Length(A) > 0 then
-    Subject := Format(_('%d cảnh báo – %s'), [Length(A), Root.Name])
+    Subject := Format(_('Báo cáo – %s (%d cảnh báo chưa xử lý)'), [Root.Name, Length(A)])
   else
     Subject := Format(_('Báo cáo dung lượng – %s'), [Root.Name]);
   Subject := Subject + ' (' + when + ')';
@@ -484,11 +851,20 @@ begin
     TextBody := TextBody + _('Cảnh báo:') + LineEnding + AlertsText(A) + LineEnding
   else
     TextBody := TextBody + _('Không có cảnh báo nào vượt ngưỡng.') + LineEnding + LineEnding;
+  if (Resolved <> nil) and (Resolved.Count > 0) then
+  begin
+    TextBody := TextBody + _('Đã hết (so với lần báo trước):') + LineEnding;
+    for i := 0 to Resolved.Count - 1 do
+      TextBody := TextBody + '  ✓ ' + Resolved[i] + LineEnding;
+    TextBody := TextBody + LineEnding;
+  end;
+  if Changes <> '' then
+    TextBody := TextBody + Changes + LineEnding + LineEnding;
   if Length(Files) > 0 then
   begin
-    TextBody := TextBody + _('Báo cáo:') + LineEnding;
+    TextBody := TextBody + IfThen(LinkOnly, _('Báo cáo (đường dẫn):'), _('Báo cáo:')) + LineEnding;
     for f in Files do
-      TextBody := TextBody + '  ' + ExtractFileName(f) + LineEnding;
+      TextBody := TextBody + '  ' + IfThen(LinkOnly, f, ExtractFileName(f)) + LineEnding;
   end;
   TextBody := TextBody + LineEnding + '-- ' + LineEnding + AppName + ' ' + AppVersion + ' · tinsoftware.net';
   HtmlBody := '<!DOCTYPE html><html><body style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#1f2937">' +
@@ -501,8 +877,12 @@ begin
     for x in A do
     begin
       if x.Level = alCritical then clr := '#b91c1c' else clr := '#b45309';
+      if x.Status = asOngoing then clr := '#9ca3af';
+      tag := '';
+      if x.Status <> asNew then
+        tag := ' <span style="font-size:12px;color:#6b7280">(' + HtmlEsc(AlertStatusName(x.Status)) + ')</span>';
       HtmlBody := HtmlBody + '<tr><td style="border-left:4px solid ' + clr + ';background:#fafafa;vertical-align:top">' +
-        '<b style="color:' + clr + '">' + HtmlEsc(AlertKindName(x.Kind)) + '</b><br>' + HtmlEsc(x.Title);
+        '<b style="color:' + clr + '">' + HtmlEsc(AlertKindName(x.Kind)) + '</b>' + tag + '<br>' + HtmlEsc(x.Title);
       if x.Detail <> '' then
         HtmlBody := HtmlBody + '<div style="color:#4b5563;white-space:pre-wrap">' + HtmlEsc(x.Detail) + '</div>';
       HtmlBody := HtmlBody + '</td></tr><tr><td style="height:4px"></td></tr>';
@@ -511,11 +891,21 @@ begin
   end
   else
     HtmlBody := HtmlBody + '<p style="color:#047857">' + HtmlEsc(_('Không có cảnh báo nào vượt ngưỡng.')) + '</p>';
+  if (Resolved <> nil) and (Resolved.Count > 0) then
+  begin
+    HtmlBody := HtmlBody + '<p><b>' + HtmlEsc(_('Đã hết (so với lần báo trước):')) + '</b></p><ul style="color:#047857">';
+    for i := 0 to Resolved.Count - 1 do
+      HtmlBody := HtmlBody + '<li>' + HtmlEsc(Resolved[i]) + '</li>';
+    HtmlBody := HtmlBody + '</ul>';
+  end;
+  if Changes <> '' then
+    HtmlBody := HtmlBody + '<div style="white-space:pre-wrap;background:#f3f4f6;padding:8px 12px;border-radius:6px">' +
+      HtmlEsc(Changes) + '</div>';
   if Length(Files) > 0 then
   begin
-    HtmlBody := HtmlBody + '<p><b>' + HtmlEsc(_('Báo cáo:')) + '</b></p><ul>';
+    HtmlBody := HtmlBody + '<p><b>' + HtmlEsc(IfThen(LinkOnly, _('Báo cáo (đường dẫn):'), _('Báo cáo:'))) + '</b></p><ul>';
     for i := 0 to High(Files) do
-      HtmlBody := HtmlBody + '<li>' + HtmlEsc(ExtractFileName(Files[i])) + '</li>';
+      HtmlBody := HtmlBody + '<li>' + HtmlEsc(IfThen(LinkOnly, Files[i], ExtractFileName(Files[i]))) + '</li>';
     HtmlBody := HtmlBody + '</ul>';
   end;
   HtmlBody := HtmlBody + '<p style="color:#9ca3af;font-size:12px">' + HtmlEsc(AppName + ' ' + AppVersion) +

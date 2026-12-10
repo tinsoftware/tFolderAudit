@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -161,6 +161,158 @@ begin
     // M chỉ giữ số liệu – cây quét được giải phóng cùng job
   finally
     job.Free;
+  end;
+end;
+
+{ ghi kết quả cho lần chạy theo lịch (--run-info): số cảnh báo, số cảnh báo cần báo, đã gửi thư, ghi chú }
+procedure WriteRunInfo(Alerts, NewAlerts: Integer; Mailed: Boolean; const Note: string);
+var
+  f: string;
+  ini: TIniFile;
+begin
+  if not ArgValue('--run-info', f) or (f = '') then
+    Exit;
+  ForceDirectories(ExtractFileDir(ExpandFileName(f)));
+  ini := TIniFile.Create(f);
+  try
+    ini.WriteInteger('run', 'Alerts', Alerts);
+    ini.WriteInteger('run', 'NewAlerts', NewAlerts);
+    ini.WriteBool('run', 'Mailed', Mailed);
+    if Note <> '' then
+      ini.WriteString('run', 'Note', Note);
+  finally
+    ini.Free;
+  end;
+end;
+
+{ cảnh báo phân quyền (lịch Kiểm tra quyền): rủi ro mức cao / trung bình + thay đổi so với lần kiểm tra trước;
+  chống gửi lặp như cảnh báo dung lượng. Files = báo cáo đã ghi. }
+procedure PermAlertsMail(M: TPermMatrix; const Root: string; const Files: array of string; var Code: Integer);
+var
+  ac: TAlertCfg;
+  a: TAlertArray;
+  mode: TMailMode;
+  mc: TMailCfg;
+  v, scope, subj, txt, err, f: string;
+  i, nNotify: Integer;
+  r: TPermRisk;
+  resolved: TStringList;
+  att: TStringArray;
+  sent, linkOnly, noFiles, crit: Boolean;
+  x: TAlert;
+  lv: TAlertLevel;
+begin
+  mode := mmNever;
+  if HasFlag('--mail') then
+  begin
+    ArgValue('--mail', v);
+    if Copy(v, 1, 2) = '--' then
+      v := '';
+    if not MailModeFromText(v, mode) then
+      mode := mmAlways;
+  end;
+  if (mode = mmNever) and not HasFlag('--alerts') then
+    Exit;
+  if not ProAllowed(pfEmail) then
+  begin
+    Say(ProLockedMsg(pfEmail));
+    Code := 2;
+    Exit;
+  end;
+  ac := LoadAlertCfg;
+  a := nil;
+  for i := 0 to High(M.Risks) do
+  begin
+    r := M.Risks[i];
+    if not (r.Level in [rlHigh, rlMedium]) then
+      Continue;
+    if r.Level = rlHigh then lv := alCritical else lv := alWarn;
+    AddAlert(a, akPerm, lv,
+      'perm:' + r.Code + ':' + LowerCase(r.Folder) + ':' + LowerCase(r.Account), 1,
+      r.Title + ' – ' + IfThen(r.Folder = '', Root, r.Folder) + IfThen(r.Account <> '', ' · ' + r.Account),
+      Trim(r.Detail + IfThen(r.Advice <> '', LineEnding + r.Advice)));
+  end;
+  if (M.CmpTime > 0) and (Length(M.Changes) > 0) then
+    AddAlert(a, akPerm, alWarn, 'grow:permchg:' + FormatDateTime('yyyymmddhhnn', M.CmpTime), Length(M.Changes),
+      Format(_('Quyền thay đổi so với lần kiểm tra %s'), [FmtDate(M.CmpTime)]), ChangeSummary(M));
+  if not ArgValue('--mail-scope', scope) or (scope = '') then
+    scope := 'perm:' + LowerCase(Root);
+  resolved := TStringList.Create;
+  try
+    nNotify := ApplyAlertState(scope, a, ac.RepeatDays, resolved);
+    Say(Format(_('Cảnh báo phân quyền (%d, cần báo %d)'), [Length(a), nNotify]));
+    sent := False;
+    if (mode = mmAlways) or ((mode = mmAlert) and (nNotify > 0)) then
+    begin
+      mc := LoadMailCfg;
+      ArgSet('--mail-to', mc.ToList);
+      v := MailCfgProblem(mc);
+      if v <> '' then
+      begin
+        Say(_('Lỗi: cấu hình email chưa đủ – ') + v);
+        Code := 2;
+        Exit;
+      end;
+      ArgValue('--mail-attach', v);
+      linkOnly := SameText(v, 'link');
+      noFiles := SameText(v, 'none');
+      crit := False;
+      for x in a do
+        if (x.Level = alCritical) and (x.Status <> asOngoing) then
+          crit := True;
+      if crit then
+        subj := Format(_('KHẨN – %d cảnh báo phân quyền – %s'), [nNotify, ExtractFileName(ExcludeTrailingPathDelimiter(Root))])
+      else if nNotify > 0 then
+        subj := Format(_('%d cảnh báo phân quyền – %s'), [nNotify, ExtractFileName(ExcludeTrailingPathDelimiter(Root))])
+      else
+        subj := Format(_('Báo cáo phân quyền – %s'), [ExtractFileName(ExcludeTrailingPathDelimiter(Root))]);
+      subj := subj + ' (' + FormatDateTime('dd"/"mm"/"yyyy hh:nn', Now) + ')';
+      txt := AppName + ' – ' + Root + LineEnding + Format(_('%d thư mục · %d tài khoản'), [Length(M.Folders),
+        Length(M.Rows)]) + LineEnding + LineEnding;
+      if Length(a) > 0 then
+        txt := txt + _('Cảnh báo:') + LineEnding + AlertsText(a) + LineEnding
+      else
+        txt := txt + _('Không có rủi ro mức cao / trung bình, quyền không đổi.') + LineEnding + LineEnding;
+      if resolved.Count > 0 then
+      begin
+        txt := txt + _('Đã hết (so với lần báo trước):') + LineEnding;
+        for i := 0 to resolved.Count - 1 do
+          txt := txt + '  ✓ ' + resolved[i] + LineEnding;
+        txt := txt + LineEnding;
+      end;
+      att := nil;
+      if not noFiles then
+      begin
+        txt := txt + IfThen(linkOnly, _('Báo cáo (đường dẫn):'), _('Báo cáo:')) + LineEnding;
+        for f in Files do
+          if FileExists(f) then
+          begin
+            txt := txt + '  ' + IfThen(linkOnly, f, ExtractFileName(f)) + LineEnding;
+            if not linkOnly then
+            begin
+              SetLength(att, Length(att) + 1);
+              att[High(att)] := f;
+            end;
+          end;
+      end;
+      txt := txt + LineEnding + '-- ' + LineEnding + AppName + ' ' + AppVersion + ' · tinsoftware.net';
+      if crit and (ac.UrgentTo <> '') then
+        mc.ToList := MergeAddrs(mc.ToList, ac.UrgentTo);
+      sent := SendMail(mc, subj, txt, '', att, err);
+      if sent then
+        Say(_('Đã gửi email tới ') + mc.ToList)
+      else
+      begin
+        Say(_('Không gửi được email: ') + err);
+        Code := 1;
+      end;
+    end
+    else if mode = mmAlert then
+      Say(_('Không có cảnh báo mới – không gửi email.'));
+    CommitAlertState(scope, a, sent);
+    WriteRunInfo(Length(a), nNotify, sent, '');
+  finally
+    resolved.Free;
   end;
 end;
 
@@ -297,6 +449,7 @@ begin
         WritePermXlsx(m, outXlsx);
         Say('Excel: ' + outXlsx);
       end;
+      PermAlertsMail(m, root, [outHtml, outXlsx, outCsv], Result);
     except
       on E: Exception do
       begin
@@ -1148,6 +1301,305 @@ begin
   end;
 end;
 
+{ ---------------- Lịch & tác vụ: --job · --list-jobs ---------------- }
+
+type
+  TJobSay = class
+    procedure Line(const S: string);
+  end;
+
+procedure TJobSay.Line(const S: string);
+begin
+  Say(S);
+end;
+
+{ ---------------- email sau lần quét: chống gửi lặp, KHẨN, tóm tắt, gửi riêng từng nhóm dữ liệu ---------------- }
+
+procedure SendScanMail(const Path: string; Root: TDirNode; const Info: TScanInfo; const UnitRows: TUnitRowArray;
+  Mode: TMailMode; const MC: TMailCfg; Done: TStrings; const Parts: TSplitParts; const XJ: TExportJob;
+  const SecHtml, DupHtml, TreeTxt: string; var Code: Integer);
+var
+  ac: TAlertCfg;
+  alerts, ua: TAlertArray;
+  resolved, ur: TStringList;
+  scope, v, prev, changes, subj, txt, htm, rcpt, err, f, when: string;
+  nNotify, i, k, n: Integer;
+  files, att, uf: TStringArray;
+  linkOnly, noFiles, sent, crit: Boolean;
+  mc2: TMailCfg;
+  x: TAlert;
+
+  procedure AddFile(var A: TStringArray; const F: string);
+  begin
+    if (F <> '') and FileExists(F) then
+    begin
+      SetLength(A, Length(A) + 1);
+      A[High(A)] := F;
+    end;
+  end;
+
+begin
+  ac := LoadAlertCfg;
+  prev := FindPrevSnapshot(Root.FullPath, Info.ScanEnd);
+  alerts := EvaluateAlerts(Root, UnitRows, ac, Info.ScanEnd, prev);
+  if not ArgValue('--mail-scope', scope) or (scope = '') then
+    scope := 'path:' + LowerCase(Root.FullPath);
+  resolved := TStringList.Create;
+  ur := LoadUnitRecipients;
+  try
+    nNotify := ApplyAlertState(scope, alerts, ac.RepeatDays, resolved);
+    if Length(alerts) = 0 then
+      Say(_('Cảnh báo: không có mục nào vượt ngưỡng.'))
+    else
+    begin
+      Say(Format(_('Cảnh báo (%d, cần báo %d):'), [Length(alerts), nNotify]));
+      Say(TrimRight(AlertsText(alerts)));
+    end;
+    sent := False;
+    ArgValue('--mail-attach', v);
+    linkOnly := SameText(v, 'link');
+    noFiles := SameText(v, 'none');
+    if (Mode = mmAlways) or ((Mode = mmAlert) and (nNotify > 0)) then
+    begin
+      files := nil;
+      for i := 0 to Done.Count - 1 do
+        AddFile(files, Done[i]);
+      AddFile(files, SecHtml);
+      AddFile(files, DupHtml);
+      AddFile(files, TreeTxt);
+      if linkOnly or noFiles then
+        att := nil
+      else
+        att := files;
+      if noFiles then
+        files := nil;
+      changes := GrowthSummary(Root, prev);
+      ComposeScanMailEx(Path, Root, Info.ScanEnd, Info.ScanMs, alerts, files, linkOnly, resolved, changes, subj, txt, htm);
+      mc2 := MC;
+      crit := False;
+      for x in alerts do
+        if (x.Level = alCritical) and (x.Status <> asOngoing) then
+          crit := True;
+      if crit and (ac.UrgentTo <> '') then
+        mc2.ToList := MergeAddrs(mc2.ToList, ac.UrgentTo);
+      sent := SendMail(mc2, subj, txt, htm, att, err);
+      if sent then
+        Say(_('Đã gửi email tới ') + mc2.ToList)
+      else
+      begin
+        Say(_('Không gửi được email: ') + err);
+        Code := 1;
+      end;
+    end
+    else if Mode = mmAlert then
+      Say(_('Không có cảnh báo mới – không gửi email.'));
+    // gửi riêng báo cáo từng nhóm dữ liệu cho người nhận của nhóm (Cài đặt › Người nhận theo nhóm dữ liệu)
+    when := FormatDateTime('dd"/"mm"/"yyyy', Info.ScanEnd);
+    for i := 0 to High(Parts) do
+    begin
+      rcpt := UnitRecipientsOf(ur, Parts[i].Title);
+      if rcpt = '' then
+        Continue;
+      ua := nil;
+      n := 0;
+      for x in alerts do
+        if x.Key = 'quota:' + LowerCase(Parts[i].Title) then
+        begin
+          SetLength(ua, Length(ua) + 1);
+          ua[High(ua)] := x;
+          if x.Status <> asOngoing then
+            Inc(n);
+        end;
+      if not ((Mode = mmAlways) or (n > 0)) then
+        Continue;
+      uf := nil;
+      for f in [XJ.PdfFile, XJ.HtmlFile, XJ.CsvFile] do
+        if f <> '' then
+          AddFile(uf, SplitOutName(f, Parts[i].Title));
+      subj := IfThen(n > 0, Format(_('%d cảnh báo – '), [n]), '') + Format(_('Báo cáo %s (%s)'), [Parts[i].Title, when]);
+      txt := Format(_('Báo cáo định kỳ của nhóm dữ liệu %s (%s, quét lúc %s).'), [Parts[i].Title, Path,
+        FormatDateTime('dd"/"mm"/"yyyy hh:nn', Info.ScanEnd)]) + LineEnding + LineEnding;
+      for k := 0 to High(UnitRows) do
+        if SameText(UnitRows[k].Title, Parts[i].Title) or SameText(UnitRows[k].Name, Parts[i].Title) then
+        begin
+          txt := txt + Format(_('Dung lượng: %s · %s file'), [FmtSize(UnitRows[k].Size), FmtInt(UnitRows[k].Files)]) +
+            LineEnding + LineEnding;
+          Break;
+        end;
+      if Length(ua) > 0 then
+        txt := txt + _('Cảnh báo:') + LineEnding + AlertsText(ua) + LineEnding;
+      if Length(uf) > 0 then
+      begin
+        txt := txt + IfThen(linkOnly, _('Báo cáo (đường dẫn):'), _('Báo cáo:')) + LineEnding;
+        for f in uf do
+          txt := txt + '  ' + IfThen(linkOnly, f, ExtractFileName(f)) + LineEnding;
+      end;
+      txt := txt + LineEnding + '-- ' + LineEnding + AppName + ' ' + AppVersion + ' · tinsoftware.net';
+      mc2 := MC;
+      mc2.ToList := rcpt;
+      if linkOnly or noFiles then
+        uf := nil;
+      if SendMail(mc2, subj, txt, '', uf, err) then
+        Say(Format(_('Đã gửi báo cáo %s tới %s'), [Parts[i].Title, rcpt]))
+      else
+      begin
+        Say(Format(_('Không gửi được báo cáo %s: %s'), [Parts[i].Title, err]));
+        Code := 1;
+      end;
+    end;
+    CommitAlertState(scope, alerts, sent);
+    WriteRunInfo(Length(alerts), nNotify, sent, '');
+  finally
+    ur.Free;
+    resolved.Free;
+  end;
+end;
+
+function TailOf(const F: string; N: Integer): string;
+var
+  l: TStringList;
+  i: Integer;
+begin
+  Result := '';
+  if not FileExists(F) then
+    Exit;
+  l := TStringList.Create;
+  try
+    l.LoadFromFile(F);
+    for i := Max(0, l.Count - N) to l.Count - 1 do
+      Result := Result + l[i] + LineEnding;
+  finally
+    l.Free;
+  end;
+end;
+
+{ email báo lịch lỗi / lịch trễ (Cài đặt › Email & cảnh báo › Chống làm phiền) }
+procedure MailJobProblem(const J: TJobDef; const Subject, Body: string);
+var
+  mc: TMailCfg;
+  err: string;
+begin
+  mc := LoadMailCfg;
+  if MailCfgProblem(mc) <> '' then
+    Exit;
+  if J.MailTo <> '' then
+    mc.ToList := J.MailTo;
+  if SendMail(mc, Subject, Body, '', [], err) then
+    Say(_('Đã gửi email báo tới ') + mc.ToList)
+  else
+    Say(_('Không gửi được email: ') + err);
+end;
+
+{ các lịch khác không chạy quá 2 chu kỳ (máy tắt, mất quyền, tác vụ bị xoá…) – báo một lần, nhắc lại theo Cài đặt }
+procedure CheckLateJobs(const Jobs: TJobArray; const Me: TJobDef; const ac: TAlertCfg);
+var
+  i, n: Integer;
+  since: TDateTime;
+  a: TAlertArray;
+  body: string;
+begin
+  a := nil;
+  for i := 0 to High(Jobs) do
+    if (Jobs[i].Id <> Me.Id) and JobOverdue(Jobs[i], Now, since) then
+      AddAlert(a, akJob, alWarn, 'late:' + Jobs[i].Id, 0, Format(_('Lịch "%s" không chạy từ %s'),
+        [Jobs[i].Name, FormatDateTime('dd"/"mm"/"yyyy hh:nn', since)]), ScheduleText(Jobs[i].Schedule));
+  n := ApplyAlertState('jobs', a, ac.RepeatDays, nil);
+  if n > 0 then
+  begin
+    body := _('Các lịch sau không chạy đúng hẹn (máy tắt, tài khoản chạy đổi mật khẩu, tác vụ bị xoá / tắt trong Task Scheduler…):') +
+      LineEnding + LineEnding + AlertsText(a) + LineEnding + _('Kiểm tra ở Cài đặt › Lịch & tác vụ.') + LineEnding +
+      LineEnding + '-- ' + LineEnding + AppName + ' ' + AppVersion + ' · ' + MachineName;
+    MailJobProblem(Me, Format(_('%d lịch không chạy đúng hẹn – %s'), [n, MachineName]), body);
+  end;
+  CommitAlertState('jobs', a, n > 0);
+end;
+
+function RunJobCli(const IdOrName: string): Integer;
+var
+  jobs: TJobArray;
+  k: Integer;
+  j: TJobDef;
+  run: TJobRun;
+  sayer: TJobSay;
+  ac: TAlertCfg;
+  tail: string;
+begin
+  jobs := LoadJobs;
+  k := FindJob(jobs, IdOrName);
+  if k < 0 then
+  begin
+    Say(_('Lỗi: không có lịch "') + IdOrName + _('". Dùng --list-jobs để xem danh sách.'));
+    Exit(2);
+  end;
+  j := jobs[k];
+  if not ProAllowed(pfEmail) then
+  begin
+    Say(ProLockedMsg(pfEmail));
+    Exit(2);
+  end;
+  Say(_('Lịch: ') + j.Name + ' · ' + JobKindName(j.Kind) + ' · ' + ScheduleText(j.Schedule));
+  sayer := TJobSay.Create;
+  try
+    if not AcquireJobLock(j.Id, JOB_WAIT_MIN, @sayer.Line) then
+    begin
+      run := Default(TJobRun);
+      run.Start := Now;
+      run.Finish := Now;
+      run.Code := 75;
+      run.Note := Format(_('Bỏ qua: lịch khác chạy quá %d phút'), [JOB_WAIT_MIN]);
+      AppendJobRun(j.Id, run);
+      Say(run.Note);
+      Exit(1);
+    end;
+    try
+      RunJobProcess(j, ParamStr(0), @sayer.Line, run);
+      if (run.Code <> 0) and (run.Note = '') then
+        run.Note := Trim(TailOf(IncludeTrailingPathDelimiter(run.Dir) + 'run.log', 1));
+      AppendJobRun(j.Id, run);
+      PruneJobRuns(j);
+      Say(Format(_('Xong – mã thoát %d · %s'), [run.Code, run.Dir]));
+      ac := LoadAlertCfg;
+      if (run.Code <> 0) and ac.NotifyFail then
+      begin
+        tail := TailOf(IncludeTrailingPathDelimiter(run.Dir) + 'run.log', 40);
+        MailJobProblem(j, Format(_('Lịch "%s" chạy lỗi – %s'), [j.Name, MachineName]),
+          Format(_('Lịch "%s" (%s) chạy lúc %s trên máy %s kết thúc với mã %d.'), [j.Name, JobKindName(j.Kind),
+          FormatDateTime('dd"/"mm"/"yyyy hh:nn', run.Start), MachineName, run.Code]) + LineEnding + LineEnding +
+          _('Nhật ký (cuối):') + LineEnding + tail + LineEnding + _('Thư mục: ') + run.Dir + LineEnding + LineEnding +
+          '-- ' + LineEnding + AppName + ' ' + AppVersion);
+      end;
+      if ac.NotifyLate then
+        CheckLateJobs(jobs, j, ac);
+      Result := run.Code;
+    finally
+      ReleaseJobLock;
+    end;
+  finally
+    sayer.Free;
+  end;
+end;
+
+function ListJobsCli: Integer;
+var
+  jobs: TJobArray;
+  i: Integer;
+  r: TJobRun;
+begin
+  jobs := LoadJobs;
+  if Length(jobs) = 0 then
+    Say(_('Chưa có lịch nào (giao diện: Cài đặt › Lịch & tác vụ).'));
+  for i := 0 to High(jobs) do
+    with jobs[i] do
+    begin
+      Say(Format('  %s  %s', [Id, Name]) + IfThen(not Enabled, ' [' + _('tạm dừng') + ']'));
+      Say('      ' + JobKindName(Kind) + ' · ' + ScheduleText(Schedule) + ' · ' + IfThen(SetName <> '', SetName, Target));
+      if LastJobRun(Id, r) then
+        Say('      ' + _('lần chạy gần nhất: ') + FormatDateTime('dd"/"mm"/"yyyy hh:nn', r.Start) + ' · ' +
+          IfThen(r.Code = 0, _('thành công'), _('lỗi ') + IntToStr(r.Code)));
+    end;
+  Result := 0;
+end;
+
 function RunCli: Integer;
 var
   path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt, findQ, findCsv: string;
@@ -1162,6 +1614,7 @@ var
   hd: TReportHead;
   info: TScanInfo;
   xj: TExportJob;
+  mailParts: TSplitParts;
   done: TStringList;
   unitRows: TUnitRowArray;
   sayer: TCliSay;
@@ -1351,6 +1804,10 @@ begin
       Exit(0);
     Exit(1);
   end;
+  if ArgValue('--job', v) and not HasFlag('--help') then
+    Exit(RunJobCli(v));
+  if HasFlag('--list-jobs') and not HasFlag('--help') then
+    Exit(ListJobsCli);
   if HasFlag('--remote-list') and not HasFlag('--help') then
   begin
     rl := ListRemoteProfiles;
@@ -1882,6 +2339,15 @@ begin
       end;
       if HasFlag('--no-summary') then
         xj.Summary := False;
+      // gửi riêng từng nhóm dữ liệu (--mail-units): luôn tách theo nhóm dữ liệu, nhiều file, kèm bản tổng hợp cho IT
+      mailParts := nil;
+      if HasFlag('--mail-units') and (mailMode <> mmNever) and (Trim(p.Units) <> '') then
+      begin
+        xj.Split := SPLIT_UNIT;
+        xj.Summary := True;
+        xj.OneFile := False;
+        mailParts := SplitPartsFor(root, p, SPLIT_UNIT);
+      end;
       if (xj.Split <> SPLIT_NONE) and (Trim(p.Units) = '') then
         Say(_('Lưu ý: hồ sơ chưa có nhóm dữ liệu (--units) – không tách được, xuất một báo cáo.'));
       done := TStringList.Create;
@@ -1923,52 +2389,8 @@ begin
         end;
         // cảnh báo theo ngưỡng + email (trước khi lưu ảnh chụp lần này: so với lần trước)
         if doAlerts then
-        begin
-          alerts := EvaluateAlerts(root, unitRows, LoadAlertCfg, info.ScanEnd, FindPrevSnapshot(root.FullPath, info.ScanEnd));
-          if Length(alerts) = 0 then
-            Say(_('Cảnh báo: không có mục nào vượt ngưỡng.'))
-          else
-          begin
-            Say(Format(_('Cảnh báo (%d):'), [Length(alerts)]));
-            Say(TrimRight(AlertsText(alerts)));
-          end;
-          if (mailMode = mmAlways) or ((mailMode = mmAlert) and (Length(alerts) > 0)) then
-          begin
-            SetLength(att, 0);
-            for i := 0 to done.Count - 1 do
-              if FileExists(done[i]) then
-              begin
-                SetLength(att, Length(att) + 1);
-                att[High(att)] := done[i];
-              end;
-            if treeTxt <> '' then
-              treeTxt := ExpandOutName(treeTxt, path);
-            for k := 0 to 2 do
-            begin
-              case k of
-                0: v := secHtml;
-                1: v := dupHtml;
-              else
-                v := treeTxt;
-              end;
-              if (v <> '') and FileExists(v) then
-              begin
-                SetLength(att, Length(att) + 1);
-                att[High(att)] := v;
-              end;
-            end;
-            ComposeScanMail(path, root, info.ScanEnd, info.ScanMs, alerts, att, msubj, mtext, mhtml);
-            if SendMail(mc, msubj, mtext, mhtml, att, v) then
-              Say(_('Đã gửi email tới ') + mc.ToList)
-            else
-            begin
-              Say(_('Không gửi được email: ') + v);
-              Result := 1;
-            end;
-          end
-          else if mailMode = mmAlert then
-            Say(_('Không có cảnh báo – không gửi email.'));
-        end;
+          SendScanMail(path, root, info, unitRows, mailMode, mc, done, mailParts, xj, secHtml, dupHtml,
+            ExpandOutName(treeTxt, path), Result);
         if not HasFlag('--no-history') and not info.Partial then
           SaveSnapshot(root, unitRows, info.ScanEnd);
       finally
