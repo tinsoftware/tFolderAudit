@@ -22,7 +22,7 @@ msgstr "Check for updates"
 msgid "Kích hoạt Pro"
 msgstr "Activate Pro"
 
-#: src/tfa_aboutform.pas:205 src/tfa_exportform.pas:685 src/tfa_mailform.pas:757 src/tfa_proform.pas:126
+#: src/tfa_aboutform.pas:205 src/tfa_exportform.pas:685 src/tfa_mailform.pas:803 src/tfa_proform.pas:126
 msgid "Đóng"
 msgstr "Close"
 
@@ -86,7 +86,7 @@ msgstr "Ctrl+E export report · Menu key / Shift+F10 context menu · Shift+right
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
 msgstr "Fonts Chakra Petch, Exo 2 (SIL OFL) · Lucide icons (ISC)."
 
-#: src/tfa_alerts.pas:217 src/tfa_mailform.pas:193 src/tfa_server.pas:1146
+#: src/tfa_alerts.pas:217 src/tfa_mailform.pas:202 src/tfa_server.pas:1146
 msgid "Ổ đĩa sắp đầy"
 msgstr "Disk almost full"
 
@@ -1386,7 +1386,7 @@ msgstr "Sending via Microsoft 365 (Graph) is experimental – enable it in Setti
 msgid "Mở %s trên máy bất kỳ và nhập mã: %s (chờ tối đa 15 phút)…"
 msgstr "Open %s on any device and enter the code: %s (waiting up to 15 minutes)…"
 
-#: src/tfa_cli.pas:2043 src/tfa_mailform.pas:386 src/tfa_server.pas:1738
+#: src/tfa_cli.pas:2043 src/tfa_mailform.pas:432 src/tfa_server.pas:1738
 msgid "Đã đăng nhập Microsoft 365 – gửi thư từ: "
 msgstr "Signed in to Microsoft 365 – sending from: "
 
@@ -1394,15 +1394,15 @@ msgstr "Signed in to Microsoft 365 – sending from: "
 msgid "Lỗi: hết thời gian chờ đăng nhập."
 msgstr "Error: timed out waiting for sign-in."
 
-#: src/tfa_cli.pas:2059 src/tfa_mailform.pas:425 src/tfa_server.pas:1637
+#: src/tfa_cli.pas:2059 src/tfa_mailform.pas:471 src/tfa_server.pas:1637
 msgid "Thư thử"
 msgstr "Test email"
 
-#: src/tfa_cli.pas:2059 src/tfa_mailform.pas:425
+#: src/tfa_cli.pas:2059 src/tfa_mailform.pas:471
 msgid "Thư thử từ %s trên máy %s – cấu hình email đã dùng được."
 msgstr "Test email from %s on %s – your email settings work."
 
-#: src/tfa_cli.pas:2065 src/tfa_mailform.pas:429 src/tfa_mailform.pas:639
+#: src/tfa_cli.pas:2065 src/tfa_mailform.pas:475 src/tfa_mailform.pas:685
 msgid "Đã gửi thư thử tới "
 msgstr "Test email sent to "
 
@@ -1546,7 +1546,7 @@ msgstr "Match"
 msgid "Đã sửa"
 msgstr "Modified"
 
-#: src/tfa_cmpdir.pas:832 src/tfa_copypanel.pas:338 src/tfa_mailform.pas:747 src/tfa_orgpanel.pas:775
+#: src/tfa_cmpdir.pas:832 src/tfa_copypanel.pas:338 src/tfa_mailform.pas:793 src/tfa_orgpanel.pas:775
 msgid "Mới"
 msgstr "New"
 
@@ -3998,7 +3998,7 @@ msgstr "Unbranded report (no name, logo or footer of "
 msgid "Mẫu dùng được: "
 msgstr "Available placeholders: "
 
-#: src/tfa_headform.pas:162 src/tfa_jobsform.pas:377 src/tfa_mailform.pas:238 src/tfa_mailform.pas:570
+#: src/tfa_headform.pas:162 src/tfa_jobsform.pas:377 src/tfa_mailform.pas:247 src/tfa_mailform.pas:616
 msgid "Lưu"
 msgstr "Save"
 
@@ -5094,295 +5094,319 @@ msgstr "Reports larger than %d MB are not attached – see:"
 msgid "Không tìm thấy curl – cài gói curl để gửi email."
 msgstr "curl not found – install the curl package to send email."
 
-#: src/tfa_mailform.pas:126
+#: src/tfa_mailform.pas:128
 msgid "Email & cảnh báo theo ngưỡng"
 msgstr "Email & threshold alerts"
 
-#: src/tfa_mailform.pas:134
+#: src/tfa_mailform.pas:136
 msgid "Máy chủ gửi thư (SMTP)"
 msgstr "Mail server (SMTP)"
 
-#: src/tfa_mailform.pas:135 src/tfa_secpanel.pas:1105
+#: src/tfa_mailform.pas:137 src/tfa_secpanel.pas:1105
 msgid "Dịch vụ"
 msgstr "Service"
 
-#: src/tfa_mailform.pas:139
+#: src/tfa_mailform.pas:141
 msgid "Tự nhập (máy chủ riêng, Exchange…)"
 msgstr "Custom (own server, Exchange…)"
 
-#: src/tfa_mailform.pas:149
+#: src/tfa_mailform.pas:151
 msgid "Microsoft 365 – gửi qua Microsoft Graph (thử nghiệm)"
 msgstr "Microsoft 365 – send via Microsoft Graph (experimental)"
 
-#: src/tfa_mailform.pas:156 src/tfa_server.pas:1133
+#: src/tfa_mailform.pas:158 src/tfa_server.pas:1133
 msgid "Máy chủ SMTP"
 msgstr "SMTP server"
 
-#: src/tfa_mailform.pas:158 src/tfa_server.pas:1134
+#: src/tfa_mailform.pas:160 src/tfa_server.pas:1134
 msgid "Cổng"
 msgstr "Port"
 
-#: src/tfa_mailform.pas:160 src/tfa_main.pas:976 src/tfa_server.pas:902 src/tfa_server.pas:1135
+#: src/tfa_mailform.pas:162 src/tfa_main.pas:976 src/tfa_server.pas:902 src/tfa_server.pas:1135
 msgid "Bảo mật"
 msgstr "Security"
 
-#: src/tfa_mailform.pas:169 src/tfa_perm.pas:1250 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:755
+#: src/tfa_mailform.pas:171 src/tfa_perm.pas:1250 src/tfa_permhtml.pas:216 src/tfa_permpanel.pas:755
 msgid "Tài khoản"
 msgstr "Account"
 
-#: src/tfa_mailform.pas:171 src/tfa_server.pas:1139
+#: src/tfa_mailform.pas:173 src/tfa_mailform.pas:320 src/tfa_server.pas:1139
 msgid "Mật khẩu / mật khẩu ứng dụng"
 msgstr "Password / app password"
 
-#: src/tfa_mailform.pas:172 src/tfa_server.pas:1089 src/tfa_server.pas:1140
+#: src/tfa_mailform.pas:174 src/tfa_server.pas:1089 src/tfa_server.pas:1140
 msgid "đã lưu – để trống nếu không đổi"
 msgstr "saved – leave blank to keep"
 
-#: src/tfa_mailform.pas:175 src/tfa_server.pas:1142
+#: src/tfa_mailform.pas:183 src/tfa_server.pas:1142
 msgid "Địa chỉ gửi"
 msgstr "Sender address"
 
-#: src/tfa_mailform.pas:175
+#: src/tfa_mailform.pas:183
 msgid "mặc định = tài khoản"
 msgstr "default = account"
 
-#: src/tfa_mailform.pas:177 src/tfa_server.pas:1142
+#: src/tfa_mailform.pas:185 src/tfa_server.pas:1142
 msgid "Tên người gửi"
 msgstr "Sender name"
 
-#: src/tfa_mailform.pas:178 src/tfa_mailform.pas:539 src/tfa_server.pas:1143
+#: src/tfa_mailform.pas:186 src/tfa_mailform.pas:585 src/tfa_server.pas:1143
 msgid "Người nhận (ngăn cách ;)"
 msgstr "Recipients (separated by ;)"
 
-#: src/tfa_mailform.pas:180 src/tfa_server.pas:1143
+#: src/tfa_mailform.pas:188 src/tfa_server.pas:1143
 msgid "Tiền tố tiêu đề"
 msgstr "Subject prefix"
 
-#: src/tfa_mailform.pas:182 src/tfa_server.pas:1144
+#: src/tfa_mailform.pas:190 src/tfa_server.pas:1144
 msgid "Đính kèm tối đa (MB)"
 msgstr "Max attachments (MB)"
 
-#: src/tfa_mailform.pas:184
-msgid "Mật khẩu mã hoá bằng DPAPI của Windows. Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng."
-msgstr "The password is encrypted with Windows DPAPI. For Gmail / Microsoft 365 with 2-step verification, use an app password."
+#: src/tfa_mailform.pas:193
+msgid "Mật khẩu lưu trên máy này, mã hoá bằng DPAPI của Windows."
+msgstr "The password is stored on this computer, encrypted with Windows DPAPI."
 
-#: src/tfa_mailform.pas:185
-msgid "Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng."
-msgstr "For Gmail / Microsoft 365 with 2-step verification, use an app password."
-
-#: src/tfa_mailform.pas:192
+#: src/tfa_mailform.pas:201
 msgid "Ngưỡng cảnh báo (kiểm tra sau mỗi lần quét)"
 msgstr "Alert thresholds (checked after every scan)"
 
-#: src/tfa_mailform.pas:194
+#: src/tfa_mailform.pas:203
 msgid "đã dùng ≥ (%)"
 msgstr "used ≥ (%)"
 
-#: src/tfa_mailform.pas:195
+#: src/tfa_mailform.pas:204
 msgid "dự báo đầy trong ≤ (ngày)"
 msgstr "forecast full within ≤ (days)"
 
-#: src/tfa_mailform.pas:197 src/tfa_server.pas:1149
+#: src/tfa_mailform.pas:206 src/tfa_server.pas:1149
 msgid "Tăng đột biến so với lần quét trước"
 msgstr "Sudden growth since the previous scan"
 
-#: src/tfa_mailform.pas:198
+#: src/tfa_mailform.pas:207
 msgid "tăng ≥ (%)"
 msgstr "grew ≥ (%)"
 
-#: src/tfa_mailform.pas:199 src/tfa_server.pas:1150
+#: src/tfa_mailform.pas:208 src/tfa_server.pas:1150
 msgid "và ít nhất (MB)"
 msgstr "and at least (MB)"
 
-#: src/tfa_mailform.pas:200
+#: src/tfa_mailform.pas:209
 msgid "hoặc ≥ (GB)"
 msgstr "or ≥ (GB)"
 
-#: src/tfa_mailform.pas:202 src/tfa_server.pas:1152
+#: src/tfa_mailform.pas:211 src/tfa_server.pas:1152
 msgid "Nhóm dữ liệu / thư mục vượt hạn mức"
 msgstr "Data group / folder over quota"
 
-#: src/tfa_mailform.pas:203
+#: src/tfa_mailform.pas:212
 msgid "Mỗi dòng: tên nhóm dữ liệu hoặc thư mục = dung lượng"
 msgstr "One per line: data group or folder name = size"
 
-#: src/tfa_mailform.pas:212
+#: src/tfa_mailform.pas:221
 msgid "báo trước khi chạm (%)"
 msgstr "warn before reaching (%)"
 
-#: src/tfa_mailform.pas:214
+#: src/tfa_mailform.pas:223
 msgid "Dấu hiệu mã độc tống tiền (đánh dấu KHẨN)"
 msgstr "Ransomware indicators (marked URGENT)"
 
-#: src/tfa_mailform.pas:216
+#: src/tfa_mailform.pas:225
 msgid "Chống làm phiền"
 msgstr "Noise control"
 
-#: src/tfa_mailform.pas:217
+#: src/tfa_mailform.pas:226
 msgid "cảnh báo chưa xử lý: nhắc lại sau (ngày)"
 msgstr "unresolved alerts: remind again after (days)"
 
-#: src/tfa_mailform.pas:219
+#: src/tfa_mailform.pas:228
 msgid "Cùng một cảnh báo chỉ báo khi mới xuất hiện, khi nặng hơn hoặc tới hạn nhắc lại; cảnh báo đã hết được ghi \"đã hết\" trong thư sau."
 msgstr "The same alert is sent only when it first appears, gets worse or is due for a reminder; cleared alerts are listed as \"resolved\" in the next email."
 
-#: src/tfa_mailform.pas:222
+#: src/tfa_mailform.pas:231
 msgid "Cảnh báo KHẨN gửi thêm tới (ngăn cách ;)"
 msgstr "Also send URGENT alerts to (separated by ;)"
 
-#: src/tfa_mailform.pas:223
+#: src/tfa_mailform.pas:232
 msgid "Báo khi lịch chạy lỗi / không mở được nguồn"
 msgstr "Notify when a schedule fails / a source cannot be opened"
 
-#: src/tfa_mailform.pas:224
+#: src/tfa_mailform.pas:233
 msgid "Báo khi một lịch không chạy đúng hẹn (máy tắt, đổi mật khẩu…)"
 msgstr "Notify when a schedule does not run on time (computer off, password changed…)"
 
-#: src/tfa_mailform.pas:225
+#: src/tfa_mailform.pas:234
 msgid "Gửi email khi nào: chọn ở từng lịch (Cài đặt › Lịch & tác vụ; bản máy chủ: từng công việc)."
 msgstr "When to email: chosen per schedule (Settings › Schedules & tasks; server edition: per job)."
 
-#: src/tfa_mailform.pas:246 src/tfa_server.pas:1159
+#: src/tfa_mailform.pas:255 src/tfa_server.pas:1159
 msgid "Lưu & gửi thư thử"
 msgstr "Save & send test email"
 
-#: src/tfa_mailform.pas:266
+#: src/tfa_mailform.pas:276
 msgid "Graph: không dùng máy chủ SMTP / mật khẩu – bấm Lưu để đăng nhập Microsoft 365 bằng mã thiết bị (quyền Mail.Send)."
 msgstr "Graph: no SMTP server / password needed – click Save to sign in to Microsoft 365 with a device code (Mail.Send permission)."
 
-#: src/tfa_mailform.pas:318 src/tfa_server.pas:1631
+#: src/tfa_mailform.pas:299
+msgid "Gửi qua Microsoft Graph: không cần mật khẩu – bấm Lưu để đăng nhập Microsoft 365 bằng mã thiết bị."
+msgstr "Send via Microsoft Graph: no password needed – click Save to sign in to Microsoft 365 with a device code."
+
+#: src/tfa_mailform.pas:303
+msgid "Gmail / Google Workspace: nhập Mật khẩu ứng dụng 16 ký tự, KHÔNG dùng mật khẩu Google. Tạo ở myaccount.google.com › Bảo mật › bật Xác minh 2 bước › Mật khẩu ứng dụng. Tài khoản tổ chức: quản trị Workspace phải cho phép mật khẩu ứng dụng."
+msgstr "Gmail / Google Workspace: enter a 16-character App password, NOT your Google password. Create it at myaccount.google.com › Security › turn on 2-Step Verification › App passwords. Organization accounts: the Workspace admin must allow app passwords."
+
+#: src/tfa_mailform.pas:308
+msgid "Yahoo Mail: nhập mật khẩu ứng dụng – tạo ở login.yahoo.com › Bảo mật tài khoản › Tạo mật khẩu ứng dụng."
+msgstr "Yahoo Mail: enter an app password – create it at login.yahoo.com › Account security › Generate app password."
+
+#: src/tfa_mailform.pas:311
+msgid "Zoho Mail: bật xác minh 2 bước thì nhập mật khẩu ứng dụng – tạo ở accounts.zoho.com › Bảo mật › Mật khẩu ứng dụng."
+msgstr "Zoho Mail: with two-factor authentication on, enter an app-specific password – create it at accounts.zoho.com › Security › App passwords."
+
+#: src/tfa_mailform.pas:313
+msgid "Microsoft 365: quản trị phải bật \"Authenticated SMTP\" cho hộp thư (nhiều tenant tắt sẵn); tài khoản có MFA thì dùng mật khẩu ứng dụng – hoặc chọn gửi qua Microsoft Graph (không cần mật khẩu)."
+msgstr "Microsoft 365: an admin must enable \"Authenticated SMTP\" for the mailbox (disabled by default in many tenants); accounts with MFA need an app password – or choose sending via Microsoft Graph (no password)."
+
+#: src/tfa_mailform.pas:315
+msgid "Máy chủ riêng / Exchange: tài khoản & mật khẩu của hộp thư gửi; máy chủ cho gửi không cần đăng nhập (SMTP relay) thì để trống. Dịch vụ bật xác minh 2 bước thì dùng mật khẩu ứng dụng."
+msgstr "Own server / Exchange: the sending mailbox's account & password; leave empty if the server allows sending without sign-in (SMTP relay). Services with 2-step verification need an app password."
+
+#: src/tfa_mailform.pas:318
+msgid "Mật khẩu ứng dụng (16 ký tự)"
+msgstr "App password (16 characters)"
+
+#: src/tfa_mailform.pas:364 src/tfa_server.pas:1631
 msgid "Hạn mức không hiểu: "
 msgstr "Unrecognized quota: "
 
-#: src/tfa_mailform.pas:318
+#: src/tfa_mailform.pas:364
 msgid "VD Kế toán = 500 GB"
 msgstr "e.g. Accounting = 500 GB"
 
-#: src/tfa_mailform.pas:334 src/tfa_server.pas:2003
+#: src/tfa_mailform.pas:380 src/tfa_server.pas:2003
 msgid "Đã lưu."
 msgstr "Saved."
 
-#: src/tfa_mailform.pas:349
+#: src/tfa_mailform.pas:395
 msgid "Client ID ứng dụng (Microsoft Entra ID, quyền ủy quyền Mail.Send):"
 msgstr "Application Client ID (Microsoft Entra ID, delegated Mail.Send permission):"
 
-#: src/tfa_mailform.pas:351
+#: src/tfa_mailform.pas:397
 msgid "Tenant (để trống = organizations):"
 msgstr "Tenant (blank = organizations):"
 
-#: src/tfa_mailform.pas:371 src/tfa_remoteform.pas:505
+#: src/tfa_mailform.pas:417 src/tfa_remoteform.pas:505
 msgid "Mở %s (đã mở trong trình duyệt) và nhập mã: %s – mã đã chép vào bộ nhớ tạm. Đăng nhập xong thì bấm OK."
 msgstr "Open %s (opened in your browser) and enter the code: %s – the code is on the clipboard. Click OK when signed in."
 
-#: src/tfa_mailform.pas:374 src/tfa_remoteform.pas:507
+#: src/tfa_mailform.pas:420 src/tfa_remoteform.pas:507
 msgid "Đã huỷ đăng nhập."
 msgstr "Sign-in cancelled."
 
-#: src/tfa_mailform.pas:421
+#: src/tfa_mailform.pas:467
 msgid "Đang gửi thư thử…"
 msgstr "Sending test email…"
 
-#: src/tfa_mailform.pas:447 src/tfa_main.pas:999 src/tfa_server.pas:1125
+#: src/tfa_mailform.pas:493 src/tfa_main.pas:999 src/tfa_server.pas:1125
 msgid "Email & cảnh báo"
 msgstr "Email & alerts"
 
-#: src/tfa_mailform.pas:525
+#: src/tfa_mailform.pas:571
 msgid "Người nhận theo nhóm dữ liệu"
 msgstr "Recipients by data group"
 
-#: src/tfa_mailform.pas:529
+#: src/tfa_mailform.pas:575
 msgid "Mỗi nhóm dữ liệu (phòng ban…) một danh sách người nhận. Lịch quét bật \"Gửi riêng báo cáo từng nhóm dữ liệu\" thì mỗi người chỉ nhận báo cáo của nhóm mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. Tên nhóm dữ liệu đúng như trong báo cáo (thẻ Nhóm dữ liệu)."
 msgstr "One recipient list per data group (department…). When a scan schedule has \"Send each data group its own report\" on, each person receives only their group's report (with the group's quota alerts); IT still gets the summary. Use the data group names shown in reports (Data groups tab)."
 
-#: src/tfa_mailform.pas:567 src/tfa_profileform.pas:326
+#: src/tfa_mailform.pas:613 src/tfa_profileform.pas:326
 msgid "Thêm dòng"
 msgstr "Add row"
 
-#: src/tfa_mailform.pas:568 src/tfa_profileform.pas:332
+#: src/tfa_mailform.pas:614 src/tfa_profileform.pas:332
 msgid "Xoá dòng"
 msgstr "Delete row"
 
-#: src/tfa_mailform.pas:569
+#: src/tfa_mailform.pas:615
 msgid "Gửi thư thử tới dòng đang chọn"
 msgstr "Send a test email to the selected row"
 
-#: src/tfa_mailform.pas:609
+#: src/tfa_mailform.pas:655
 msgid "Đã lưu %d nhóm dữ liệu có người nhận."
 msgstr "Saved %d data groups with recipients."
 
-#: src/tfa_mailform.pas:630
+#: src/tfa_mailform.pas:676
 msgid "Thư thử – báo cáo nhóm dữ liệu %s"
 msgstr "Test email – data group report %s"
 
-#: src/tfa_mailform.pas:630
+#: src/tfa_mailform.pas:676
 msgid "Thư thử từ %s: địa chỉ này sẽ nhận báo cáo định kỳ của nhóm dữ liệu %s."
 msgstr "Test email from %s: this address will receive the scheduled report of data group %s."
 
-#: src/tfa_mailform.pas:697
+#: src/tfa_mailform.pas:743
 msgid "Bộ nguồn quét"
 msgstr "Source sets"
 
-#: src/tfa_mailform.pas:711
+#: src/tfa_mailform.pas:757
 msgid "Quét nhiều nguồn thành một cây"
 msgstr "Scan multiple sources as one tree"
 
-#: src/tfa_mailform.pas:719
+#: src/tfa_mailform.pas:765
 msgid "Mỗi nguồn (ổ đĩa, thư mục, chia sẻ mạng \\\\máy\\chia sẻ) là một nhánh cấp 1. Các thẻ xem chung cả bộ; báo cáo: tổng hợp + mỗi nguồn một báo cáo. Dòng lệnh / lịch: --sources \"<tên bộ>\"."
 msgstr "Each source (drive, folder, network share \\\\server\\share) is a level-1 branch. All tabs show the whole set; reports: a summary + one report per source. Command line / schedule: --sources \"<set name>\"."
 
-#: src/tfa_mailform.pas:728
+#: src/tfa_mailform.pas:774
 msgid "Tên bộ nguồn"
 msgstr "Source set name"
 
-#: src/tfa_mailform.pas:732
+#: src/tfa_mailform.pas:778
 msgid "VD Máy chủ file"
 msgstr "e.g. File servers"
 
-#: src/tfa_mailform.pas:736
+#: src/tfa_mailform.pas:782
 msgid "Nguồn – mỗi dòng một đường dẫn"
 msgstr "Sources – one path per line"
 
-#: src/tfa_mailform.pas:744
+#: src/tfa_mailform.pas:790
 msgid "Thêm thư mục…"
 msgstr "Add folder…"
 
-#: src/tfa_mailform.pas:745
+#: src/tfa_mailform.pas:791
 msgid "Lưu bộ"
 msgstr "Save set"
 
-#: src/tfa_mailform.pas:746
+#: src/tfa_mailform.pas:792
 msgid "Xoá bộ"
 msgstr "Delete set"
 
-#: src/tfa_mailform.pas:761
+#: src/tfa_mailform.pas:807
 msgid "Quét bộ này"
 msgstr "Scan this set"
 
-#: src/tfa_mailform.pas:817
+#: src/tfa_mailform.pas:863
 msgid "Thêm nguồn quét"
 msgstr "Add scan source"
 
-#: src/tfa_mailform.pas:834
+#: src/tfa_mailform.pas:880
 msgid "Hãy đặt tên bộ nguồn."
 msgstr "Please name the source set."
 
-#: src/tfa_mailform.pas:836
+#: src/tfa_mailform.pas:882
 msgid "Tên bộ nguồn không được có ký tự |"
 msgstr "The source set name must not contain |"
 
-#: src/tfa_mailform.pas:838
+#: src/tfa_mailform.pas:884
 msgid "Chưa có nguồn nào."
 msgstr "No sources yet."
 
-#: src/tfa_mailform.pas:848
+#: src/tfa_mailform.pas:894
 msgid "Hiện không mở được: "
 msgstr "Currently unavailable: "
 
-#: src/tfa_mailform.pas:866
+#: src/tfa_mailform.pas:912
 msgid "Đã lưu bộ nguồn "
 msgstr "Source set saved: "
 
-#: src/tfa_mailform.pas:874
+#: src/tfa_mailform.pas:920
 msgid "Xoá bộ nguồn \"%s\"? (Không đụng tới dữ liệu.)"
 msgstr "Delete source set \"%s\"? (Your data is not touched.)"
 
@@ -12721,6 +12745,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 #~ msgid "Ghi chú (loại tài khoản, đã khoá…)"
 #~ msgstr "Notes (account type, disabled…)"
 
+#~ msgid "Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng."
+#~ msgstr "For Gmail / Microsoft 365 with 2-step verification, use an app password."
+
 #~ msgid "Gỡ lịch"
 #~ msgstr "Remove schedule"
 
@@ -12795,6 +12822,9 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 
 #~ msgid "Mẫu: {name} tên thư mục · {date} ngày · {time} giờ · {host} tên máy"
 #~ msgstr "Placeholders: {name} folder name · {date} date · {time} time · {host} computer name"
+
+#~ msgid "Mật khẩu mã hoá bằng DPAPI của Windows. Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng."
+#~ msgstr "The password is encrypted with Windows DPAPI. For Gmail / Microsoft 365 with 2-step verification, use an app password."
 
 #~ msgid "Mỗi ngày hỏi GitHub một lần có bản mới không – không gửi dữ liệu"
 #~ msgstr "Asks GitHub once a day whether a new version exists – no data is sent"

@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6291] of string = (
+  EMB_EN: array[0..6303] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -2464,8 +2464,10 @@ const
     ': quản trị Google Workspace phải cho phép mật khẩu ứng dụng / SMTP. Tài khoản = địa chỉ Gmail đầy đủ.',
     'Gmail / Google Workspace rejected the sign-in: use a 16-character App password (myaccount.google.com › Security › 2-Step Verification › App passwords), not your normal Google password; organization ac' +
     'counts: the Google Workspace admin must allow app passwords / SMTP. Account = the full Gmail address.',
-    'Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng.',
-    'For Gmail / Microsoft 365 with 2-step verification, use an app password.',
+    'Gmail / Google Workspace: nhập Mật khẩu ứng dụng 16 ký tự, KHÔNG dùng mật khẩu Google. Tạo ở myaccount.google.com › Bảo mật › bật Xác minh 2 bước › Mật khẩu ứng dụng. Tài khoản tổ chức: quản trị Works' +
+    'pace phải cho phép mật khẩu ứng dụng.',
+    'Gmail / Google Workspace: enter a 16-character App password, NOT your Google password. Create it at myaccount.google.com › Security › turn on 2-Step Verification › App passwords. Organization accounts' +
+    ': the Workspace admin must allow app passwords.',
     'Graph: Client ID (Microsoft Entra ID)',
     'Graph: Client ID (Microsoft Entra ID)',
     'Graph: không dùng máy chủ SMTP / mật khẩu – bấm Lưu để đăng nhập Microsoft 365 bằng mã thiết bị (quyền Mail.Send).',
@@ -2514,6 +2516,8 @@ const
     'Email after running',
     'Gửi qua Microsoft 365 (Graph) là tính năng thử nghiệm – bật ở Cài đặt › Tính năng thử nghiệm (dòng lệnh: --experimental).',
     'Sending via Microsoft 365 (Graph) is experimental – enable it in Settings › Experimental features (command line: --experimental).',
+    'Gửi qua Microsoft Graph: không cần mật khẩu – bấm Lưu để đăng nhập Microsoft 365 bằng mã thiết bị.',
+    'Send via Microsoft Graph: no password needed – click Save to sign in to Microsoft 365 with a device code.',
     'Gửi riêng báo cáo từng nhóm dữ liệu cho người nhận của nhóm (Cài đặt › Người nhận theo nhóm dữ liệu)',
     'Send each data group its own report (Settings › Recipients by data group)',
     'Gửi thư thử tới dòng đang chọn',
@@ -3328,6 +3332,8 @@ const
     'Microsoft 365 – send via Microsoft Graph (experimental)',
     'Microsoft 365: ',
     'Microsoft 365: ',
+    'Microsoft 365: quản trị phải bật "Authenticated SMTP" cho hộp thư (nhiều tenant tắt sẵn); tài khoản có MFA thì dùng mật khẩu ứng dụng – hoặc chọn gửi qua Microsoft Graph (không cần mật khẩu).',
+    'Microsoft 365: an admin must enable "Authenticated SMTP" for the mailbox (disabled by default in many tenants); accounts with MFA need an app password – or choose sending via Microsoft Graph (no passw''ord).',
     'Microsoft Graph trả về %d: %s',
     'Microsoft Graph returned %d: %s',
     'Mua / gia hạn Pro',
@@ -3366,6 +3372,8 @@ const
     'Mail server (SMTP)',
     'Máy chủ kích hoạt trả lời không hợp lệ (HTTP %s).',
     'Invalid response from the activation server (HTTP %s).',
+    'Máy chủ riêng / Exchange: tài khoản & mật khẩu của hộp thư gửi; máy chủ cho gửi không cần đăng nhập (SMTP relay) thì để trống. Dịch vụ bật xác minh 2 bước thì dùng mật khẩu ứng dụng.',
+    'Own server / Exchange: the sending mailbox''s account & password; leave empty if the server allows sending without sign-in (SMTP relay). Services with 2-step verification need an app password.',
     'Máy chủ từ chối đăng nhập: kiểm tra tài khoản / mật khẩu (dịch vụ bật xác minh 2 bước thì dùng mật khẩu ứng dụng).',
     'The server rejected the sign-in: check the account / password (services with 2-step verification need an app password).',
     'Máy không có Internet: Kích hoạt Pro hiện "Mã máy này" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác.',
@@ -3482,12 +3490,14 @@ const
     'Current password',
     'Mật khẩu hiện tại không đúng.',
     'Current password is incorrect.',
-    'Mật khẩu mã hoá bằng DPAPI của Windows. Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng.',
-    'The password is encrypted with Windows DPAPI. For Gmail / Microsoft 365 with 2-step verification, use an app password.',
+    'Mật khẩu lưu trên máy này, mã hoá bằng DPAPI của Windows.',
+    'The password is stored on this computer, encrypted with Windows DPAPI.',
     'Mật khẩu mới',
     'New password',
     'Mật khẩu quản trị',
     'Admin password',
+    'Mật khẩu ứng dụng (16 ký tự)',
+    'App password (16 characters)',
     'Mặc định',
     'Default',
     'Mặc định (Chakra Petch)',
@@ -5040,8 +5050,12 @@ const
     'Process the selected extra copies: quarantine, Recycle Bin, hard link, delete – with a warning first',
     'Xử lý…',
     'Process…',
+    'Yahoo Mail: nhập mật khẩu ứng dụng – tạo ở login.yahoo.com › Bảo mật tài khoản › Tạo mật khẩu ứng dụng.',
+    'Yahoo Mail: enter an app password – create it at login.yahoo.com › Account security › Generate app password.',
     'Yêu cầu không hợp lệ (hết phiên?) – tải lại trang.',
     'Invalid request (session expired?) – reload the page.',
+    'Zoho Mail: bật xác minh 2 bước thì nhập mật khẩu ứng dụng – tạo ở accounts.zoho.com › Bảo mật › Mật khẩu ứng dụng.',
+    'Zoho Mail: with two-factor authentication on, enter an app-specific password – create it at accounts.zoho.com › Security › App passwords.',
     '[%s file]',
     '[%s files]',
     '[%s mục nhỏ]',

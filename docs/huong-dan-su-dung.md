@@ -243,6 +243,9 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
 
 - Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm): không cần
   mật khẩu SMTP, bấm Lưu → mở trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).
+- **Gmail / Google Workspace**: ô mật khẩu là **Mật khẩu ứng dụng** 16 ký tự (myaccount.google.com › Bảo mật › bật Xác minh 2 bước
+  › Mật khẩu ứng dụng), không phải mật khẩu Google; Yahoo / Zoho tương tự; Microsoft 365 cần bật *Authenticated SMTP* hoặc gửi qua Graph.
+  Chú thích dưới ô mật khẩu đổi theo dịch vụ đang chọn.
 - Ngưỡng: ổ sắp đầy (% hoặc dự báo đầy), tăng đột biến, nhóm dữ liệu / thư mục vượt hạn mức, dấu hiệu mã độc tống tiền.
 - **Chống làm phiền**: cùng một cảnh báo chỉ báo khi **mới**, **nặng hơn** hoặc tới hạn **nhắc lại** (N ngày); cảnh báo đã hết
   ghi "đã hết" trong thư sau. Cảnh báo **KHẨN** gửi thêm danh sách riêng. Báo khi lịch chạy lỗi / một lịch không chạy đúng hẹn.

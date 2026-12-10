@@ -246,6 +246,9 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
 
 - Mail server: pick a preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental): no SMTP
   password; click Save → the Microsoft sign-in page opens, enter the code shown (needs your organization's app Client ID).
+- **Gmail / Google Workspace**: the password box takes a 16-character **App password** (myaccount.google.com › Security › turn on
+  2-Step Verification › App passwords), not your Google password; Yahoo / Zoho likewise; Microsoft 365 needs *Authenticated SMTP*
+  enabled or sending via Graph. The note under the password box changes with the selected service.
 - Thresholds: drive almost full (% or forecast), sudden growth, data group / folder over quota, ransomware indicators.
 - **Noise control**: the same alert is sent only when it is **new**, gets **worse** or is due for a **reminder** (N days); cleared
   alerts are listed as "resolved" in the next email. **URGENT** alerts also go to a separate list. Get notified when a schedule

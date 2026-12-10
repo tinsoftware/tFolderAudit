@@ -39,7 +39,9 @@ type
     LblMsg: TLabel;
     FHadPass: Boolean;
     FGraphIdx: Integer;   // mục "Microsoft 365 – Graph" trong Dịch vụ (-1 = chưa bật tính năng thử nghiệm)
+    LblPass, LblPassHint: TLabel;
     procedure PresetChange(Sender: TObject);
+    procedure UpdatePassHint;
     function GraphLogin: Boolean;
     procedure SaveClick(Sender: TObject);
     procedure TestClick(Sender: TObject);
@@ -54,7 +56,7 @@ var
   a: TAlertCfg;
   x0, x1, cw, y0, y, y1, i: Integer;
   b: TTfaButton;
-  l: TLabel;
+  l, lastLbl: TLabel;
 
   function Lbl(const Cap: string; X, AY, W: Integer; Muted: Boolean = False): TLabel;
   begin
@@ -71,7 +73,7 @@ var
 
   function Ed(const Cap, V: string; X, W: Integer; var AY: Integer; const Hint: string = ''): TEdit;
   begin
-    Lbl(Cap, X, AY, W);
+    lastLbl := Lbl(Cap, X, AY, W);
     Result := TEdit.Create(Self);
     Result.Parent := Self;
     Result.Text := V;
@@ -171,6 +173,12 @@ begin
   EdPass := Ed(_('Mật khẩu / mật khẩu ứng dụng'), '', x0 + (cw + S(10)) div 2, (cw - S(10)) div 2, y,
     IfThen(FHadPass, _('đã lưu – để trống nếu không đổi'), ''));
   EdPass.PasswordChar := '*';
+  LblPass := lastLbl;   // nhãn của ô mật khẩu – đổi theo dịch vụ
+  // chú thích theo dịch vụ: Gmail / Yahoo / Zoho / Microsoft 365 cần mật khẩu ứng dụng hoặc bật SMTP
+  LblPassHint := Lbl('', x0, y - S(4), cw);
+  LblPassHint.Font.Color := ClrPrimary;
+  LblPassHint.Height := S(76);
+  Inc(y, S(76));
   y1 := y;
   EdFrom := Ed(_('Địa chỉ gửi'), c.From, x0, (cw - S(10)) div 2, y, _('mặc định = tài khoản'));
   y := y1;
@@ -181,10 +189,11 @@ begin
   y := y1;
   EdMax := Ed(_('Đính kèm tối đa (MB)'), IntToStr(c.MaxAttachMB), x0 + (cw + S(10)) div 2, (cw - S(10)) div 2, y);
   EdMax.NumbersOnly := True;
-  l := Lbl({$IFDEF WINDOWS}_('Mật khẩu mã hoá bằng DPAPI của Windows. Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng.'){$ELSE}
-    _('Gmail / Microsoft 365 bật xác minh 2 bước thì dùng mật khẩu ứng dụng.'){$ENDIF}, x0, y, cw, True);
-  l.Height := S(40);
-  Inc(y, S(44));
+  {$IFDEF WINDOWS}
+  l := Lbl(_('Mật khẩu lưu trên máy này, mã hoá bằng DPAPI của Windows.'), x0, y, cw, True);
+  l.Height := S(22);
+  Inc(y, S(26));
+  {$ENDIF}
 
   // ---- cột phải: ngưỡng cảnh báo ----
   y1 := y;
@@ -247,6 +256,7 @@ begin
   b.FitWidth;
   b.SetBounds(x0, y, b.Width, S(34));
   b.OnClick := @TestClick;
+  UpdatePassHint;
   // khoảng trống cuối để cuộn hết
   with TLabel.Create(Self) do
   begin
@@ -264,6 +274,7 @@ begin
   begin
     LblMsg.Font.Color := ClrMuted;
     LblMsg.Caption := _('Graph: không dùng máy chủ SMTP / mật khẩu – bấm Lưu để đăng nhập Microsoft 365 bằng mã thiết bị (quyền Mail.Send).');
+    UpdatePassHint;
     Exit;
   end;
   k := CbPreset.ItemIndex - 1;
@@ -272,6 +283,41 @@ begin
   EdHost.Text := MAIL_PRESETS[k].Host;
   EdPort.Text := IntToStr(MAIL_PRESETS[k].Port);
   CbSec.ItemIndex := MAIL_PRESETS[k].Security;
+  UpdatePassHint;
+end;
+
+procedure TMailForm.UpdatePassHint;
+var
+  h: string;
+  app: Boolean;
+begin
+  if LblPassHint = nil then
+    Exit;
+  h := LowerCase(EdHost.Text);
+  app := False;
+  if (FGraphIdx >= 0) and (CbPreset.ItemIndex = FGraphIdx) then
+    LblPassHint.Caption := _('Gửi qua Microsoft Graph: không cần mật khẩu – bấm Lưu để đăng nhập Microsoft 365 bằng mã thiết bị.')
+  else if (Pos('gmail', h) > 0) or (Pos('googlemail', h) > 0) then
+  begin
+    app := True;
+    LblPassHint.Caption := _('Gmail / Google Workspace: nhập Mật khẩu ứng dụng 16 ký tự, KHÔNG dùng mật khẩu Google. Tạo ở myaccount.google.com › Bảo mật › bật Xác minh 2 bước › Mật khẩu ứng dụng. Tài khoản tổ chức: quản trị Workspace phải cho phép mật khẩu ứng dụng.');
+  end
+  else if Pos('yahoo', h) > 0 then
+  begin
+    app := True;
+    LblPassHint.Caption := _('Yahoo Mail: nhập mật khẩu ứng dụng – tạo ở login.yahoo.com › Bảo mật tài khoản › Tạo mật khẩu ứng dụng.');
+  end
+  else if Pos('zoho', h) > 0 then
+    LblPassHint.Caption := _('Zoho Mail: bật xác minh 2 bước thì nhập mật khẩu ứng dụng – tạo ở accounts.zoho.com › Bảo mật › Mật khẩu ứng dụng.')
+  else if (Pos('office365', h) > 0) or (Pos('outlook', h) > 0) then
+    LblPassHint.Caption := _('Microsoft 365: quản trị phải bật "Authenticated SMTP" cho hộp thư (nhiều tenant tắt sẵn); tài khoản có MFA thì dùng mật khẩu ứng dụng – hoặc chọn gửi qua Microsoft Graph (không cần mật khẩu).')
+  else
+    LblPassHint.Caption := _('Máy chủ riêng / Exchange: tài khoản & mật khẩu của hộp thư gửi; máy chủ cho gửi không cần đăng nhập (SMTP relay) thì để trống. Dịch vụ bật xác minh 2 bước thì dùng mật khẩu ứng dụng.');
+  if LblPass <> nil then
+    if app then
+      LblPass.Caption := _('Mật khẩu ứng dụng (16 ký tự)')
+    else
+      LblPass.Caption := _('Mật khẩu / mật khẩu ứng dụng');
 end;
 
 function TMailForm.Collect(out C: TMailCfg; out A: TAlertCfg): Boolean;

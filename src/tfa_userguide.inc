@@ -185,10 +185,12 @@ const
     '<h3 id="mail">Email &amp; cảnh báo</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; cảnh báo" onerror="this.parentNode.remove()"><figcaption>Email &amp; cảnh báo</figcaption></figure>' + #10 +
     '<ul><li>Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc <b>Microsoft 365 – gửi qua Microsoft Graph</b> (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở ' +
-    'trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).</li><li>Ngưỡng: ổ sắp đầy (% hoặc dự báo đầy), tăng đột biến' +
-    ', nhóm dữ liệu / thư mục vượt hạn mức, dấu hiệu mã độc tống tiền.</li><li><b>Chống làm phiền</b>: cùng một cảnh báo chỉ báo khi <b>mới</b>, <b>nặng hơn</b' +
-    '> hoặc tới hạn <b>nhắc lại</b> (N ngày); cảnh báo đã hết ghi &quot;đã hết&quot; trong thư sau. Cảnh báo <b>KHẨN</b> gửi thêm danh sách riêng. Báo khi lịch chạy l' +
-    'ỗi / một lịch không chạy đúng hẹn.</li></ul>' + #10 +
+    'trang đăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).</li><li><b>Gmail / Google Workspace</b>: ô mật khẩu là <b>Mật khẩu ứng d' +
+    'ụng</b> 16 ký tự (myaccount.google.com › Bảo mật › bật Xác minh 2 bước › Mật khẩu ứng dụng), không phải mật khẩu Google; Yahoo / Zoho tương tự; Microsoft 365 c' +
+    'ần bật <i>Authenticated SMTP</i> hoặc gửi qua Graph. Chú thích dưới ô mật khẩu đổi theo dịch vụ đang chọn.</li><li>Ngưỡng: ổ sắp đầy (% hoặc dự báo đầy), ' +
+    'tăng đột biến, nhóm dữ liệu / thư mục vượt hạn mức, dấu hiệu mã độc tống tiền.</li><li><b>Chống làm phiền</b>: cùng một cảnh báo chỉ báo khi <b>mới</b>' +
+    ', <b>nặng hơn</b> hoặc tới hạn <b>nhắc lại</b> (N ngày); cảnh báo đã hết ghi &quot;đã hết&quot; trong thư sau. Cảnh báo <b>KHẨN</b> gửi thêm danh sách riêng. Báo k' +
+    'hi lịch chạy lỗi / một lịch không chạy đúng hẹn.</li></ul>' + #10 +
     '<h3 id="jobs">Lịch &amp; tác vụ</h3>' + #10 +
     '<figure><img src="{IMG}jobs.png" alt="Lịch &amp; tác vụ" onerror="this.parentNode.remove()"><figcaption>Lịch &amp; tác vụ</figcaption></figure>' + #10 +
     '<p>Mọi lịch của app ở một nơi: <b>Quét dung lượng</b>, <b>Kiểm tra quyền</b>, <b>Dung lượng + phân quyền</b>, <b>Kiểm tra SHA-256</b>, <b>Sao chép &amp; di chuyển</b>, <b' +
@@ -390,6 +392,9 @@ const
     'IMG	mail	Email & cảnh báo' + #10 +
     'LI	Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở trang đ' +
     'ăng nhập Microsoft, nhập mã hiện trên màn hình (cần Client ID ứng dụng của tổ chức).' + #10 +
+    'LI	**Gmail / Google Workspace**: ô mật khẩu là **Mật khẩu ứng dụng** 16 ký tự (myaccount.google.com › Bảo mật › bật Xác minh 2 bước › Mật khẩu ứng dụng), khôn' +
+    'g phải mật khẩu Google; Yahoo / Zoho tương tự; Microsoft 365 cần bật *Authenticated SMTP* hoặc gửi qua Graph. Chú thích dưới ô mật khẩu đổi theo dịch vụ đang chọn' +
+    '.' + #10 +
     'LI	Ngưỡng: ổ sắp đầy (% hoặc dự báo đầy), tăng đột biến, nhóm dữ liệu / thư mục vượt hạn mức, dấu hiệu mã độc tống tiền.' + #10 +
     'LI	**Chống làm phiền**: cùng một cảnh báo chỉ báo khi **mới**, **nặng hơn** hoặc tới hạn **nhắc lại** (N ngày); cảnh báo đã hết ghi "đã hết" trong thư sau. C' +
     'ảnh báo **KHẨN** gửi thêm danh sách riêng. Báo khi lịch chạy lỗi / một lịch không chạy đúng hẹn.' + #10 +
@@ -611,9 +616,11 @@ const
     '<h3 id="mail">Email &amp; alerts</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; alerts" onerror="this.parentNode.remove()"><figcaption>Email &amp; alerts</figcaption></figure>' + #10 +
     '<ul><li>Mail server: pick a preset (Gmail, Microsoft 365, …) or <b>Microsoft 365 – send via Microsoft Graph</b> (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, e' +
-    'nter the code shown (needs your organization&#x27;s app Client ID).</li><li>Thresholds: drive almost full (% or forecast), sudden growth, data group / folder over quota, ransomware indicators.</li><li' +
-    '><b>Noise control</b>: the same alert is sent only when it is <b>new</b>, gets <b>worse</b> or is due for a <b>reminder</b> (N days); cleared alerts are listed as &quot;resolved&quot; in the next emai' +
-    'l. <b>URGENT</b> alerts also go to a separate list. Get notified when a schedule fails or does not run on time.</li></ul>' + #10 +
+    'nter the code shown (needs your organization&#x27;s app Client ID).</li><li><b>Gmail / Google Workspace</b>: the password box takes a 16-character <b>App password</b> (myaccount.google.com › Securit' +
+    'y › turn on 2-Step Verification › App passwords), not your Google password; Yahoo / Zoho likewise; Microsoft 365 needs <i>Authenticated SMTP</i> enabled or sending via Graph. The note under the pa' +
+    'ssword box changes with the selected service.</li><li>Thresholds: drive almost full (% or forecast), sudden growth, data group / folder over quota, ransomware indicators.</li><li><b>Noise control</b>:' +
+    ' the same alert is sent only when it is <b>new</b>, gets <b>worse</b> or is due for a <b>reminder</b> (N days); cleared alerts are listed as &quot;resolved&quot; in the next email. <b>URGENT</b> alert' +
+    's also go to a separate list. Get notified when a schedule fails or does not run on time.</li></ul>' + #10 +
     '<h3 id="jobs">Schedules &amp; tasks</h3>' + #10 +
     '<figure><img src="{IMG}jobs.png" alt="Schedules &amp; tasks" onerror="this.parentNode.remove()"><figcaption>Schedules &amp; tasks</figcaption></figure>' + #10 +
     '<p>Every schedule in one place: <b>Storage scan</b>, <b>Permission audit</b>, <b>Storage + permissions</b>, <b>SHA-256 verification</b>, <b>Copy &amp; move</b>, <b>Organize by rules</b>.</p>' + #10 +
@@ -806,6 +813,8 @@ const
     'IMG	mail	Email & alerts' + #10 +
     'LI	Mail server: pick a preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, enter the' +
     ' code shown (needs your organization''s app Client ID).' + #10 +
+    'LI	**Gmail / Google Workspace**: the password box takes a 16-character **App password** (myaccount.google.com › Security › turn on 2-Step Verification › App passwords), not your Google password;' +
+    ' Yahoo / Zoho likewise; Microsoft 365 needs *Authenticated SMTP* enabled or sending via Graph. The note under the password box changes with the selected service.' + #10 +
     'LI	Thresholds: drive almost full (% or forecast), sudden growth, data group / folder over quota, ransomware indicators.' + #10 +
     'LI	**Noise control**: the same alert is sent only when it is **new**, gets **worse** or is due for a **reminder** (N days); cleared alerts are listed as "resolved" in the next email. **URGENT** alerts' +
     ' also go to a separate list. Get notified when a schedule fails or does not run on time.' + #10 +
