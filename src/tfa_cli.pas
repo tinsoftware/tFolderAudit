@@ -1662,6 +1662,7 @@ begin
   try
     st.Load;
     v := st.Lang;
+    SnapKeep := Max(2, Min(1000, st.VInt('hist.keep', SnapKeepDefault)));
   finally
     st.Free;
   end;

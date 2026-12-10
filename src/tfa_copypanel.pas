@@ -111,7 +111,7 @@ type
 
 implementation
 
-uses
+uses tfa_jobs, tfa_jobsform,
   Math, StrUtils, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n;
 
 const
@@ -822,6 +822,13 @@ begin
     Exit;
   end;
   nm := LbJobs.Items[LbJobs.ItemIndex];
+  // lịch dùng chung: Cài đặt › Lịch & tác vụ (nhật ký, chạy bù, email…); lưu xong gỡ tác vụ kiểu cũ (nếu có)
+  if Assigned(JobScheduleHook) then
+  begin
+    if JobScheduleHook(jkCopy, nm) and CopyJobScheduled(nm) then
+      ScheduleCopyJob(nm, 0, 0, '', err);
+    Exit;
+  end;
   sched := CopyJobScheduled(nm);
   f := TForm.CreateNew(nil);
   try

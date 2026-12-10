@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -76,7 +76,13 @@ type
     TsTree, TsUnits, TsPerm, TsSec, TsVol: TTabSheet;
     // thẻ nhóm: Phân loại file · Tìm file · Công cụ (thẻ con là TPanel trong TTfaSubNav)
     TsGrpClass, TsGrpFind, TsTools: TTabSheet;
-    NavClass, NavFind, NavTools: TTfaSubNav;
+    NavClass, NavFind, NavTools, NavSet: TTfaSubNav;
+    // thẻ Cài đặt (cuối) – cột trái theo nhóm
+    TsSet: TTabSheet;
+    PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetMenu, PgSetLic: TPanel;
+    JobsPane: TJobsPane;
+    FMailPane, FUnitPane: TWinControl;
+    LblSetPro: TLabel;
     TsTypes, TsAges, TsDenied, TsFind, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
@@ -155,6 +161,16 @@ type
     function RootScanSpec: string;
     procedure CheckAlerts;
     procedure ScheduleScanClick;
+    procedure BuildSettingsTab;
+    procedure BuildUnitPane;
+    function OpenJobFor(K: TJobKind; const Target: string): Boolean;
+    procedure SettingsActivated;
+    function JobCtx: TJobContext;
+    procedure SetProClick(Sender: TObject);
+    procedure SetBuyClick(Sender: TObject);
+    procedure SetSourcesClick(Sender: TObject);
+    procedure SetRemoteClick(Sender: TObject);
+    procedure SetHistKeepChange(Sender: TObject);
     procedure SetCloseClick(Sender: TObject);
     procedure BtnSettingsClick(Sender: TObject);
     procedure ExportMenuClick(Sender: TObject);
@@ -376,7 +392,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap;
 
 const
   // ảnh trong cây
@@ -650,6 +666,7 @@ begin
     WindowState := wsMaximized;
   Constraints.MinWidth := S(760);
   Constraints.MinHeight := S(480);
+  SnapKeep := EnsureRange(FSettings.VInt('hist.keep', SnapKeepDefault), 2, 1000);
   KeyPreview := True;
   OnCloseQuery := @FormCloseQuery;
   OnShow := @FormShowHandler;
@@ -675,6 +692,7 @@ begin
   AddIconToList(TabImages, 'hard-drive', 'D');     // 10 ổ đĩa & chia sẻ
   AddIconToList(TabImages, 'file-search', 'D');    // 11 tìm file
   AddIconToList(TabImages, 'wrench', 'D');         // 12 công cụ
+  AddIconToList(TabImages, 'settings-2', 'D');     // 13 cài đặt
 
   // ---------- thanh đầu ----------
   Header := TTfaHeader.Create(Self);
@@ -970,6 +988,23 @@ begin
   TsCopy := NavTools.AddPage(_('Sao chép & di chuyển'), 'folder-sync');
   TsOrg := NavTools.AddPage(_('Sắp xếp theo quy tắc'), 'workflow');
   TsCmp := NavTools.AddPage(_('So sánh thư mục'), 'git-compare');
+  // Cài đặt (cuối) – thẻ con dọc theo nhóm; nút bánh răng / Ctrl+, mở thẻ này
+  TsSet := Pages.AddTabSheet;
+  TsSet.Caption := _('Cài đặt');
+  TsSet.ImageIndex := 13;
+  NavSet := TTfaSubNav.CreateNav(Self, TsSet, True);
+  NavSet.OnChange := @PagesChange;
+  PgSetView := NavSet.AddPage(_('Hiển thị'), 'eye');
+  PgSetScan := NavSet.AddPage(_('Quét'), 'scan-search');
+  PgSetMail := NavSet.AddPage(_('Email & cảnh báo'), 'mail');
+  PgSetJobs := NavSet.AddPage(_('Lịch & tác vụ'), 'calendar-clock');
+  PgSetUnits := NavSet.AddPage(_('Người nhận báo cáo'), 'users');
+  NavSet.SetHint(PgSetUnits, _('Người nhận theo nhóm dữ liệu – mỗi phòng ban nhận báo cáo của mình'));
+  PgSetMenu := NavSet.AddPage(_('Menu chuột phải'), 'mouse-pointer-click');
+  PgSetLic := NavSet.AddPage(_('Bản quyền & cập nhật'), 'badge-check');
+  NavSet.SetBadge(PgSetMail, 'PRO', False);
+  NavSet.SetBadge(PgSetJobs, 'PRO', False);
+  NavSet.SetBadge(PgSetUnits, 'PRO', False);
 
   // thẻ cây
   TreeBar := TPanel.Create(Self);
@@ -996,6 +1031,7 @@ begin
   BuildTreeBar;
 
   BuildTreemap;
+  BuildSettingsTab;
 
   Tree := NewTree(TsTree, True);
   Tree.Images := TreeImages;
@@ -1889,7 +1925,26 @@ begin
   d := LowerCase(GetEnvironmentVariable('TFA_DEMO'));
   if d = 'mail' then
   begin
-    ShowMailSettings(Self);
+    ShowPage(PgSetMail);
+    Exit;
+  end;
+  if (d = 'settings') or (d = 'settingsscan') or (d = 'settingslic') then
+  begin
+    if d = 'settingsscan' then ShowPage(PgSetScan)
+    else if d = 'settingslic' then ShowPage(PgSetLic)
+    else ShowPage(PgSetView);
+    Exit;
+  end;
+  if d = 'unitmail' then
+  begin
+    ShowPage(PgSetUnits);
+    Exit;
+  end;
+  if (d = 'jobs') or (d = 'jobedit') then
+  begin
+    ShowPage(PgSetJobs);
+    if d = 'jobedit' then
+      JobsPane.NewJob(jkScan);
     Exit;
   end;
   if d = 'sources' then
@@ -2244,7 +2299,9 @@ begin
   else if (NavFind <> nil) and NavFind.HasPage(P) then
     Result := NavFind
   else if (NavTools <> nil) and NavTools.HasPage(P) then
-    Result := NavTools;
+    Result := NavTools
+  else if (NavSet <> nil) and NavSet.HasPage(P) then
+    Result := NavSet;
 end;
 
 procedure TMainForm.ShowPage(P: TWinControl);
@@ -2359,6 +2416,8 @@ begin
     SecPanel.Activated;
   if (VolPanel <> nil) and IsShown(TsVol) then
     VolPanel.Activated;   // lập lại xem trước (ổ có thể vừa thay đổi)
+  if (TsSet <> nil) and (Pages.ActivePage = TsSet) then
+    SettingsActivated;
 end;
 
 procedure TMainForm.DupModelChanged(Sender: TObject);
@@ -3344,47 +3403,89 @@ end;
 
 { bảng cài đặt chung: mọi tuỳ chọn ở một chỗ, đổi là áp dụng ngay (cũng có ở menu Hiển thị) }
 procedure TMainForm.ShowSettings;
+begin
+  if NavSet = nil then
+    Exit;
+  if NavSet.ActivePage <> nil then
+    ShowPage(NavSet.ActivePage)
+  else
+    ShowPage(PgSetView);
+end;
+
+{ thẻ Cài đặt: mỗi nhóm một trang tự cuộn (đổi là áp dụng ngay – cũng có ở menu Hiển thị) }
+procedure TMainForm.BuildSettingsTab;
 var
-  f: TForm;
-  hd: TTfaHeader;
-  col: array[0..1] of TPanel;
-  cy: array[0..1] of Integer;
-  w, cw, ci: Integer;
+  box: TScrollBox;
+  cy, cw, x0: Integer;
   b: TTfaButton;
   ed: TEdit;
   lb: TLabel;
   ck: TCheckBox;
 
-  procedure Sec(K: Integer; const Cap: string);
+  function Page(P: TPanel; const Title: string): TScrollBox;
   var
     l: TLabel;
   begin
-    ci := K;
-    if cy[K] > S(8) then
-      Inc(cy[K], S(10));
-    l := TLabel.Create(f);
-    l.Parent := col[K];
+    Result := TScrollBox.Create(Self);
+    Result.Parent := P;
+    Result.Align := alClient;
+    Result.BorderStyle := bsNone;
+    Result.Color := clWhite;
+    Result.HorzScrollBar.Visible := False;
+    Result.VertScrollBar.Tracking := True;
+    cy := S(12);
+    l := TLabel.Create(Self);
+    l.Parent := Result;
+    l.ShowAccelChar := False;
+    l.Caption := Title;
+    l.Font.Style := [fsBold];
+    l.Font.Size := FS(11);
+    l.SetBounds(x0, cy, cw, S(26));
+    Inc(cy, S(34));
+  end;
+
+  procedure Sec(const Cap: string);
+  var
+    l: TLabel;
+  begin
+    if cy > S(50) then
+      Inc(cy, S(10));
+    l := TLabel.Create(Self);
+    l.Parent := box;
     l.ShowAccelChar := False;
     l.Caption := Cap;
     l.Font.Style := [fsBold];
     l.Font.Color := ClrPrimary;
-    l.SetBounds(0, cy[K], cw, S(22));
-    Inc(cy[K], S(26));
+    l.SetBounds(x0, cy, cw, S(22));
+    Inc(cy, S(26));
+  end;
+
+  function Note(const Cap: string; H: Integer = 22): TLabel;
+  begin
+    Result := TLabel.Create(Self);
+    Result.Parent := box;
+    Result.ShowAccelChar := False;
+    Result.AutoSize := False;
+    Result.WordWrap := True;
+    Result.Font.Color := ClrMuted;
+    Result.Caption := Cap;
+    Result.SetBounds(x0 + S(4), cy, cw - S(4), S(H));
+    Inc(cy, S(H + 4));
   end;
 
   procedure Chk(const Cap: string; T: Integer);
   var
     c: TCheckBox;
   begin
-    c := TCheckBox.Create(f);
-    c.Parent := col[ci];
+    c := TCheckBox.Create(Self);
+    c.Parent := box;
     c.Caption := Cap;
     c.Tag := T;
-    c.SetBounds(S(4), cy[ci], cw - S(4), S(24));
+    c.SetBounds(x0 + S(4), cy, cw - S(4), S(24));
     c.OnClick := @SetChkClick;
     SetLength(FSetChk, Length(FSetChk) + 1);
     FSetChk[High(FSetChk)] := c;
-    Inc(cy[ci], S(26));
+    Inc(cy, S(28));
   end;
 
   procedure Cmb(const Cap: string; T: Integer; const Items: array of string);
@@ -3393,159 +3494,247 @@ var
     l: TLabel;
     i: Integer;
   begin
-    l := TLabel.Create(f);
-    l.Parent := col[ci];
+    l := TLabel.Create(Self);
+    l.Parent := box;
     l.Caption := Cap;
-    l.SetBounds(S(4), cy[ci] + S(4), S(170), S(22));
-    c := TComboBox.Create(f);
-    c.Parent := col[ci];
+    l.SetBounds(x0 + S(4), cy + S(4), S(220), S(22));
+    c := TComboBox.Create(Self);
+    c.Parent := box;
     c.Style := csDropDownList;
     for i := 0 to High(Items) do
       c.Items.Add(Items[i]);
     c.Tag := T;
-    c.SetBounds(S(178), cy[ci], cw - S(178), S(28));
+    c.SetBounds(x0 + S(230), cy, S(300), S(28));
     c.OnChange := @SetCmbChange;
     SetLength(FSetCmb, Length(FSetCmb) + 1);
     FSetCmb[High(FSetCmb)] := c;
-    Inc(cy[ci], S(34));
+    Inc(cy, S(36));
+  end;
+
+  function Btn(const Cap, Ic: string; X: Integer; Ev: TNotifyEvent; K: TBtnKind = bkLight): TTfaButton;
+  begin
+    Result := TTfaButton.Create(Self);
+    Result.Parent := box;
+    Result.Kind := K;
+    Result.Icon := Ic;
+    Result.Caption := Cap;
+    Result.FitWidth;
+    Result.SetBounds(X, cy, Result.Width, S(34));
+    Result.OnClick := Ev;
+  end;
+
+  procedure EndPage;
+  begin
+    with TLabel.Create(Self) do
+    begin
+      Parent := box;
+      Caption := '';
+      SetBounds(x0, cy + S(20), S(10), S(4));
+    end;
   end;
 
 begin
-  f := TForm.CreateNew(Self, 1);
+  FSetChk := nil;
+  FSetCmb := nil;
+  x0 := S(24);
+  cw := S(640);
+
+  // ---- Hiển thị ----
+  box := Page(PgSetView, _('Hiển thị'));
+  Sec(_('Cây thư mục & danh sách'));
+  Chk(_('Hiện file trong cây'), 1);
+  Chk(_('Tô màu dung lượng theo đơn vị (TB đỏ đậm → KB xám)'), 10);
+  Chk(_('In đậm mục lớn (≥ 10% thư mục cha)'), 11);
+  Chk(_('Thanh dung lượng làm nền cột Tên'), 12);
+  Chk(_('Ghi dung lượng trước tên'), 13);
+  {$IFDEF WINDOWS}
+  Chk(_('Tô màu mục nén (xanh dương) / mã hoá (xanh lá)'), 14);
+  {$ENDIF}
+  Sec(_('Bản đồ dung lượng'));
+  Chk(_('Dưới cây thư mục'), 3);
+  Chk(_('Bên phải các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất'), 6);
+  Sec(_('Số liệu'));
+  Cmb(_('% thư mục cha tính theo'), 100, [_('Dung lượng'), _('Dung lượng trên đĩa'), _('Số file')]);
+  Cmb(_('Đơn vị dung lượng'), 200, [_('Tự động'), 'KB', 'MB', 'GB', 'TB']);
+  Cmb(_('Số chữ số thập phân'), 300, [_('Tự động'), '0', '1', '2', '3']);
+  Sec(_('Ngôn ngữ & cỡ chữ'));
+  Note(_('Đổi bằng nút ngôn ngữ (VI / EN) và nút Aa trên thanh đầu.'));
+  EndPage;
+
+  // ---- Quét ----
+  box := Page(PgSetScan, _('Quét'));
+  Sec(_('Thư mục luôn bỏ qua'));
+  Note(_('Ngăn cách ; – dùng được * ?. Áp dụng từ lần quét sau (F5).'));
+  ed := TEdit.Create(Self);
+  ed.Parent := box;
+  ed.Text := FSettings.Excludes;
+  ed.TextHint := 'node_modules;.git;*.tmp';
+  ed.SetBounds(x0 + S(4), cy, cw - S(4), S(28));
+  ed.OnChange := @SetExclChange;
+  Inc(cy, S(36));
+  Sec(_('Lịch sử quét'));
+  Note(_('Mỗi lần quét lưu một ảnh chụp nhỏ trên máy (so sánh, xu hướng dung lượng, cảnh báo tăng đột biến). Giữ tối đa ' +
+    'số lần gần nhất cho mỗi thư mục:'), 40);
+  ed := TEdit.Create(Self);
+  ed.Parent := box;
+  ed.NumbersOnly := True;
+  ed.Text := IntToStr(FSettings.VInt('hist.keep', 60));
+  ed.SetBounds(x0 + S(4), cy, S(100), S(28));
+  ed.OnChange := @SetHistKeepChange;
+  Inc(cy, S(36));
+  Sec(_('Nguồn quét'));
+  b := Btn(_('Bộ nguồn quét…'), 'layers', x0 + S(4), @SetSourcesClick);
+  b.Hint := _('Quét nhiều ổ / thư mục / chia sẻ mạng thành một cây (PRO)');
+  b.ShowHint := True;
+  b := Btn(_('Kết nối từ xa…'), 'cloud', b.Left + b.Width + S(10), @SetRemoteClick);
+  Inc(cy, S(44));
+  ck := TCheckBox.Create(Self);
+  ck.Parent := box;
+  ck.Caption := _('Nguồn quét từ xa: FTP / SFTP, OneDrive / SharePoint (PRO)');
+  ck.Checked := RemoteEnabled;
+  ck.SetBounds(x0 + S(4), cy, cw - S(4), S(24));
+  ck.OnClick := @SetExpClick;
+  Inc(cy, S(28));
+  Note(_('Bản thử nghiệm, chưa kiểm thử đầy đủ – chỉ đọc danh sách thư mục & file.'), 36);
+  EndPage;
+
+  // ---- Email & cảnh báo / Người nhận theo nhóm dữ liệu ----
+  FMailPane := CreateMailPane(Self, PgSetMail);
+  BuildUnitPane;
+  // ---- Lịch & tác vụ ----
+  JobsPane := TJobsPane.CreatePane(Self, PgSetJobs, @JobCtx);
+  JobScheduleHook := @OpenJobFor;
+
+  // ---- Menu chuột phải ----
+  box := Page(PgSetMenu, _('Menu chuột phải'));
+  Cmb(_('Menu của tFolderAudit'), 400, [_('Mở rộng'), _('Gọn (1 mục tFolderAudit ▸)')]);
+  {$IFDEF WINDOWS}
+  Chk(_('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2);
+  Chk(_('Thêm "Quét bằng tFolderAudit" vào Explorer'), 5);
+  FSetChk[High(FSetChk)].ShowHint := True;
+  FSetChk[High(FSetChk)].Hint := _('Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer');
+  {$ELSE}
+  Note(_('Menu chuột phải của Windows / Explorer chỉ có trên Windows.'));
+  {$ENDIF}
+  EndPage;
+
+  // ---- Bản quyền & cập nhật ----
+  box := Page(PgSetLic, _('Bản quyền & cập nhật'));
+  Sec(_('Bản quyền Pro'));
+  LblSetPro := Note('', 40);
+  b := Btn(_('Kích hoạt Pro…'), 'key', x0 + S(4), @SetProClick, bkPrimary);
+  b := Btn(_('Mua bản quyền'), 'shopping-cart', b.Left + b.Width + S(10), @SetBuyClick);
+  Inc(cy, S(44));
+  Note(_('Máy không có Internet: Kích hoạt Pro hiện "Mã máy này" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate ' +
+    'bằng điện thoại hoặc máy khác.'), 40);
+  Sec(_('Cập nhật'));
+  Chk(_('Tự cập nhật: tự tải bản mới và khởi động lại'), 50);
+  FSetChk[High(FSetChk)].ShowHint := True;
+  FSetChk[High(FSetChk)].Hint := _('Hỏi GitHub có bản mới khi mở app (cách nhau ≥ 6 giờ) – không gửi dữ liệu');
+  b := Btn(_('Kiểm tra bản mới'), 'refresh-cw', x0 + S(4), @SetUpdNowClick);
+  Inc(cy, S(44));
+  lb := Note(AppName + ' ' + AppVersion);
+  EndPage;
+  SyncSettings;
+end;
+
+procedure TMainForm.SettingsActivated;
+begin
+  SyncSettings;
+  if LblSetPro <> nil then
+    LblSetPro.Caption := ProStatusText;
+  if IsShown(PgSetJobs) then
+    JobsPane.Activated;
+end;
+
+procedure TMainForm.BuildUnitPane;
+var
+  units: TStringList;
+  i: Integer;
+  m: TUnitMapArray;
+  e: TUnitMapEntry;
+  t: string;
+begin
+  // gợi ý tên nhóm dữ liệu từ các hồ sơ báo cáo (bảng ánh xạ) + nhóm dữ liệu đang xem
+  units := TStringList.Create;
   try
-    FSetChk := nil;
-    FSetCmb := nil;
-    f.Caption := _('Cài đặt') + ' – ' + AppName;
-    f.BorderStyle := bsDialog;
-    f.Position := poOwnerFormCenter;
-    f.Font.Name := UIFontBody;
-    f.Font.Size := FS(9);
-    f.Color := clWhite;
-    w := S(860);
-    f.ClientWidth := w;
-    hd := TTfaHeader.Create(f);
-    hd.Parent := f;
-    hd.Align := alTop;
-    hd.SubTitle := _('Cài đặt – đổi là áp dụng ngay (cũng có ở menu Hiển thị)');
-    cw := (w - S(20) * 3) div 2;
-    for ci := 0 to 1 do
+    units.Sorted := True;
+    units.Duplicates := dupIgnore;
+    units.CaseSensitive := False;
+    for i := 0 to FProfiles.Count - 1 do
     begin
-      col[ci] := TPanel.Create(f);
-      col[ci].Parent := f;
-      col[ci].BevelOuter := bvNone;
-      col[ci].Color := clWhite;
-      col[ci].ParentBackground := False;
-      cy[ci] := S(8);
+      m := ParseUnitSpec(FProfiles[i].Units);
+      for e in m do
+      begin
+        t := e.Title;
+        if t = '' then
+          t := ExtractFileName(ExcludeTrailingPathDelimiter(StringReplace(e.Path, '\*', '', [])));
+        if (t <> '') and (t <> '*') then
+          units.Add(t);
+      end;
     end;
-
-    Sec(0, _('Cây thư mục & danh sách'));
-    Chk(_('Hiện file trong cây'), 1);
-    Chk(_('Tô màu dung lượng theo đơn vị (TB đỏ đậm → KB xám)'), 10);
-    Chk(_('In đậm mục lớn (≥ 10% thư mục cha)'), 11);
-    Chk(_('Thanh dung lượng làm nền cột Tên'), 12);
-    Chk(_('Ghi dung lượng trước tên'), 13);
-    {$IFDEF WINDOWS}
-    Chk(_('Tô màu mục nén (xanh dương) / mã hoá (xanh lá)'), 14);
-    {$ENDIF}
-    Sec(0, _('Bản đồ dung lượng'));
-    Chk(_('Dưới cây thư mục'), 3);
-    Chk(_('Bên phải các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất'), 6);
-    Sec(0, _('Quét'));
-    lb := TLabel.Create(f);
-    lb.Parent := col[0];
-    lb.Caption := _('Thư mục luôn bỏ qua (ngăn cách ; – dùng được * ?):');
-    lb.SetBounds(S(4), cy[0], cw - S(4), S(22));
-    Inc(cy[0], S(24));
-    ed := TEdit.Create(f);
-    ed.Parent := col[0];
-    ed.Text := FSettings.Excludes;
-    ed.TextHint := 'node_modules;.git;*.tmp';
-    ed.SetBounds(S(4), cy[0], cw - S(4), S(28));
-    ed.OnChange := @SetExclChange;
-    Inc(cy[0], S(32));
-    lb := TLabel.Create(f);
-    lb.Parent := col[0];
-    lb.Caption := _('Áp dụng từ lần quét sau (F5).');
-    lb.Font.Color := ClrMuted;
-    lb.SetBounds(S(4), cy[0], cw - S(4), S(22));
-    Inc(cy[0], S(24));
-
-    Sec(1, _('Số liệu'));
-    Cmb(_('% thư mục cha tính theo'), 100, [_('Dung lượng'), _('Dung lượng trên đĩa'), _('Số file')]);
-    Cmb(_('Đơn vị dung lượng'), 200, [_('Tự động'), 'KB', 'MB', 'GB', 'TB']);
-    Cmb(_('Số chữ số thập phân'), 300, [_('Tự động'), '0', '1', '2', '3']);
-    Sec(1, _('Menu chuột phải'));
-    Cmb(_('Menu của tFolderAudit'), 400, [_('Mở rộng'), _('Gọn (1 mục tFolderAudit ▸)')]);
-    {$IFDEF WINDOWS}
-    Chk(_('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2);
-    Chk(_('Thêm "Quét bằng tFolderAudit" vào Explorer'), 5);
-    FSetChk[High(FSetChk)].ShowHint := True;
-    FSetChk[High(FSetChk)].Hint := _('Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer');
-    {$ENDIF}
-    Sec(1, _('Cập nhật'));
-    Chk(_('Tự cập nhật: tự tải bản mới và khởi động lại'), 50);
-    FSetChk[High(FSetChk)].ShowHint := True;
-    FSetChk[High(FSetChk)].Hint := _('Hỏi GitHub có bản mới khi mở app (cách nhau ≥ 6 giờ) – không gửi dữ liệu');
-    b := TTfaButton.Create(f);
-    b.Parent := col[1];
-    b.Icon := 'refresh-cw';
-    b.Caption := _('Kiểm tra bản mới');
-    b.FitWidth;
-    b.SetBounds(S(4), cy[1], b.Width, S(32));
-    b.OnClick := @SetUpdNowClick;
-    Inc(cy[1], S(40));
-    Sec(1, _('Email & cảnh báo') + ' · ' + ProTag);
-    lb := TLabel.Create(f);
-    lb.Parent := col[1];
-    lb.AutoSize := False;
-    lb.WordWrap := True;
-    lb.Font.Color := ClrMuted;
-    lb.Caption := _('Máy chủ SMTP, người nhận; ngưỡng: ổ sắp đầy, tăng đột biến, vượt hạn mức, mã độc tống tiền.');
-    lb.SetBounds(S(4), cy[1], cw - S(4), S(40));
-    Inc(cy[1], S(42));
-    b := TTfaButton.Create(f);
-    b.Parent := col[1];
-    b.Icon := 'mail';
-    b.Caption := _('Email & cảnh báo…');
-    b.FitWidth;
-    b.SetBounds(S(4), cy[1], b.Width, S(32));
-    b.OnClick := @SetMailClick;
-    Inc(cy[1], S(40));
-    Sec(1, _('Tính năng thử nghiệm'));
-    ck := TCheckBox.Create(f);
-    ck.Parent := col[1];
-    ck.Caption := _('Nguồn quét từ xa: FTP / SFTP, OneDrive / SharePoint (PRO)');
-    ck.Checked := RemoteEnabled;
-    ck.SetBounds(S(4), cy[1], cw - S(4), S(24));
-    ck.OnClick := @SetExpClick;
-    Inc(cy[1], S(26));
-    lb := TLabel.Create(f);
-    lb.Parent := col[1];
-    lb.AutoSize := False;
-    lb.WordWrap := True;
-    lb.Font.Color := ClrMuted;
-    lb.Caption := _('Bản thử nghiệm, chưa kiểm thử đầy đủ – chỉ đọc danh sách thư mục & file. Kết nối: nút Nguồn quét ▾.');
-    lb.SetBounds(S(4), cy[1], cw - S(4), S(40));
-    Inc(cy[1], S(44));
-
-    col[0].SetBounds(S(20), hd.Height + S(12), cw, Max(cy[0], cy[1]));
-    col[1].SetBounds(S(40) + cw, hd.Height + S(12), cw, Max(cy[0], cy[1]));
-    b := TTfaButton.Create(f);
-    b.Parent := f;
-    b.Kind := bkPrimary;
-    b.Caption := _('Đóng');
-    b.FitWidth;
-    b.Width := Max(b.Width, S(100));
-    b.SetBounds(w - S(20) - b.Width, col[0].Top + col[0].Height + S(12), b.Width, S(34));
-    b.OnClick := @SetCloseClick;
-    f.ClientHeight := b.Top + b.Height + S(16);
-    SyncSettings;
-    f.ShowModal;
+    for i := 0 to High(FUnits) do
+      if not FUnits[i].IsRest and not FUnits[i].Missing then
+        units.Add(UnitLabel(FUnits[i]));
+    FUnitPane := CreateUnitMailPane(Self, PgSetUnits, units);
   finally
-    FSetChk := nil;
-    FSetCmb := nil;
-    f.Free;
+    units.Free;
   end;
+end;
+
+function TMainForm.OpenJobFor(K: TJobKind; const Target: string): Boolean;
+begin
+  ShowPage(PgSetJobs);
+  Result := JobsPane.NewOrEdit(K, Target);
+end;
+
+function TMainForm.JobCtx: TJobContext;
+begin
+  Result := Default(TJobContext);
+  Result.Path := RootScanSpec;
+  if Result.Path = '' then
+    Result.Path := Trim(CbPath.Text);
+  if (FScanSet <> '') and IsMultiSource(Result.Path) then
+    Result.SetName := FScanSet;
+  Result.Profile := FSettings.LastProfile;
+  Result.PermProfile := PermProfileActive;
+  Result.OutDir := FSettings.ExportDir;
+  if Result.OutDir = '' then
+    Result.OutDir := IncludeTrailingPathDelimiter(GetUserDir) + 'tFolderAudit';
+end;
+
+procedure TMainForm.SetProClick(Sender: TObject);
+begin
+  ShowProActivate(Self);
+  if LblSetPro <> nil then
+    LblSetPro.Caption := ProStatusText;
+end;
+
+procedure TMainForm.SetBuyClick(Sender: TObject);
+begin
+  OpenURL(LICENSE_BUY_URL);
+end;
+
+procedure TMainForm.SetSourcesClick(Sender: TObject);
+begin
+  SourceSetsClick(Sender);
+end;
+
+procedure TMainForm.SetRemoteClick(Sender: TObject);
+begin
+  RemoteClick(Sender);
+end;
+
+procedure TMainForm.SetHistKeepChange(Sender: TObject);
+var
+  n: Integer;
+begin
+  n := StrToIntDef(TEdit(Sender).Text, 0);
+  if n < 2 then
+    Exit;
+  FSettings.SetVInt('hist.keep', EnsureRange(n, 2, 1000));
+  FSettings.Save;
+  SnapKeep := EnsureRange(n, 2, 1000);
 end;
 
 procedure TMainForm.LoadViewOptions;
@@ -6193,45 +6382,15 @@ begin
 end;
 
 procedure TMainForm.ScheduleScanClick;
-var
-  names: TStringList;
-  i: Integer;
-  spec, dir: string;
 begin
-  if not ProAllowed(pfEmail) then
-  begin
-    ProLockedDlg(pfEmail);
-    Exit;
-  end;
-  spec := RootScanSpec;
-  if spec = '' then
-    spec := Trim(CbPath.Text);
-  if spec = '' then
-  begin
-    MessageDlg(AppName, _('Hãy nhập hoặc chọn ổ đĩa / thư mục cần quét.'), mtInformation, [mbOK], 0);
-    Exit;
-  end;
-  names := TStringList.Create;
-  try
-    for i := 0 to FProfiles.Count - 1 do
-      names.Add(FProfiles[i].Name);
-    dir := FSettings.ExportDir;
-    if dir = '' then
-      dir := IncludeTrailingPathDelimiter(GetUserDir) + 'tFolderAudit';
-    ShowScanSchedule(Self, spec, FScanSet, names, FSettings.LastProfile, dir);
-  finally
-    names.Free;
-  end;
+  // Xuất báo cáo › Lịch quét & gửi báo cáo → Cài đặt › Lịch & tác vụ, lịch mới điền sẵn thư mục / bộ nguồn đang xem
+  ShowPage(PgSetJobs);
+  JobsPane.NewJob(jkScan);
 end;
 
 procedure TMainForm.SetMailClick(Sender: TObject);
 begin
-  if not ProAllowed(pfEmail) then
-  begin
-    ProLockedDlg(pfEmail);
-    Exit;
-  end;
-  ShowMailSettings(Self);
+  ShowPage(PgSetMail);
 end;
 
 procedure TMainForm.DriveItemClick(Sender: TObject);

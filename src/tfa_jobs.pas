@@ -845,10 +845,10 @@ begin
     if FileExists(f) then
       l.LoadFromFile(f);
     if l.Count = 0 then
-      l.Add('start,end,code,alerts,new_alerts,mailed,dir,note');   {noi18n}
-    l.Add(FormatDateTime('yyyy-mm-dd hh:nn:ss', R.Start) + ',' + FormatDateTime('yyyy-mm-dd hh:nn:ss', R.Finish) + ',' +
-      IntToStr(R.Code) + ',' + IntToStr(R.Alerts) + ',' + IntToStr(R.NewAlerts) + ',' + IfThen(R.Mailed, '1', '0') + ',' +
-      CsvCell(R.Dir) + ',' + CsvCell(R.Note));
+      l.Add('start;end;code;alerts;new_alerts;mailed;dir;note');   {noi18n}
+    l.Add(FormatDateTime('yyyy-mm-dd hh:nn:ss', R.Start) + ';' + FormatDateTime('yyyy-mm-dd hh:nn:ss', R.Finish) + ';' +
+      IntToStr(R.Code) + ';' + IntToStr(R.Alerts) + ';' + IntToStr(R.NewAlerts) + ';' + IfThen(R.Mailed, '1', '0') + ';' +
+      CsvCell(R.Dir) + ';' + CsvCell(R.Note));
     while l.Count > JOB_LOG_KEEP + 1 do
       l.Delete(1);
     l.SaveToFile(f);

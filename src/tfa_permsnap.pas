@@ -29,8 +29,6 @@ implementation
 uses
   StrUtils, DateUtils, tfa_snapshot, tfa_fmt, tfa_i18n;
 
-const
-  KEEP = 60;
 
 function Esc(const S: string): string;
 begin
@@ -162,10 +160,10 @@ begin
   finally
     L.Free;
   end;
-  // giữ KEEP lần gần nhất
+  // giữ SnapKeep lần gần nhất
   old := ListSnapshots(M.Root, PermSnapExt);
   try
-    for r := KEEP to old.Count - 1 do
+    for r := SnapKeep to old.Count - 1 do
       DeleteFile(old[r]);
   finally
     old.Free;

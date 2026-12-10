@@ -10,25 +10,28 @@ uses
   Classes, SysUtils, Forms, Controls, Graphics, StdCtrls, ExtCtrls;
 
 procedure ShowMailSettings(AOwner: TComponent);
+{ khung Email & cảnh báo đặt trong trang (thẻ Cài đặt) – tự cuộn }
+function CreateMailPane(AOwner: TComponent; AParent: TWinControl): TWinControl;
+{ khung Người nhận theo nhóm dữ liệu (thẻ Cài đặt): Units = tên nhóm dữ liệu gợi ý (từ các hồ sơ báo cáo) }
+function CreateUnitMailPane(AOwner: TComponent; AParent: TWinControl; Units: TStrings): TWinControl;
 { quản lý bộ nguồn quét; True khi người dùng bấm "Quét bộ này" (AName, APaths = bộ cần quét) }
 function ShowSourceSets(AOwner: TComponent; const ASelect: string; out AName, APaths: string): Boolean;
-{ lịch quét & gửi báo cáo (Windows Task Scheduler chạy bản dòng lệnh; Linux: dòng crontab) – PRO.
-  ScanSpec = thư mục hoặc "nguồn 1|nguồn 2"; SetName = tên bộ nguồn ('' nếu một nguồn) }
-procedure ShowScanSchedule(AOwner: TComponent; const ScanSpec, SetName: string; Profiles: TStrings;
-  const AProfile, AOutDir: string);
+
 
 implementation
 
 uses
-  Dialogs, Math, StrUtils, tfa_ui, tfa_i18n, tfa_mail, tfa_alerts, tfa_sources, tfa_pro, tfa_brand, tfa_sys, tfa_scan,
+  Dialogs, Math, StrUtils, Grids, tfa_ui, tfa_i18n, tfa_mail, tfa_alerts, tfa_sources, tfa_pro, tfa_brand, tfa_sys, tfa_scan,
   tfa_copy, tfa_guideform, tfa_remote, Clipbrd, LCLIntf;
 
 { ================= Email & cảnh báo ================= }
 
 type
-  TMailForm = class(TForm)
+  TMailForm = class(TScrollBox)
   private
     CbPreset, CbSec: TComboBox;
+    EdRepeat, EdUrgent: TEdit;
+    ChkFail, ChkLate: TCheckBox;
     EdHost, EdPort, EdUser, EdPass, EdFrom, EdFromName, EdTo, EdPrefix, EdMax: TEdit;
     ChkDisk, ChkGrow, ChkQuota, ChkRansom: TCheckBox;
     EdDiskPct, EdFullDays, EdGrowPct, EdGrowMin, EdGrowGB, EdQuotaWarn: TEdit;
@@ -40,15 +43,13 @@ type
     function GraphLogin: Boolean;
     procedure SaveClick(Sender: TObject);
     procedure TestClick(Sender: TObject);
-    procedure CloseClick(Sender: TObject);
     function Collect(out C: TMailCfg; out A: TAlertCfg): Boolean;
   public
-    constructor CreateDlg(AOwner: TComponent);
+    constructor CreateDlg(AOwner: TComponent; AParent: TWinControl);
   end;
 
-constructor TMailForm.CreateDlg(AOwner: TComponent);
+constructor TMailForm.CreateDlg(AOwner: TComponent; AParent: TWinControl);
 var
-  hd: TTfaHeader;
   c: TMailCfg;
   a: TAlertCfg;
   x0, x1, cw, y0, y, y1, i: Integer;
@@ -108,25 +109,25 @@ var
   end;
 
 begin
-  inherited CreateNew(AOwner, 1);
-  Caption := _('Email & cảnh báo') + ' – ' + AppName;
-  BorderStyle := bsDialog;
-  Position := poOwnerFormCenter;
-  Font.Name := UIFontBody;
-  Font.Size := FS(9);
+  inherited Create(AOwner);
+  Parent := AParent;
+  Align := alClient;
+  BorderStyle := bsNone;
   Color := clWhite;
+  HorzScrollBar.Visible := False;
+  VertScrollBar.Tracking := True;
   x0 := S(20);
   cw := S(400);
   x1 := x0 + cw + S(32);
-  ClientWidth := x1 + cw + S(20);
-  hd := TTfaHeader.Create(Self);
-  hd.Parent := Self;
-  hd.Align := alTop;
-  hd.SubTitle := _('Email & cảnh báo theo ngưỡng') + ' · ' + ProTag;
   c := LoadMailCfg;
   a := LoadAlertCfg;
   FHadPass := c.Pass <> '';
-  y0 := hd.Height + S(12);
+  y0 := S(12);
+  l := Lbl(_('Email & cảnh báo theo ngưỡng') + ' · ' + ProTag, x0, y0, x1 + cw - x0);
+  l.Font.Style := [fsBold];
+  l.Font.Size := FS(11);
+  l.Height := S(26);
+  Inc(y0, S(34));
 
   // ---- cột trái: máy chủ gửi thư ----
   y := y0;
@@ -211,23 +212,25 @@ begin
   EdQuotaWarn := Num(_('báo trước khi chạm (%)'), a.QuotaWarnPct, x1 + S(24), S(170), y);
   Inc(y, S(58));
   ChkRansom := Ck(_('Dấu hiệu mã độc tống tiền (đánh dấu KHẨN)'), a.RansomOn, x1, cw, y);
-  l := Lbl(_('Gửi email khi nào: chọn ở từng lịch (Xuất báo cáo › Lịch quét & gửi báo cáo; bản máy chủ: từng công việc).'), x1, y, cw, True);
-  l.Height := S(56);
-  Inc(y, S(60));
+  Inc(y, S(6));
+  Sec(_('Chống làm phiền'), x1, cw, y);
+  EdRepeat := Num(_('cảnh báo chưa xử lý: nhắc lại sau (ngày)'), a.RepeatDays, x1, S(280), y);
+  Inc(y, S(56));
+  l := Lbl(_('Cùng một cảnh báo chỉ báo khi mới xuất hiện, khi nặng hơn hoặc tới hạn nhắc lại; cảnh báo đã hết được ghi "đã hết" trong thư sau.'), x1, y, cw, True);
+  l.Height := S(40);
+  Inc(y, S(44));
+  EdUrgent := Ed(_('Cảnh báo KHẨN gửi thêm tới (ngăn cách ;)'), a.UrgentTo, x1, cw, y, 'giamdoc@congty.vn');
+  ChkFail := Ck(_('Báo khi lịch chạy lỗi / không mở được nguồn'), a.NotifyFail, x1, cw, y);
+  ChkLate := Ck(_('Báo khi một lịch không chạy đúng hẹn (máy tắt, đổi mật khẩu…)'), a.NotifyLate, x1, cw, y);
+  l := Lbl(_('Gửi email khi nào: chọn ở từng lịch (Cài đặt › Lịch & tác vụ; bản máy chủ: từng công việc).'), x1, y, cw, True);
+  l.Height := S(40);
+  Inc(y, S(44));
   y := Max(y, y1);
 
   LblMsg := Lbl('', x0, y, ClientWidth - 2 * x0, True);
   LblMsg.Height := S(36);
   Inc(y, S(40));
-  b := TTfaButton.Create(Self);
-  b.Parent := Self;
-  b.Kind := bkLight;
-  b.Caption := _('Đóng');
-  b.FitWidth;
-  b.Width := Max(b.Width, S(100));
-  b.SetBounds(ClientWidth - x0 - b.Width, y, b.Width, S(34));
-  b.OnClick := @CloseClick;
-  i := b.Left;
+  i := x1 + cw;
   b := TTfaButton.Create(Self);
   b.Parent := Self;
   b.Kind := bkPrimary;
@@ -244,7 +247,13 @@ begin
   b.FitWidth;
   b.SetBounds(x0, y, b.Width, S(34));
   b.OnClick := @TestClick;
-  ClientHeight := y + S(34) + S(16);
+  // khoảng trống cuối để cuộn hết
+  with TLabel.Create(Self) do
+  begin
+    Parent := Self;
+    Caption := '';
+    SetBounds(x0, y + S(50), S(10), S(10));
+  end;
 end;
 
 procedure TMailForm.PresetChange(Sender: TObject);
@@ -297,6 +306,10 @@ begin
   A.Quotas := StringReplace(StringReplace(Trim(MmQuotas.Text), #13, '', [rfReplaceAll]), #10, '; ', [rfReplaceAll]);
   A.QuotaWarnPct := EnsureRange(StrToIntDef(EdQuotaWarn.Text, 90), 1, 100);
   A.RansomOn := ChkRansom.Checked;
+  A.RepeatDays := EnsureRange(StrToIntDef(EdRepeat.Text, 7), 0, 365);
+  A.UrgentTo := Trim(EdUrgent.Text);
+  A.NotifyFail := ChkFail.Checked;
+  A.NotifyLate := ChkLate.Checked;
   ParseQuotas(A.Quotas, bad);
   Result := bad = '';
   if not Result then
@@ -425,21 +438,219 @@ begin
   end;
 end;
 
-procedure TMailForm.CloseClick(Sender: TObject);
-begin
-  Close;
-end;
-
 procedure ShowMailSettings(AOwner: TComponent);
 var
-  f: TMailForm;
+  f: TForm;
 begin
-  f := TMailForm.CreateDlg(AOwner);
+  f := TForm.CreateNew(AOwner, 1);
   try
+    f.Caption := _('Email & cảnh báo') + ' – ' + AppName;
+    f.Position := poOwnerFormCenter;
+    f.Font.Name := UIFontBody;
+    f.Font.Size := FS(9);
+    f.Color := clWhite;
+    f.ClientWidth := S(900);
+    f.ClientHeight := Min(S(760), Screen.WorkAreaHeight * 85 div 100 - S(40));
+    TMailForm.CreateDlg(f, f);
     f.ShowModal;
   finally
     f.Free;
   end;
+end;
+
+function CreateMailPane(AOwner: TComponent; AParent: TWinControl): TWinControl;
+begin
+  Result := TMailForm.CreateDlg(AOwner, AParent);
+end;
+
+
+{ ================= Người nhận theo nhóm dữ liệu ================= }
+
+type
+  TUnitMailPane = class(TScrollBox)
+  private
+    Grid: TStringGrid;
+    LblMsg: TLabel;
+    procedure SaveClick(Sender: TObject);
+    procedure AddClick(Sender: TObject);
+    procedure DelClick(Sender: TObject);
+    procedure TestClick(Sender: TObject);
+  public
+    constructor CreatePane(AOwner: TComponent; AParent: TWinControl; Units: TStrings);
+  end;
+
+constructor TUnitMailPane.CreatePane(AOwner: TComponent; AParent: TWinControl; Units: TStrings);
+var
+  x0, w, y, i, r: Integer;
+  l: TLabel;
+  b: TTfaButton;
+  rc: TStringList;
+
+  function Lbl(const Cap: string; AY, AH: Integer; Muted: Boolean): TLabel;
+  begin
+    Result := TLabel.Create(Self);
+    Result.Parent := Self;
+    Result.ShowAccelChar := False;
+    Result.AutoSize := False;
+    Result.WordWrap := True;
+    Result.Caption := Cap;
+    if Muted then
+      Result.Font.Color := ClrMuted;
+    Result.SetBounds(x0, AY, w, AH);
+  end;
+
+  function Btn(const Cap, Ic: string; X: Integer; K: TBtnKind; Ev: TNotifyEvent): TTfaButton;
+  begin
+    Result := TTfaButton.Create(Self);
+    Result.Parent := Self;
+    Result.Kind := K;
+    Result.Icon := Ic;
+    Result.Caption := Cap;
+    Result.FitWidth;
+    Result.SetBounds(X, y, Result.Width, S(34));
+    Result.OnClick := Ev;
+  end;
+
+begin
+  inherited Create(AOwner);
+  Parent := AParent;
+  Align := alClient;
+  BorderStyle := bsNone;
+  Color := clWhite;
+  HorzScrollBar.Visible := False;
+  VertScrollBar.Tracking := True;
+  x0 := S(20);
+  w := S(820);
+  y := S(12);
+  l := Lbl(_('Người nhận theo nhóm dữ liệu') + ' · ' + ProTag, y, S(26), False);
+  l.Font.Style := [fsBold];
+  l.Font.Size := FS(11);
+  Inc(y, S(34));
+  Lbl(_('Mỗi nhóm dữ liệu (phòng ban…) một danh sách người nhận. Lịch quét bật "Gửi riêng báo cáo từng nhóm dữ liệu" thì ' +
+    'mỗi người chỉ nhận báo cáo của nhóm mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. ' +
+    'Tên nhóm dữ liệu đúng như trong báo cáo (thẻ Nhóm dữ liệu).'), y, S(60), True);
+  Inc(y, S(66));
+  Grid := TStringGrid.Create(Self);
+  Grid.Parent := Self;
+  Grid.ColCount := 2;
+  Grid.FixedCols := 0;
+  Grid.FixedRows := 1;
+  Grid.RowCount := 1;
+  Grid.Options := Grid.Options + [goEditing, goColSizing, goTabs, goAlwaysShowEditor] - [goRangeSelect];
+  Grid.Cells[0, 0] := _('Nhóm dữ liệu');
+  Grid.Cells[1, 0] := _('Người nhận (ngăn cách ;)');
+  Grid.ColWidths[0] := S(260);
+  Grid.ColWidths[1] := w - S(260) - S(24);
+  Grid.DefaultRowHeight := S(28);
+  rc := LoadUnitRecipients;
+  try
+    for i := 0 to rc.Count - 1 do
+    begin
+      r := Grid.RowCount;
+      Grid.RowCount := r + 1;
+      Grid.Cells[0, r] := rc.Names[i];
+      Grid.Cells[1, r] := rc.ValueFromIndex[i];
+    end;
+    if Units <> nil then
+      for i := 0 to Units.Count - 1 do
+        if (Trim(Units[i]) <> '') and (rc.IndexOfName(Units[i]) < 0) then
+        begin
+          r := Grid.RowCount;
+          Grid.RowCount := r + 1;
+          Grid.Cells[0, r] := Units[i];
+        end;
+  finally
+    rc.Free;
+  end;
+  if Grid.RowCount = 1 then
+    Grid.RowCount := 2;
+  Grid.SetBounds(x0, y, w, S(320));
+  Inc(y, S(330));
+  Btn(_('Thêm dòng'), 'plus', x0, bkLight, @AddClick);
+  b := Btn(_('Xoá dòng'), 'trash-2', x0 + S(130), bkLight, @DelClick);
+  b := Btn(_('Gửi thư thử tới dòng đang chọn'), 'send', b.Left + b.Width + S(10), bkLight, @TestClick);
+  b := Btn(_('Lưu'), 'save', 0, bkPrimary, @SaveClick);
+  b.Left := x0 + w - b.Width;
+  Inc(y, S(44));
+  LblMsg := Lbl('', y, S(40), True);
+  Inc(y, S(50));
+  Lbl('', y, S(10), True);
+end;
+
+procedure TUnitMailPane.AddClick(Sender: TObject);
+begin
+  Grid.RowCount := Grid.RowCount + 1;
+  Grid.Row := Grid.RowCount - 1;
+  Grid.Col := 0;
+  Grid.SetFocus;
+end;
+
+procedure TUnitMailPane.DelClick(Sender: TObject);
+begin
+  if (Grid.Row >= 1) and (Grid.RowCount > 2) then
+    Grid.DeleteRow(Grid.Row)
+  else if Grid.Row >= 1 then
+  begin
+    Grid.Cells[0, Grid.Row] := '';
+    Grid.Cells[1, Grid.Row] := '';
+  end;
+end;
+
+procedure TUnitMailPane.SaveClick(Sender: TObject);
+var
+  l: TStringList;
+  i: Integer;
+begin
+  l := TStringList.Create;
+  try
+    for i := 1 to Grid.RowCount - 1 do
+      if (Trim(Grid.Cells[0, i]) <> '') and (Trim(Grid.Cells[1, i]) <> '') then
+        l.Add(Trim(Grid.Cells[0, i]) + '=' + Trim(Grid.Cells[1, i]));
+    SaveUnitRecipients(l);
+    LblMsg.Font.Color := ClrOk;
+    LblMsg.Caption := Format(_('Đã lưu %d nhóm dữ liệu có người nhận.'), [l.Count]);
+  finally
+    l.Free;
+  end;
+end;
+
+procedure TUnitMailPane.TestClick(Sender: TObject);
+var
+  c: TMailCfg;
+  err, nm: string;
+begin
+  if Grid.Row < 1 then
+    Exit;
+  nm := Trim(Grid.Cells[0, Grid.Row]);
+  c := LoadMailCfg;
+  c.ToList := Trim(Grid.Cells[1, Grid.Row]);
+  err := MailCfgProblem(c);
+  if err = '' then
+  begin
+    Screen.Cursor := crHourGlass;
+    try
+      if not SendMail(c, Format(_('Thư thử – báo cáo nhóm dữ liệu %s'), [nm]), Format(_('Thư thử từ %s: địa chỉ này sẽ nhận ' +
+        'báo cáo định kỳ của nhóm dữ liệu %s.'), [AppName, nm]), '', [], err) then
+        err := _('Không gửi được email: ') + err;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+  end;
+  if err = '' then
+  begin
+    LblMsg.Font.Color := ClrOk;
+    LblMsg.Caption := _('Đã gửi thư thử tới ') + c.ToList;
+  end
+  else
+  begin
+    LblMsg.Font.Color := ClrDanger;
+    LblMsg.Caption := err;
+  end;
+end;
+
+function CreateUnitMailPane(AOwner: TComponent; AParent: TWinControl; Units: TStrings): TWinControl;
+begin
+  Result := TUnitMailPane.CreatePane(AOwner, AParent, Units);
 end;
 
 { ================= Bộ nguồn quét ================= }
@@ -707,333 +918,5 @@ begin
   end;
 end;
 
-{ ================= Lịch quét & gửi báo cáo ================= }
-
-type
-  TSchedForm = class(TForm)
-  private
-    FSpec, FSet: string;
-    EdName, EdDir, EdTime, EdEvery: TEdit;
-    CbProf, CbFreq, CbDay, CbMail: TComboBox;
-    ChkPdf, ChkHtml, ChkCsv, ChkSec: TCheckBox;
-    MmCmd: TMemo;
-    LblMsg: TLabel;
-    function Cmd: string;
-    function TaskName: string;
-    procedure Changed(Sender: TObject);
-    procedure DirClick(Sender: TObject);
-    procedure SetClick(Sender: TObject);
-    procedure RemoveClick(Sender: TObject);
-    procedure CloseClick(Sender: TObject);
-    procedure GuideClick(Sender: TObject);
-  public
-    constructor CreateDlg(AOwner: TComponent; const ScanSpec, ASetName: string; Profiles: TStrings;
-      const AProfile, AOutDir: string);
-  end;
-
-constructor TSchedForm.CreateDlg(AOwner: TComponent; const ScanSpec, ASetName: string; Profiles: TStrings;
-  const AProfile, AOutDir: string);
-var
-  hd: TTfaHeader;
-  x0, w, y, i: Integer;
-  b: TTfaButton;
-  nm: string;
-
-  function Lbl(const Cap: string; X, AY, AW: Integer; Muted: Boolean = False): TLabel;
-  begin
-    Result := TLabel.Create(Self);
-    Result.Parent := Self;
-    Result.ShowAccelChar := False;
-    Result.AutoSize := False;
-    Result.WordWrap := True;
-    Result.Caption := Cap;
-    if Muted then
-      Result.Font.Color := ClrMuted;
-    Result.SetBounds(X, AY, AW, S(20));
-  end;
-
-  function Cb(X, AY, AW: Integer; const Items: array of string; Idx: Integer): TComboBox;
-  var
-    k: Integer;
-  begin
-    Result := TComboBox.Create(Self);
-    Result.Parent := Self;
-    Result.Style := csDropDownList;
-    for k := 0 to High(Items) do
-      Result.Items.Add(Items[k]);
-    Result.ItemIndex := Idx;
-    Result.SetBounds(X, AY, AW, S(28));
-    Result.OnChange := @Changed;
-  end;
-
-  function Ck(const Cap: string; X, AY, AW: Integer; V: Boolean): TCheckBox;
-  begin
-    Result := TCheckBox.Create(Self);
-    Result.Parent := Self;
-    Result.Caption := Cap;
-    Result.Checked := V;
-    Result.SetBounds(X, AY, AW, S(24));
-    Result.OnClick := @Changed;
-  end;
-
-  function Ed(X, AY, AW: Integer; const V: string): TEdit;
-  begin
-    Result := TEdit.Create(Self);
-    Result.Parent := Self;
-    Result.Text := V;
-    Result.SetBounds(X, AY, AW, S(28));
-    Result.OnChange := @Changed;
-  end;
-
-begin
-  inherited CreateNew(AOwner, 1);
-  FSpec := ScanSpec;
-  FSet := ASetName;
-  Caption := _('Lịch quét & gửi báo cáo') + ' – ' + AppName;
-  BorderStyle := bsDialog;
-  Position := poOwnerFormCenter;
-  Font.Name := UIFontBody;
-  Font.Size := FS(9);
-  Color := clWhite;
-  x0 := S(20);
-  w := S(640);
-  ClientWidth := w + 2 * x0;
-  hd := TTfaHeader.Create(Self);
-  hd.Parent := Self;
-  hd.Align := alTop;
-  hd.SubTitle := _('Lịch quét & gửi báo cáo qua email') + ' · ' + ProTag;
-  y := hd.Height + S(12);
-  if ASetName <> '' then
-    nm := ASetName
-  else
-    nm := ExtractFileName(ExcludeTrailingPathDelimiter(ScanSpec));
-  if nm = '' then
-    nm := StringReplace(ScanSpec, ':', '', [rfReplaceAll]);
-  Lbl(_('Quét: ') + IfThen(ASetName <> '', ASetName + ' – ' + StringReplace(ScanSpec, '|', ' · ', [rfReplaceAll]), ScanSpec),
-    x0, y, w, True).Height := S(36);
-  Inc(y, S(40));
-  Lbl(_('Tên lịch'), x0, y, S(300));
-  Lbl(_('Hồ sơ báo cáo'), x0 + S(320), y, S(320));
-  EdName := Ed(x0, y + S(20), S(300), nm);
-  CbProf := Cb(x0 + S(320), y + S(20), S(320), [], -1);
-  CbProf.Items.Assign(Profiles);
-  CbProf.ItemIndex := Max(0, CbProf.Items.IndexOf(AProfile));
-  Inc(y, S(56));
-  Lbl(_('Chạy'), x0, y, S(200));
-  CbFreq := Cb(x0, y + S(20), S(200), [_('Hằng ngày'), _('Hằng tuần'), _('Mỗi vài giờ')], 1);
-  Lbl(_('Giờ'), x0 + S(220), y, S(100));
-  EdTime := Ed(x0 + S(220), y + S(20), S(100), '07:00');
-  Lbl(_('Thứ (hằng tuần)'), x0 + S(340), y, S(150));
-  CbDay := Cb(x0 + S(340), y + S(20), S(150), [_('Thứ Hai'), _('Thứ Ba'), _('Thứ Tư'), _('Thứ Năm'), _('Thứ Sáu'),
-    _('Thứ Bảy'), _('Chủ Nhật')], 0);
-  Lbl(_('Cách (giờ)'), x0 + S(510), y, S(130));
-  EdEvery := Ed(x0 + S(510), y + S(20), S(130), '6');
-  EdEvery.NumbersOnly := True;
-  Inc(y, S(56));
-  Lbl(_('Lưu báo cáo vào thư mục'), x0, y, w);
-  EdDir := Ed(x0, y + S(20), w - S(110), AOutDir);
-  b := TTfaButton.Create(Self);
-  b.Parent := Self;
-  b.Kind := bkLight;
-  b.Icon := 'folder-open';
-  b.Caption := _('Chọn…');
-  b.SetBounds(x0 + w - S(100), y + S(18), S(100), S(32));
-  b.OnClick := @DirClick;
-  Inc(y, S(56));
-  ChkPdf := Ck('PDF', x0, y, S(90), True);
-  ChkHtml := Ck('HTML', x0 + S(100), y, S(90), False);
-  ChkCsv := Ck('CSV', x0 + S(200), y, S(90), False);
-  ChkSec := Ck(_('kèm báo cáo Bảo mật'), x0 + S(300), y, S(300), False);
-  Inc(y, S(32));
-  Lbl(_('Gửi email sau khi quét'), x0, y, S(300));
-  CbMail := Cb(x0, y + S(20), S(300), [MailModeName(mmAlways), MailModeName(mmAlert), MailModeName(mmNever)], 0);
-  Lbl(_('Máy chủ SMTP, người nhận, ngưỡng: Cài đặt › Email & cảnh báo.'), x0 + S(320), y + S(22), w - S(320), True).Height := S(36);
-  Inc(y, S(60));
-  Lbl(_('Lệnh sẽ chạy (bản dòng lệnh – dùng được cho Task Scheduler / cron trên máy khác):'), x0, y, w - S(170), True);
-  with Lbl(_('Hướng dẫn dòng lệnh'), x0 + w - S(170), y, S(170)) do
-  begin
-    Alignment := taRightJustify;
-    Font.Color := ClrPrimary;
-    Font.Style := [fsUnderline];
-    Cursor := crHandPoint;
-    OnClick := @GuideClick;
-  end;
-  Inc(y, S(20));
-  MmCmd := TMemo.Create(Self);
-  MmCmd.Parent := Self;
-  MmCmd.ReadOnly := True;
-  MmCmd.WordWrap := True;
-  MmCmd.ScrollBars := ssAutoVertical;
-  {$IFDEF WINDOWS}MmCmd.Font.Name := 'Consolas';{$ELSE}MmCmd.Font.Name := 'Monospace';{$ENDIF}
-  MmCmd.SetBounds(x0, y, w, S(72));
-  Inc(y, S(78));
-  LblMsg := Lbl('', x0, y, w, True);
-  LblMsg.Height := S(36);
-  Inc(y, S(40));
-  b := TTfaButton.Create(Self);
-  b.Parent := Self;
-  b.Kind := bkLight;
-  b.Caption := _('Đóng');
-  b.SetBounds(ClientWidth - x0 - S(100), y, S(100), S(34));
-  b.OnClick := @CloseClick;
-  i := b.Left;
-  b := TTfaButton.Create(Self);
-  b.Parent := Self;
-  b.Kind := bkPrimary;
-  b.Icon := 'calendar-clock';
-  b.Caption := _('Đặt lịch');
-  b.FitWidth;
-  b.SetBounds(i - S(10) - b.Width, y, b.Width, S(34));
-  b.OnClick := @SetClick;
-  b := TTfaButton.Create(Self);
-  b.Parent := Self;
-  b.Kind := bkLight;
-  b.Icon := 'trash-2';
-  b.Caption := _('Gỡ lịch');
-  b.FitWidth;
-  b.SetBounds(x0, y, b.Width, S(34));
-  b.OnClick := @RemoveClick;
-  ClientHeight := y + S(34) + S(16);
-  Changed(nil);
-end;
-
-function TSchedForm.TaskName: string;
-begin
-  Result := 'tFolderAudit\' + _('Quét') + ' - ' + StringReplace(Trim(EdName.Text), '\', '-', [rfReplaceAll]);
-end;
-
-function TSchedForm.Cmd: string;
-var
-  base: string;
-  ss: TSourceSet;
-begin
-  Result := '"' + CliExe + '" --lang ' + CurLang;
-  if (FSet <> '') and LoadSourceSet(FSet, ss) and SameText(JoinSources(ss.Paths), FSpec) then
-    Result := Result + ' --sources "' + FSet + '"'
-  else
-  begin
-    Result := Result + ' --scan "' + FSpec + '"';
-    if FSet <> '' then
-      Result := Result + ' --set-name "' + FSet + '"';
-  end;
-  if CbProf.ItemIndex >= 0 then
-    Result := Result + ' --profile "' + CbProf.Text + '"';
-  base := IncludeTrailingPathDelimiter(Trim(EdDir.Text)) + '{name}_{date}';
-  if ChkPdf.Checked then
-    Result := Result + ' --pdf "' + base + '.pdf"';
-  if ChkHtml.Checked then
-    Result := Result + ' --html "' + base + '.html"';
-  if ChkCsv.Checked then
-    Result := Result + ' --csv "' + base + '.csv"';
-  if ChkSec.Checked then
-    Result := Result + ' --sec-html "' + base + '_baomat.html"';
-  case CbMail.ItemIndex of
-    0: Result := Result + ' --mail always';
-    1: Result := Result + ' --mail alert';
-  else
-    Result := Result + ' --alerts';
-  end;
-end;
-
-procedure TSchedForm.Changed(Sender: TObject);
-begin
-  if MmCmd = nil then
-    Exit;
-  CbDay.Enabled := CbFreq.ItemIndex = 1;
-  EdEvery.Enabled := CbFreq.ItemIndex = 2;
-  MmCmd.Text := Cmd;
-end;
-
-procedure TSchedForm.DirClick(Sender: TObject);
-var
-  d: TSelectDirectoryDialog;
-begin
-  d := TSelectDirectoryDialog.Create(Self);
-  try
-    d.Title := _('Lưu báo cáo vào thư mục');
-    if DirectoryExists(EdDir.Text) then
-      d.InitialDir := EdDir.Text;
-    if d.Execute then
-      EdDir.Text := d.FileName;
-  finally
-    d.Free;
-  end;
-end;
-
-procedure TSchedForm.SetClick(Sender: TObject);
-var
-  err: string;
-  freq, day: Integer;
-begin
-  if not ProAllowed(pfEmail) then
-  begin
-    LblMsg.Font.Color := ClrDanger;
-    LblMsg.Caption := ProLockedMsg(pfEmail);
-    Exit;
-  end;
-  if (Trim(EdName.Text) = '') or (Trim(EdDir.Text) = '') then
-  begin
-    LblMsg.Font.Color := ClrDanger;
-    LblMsg.Caption := _('Cần tên lịch và thư mục lưu báo cáo.');
-    Exit;
-  end;
-  if not (ChkPdf.Checked or ChkHtml.Checked or ChkCsv.Checked) then
-    ChkPdf.Checked := True;
-  ForceDirectories(Trim(EdDir.Text));
-  freq := CbFreq.ItemIndex + 1;
-  if freq = 3 then
-    day := EnsureRange(StrToIntDef(EdEvery.Text, 6), 1, 23)
-  else
-    day := CbDay.ItemIndex + 1;
-  if ScheduleTask(TaskName, Cmd, freq, day, Trim(EdTime.Text), err) then
-  begin
-    LblMsg.Font.Color := ClrOk;
-    LblMsg.Caption := _('Đã đặt lịch trong Task Scheduler: ') + TaskName;
-  end
-  else
-  begin
-    {$IFDEF WINDOWS}LblMsg.Font.Color := ClrDanger;{$ELSE}LblMsg.Font.Color := ClrMuted;{$ENDIF}
-    LblMsg.Caption := err;
-  end;
-end;
-
-procedure TSchedForm.RemoveClick(Sender: TObject);
-var
-  err: string;
-begin
-  if ScheduleTask(TaskName, '', 0, 0, '', err) then
-  begin
-    LblMsg.Font.Color := ClrMuted;
-    LblMsg.Caption := _('Đã gỡ lịch ') + TaskName;
-  end
-  else
-  begin
-    LblMsg.Font.Color := ClrDanger;
-    LblMsg.Caption := err;
-  end;
-end;
-
-procedure TSchedForm.GuideClick(Sender: TObject);
-begin
-  ShowGuide(gkCli);
-end;
-
-procedure TSchedForm.CloseClick(Sender: TObject);
-begin
-  Close;
-end;
-
-procedure ShowScanSchedule(AOwner: TComponent; const ScanSpec, SetName: string; Profiles: TStrings;
-  const AProfile, AOutDir: string);
-var
-  f: TSchedForm;
-begin
-  f := TSchedForm.CreateDlg(AOwner, ScanSpec, SetName, Profiles, AProfile, AOutDir);
-  try
-    f.ShowModal;
-  finally
-    f.Free;
-  end;
-end;
 
 end.

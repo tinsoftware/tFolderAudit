@@ -15,7 +15,10 @@ const
   SnapExt = '.tfs';
   SnapDepth = 3;         // lưu thư mục tới cấp 3
   SnapMaxDirs = 20000;
-  SnapKeep = 60;         // giữ tối đa 60 lần quét gần nhất cho mỗi thư mục
+  SnapKeepDefault = 60;  // mặc định giữ 60 lần quét gần nhất cho mỗi thư mục (Cài đặt › Quét › Lịch sử quét)
+
+var
+  SnapKeep: Integer = SnapKeepDefault;   // đặt từ cài đặt hist.keep (giao diện & dòng lệnh)
 
 type
   TSnapshot = class

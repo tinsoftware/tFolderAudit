@@ -131,7 +131,7 @@ procedure SetOrgAutoStart(On: Boolean);
 
 implementation
 
-uses
+uses tfa_jobs, tfa_jobsform,
   Math, StrUtils, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n, tfa_copy, tfa_report
   {$IFDEF WINDOWS}, Registry{$ENDIF};
 
@@ -1244,6 +1244,13 @@ begin
     Exit;
   end;
   nm := SetNameAt(LbSets, LbSets.ItemIndex);
+  // lịch dùng chung: Cài đặt › Lịch & tác vụ; lưu xong gỡ tác vụ kiểu cũ (nếu có)
+  if Assigned(JobScheduleHook) then
+  begin
+    if JobScheduleHook(jkOrganize, nm) and TaskScheduled(OrgSetTaskName(nm)) then
+      ScheduleTask(OrgSetTaskName(nm), '', 0, 0, '', err);
+    Exit;
+  end;
   sched := TaskScheduled(OrgSetTaskName(nm));
   f := TForm.CreateNew(nil);
   try
