@@ -752,6 +752,9 @@ jobs:
       - name: Cài Free Pascal & công cụ ACL
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fpc acl attr
 
+      - name: Bản web (web/) – kiểm thử Worker + lõi phân tích
+        run: cd web && node --test test/*.test.js
+
       - name: Hướng dẫn (dòng lệnh, sử dụng) nhúng trong app khớp tài liệu
         run: python3 scripts/gen_cliguide.py && git diff --exit-code src/tfa_cliguide.inc src/tfa_userguide.inc   # sửa docs/*.md hướng dẫn thì chạy lại script
 

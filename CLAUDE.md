@@ -17,11 +17,7 @@
 - Kết hợp các skill thương hiệu tinsoftware để có **bản sắc riêng**: chữ **t** đỏ `#F87171` (nền sáng) / vàng `#FDE047`
   (nền tối) + phần còn lại xanh `#3d9bff`; phông Chakra Petch (tiêu đề, số) + Exo 2 (nội dung); biểu tượng Lucide;
   nút chính viết HOA; nhà phát triển "tinsoftware" (https://tinsoftware.net · tinsoftware89@gmail.com).
-- Tên miền ngắn **`F.tinsoftware.net`** → **bản web** tFolderAudit = tool tBox *Phân tích dung lượng thư mục* (`tbox.tinsoftware.net/khac/phan-tich-dung-luong`, chuyển hướng 301 – `SHORT_PAGES` bên tVietCalendar; quy tắc bản web tKit như tVideoAuto: link ngắn → bản web, bản web có nút *Tải bản máy tính* → trang giới thiệu). Trong app máy tính luôn dùng link đầy đủ trang giới thiệu `https://tinsoftware.net/app/tfolderaudit`. In ấn, video viết HOA chữ đầu: `F.tinsoftware.net`.
-- **Bản web** (repo tVietCalendar – `src/core/dirscan.ts`, `src/app/pages/dungluong.ts`): chỉ quét được tên, cỡ, ngày sửa (dung lượng, treemap, file lớn, loại / tuổi, tìm file, file trùng SHA-256, so sánh lần quét, CSV / báo cáo); phân quyền, chủ sở hữu, AD, chia sẻ, quét theo lịch, email → chỉ bản cài. Tính năng mới của bản cài mà web làm được thì cân nhắc thêm vào bản web (giữ cùng cách trình bày báo cáo).
-
-## Sản phẩm
-
+- Tên miền ngắn **`F.tinsoftware.net`** → trang giới thiệu tinsoftware.net/app/tfolderaudit (`SHORT_PAGES` bên tVietCalendar). Theo quy tắc bản web tKit (như tVideoAuto – TS-SKILL): **bản web chạy thật (công khai) rồi** mới chuyển `f.` sang `SHORT_DOMAINS` → `tfolderaudit.tinsoftware.net` (giữ đường dẫn) + sửa `tests/postscms.test.ts` bên tVietCalendar; trang giới thiệu vẫn là `/app/tfolderaudit`. Trong app máy tính luôn dùng link đầy đủ trang giới thiệu. In ấn, video viết HOA chữ đầu: `F.tinsoftware.net`.
 - Tool desktop **portable** cho IT hệ thống: Windows 7 / Server 2008 R2 trở lên (kể cả Server Core qua dòng lệnh), Mac sau.
   Lazarus / Free Pascal, một file exe, không runtime.
 - **GĐ1 – Dung lượng** (đã làm): quét đa luồng (SeBackupPrivilege khi chạy Admin), cây kiểu TreeSize, xoá (Thùng rác /
@@ -142,3 +138,23 @@
   (lần mở sau tự xoá), chép file mới. Tự kiểm tra: tải ở nền (`TInstallThread`), chờ hết quét (`UpdTimerTick`),
   đếm ngược 10 giây (`ShowRestartCountdown`) rồi `RestartApp`. `TFA_NO_UPDATE=1` hoặc `TFA_DEMO` tắt tự kiểm tra.
 - **Giai đoạn 7 (mở rộng, Pro thử nghiệm)**: quyết định & thứ tự làm ở `docs/gd7-mo-rong.md`. Pro: `src/tfa_pro.pas` (`ProAllowed`, nhãn *PRO · thử nghiệm*). Thẻ con: `src/tfa_subnav.pas` (Phân loại file, Tìm file, Công cụ – dọc); mở thẻ bằng `ShowPage`, kiểm tra bằng `IsShown`, thẻ đang xem `CurPage` / `CurPageCaption` (tfa_main).
+
+## Bản web (`web/`)
+
+Cùng khuôn bản web tVideoAuto (`web/` bên repo tVideoAuto): Cloudflare Worker **`tfolderaudit`**, tên miền `tfolderaudit.tinsoftware.net`, JS thuần,
+không bước build.
+
+- `web/src/worker.js` (định tuyến: `/` vi · `/en` en dựng sẵn, `/api/v1/status`, `/privacy` `/terms` → trang của tinsoftware.net; file chính chỉ
+  `export default` – hằng số để ở `page.js`), `page.js` (chữ trang + chữ app trong `T[lang].app`, truyền cho trình duyệt qua
+  `<script type="application/json" id="cfg">`; `PUBLIC = false` → noindex + `robots.txt` chặn tới khi ra mắt), `icons.js` → `public/icons.js` (Lucide).
+- **Quét chạy hết trên trình duyệt** – Worker không nhận file / tên file: `public/app.js` (chọn thư mục bằng File System Access API, trình duyệt
+  khác `<input webkitdirectory>`; tổng quan, cây thư mục, bản đồ dung lượng, 200 file lớn, loại & tuổi, tìm file, file trùng SHA-256 – file
+  > 512 MB so 16 đoạn mẫu, so sánh lần quét – tóm tắt thư mục tới 4 cấp lưu `localStorage` `tfa-web.snaps` 20 lần, CSV, báo cáo in / PDF),
+  `public/dirscan.js` (lõi thuần, dùng chung kiểm thử), `app.css`, `theme.js` (sáng / tối `tfa-theme`). CSP `script-src 'self'`.
+- Chưa có Pro / đăng nhập ở bản web (mọi tính năng miễn phí, chưa công khai). Phần trình duyệt không đọc được (phân quyền, chủ sở hữu, AD, chia
+  sẻ, quét theo lịch, email…) ghi ở khối *Cần nhiều hơn? Dùng bản máy tính* + nút **TẢI BẢN MÁY TÍNH** → `/app/tfolderaudit`.
+- Triển khai: Cloudflare Workers Builds nối repo, thư mục gốc `web/`, lệnh `npx wrangler deploy` – đẩy lên main là tự lên (cần tạo Worker
+  `tfolderaudit` + nối repo một lần). Chạy thử: `cd web && npx wrangler dev`.
+- Kiểm thử: `cd web && node --test test/*.test.js`; CI chạy ở job Linux.
+- **Ra mắt:** `PUBLIC = true` + bỏ `Disallow` trong `public/robots.txt`; chuyển link ngắn `f.` (mục trên); tinsoftware.net `data/site.json` thêm nền
+  tảng Web + link bản web.

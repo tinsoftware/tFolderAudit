@@ -1,0 +1,49 @@
+/* tFolderAudit web – cùng bộ màu, khung trang với tVideoAuto web (web/src/page.js bên tVideoAuto) */
+:root{--c:#2563eb;--btn:#2563eb;--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--muted:#5b6474;--line:#dfe5ee;--soft:#eef2f7;--ok:#3E8C66;--warn:#b45309;--err:#c81e1e;--t:#F87171;--brand:#3d9bff;--pro:#D4AF37;color-scheme:light}
+:root[data-theme=dark]{--c:#60a5fa;--btn:#2563eb;--bg:#0b1220;--card:#121a2b;--ink:#e6ecf5;--muted:#9aa6b8;--line:#243049;--soft:#1a2438;--ok:#5fbf8f;--warn:#f59e0b;--err:#f87171;--t:#FDE047;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Exo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.brand,.btn{font-family:"Chakra Petch","Exo 2",system-ui,sans-serif}a{color:var(--c)}
+.ic{width:18px;height:18px;flex:none;vertical-align:-3px}
+header{display:flex;align-items:center;gap:10px;max-width:1080px;margin:0 auto;padding:14px 16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:22px;line-height:1}
+.brand img{width:38px;height:38px}.brand b{color:var(--t)}.brand i{font-style:normal;color:var(--brand)}.brand small{display:block;font:500 12px "Exo 2",sans-serif;color:var(--muted);margin-top:3px}
+.eco-ics{display:flex;gap:6px;margin-left:auto}.eco-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer;padding:0}.eco-ic:hover{border-color:var(--c)}
+main{max-width:1080px;margin:0 auto;padding:8px 16px 32px}
+h1{font-size:30px;margin:18px 0 6px}.lead{color:var(--muted);margin:0 0 18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:700;font-size:15px;letter-spacing:.3px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--btn);border-color:var(--btn);color:#fff}.btn.pri:hover{filter:brightness(1.08)}.btn:disabled{opacity:.6;cursor:wait}
+.btn.sm{padding:7px 12px;font-size:14px;font-weight:600}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.note,.muted{color:var(--muted)}.note{font-size:13px}.small{font-size:13px;margin:6px 0}
+.rights{color:var(--muted);font-size:13px;margin:18px 2px 0;display:flex;gap:8px}
+.desk{margin-top:22px}.desk h2{font-size:19px;margin:0 0 8px;display:flex;gap:8px;align-items:center}.desk ul{margin:0 0 14px;padding-left:20px;color:var(--muted)}
+footer{max-width:1080px;margin:0 auto;padding:16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px;text-align:center}footer a{color:var(--muted)}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+/* app */
+.prog{display:flex;align-items:center;gap:12px;margin-top:12px}.prog>div{flex:1;min-width:0}.prog small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.prog .ic{width:26px;height:26px;color:var(--c)}
+.empty{text-align:center;padding:18px 8px 6px;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 12px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:7px 14px;font:600 14px "Exo 2",sans-serif;cursor:pointer}
+.tabs button.on{background:var(--btn);border-color:var(--btn);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.stats>div{background:var(--soft);border-radius:10px;padding:8px 10px;min-width:0}.stats small{display:block;color:var(--muted);font-size:12px}.stats b{font-size:17px;overflow-wrap:anywhere}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}.card h3{font-size:16px;margin:0 0 10px}
+.bars{display:grid;gap:7px}.bar{display:grid;grid-template-columns:minmax(100px,1.3fr) 2fr auto 54px;align-items:center;gap:10px;font-size:15px}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .n small{margin-left:6px;color:var(--muted)}.bar .p{color:var(--muted);text-align:right;font-size:13px}
+.bt{display:block;height:10px;background:var(--soft);border-radius:99px;overflow:hidden}.bt i{display:block;height:100%;background:var(--c);border-radius:99px}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600;white-space:nowrap}
+td.r,th.r{text-align:right;white-space:nowrap}.dt{white-space:nowrap;color:var(--muted);font-size:13px}.fp{word-break:break-all}
+tr.has{cursor:pointer}tr.has:hover td{background:var(--soft)}.tg{display:inline-block;width:14px;color:var(--muted)}
+td.nm{white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}td.nm .ic{width:16px;height:16px;color:var(--warn);margin-right:4px}
+.pc{white-space:nowrap;font-size:13px}.pc .bt{display:inline-block;width:56px;height:7px;margin-right:6px;vertical-align:middle}
+tr.own td{color:var(--muted)}
+.crumb{margin-bottom:8px;font-size:14px}.crumb button{border:0;background:none;color:var(--c);cursor:pointer;font:inherit;padding:0;text-decoration:underline}
+.map{width:100%;height:auto;display:block;border-radius:12px;background:var(--soft)}.map text{fill:#fff;font:600 24px "Exo 2",sans-serif;pointer-events:none}.map text.s{font-size:19px;font-weight:400}
+.map .go{cursor:pointer}.map .go:hover rect{opacity:.85}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-items:end}.form label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.form input,.form select,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.form .full{grid-column:1/-1}
+details.dg{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}details.dg summary{cursor:pointer}details.dg ul{margin:6px 0;padding-left:18px;font-size:14px}
+.up{color:var(--err)}.down{color:var(--ok)}
+@media (max-width:560px){h1{font-size:24px}.brand{font-size:19px}.bar{grid-template-columns:1fr auto}.bar .bt{grid-column:1/-1;order:3}.bar .p{display:none}.desk h2{font-size:17px}}
