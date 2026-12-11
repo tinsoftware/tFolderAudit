@@ -152,7 +152,7 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
 - **Quản trị** = tVietCalendar › Quản trị › **tFolderAudit › Thiết lập** (`cfg.sites.tfa`): SEO (tiêu đề, mô tả, từ khoá – chỉ trang tiếng Việt;
   ảnh chia sẻ), index (noindex, Disallow), sơ đồ trang (bỏ / thêm), ads.txt (trống = ads.txt chung tinsoftware.net), **mã chèn** head / đầu body /
   cuối body (AdSense, Analytics…), **khu vực chèn** top (dưới phần giới thiệu) · mid (giữa ô quét và khối bản máy tính) · foot (trước chân trang).
-  Worker đọc `GET https://tvietcalendar.tinsoftware.net/api/sitebasic?s=tfa` (nhớ đệm 60 giây; lỗi mạng → bản đang có / mặc định = cho index).
+  Worker đọc `GET https://tvietcalendar.tinsoftware.net/api/site?id=tfa` (nhớ đệm 60 giây; lỗi mạng → bản đang có / mặc định = cho index).
   Có mã chèn → CSP thêm `'unsafe-inline'` + đúng host trong mã (AdSense thêm host phụ – `cspFor`), không có thì `script-src 'self'`.
 - **Quét chạy hết trên trình duyệt** – Worker không nhận file / tên file: `public/app.js` (chọn thư mục bằng File System Access API, trình duyệt
   khác `<input webkitdirectory>`; tổng quan, cây thư mục, bản đồ dung lượng, 200 file lớn, loại & tuổi, tìm file, file trùng SHA-256 – file

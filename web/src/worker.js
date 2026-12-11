@@ -1,7 +1,7 @@
 // tFolderAudit web – Cloudflare Worker (tfolderaudit.tinsoftware.net). Trang vi "/" · en "/en" dựng sẵn; việc quét chạy hết trên
 // trình duyệt (public/app.js + public/dirscan.js) – Worker không nhận file hay tên file.
 // Cấu hình quản trị: tVietCalendar › Quản trị › tFolderAudit › Thiết lập (SEO, index, ads.txt, mã chèn, khu vực chèn) – đọc
-// GET https://tvietcalendar.tinsoftware.net/api/sitebasic?s=tfa (nhớ đệm 60 giây; lỗi mạng → bản đang có / mặc định).
+// GET https://tvietcalendar.tinsoftware.net/api/site?id=tfa (dùng chung với bản web tVideoAuto ?id=tva) (nhớ đệm 60 giây; lỗi mạng → bản đang có / mặc định).
 // Đường dẫn: / · /en · /robots.txt · /sitemap.xml · /ads.txt · /llms.txt · /api/v1/status · /privacy /terms → tinsoftware.net.
 // File chính chỉ export default (Workers không cho xuất hằng số) – hằng số ở page.js.
 import { renderPage, robotsTxt, sitemapXml, llmsTxt, cspFor, INTRO_URL, VERSION } from './page.js';
@@ -12,7 +12,7 @@ const SEC = {
   'X-Frame-Options': 'DENY',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
-const BASIC_URL = 'https://tvietcalendar.tinsoftware.net/api/sitebasic?s=tfa';
+const BASIC_URL = 'https://tvietcalendar.tinsoftware.net/api/site?id=tfa';
 const TTL = 60_000;
 let cache = { at: 0, v: null };
 

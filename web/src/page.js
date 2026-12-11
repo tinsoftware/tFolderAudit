@@ -178,7 +178,7 @@ function ldJson(t, lang, canon, img) {
 }
 
 /**
- * Trang chính. `basic` = Quản trị › tFolderAudit › Thiết lập (cfg.sites.tfa – GET /api/sitebasic?s=tfa bên tVietCalendar):
+ * Trang chính. `basic` = Quản trị › tFolderAudit › Thiết lập (cfg.sites.tfa – GET /api/site?id=tfa bên tVietCalendar):
  * seoTitle / seoDesc (chỉ trang tiếng Việt), keywords, ogImage, noindex, headCode / bodyCode / footCode.
  * `zones` = khu vực chèn đã dựng { top, mid, foot, css, js } – top: dưới phần giới thiệu · mid: giữa ô quét và khối bản máy tính · foot: trước chân trang.
  */
