@@ -142,19 +142,24 @@
 ## Bản web (`web/`)
 
 Cùng khuôn bản web tVideoAuto (`web/` bên repo tVideoAuto): Cloudflare Worker **`tfolderaudit`**, tên miền `tfolderaudit.tinsoftware.net`, JS thuần,
-không bước build.
+không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có dòng **Web** (mục Nền tảng) trỏ về đây.
 
-- `web/src/worker.js` (định tuyến: `/` vi · `/en` en dựng sẵn, `/api/v1/status`, `/privacy` `/terms` → trang của tinsoftware.net; file chính chỉ
-  `export default` – hằng số để ở `page.js`), `page.js` (chữ trang + chữ app trong `T[lang].app`, truyền cho trình duyệt qua
-  `<script type="application/json" id="cfg">`; `PUBLIC = false` → noindex + `robots.txt` chặn tới khi ra mắt), `icons.js` → `public/icons.js` (Lucide).
+- `web/src/worker.js` (định tuyến: `/` vi · `/en` en dựng sẵn, `/robots.txt`, `/sitemap.xml` (vi + en, hreflang), `/ads.txt`, `/llms.txt`,
+  `/api/v1/status`, `/privacy` `/terms` → trang tinsoftware.net; file chính chỉ `export default` – Workers không cho xuất hằng số, hằng số để
+  ở `page.js`), `page.js` (chữ trang + **Hỏi đáp** `T[lang].faq` + chữ app `T[lang].app` truyền qua `<script type="application/json" id="cfg">`;
+  SEO: title / description / keywords, og (ảnh `public/og-vi.jpg`, `og-en.jpg` 1200×630), canonical + hreflang, JSON-LD WebApplication + FAQPage +
+  BreadcrumbList), `icons.js` → `public/icons.js` (Lucide).
+- **Quản trị** = tVietCalendar › Quản trị › **tFolderAudit › Thiết lập** (`cfg.sites.tfa`): SEO (tiêu đề, mô tả, từ khoá – chỉ trang tiếng Việt;
+  ảnh chia sẻ), index (noindex, Disallow), sơ đồ trang (bỏ / thêm), ads.txt (trống = ads.txt chung tinsoftware.net), **mã chèn** head / đầu body /
+  cuối body (AdSense, Analytics…), **khu vực chèn** top (dưới phần giới thiệu) · mid (giữa ô quét và khối bản máy tính) · foot (trước chân trang).
+  Worker đọc `GET https://tvietcalendar.tinsoftware.net/api/sitebasic?s=tfa` (nhớ đệm 60 giây; lỗi mạng → bản đang có / mặc định = cho index).
+  Có mã chèn → CSP thêm `'unsafe-inline'` + đúng host trong mã (AdSense thêm host phụ – `cspFor`), không có thì `script-src 'self'`.
 - **Quét chạy hết trên trình duyệt** – Worker không nhận file / tên file: `public/app.js` (chọn thư mục bằng File System Access API, trình duyệt
   khác `<input webkitdirectory>`; tổng quan, cây thư mục, bản đồ dung lượng, 200 file lớn, loại & tuổi, tìm file, file trùng SHA-256 – file
   > 512 MB so 16 đoạn mẫu, so sánh lần quét – tóm tắt thư mục tới 4 cấp lưu `localStorage` `tfa-web.snaps` 20 lần, CSV, báo cáo in / PDF),
-  `public/dirscan.js` (lõi thuần, dùng chung kiểm thử), `app.css`, `theme.js` (sáng / tối `tfa-theme`). CSP `script-src 'self'`.
-- Chưa có Pro / đăng nhập ở bản web (mọi tính năng miễn phí, chưa công khai). Phần trình duyệt không đọc được (phân quyền, chủ sở hữu, AD, chia
-  sẻ, quét theo lịch, email…) ghi ở khối *Cần nhiều hơn? Dùng bản máy tính* + nút **TẢI BẢN MÁY TÍNH** → `/app/tfolderaudit`.
-- Triển khai: Cloudflare Workers Builds nối repo, thư mục gốc `web/`, lệnh `npx wrangler deploy` – đẩy lên main là tự lên (cần tạo Worker
-  `tfolderaudit` + nối repo một lần). Chạy thử: `cd web && npx wrangler dev`.
-- Kiểm thử: `cd web && node --test test/*.test.js`; CI chạy ở job Linux.
-- **Ra mắt:** `PUBLIC = true` + bỏ `Disallow` trong `public/robots.txt`; chuyển link ngắn `f.` (mục trên); tinsoftware.net `data/site.json` thêm nền
-  tảng Web + link bản web.
+  `public/dirscan.js` (lõi thuần, dùng chung kiểm thử), `app.css`, `theme.js` (sáng / tối `tfa-theme`).
+- Chưa có Pro / đăng nhập ở bản web (mọi tính năng miễn phí). Phần trình duyệt không đọc được ghi ở khối *Cần nhiều hơn? Dùng bản máy tính* + nút
+  **TẢI BẢN MÁY TÍNH** → `/app/tfolderaudit` + dòng *Có trên: Windows · macOS · Linux · Web*.
+- Triển khai: Cloudflare Workers Builds nối repo (đã nối), thư mục gốc `web/`, `npx wrangler deploy` – đẩy lên main là tự lên. Chạy thử:
+  `cd web && npx wrangler dev`. Kiểm thử: `cd web && node --test test/*.test.js` (cấu hình quản trị giả qua `env.TFA_BASIC`); CI chạy ở job Linux.
+- Link ngắn `f.` chuyển sang bản web khi chủ dự án quyết (xem mục Tên miền ngắn ở trên).

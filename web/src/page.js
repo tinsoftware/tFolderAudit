@@ -28,6 +28,18 @@ export const T = {
     ],
     deskBtn: 'TẢI BẢN MÁY TÍNH',
     deskNote: 'Windows – dùng thử 30 ngày các tính năng Pro',
+    keywords: 'phân tích dung lượng thư mục, xem dung lượng thư mục, thư mục nào nặng nhất, tìm file lớn, tìm file trùng, treemap dung lượng, dọn ổ đĩa, kiểm tra dung lượng ổ mạng, folder size, tFolderAudit',
+    plat: 'Có trên', platNote: 'Bản máy tính Windows · macOS · Linux và bản web',
+    faqH: 'Hỏi đáp',
+    faq: [
+      ['Bản web tFolderAudit có tải file của tôi lên máy chủ không?', 'Không. Thư mục bạn chọn được đọc ngay trên trình duyệt; tên file, cỡ, nội dung và kết quả không gửi đi đâu. Chỉ bản tóm tắt dung lượng từng thư mục (để so sánh lần sau) được lưu trên chính trình duyệt này.'],
+      ['Làm sao biết thư mục nào chiếm nhiều dung lượng nhất?', 'Bấm CHỌN THƯ MỤC, chọn thư mục cần xem rồi xem thẻ Tổng quan (thư mục lớn nhất), Cây thư mục (mở từng cấp, % so với thư mục cha) hoặc Bản đồ (mỗi ô là một thư mục, ô càng to càng nặng – bấm để đi vào trong).'],
+      ['Tìm file trùng lặp bằng cách nào?', 'Thẻ File trùng so các file cùng cỡ rồi tính mã SHA-256 để chắc chắn giống hệt nhau, cho biết mỗi nhóm lãng phí bao nhiêu. Bản web chỉ đọc, không xoá; dọn trùng tự động có ở bản máy tính.'],
+      ['Dùng trên trình duyệt nào?', 'Chrome hoặc Edge trên máy tính là tốt nhất (chọn thư mục trực tiếp, quét lại một chạm). Firefox, Safari chọn thư mục qua hộp tải lên – vẫn chỉ đọc trên máy, không gửi đi. Điện thoại hầu như chưa hỗ trợ chọn thư mục.'],
+      ['Quét được ổ mạng, thư mục chia sẻ không?', 'Được nếu ổ mạng đã gắn ký tự ổ (VD Z:) và trình duyệt cho chọn; tốc độ phụ thuộc mạng. Ổ hàng triệu file, cả ổ C:\\ hoặc thư mục hệ thống nên dùng bản máy tính.'],
+      ['Bản web khác bản máy tính tFolderAudit thế nào?', 'Trình duyệt chỉ đọc được tên, cỡ, ngày sửa của file. Phân quyền NTFS, chủ sở hữu, Active Directory, thư mục chia sẻ, file đang mở, dung lượng thực trên đĩa, quét theo lịch, cảnh báo và gửi báo cáo qua email chỉ có ở bản máy tính.'],
+      ['Có mất phí không?', 'Bản web miễn phí. Bản máy tính dùng thử 30 ngày các tính năng Pro, sau đó phần cơ bản vẫn miễn phí.'],
+    ],
     privacy: 'Chính sách riêng tư',
     terms: 'Điều khoản',
     noStore: 'Bản web đọc thư mục ngay trên trình duyệt – không tải file, tên file hay kết quả lên máy chủ. Lần quét chỉ lưu bản tóm tắt trên trình duyệt này để so sánh.',
@@ -78,6 +90,18 @@ export const T = {
     ],
     deskBtn: 'GET THE DESKTOP APP',
     deskNote: 'Windows – 30-day trial of Pro features',
+    keywords: 'folder size analyzer, disk usage, find large files, find duplicate files, treemap, disk space, network drive size, tFolderAudit',
+    plat: 'Available on', platNote: 'Desktop app for Windows · macOS · Linux and the web version',
+    faqH: 'FAQ',
+    faq: [
+      ['Does the tFolderAudit web version upload my files?', 'No. The folder you pick is read inside your browser; file names, sizes, contents and results are never sent anywhere. Only a per-folder size summary (for comparing later scans) is kept in this browser.'],
+      ['How do I see which folders use the most space?', 'Press PICK A FOLDER, choose the folder, then look at Overview (largest folders), Folder tree (expand level by level, % of parent) or Treemap (each tile is a folder – bigger is heavier; click to drill in).'],
+      ['How are duplicate files found?', 'The Duplicates tab compares files of the same size, then computes SHA-256 to confirm they are identical, and shows how much space each group wastes. The web version only reads – automatic clean-up is in the desktop app.'],
+      ['Which browsers are supported?', 'Chrome or Edge on a computer work best (direct folder picking, one-click rescan). Firefox and Safari pick folders through an upload box – still read locally, nothing is sent. Most phones cannot pick folders yet.'],
+      ['Can it scan network drives and shares?', 'Yes, if the share is mapped to a drive letter (e.g. Z:) and the browser lets you pick it; speed depends on the network. For drives with millions of files, a whole C:\\ drive or system folders, use the desktop app.'],
+      ['How is the web version different from the desktop app?', 'A browser can only read file names, sizes and modified dates. NTFS permissions, owners, Active Directory, shares, open files, size on disk, scheduled scans, alerts and e-mail reports are desktop-only.'],
+      ['Is it free?', 'The web version is free. The desktop app includes a 30-day trial of Pro features; the basics stay free afterwards.'],
+    ],
     privacy: 'Privacy policy',
     terms: 'Terms',
     noStore: 'The web version reads the folder inside your browser – no files, file names or results are uploaded. Scans keep only a summary in this browser for comparison.',
@@ -114,31 +138,100 @@ export const T = {
 
 const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** Chưa mở công khai: noindex (robots.txt cũng chặn) – bật khi ra mắt, đồng thời chuyển link ngắn F. sang SHORT_DOMAINS bên tVietCalendar */
-export const PUBLIC = false;
+/** Host https:// xuất hiện trong mã chèn (src/href) – mở CSP đúng các host này (giống src/basic.js bên tinsoftware.net) */
+export function codeHosts(code) {
+  const out = new Set();
+  for (const m of String(code || '').matchAll(/\b(?:src|href)\s*=\s*["']?(https:\/\/[a-z0-9.-]+\.[a-z]{2,})(?:[/:"'\s>]|$)/gi)) out.add(m[1].toLowerCase());
+  return [...out].slice(0, 20);
+}
+/** CSP theo cấu hình quản trị: có mã chèn / khu vực chèn → cho script nội tuyến + đúng các host trong mã (AdSense thêm host phụ) */
+export function cspFor(basic = {}, zones = null) {
+  const code = [basic.headCode, basic.bodyCode, basic.footCode, zones && zones.top, zones && zones.mid, zones && zones.foot].filter(Boolean).join('\n');
+  const inline = !!(basic.headCode || basic.bodyCode || basic.footCode || (zones && zones.js));
+  const list = codeHosts(code);
+  if (list.some((x) => x.endsWith('googlesyndication.com'))) list.push('https://*.googlesyndication.com', 'https://googleads.g.doubleclick.net', 'https://*.doubleclick.net', 'https://*.adtrafficquality.google', 'https://www.google.com', 'https://*.google.com', 'https://*.google.com.vn', 'https://*.gstatic.com', 'https://*.googleadservices.com', 'https://*.googletagservices.com', 'https://*.googleapis.com');
+  const hosts = [...new Set(list)].join(' ');
+  if (!hosts && !inline) return CSP;
+  const add = { 'script-src': (inline ? " 'unsafe-inline'" : '') + (hosts ? ' ' + hosts : ''), 'img-src': hosts ? ' ' + hosts : '', 'connect-src': hosts ? ' ' + hosts : '' };
+  let out = CSP.split(';').map((d) => { const t = d.trim(), n = t.split(/\s+/)[0]; return t + (add[n] || ''); }).join('; ');
+  if (hosts) out += '; frame-src ' + hosts;
+  return out;
+}
 
-export function renderPage(lang) {
-  const t = T[lang] || T.vi;
+/** JSON-LD: WebApplication + FAQPage + Breadcrumb */
+function ldJson(t, lang, canon, img) {
+  const intro = lang === 'en' ? INTRO_URL_EN : INTRO_URL;
+  const org = { '@type': 'Organization', '@id': 'https://www.tinsoftware.net/#org', name: 'tinsoftware', url: 'https://tinsoftware.net' };
+  const g = [
+    org,
+    { '@type': 'WebApplication', '@id': canon + '#app', name: 'tFolderAudit ' + t.sub, url: canon, description: t.desc, inLanguage: t.lang, image: img,
+      applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any (Chrome, Edge, Firefox, Safari)', browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' }, publisher: { '@id': org['@id'] }, author: { '@id': org['@id'] },
+      isPartOf: { '@type': 'SoftwareApplication', name: 'tFolderAudit', url: intro, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows, macOS, Linux' } },
+    { '@type': 'FAQPage', '@id': canon + '#faq', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'tinsoftware', item: lang === 'en' ? 'https://tinsoftware.net/en/' : 'https://tinsoftware.net/' },
+      { '@type': 'ListItem', position: 2, name: 'tFolderAudit', item: intro },
+      { '@type': 'ListItem', position: 3, name: t.sub, item: canon }] },
+  ];
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': g }).replace(/</g, '\\u003c');
+}
+
+/**
+ * Trang chính. `basic` = Quản trị › tFolderAudit › Thiết lập (cfg.sites.tfa – GET /api/sitebasic?s=tfa bên tVietCalendar):
+ * seoTitle / seoDesc (chỉ trang tiếng Việt), keywords, ogImage, noindex, headCode / bodyCode / footCode.
+ * `zones` = khu vực chèn đã dựng { top, mid, foot, css, js } – top: dưới phần giới thiệu · mid: giữa ô quét và khối bản máy tính · foot: trước chân trang.
+ */
+export function renderPage(lang, basic = {}, zones = null) {
+  const t = T[lang] || T.vi, vi = t.lang === 'vi';
   const other = lang === 'en' ? '/' : '/en';
   const intro = lang === 'en' ? INTRO_URL_EN : INTRO_URL;
   const canon = SITE + (lang === 'en' ? '/en' : '/');
+  const title = (vi && basic.seoTitle) || t.title, desc = (vi && basic.seoDesc) || t.desc, kw = (vi && basic.keywords) || t.keywords;
+  const img = basic.ogImage ? (basic.ogImage.startsWith('/') ? 'https://tvietcalendar.tinsoftware.net' + basic.ogImage : basic.ogImage) : SITE + '/og-' + t.lang + '.jpg';
   const cfg = JSON.stringify({ lang: t.lang, ...t.app, intro }).replace(/</g, '\\u003c');
+  const z = (k) => (zones && zones[k] ? `<div class="zone zone-${k}">${zones[k]}</div>` : '');
   return `<!doctype html>
 <html lang="${t.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(t.title)}</title><meta name="description" content="${esc(t.desc)}">${PUBLIC ? '' : '<meta name="robots" content="noindex">'}
-<link rel="canonical" href="${canon}"><link rel="alternate" hreflang="vi" href="${SITE}/"><link rel="alternate" hreflang="en" href="${SITE}/en">
-<meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(t.desc)}"><meta property="og:url" content="${canon}">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="keywords" content="${esc(kw)}">
+<meta name="robots" content="${basic.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}">
+<link rel="canonical" href="${canon}"><link rel="alternate" hreflang="vi" href="${SITE}/"><link rel="alternate" hreflang="en" href="${SITE}/en"><link rel="alternate" hreflang="x-default" href="${SITE}/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="tFolderAudit"><meta property="og:locale" content="${vi ? 'vi_VN' : 'en_US'}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
+<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2563eb">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/exo2-lat.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/exo2-vi.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/eco.css"><link rel="stylesheet" href="/app.css">
-<script src="/theme.js"></script></head><body>
-<header><a class="brand" href="${lang === 'en' ? '/en' : '/'}"><img src="/favicon.svg" alt=""><span><b>t</b><i>FolderAudit</i><small>${esc(t.sub)}</small></span></a>
-<nav class="eco-ics"><a class="eco-ic" href="${other}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
-<main><h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p>
+<script type="application/ld+json">${ldJson(t, lang, canon, img)}</script>
+<script src="/theme.js"></script>${zones && zones.css ? `<style>${zones.css}</style>` : ''}${basic.headCode || ''}</head><body>${basic.bodyCode || ''}
+<header><a class="brand" href="${lang === 'en' ? '/en' : '/'}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>FolderAudit</i><small>${esc(t.sub)}</small></span></a>
+<nav class="eco-ics"><a class="eco-ic" href="${other}" hreflang="${vi ? 'en' : 'vi'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
+<main><h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p>${z('top')}
 <section class="box" id="app"><noscript>JavaScript</noscript></section>
-<p class="rights">${ic('shield-check')}<span>${esc(t.noStore)}</span></p>
+<p class="rights">${ic('shield-check')}<span>${esc(t.noStore)}</span></p>${z('mid')}
 <section class="box desk"><h2>${ic('laptop')}${esc(t.deskH)}</h2><ul>${t.desk.map((x) => '<li>' + esc(x) + '</li>').join('')}</ul>
-<div class="row"><a class="btn pri" href="${intro}">${ic('download')}<span>${esc(t.deskBtn)}</span></a><span class="note">${esc(t.deskNote)}</span></div></section></main>
-<footer><a href="https://tinsoftware.net">tinsoftware</a> · <a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
+<div class="row"><a class="btn pri" href="${intro}">${ic('download')}<span>${esc(t.deskBtn)}</span></a><span class="note">${esc(t.deskNote)}</span></div>
+<p class="note plat">${esc(t.plat)}: <a href="${intro}#plat">Windows</a> · <a href="${intro}#plat">macOS</a> · <a href="${intro}#plat">Linux</a> · <a href="${canon}">Web</a></p></section>
+<section class="faq" id="hoi-dap"><h2>${esc(t.faqH)}</h2>${t.faq.map(([q, a]) => `<details class="box"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section></main>
+${z('foot')}<footer><a href="https://tinsoftware.net${vi ? '' : '/en/'}">tinsoftware</a> · <a href="${intro}">tFolderAudit</a> · <a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
 <script type="application/json" id="cfg">${cfg}</script>
-<script type="module" src="/app.js"></script>
+<script type="module" src="/app.js"></script>${zones && zones.js ? `<script>${zones.js}</script>` : ''}${basic.footCode || ''}
 </body></html>`;
+}
+
+/** robots.txt / sitemap.xml / llms.txt theo cấu hình quản trị */
+export function robotsTxt(basic = {}) {
+  if (basic.noindex) return 'User-agent: *\nDisallow: /\n';
+  const dis = (basic.robots || []).map((p) => 'Disallow: ' + p).join('\n');
+  return `User-agent: *\nAllow: /\nDisallow: /api/\n${dis ? dis + '\n' : ''}\nSitemap: ${SITE}/sitemap.xml\n`;
+}
+export function sitemapXml(basic = {}) {
+  if (basic.noindex) return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n';
+  const off = basic.smOff || [], drop = (p) => off.some((o) => p === o || (o.endsWith('*') && p.startsWith(o.slice(0, -1))));
+  const alt = `<xhtml:link rel="alternate" hreflang="vi" href="${SITE}/"/><xhtml:link rel="alternate" hreflang="en" href="${SITE}/en"/>`;
+  const urls = ['/', '/en'].filter((p) => !drop(p)).map((p) => `<url><loc>${SITE}${p}</loc>${alt}<changefreq>weekly</changefreq><priority>${p === '/' ? '1.0' : '0.8'}</priority></url>`);
+  for (const p of basic.smAdd || []) urls.push(`<url><loc>${esc(SITE + p)}</loc></url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
+}
+export function llmsTxt() {
+  const t = T.vi;
+  return `# tFolderAudit – bản web\n\n> ${t.desc}\n\n- Trang (tiếng Việt): ${SITE}/\n- Page (English): ${SITE}/en\n- Trang giới thiệu & tải bản máy tính: ${INTRO_URL}\n\n## Hỏi đáp\n\n${t.faq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n`;
 }

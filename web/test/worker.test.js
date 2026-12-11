@@ -7,29 +7,61 @@ import {
   buildTree, findNode, dirSizes, fmtSize, fmtNum, catOf, byCat, byAge, topFiles, findFiles, sameSize, dupGroups, compareSnaps, treemap, toCsv,
 } from '../public/dirscan.js';
 
-const get = (path, init) => worker.fetch(new Request('https://tfolderaudit.tinsoftware.net' + path, init), {});
+const BASE = { basic: {}, zones: null };
+const get = (path, init, env = { TFA_BASIC: BASE }) => worker.fetch(new Request('https://tfolderaudit.tinsoftware.net' + path, init), env);
 
-test('trang vi / en: noindex khi chưa công khai, CSP chỉ script cùng trang, cấu hình app đủ khoá', async () => {
+test('trang vi / en: index mặc định, CSP chỉ script cùng trang, JSON-LD + Hỏi đáp, cấu hình app đủ khoá', async () => {
   for (const [p, lang] of [['/', 'vi'], ['/en', 'en']]) {
     const r = await get(p);
     assert.equal(r.status, 200);
     assert.equal(r.headers.get('content-security-policy'), CSP);
-    assert.match(CSP, /script-src 'self'/);
-    assert.equal(r.headers.get('x-robots-tag'), 'noindex');
+    assert.match(CSP, /script-src 'self'(;|$)/);
+    assert.equal(r.headers.get('x-robots-tag'), null);
     const html = await r.text();
     assert.match(html, new RegExp(`<html lang="${lang}"`));
+    assert.match(html, /<meta name="robots" content="index, follow/);
     assert.match(html, /<script type="module" src="\/app.js">/);
-    assert.match(html, /tinsoftware\.net\/(en\/)?app\/tfolderaudit/);
+    assert.match(html, /tinsoftware\.net\/(en\/)?app\/tfolderaudit#plat/);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    const types = ld['@graph'].map((x) => x['@type']);
+    assert.deepEqual(types, ['Organization', 'WebApplication', 'FAQPage', 'BreadcrumbList']);
+    assert.equal(ld['@graph'][2].mainEntity.length, T[lang].faq.length);
+    assert.equal((html.match(/<details class="box">/g) || []).length, T[lang].faq.length);
     const cfg = JSON.parse(html.match(/<script type="application\/json" id="cfg">([\s\S]*?)<\/script>/)[1]);
     assert.equal(cfg.lang, lang);
     assert.deepEqual(Object.keys(cfg).sort(), Object.keys({ lang, ...T.vi.app, intro: 1 }).sort());
   }
   assert.deepEqual(Object.keys(T.en.app).sort(), Object.keys(T.vi.app).sort());
+  assert.equal(T.en.faq.length, T.vi.faq.length);
+});
+
+test('cấu hình quản trị: SEO, noindex, mã chèn, khu vực chèn, ads.txt, robots, sitemap', async () => {
+  const A = { basic: { seoTitle: 'Tiêu đề QT', seoDesc: 'Mô tả QT', keywords: 'k1, k2', noindex: true, adsTxt: 'google.com, pub-1, DIRECT',
+    headCode: '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1"></script>', bodyCode: '<!--B-->', footCode: '<!--F-->' },
+    zones: { top: '<div id="zt">T</div>', mid: '', foot: '<div id="zf">F</div>', css: '.x{}', js: 'void 0' } };
+  const env = { TFA_BASIC: A };
+  const r = await get('/', undefined, env), html = await r.text(), csp = r.headers.get('content-security-policy');
+  assert.match(html, /<title>Tiêu đề QT<\/title>/); assert.match(html, /content="Mô tả QT"/); assert.match(html, /content="k1, k2"/);
+  assert.match(html, /noindex, nofollow/); assert.equal(r.headers.get('x-robots-tag'), 'noindex, nofollow');
+  assert.match(html, /adsbygoogle\.js[^<]*<\/script><\/head><body><!--B-->/); assert.match(html, /<!--F-->\n<\/body>/);
+  assert.match(html, /<div class="zone zone-top"><div id="zt">/); assert.match(html, /<div class="zone zone-foot">/); assert.doesNotMatch(html, /zone-mid/);
+  assert.match(csp, /script-src 'self' 'unsafe-inline' https:\/\/pagead2\.googlesyndication\.com/); assert.match(csp, /frame-src .*doubleclick/);
+  const en = await (await get('/en', undefined, env)).text();
+  assert.doesNotMatch(en, /Tiêu đề QT/); // SEO quản trị chỉ áp trang tiếng Việt
+  assert.equal(await (await get('/ads.txt', undefined, env)).text(), 'google.com, pub-1, DIRECT\n');
+  assert.equal(await (await get('/robots.txt', undefined, env)).text(), 'User-agent: *\nDisallow: /\n');
+  assert.doesNotMatch(await (await get('/sitemap.xml', undefined, env)).text(), /<url>/);
+  assert.equal((await get('/ads.txt')).status, 404);
+  const rb = await (await get('/robots.txt')).text();
+  assert.match(rb, /Allow: \//); assert.match(rb, /Sitemap: https:\/\/tfolderaudit\.tinsoftware\.net\/sitemap\.xml/);
+  const sm = await (await get('/sitemap.xml')).text();
+  assert.equal((sm.match(/<url>/g) || []).length, 2); assert.match(sm, /hreflang="en"/);
+  assert.match(await (await get('/llms.txt')).text(), /# tFolderAudit/);
 });
 
 test('đường dẫn khác: status, chính sách, /en/… , 404 API', async () => {
   const s = await (await get('/api/v1/status')).json();
-  assert.equal(s.ok, true);
+  assert.equal(s.ok, true); assert.equal(s.index, true);
   assert.equal((await get('/api/x')).status, 404);
   const pr = await get('/privacy');
   assert.equal(pr.status, 302);
