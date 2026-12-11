@@ -17,7 +17,8 @@
 - Kết hợp các skill thương hiệu tinsoftware để có **bản sắc riêng**: chữ **t** đỏ `#F87171` (nền sáng) / vàng `#FDE047`
   (nền tối) + phần còn lại xanh `#3d9bff`; phông Chakra Petch (tiêu đề, số) + Exo 2 (nội dung); biểu tượng Lucide;
   nút chính viết HOA; nhà phát triển "tinsoftware" (https://tinsoftware.net · tinsoftware89@gmail.com).
-- Tên miền ngắn **`F.tinsoftware.net`** → trang giới thiệu tinsoftware.net/app/tfolderaudit (chuyển hướng 301 – `SHORT_PAGES` bên tVietCalendar; in ấn, video viết HOA chữ đầu: `F.tinsoftware.net`).
+- Tên miền ngắn **`F.tinsoftware.net`** → **bản web** tFolderAudit = tool tBox *Phân tích dung lượng thư mục* (`tbox.tinsoftware.net/khac/phan-tich-dung-luong`, chuyển hướng 301 – `SHORT_PAGES` bên tVietCalendar; quy tắc bản web tKit như tVideoAuto: link ngắn → bản web, bản web có nút *Tải bản máy tính* → trang giới thiệu). Trong app máy tính luôn dùng link đầy đủ trang giới thiệu `https://tinsoftware.net/app/tfolderaudit`. In ấn, video viết HOA chữ đầu: `F.tinsoftware.net`.
+- **Bản web** (repo tVietCalendar – `src/core/dirscan.ts`, `src/app/pages/dungluong.ts`): chỉ quét được tên, cỡ, ngày sửa (dung lượng, treemap, file lớn, loại / tuổi, tìm file, file trùng SHA-256, so sánh lần quét, CSV / báo cáo); phân quyền, chủ sở hữu, AD, chia sẻ, quét theo lịch, email → chỉ bản cài. Tính năng mới của bản cài mà web làm được thì cân nhắc thêm vào bản web (giữ cùng cách trình bày báo cáo).
 
 ## Sản phẩm
 
