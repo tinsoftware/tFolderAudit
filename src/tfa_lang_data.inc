@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6303] of string = (
+  EMB_EN: array[0..6305] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -3992,6 +3992,8 @@ const
     'Scanned %s · %s folders · %s files · %s',
     'Quét lại nhánh này',
     'Rescan this branch',
+    'Quét mạng & kiểm kê thiết bị cho IT',
+    'Network scanner & device inventory for IT',
     'Quét một ổ đĩa / thư mục để xem bản đồ dung lượng.',
     'Scan a drive / folder to see the storage map.',
     'Quét nhiều nguồn',
