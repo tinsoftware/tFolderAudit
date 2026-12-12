@@ -1081,7 +1081,8 @@ begin
     raise Bad('run the duplicates tool with mode=content on this path first (only byte-identical duplicates can be quarantined)');
   qdir := JStr(Args, 'quarantine_folder');
   if qdir = '' then
-    qdir := DupDefaultQuarDir(s.Path);
+    // cạnh thư mục đang quét (cùng ổ – dời nhanh; gốc ổ thường không ghi được trên Linux / NAS)
+    qdir := IncludeTrailingPathDelimiter(ExtractFileDir(ExcludeTrailingPathDelimiter(s.Path))) + 'tFolderAudit-CachLy';
   // chọn mọi bản thừa (không phải bản giữ lại)
   n := 0;
   bytes := 0;
