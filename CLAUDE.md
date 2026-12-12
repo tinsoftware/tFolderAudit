@@ -117,6 +117,10 @@
   khoá ổn định từng cảnh báo: mới · nặng hơn · nhắc lại · vẫn còn · đã hết), KHẨN gửi thêm `urgentto`, báo lịch lỗi / lịch trễ,
   thư tóm tắt `GrowthSummary`, `--mail-units` (gửi riêng từng nhóm dữ liệu), `--mail-attach`, `--mail-scope`, `--run-info`;
   `--perm` / `--verify` cũng có `--alerts` / `--mail`. Nút Lịch ở Sao chép / Sắp xếp → `JobScheduleHook`.
+- **Tích hợp tNetKit** (app quét mạng tinsoftware): tNetKit gọi bản giao diện `tFolderAudit.exe "<\\máy\chia sẻ>" --page perm|files|…`
+  (`FAutoPage` → `OpenAutoPage` sau `ScanFinished`) hoặc `--source-file <csv> --name <tên>` (`ImportSourceFile` → `ReadSourceList` trong
+  `tfa_sources`, lưu bộ nguồn rồi quét) / `--source-set <tên>`; dòng lệnh `--import-sources <tệp> [--name]`, `--list-sources`.
+  Tên tham số GUI **không** được trùng cờ của `IsCliMode` (VD `--sources` là chế độ dòng lệnh). Đổi các tham số này thì sửa cả `tnk_tfa` bên tNetKit.
 - Đề xuất sau: thư mục rỗng. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã

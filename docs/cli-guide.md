@@ -219,6 +219,20 @@ tFolderAudit-cli.exe --scan "\\fs01\Data|\\fs02\Projects|E:\Archive" --set-name 
 `--split none` = summary report only. Sources that cannot be opened are skipped with a warning; the rest are still scanned.
 Trends & scan comparison use the set name (`--set-name`).
 
+**Importing a source list** (e.g. tNetKit › *Export shares for tFolderAudit*, or typed by hand): one path per line, or a CSV
+whose first column is used (`;` `,` tab); header lines, `#` lines and duplicates are skipped. Saving a set needs no PRO –
+scanning several sources does.
+
+```bat
+tFolderAudit-cli.exe --import-sources D:\shares.csv --name "LAN shares"
+tFolderAudit-cli.exe --list-sources
+tFolderAudit-cli.exe --sources "LAN shares" --html D:\Reports\shares.html --with-perm
+```
+
+The GUI opens them directly: `tFolderAudit.exe --source-file D:\shares.csv --name "LAN shares"` (save then scan) or
+`tFolderAudit.exe --source-set "LAN shares"`; add `--page perm|files|tree|types|ages|units|dup|security|volume` to open that
+tab when the scan ends (e.g. `tFolderAudit.exe "\\NAS01\Public" --page files`).
+
 ## 8. Email & threshold alerts (PRO)
 
 Configure the SMTP server, recipients and thresholds once in the GUI: **Settings › Email & alerts** (server edition: the Settings page).
