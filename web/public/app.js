@@ -3,7 +3,7 @@
 // Chữ giao diện lấy từ <script id="cfg"> (page.js › T[lang].app). Lõi tính toán: dirscan.js.
 import {
   fmtNum, fmtSize, buildTree, findNode, dirSizes, byCat, byExt, byAge, AGES, CATS, catInfo, catOf, extOf,
-  topFiles, findFiles, sameSize, dupGroups, compareSnaps, treemap, toCsv, isoMin,
+  topFiles, findFiles, sameSize, dupGroups, nameGroups, sortGroups, compareSnaps, treemap, toCsv, isoMin,
 } from './dirscan.js';
 import { ic } from './icons.js';
 
@@ -32,6 +32,7 @@ setTh();
 th.onclick = () => { const d = document.documentElement, n = d.dataset.theme === 'dark' ? 'light' : 'dark'; d.dataset.theme = n; try { localStorage.setItem('tfa-theme', n); } catch { /* */ } setTh(); };
 
 const root = $('#app');
+let dupOpt = { mode: 'content', min: 1048576, sim: 85, keep: 7, sort: 'waste' };
 let scan = null, tab = 'tong', busy = false, stop = false, mapPath = '', dups = null, findRes = null, lastDir = null, cmpA = '', cmpB = '';
 const open = new Set();
 
@@ -145,13 +146,35 @@ function findView() {
 }
 
 // ── File trùng ──
+const DMODES = ['content', 'name', 'similar', 'series'];
+const sel = (id, opts, cur) => `<select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${String(v) === String(cur) ? ' selected' : ''}>${h(t)}</option>`).join('')}</select>`;
+function healthText(x) {
+  if (x.k === 'stale') return tr('hStale', { a: N(x.age), p: x.per <= 1 ? C.hDaily : tr('hDays', { n: N(x.per) }) });
+  if (x.k === 'gap') return tr('hGap', { n: N(x.n) });
+  return tr('hSmall', { d: isoMin(x.f.st || x.f.m).slice(0, 10), s: S(x.f.s), m: S(x.med) });
+}
+function groupWhy(g) {
+  if (g.kind === 'name') return g.sameSize ? C.whyNameSame : C.whyNameDiff;
+  if (g.kind === 'similar') return tr('whySim', { n: g.score }) + (g.sameSize ? C.whySameSize : '');
+  return g.health.length ? g.health.map(healthText).join(' · ') : C.whySeriesOk;
+}
 function dupView() {
-  if (!dups) return `<div class="card"><p>${h(C.dupIntro)}</p>
-      <div class="row"><label class="muted">${h(C.dupMin)} <select id="dmin"><option value="1024">1 KB</option><option value="102400">100 KB</option><option value="1048576" selected>1 MB</option><option value="10485760">10 MB</option></select></label>
-      <button type="button" class="btn pri sm" id="dup">${ic('copy')}<span>${h(C.dupGo)}</span></button></div><p class="note">${h(C.dupNote)}</p></div>`;
-  return `<div class="row" style="margin-bottom:8px"><span>${h(tr('dupRes', { n: N(dups.length), s: S(dups.reduce((t, g) => t + g.waste, 0)) }))}</span>${csvBtn('dup')}<button type="button" class="btn sm" id="dupre">${h(C.dupAgain)}</button></div>
-    ${dups.slice(0, 300).map((g) => `<details class="dg"><summary><b>${S(g.size)}</b> ${h(tr('dupRow', { n: g.files.length, s: S(g.waste) }))} <span class="muted">${h(g.files[0].p.slice(g.files[0].p.lastIndexOf('/') + 1))}</span></summary>
-      <ul>${g.files.map((f) => `<li><span class="fp">${h(f.p)}</span> <small class="muted">${isoMin(f.m)}</small></li>`).join('')}</ul><small class="muted">SHA-256 ${h(g.hash.slice(0, 16))}…</small></details>`).join('')}`;
+  const o = dupOpt, m = o.mode;
+  const form = `<div class="row">
+      <label class="muted">${h(C.dupMode)} ${sel('dmode', DMODES.map((k) => [k, C['dm_' + k]]), m)}</label>
+      ${m === 'content' ? `<label class="muted">${h(C.dupMin)} ${sel('dmin', [[1024, '1 KB'], [102400, '100 KB'], [1048576, '1 MB'], [10485760, '10 MB']], o.min)}</label>` : ''}
+      ${m === 'similar' ? `<label class="muted">${h(C.dupSim)} ${sel('dsim', [[100, '100%'], [95, '95%'], [90, '90%'], [85, '85%'], [80, '80%'], [70, '70%']], o.sim)}</label>` : ''}
+      ${m === 'series' ? `<label class="muted">${h(C.dupKeep)} ${sel('dkeep', [3, 7, 14, 30].map((n) => [n, tr('keepN', { n })]), o.keep)}</label>` : ''}
+      <label class="muted">${h(C.dupSort)} ${sel('dsort', ['waste', 'name', 'size', 'date', 'count'].map((k) => [k, C['ds_' + k]]), o.sort)}</label>
+      ${!dups ? `<button type="button" class="btn pri sm" id="dup">${ic('copy')}<span>${h(C.dupGo)}</span></button>` : ''}</div>`;
+  if (!dups) return `<div class="card"><p>${h(C['dupIntro_' + m] || C.dupIntro)}</p>${form}<p class="note">${h(m === 'content' ? C.dupNote : C.dupNoteName)}</p></div>`;
+  const list = sortGroups(dups, o.sort), waste = dups.reduce((t, g) => t + g.waste, 0), warn = dups.filter((g) => g.health && g.health.length).length;
+  const head = m === 'series' ? tr('serRes', { n: N(dups.length), x: N(dups.reduce((t, g) => t + g.files.filter((f) => !f.keep).length, 0)), s: S(waste), w: N(warn) }) : tr('dupRes', { n: N(dups.length), s: S(waste) });
+  return `<div class="card">${form}</div><div class="row" style="margin-bottom:8px"><span>${h(head)}</span>${csvBtn('dup')}<button type="button" class="btn sm" id="dupre">${h(C.dupAgain)}</button></div>
+    ${m === 'series' ? `<p class="note">${h(C.serNote)}</p>` : ''}
+    ${list.slice(0, 300).map((g) => `<details class="dg"${g.health && g.health.length ? ' open' : ''}><summary>${g.kind ? `<b>${h(g.key)}</b> ${h(tr(g.kind === 'series' ? 'serRow' : 'dupRow', { n: g.files.length, s: S(g.waste) }))}${g.health && g.health.length ? ` <span class="warn">${ic('triangle-alert')}</span>` : ''} <span class="muted">${h(groupWhy(g))}</span>`
+      : `<b>${S(g.size)}</b> ${h(tr('dupRow', { n: g.files.length, s: S(g.waste) }))} <span class="muted">${h(g.files[0].p.slice(g.files[0].p.lastIndexOf('/') + 1))}</span>`}</summary>
+      <ul>${g.files.map((f) => `<li${g.kind && !f.keep ? ' class="x"' : ''}><span class="fp">${h(f.p)}</span> <small class="muted">${S(f.s)} · ${isoMin(f.st || f.m)}${f.st ? ' ' + h(C.inName) : ''}${g.kind ? ' · ' + h(f.keep ? C.keepTag : g.kind === 'series' ? C.outTag : C.copyTag) : ''}</small></li>`).join('')}</ul>${g.hash ? `<small class="muted">SHA-256 ${h(g.hash.slice(0, 16))}…</small>` : ''}</details>`).join('')}`;
 }
 async function digest(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 async function hashPart(f, full) {
@@ -164,7 +187,11 @@ async function hashPart(f, full) {
   return 'mau-' + (await digest(all.buffer));
 }
 async function runDups() {
-  const s = scan, min = Number($('#dmin', root)?.value || 1048576), groups = sameSize(s.files, min), b = $('#body', root);
+  if (dupOpt.mode !== 'content') {
+    dups = nameGroups(scan.files, dupOpt.mode, { sim: dupOpt.sim, keep: dupOpt.keep });
+    const b = $('#body', root); b.innerHTML = dupView(); bindBody(); return;
+  }
+  const s = scan, min = dupOpt.min, groups = sameSize(s.files, min), b = $('#body', root);
   const total = groups.reduce((t, g) => t + g.length, 0); let done = 0, last = 0; busy = true; stop = false;
   const show = (phase) => { b.innerHTML = `<div class="prog">${ic('loader-circle', 'ic spin')}<div><b>${h(phase)}: ${N(done)} / ${N(total)}</b><small>${h(C.dupRead)}</small></div><button type="button" class="btn sm" id="stop">${ic('square')}<span>${h(C.stop)}</span></button></div>`; bindStop(); };
   show(C.dupHead);
@@ -272,6 +299,10 @@ function csv(kind) {
     dl(`${en ? 'files' : 'file'}-${kind}-${stamp}.csv`, toCsv(en ? ['File', 'Bytes', 'Extension', 'Type', 'Modified'] : ['File', 'Byte', 'Đuôi', 'Loại', 'Ngày sửa'], list.map((f) => [f.p, f.s, extOf(f.p), catName(catOf(f.p)), isoMin(f.m)])));
   } else if (kind === 'ext') {
     dl(`${en ? 'extensions' : 'theo-duoi'}-${stamp}.csv`, toCsv(en ? ['Extension', 'Type', 'Files', 'Bytes'] : ['Đuôi', 'Loại', 'Số file', 'Byte'], byExt(s.files).map((e) => [e.key, catName(catOf('x.' + e.key)), e.n, e.size])));
+  } else if (kind === 'dup' && dups && dupOpt.mode !== 'content') {
+    const list = sortGroups(dups, dupOpt.sort);
+    dl(`${en ? 'duplicates' : 'file-trung'}-${dupOpt.mode}-${stamp}.csv`, toCsv(en ? ['Group', 'Mode', 'Common name / series', 'Reason / warnings', 'File', 'Bytes', 'Modified', 'Timestamp in name', 'Role'] : ['Nhóm', 'Kiểu tìm', 'Tên chung / gốc chuỗi', 'Lý do / cảnh báo', 'File', 'Byte', 'Ngày sửa', 'Mốc trong tên', 'Vai trò'],
+      list.flatMap((g, i) => g.files.map((f) => [i + 1, C['dm_' + g.kind], g.key, groupWhy(g), f.p, f.s, isoMin(f.m), f.st ? isoMin(f.st) : '', f.keep ? C.keepTag : g.kind === 'series' ? C.outTag : C.copyTag]))));
   } else if (kind === 'dup' && dups) {
     dl(`${en ? 'duplicates' : 'file-trung'}-${stamp}.csv`, toCsv(en ? ['Group', 'SHA-256', 'Bytes', 'File', 'Modified'] : ['Nhóm', 'SHA-256', 'Byte', 'File', 'Ngày sửa'], dups.flatMap((g, i) => g.files.map((f) => [i + 1, g.hash, g.size, f.p, isoMin(f.m)]))));
   }
@@ -296,7 +327,7 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #e2e8f0;
 <h2>${h(C.byType)}</h2><table><tr><th>${h(C.colType)}</th><th>${h(C.colSize)}</th><th>%</th><th>${h(C.colFiles)}</th></tr>${byCat(s.files).map((c) => row([h(catName(c.key)), S(c.size), pct(c.size, t.size), N(c.n)])).join('')}</table>
 <h2>${h(C.byAge)}</h2><table><tr><th>${h(C.colDate)}</th><th>${h(C.colSize)}</th><th>%</th><th>${h(C.colFiles)}</th></tr>${byAge(s.files, Date.now()).map((a, i) => row([h(AGES[i][L]), S(a.size), pct(a.size, t.size), N(a.n)])).join('')}</table>
 <h2>${h(C.rTop)}</h2><table><tr><th>${h(C.colFile)}</th><th>${h(C.colSize)}</th><th>${h(C.colDate)}</th></tr>${topFiles(s.files, 50).map((f) => row([h(f.p), S(f.s), isoMin(f.m)])).join('')}</table>
-${dups && dups.length ? `<h2>${h(tr('rDup', { n: N(dups.length), s: S(dups.reduce((x, g) => x + g.waste, 0)) }))}</h2><table><tr><th>${h(C.colFile)}</th><th>${h(C.colSize)}</th><th>${h(C.rCopies)}</th></tr>${dups.slice(0, 50).map((g) => row([h(g.files.map((f) => f.p).join(' · ')), S(g.size), String(g.files.length)])).join('')}</table>` : ''}
+${dups && dups.length ? `<h2>${dupOpt.mode !== 'content' ? h(C['dm_' + dupOpt.mode]) + ' – ' : ''}${h(tr('rDup', { n: N(dups.length), s: S(dups.reduce((x, g) => x + g.waste, 0)) }))}</h2><table><tr><th>${h(C.colFile)}</th><th>${h(C.colSize)}</th><th>${h(C.rCopies)}</th></tr>${dups.slice(0, 50).map((g) => row([h(g.files.map((f) => f.p).join(' · ')), S(g.size), String(g.files.length)])).join('')}</table>` : ''}
 <div class="ft">${h(C.rFoot)}</div></body></html>`;
   const w = window.open('', '_blank');
   if (w) { w.document.write(html); w.document.close(); setTimeout(() => { try { w.print(); } catch { /* */ } }, 400); }
@@ -331,6 +362,11 @@ function bindBody() {
   };
   const du = $('#dup', b); if (du) du.onclick = () => void runDups();
   const dr = $('#dupre', b); if (dr) dr.onclick = () => { dups = null; re(); };
+  const dm = $('#dmode', b); if (dm) dm.onchange = () => { dupOpt.mode = dm.value; dups = null; re(); };
+  const dn = $('#dmin', b); if (dn) dn.onchange = () => { dupOpt.min = Number(dn.value); };
+  const ds = $('#dsim', b); if (ds) ds.onchange = () => { dupOpt.sim = Number(ds.value); if (dups) void runDups(); };
+  const dk = $('#dkeep', b); if (dk) dk.onchange = () => { dupOpt.keep = Number(dk.value); if (dups) void runDups(); };
+  const so = $('#dsort', b); if (so) so.onchange = () => { dupOpt.sort = so.value; if (dups) re(); };
   const ca = $('#ca', b); if (ca) ca.onchange = () => { cmpA = ca.value; };
   const cb = $('#cb', b); if (cb) cb.onchange = () => { cmpB = cb.value; };
   const cm = $('#cmp', b); if (cm) cm.onclick = runCompare;

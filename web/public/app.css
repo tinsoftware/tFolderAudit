@@ -44,7 +44,7 @@ tr.own td{color:var(--muted)}
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;align-items:end}.form label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
 .form input,.form select,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
 .form .full{grid-column:1/-1}
-details.dg{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}details.dg summary{cursor:pointer}details.dg ul{margin:6px 0;padding-left:18px;font-size:14px}
+details.dg{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}details.dg summary{cursor:pointer}details.dg ul{margin:6px 0;padding-left:18px;font-size:14px}details.dg li.x .fp{color:var(--mut,#718096);text-decoration:line-through}details.dg .warn{color:#dd6b20;vertical-align:-2px}
 .up{color:var(--err)}.down{color:var(--ok)}
 @media (max-width:560px){h1{font-size:24px}.brand{font-size:19px}.bar{grid-template-columns:1fr auto}.bar .bt{grid-column:1/-1;order:3}.bar .p{display:none}.desk h2{font-size:17px}}
 /* Hỏi đáp, nền tảng, khu vực chèn */

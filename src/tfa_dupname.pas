@@ -631,12 +631,17 @@ begin
         for k := i to j do
         begin
           members[k - i] := ks[k].Idx;
-          dirs.Add(LowerCase(ExtractFileDir(Cands[ks[k].Idx].Path)));
+          if R.Opt.Mode = DM_SERIES then
+            with Cands[ks[k].Idx] do
+              // chuỗi: đếm số mốc / phiên bản khác nhau ("Quý 3" ở hai thư mục không phải chuỗi sao lưu)
+              if StampFromName then dirs.Add(FloatToStr(Stamp) + '/' + IntToStr(Ver)) else dirs.Add('/' + IntToStr(Ver))
+          else
+            dirs.Add(LowerCase(ExtractFileDir(Cands[ks[k].Idx].Path)));
           if (R.Opt.Mode = DM_SIMILAR) then
             score := Min(score, scoreOf[ks[k].Idx]);
         end;
-        // trùng tên: phải ở ít nhất 2 thư mục (cùng thư mục thì hệ thống không cho trùng tên)
-        if (R.Opt.Mode <> DM_NAME) or (dirs.Count > 1) then
+        // trùng tên: phải ở ít nhất 2 thư mục (cùng thư mục thì hệ thống không cho trùng tên); chuỗi: ≥ 2 mốc khác nhau
+        if not (R.Opt.Mode in [DM_NAME, DM_SERIES]) or (dirs.Count > 1) then
         begin
           key := ks[i].Key;
           if R.Opt.Mode = DM_SIMILAR then

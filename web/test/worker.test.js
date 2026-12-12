@@ -5,6 +5,7 @@ import worker from '../src/worker.js';
 import { T, CSP } from '../src/page.js';
 import {
   buildTree, findNode, dirSizes, fmtSize, fmtNum, catOf, byCat, byAge, topFiles, findFiles, sameSize, dupGroups, compareSnaps, treemap, toCsv,
+  nameGroups, sortGroups, normName, stripCopyMarks, splitStamp, splitNameExt, nameSimilarity,
 } from '../public/dirscan.js';
 
 const BASE = { basic: {}, zones: null };
@@ -114,4 +115,39 @@ test('file trùng, so sánh lần quét, treemap, CSV', () => {
   assert.ok(Math.abs(rects.reduce((s, x) => s + x.w * x.h, 0) - 240000) < 1e-3);
   for (const x of rects) assert.ok(x.x + x.w <= 600.001 && x.y + x.h <= 400.001);
   assert.equal(toCsv(['a', 'b'], [['x,y', 1]]), '﻿a,b\r\n"x,y",1\r\n');
+});
+
+test('tìm trùng theo tên: trùng tên · tên gần giống · chuỗi sao lưu (giống bản máy tính)', () => {
+  assert.equal(normName('Báo_cáo  Quý-3'), 'bao cao quy 3');
+  assert.equal(stripCopyMarks('Bao cao Quy 3 - Copy (1)'), 'bao cao quy 3');
+  assert.equal(stripCopyMarks('Copy of Báo cáo final v2'), 'bao cao');
+  assert.equal(stripCopyMarks('Quý 3'), 'quy 3');
+  assert.equal(nameSimilarity('bao cao', 'bao cao'), 100);
+  assert.ok(nameSimilarity('hop dong thue nha', 'hop dong thue xe') < 85);
+  assert.deepEqual(splitStamp('ketoan_2026-11-03'), { base: 'ketoan', stamp: new Date(2026, 10, 3).getTime(), ver: -1 });
+  assert.equal(splitStamp('site_20261201_2300').stamp, new Date(2026, 11, 1, 23, 0).getTime());
+  assert.equal(splitStamp('03-11-2026 ketoan').base, 'ketoan');
+  assert.deepEqual(splitStamp('thiet ke_v3'), { base: 'thiet ke', stamp: 0, ver: 3 });
+  assert.equal(splitStamp('Báo cáo Quý'), null);
+  assert.deepEqual(splitNameExt('db.sql.bak'), { nx: 'db', ext: 'sql.bak', bver: -1 });
+  assert.deepEqual(splitNameExt('log.txt.002'), { nx: 'log', ext: 'txt.###', bver: 2 });
+  const now = new Date(2026, 11, 12).getTime();
+  const files = [{ p: 'A/Báo cáo Quý 3.docx', s: 4, m: 1 }, { p: 'B/bao cao quy 3.docx', s: 6, m: 2 }, { p: 'B/Bao cao Quy 3 - Copy (1).docx', s: 2, m: 3 },
+    { p: 'B/Bao cao Quy 3 final.docx', s: 2, m: 4 }, { p: 'A/a.txt', s: 1, m: 1 }, { p: 'A/a (1).txt', s: 1, m: 1 }];
+  for (let i = 1; i <= 9; i++) files.push({ p: `bk/ketoan_2026-11-0${i}.bak`, s: i === 9 ? 1000 : 200000, m: now });
+  const n = nameGroups(files, 'name');
+  assert.equal(n.length, 1); assert.equal(n[0].files.length, 2); assert.equal(n[0].sameSize, false);
+  const sim = nameGroups(files, 'similar');
+  assert.ok(sim.some((g) => g.files.length === 4 && g.key === 'bao cao quy 3'));
+  assert.ok(!sim.some((g) => g.files.some((f) => f.p.includes('ketoan'))), 'chuỗi sao lưu không lẫn vào tên gần giống');
+  const ser = nameGroups(files, 'series', { keep: 3, now });
+  assert.equal(ser.length, 1); assert.equal(ser[0].key, 'ketoan.bak');
+  assert.equal(ser[0].files[0].p, 'bk/ketoan_2026-11-09.bak');
+  assert.equal(ser[0].files.filter((f) => !f.keep).length, 6); assert.equal(ser[0].waste, 6 * 200000);
+  assert.deepEqual(ser[0].health.map((x) => x.k), ['stale', 'small']);
+  assert.equal(nameGroups(files, 'series', { keep: 3, now: new Date(2026, 10, 10).getTime() })[0].health.map((x) => x.k).join(), 'small');
+  const two = nameGroups([...files, { p: 'bk2/ketoan_2026-11-01.bak', s: 5, m: 1 }, { p: 'bk2/ketoan_2026-11-02.bak', s: 5, m: 1 }], 'series', { now });
+  assert.equal(two.length, 2);
+  assert.equal(nameGroups([...files, { p: 'bk2/ketoan_2026-11-01.bak', s: 5, m: 1 }], 'series', { now, across: true }).length, 1);
+  assert.deepEqual(sortGroups([{ key: 'b', waste: 1, size: 9, files: [{ m: 1 }] }, { key: 'a', waste: 5, size: 1, files: [{ m: 2 }, { m: 3 }] }], 'name').map((g) => g.key), ['a', 'b']);
 });

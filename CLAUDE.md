@@ -164,10 +164,11 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
   Có mã chèn → CSP thêm `'unsafe-inline'` + đúng host trong mã (AdSense thêm host phụ – `cspFor`), không có thì `script-src 'self'`.
 - **Quét chạy hết trên trình duyệt** – Worker không nhận file / tên file: `public/app.js` (chọn thư mục bằng File System Access API, trình duyệt
   khác `<input webkitdirectory>`; tổng quan, cây thư mục, bản đồ dung lượng, 200 file lớn, loại & tuổi, tìm file, file trùng SHA-256 – file
-  > 512 MB so 16 đoạn mẫu, so sánh lần quét – tóm tắt thư mục tới 4 cấp lưu `localStorage` `tfa-web.snaps` 20 lần, CSV, báo cáo in / PDF),
+  > 512 MB so 16 đoạn mẫu – và **kiểu tìm theo tên** `nameGroups` (trùng tên · tên gần giống · chuỗi sao lưu N bản mới nhất + sức khoẻ;
+  cùng quy tắc với `tfa_dupname` bản máy tính – sửa một bên thì sửa cả hai), so sánh lần quét – tóm tắt thư mục tới 4 cấp lưu `localStorage` `tfa-web.snaps` 20 lần, CSV, báo cáo in / PDF),
   `public/dirscan.js` (lõi thuần, dùng chung kiểm thử), `app.css`, `theme.js` (sáng / tối `tfa-theme`).
 - Chưa có Pro / đăng nhập ở bản web (mọi tính năng miễn phí). Phần trình duyệt không đọc được ghi ở khối *Cần nhiều hơn? Dùng bản máy tính* + nút
   **TẢI BẢN MÁY TÍNH** → `/app/tfolderaudit` + dòng *Có trên: Windows · macOS · Linux · Web*.
 - Triển khai: Cloudflare Workers Builds nối repo (đã nối), thư mục gốc `web/`, `npx wrangler deploy` – đẩy lên main là tự lên. Chạy thử:
   `cd web && npx wrangler dev`. Kiểm thử: `cd web && node --test test/*.test.js` (cấu hình quản trị giả qua `env.TFA_BASIC`); CI chạy ở job Linux.
-- Link ngắn `f.` chuyển sang bản web khi chủ dự án quyết (xem mục Tên miền ngắn ở trên).
+- Link ngắn `f.` → bản web (đã chuyển 12/12/2026).
