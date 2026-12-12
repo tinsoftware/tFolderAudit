@@ -64,7 +64,7 @@ implementation
 
 uses
   Math, fpjson, jsonparser, zipper, tfa_sha256, tfa_brand, tfa_i18n, tfa_sys
-  {$IFDEF WINDOWS}, Windows, WinInet, ShellApi{$ELSE}, fphttpclient, opensslsockets{$ENDIF};
+  {$IFDEF WINDOWS}, Windows, WinInet, ShellApi{$ELSE}, tfa_ssl3, fphttpclient, opensslsockets{$ENDIF};
 
 function VerParts(const V: string): TStringArray;
 var

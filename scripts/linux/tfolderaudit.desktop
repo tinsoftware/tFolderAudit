@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=tFolderAudit
+GenericName=Folder size & permission audit
+GenericName[vi]=Dung lượng & phân quyền thư mục
+Comment=Folder size, duplicates, file types, NTFS / POSIX permissions – reports HTML / PDF / CSV
+Comment[vi]=Dung lượng thư mục, file trùng, loại file, phân quyền – báo cáo HTML / PDF / CSV
+Exec=/opt/tfolderaudit/tFolderAudit.sh %F
+Icon=tfolderaudit
+Terminal=false
+Categories=System;Utility;FileTools;
+Keywords=disk;usage;folder;size;duplicate;permission;audit;
+StartupWMClass=tFolderAudit

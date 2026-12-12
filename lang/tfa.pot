@@ -12628,7 +12628,7 @@ msgstr ""
 msgid "Ổ cục bộ"
 msgstr ""
 
-#: src/tfa_sys.pas:654
+#: src/tfa_sys.pas:669
 msgid "Ổ hệ thống"
 msgstr ""
 

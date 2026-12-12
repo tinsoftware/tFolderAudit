@@ -901,9 +901,46 @@ var
   pend: array of TDirNode;
   np: Integer;
   nf, nb: Int64;
+  pst: Stat;
+  pdev: QWord;
+
+  { hệ thống file ảo của nhân Linux (/proc có kcore 128 TB, /sys, /dev/pts, cgroup…) – không phải dữ liệu, bỏ qua }
+  function PseudoFs(const Path: string): Boolean;
+  var
+    fs: TStatFs;
+  begin
+    Result := False;
+    {$IFDEF LINUX}
+    if fpStatFS(PChar(Path), @fs) = 0 then
+      case LongWord(fs.fstype) of
+        $9FA0,        // proc
+        $62656572,    // sysfs
+        $1CD1,        // devpts
+        $27E0EB,      // cgroup
+        $63677270,    // cgroup2
+        $64626720,    // debugfs
+        $74726163,    // tracefs
+        $73636673,    // securityfs
+        $6165676C,    // pstore
+        $CAFE4A11,    // bpf
+        $62656570,    // configfs
+        $65735543,    // fusectl
+        $42494E4D,    // binfmt_misc
+        $19800202,    // mqueue
+        $958458F6,    // hugetlbfs
+        $67596969,    // rpc_pipefs
+        $1373:        // devfs
+          Result := True;
+      end;
+    {$ENDIF}
+  end;
+
 begin
   FCurrent := N;
   base := IncludeTrailingPathDelimiter(N.FullPath);
+  pdev := 0;
+  if fpStat(PChar(N.FullPath), pst) = 0 then
+    pdev := pst.st_dev;
   d := fpOpenDir(PChar(N.FullPath));
   if d = nil then
   begin
@@ -936,6 +973,9 @@ begin
       begin
         if Excluded(name) then
           Continue;
+        // điểm gắn kết (khác thiết bị với thư mục cha) là hệ thống file ảo → bỏ qua
+        if (pdev <> 0) and (QWord(st.st_dev) <> pdev) and PseudoFs(full) then
+          Continue;
         child := N.AddDir(name);
         child.MTime := UnixToDateTime(st.st_mtime) + FUtcOffset;
         InterlockedIncrement64(FDirs);
@@ -944,8 +984,8 @@ begin
         pend[np] := child;
         Inc(np);
       end
-      else if fpS_ISLNK(st.st_mode) then
-        Continue
+      else if not fpS_ISREG(st.st_mode) then
+        Continue   // liên kết tượng trưng, socket, FIFO, thiết bị – không phải file dữ liệu
       else
       begin
         N.AddFile(name, st.st_size, Int64(st.st_blocks) * 512,

@@ -137,6 +137,10 @@
 
 ## Kiểm tra
 
+- **Bản Linux**: giao diện GTK2 (Ubuntu 24.04+ không có sẵn → `scripts/linux/tFolderAudit.sh` kiểm tra & báo lệnh cài; `.deb`
+  `Depends: libgtk2.0-0t64 | libgtk2.0-0`; `install.sh` cài cho người dùng). Đóng gói `scripts/linux/build.sh`. HTTPS: FPC 3.2.2 không biết
+  `libssl.so.3` → `tfa_ssl3` chèn ".3" vào `DLLVersions` (dùng trước `opensslsockets`). Quét bỏ hệ thống file ảo (`/proc`, `/sys`…) và
+  file không thường (socket, FIFO, thiết bị). `RelaunchSelf` (đổi ngôn ngữ / cỡ chữ) lấy đường dẫn thật `/proc/self/exe`, `setsid` + chờ 1 giây.
 - **Trước khi đẩy, biên dịch chéo bản Windows** (unit `Windows` che `Max`/`Min`/`FindClose`… của RTL – bản Linux không thấy lỗi):
   `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi` và `fpc -Twin64 -Px86_64 -O2 -dTFA_CONSOLE -Fu/opt/lazarus/components/lazutils/lib/x86_64-win64 -Fusrc -FUlib/cliw -FE<thư mục tạm> tfacli.lpr`.
 - Linux: `lazbuild --ws=gtk2 tfa.lpi`; chạy thử giao diện `xvfb-run` + `TFA_DEMO=units|files|types|ages|dup|ftype|ftypereal|perm|security|securitydeep|volume|volopen|mkdir|export|profiles|about`

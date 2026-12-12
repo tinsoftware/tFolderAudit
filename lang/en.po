@@ -12630,7 +12630,7 @@ msgstr "Building preview…"
 msgid "Ổ cục bộ"
 msgstr "Local drive"
 
-#: src/tfa_sys.pas:654
+#: src/tfa_sys.pas:669
 msgid "Ổ hệ thống"
 msgstr "System drive"
 

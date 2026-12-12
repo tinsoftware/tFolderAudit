@@ -588,9 +588,24 @@ begin
 end;
 
 function RelaunchSelf: Boolean;
+{$IFDEF UNIX}
+var
+  exe, q: string;
+{$ENDIF}
 begin
   {$IFDEF UNIX}
-  Result := fpSystem('"' + ParamStr(0) + '" >/dev/null 2>&1 &') <> -1;
+  // ParamStr(0) có thể chỉ là tên file (mở từ trình quản lý file) → lấy đường dẫn thật; chạy qua tFolderAudit.sh (cạnh exe)
+  // nếu có. setsid + chờ 1 giây: tách khỏi tiến trình cũ, mở sau khi cửa sổ cũ đã đóng.
+  exe := fpReadLink('/proc/self/exe');
+  if exe = '' then
+    exe := ExpandFileName(ParamStr(0));
+  if FileExists(ExtractFilePath(exe) + 'tFolderAudit.sh') then
+    exe := ExtractFilePath(exe) + 'tFolderAudit.sh';
+  q := '''' + StringReplace(exe, '''', '''\''''', [rfReplaceAll]) + '''';
+  if FileExists('/usr/bin/setsid') or FileExists('/bin/setsid') then
+    Result := fpSystem('setsid sh -c ''sleep 1; exec "$0"'' ' + q + ' >/dev/null 2>&1 </dev/null &') <> -1
+  else
+    Result := fpSystem('(sleep 1; exec ' + q + ') >/dev/null 2>&1 </dev/null &') <> -1;
   {$ELSE}
   Result := False;
   {$ENDIF}

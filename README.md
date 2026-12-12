@@ -22,6 +22,14 @@ Trang giới thiệu: https://tinsoftware.net/app/tfolderaudit (link ngắn `F.t
    kiểm tra tay ở **Giới thiệu › Kiểm tra bản mới**; dòng lệnh `tFolderAudit-cli.exe --check-update` (mã thoát 10 = có bản mới), `--update` tự tải & thay file (máy chủ Windows, Task Scheduler).
    Máy chủ / NAS / Docker chỉ báo, cập nhật bằng gói / image mới.
 4. Trên máy chủ / Server Core / Task Scheduler dùng **`tFolderAudit-cli.exe`** (xem *Dòng lệnh*).
+5. **Linux (Ubuntu / Debian)** – giao diện dùng **GTK2**, Ubuntu 24.04+ không cài sẵn:
+   - Gói **`tfolderaudit_<phiên bản>_amd64.deb`** (khuyên dùng): `sudo apt install ./tfolderaudit_1.0.7_amd64.deb` – apt tự cài GTK2,
+     có biểu tượng trong menu ứng dụng, lệnh `tfolderaudit` / `tfolderaudit-cli`.
+   - Gói **`tFolderAudit-linux-x86_64.tar.gz`** (chạy tại chỗ): giải nén → `./tFolderAudit.sh` (thiếu GTK2 thì báo lệnh cài,
+     mở trong Terminal thì hỏi cài luôn) hoặc `./install.sh` (cài cho người dùng hiện tại vào menu, không cần sudo).
+     Cài GTK2 bằng tay: `sudo apt install libgtk2.0-0t64` (Ubuntu 22.04 trở về trước: `libgtk2.0-0`) · Fedora `gtk2` · Arch `gtk2`.
+   - Đóng gói: `sh scripts/linux/build.sh <phiên bản> <thư mục ra>` (cần `bin/tFolderAudit` GTK2 + `bin/tfacli`). Phát hành lại riêng
+     bản Linux: Actions › Run workflow, thẻ `v<phiên bản>` + tích **linux_only**.
 
 Kiểm tra phân quyền: chạy trên **máy trong domain** bằng tài khoản có quyền đọc thư mục (Run as administrator để đọc được
 cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\maychu\share`, không bắt buộc chạy trên máy chủ file / máy AD.
@@ -480,8 +488,8 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
   ở **2 nơi**: repo công khai `tinsoftware/tFolderAudit-releases` (cần secret `TFA_GH_TOKEN` – fine-grained token chỉ repo đó (không đặt hạn),
   *Contents: Read and write*; thiếu thì chỉ cảnh báo) và repo này. Nguồn thứ 3
   `https://tinsoftware.net/tFolderAudit-update.json` do Worker tinsoftware.net tự lấy từ 2 repo trên (cùng dạng JSON GitHub).
-  Ghi chú phát hành (Release notes) hiện trong hộp thoại cập nhật của app. Release **chỉ gồm bản Windows**; bản Linux / NAS (SPK)
-  chỉ có ở Artifacts của Actions (*tFolderAudit-linux-nas*).
+  Ghi chú phát hành (Release notes) hiện trong hộp thoại cập nhật của app. Release mặc định **chỉ gồm bản Windows**; tích *all_platforms* thêm
+  Linux (.tar.gz + .deb), macOS, NAS; tích *linux_only* chỉ phát hành lại bản Linux (không đụng Windows / macOS / NAS).
 - Tài nguyên (biểu tượng Lucide, logo, phông) đóng gói sẵn trong `assets/tfa_assets.res`; dựng lại bằng
   `scripts/build-assets.sh` (cần python3 + cairosvg + pillow, npm, lazres).
 - Ảnh giao diện tự động: biến môi trường `TFA_DEMO=units|files|types|ages|denied|dup|perm|security|securitydeep|volume|volopen|mkdir|export|profiles|about` – quét xong tự mở thẻ / hộp thoại.
