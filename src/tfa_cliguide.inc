@@ -169,6 +169,14 @@ const
     'tFolderAudit-cli.exe --scan &quot;\\fs01\Data|\\fs02\Projects|E:\Archive&quot; --set-name &quot;Máy chủ file&quot; --html D:\BaoCao\tong.html</code></pre>' + #10 +
     '<p><code class="s">--split none</code> = chỉ báo cáo tổng. Nguồn không mở được thì vẫn quét các nguồn còn lại và ghi cảnh báo. Xu hướng &amp; so sánh lần quét theo ' +
     'tên bộ (<code class="s">--set-name</code>).</p>' + #10 +
+    '<p><b>Nhập danh sách nguồn</b> (VD tNetKit › <i>Xuất chia sẻ cho tFolderAudit</i>, hoặc tự gõ): mỗi dòng một đường dẫn, hoặc CSV lấy cột đầu (<code class="s">;</cod' +
+    'e> <code class="s">,</code> tab); dòng tiêu đề, dòng <code class="s">#</code> và đường dẫn trùng tự bỏ. Lưu bộ nguồn không cần PRO – quét nhiều nguồn mới cần.</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --import-sources D:\chia-se.csv --name &quot;Chia sẻ LAN&quot;' + #10 +
+    'tFolderAudit-cli.exe --list-sources' + #10 +
+    'tFolderAudit-cli.exe --sources &quot;Chia sẻ LAN&quot; --html D:\BaoCao\chia-se.html --with-perm</code></pre>' + #10 +
+    '<p>Bản giao diện mở thẳng: <code>tFolderAudit.exe --source-file D:\chia-se.csv --name &quot;Chia sẻ LAN&quot;</code> (lưu rồi quét) hoặc <code>tFolderAudit.exe --source-set &quot;Chia ' +
+    'sẻ LAN&quot;</code>; thêm <code>--page perm|files|tree|types|ages|units|dup|security|volume</code> để quét xong mở thẻ đó (VD <code>tFolderAudit.exe &quot;\\NAS01\Public&quot; --page file' +
+    's</code>).</p>' + #10 +
     '<h2 id="m8">8. Email &amp; cảnh báo theo ngưỡng (PRO)</h2>' + #10 +
     '<p>Cấu hình máy chủ SMTP, người nhận và ngưỡng một lần ở giao diện: <b>Cài đặt › Email &amp; cảnh báo</b> (bản máy chủ: trang Cài đặt).</p>' + #10 +
     '<pre><code>rem thử cấu hình email' + #10 +
@@ -522,6 +530,14 @@ const
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data|\\fs02\Projects|E:\Archive" --set-name "Máy chủ file" --html D:\BaoCao\tong.html' + #10 +
     '/C' + #10 +
     'P	`--split none` = chỉ báo cáo tổng. Nguồn không mở được thì vẫn quét các nguồn còn lại và ghi cảnh báo. Xu hướng & so sánh lần quét theo tên bộ (`--set-name`).' + #10 +
+    'P	**Nhập danh sách nguồn** (VD tNetKit › *Xuất chia sẻ cho tFolderAudit*, hoặc tự gõ): mỗi dòng một đường dẫn, hoặc CSV lấy cột đầu (`;` `,` tab); dòng tiêu đề' +
+    ', dòng `#` và đường dẫn trùng tự bỏ. Lưu bộ nguồn không cần PRO – quét nhiều nguồn mới cần.' + #10 +
+    'C	tFolderAudit-cli.exe --import-sources D:\chia-se.csv --name "Chia sẻ LAN"' + #10 +
+    'C	tFolderAudit-cli.exe --list-sources' + #10 +
+    'C	tFolderAudit-cli.exe --sources "Chia sẻ LAN" --html D:\BaoCao\chia-se.html --with-perm' + #10 +
+    '/C' + #10 +
+    'P	Bản giao diện mở thẳng: `tFolderAudit.exe --source-file D:\chia-se.csv --name "Chia sẻ LAN"` (lưu rồi quét) hoặc `tFolderAudit.exe --source-set "Chia sẻ LAN"`; thêm `--page perm|f' +
+    'iles|tree|types|ages|units|dup|security|volume` để quét xong mở thẻ đó (VD `tFolderAudit.exe "\\NAS01\Public" --page files`).' + #10 +
     'H2	m8	8. Email & cảnh báo theo ngưỡng (PRO)' + #10 +
     'P	Cấu hình máy chủ SMTP, người nhận và ngưỡng một lần ở giao diện: **Cài đặt › Email & cảnh báo** (bản máy chủ: trang Cài đặt).' + #10 +
     'C	rem thử cấu hình email' + #10 +
@@ -900,6 +916,14 @@ const
     'tFolderAudit-cli.exe --scan &quot;\\fs01\Data|\\fs02\Projects|E:\Archive&quot; --set-name &quot;File servers&quot; --html D:\Reports\all.html</code></pre>' + #10 +
     '<p><code class="s">--split none</code> = summary report only. Sources that cannot be opened are skipped with a warning; the rest are still scanned. Trends &amp; scan comparison use the set name (<code' +
     ' class="s">--set-name</code>).</p>' + #10 +
+    '<p><b>Importing a source list</b> (e.g. tNetKit › <i>Export shares for tFolderAudit</i>, or typed by hand): one path per line, or a CSV whose first column is used (<code class="s">;</code> <code cla' +
+    'ss="s">,</code> tab); header lines, <code class="s">#</code> lines and duplicates are skipped. Saving a set needs no PRO – scanning several sources does.</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --import-sources D:\shares.csv --name &quot;LAN shares&quot;' + #10 +
+    'tFolderAudit-cli.exe --list-sources' + #10 +
+    'tFolderAudit-cli.exe --sources &quot;LAN shares&quot; --html D:\Reports\shares.html --with-perm</code></pre>' + #10 +
+    '<p>The GUI opens them directly: <code>tFolderAudit.exe --source-file D:\shares.csv --name &quot;LAN shares&quot;</code> (save then scan) or <code>tFolderAudit.exe --source-set &quot;LAN shares&quot;</' +
+    'code>; add <code>--page perm|files|tree|types|ages|units|dup|security|volume</code> to open that tab when the scan ends (e.g. <code>tFolderAudit.exe &quot;\\NAS01\Public&quot; --page files</code>).</p' +
+    '>' + #10 +
     '<h2 id="m8">8. Email &amp; threshold alerts (PRO)</h2>' + #10 +
     '<p>Configure the SMTP server, recipients and thresholds once in the GUI: <b>Settings › Email &amp; alerts</b> (server edition: the Settings page).</p>' + #10 +
     '<pre><code>rem test the email settings' + #10 +
@@ -1246,6 +1270,14 @@ const
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data|\\fs02\Projects|E:\Archive" --set-name "File servers" --html D:\Reports\all.html' + #10 +
     '/C' + #10 +
     'P	`--split none` = summary report only. Sources that cannot be opened are skipped with a warning; the rest are still scanned. Trends & scan comparison use the set name (`--set-name`).' + #10 +
+    'P	**Importing a source list** (e.g. tNetKit › *Export shares for tFolderAudit*, or typed by hand): one path per line, or a CSV whose first column is used (`;` `,` tab); header lines, `#` lines and d' +
+    'uplicates are skipped. Saving a set needs no PRO – scanning several sources does.' + #10 +
+    'C	tFolderAudit-cli.exe --import-sources D:\shares.csv --name "LAN shares"' + #10 +
+    'C	tFolderAudit-cli.exe --list-sources' + #10 +
+    'C	tFolderAudit-cli.exe --sources "LAN shares" --html D:\Reports\shares.html --with-perm' + #10 +
+    '/C' + #10 +
+    'P	The GUI opens them directly: `tFolderAudit.exe --source-file D:\shares.csv --name "LAN shares"` (save then scan) or `tFolderAudit.exe --source-set "LAN shares"`; add `--page perm|files|tree|types|ag' +
+    'es|units|dup|security|volume` to open that tab when the scan ends (e.g. `tFolderAudit.exe "\\NAS01\Public" --page files`).' + #10 +
     'H2	m8	8. Email & threshold alerts (PRO)' + #10 +
     'P	Configure the SMTP server, recipients and thresholds once in the GUI: **Settings › Email & alerts** (server edition: the Settings page).' + #10 +
     'C	rem test the email settings' + #10 +

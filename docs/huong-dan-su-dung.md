@@ -21,6 +21,8 @@ không đóng file, không ngắt phiên. Chỉ thẻ **Công cụ** thay đổi
 - **Chạy quyền quản trị**: nút trên thanh đầu mở lại app bằng UAC – đọc được cả thư mục bị chặn quyền (bật `SeBackupPrivilege`).
 - **Quét nhiều nguồn** (PRO): **Nguồn quét ▾ › Bộ nguồn quét…** gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây,
   mỗi nguồn một nhánh cấp 1. Ô đường dẫn cũng nhận `nguồn 1|nguồn 2`.
+- **Từ tNetKit**: máy trạm / thư mục chia sẻ tNetKit tìm thấy có nút **Mở bằng tFolderAudit** (quét chia sẻ đó, mở thẳng thẻ
+  Phân quyền hoặc File lớn nhất) và **Xuất chia sẻ cho tFolderAudit…** (lưu thành bộ nguồn rồi quét chung một cây).
 - **Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.
 - Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ngoài cùng bên phải, mở thẻ **Cài đặt** cuối dãy thẻ).
 - Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).

@@ -49,6 +49,8 @@ type
     FPendingCheck: TStringList;
     FCheckRounds: Integer;
     FAutoScanPath: string;
+    FAutoPage: string;
+    FAutoSet: string;         // --source-set <tên> / --source-file <tệp>        // --page perm|files|tree… : mở thẻ này khi quét xong (tNetKit gọi sang)
     FUpdThread: TThread;      // kiểm tra bản mới ở nền
     FInstThread: TInstallThread; // tự tải & cài bản mới ở nền
     FUpdInfo: TUpdInfo;
@@ -380,6 +382,9 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure FormShowHandler(Sender: TObject);
     procedure DemoStep;
+    procedure OpenAutoPage;
+    procedure StartSourceSet(const AName: string);
+    function ImportSourceFile(const AFile, AName: string): string;
     procedure UpdTimerTick(Sender: TObject);
     procedure DemoTimer(Sender: TObject);
     function PermRoot: string;
@@ -433,6 +438,7 @@ const
 constructor TMainForm.Create(TheOwner: TComponent);
 var
   i: Integer;
+  srcFile, srcName: string;
 begin
   inherited CreateNew(TheOwner, 1);
   FSettings := TAppSettings.Create;
@@ -449,8 +455,30 @@ begin
   BuildUI;
   ExplorerMenuRefresh(_('Quét bằng tFolderAudit')); // bản portable dời chỗ → cập nhật đường dẫn exe
   // tham số dòng lệnh: tFolderAudit.exe "D:\Thư mục" → quét luôn
+  //   --page perm|files|tree|types|ages|units|dup|security|volume = mở thẻ đó khi quét xong
+  //   --source-set <tên> = quét bộ nguồn đã lưu
+  //   --source-file <tệp> [--name <tên>] = lưu danh sách nguồn trong tệp (VD tNetKit xuất thư mục chia sẻ)
+  //     thành bộ nguồn rồi quét
+  srcFile := '';
+  srcName := '';
+  for i := 1 to ArgCount - 1 do
+  begin
+    if SameText(ArgStr(i), '--page') then
+      FAutoPage := LowerCase(ArgStr(i + 1))
+    else if SameText(ArgStr(i), '--source-set') then
+      FAutoSet := ArgStr(i + 1)
+    else if SameText(ArgStr(i), '--source-file') then
+      srcFile := ArgStr(i + 1)
+    else if SameText(ArgStr(i), '--name') then
+      srcName := ArgStr(i + 1);
+  end;
+  if srcFile <> '' then
+    FAutoSet := ImportSourceFile(srcFile, srcName);
   for i := 1 to ArgCount do
-    if (Copy(ArgStr(i), 1, 1) <> '-') {$IFDEF WINDOWS}and (Copy(ArgStr(i), 1, 1) <> '/'){$ENDIF} then
+    if (i > 1) and (SameText(ArgStr(i - 1), '--page') or SameText(ArgStr(i - 1), '--source-set') or
+      SameText(ArgStr(i - 1), '--source-file') or SameText(ArgStr(i - 1), '--name')) then
+      Continue
+    else if (Copy(ArgStr(i), 1, 1) <> '-') {$IFDEF WINDOWS}and (Copy(ArgStr(i), 1, 1) <> '/'){$ENDIF} then
     begin
       FAutoScanPath := ArgStr(i);
       // Explorer truyền "C:\" → Windows tách thành C:" (dấu \" bị hiểu là ngoặc kép) – sửa lại
@@ -1438,7 +1466,9 @@ begin
   LayoutTool(nil);
   LayoutInfo(nil);
   LayoutStatus(nil);
-  if FAutoScanPath <> '' then
+  if FAutoSet <> '' then
+    StartSourceSet(FAutoSet)
+  else if FAutoScanPath <> '' then
   begin
     CbPath.Text := FAutoScanPath;
     StartScan(FAutoScanPath);
@@ -1906,6 +1936,8 @@ begin
     SaveSnapshot(FRoot, FUnits, FInfo.ScanEnd);
   RefreshTrend;
   DemoStep;
+  if (FAutoPage <> '') and not FInfo.Partial then
+    OpenAutoPage;
   if FInfo.Partial then
     LblStatus.Caption := Format(_('Đã dừng sau %s – số liệu chưa đầy đủ.'), [FmtDuration(FInfo.ScanMs)])
   else
@@ -6433,13 +6465,92 @@ begin
 end;
 
 procedure TMainForm.SourceSetItemClick(Sender: TObject);
+begin
+  StartSourceSet(TMenuItem(Sender).Hint);
+end;
+
+{ quét một bộ nguồn đã lưu (menu Bộ nguồn, tham số --sources <tên>) }
+procedure TMainForm.StartSourceSet(const AName: string);
 var
   ss: TSourceSet;
 begin
-  if not LoadSourceSet(TMenuItem(Sender).Hint, ss) then
+  if not LoadSourceSet(AName, ss) then
+  begin
+    MessageDlg(AppName, Format(_('Không có bộ nguồn "%s".'), [AName]), mtWarning, [mbOK], 0);
     Exit;
+  end;
+  if Length(ss.Paths) = 1 then
+  begin
+    CbPath.Text := ss.Paths[0];
+    StartScan(ss.Paths[0]);
+    Exit;
+  end;
   FScanSetPending := ss.Name;
   StartScan(JoinSources(ss.Paths));
+end;
+
+{ --source-file: lưu danh sách nguồn thành bộ nguồn (tên mặc định "tNetKit"), trả về tên bộ; lỗi → '' }
+function TMainForm.ImportSourceFile(const AFile, AName: string): string;
+var
+  ss: TSourceSet;
+begin
+  Result := '';
+  if not FileExists(AFile) then
+  begin
+    MessageDlg(AppName, _('Không mở được tệp danh sách nguồn:') + LineEnding + AFile, mtWarning, [mbOK], 0);
+    Exit;
+  end;
+  ss.Name := Trim(AName);
+  if ss.Name = '' then
+    ss.Name := 'tNetKit';  {noi18n}
+  ss.Paths := ReadSourceList(AFile);
+  if Length(ss.Paths) = 0 then
+  begin
+    MessageDlg(AppName, _('Tệp không có đường dẫn nào (\\máy\chia sẻ, ổ đĩa hoặc thư mục):') + LineEnding + AFile,
+      mtWarning, [mbOK], 0);
+    Exit;
+  end;
+  SaveSourceSet(ss);
+  Result := ss.Name;
+end;
+
+{ --page …: quét xong thì mở thẻ được yêu cầu (một lần) }
+procedure TMainForm.OpenAutoPage;
+var
+  pg: string;
+begin
+  pg := FAutoPage;
+  FAutoPage := '';
+  if pg = 'perm' then
+  begin
+    ShowPage(TsPerm);
+    PermPanel.Run;
+  end
+  else if (pg = 'files') or (pg = 'largest') then
+    ShowPage(TsFiles)
+  else if pg = 'tree' then
+    ShowPage(TsTree)
+  else if pg = 'types' then
+    ShowPage(TsTypes)
+  else if pg = 'ages' then
+    ShowPage(TsAges)
+  else if pg = 'units' then
+    ShowPage(TsUnits)
+  else if pg = 'dup' then
+  begin
+    ShowPage(TsDup);
+    DupPanel.Run;
+  end
+  else if pg = 'security' then
+  begin
+    ShowPage(TsSec);
+    SecPanel.Activated;
+  end
+  else if pg = 'volume' then
+  begin
+    ShowPage(TsVol);
+    VolPanel.Activated;
+  end;
 end;
 
 procedure TMainForm.SourceSetsClick(Sender: TObject);

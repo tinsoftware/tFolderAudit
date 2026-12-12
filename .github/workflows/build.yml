@@ -831,6 +831,12 @@ jobs:
           E=$(ls $T/ms/drop/*.eml | head -1); test -n "$E" && grep -q '^To: b@example.com' "$E" && grep -q 'Content-Disposition: attachment' "$E" || { echo 'email (.eml) sai'; exit 1; }
           set +e; TFA_CONFIG=$T/ms/cfg ./bin/tfacli --sources khong-co-bo --html $T/ms/z.html; rc=$?; set -e
           test $rc = 2 || { echo "--sources bộ không có phải trả mã 2, được $rc"; exit 1; }
+          # nhập danh sách chia sẻ (tNetKit xuất) thành bộ nguồn
+          printf 'Path;Host;Share\n"%s";h;a\n%s;h;b\n# x\n%s\nkhong-phai\n' "$T/msA" "$T/msB" "$T/msA" > $T/ms/shares.csv
+          TFA_CONFIG=$T/ms/cfg2 ./bin/tfacli --import-sources $T/ms/shares.csv --name LAN > /dev/null || { echo '--import-sources lỗi'; exit 1; }
+          TFA_CONFIG=$T/ms/cfg2 ./bin/tfacli --list-sources | grep -q "^LAN	$T/msA|$T/msB$" || { echo '--list-sources sai'; exit 1; }
+          set +e; TFA_CONFIG=$T/ms/cfg2 ./bin/tfacli --import-sources $T/ms/khong-co.csv; rc=$?; set -e
+          test $rc = 2 || { echo "--import-sources tệp không có phải trả mã 2, được $rc"; exit 1; }
           TFA_CONFIG=$T/ms/cfg TFA_MAIL_DROP=$T/ms/drop TFA_SMTP_HOST=smtp.example.com TFA_SMTP_FROM=a@example.com ./bin/tfacli --lang en --mail-test --mail-to c@example.com | grep -q 'Test email sent' || { echo '--mail-test sai'; exit 1; }
           # GĐ7g: hướng dẫn dòng lệnh; nguồn quét FTP (bản thử nghiệm – khoá mặc định, mở bằng --experimental)
           ./bin/tfacli --guide $T/guide.html > /dev/null && grep -q 'Hướng dẫn sử dụng dòng lệnh' $T/guide.html || { echo '--guide sai'; exit 1; }

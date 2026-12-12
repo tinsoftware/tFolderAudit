@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -498,6 +498,8 @@ begin
   Say(_('  --owners            thêm mục "Dung lượng theo chủ sở hữu" (đọc chủ sở hữu từng file – chậm)'));
   Say(_('  --no-trend          bỏ mục "Xu hướng dung lượng" (mặc định theo hồ sơ)'));
   Say(_('  --manifest          xuất kèm danh mục SHA-256 (<tên>_sha256.csv + <tên>.sha256) – đọc nội dung từng file, chậm · PRO'));
+  Say(_('  --import-sources <tệp> [--name <tên>]  lưu danh sách nguồn (mỗi dòng / cột đầu CSV một đường dẫn, VD tNetKit xuất) thành bộ nguồn'));
+  Say(_('  --list-sources        liệt kê bộ nguồn quét đã lưu'));
   Say(_('  --sources <bộ nguồn>  quét nhiều nguồn đã lưu (nút Nguồn quét ▾ › Bộ nguồn quét…) thành một cây – thay cho --scan · PRO;'));
   Say(_('                      hoặc --scan "<nguồn 1>|<nguồn 2>|…" [--set-name <tên>]. Mặc định: báo cáo tổng + mỗi nguồn một báo cáo'));
   Say(_('                      (--split none = chỉ báo cáo tổng)'));
@@ -2320,6 +2322,40 @@ begin
       ArgValue('--reports', outHtml);
       ArgValue('--data', outCsv);
       Exit(RunServer(v, outHtml, outCsv));
+    end;
+    // nhập danh sách nguồn (VD tNetKit xuất thư mục chia sẻ) thành bộ nguồn – không cần PRO để lưu, quét nhiều nguồn mới cần
+    if ArgValue('--import-sources', v) and not HasFlag('--help') then
+    begin
+      if not FileExists(v) then
+      begin
+        Say(_('Lỗi: không mở được tệp danh sách nguồn: ') + v);
+        Exit(2);
+      end;
+      srcs.Name := 'tNetKit';  {noi18n}
+      ArgValue('--name', srcs.Name);
+      srcs.Paths := ReadSourceList(v);
+      if Length(srcs.Paths) = 0 then
+      begin
+        Say(_('Lỗi: tệp không có đường dẫn nào (\\máy\chia sẻ, ổ đĩa hoặc thư mục): ') + v);
+        Exit(2);
+      end;
+      SaveSourceSet(srcs);
+      Say(Format(_('Đã lưu bộ nguồn "%s" – %d nguồn (%s):'), [srcs.Name, Length(srcs.Paths), SourcesFile]));
+      for i := 0 to High(srcs.Paths) do
+        Say('  ' + srcs.Paths[i]);
+      Exit(0);
+    end;
+    if HasFlag('--list-sources') and not HasFlag('--help') then
+    begin
+      tsl := ListSourceSets;
+      try
+        for i := 0 to tsl.Count - 1 do
+          if LoadSourceSet(tsl[i], srcs) then
+            Say(srcs.Name + #9 + JoinSources(srcs.Paths));
+      finally
+        tsl.Free;
+      end;
+      Exit(0);
     end;
     srcSet := '';
     if ArgValue('--sources', srcSet) and not HasFlag('--help') then
