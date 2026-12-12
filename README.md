@@ -23,7 +23,7 @@ Trang giới thiệu: https://tinsoftware.net/app/tfolderaudit (link ngắn `F.t
    Máy chủ / NAS / Docker chỉ báo, cập nhật bằng gói / image mới.
 4. Trên máy chủ / Server Core / Task Scheduler dùng **`tFolderAudit-cli.exe`** (xem *Dòng lệnh*).
 5. **Linux (Ubuntu / Debian)** – giao diện dùng **GTK2**, Ubuntu 24.04+ không cài sẵn:
-   - Gói **`tfolderaudit_<phiên bản>_amd64.deb`** (khuyên dùng): `sudo apt install ./tfolderaudit_1.0.7_amd64.deb` – apt tự cài GTK2,
+   - Gói **`tfolderaudit_<phiên bản>_amd64.deb`** (khuyên dùng): `sudo apt install ./tfolderaudit_1.0.8_amd64.deb` – apt tự cài GTK2,
      có biểu tượng trong menu ứng dụng, lệnh `tfolderaudit` / `tfolderaudit-cli`.
    - Gói **`tFolderAudit-linux-x86_64.tar.gz`** (chạy tại chỗ): giải nén → `./tFolderAudit.sh` (thiếu GTK2 thì báo lệnh cài,
      mở trong Terminal thì hỏi cài luôn) hoặc `./install.sh` (cài cho người dùng hiện tại vào menu, không cần sudo).
