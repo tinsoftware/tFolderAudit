@@ -47,6 +47,8 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # lịch sử commit – tự soạn ghi chú phát hành khi chưa có docs/release-notes/<thẻ>.md
       # setup-lazarus cài Lazarus xong mới tải danh sách gói (packages.lazarus-ide.org) dù không cần gói nào –
       # máy chủ đó hay quá thời gian chờ → cho phép lỗi ở bước này, bước sau kiểm tra lazbuild, chưa có thì cài lại
       - uses: gcarreno/setup-lazarus@v3
@@ -703,6 +705,12 @@ jobs:
           "@
           # có docs/release-notes/<thẻ>.md thì dùng làm ghi chú phát hành (hiện trong hộp thoại cập nhật của app)
           if (Test-Path "docs/release-notes/$tag.md") { $notes = Get-Content "docs/release-notes/$tag.md" -Raw -Encoding utf8 }
+          else {
+            # chưa viết ghi chú: tự soạn từ tiêu đề commit kể từ lần đổi AppVersion trước
+            $prev = git log -n 2 --format=%H -G "AppVersion *=" -- src/tfa_brand.pas | Select-Object -Last 1
+            $subs = @(git -c i18n.logOutputEncoding=UTF-8 log --no-merges --format="- %s" "$prev..HEAD" | Where-Object { $_ -notmatch '^- (Merge|Sửa lỗi biên dịch)' })
+            if ($subs.Count -gt 0) { $notes = "tFolderAudit $tag`n`nCó gì mới`n" + ($subs -join "`n") + "`n`n" + $notes }
+          }
           gh release create $tag tFolderAudit-win64.zip tFolderAudit-win64.zip.sha256 --repo $repo --title "tFolderAudit $tag" --notes $notes --latest
           if ($LASTEXITCODE -ne 0) {
             gh release upload $tag tFolderAudit-win64.zip tFolderAudit-win64.zip.sha256 --repo $repo --clobber
