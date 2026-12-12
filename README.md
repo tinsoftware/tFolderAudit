@@ -495,7 +495,7 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
   ở **2 nơi**: repo công khai `tinsoftware/tFolderAudit-releases` (cần secret `TFA_GH_TOKEN` – fine-grained token chỉ repo đó (không đặt hạn),
   *Contents: Read and write*; thiếu thì chỉ cảnh báo) và repo này. Nguồn thứ 3
   `https://tinsoftware.net/tFolderAudit-update.json` do Worker tinsoftware.net tự lấy từ 2 repo trên (cùng dạng JSON GitHub).
-  Ghi chú phát hành (Release notes) hiện trong hộp thoại cập nhật của app. Release mặc định **chỉ gồm bản Windows**; tích *all_platforms* thêm
+  Ghi chú phát hành (Release notes) hiện trong hộp thoại cập nhật của app – viết ở `docs/release-notes/<thẻ>.md` (bước phát hành tự dùng; sửa sau: Actions › *Release notes* › Run workflow). Release mặc định **chỉ gồm bản Windows**; tích *all_platforms* thêm
   Linux (.tar.gz + .deb), macOS, NAS; tích *linux_only* chỉ phát hành lại bản Linux (không đụng Windows / macOS / NAS).
 - Tài nguyên (biểu tượng Lucide, logo, phông) đóng gói sẵn trong `assets/tfa_assets.res`; dựng lại bằng
   `scripts/build-assets.sh` (cần python3 + cairosvg + pillow, npm, lazres).

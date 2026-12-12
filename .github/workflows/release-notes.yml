@@ -1,0 +1,25 @@
+# Cập nhật ghi chú phát hành (hiện trong hộp thoại cập nhật của app) từ docs/release-notes/<thẻ>.md
+# Actions › Release notes › Run workflow › nhập thẻ (VD v1.0.8). Dùng token TFA_GH_TOKEN như bước phát hành.
+name: Release notes
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Thẻ phát hành, VD v1.0.8 (file docs/release-notes/<thẻ>.md)'
+        required: true
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ghi chú phát hành – tFolderAudit-releases
+        env:
+          GH_TOKEN: ${{ secrets.TFA_GH_TOKEN || secrets.RELEASES_TOKEN || secrets.RELEASE_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -e
+          f="docs/release-notes/$TAG.md"
+          [ -f "$f" ] || { echo "Không có $f"; exit 1; }
+          [ -n "$GH_TOKEN" ] || { echo 'Chưa có secret TFA_GH_TOKEN'; exit 1; }
+          gh release edit "$TAG" --repo tinsoftware/tFolderAudit-releases --notes-file "$f"
+          gh release view "$TAG" --repo tinsoftware/tFolderAudit-releases --json body -q .body | head -5

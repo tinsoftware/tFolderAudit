@@ -701,6 +701,8 @@ jobs:
           Kiểm tra tệp: so mã SHA-256 trong tFolderAudit-win64.zip.sha256. Chỉ đọc: không sửa, xoá file và không thay đổi quyền.
           Giới thiệu: https://tinsoftware.net/app/tfolderaudit
           "@
+          # có docs/release-notes/<thẻ>.md thì dùng làm ghi chú phát hành (hiện trong hộp thoại cập nhật của app)
+          if (Test-Path "docs/release-notes/$tag.md") { $notes = Get-Content "docs/release-notes/$tag.md" -Raw -Encoding utf8 }
           gh release create $tag tFolderAudit-win64.zip tFolderAudit-win64.zip.sha256 --repo $repo --title "tFolderAudit $tag" --notes $notes --latest
           if ($LASTEXITCODE -ne 0) {
             gh release upload $tag tFolderAudit-win64.zip tFolderAudit-win64.zip.sha256 --repo $repo --clobber
