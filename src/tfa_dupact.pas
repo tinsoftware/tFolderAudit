@@ -212,7 +212,7 @@ begin
   try
     Result := (sr.Size = Size) and (Abs(FileDateToDateTime(sr.Time) - MTime) <= 2 / 86400);
   finally
-    FindClose(sr);
+    SysUtils.FindClose(sr);
   end;
 end;
 

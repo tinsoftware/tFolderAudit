@@ -137,7 +137,9 @@
 
 ## Kiểm tra
 
-- Linux: `lazbuild --ws=gtk2 tfa.lpi`; chạy thử giao diện `xvfb-run` + `TFA_DEMO=units|files|types|ages|dup|perm|security|securitydeep|volume|volopen|mkdir|export|profiles|about`
+- **Trước khi đẩy, biên dịch chéo bản Windows** (unit `Windows` che `Max`/`Min`/`FindClose`… của RTL – bản Linux không thấy lỗi):
+  `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi` và `fpc -Twin64 -Px86_64 -O2 -dTFA_CONSOLE -Fu/opt/lazarus/components/lazutils/lib/x86_64-win64 -Fusrc -FUlib/cliw -FE<thư mục tạm> tfacli.lpr`.
+- Linux: `lazbuild --ws=gtk2 tfa.lpi`; chạy thử giao diện `xvfb-run` + `TFA_DEMO=units|files|types|ages|dup|ftype|ftypereal|perm|security|securitydeep|volume|volopen|mkdir|export|profiles|about`
   (quét xong tự mở thẻ / hộp thoại để chụp ảnh).
 - Windows (build chéo): `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi`; bản dòng lệnh
   `fpc -Twin64 -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr`.
