@@ -157,9 +157,9 @@
   `Depends: libgtk2.0-0t64 | libgtk2.0-0`; `install.sh` cài cho người dùng). Đóng gói `scripts/linux/build.sh`. HTTPS: FPC 3.2.2 không biết
   `libssl.so.3` → `tfa_ssl3` chèn ".3" vào `DLLVersions` (dùng trước `opensslsockets`). Quét bỏ hệ thống file ảo (`/proc`, `/sys`…) và
   file không thường (socket, FIFO, thiết bị). `RelaunchSelf` (đổi ngôn ngữ / cỡ chữ) lấy đường dẫn thật `/proc/self/exe`, `setsid` + chờ 1 giây.
-- **Ghi chú phát hành**: mỗi lần đổi AppVersion viết `docs/release-notes/v<phiên bản>.md` (Có gì mới VI + EN, gộp điểm chính các bản
-  chưa phát hành / bỏ qua, mục Tải về) – bước phát hành dùng làm ghi chú Release (hiện trong hộp thoại cập nhật của app); quên thì CI tự
-  soạn từ tiêu đề commit kể từ lần đổi AppVersion trước. Sửa ghi chú bản đã phát hành: Actions › *Release notes* (token `TFA_GH_TOKEN` –
+- **Ghi chú phát hành**: mỗi lần đổi AppVersion viết `docs/release-notes/v<phiên bản>.md` (Có gì mới VI + EN, mục Tải về) – **GỘP mọi thay đổi kể từ
+  bản đã PHÁT HÀNH gần nhất** (đổi phiên bản nhiều lần mà chưa build thì gộp hết; người dùng nhảy nhiều bản thấy đủ) – bước phát hành dùng làm ghi chú Release (hiện trong hộp thoại cập nhật của app); quên thì CI tự
+  soạn từ tiêu đề commit kể từ bản đã phát hành gần nhất (tra danh sách Release). Sửa ghi chú bản đã phát hành: Actions › *Release notes* (token `TFA_GH_TOKEN` –
   phiên Claude không ghi trực tiếp được repo tFolderAudit-releases).
 - **Trước khi đẩy, biên dịch chéo bản Windows** (unit `Windows` che `Max`/`Min`/`FindClose`… của RTL – bản Linux không thấy lỗi):
   `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi` và `mkdir -p lib/cliw && fpc -Twin64 -Px86_64 -O2 -dTFA_CONSOLE -Fu/opt/lazarus/components/lazutils/lib/x86_64-win64 -Fusrc -FUlib/cliw -FE<thư mục tạm> tfacli.lpr`.

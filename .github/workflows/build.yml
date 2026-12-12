@@ -706,8 +706,13 @@ jobs:
           # có docs/release-notes/<thẻ>.md thì dùng làm ghi chú phát hành (hiện trong hộp thoại cập nhật của app)
           if (Test-Path "docs/release-notes/$tag.md") { $notes = Get-Content "docs/release-notes/$tag.md" -Raw -Encoding utf8 }
           else {
-            # chưa viết ghi chú: tự soạn từ tiêu đề commit kể từ lần đổi AppVersion trước
-            $prev = git log -n 2 --format=%H -G "AppVersion *=" -- src/tfa_brand.pas | Select-Object -Last 1
+            # chưa viết ghi chú: tự soạn từ tiêu đề commit – GỘP mọi thay đổi kể từ bản đã phát hành gần nhất (không chỉ từ lần đổi
+            # AppVersion trước: có thể đổi phiên bản nhiều lần mà chưa build). Mốc = commit đầu tiên đặt AppVersion của bản đó.
+            $last = (gh release list --repo $repo --limit 20 --json tagName,isDraft | ConvertFrom-Json |
+              Where-Object { -not $_.isDraft -and $_.tagName -ne $tag } | Select-Object -First 1).tagName
+            $prev = ''
+            if ($last) { $prev = git log --format=%H -S ("'" + $last.TrimStart('v') + "'") -- src/tfa_brand.pas | Select-Object -Last 1 }
+            if (-not $prev) { $prev = git log -n 2 --format=%H -G "AppVersion *=" -- src/tfa_brand.pas | Select-Object -Last 1 }
             $subs = @(git -c i18n.logOutputEncoding=UTF-8 log --no-merges --format="- %s" "$prev..HEAD" | Where-Object { $_ -notmatch '^- (Merge|Sửa lỗi biên dịch)' })
             if ($subs.Count -gt 0) { $notes = "tFolderAudit $tag`n`nCó gì mới`n" + ($subs -join "`n") + "`n`n" + $notes }
           }
