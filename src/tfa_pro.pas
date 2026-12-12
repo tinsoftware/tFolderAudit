@@ -20,7 +20,8 @@ type
     pfOrgSchedule,    // sắp xếp theo quy tắc: theo lịch
     pfCmpContent,     // so sánh thư mục theo nội dung (SHA-256)
     pfCmpAcl,         // so sánh quyền NTFS giữa hai thư mục
-    pfDupName         // tìm trùng theo tên: trùng tên, tên gần giống, chuỗi bản sao lưu (giữ lại theo chính sách, sức khoẻ sao lưu)
+    pfDupName,        // tìm trùng theo tên: trùng tên, tên gần giống, chuỗi bản sao lưu (giữ lại theo chính sách, sức khoẻ sao lưu)
+    pfTypeReal        // Tìm file › Theo loại: nhận diện loại thật (đổi đuôi, giả dạng, nội dung không khớp) + sửa đuôi
   );
 
 { Được dùng tính năng F không (đã kích hoạt, hoặc còn dùng thử). }
@@ -83,6 +84,7 @@ begin
     pfCmpContent: Result := _('So sánh theo nội dung (SHA-256)');
     pfCmpAcl: Result := _('So sánh quyền NTFS');
     pfDupName: Result := _('Tìm trùng theo tên & chuỗi bản sao lưu');
+    pfTypeReal: Result := _('Nhận diện loại thật của file (phát hiện đổi đuôi, giả dạng)');
   else
     Result := '';
   end;

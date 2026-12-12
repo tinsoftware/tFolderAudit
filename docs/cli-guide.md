@@ -40,7 +40,7 @@ to read folders that deny access – still **read-only**, permissions are never 
 | 0 | done |
 | 1 | error (unreadable folder, email failed, some files failed to copy…) |
 | 2 | wrong options / missing configuration / feature locked |
-| 3 | compare / manifest check: **differences found** · backup series (`--dup-mode series`): **series need attention** |
+| 3 | compare / manifest check: **differences found** · backup series (`--dup-mode series`): **series need attention** · `--type-real`: **renamed / disguised / mismatched files** |
 | 10 | `--check-update`: a new version is available |
 
 PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.
@@ -115,6 +115,19 @@ tFolderAudit-cli.exe --scan D:\Data --find "age>=365; path=Archive" --find-csv D
 Criteria separated by `;` (all must match): `name=` `notname=` (masks `*` `?`) · `ext=` (several extensions with `,`) · `path=` ·
 `size>=` `size<` (`500KB`, `1GB`) · `age>=` `age<=` (days since last modified) · `after=` `before=` (`yyyy-mm-dd`) ·
 `attr=` `noattr=` (`R H S A C E O L`). Without `--find-csv` only a summary is printed.
+
+### By type – video, images, music… and real-type detection (PRO)
+
+```bat
+rem every video + image (by extension, free)
+tFolderAudit-cli.exe --scan D:\Data --type video,image --type-csv D:\Reports\video-images.csv
+rem detect real type: only write files with issues (wrong / no extension, disguised, content mismatch)
+tFolderAudit-cli.exe --scan "\\fs01\Data" --type-real --type-issues --type-csv D:\Reports\real-type.csv
+```
+
+`--type` = `video image audio doc sheet slide pdf ebook archive disk backup email db exe script code font design other` (several groups
+separated by `,`; empty = all) · `--type-real` (PRO) reads the first 64 KB of each file · `--type-issues` writes only files with issues ·
+issues found → exit code **3**. `--find` accepts `type=video,image` (by extension).
 
 ## 4. Duplicate files
 

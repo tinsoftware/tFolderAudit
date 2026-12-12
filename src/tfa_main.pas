@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -83,10 +83,11 @@ type
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
     LblSetPro: TLabel;
-    TsTypes, TsAges, TsDenied, TsFind, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg: TPanel;
+    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
+    TypePanel: TTypePanel;
     MkPanel: TMkPanel;
     CmpPanel: TCmpPanel;
     CopyPanel: TCopyPanel;
@@ -574,6 +575,8 @@ begin
   FreeAndNil(FRescanJob);
   if DupPanel <> nil then
     DupPanel.Reset;
+  if TypePanel <> nil then
+    TypePanel.Reset;
   if SecPanel <> nil then
     SecPanel.Reset;
   ClearLists;
@@ -968,6 +971,8 @@ begin
   NavFind := TTfaSubNav.CreateNav(Self, TsGrpFind, False);
   NavFind.OnChange := @PagesChange;
   TsFind := NavFind.AddPage(_('Theo điều kiện'), 'file-search');
+  TsType := NavFind.AddPage(_('Theo loại'), 'shapes');
+  NavFind.SetHint(TsType, _('Video, ảnh, nhạc, tài liệu… – theo đuôi; nhận diện loại thật (PRO) tìm cả file đã đổi đuôi, giả dạng'));
   TsFiles := NavFind.AddPage(_('File lớn nhất'), 'files');
   TsDup := NavFind.AddPage(_('Trùng lặp'), 'copy');
   TsPerm := Pages.AddTabSheet;
@@ -1241,6 +1246,10 @@ begin
   // thẻ trùng lặp (TrungLap) – unit riêng tfa_duppanel
   DupPanel := TDupPanel.CreatePanel(Self, TsDup, FSettings, @DupRoot, @DupUnits);
   DupPanel.OnModelChanged := @DupModelChanged;
+
+  // thẻ Tìm file › Theo loại – unit riêng tfa_typepanel
+  TypePanel := TTypePanel.CreatePanel(Self, TsType, FSettings, @DupRoot);
+  TypePanel.OnModelChanged := @DupModelChanged;
 
   // thẻ tạo thư mục (TaoThuMuc) – unit riêng tfa_mkpanel
   MkPanel := TMkPanel.CreatePanel(Self, TsMk, @PermRoot, @DupUnits);
@@ -1627,6 +1636,8 @@ begin
   TmSaveState;
   if DupPanel <> nil then
     DupPanel.StopAndWait;
+  if TypePanel <> nil then
+    TypePanel.StopAndWait;
   if SecPanel <> nil then
     SecPanel.StopAndWait;
   if VolPanel <> nil then
@@ -1690,6 +1701,8 @@ procedure TMainForm.ClearResults;
 begin
   if DupPanel <> nil then
     DupPanel.Reset;   // kết quả trùng lặp trỏ vào mô hình cũ
+  if TypePanel <> nil then
+    TypePanel.Reset;
   if SecPanel <> nil then
     SecPanel.Reset;
   if VolPanel <> nil then
@@ -2078,6 +2091,11 @@ begin
   else if d = 'types' then ShowPage(TsTypes)
   else if d = 'ages' then ShowPage(TsAges)
   else if d = 'denied' then ShowPage(TsDenied)
+  else if (d = 'ftype') or (d = 'ftypereal') then
+  begin
+    ShowPage(TsType);
+    TypePanel.Run(IfThen(d = 'ftype', 'video', ''), d = 'ftypereal');
+  end
   else if (d = 'dup') or (d = 'dupwarn') then
   begin
     ShowPage(TsDup);
@@ -2378,6 +2396,8 @@ begin
     Result := 'denied'
   else if p = TsFind then
     Result := 'find'
+  else if p = TsType then
+    Result := 'ftype'
   else if p = TsFiles then
     Result := 'files'
   else if p = TsDup then
@@ -5697,6 +5717,8 @@ begin
         RemoveTreeNodesFor(nkDir, d, -1);
         if DupPanel <> nil then
           DupPanel.Reset;
+        if TypePanel <> nil then
+          TypePanel.Reset;
         if SecPanel <> nil then
           SecPanel.Reset;
         TmDetach(d, False);
@@ -5855,6 +5877,8 @@ begin
   src := FRescanJob.Root;
   if DupPanel <> nil then
     DupPanel.Reset;
+  if TypePanel <> nil then
+    TypePanel.Reset;
   if SecPanel <> nil then
     SecPanel.Reset;
   TmDetach(FRescanTarget, True);

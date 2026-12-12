@@ -875,6 +875,19 @@ jobs:
           grep -q '1 chuỗi · 6 bản ngoài chính sách' $T/dn/b.txt && grep -q 'nhỏ bất thường' $T/dn/b.txt || { echo 'chuỗi sao lưu sai'; cat $T/dn/b.txt; exit 1; }
           test $(grep -c 'Ngoài chính sách' $T/dn/b.csv) = 6 && grep -q 'Báo cáo chuỗi bản sao lưu' $T/dn/b.html || { echo 'báo cáo chuỗi sao lưu sai'; exit 1; }
           test $(ls $D/bk | wc -l) = 9 || { echo 'dòng lệnh không được xoá bản sao lưu'; exit 1; }
+          # Tìm file › Theo loại: cơ bản theo đuôi + nhận diện loại thật (PRO – dùng thử): đuôi sai, không đuôi, giả dạng, không khớp
+          F=$T/ft; mkdir -p $F
+          printf '\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x10\0\0\0\x08\x08\x02\0\0\0' > $F/anh.png; cp $F/anh.png $F/anh-doi.dat
+          printf '%%PDF-1.4\n%%EOF\n' > $F/hopdong
+          { printf 'MZ'; head -c 58 /dev/zero; printf '\x40\0\0\0PE\0\0'; head -c 200 /dev/zero; } > $F/hoadon.jpg
+          head -c 20000 /dev/urandom > $F/baocao.docx
+          $N ./bin/tfacli --scan $F --type image --type-csv $T/ft1.csv --no-history > /dev/null || { echo '--type image lỗi'; exit 1; }
+          test $(wc -l < $T/ft1.csv) = 3 || { echo 'Theo loại (ảnh) sai'; cat $T/ft1.csv; exit 1; }
+          set +e; $N ./bin/tfacli --scan $F --type-real --type-issues --type-csv $T/ft2.csv --no-history > $T/ft2.txt; rc=$?; set -e
+          test $rc = 3 || { echo "nhận diện loại thật có vấn đề phải trả mã 3, được $rc"; cat $T/ft2.txt; exit 1; }
+          grep -q 'đuôi sai 1 · không đuôi 1 · giả dạng 1 · nội dung không khớp 1' $T/ft2.txt || { echo 'nhận diện loại thật sai'; cat $T/ft2.txt; exit 1; }
+          grep -q 'anh-doi.dat;.*;Ảnh PNG;' $T/ft2.csv && grep -q 'hoadon.jpg;.*Giả dạng' $T/ft2.csv && ! grep -q '^anh.png;' $T/ft2.csv || { echo 'CSV loại thật sai'; cat $T/ft2.csv; exit 1; }
+          $N ./bin/tfacli --scan $F --find "type=image" --no-history | grep -q 'hoadon.jpg' || { echo '--find type= sai'; exit 1; }
           # GĐ7h1: Pro – dùng thử 30 ngày, mã kích hoạt ký số (mã mẫu tests/license/*.lic: ký thật nhưng không mở Pro)
           L="env HOME=$T/lic/h TFA_CONFIG=$T/lic/c TFA_LANG=vi"; mkdir -p $T/lic/h
           $L ./bin/tfacli --license | grep -q 'Dùng thử Pro: còn 30 ngày' || { echo 'dùng thử Pro sai'; exit 1; }

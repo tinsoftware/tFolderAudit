@@ -40,7 +40,7 @@ sao lưu (*Backup privilege*) để đọc được cả thư mục bị chặn 
 | 0 | xong |
 | 1 | có lỗi (không đọc được thư mục, gửi email lỗi, có file chép lỗi…) |
 | 2 | sai tham số / thiếu cấu hình / tính năng đang khoá |
-| 3 | so sánh / kiểm tra danh mục: **có khác biệt** · chuỗi sao lưu (`--dup-mode series`): **có chuỗi cần chú ý** |
+| 3 | so sánh / kiểm tra danh mục: **có khác biệt** · chuỗi sao lưu (`--dup-mode series`): **có chuỗi cần chú ý** · `--type-real`: **có file đổi đuôi / giả dạng / không khớp** |
 | 10 | `--check-update`: có bản mới |
 
 PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.
@@ -115,6 +115,19 @@ tFolderAudit-cli.exe --scan D:\Data --find "age>=365; path=Luu tru" --find-csv D
 Điều kiện ngăn cách `;` (tất cả phải đúng): `name=` `notname=` (mặt nạ `*` `?`) · `ext=` (nhiều đuôi cách `,`) · `path=` ·
 `size>=` `size<` (`500KB`, `1GB`) · `age>=` `age<=` (số ngày từ lần sửa cuối) · `after=` `before=` (`yyyy-mm-dd`) ·
 `attr=` `noattr=` (`R H S A C E O L`). Không có `--find-csv` thì chỉ in tóm tắt.
+
+### Theo loại – video, ảnh, nhạc… và nhận diện loại thật (PRO)
+
+```bat
+rem mọi video + ảnh (theo đuôi, miễn phí)
+tFolderAudit-cli.exe --scan D:\Data --type video,image --type-csv D:\BaoCao\video-anh.csv
+rem nhận diện loại thật: chỉ ghi file có vấn đề (đuôi sai, không đuôi, giả dạng, nội dung không khớp)
+tFolderAudit-cli.exe --scan "\\fs01\Data" --type-real --type-issues --type-csv D:\BaoCao\loai-that.csv
+```
+
+`--type` = `video image audio doc sheet slide pdf ebook archive disk backup email db exe script code font design other` (nhiều nhóm cách `,`;
+bỏ trống = mọi nhóm) · `--type-real` (PRO) đọc 64 KB đầu mỗi file · `--type-issues` chỉ ghi file có vấn đề · có vấn đề → mã thoát **3**.
+Trong `--find` dùng được `type=video,image` (theo đuôi).
 
 ## 4. File trùng lặp
 

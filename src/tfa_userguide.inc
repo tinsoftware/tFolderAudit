@@ -88,6 +88,21 @@ const
     '<ul><li>10 bộ có sẵn (Outlook .pst, video lớn, file cũ hơn 1 năm…); <b>Lưu</b> bộ điều kiện riêng để dùng lại.</li><li>Gõ thẳng cú pháp ngắn, VD <code class="s">ext=p' +
     'st,ost; size&gt;=1GB; age&gt;=365</code> (giống dòng lệnh <code class="s">--find</code>).</li><li>Chuột phải kết quả: mở, hiện trong Explorer, sao chép đường dẫn, xoá… Xuấ' +
     't PDF / HTML / CSV.</li></ul>' + #10 +
+    '<h3 id="ftype">Theo loại</h3>' + #10 +
+    '<p>Liệt kê file theo <b>nhóm</b>: Video, Ảnh, Nhạc &amp; âm thanh, Văn bản, Bảng tính, Trình chiếu, PDF, Sách điện tử, Nén, Đĩa ảo &amp; ISO, Bản sao lưu, Email, Cơ s' +
+    'ở dữ liệu, Chương trình &amp; cài đặt, Script &amp; lối tắt, Mã nguồn, Font, Thiết kế &amp; CAD.</p>' + #10 +
+    '<ul><li><b>Cơ bản (miễn phí)</b>: theo đuôi file, lấy ngay từ kết quả quét – không đọc file. Lọc cỡ tối thiểu, lọc theo tên / thư mục, sắp theo cột, xuất CSV' +
+    '.</li><li><b>Nhận diện loại thật (PRO)</b>: đọc 64 KB đầu mỗi file, nhận diện theo chữ ký nội dung (như lệnh <code class="s">file</code> / libmagic) – tìm được cả ' +
+    'file đã <b>đổi đuôi</b> hoặc <b>không có đuôi</b>. Trạng thái từng file: - <b>Đuôi sai</b> – VD <code class="s">phim.dat</code> thật ra là video MP4, <code class="s">baocao.xl' +
+    'sx</code> thật ra là Word. - <b>Không có đuôi</b> – nhận diện được loại nhưng tên không có đuôi. - <b>Giả dạng – nguy hiểm</b> – chương trình / script mang đuôi' +
+    ' ảnh, tài liệu (<code class="s">hoadon.jpg</code> là exe), tên hai đuôi (<code class="s">hoadon.pdf.exe</code>), tên có ký tự đảo chiều. Không mở – kiểm tra bằng phần m' +
+    'ềm diệt virus. - <b>Nội dung không khớp đuôi</b> – đuôi <code class="s">.docx</code>, <code class="s">.jpg</code>, <code class="s">.pdf</code>… nhưng nội dung không phải loại ' +
+    'đó: file hỏng; nội dung toàn dữ liệu ngẫu nhiên thì có thể đã <b>bị mã hoá (mã độc tống tiền)</b>.</li><li>Ô <b>Hiện</b> lọc theo trạng thái (mặc định <i>C' +
+    'ó vấn đề</i> khi chọn <i>Tất cả nhóm</i>). Cột <b>Thông tin</b>: ảnh – cỡ, ngày chụp, máy ảnh (EXIF); video – cỡ khung hình, thời lượng (MP4 / MOV / AVI).</li><li' +
+    '><b>Sửa đuôi…</b> đổi đuôi các file <i>Đuôi sai</i> / <i>Không có đuôi</i> về đúng loại (<code class="s">phim.dat</code> → <code class="s">phim.mp4</code>) – chỉ đổi t' +
+    'ên, ghi nhật ký <code class="s">type-log\</code>, chuột phải › <i>Hoàn tác lần sửa đuôi gần nhất</i>. Không bao giờ đổi thành đuôi chương trình; file giả dạng kh' +
+    'ông sửa, không mở được từ đây.</li><li>Có bộ nhớ đệm (<code class="s">typecache.tsv</code>) – lần sau chỉ đọc file mới / đã đổi; bỏ qua file chỉ có trên mâ' +
+    'y (không kích hoạt tải về).</li></ul>' + #10 +
     '<h3 id="files">File lớn nhất</h3>' + #10 +
     '<p>1.000 file lớn nhất trong kết quả quét, sắp theo dung lượng; dùng chung menu chuột phải với <i>Theo điều kiện</i>.</p>' + #10 +
     '<h3 id="dup">Trùng lặp</h3>' + #10 +
@@ -301,6 +316,20 @@ const
     'LI	10 bộ có sẵn (Outlook .pst, video lớn, file cũ hơn 1 năm…); **Lưu** bộ điều kiện riêng để dùng lại.' + #10 +
     'LI	Gõ thẳng cú pháp ngắn, VD `ext=pst,ost; size>=1GB; age>=365` (giống dòng lệnh `--find`).' + #10 +
     'LI	Chuột phải kết quả: mở, hiện trong Explorer, sao chép đường dẫn, xoá… Xuất PDF / HTML / CSV.' + #10 +
+    'H3	ftype	Theo loại' + #10 +
+    'P	Liệt kê file theo **nhóm**: Video, Ảnh, Nhạc & âm thanh, Văn bản, Bảng tính, Trình chiếu, PDF, Sách điện tử, Nén, Đĩa ảo & ISO, Bản sao lưu, Email, Cơ sở dữ li' +
+    'ệu, Chương trình & cài đặt, Script & lối tắt, Mã nguồn, Font, Thiết kế & CAD.' + #10 +
+    'LI	**Cơ bản (miễn phí)**: theo đuôi file, lấy ngay từ kết quả quét – không đọc file. Lọc cỡ tối thiểu, lọc theo tên / thư mục, sắp theo cột, xuất CSV.' + #10 +
+    'LI	**Nhận diện loại thật (PRO)**: đọc 64 KB đầu mỗi file, nhận diện theo chữ ký nội dung (như lệnh `file` / libmagic) – tìm được cả file đã **đổi đuôi** ho' +
+    'ặc **không có đuôi**. Trạng thái từng file: - **Đuôi sai** – VD `phim.dat` thật ra là video MP4, `baocao.xlsx` thật ra là Word. - **Không có đuôi** – nhận diện được ' +
+    'loại nhưng tên không có đuôi. - **Giả dạng – nguy hiểm** – chương trình / script mang đuôi ảnh, tài liệu (`hoadon.jpg` là exe), tên hai đuôi (`hoadon.pdf.exe`), tên c' +
+    'ó ký tự đảo chiều. Không mở – kiểm tra bằng phần mềm diệt virus. - **Nội dung không khớp đuôi** – đuôi `.docx`, `.jpg`, `.pdf`… nhưng nội dung không phải lo' +
+    'ại đó: file hỏng; nội dung toàn dữ liệu ngẫu nhiên thì có thể đã **bị mã hoá (mã độc tống tiền)**.' + #10 +
+    'LI	Ô **Hiện** lọc theo trạng thái (mặc định *Có vấn đề* khi chọn *Tất cả nhóm*). Cột **Thông tin**: ảnh – cỡ, ngày chụp, máy ảnh (EXIF); video – cỡ khung h' +
+    'ình, thời lượng (MP4 / MOV / AVI).' + #10 +
+    'LI	**Sửa đuôi…** đổi đuôi các file *Đuôi sai* / *Không có đuôi* về đúng loại (`phim.dat` → `phim.mp4`) – chỉ đổi tên, ghi nhật ký `type-log\`, chuột phải › *' +
+    'Hoàn tác lần sửa đuôi gần nhất*. Không bao giờ đổi thành đuôi chương trình; file giả dạng không sửa, không mở được từ đây.' + #10 +
+    'LI	Có bộ nhớ đệm (`typecache.tsv`) – lần sau chỉ đọc file mới / đã đổi; bỏ qua file chỉ có trên mây (không kích hoạt tải về).' + #10 +
     'H3	files	File lớn nhất' + #10 +
     'P	1.000 file lớn nhất trong kết quả quét, sắp theo dung lượng; dùng chung menu chuột phải với *Theo điều kiện*.' + #10 +
     'H3	dup	Trùng lặp' + #10 +
@@ -550,6 +579,20 @@ const
     'online-only…) – all conditions must match.</p>' + #10 +
     '<ul><li>10 built-in sets (Outlook .pst, large videos, files older than 1 year…); <b>Save</b> your own sets.</li><li>Type the short syntax directly, e.g. <code class="s">ext=pst,ost; size&gt;=1GB; ag' +
     'e&gt;=365</code> (same as the <code class="s">--find</code> command-line option).</li><li>Right-click a result: open, show in Explorer, copy path, delete… Export PDF / HTML / CSV.</li></ul>' + #10 +
+    '<h3 id="ftype">By type</h3>' + #10 +
+    '<p>Lists files by <b>group</b>: Video, Images, Music &amp; audio, Documents, Spreadsheets, Presentations, PDF, E-books, Archives, Disk images &amp; ISO, Backups, Email, Databases, Programs &amp; insta' +
+    'llers, Scripts &amp; shortcuts, Source code, Fonts, Design &amp; CAD.</p>' + #10 +
+    '<ul><li><b>Basic (free)</b>: by file extension, straight from the scan – no file is read. Minimum size, filter by name / folder, sort by column, CSV export.</li><li><b>Detect real type (PRO)</b>: re' +
+    'ads the first 64 KB of each file and identifies it by its content signature (like <code class="s">file</code> / libmagic) – finds files whose <b>extension was changed</b> or that have <b>no extensio' +
+    'n</b>. Status of each file: - <b>Wrong extension</b> – e.g. <code class="s">movie.dat</code> is really an MP4 video, <code class="s">report.xlsx</code> is really a Word document. - <b>No extension</' +
+    'b> – the type is known but the name has no extension. - <b>Disguised – dangerous</b> – a program / script with an image or document extension (<code class="s">invoice.jpg</code> is an exe), a do' +
+    'uble extension (<code class="s">invoice.pdf.exe</code>), a right-to-left override character in the name. Do not open it – check it with your antivirus. - <b>Content does not match extension</b> – ' +
+    '<code class="s">.docx</code>, <code class="s">.jpg</code>, <code class="s">.pdf</code>… but the content is not that type: a damaged file; random-looking content may mean it was <b>encrypted by ranso' +
+    'mware</b>.</li><li><b>Show</b> filters by status (default <i>Issues</i> when <i>All groups</i> is selected). <b>Info</b> column: images – size, date taken, camera (EXIF); video – frame size, durat' +
+    'ion (MP4 / MOV / AVI).</li><li><b>Fix extensions…</b> renames <i>Wrong extension</i> / <i>No extension</i> files to the right extension (<code class="s">movie.dat</code> → <code class="s">movie.mp' +
+    '4</code>) – rename only, logged in <code class="s">type-log\</code>, right-click › <i>Undo the last extension fix</i>. Never renames to a program extension; disguised files are not fixed and canno' +
+    't be opened from here.</li><li>Results are cached (<code class="s">typecache.tsv</code>) – later runs only read new / changed files; online-only cloud files are skipped (no download is triggered).</' +
+    'li></ul>' + #10 +
     '<h3 id="files">Largest files</h3>' + #10 +
     '<p>The 1,000 largest files in the scan result, sorted by size; same context menu as <i>By conditions</i>.</p>' + #10 +
     '<h3 id="dup">Duplicates</h3>' + #10 +
@@ -746,6 +789,19 @@ const
     'LI	10 built-in sets (Outlook .pst, large videos, files older than 1 year…); **Save** your own sets.' + #10 +
     'LI	Type the short syntax directly, e.g. `ext=pst,ost; size>=1GB; age>=365` (same as the `--find` command-line option).' + #10 +
     'LI	Right-click a result: open, show in Explorer, copy path, delete… Export PDF / HTML / CSV.' + #10 +
+    'H3	ftype	By type' + #10 +
+    'P	Lists files by **group**: Video, Images, Music & audio, Documents, Spreadsheets, Presentations, PDF, E-books, Archives, Disk images & ISO, Backups, Email, Databases, Programs & installers, Scripts &' +
+    ' shortcuts, Source code, Fonts, Design & CAD.' + #10 +
+    'LI	**Basic (free)**: by file extension, straight from the scan – no file is read. Minimum size, filter by name / folder, sort by column, CSV export.' + #10 +
+    'LI	**Detect real type (PRO)**: reads the first 64 KB of each file and identifies it by its content signature (like `file` / libmagic) – finds files whose **extension was changed** or that have **no ' +
+    'extension**. Status of each file: - **Wrong extension** – e.g. `movie.dat` is really an MP4 video, `report.xlsx` is really a Word document. - **No extension** – the type is known but the name has ' +
+    'no extension. - **Disguised – dangerous** – a program / script with an image or document extension (`invoice.jpg` is an exe), a double extension (`invoice.pdf.exe`), a right-to-left override chara' +
+    'cter in the name. Do not open it – check it with your antivirus. - **Content does not match extension** – `.docx`, `.jpg`, `.pdf`… but the content is not that type: a damaged file; random-lookin' +
+    'g content may mean it was **encrypted by ransomware**.' + #10 +
+    'LI	**Show** filters by status (default *Issues* when *All groups* is selected). **Info** column: images – size, date taken, camera (EXIF); video – frame size, duration (MP4 / MOV / AVI).' + #10 +
+    'LI	**Fix extensions…** renames *Wrong extension* / *No extension* files to the right extension (`movie.dat` → `movie.mp4`) – rename only, logged in `type-log\`, right-click › *Undo the last ex' +
+    'tension fix*. Never renames to a program extension; disguised files are not fixed and cannot be opened from here.' + #10 +
+    'LI	Results are cached (`typecache.tsv`) – later runs only read new / changed files; online-only cloud files are skipped (no download is triggered).' + #10 +
     'H3	files	Largest files' + #10 +
     'P	The 1,000 largest files in the scan result, sorted by size; same context menu as *By conditions*.' + #10 +
     'H3	dup	Duplicates' + #10 +

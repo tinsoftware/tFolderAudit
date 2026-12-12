@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -484,6 +484,10 @@ begin
   Say(_('  --find "<điều kiện>" tìm file theo điều kiện, VD "ext=pst,ost; size>=1GB; age>=365" – in tóm tắt;'));
   Say(_('                      kèm --find-csv <file> để xuất danh sách. Điều kiện: name= notname= ext= path= size>= size<'));
   Say(_('                      age>= age<= (ngày) after= before= (yyyy-mm-dd) attr= noattr= (R H S A C E O L)'));
+  Say(_('  --type-csv <file>   Tìm file › Theo loại: danh sách file theo nhóm, kèm --type <nhóm> (video, image, audio, doc, sheet,'));
+  Say(_('                      slide, pdf, ebook, archive, disk, backup, email, db, exe, script, code, font, design, other – nhiều nhóm cách ",")'));
+  Say(_('  --type-real         (PRO) nhận diện loại thật – đọc đầu file: đuôi sai, không đuôi, giả dạng, nội dung không khớp;'));
+  Say(_('                      --type-issues chỉ ghi file có vấn đề; có vấn đề → mã thoát 3. Trong --find: "type=video,image"'));
   Say(_('  --threads <n>       số luồng quét (mặc định: ổ mạng 12, ổ cục bộ 4)'));
   Say(_('  --exclude <mẫu>     bỏ qua thư mục, VD "node_modules;.git;$RECYCLE.BIN"'));
   Say(_('  --units <danh sách> nhóm dữ liệu (phòng ban…), thư mục tương đối so với gốc, ngăn cách ";"'));
@@ -768,6 +772,73 @@ begin
 end;
 
 { TrungLap: tìm file trùng (chỉ báo cáo – dòng lệnh không xoá / dời file) }
+{ Tìm file › Theo loại – trả 3 khi nhận diện loại thật thấy file có vấn đề }
+function RunTypeCli(Root: TDirNode; const Groups: string; AReal, OnlyIssues: Boolean; const CsvFile: string; Sep: Char): Integer;
+var
+  o: TFtOptions;
+  items, outp: TFtItemArray;
+  i, n, iss: Integer;
+  sz: Int64;
+begin
+  Result := 0;
+  o := Default(TFtOptions);
+  o.Groups := Groups;
+  o.Real := AReal;
+  o.UseCache := True;
+  items := FtCollect(Root, o);
+  if AReal then
+  begin
+    Say(Format(_('Đang nhận diện loại thật %s file…'), [FmtInt(Length(items))]));
+    FtDetectAll(items, o, nil, nil);
+    FtFilterGroups(items, Groups);
+  end;
+  sz := 0;
+  iss := 0;
+  for i := 0 to High(items) do
+  begin
+    Inc(sz, items[i].Dir.Files[items[i].Idx].Size);
+    if FtIsIssue(items[i].Status) then
+      Inc(iss);
+  end;
+  Say(Format(_('Theo loại (%s): %s file · %s'), [IfThen(Groups = '', _('mọi nhóm'), Groups), FmtInt(Length(items)), FmtSize(sz)]));
+  if Length(items) > 0 then
+    Say('  ' + FtSummary(items));
+  if AReal then
+  begin
+    Say(Format(_('  Loại thật: đuôi sai %s · không đuôi %s · giả dạng %s · nội dung không khớp %s'),
+      [FmtInt(FtCountStatus(items, TS_WRONG)), FmtInt(FtCountStatus(items, TS_NOEXT)), FmtInt(FtCountStatus(items, TS_DISGUISE)),
+       FmtInt(FtCountStatus(items, TS_MISMATCH))]));
+    n := 0;
+    for i := 0 to High(items) do
+      if FtIsIssue(items[i].Status) and (n < 10) then
+      begin
+        Say('  ! ' + FtPath(items[i]) + ' – ' + FtStatusName(items[i].Status) + IfThen(items[i].Note <> '', ': ' + items[i].Note, ''));
+        Inc(n);
+      end;
+    if iss > n then
+      Say(Format(_('  … và %s file khác'), [FmtInt(iss - n)]));
+    if iss > 0 then
+      Result := 3;
+  end;
+  if OnlyIssues then
+  begin
+    outp := nil;
+    SetLength(outp, iss);
+    n := 0;
+    for i := 0 to High(items) do
+      if FtIsIssue(items[i].Status) then
+      begin
+        outp[n] := items[i];
+        Inc(n);
+      end;
+  end
+  else
+    outp := items;
+  ForceDirectories(ExtractFileDir(ExpandFileName(CsvFile)));
+  FtWriteCsv(outp, CsvFile, Sep);
+  Say('  → ' + CsvFile);
+end;
+
 function RunDupCli(Root: TDirNode; const UnitRows: TUnitRowArray; const OutHtml, OutCsv: string; Sayer: TCliSay): Integer;
 var
   opt: TDupOptions;
@@ -1821,7 +1892,9 @@ end;
 function RunCli: Integer;
 var
   dupCode: Integer;
-  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt, findQ, findCsv: string;
+  path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt, findQ, findCsv,
+  typeCsv, typeGroups: string;
+  typeReal: Boolean;
   tto: TTreeTxtOptions;
   tsl: TStringList;
   fq: TFindQuery;
@@ -2258,6 +2331,26 @@ begin
     ArgValue('--tree-txt', treeTxt);
     ArgValue('--find', findQ);
     ArgValue('--find-csv', findCsv);
+    // Tìm file › Theo loại
+    typeCsv := '';
+    typeGroups := '';
+    ArgValue('--type-csv', typeCsv);
+    ArgValue('--type', typeGroups);
+    typeReal := HasFlag('--type-real');
+    if typeGroups <> '' then
+    begin
+      FtParseGroups(typeGroups, v);
+      if v <> '' then
+      begin
+        Say(_('Lỗi: --type không hiểu nhóm: ') + v + ' – ' + _('dùng video, image, audio, doc, sheet, slide, pdf, ebook, archive, disk, backup, email, db, exe, script, code, font, design, other'));
+        Exit(2);
+      end;
+    end;
+    if typeReal and not ProAllowed(pfTypeReal) then
+    begin
+      Say(ProLockedMsg(pfTypeReal));
+      Exit(2);
+    end;
     if findQ <> '' then
     begin
       fq := ParseFindQuery(findQ, v);
@@ -2319,9 +2412,9 @@ begin
       Exit(2);
     end;
     if (outHtml = '') and (outPdf = '') and (outCsv = '') and (dupHtml = '') and (dupCsv = '') and (secHtml = '') and
-      (secCsv = '') and (openCsv = '') and (treeTxt = '') and (findQ = '') and not doAlerts then
+      (secCsv = '') and (openCsv = '') and (treeTxt = '') and (findQ = '') and (typeCsv = '') and not doAlerts then
     begin
-      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --tree-txt, --find, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv'));
+      Say(_('Lỗi: cần ít nhất một trong --html, --pdf, --csv, --tree-txt, --find, --type-csv, --dup-html, --dup-csv, --sec-html, --sec-csv, --open-csv'));
       Exit(2);
     end;
     if prof = '' then
@@ -2520,6 +2613,11 @@ begin
           Say('CSV:  ' + v + IfThen(fr.Truncated, Format(_(' (giới hạn %s dòng)'), [FmtInt(FIND_MAX_DEFAULT)])));
         end;
       end;
+      // Tìm file › Theo loại (+ nhận diện loại thật – PRO)
+      if typeCsv <> '' then
+        if RunTypeCli(root, typeGroups, typeReal, HasFlag('--type-issues'), ExpandOutName(typeCsv, path), p.CsvSep) = 3 then
+          if Result = 0 then
+            Result := 3;
       // so sánh với lần quét trước (lịch sử lưu trên máy)
       if not ArgValue('--compare', v) then
         v := 'last';

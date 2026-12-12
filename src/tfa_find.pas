@@ -53,7 +53,7 @@ function ParseAttrLetters(const S: string; out Mask: LongWord): Boolean;
 implementation
 
 uses
-  Math, StrUtils, DateUtils, tfa_scan, tfa_fmt, tfa_dup, tfa_i18n;
+  Math, StrUtils, DateUtils, tfa_scan, tfa_fmt, tfa_dup, tfa_i18n, tfa_ftype;
 
 const
   ATTR_R = $1; ATTR_H = $2; ATTR_S = $4; ATTR_A = $20; ATTR_L = $400; ATTR_C = $800;
@@ -171,7 +171,8 @@ function ParseFindQuery(const S: string; out Err: string): TFindQuery;
 var
   cl: TStringArray;
   i, k: Integer;
-  c, key, op, val: string;
+  c, key, op, val, gerr, g, e: string;
+  grp: TStringArray;
   v: Int64;
   d: TDateTime;
   m: LongWord;
@@ -219,6 +220,22 @@ begin
           Result.Exts[k] := Copy(Result.Exts[k], 2, MaxInt)
         else if Copy(Result.Exts[k], 1, 2) = '*.' then
           Result.Exts[k] := Copy(Result.Exts[k], 3, MaxInt);
+    end
+    else if (key = 'type') and (op = '=') then
+    begin
+      // nhóm loại file (Tìm file › Theo loại): video, image, audio, doc… → danh sách đuôi
+      grp := FtParseGroups(val, gerr);
+      if (gerr <> '') or (Length(grp) = 0) then
+        Bad
+      else
+        for g in grp do
+          if FtGroupIndex(g) >= 0 then
+            for e in Trim(FT_GROUPS[FtGroupIndex(g)].Exts).Split([' ']) do
+            begin
+              k := Length(Result.Exts);
+              SetLength(Result.Exts, k + 1);
+              Result.Exts[k] := e;
+            end;
     end
     else if (key = 'path') and (op = '=') then
       Result.PathHas := val

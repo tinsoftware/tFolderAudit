@@ -91,6 +91,26 @@ attributes (hidden, system, read-only, online-only…) – all conditions must m
 - Type the short syntax directly, e.g. `ext=pst,ost; size>=1GB; age>=365` (same as the `--find` command-line option).
 - Right-click a result: open, show in Explorer, copy path, delete… Export PDF / HTML / CSV.
 
+### By type {#ftype}
+
+Lists files by **group**: Video, Images, Music & audio, Documents, Spreadsheets, Presentations, PDF, E-books, Archives, Disk images & ISO,
+Backups, Email, Databases, Programs & installers, Scripts & shortcuts, Source code, Fonts, Design & CAD.
+
+- **Basic (free)**: by file extension, straight from the scan – no file is read. Minimum size, filter by name / folder, sort by column, CSV export.
+- **Detect real type (PRO)**: reads the first 64 KB of each file and identifies it by its content signature (like `file` / libmagic) –
+  finds files whose **extension was changed** or that have **no extension**. Status of each file:
+  - **Wrong extension** – e.g. `movie.dat` is really an MP4 video, `report.xlsx` is really a Word document.
+  - **No extension** – the type is known but the name has no extension.
+  - **Disguised – dangerous** – a program / script with an image or document extension (`invoice.jpg` is an exe), a double extension
+    (`invoice.pdf.exe`), a right-to-left override character in the name. Do not open it – check it with your antivirus.
+  - **Content does not match extension** – `.docx`, `.jpg`, `.pdf`… but the content is not that type: a damaged file; random-looking
+    content may mean it was **encrypted by ransomware**.
+- **Show** filters by status (default *Issues* when *All groups* is selected). **Info** column: images – size, date taken, camera (EXIF);
+  video – frame size, duration (MP4 / MOV / AVI).
+- **Fix extensions…** renames *Wrong extension* / *No extension* files to the right extension (`movie.dat` → `movie.mp4`) – rename only,
+  logged in `type-log\`, right-click › *Undo the last extension fix*. Never renames to a program extension; disguised files are not fixed and cannot be opened from here.
+- Results are cached (`typecache.tsv`) – later runs only read new / changed files; online-only cloud files are skipped (no download is triggered).
+
 ### Largest files {#files}
 
 The 1,000 largest files in the scan result, sorted by size; same context menu as *By conditions*.

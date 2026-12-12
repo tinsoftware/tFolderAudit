@@ -89,6 +89,26 @@ Tìm trong kết quả quét (không đọc lại đĩa): tên / trừ tên (m�
 - Gõ thẳng cú pháp ngắn, VD `ext=pst,ost; size>=1GB; age>=365` (giống dòng lệnh `--find`).
 - Chuột phải kết quả: mở, hiện trong Explorer, sao chép đường dẫn, xoá… Xuất PDF / HTML / CSV.
 
+### Theo loại {#ftype}
+
+Liệt kê file theo **nhóm**: Video, Ảnh, Nhạc & âm thanh, Văn bản, Bảng tính, Trình chiếu, PDF, Sách điện tử, Nén, Đĩa ảo & ISO,
+Bản sao lưu, Email, Cơ sở dữ liệu, Chương trình & cài đặt, Script & lối tắt, Mã nguồn, Font, Thiết kế & CAD.
+
+- **Cơ bản (miễn phí)**: theo đuôi file, lấy ngay từ kết quả quét – không đọc file. Lọc cỡ tối thiểu, lọc theo tên / thư mục, sắp theo cột, xuất CSV.
+- **Nhận diện loại thật (PRO)**: đọc 64 KB đầu mỗi file, nhận diện theo chữ ký nội dung (như lệnh `file` / libmagic) – tìm được cả
+  file đã **đổi đuôi** hoặc **không có đuôi**. Trạng thái từng file:
+  - **Đuôi sai** – VD `phim.dat` thật ra là video MP4, `baocao.xlsx` thật ra là Word.
+  - **Không có đuôi** – nhận diện được loại nhưng tên không có đuôi.
+  - **Giả dạng – nguy hiểm** – chương trình / script mang đuôi ảnh, tài liệu (`hoadon.jpg` là exe), tên hai đuôi (`hoadon.pdf.exe`),
+    tên có ký tự đảo chiều. Không mở – kiểm tra bằng phần mềm diệt virus.
+  - **Nội dung không khớp đuôi** – đuôi `.docx`, `.jpg`, `.pdf`… nhưng nội dung không phải loại đó: file hỏng; nội dung toàn dữ liệu
+    ngẫu nhiên thì có thể đã **bị mã hoá (mã độc tống tiền)**.
+- Ô **Hiện** lọc theo trạng thái (mặc định *Có vấn đề* khi chọn *Tất cả nhóm*). Cột **Thông tin**: ảnh – cỡ, ngày chụp, máy ảnh (EXIF);
+  video – cỡ khung hình, thời lượng (MP4 / MOV / AVI).
+- **Sửa đuôi…** đổi đuôi các file *Đuôi sai* / *Không có đuôi* về đúng loại (`phim.dat` → `phim.mp4`) – chỉ đổi tên, ghi nhật ký
+  `type-log\`, chuột phải › *Hoàn tác lần sửa đuôi gần nhất*. Không bao giờ đổi thành đuôi chương trình; file giả dạng không sửa, không mở được từ đây.
+- Có bộ nhớ đệm (`typecache.tsv`) – lần sau chỉ đọc file mới / đã đổi; bỏ qua file chỉ có trên mây (không kích hoạt tải về).
+
 ### File lớn nhất {#files}
 
 1.000 file lớn nhất trong kết quả quét, sắp theo dung lượng; dùng chung menu chuột phải với *Theo điều kiện*.

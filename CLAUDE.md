@@ -69,6 +69,16 @@
   `akBackup`, lịch `jkBackup`). Nhóm theo tên chỉ cho Cách ly / Thùng rác, `tfa_dupact` kiểm lại cỡ + ngày sửa (`SameOnDisk`).
   "Không phải trùng" → `dup-ignore.txt` (`DupApplyIgnore`). Cài đặt `[dup]` trong ini (Mode, Sim, Policy, Across, Sort).
   Giai đoạn sau: ảnh / video / âm thanh gần giống (pHash, ffmpeg, Chromaprint).
+- **Tìm file › Theo loại** (thẻ con `TsType`, panel `tfa_typepanel`, lõi `tfa_ftype` – không LCL): 18 nhóm `FT_GROUPS` (video, image,
+  audio, doc, sheet, slide, pdf, ebook, archive, disk, backup, email, db, exe, script, code, font, design + other). **Cơ bản (miễn phí)** theo
+  đuôi từ kết quả quét. **Nhận diện loại thật (PRO `pfTypeReal`)**: đọc 64 KB đầu (`FtDetect` – chữ ký kiểu libmagic, bảng `FT_REAL`; ZIP
+  phân biệt docx/xlsx/pptx/odt/epub/apk/jar qua tên mục; ftyp → mp4/mov/m4a/heic/avif/cr3) → `FtJudge`: Đuôi sai · Không đuôi · **Giả dạng**
+  (chương trình mang đuôi nội dung, tên hai đuôi, U+202E) · **Nội dung không khớp** (đuôi có chữ ký chắc `SIG_EXTS` mà nội dung khác; entropy
+  ≥ 7,6 → nghi bị mã hoá). Cờ `FF_LENIENT` (SQLite, ZIP, gzip, OLE, văn bản, ELF…) = định dạng hay mang đuôi riêng → không báo đuôi lạ.
+  Thông tin: ảnh cỡ + EXIF (ngày chụp, máy), MP4/MOV (tìm hộp moov ở cấp ngoài) / AVI / WAV cỡ & thời lượng. Bộ nhớ đệm `typecache.tsv`.
+  **Sửa đuôi** (`FtFixedName`, không bao giờ đổi thành đuôi chương trình, không sửa file giả dạng) ghi `type-log\*.tsv`, hoàn tác lần gần nhất.
+  Dòng lệnh `--type-csv` `--type` `--type-real` `--type-issues` (có vấn đề → mã thoát 3), `--find "type=video"`. Định dạng mới → thêm vào
+  `FT_REAL` (+ đuôi vào `SIG_EXTS` nếu chữ ký chắc chắn).
 - **TaoThuMuc – tạo thư mục hàng loạt** (thẻ Tạo thư mục): lõi `tfa_mkdir` (không LCL – dùng cả `--mkdirs`): mẫu cấu trúc
   (thụt lề = con, `\`/`/` = nhiều cấp, `{biến:định dạng}`, `[lặp:]` `[nếu:]` `[sắp:]` – từ khoá Việt/Anh) + danh sách (tab/;/,,
   dòng tên cột → khoá `MkNormKey`) → `MkBuildPlan` (CHỈ ĐỌC: đã có / lỗi / sẽ tạo, chuẩn hoá tên Windows, gộp trùng, tối đa 20.000)

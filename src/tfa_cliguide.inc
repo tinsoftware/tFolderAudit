@@ -58,7 +58,8 @@ const
     '<h3>Mã thoát (dùng trong script)</h3>' + #10 +
     '<table><tr><th>Mã</th><th>Ý nghĩa</th></tr><tr><td>0</td><td>xong</td></tr><tr><td>1</td><td>có lỗi (không đọc được thư mục, gửi email lỗi, có file chép lỗi…)</td></tr><tr><' +
     'td>2</td><td>sai tham số / thiếu cấu hình / tính năng đang khoá</td></tr><tr><td>3</td><td>so sánh / kiểm tra danh mục: <b>có khác biệt</b> · chuỗi sao lưu (<code class="s">--d' +
-    'up-mode series</code>): <b>có chuỗi cần chú ý</b></td></tr><tr><td>10</td><td><code class="s">--check-update</code>: có bản mới</td></tr></table>' + #10 +
+    'up-mode series</code>): <b>có chuỗi cần chú ý</b> · <code class="s">--type-real</code>: <b>có file đổi đuôi / giả dạng / không khớp</b></td></tr><tr><td>10</td><td><code class="s"' +
+    '>--check-update</code>: có bản mới</td></tr></table>' + #10 +
     '<p>PowerShell: <code>&amp; .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }</code> · batch: <code class="s">if errorlevel 1 …</code> · bash: <code class="s">$?</code>.</p>' + #10 +
     '<h2 id="m2">2. Quét dung lượng &amp; xuất báo cáo</h2>' + #10 +
     '<p>Lệnh cơ bản: <code class="s">--scan &lt;thư mục&gt;</code> + ít nhất một kiểu xuất (<code class="s">--html</code>, <code class="s">--pdf</code>, <code class="s">--csv</code>, <code' +
@@ -105,6 +106,14 @@ const
     's">500KB</code>, <code class="s">1GB</code>) · <code class="s">age&gt;=</code> <code class="s">age&lt;=</code> (số ngày từ lần sửa cuối) · <code class="s">after=</code> <code class="s">be' +
     'fore=</code> (<code class="s">yyyy-mm-dd</code>) · <code class="s">attr=</code> <code class="s">noattr=</code> (<code class="s">R H S A C E O L</code>). Không có <code class="s">--find-csv</code> t' +
     'hì chỉ in tóm tắt.</p>' + #10 +
+    '<h3>Theo loại – video, ảnh, nhạc… và nhận diện loại thật (PRO)</h3>' + #10 +
+    '<pre><code>rem mọi video + ảnh (theo đuôi, miễn phí)' + #10 +
+    'tFolderAudit-cli.exe --scan D:\Data --type video,image --type-csv D:\BaoCao\video-anh.csv' + #10 +
+    'rem nhận diện loại thật: chỉ ghi file có vấn đề (đuôi sai, không đuôi, giả dạng, nội dung không khớp)' + #10 +
+    'tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --type-real --type-issues --type-csv D:\BaoCao\loai-that.csv</code></pre>' + #10 +
+    '<p><code class="s">--type</code> = <code>video image audio doc sheet slide pdf ebook archive disk backup email db exe script code font design other</code> (nhiều nhóm cách <code class="s">,</code>' +
+    '; bỏ trống = mọi nhóm) · <code class="s">--type-real</code> (PRO) đọc 64 KB đầu mỗi file · <code class="s">--type-issues</code> chỉ ghi file có vấn đề · có vấn đề → m' +
+    'ã thoát <b>3</b>. Trong <code class="s">--find</code> dùng được <code class="s">type=video,image</code> (theo đuôi).</p>' + #10 +
     '<h2 id="m4">4. File trùng lặp</h2>' + #10 +
     '<p>Chỉ <b>báo cáo</b> – dòng lệnh không xoá / dời file (xử lý trong giao diện, thẻ Tìm file › Trùng lặp).</p>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --dup-html D:\BaoCao\trung.html --dup-csv D:\BaoCao\trung.csv --dup-min 1MB</code></pre>' + #10 +
@@ -353,7 +362,8 @@ const
     'TR	0	xong' + #10 +
     'TR	1	có lỗi (không đọc được thư mục, gửi email lỗi, có file chép lỗi…)' + #10 +
     'TR	2	sai tham số / thiếu cấu hình / tính năng đang khoá' + #10 +
-    'TR	3	so sánh / kiểm tra danh mục: **có khác biệt** · chuỗi sao lưu (`--dup-mode series`): **có chuỗi cần chú ý**' + #10 +
+    'TR	3	so sánh / kiểm tra danh mục: **có khác biệt** · chuỗi sao lưu (`--dup-mode series`): **có chuỗi cần chú ý** · `--type-real`: **có file đổi đuôi / giả dạng / không ' +
+    'khớp**' + #10 +
     'TR	10	`--check-update`: có bản mới' + #10 +
     '/T' + #10 +
     'P	PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.' + #10 +
@@ -405,6 +415,14 @@ const
     '/C' + #10 +
     'P	Điều kiện ngăn cách `;` (tất cả phải đúng): `name=` `notname=` (mặt nạ `*` `?`) · `ext=` (nhiều đuôi cách `,`) · `path=` · `size>=` `size<` (`500KB`, `1GB`) · `age>=` `ag' +
     'e<=` (số ngày từ lần sửa cuối) · `after=` `before=` (`yyyy-mm-dd`) · `attr=` `noattr=` (`R H S A C E O L`). Không có `--find-csv` thì chỉ in tóm tắt.' + #10 +
+    'H3		Theo loại – video, ảnh, nhạc… và nhận diện loại thật (PRO)' + #10 +
+    'C	rem mọi video + ảnh (theo đuôi, miễn phí)' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --type video,image --type-csv D:\BaoCao\video-anh.csv' + #10 +
+    'C	rem nhận diện loại thật: chỉ ghi file có vấn đề (đuôi sai, không đuôi, giả dạng, nội dung không khớp)' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --type-real --type-issues --type-csv D:\BaoCao\loai-that.csv' + #10 +
+    '/C' + #10 +
+    'P	`--type` = `video image audio doc sheet slide pdf ebook archive disk backup email db exe script code font design other` (nhiều nhóm cách `,`; bỏ trống = mọi nhóm) · `--type-real` (PRO) ' +
+    'đọc 64 KB đầu mỗi file · `--type-issues` chỉ ghi file có vấn đề · có vấn đề → mã thoát **3**. Trong `--find` dùng được `type=video,image` (theo đuôi).' + #10 +
     'H2	m4	4. File trùng lặp' + #10 +
     'P	Chỉ **báo cáo** – dòng lệnh không xoá / dời file (xử lý trong giao diện, thẻ Tìm file › Trùng lặp).' + #10 +
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --dup-html D:\BaoCao\trung.html --dup-csv D:\BaoCao\trung.csv --dup-min 1MB' + #10 +
@@ -702,7 +720,8 @@ const
     '<h3>Exit codes (for scripts)</h3>' + #10 +
     '<table><tr><th>Code</th><th>Meaning</th></tr><tr><td>0</td><td>done</td></tr><tr><td>1</td><td>error (unreadable folder, email failed, some files failed to copy…)</td></tr><tr><td>2</td><td>wrong op' +
     'tions / missing configuration / feature locked</td></tr><tr><td>3</td><td>compare / manifest check: <b>differences found</b> · backup series (<code class="s">--dup-mode series</code>): <b>series need' +
-    ' attention</b></td></tr><tr><td>10</td><td><code class="s">--check-update</code>: a new version is available</td></tr></table>' + #10 +
+    ' attention</b> · <code class="s">--type-real</code>: <b>renamed / disguised / mismatched files</b></td></tr><tr><td>10</td><td><code class="s">--check-update</code>: a new version is available</td></' +
+    'tr></table>' + #10 +
     '<p>PowerShell: <code>&amp; .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }</code> · batch: <code class="s">if errorlevel 1 …</code> · bash: <code class="s">$?</code>.</p>' + #10 +
     '<h2 id="m2">2. Scan disk usage &amp; export reports</h2>' + #10 +
     '<p>Basic command: <code class="s">--scan &lt;folder&gt;</code> + at least one output (<code class="s">--html</code>, <code class="s">--pdf</code>, <code class="s">--csv</code>, <code class="s">--tree-' +
@@ -748,6 +767,14 @@ const
     's="s">ext=</code> (several extensions with <code class="s">,</code>) · <code class="s">path=</code> · <code class="s">size&gt;=</code> <code class="s">size&lt;</code> (<code class="s">500KB</code>, ' +
     '<code class="s">1GB</code>) · <code class="s">age&gt;=</code> <code class="s">age&lt;=</code> (days since last modified) · <code class="s">after=</code> <code class="s">before=</code> (<code class="' +
     's">yyyy-mm-dd</code>) · <code class="s">attr=</code> <code class="s">noattr=</code> (<code class="s">R H S A C E O L</code>). Without <code class="s">--find-csv</code> only a summary is printed.</p>' + #10 +
+    '<h3>By type – video, images, music… and real-type detection (PRO)</h3>' + #10 +
+    '<pre><code>rem every video + image (by extension, free)' + #10 +
+    'tFolderAudit-cli.exe --scan D:\Data --type video,image --type-csv D:\Reports\video-images.csv' + #10 +
+    'rem detect real type: only write files with issues (wrong / no extension, disguised, content mismatch)' + #10 +
+    'tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --type-real --type-issues --type-csv D:\Reports\real-type.csv</code></pre>' + #10 +
+    '<p><code class="s">--type</code> = <code>video image audio doc sheet slide pdf ebook archive disk backup email db exe script code font design other</code> (several groups separated by <code class="s">' +
+    ',</code>; empty = all) · <code class="s">--type-real</code> (PRO) reads the first 64 KB of each file · <code class="s">--type-issues</code> writes only files with issues · issues found → exit cod' +
+    'e <b>3</b>. <code class="s">--find</code> accepts <code class="s">type=video,image</code> (by extension).</p>' + #10 +
     '<h2 id="m4">4. Duplicate files</h2>' + #10 +
     '<p><b>Report only</b> – the command line never deletes / moves files (handle them in the GUI, Find files › Duplicates tab).</p>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --dup-html D:\Reports\dups.html --dup-csv D:\Reports\dups.csv --dup-min 1MB</code></pre>' + #10 +
@@ -989,7 +1016,7 @@ const
     'TR	0	done' + #10 +
     'TR	1	error (unreadable folder, email failed, some files failed to copy…)' + #10 +
     'TR	2	wrong options / missing configuration / feature locked' + #10 +
-    'TR	3	compare / manifest check: **differences found** · backup series (`--dup-mode series`): **series need attention**' + #10 +
+    'TR	3	compare / manifest check: **differences found** · backup series (`--dup-mode series`): **series need attention** · `--type-real`: **renamed / disguised / mismatched files**' + #10 +
     'TR	10	`--check-update`: a new version is available' + #10 +
     '/T' + #10 +
     'P	PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.' + #10 +
@@ -1041,6 +1068,14 @@ const
     '/C' + #10 +
     'P	Criteria separated by `;` (all must match): `name=` `notname=` (masks `*` `?`) · `ext=` (several extensions with `,`) · `path=` · `size>=` `size<` (`500KB`, `1GB`) · `age>=` `age<=` (days since ' +
     'last modified) · `after=` `before=` (`yyyy-mm-dd`) · `attr=` `noattr=` (`R H S A C E O L`). Without `--find-csv` only a summary is printed.' + #10 +
+    'H3		By type – video, images, music… and real-type detection (PRO)' + #10 +
+    'C	rem every video + image (by extension, free)' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --type video,image --type-csv D:\Reports\video-images.csv' + #10 +
+    'C	rem detect real type: only write files with issues (wrong / no extension, disguised, content mismatch)' + #10 +
+    'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --type-real --type-issues --type-csv D:\Reports\real-type.csv' + #10 +
+    '/C' + #10 +
+    'P	`--type` = `video image audio doc sheet slide pdf ebook archive disk backup email db exe script code font design other` (several groups separated by `,`; empty = all) · `--type-real` (PRO) reads th' +
+    'e first 64 KB of each file · `--type-issues` writes only files with issues · issues found → exit code **3**. `--find` accepts `type=video,image` (by extension).' + #10 +
     'H2	m4	4. Duplicate files' + #10 +
     'P	**Report only** – the command line never deletes / moves files (handle them in the GUI, Find files › Duplicates tab).' + #10 +
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --dup-html D:\Reports\dups.html --dup-csv D:\Reports\dups.csv --dup-min 1MB' + #10 +
