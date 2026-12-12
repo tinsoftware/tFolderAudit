@@ -31,11 +31,68 @@ function SourceTitles(const P: array of string): TStringArray;
 function SourcesUnitSpec(const P: array of string): string;
 { đường dẫn quét có nhiều nguồn không (chứa |) }
 function IsMultiSource(const S: string): Boolean;
+{ đọc danh sách nguồn từ tệp chữ / CSV (VD tNetKit › Xuất chia sẻ cho tFolderAudit): mỗi dòng một nguồn, cột đầu
+  (tách bằng ; , hoặc tab, bỏ ngoặc kép) là \\máy\chia sẻ, ổ đĩa hoặc /đường/dẫn; bỏ dòng tiêu đề, dòng # và trùng }
+function ReadSourceList(const FileName: string): TStringArray;
 
 implementation
 
 uses
   IniFiles, tfa_profiles;
+
+function LooksLikeSource(const P: string): Boolean;
+begin
+  Result := (Copy(P, 1, 2) = '\\') or (Copy(P, 1, 2) = '//') or (Copy(P, 1, 1) = '/') or
+    ((Length(P) >= 2) and (P[2] = ':') and (UpCase(P[1]) in ['A'..'Z'])) or (Pos('://', P) > 0);
+end;
+
+function ReadSourceList(const FileName: string): TStringArray;
+var
+  l: TStringList;
+  i, k: Integer;
+  ln, cell: string;
+begin
+  Result := nil;
+  l := TStringList.Create;
+  try
+    l.LoadFromFile(FileName);
+    for i := 0 to l.Count - 1 do
+    begin
+      ln := Trim(l[i]);
+      if (i = 0) and (Copy(ln, 1, 3) = #$EF#$BB#$BF) then
+        Delete(ln, 1, 3);
+      if (ln = '') or (ln[1] = '#') then
+        Continue;
+      cell := ln;
+      if (cell <> '') and (cell[1] = '"') then
+      begin
+        k := Pos('"', Copy(cell, 2, MaxInt));
+        if k > 0 then
+          cell := Copy(cell, 2, k - 1);
+      end
+      else
+      begin
+        k := Pos(';', cell);
+        if (k = 0) or ((Pos(#9, cell) > 0) and (Pos(#9, cell) < k)) then
+          k := Pos(#9, cell);
+        if k = 0 then
+          k := Pos(',', cell);
+        if k > 0 then
+          cell := Copy(cell, 1, k - 1);
+      end;
+      cell := Trim(cell);
+      if LooksLikeSource(cell) then
+        ln := cell
+      else
+        Continue;   // dòng tiêu đề / dòng không phải đường dẫn
+      SetLength(Result, Length(Result) + 1);
+      Result[High(Result)] := ln;
+    end;
+  finally
+    l.Free;
+  end;
+  Result := SplitSources(JoinSources(Result));   // bỏ trùng
+end;
 
 function SourcesFile: string;
 begin

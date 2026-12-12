@@ -45,10 +45,11 @@ const
     'a dọn một thư mục).</li></ol>' + #10 +
     '<ul><li><b>Chạy quyền quản trị</b>: nút trên thanh đầu mở lại app bằng UAC – đọc được cả thư mục bị chặn quyền (bật <code class="s">SeBackupPrivilege</code>).<' +
     '/li><li><b>Quét nhiều nguồn</b> (PRO): <b>Nguồn quét ▾ › Bộ nguồn quét…</b> gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây, mỗi nguồn mộ' +
-    't nhánh cấp 1. Ô đường dẫn cũng nhận <code class="s">nguồn 1|nguồn 2</code>.</li><li><b>Nguồn từ xa</b> (thử nghiệm, bật ở Cài đặt): <b>Nguồn quét ▾ › FTP / SFT' +
-    'P · OneDrive / SharePoint…</b>.</li><li>Thanh đầu còn có: ngôn ngữ, cỡ chữ <b>Aa</b>, <b>Hướng dẫn</b> (F1 – mở đúng mục của thẻ đang xem), <b>ⓘ</b> Giới thiệu &' +
-    'amp; kích hoạt Pro, <b>Cài đặt</b> (Ctrl+, – ngoài cùng bên phải, mở thẻ <b>Cài đặt</b> cuối dãy thẻ).</li><li>Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy' +
-    ' để so sánh lần sau (xu hướng, tăng / giảm).</li></ul>' + #10 +
+    't nhánh cấp 1. Ô đường dẫn cũng nhận <code class="s">nguồn 1|nguồn 2</code>.</li><li><b>Từ tNetKit</b>: máy trạm / thư mục chia sẻ tNetKit tìm thấy có nút <b>Mở bằn' +
+    'g tFolderAudit</b> (quét chia sẻ đó, mở thẳng thẻ Phân quyền hoặc File lớn nhất) và <b>Xuất chia sẻ cho tFolderAudit…</b> (lưu thành bộ nguồn rồi quét chung một c' +
+    'ây).</li><li><b>Nguồn từ xa</b> (thử nghiệm, bật ở Cài đặt): <b>Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…</b>.</li><li>Thanh đầu còn có: ngôn ngữ, cỡ ch' +
+    'ữ <b>Aa</b>, <b>Hướng dẫn</b> (F1 – mở đúng mục của thẻ đang xem), <b>ⓘ</b> Giới thiệu &amp; kích hoạt Pro, <b>Cài đặt</b> (Ctrl+, – ngoài cùng bên phải, mở t' +
+    'hẻ <b>Cài đặt</b> cuối dãy thẻ).</li><li>Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).</li></ul>' + #10 +
     '<h2 id="tree">Cây thư mục</h2>' + #10 +
     '<p>Cây dung lượng: mỗi dòng một thư mục (tuỳ chọn hiện cả file), thanh % so với thư mục cha, số file / thư mục, ngày sửa.</p>' + #10 +
     '<ul><li>Bấm tiêu đề cột để sắp xếp; chuột phải tiêu đề cột để chọn cột hiện / ẩn.</li><li>Nút mở rộng theo cấp (1, 2, 3 cấp / <i>Mở rộng hết</i>), l' +
@@ -272,6 +273,8 @@ const
     'LI	**Chạy quyền quản trị**: nút trên thanh đầu mở lại app bằng UAC – đọc được cả thư mục bị chặn quyền (bật `SeBackupPrivilege`).' + #10 +
     'LI	**Quét nhiều nguồn** (PRO): **Nguồn quét ▾ › Bộ nguồn quét…** gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây, mỗi nguồn một nhánh c' +
     'ấp 1. Ô đường dẫn cũng nhận `nguồn 1|nguồn 2`.' + #10 +
+    'LI	**Từ tNetKit**: máy trạm / thư mục chia sẻ tNetKit tìm thấy có nút **Mở bằng tFolderAudit** (quét chia sẻ đó, mở thẳng thẻ Phân quyền hoặc File lớn nhất) và ' +
+    '**Xuất chia sẻ cho tFolderAudit…** (lưu thành bộ nguồn rồi quét chung một cây).' + #10 +
     'LI	**Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.' + #10 +
     'LI	Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ng' +
     'oài cùng bên phải, mở thẻ **Cài đặt** cuối dãy thẻ).' + #10 +
@@ -545,9 +548,10 @@ const
     'ult. F5 rescans the whole root; Shift+F5 rescans only the branch selected in the tree (faster right after cleaning up one folder).</li></ol>' + #10 +
     '<ul><li><b>Run as administrator</b>: the button in the top bar restarts the app through UAC so it can read folders you are denied (enables <code class="s">SeBackupPrivilege</code>).</li><li><b>Multi-s' +
     'ource scan</b> (PRO): <b>Sources ▾ › Source sets…</b> groups several drives / shares into a named set, scanned as one tree with one level-1 branch per source. The path box also accepts <code cla' +
-    'ss="s">source 1|source 2</code>.</li><li><b>Remote sources</b> (experimental, enable in Settings): <b>Sources ▾ › FTP / SFTP · OneDrive / SharePoint…</b>.</li><li>The top bar also has the langu' +
-    'age button, font size <b>Aa</b>, <b>Guide</b> (F1 – opens the section for the current tab), <b>ⓘ</b> About &amp; Pro activation and <b>Settings</b> (Ctrl+, – far right).</li><li>Each scan saves ' +
-    'a small summary on this computer for later comparison (trend, growth / shrink).</li></ul>' + #10 +
+    'ss="s">source 1|source 2</code>.</li><li><b>From tNetKit</b>: endpoints / shared folders found by tNetKit offer <b>Open in tFolderAudit</b> (scans that share and opens the Permissions or Largest files' +
+    ' tab) and <b>Export shares for tFolderAudit…</b> (saved as a source set, scanned as one tree).</li><li><b>Remote sources</b> (experimental, enable in Settings): <b>Sources ▾ › FTP / SFTP · OneD' +
+    'rive / SharePoint…</b>.</li><li>The top bar also has the language button, font size <b>Aa</b>, <b>Guide</b> (F1 – opens the section for the current tab), <b>ⓘ</b> About &amp; Pro activation and ' +
+    '<b>Settings</b> (Ctrl+, – far right).</li><li>Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).</li></ul>' + #10 +
     '<h2 id="tree">Folder tree</h2>' + #10 +
     '<p>The size tree: one row per folder (optionally files too), a % bar relative to the parent folder, file / folder counts, modified date.</p>' + #10 +
     '<ul><li>Click a column header to sort; right-click a header to show / hide columns.</li><li>Expand-level button (1, 2, 3 levels / <i>Expand all</i>), back / forward / parent folder (Alt+← / Alt+→ ' +
@@ -752,6 +756,8 @@ const
     'LI	**Run as administrator**: the button in the top bar restarts the app through UAC so it can read folders you are denied (enables `SeBackupPrivilege`).' + #10 +
     'LI	**Multi-source scan** (PRO): **Sources ▾ › Source sets…** groups several drives / shares into a named set, scanned as one tree with one level-1 branch per source. The path box also accepts `s' +
     'ource 1|source 2`.' + #10 +
+    'LI	**From tNetKit**: endpoints / shared folders found by tNetKit offer **Open in tFolderAudit** (scans that share and opens the Permissions or Largest files tab) and **Export shares for tFolderAudit' +
+    '…** (saved as a source set, scanned as one tree).' + #10 +
     'LI	**Remote sources** (experimental, enable in Settings): **Sources ▾ › FTP / SFTP · OneDrive / SharePoint…**.' + #10 +
     'LI	The top bar also has the language button, font size **Aa**, **Guide** (F1 – opens the section for the current tab), **ⓘ** About & Pro activation and **Settings** (Ctrl+, – far right).' + #10 +
     'LI	Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).' + #10 +

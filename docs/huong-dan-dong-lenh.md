@@ -218,6 +218,19 @@ tFolderAudit-cli.exe --scan "\\fs01\Data|\\fs02\Projects|E:\Archive" --set-name 
 `--split none` = chỉ báo cáo tổng. Nguồn không mở được thì vẫn quét các nguồn còn lại và ghi cảnh báo.
 Xu hướng & so sánh lần quét theo tên bộ (`--set-name`).
 
+**Nhập danh sách nguồn** (VD tNetKit › *Xuất chia sẻ cho tFolderAudit*, hoặc tự gõ): mỗi dòng một đường dẫn, hoặc CSV lấy
+cột đầu (`;` `,` tab); dòng tiêu đề, dòng `#` và đường dẫn trùng tự bỏ. Lưu bộ nguồn không cần PRO – quét nhiều nguồn mới cần.
+
+```bat
+tFolderAudit-cli.exe --import-sources D:\chia-se.csv --name "Chia sẻ LAN"
+tFolderAudit-cli.exe --list-sources
+tFolderAudit-cli.exe --sources "Chia sẻ LAN" --html D:\BaoCao\chia-se.html --with-perm
+```
+
+Bản giao diện mở thẳng: `tFolderAudit.exe --source-file D:\chia-se.csv --name "Chia sẻ LAN"` (lưu rồi quét) hoặc
+`tFolderAudit.exe --source-set "Chia sẻ LAN"`; thêm `--page perm|files|tree|types|ages|units|dup|security|volume` để
+quét xong mở thẻ đó (VD `tFolderAudit.exe "\\NAS01\Public" --page files`).
+
 ## 8. Email & cảnh báo theo ngưỡng (PRO)
 
 Cấu hình máy chủ SMTP, người nhận và ngưỡng một lần ở giao diện: **Cài đặt › Email & cảnh báo** (bản máy chủ: trang Cài đặt).
