@@ -20,11 +20,15 @@ type
   end;
 
 const
-  SISTER_APPS: array[0..0] of TSisterApp = (
+  SISTER_APPS: array[0..1] of TSisterApp = (
     (Key: 'TVIDEOAUTO'; Name: 'tVideoAuto';
      TagVi: 'Tải video HD & tự ghi livestream';
      TagEn: 'HD video downloader & auto livestream recorder';
-     Url: 'https://tinsoftware.net/app/tvideoauto')
+     Url: 'https://tinsoftware.net/app/tvideoauto'),
+    (Key: 'TNETKIT'; Name: 'tNetKit';
+     TagVi: 'Quét mạng & kiểm kê thiết bị cho IT';
+     TagEn: 'Network scanner & device inventory for IT';
+     Url: 'https://tinsoftware.net/app/tnetkit')
   );
 
 type
@@ -37,6 +41,7 @@ type
     FLogo: TPicture;
     FTimer: TTimer;
     FOnHide: TNotifyEvent;
+    FOnChange: TNotifyEvent;
     FMenu: TPopupMenu;
     procedure LoadLogo;
     procedure Tick(Sender: TObject);
@@ -60,6 +65,8 @@ type
     procedure SetLines(AValue: Integer);
     property Lines: Integer read FLines write SetLines;
     property OnHideRequest: TNotifyEvent read FOnHide write FOnHide;
+    { đổi sang app khác (xoay vòng) – bề rộng có thể đổi, nơi chứa xếp lại thanh trạng thái }
+    property OnChange: TNotifyEvent read FOnChange write FOnChange;
   end;
 
 implementation
@@ -163,6 +170,8 @@ begin
   until AppAllowed(FIdx) or (n > Length(SISTER_APPS));
   LoadLogo;
   Invalidate;
+  if Assigned(FOnChange) then
+    FOnChange(Self);
 end;
 
 procedure TPromoSlot.HideClick(Sender: TObject);

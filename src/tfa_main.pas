@@ -928,6 +928,7 @@ begin
   Promo.Parent := StatusBar;
   Promo.Lines := 1;   // thanh trạng thái 1 dòng; app có thanh 2 dòng (tVideoAuto) dùng Lines := 2
   Promo.OnHideRequest := @PromoHide;
+  Promo.OnChange := @LayoutStatus;   // xoay vòng sang app khác → bề rộng đổi
   Promo.Visible := FSettings.ShowPromo and Promo.HasApps;
   StatusBar.PopupMenu := TPopupMenu.Create(Self);
   StatusBar.PopupMenu.Images := MakeImageList(Self, S(16));
