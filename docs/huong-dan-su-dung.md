@@ -265,6 +265,8 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
   tính năng thử nghiệm (nguồn quét từ xa – SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable).
 - **Email & cảnh báo** · **Lịch & tác vụ** · **Người nhận báo cáo** (PRO) – xem bên dưới.
 - **Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer.
+- **Trợ lý AI (MCP)** (PRO): đoạn cấu hình cho Claude Desktop, Claude Code, VS Code (nút Sao chép) để trợ lý AI gọi tFolderAudit
+  (`tFolderAudit-cli --mcp`, mặc định chỉ đọc), nhật ký `mcp-log.csv` – chi tiết ở Hướng dẫn dòng lệnh, mục *Trợ lý AI*.
 - **Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới.
 
 ### Email & cảnh báo {#mail}

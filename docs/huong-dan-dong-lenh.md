@@ -15,7 +15,7 @@ Xem nhanh mọi tham số: `tFolderAudit-cli.exe --help`. Tài liệu này giả
 | Windows | `tFolderAudit-cli.exe` | nằm cạnh `tFolderAudit.exe` trong gói portable – **nên dùng trong script**: chờ chạy xong và trả mã thoát |
 | Windows | `tFolderAudit.exe --scan …` | cũng chạy được, nhưng là chương trình giao diện nên script không chờ / không đọc được mã thoát |
 | Linux / NAS (gói SPK) | `tfolderaudit` | |
-| Docker | `docker run --rm … tfolderaudit <tham số>` | xem mục 14 |
+| Docker | `docker run --rm … tfolderaudit <tham số>` | xem mục 15 |
 
 Trên Windows nên **chạy với quyền quản trị** (*Run as administrator*) khi quét ổ / chia sẻ của cả công ty: app bật quyền
 sao lưu (*Backup privilege*) để đọc được cả thư mục bị chặn quyền – vẫn **chỉ đọc**, không đổi quyền.
@@ -428,7 +428,62 @@ tFolderAudit-cli.exe --update
 `--check-update` trả mã thoát **10** khi có bản mới · `--update` (Windows) tải, kiểm tra SHA-256 và thay file cạnh exe ·
 `--force` cài lại · `--source 1|2|3` chỉ hỏi một nguồn.
 
-## 14. Docker
+## 14. Trợ lý AI – máy chủ MCP (PRO)
+
+Cho trợ lý AI (Claude Desktop / Claude Code, VS Code Copilot – chế độ Agent, Cursor…) gọi tFolderAudit qua **MCP (Model Context
+Protocol)** để trả lời bằng số liệu thật: "ổ D đầy vì đâu?", "ai ghi được thư mục Kế toán?", "dọn được bao nhiêu?", "bản sao lưu
+SQL có đều không?". Trợ lý AI tự chạy chương trình – người dùng không gõ lệnh.
+
+**Trên máy (stdio)** – lấy đoạn cấu hình đúng đường dẫn: app › **Cài đặt › Trợ lý AI (MCP)** (nút Sao chép) hoặc:
+
+```bat
+tFolderAudit-cli.exe --mcp-config
+rem Claude Code:
+claude mcp add tfolderaudit -- "C:\Tools\tFolderAudit\tFolderAudit-cli.exe" --mcp
+```
+
+Claude Desktop: *Settings › Developer › Edit Config* → dán vào `claude_desktop_config.json`:
+
+```json
+{ "mcpServers": { "tfolderaudit": { "command": "C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } }
+```
+
+`--mcp-roots "D:\Data;\\fs01\share"` chỉ cho phép các thư mục này · `--mcp-allow-write` bật công cụ ghi (xem dưới).
+
+**Máy chủ / NAS (HTTP)** – bản `--serve`: trang web **Cài đặt › Trợ lý AI (MCP)** › *Bật & tạo token* (token chỉ hiện một lần; lưu
+dạng mã băm), hoặc biến môi trường `TFA_MCP_TOKEN` (Docker). Địa chỉ `http://<máy-chủ>:8080/mcp` (POST, `Authorization: Bearer <token>`),
+phạm vi = vùng dữ liệu `--data`. Truy cập từ Internet: đặt sau reverse proxy HTTPS.
+
+```bash
+claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Authorization: Bearer tfa_…"
+```
+
+| Công cụ | Làm gì (mặc định **chỉ đọc**) |
+|---|---|
+| `scan` | quét thư mục (giữ trong phiên – các công cụ khác dùng lại), tổng dung lượng, 10 thư mục lớn nhất |
+| `top_folders` · `largest_files` | thư mục / file lớn nhất (theo thư mục con, nhiều cấp) |
+| `find_files` | tìm theo điều kiện như `--find` (`type=video; size>=1GB; age>=365`…), chia trang |
+| `files_by_type` | theo nhóm loại file; `real_type` = nhận diện loại thật (đổi đuôi, giả dạng, không khớp) |
+| `duplicates` | trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ) |
+| `permissions` · `permission_risks` | ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị |
+| `security_scan` | dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi… |
+| `compare_previous` · `growth_trend` | so với lần quét trước · tốc độ tăng, dự báo đầy ổ |
+| `export_report` | xuất báo cáo HTML / PDF / CSV chuẩn (thư mục `mcp-reports` trong thư mục cấu hình) |
+
+Kèm **tài nguyên** (`tfa://session`, hướng dẫn dòng lệnh, cú pháp tìm) và **mẫu lệnh**: `storage_audit`, `permission_review`,
+`cleanup_plan`, `backup_health`, `security_check`.
+
+**Công cụ ghi** (chỉ khi `--mcp-allow-write` / tích ở trang Cài đặt của máy chủ): `quarantine_duplicates` (dời bản thừa vào thư mục
+cách ly), `fix_extensions` (sửa đuôi về đúng loại), `undo_quarantine`, `undo_fix_extensions`. Luôn **2 bước**: gọi lần 1 nhận kế
+hoạch + **mã xác nhận** (trợ lý AI phải hỏi người dùng), gọi lần 2 kèm mã mới làm; mọi thao tác hoàn tác được và ghi nhật ký.
+Không có công cụ xoá vĩnh viễn.
+
+- Mỗi lần gọi ghi `mcp-log.csv` (thư mục cấu hình). Kết quả trả cho trợ lý AI (tên thư mục, file, tài khoản, dung lượng) **được gửi
+  tới nhà cung cấp AI** đó – cân nhắc với dữ liệu nhạy cảm, dùng `--mcp-roots` để giới hạn.
+- Kết quả chia trang (`limit` ≤ 500, `offset`). Kiểm thử: `npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp`.
+- Tính năng PRO: khi chưa kích hoạt / hết dùng thử, công cụ trả thông báo kích hoạt.
+
+## 15. Docker
 
 ```bash
 # một lần quét, báo cáo ghi vào ./reports
@@ -444,19 +499,20 @@ docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports \
 
 Gắn thư mục dữ liệu ở chế độ chỉ đọc (`:ro`) khi chỉ kiểm kê.
 
-## 15. Biến môi trường
+## 16. Biến môi trường
 
 | Biến | Tác dụng |
 |---|---|
 | `TFA_LANG` | `vi` / `en` |
 | `TFA_CONFIG` | thư mục cấu hình cố định |
 | `TFA_PORT`, `TFA_DATA`, `TFA_REPORTS`, `TFA_PASSWORD` | bản máy chủ |
+| `TFA_MCP_TOKEN` | token MCP của bản máy chủ (trợ lý AI – mục 14) |
 | `TFA_SMTP_HOST` … `TFA_SMTP_TO` | ghi đè cấu hình email (mục 8) |
 | `TFA_EXPERIMENTAL=1` | bật tính năng thử nghiệm (nguồn quét từ xa) |
 | `TFA_REMOTE_PASSWORD` | mật khẩu cho `--remote-save` |
 | `TFA_LICENSE` | mã kích hoạt Pro (mã dài hoặc đường dẫn file `.lic`) – tiện cho Docker / NAS |
 
-## 16. Công thức hay dùng
+## 17. Công thức hay dùng
 
 | Việc | Lệnh |
 |---|---|

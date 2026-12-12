@@ -79,7 +79,8 @@ type
     NavClass, NavFind, NavTools, NavSet: TTfaSubNav;
     // thẻ Cài đặt (cuối) – cột trái theo nhóm
     TsSet: TTabSheet;
-    PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetMenu, PgSetLic: TPanel;
+    PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetMenu, PgSetAi, PgSetLic: TPanel;
+    FMcpMemo: array[0..2] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
     LblSetPro: TLabel;
@@ -169,6 +170,8 @@ type
     function JobCtx: TJobContext;
     procedure SetProClick(Sender: TObject);
     procedure SetBuyClick(Sender: TObject);
+    procedure SetMcpCopyClick(Sender: TObject);
+    procedure SetMcpLogClick(Sender: TObject);
     procedure SetSourcesClick(Sender: TObject);
     procedure SetRemoteClick(Sender: TObject);
     procedure SetHistKeepChange(Sender: TObject);
@@ -393,7 +396,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp;
 
 const
   // ảnh trong cây
@@ -1007,10 +1010,12 @@ begin
   PgSetUnits := NavSet.AddPage(_('Người nhận báo cáo'), 'users');
   NavSet.SetHint(PgSetUnits, _('Người nhận theo nhóm dữ liệu – mỗi phòng ban nhận báo cáo của mình'));
   PgSetMenu := NavSet.AddPage(_('Menu chuột phải'), 'mouse-pointer-click');
+  PgSetAi := NavSet.AddPage(_('Trợ lý AI (MCP)'), 'bot');
   PgSetLic := NavSet.AddPage(_('Bản quyền & cập nhật'), 'badge-check');
   NavSet.SetBadge(PgSetMail, 'PRO', False);
   NavSet.SetBadge(PgSetJobs, 'PRO', False);
   NavSet.SetBadge(PgSetUnits, 'PRO', False);
+  NavSet.SetBadge(PgSetAi, 'PRO', False);
 
   // thẻ cây
   TreeBar := TPanel.Create(Self);
@@ -1942,9 +1947,10 @@ begin
     ShowPage(PgSetMail);
     Exit;
   end;
-  if (d = 'settings') or (d = 'settingsscan') or (d = 'settingslic') then
+  if (d = 'settings') or (d = 'settingsscan') or (d = 'settingslic') or (d = 'settingsai') then
   begin
     if d = 'settingsscan' then ShowPage(PgSetScan)
+    else if d = 'settingsai' then ShowPage(PgSetAi)
     else if d = 'settingslic' then ShowPage(PgSetLic)
     else ShowPage(PgSetView);
     Exit;
@@ -3554,6 +3560,48 @@ var
     end;
   end;
 
+
+  function McpCliPath: string;
+  begin
+    // trợ lý AI chạy bản dòng lệnh cạnh exe (Windows: tFolderAudit-cli.exe · Linux: tfolderaudit-cli); không có thì chính exe này
+    {$IFDEF WINDOWS}
+    Result := ExtractFilePath(ParamStr(0)) + 'tFolderAudit-cli.exe';
+    {$ELSE}
+    Result := ExtractFilePath(ParamStr(0)) + 'tfolderaudit-cli';
+    {$ENDIF}
+    if not FileExists(Result) then
+      Result := ParamStr(0);
+  end;
+
+  function McpCliPathJson: string;
+  begin
+    Result := '"' + McpCliPath + '"';
+  end;
+
+  procedure McpAdd(I: Integer; const Cap, Txt: string; H: Integer);
+  var
+    bt: TTfaButton;
+  begin
+    Note(Cap, IfThen(Length(Cap) > 80, 40, 22));
+    FMcpMemo[I] := TMemo.Create(Self);
+    FMcpMemo[I].Parent := box;
+    FMcpMemo[I].ReadOnly := True;
+    FMcpMemo[I].ScrollBars := ssAutoBoth;
+    FMcpMemo[I].WordWrap := False;
+    FMcpMemo[I].Font.Name := 'Consolas';
+    FMcpMemo[I].Text := Txt;
+    FMcpMemo[I].SetBounds(x0 + S(4), cy, cw - S(110), S(H));
+    bt := TTfaButton.Create(Self);
+    bt.Parent := box;
+    bt.Kind := bkLight;
+    bt.Caption := _('Sao chép');
+    bt.Icon := 'copy';
+    bt.Tag := I;
+    bt.OnClick := @SetMcpCopyClick;
+    bt.FitWidth;
+    bt.SetBounds(x0 + cw - S(98), cy, S(98), S(30));
+    Inc(cy, S(H + 10));
+  end;
 begin
   FSetChk := nil;
   FSetCmb := nil;
@@ -3636,6 +3684,22 @@ begin
   {$ELSE}
   Note(_('Menu chuột phải của Windows / Explorer chỉ có trên Windows.'));
   {$ENDIF}
+  EndPage;
+
+  // ---- Trợ lý AI (MCP) ----
+  box := Page(PgSetAi, _('Trợ lý AI (MCP)'));
+  Sec(_('Kết nối trợ lý AI (PRO)'));
+  Note(_('Cho Claude, VS Code Copilot, Cursor… gọi tFolderAudit để trả lời bằng số liệu thật: "ổ D đầy vì đâu?", "ai ghi được thư mục Kế toán?", "dọn được bao nhiêu?". Trợ lý AI tự chạy tFolderAudit-cli --mcp – không cần mở app.'), 58);
+  Note(_('Mặc định chỉ đọc. Thêm "--mcp-roots", "D:\Data;\\fs01\share" vào args để giới hạn thư mục; "--mcp-allow-write" để bật cách ly file trùng / sửa đuôi (luôn 2 bước có mã xác nhận, hoàn tác được).'), 58);
+  McpAdd(0, _('Claude Desktop – Settings › Developer › Edit Config, dán vào claude_desktop_config.json rồi mở lại Claude:'), McpConfigSnippet(McpCliPath), 150);
+  McpAdd(1, _('Claude Code – chạy trong cửa sổ lệnh:'), 'claude mcp add tfolderaudit -- "' + McpCliPath + '" --mcp', 40);
+  McpAdd(2, _('VS Code (Copilot – chế độ Agent) – tạo .vscode/mcp.json:'),
+    '{' + LineEnding + '  "servers": {' + LineEnding + '    "tfolderaudit": { "type": "stdio", "command": ' +
+    StringReplace(McpCliPathJson, '', '\', [rfReplaceAll]) + ', "args": ["--mcp"] }' + LineEnding + '  }' + LineEnding + '}', 110);
+  Note(_('Máy chủ / NAS (tFolderAudit-cli --serve): bật ở trang web Cài đặt › Trợ lý AI (MCP) – địa chỉ http://<máy-chủ>:8080/mcp, xác thực bằng token.'), 40);
+  Note(_('Dữ liệu trả cho trợ lý AI (tên thư mục, file, tài khoản, dung lượng) được gửi tới nhà cung cấp AI đó. Mỗi lần gọi ghi vào mcp-log.csv.'), 40);
+  b := Btn(_('Mở nhật ký MCP'), 'file-text', x0 + S(4), @SetMcpLogClick);
+  Inc(cy, S(44));
   EndPage;
 
   // ---- Bản quyền & cập nhật ----
@@ -3732,6 +3796,30 @@ end;
 procedure TMainForm.SetBuyClick(Sender: TObject);
 begin
   OpenURL(LICENSE_BUY_URL);
+end;
+
+procedure TMainForm.SetMcpCopyClick(Sender: TObject);
+var
+  i: Integer;
+begin
+  i := TComponent(Sender).Tag;
+  if (i >= 0) and (i <= High(FMcpMemo)) and (FMcpMemo[i] <> nil) then
+  begin
+    Clipboard.AsText := FMcpMemo[i].Text;
+    if not ProAllowed(pfMcp) then
+      ProLockedDlg(pfMcp);
+  end;
+end;
+
+procedure TMainForm.SetMcpLogClick(Sender: TObject);
+var
+  f: string;
+begin
+  f := IncludeTrailingPathDelimiter(ConfigDir) + 'mcp-log.csv';
+  if FileExists(f) then
+    ShellOpen(f)
+  else
+    MessageDlg(_('Chưa có lần gọi nào từ trợ lý AI.'), mtInformation, [mbOK], 0);
 end;
 
 procedure TMainForm.SetSourcesClick(Sender: TObject);

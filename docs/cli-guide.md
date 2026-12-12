@@ -15,7 +15,7 @@ Quick list of every option: `tFolderAudit-cli.exe --help`. This guide explains t
 | Windows | `tFolderAudit-cli.exe` | next to `tFolderAudit.exe` in the portable package – **use this in scripts**: waits until done and returns an exit code |
 | Windows | `tFolderAudit.exe --scan …` | also works, but it is a GUI program, so scripts cannot wait for it or read its exit code |
 | Linux / NAS (SPK package) | `tfolderaudit` | |
-| Docker | `docker run --rm … tfolderaudit <options>` | see section 14 |
+| Docker | `docker run --rm … tfolderaudit <options>` | see section 15 |
 
 On Windows, **run as administrator** when scanning company-wide drives / shares: the app enables the *Backup privilege*
 to read folders that deny access – still **read-only**, permissions are never changed.
@@ -435,7 +435,62 @@ tFolderAudit-cli.exe --update
 `--check-update` returns exit code **10** when a new version is available · `--update` (Windows) downloads, verifies the
 SHA-256 and replaces the files next to the exe · `--force` reinstall · `--source 1|2|3` ask only one source.
 
-## 14. Docker
+## 14. AI assistants – MCP server (PRO)
+
+Let AI assistants (Claude Desktop / Claude Code, VS Code Copilot agent mode, Cursor…) call tFolderAudit through **MCP (Model Context
+Protocol)** and answer with real data: "why is drive D full?", "who can write to the Accounting folder?", "how much can we clean up?",
+"are the SQL backups regular?". The assistant starts the program itself – nobody types commands.
+
+**On a computer (stdio)** – get the config with the right path: app › **Settings › AI assistant (MCP)** (Copy buttons) or:
+
+```bat
+tFolderAudit-cli.exe --mcp-config
+rem Claude Code:
+claude mcp add tfolderaudit -- "C:\Tools\tFolderAudit\tFolderAudit-cli.exe" --mcp
+```
+
+Claude Desktop: *Settings › Developer › Edit Config* → paste into `claude_desktop_config.json`:
+
+```json
+{ "mcpServers": { "tfolderaudit": { "command": "C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } }
+```
+
+`--mcp-roots "D:\Data;\\fs01\share"` allows only these folders · `--mcp-allow-write` enables write tools (see below).
+
+**Server / NAS (HTTP)** – `--serve`: web page **Settings › AI assistant (MCP)** › *Enable & create token* (the token is shown once and
+stored as a hash), or the `TFA_MCP_TOKEN` environment variable (Docker). Endpoint `http://<server>:8080/mcp` (POST,
+`Authorization: Bearer <token>`), scope = the `--data` areas. From the Internet: put it behind an HTTPS reverse proxy.
+
+```bash
+claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Authorization: Bearer tfa_…"
+```
+
+| Tool | What it does (**read-only** by default) |
+|---|---|
+| `scan` | scan a folder (cached per session – other tools reuse it), total size, 10 largest folders |
+| `top_folders` · `largest_files` | largest folders / files (per sub-folder, several levels) |
+| `find_files` | criteria like `--find` (`type=video; size>=1GB; age>=365`…), paged |
+| `files_by_type` | by file-type group; `real_type` = real-type detection (renamed, disguised, mismatched) |
+| `duplicates` | same content / name / similar names / backup series (retention policy, health) |
+| `permissions` · `permission_risks` | permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice |
+| `security_scan` | ransomware indicators, EFS, long paths, invalid names… |
+| `compare_previous` · `growth_trend` | change since the last scan · growth rate, disk-full forecast |
+| `export_report` | standard HTML / PDF / CSV report (`mcp-reports` in the config folder) |
+
+Plus **resources** (`tfa://session`, CLI guide, find syntax) and **prompts**: `storage_audit`, `permission_review`, `cleanup_plan`,
+`backup_health`, `security_check`.
+
+**Write tools** (only with `--mcp-allow-write` / the server setting): `quarantine_duplicates` (move extra copies to a quarantine folder),
+`fix_extensions` (rename to the real type's extension), `undo_quarantine`, `undo_fix_extensions`. Always **two steps**: the first call
+returns a plan and a **confirmation code** (the assistant must ask the user), the second call with the code does it; everything is
+reversible and logged. There is no permanent-delete tool.
+
+- Every call is logged in `mcp-log.csv` (config folder). Results returned to the assistant (folder / file / account names, sizes) **are
+  sent to that AI provider** – consider this for sensitive data and limit the scope with `--mcp-roots`.
+- Results are paged (`limit` ≤ 500, `offset`). Test with `npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp`.
+- PRO feature: when not activated / trial ended, tools return an activation message.
+
+## 15. Docker
 
 ```bash
 # one-off scan, reports written to ./reports
@@ -451,19 +506,20 @@ docker run --rm -v /srv/company:/data:ro -v ./reports:/reports \
 
 Mount data folders read-only (`:ro`) when you only take inventory.
 
-## 15. Environment variables
+## 16. Environment variables
 
 | Variable | Effect |
 |---|---|
 | `TFA_LANG` | `en` / `vi` |
 | `TFA_CONFIG` | fixed settings folder |
 | `TFA_PORT`, `TFA_DATA`, `TFA_REPORTS`, `TFA_PASSWORD` | server edition |
+| `TFA_MCP_TOKEN` | MCP token of the server edition (AI assistants – section 14) |
 | `TFA_SMTP_HOST` … `TFA_SMTP_TO` | override email settings (section 8) |
 | `TFA_EXPERIMENTAL=1` | enable experimental features (remote sources) |
 | `TFA_REMOTE_PASSWORD` | password for `--remote-save` |
 | `TFA_LICENSE` | Pro activation key (long key or path to a `.lic` file) – handy for Docker / NAS |
 
-## 16. Recipes
+## 17. Recipes
 
 | Task | Command |
 |---|---|

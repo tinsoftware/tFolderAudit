@@ -268,6 +268,8 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
   experimental features (remote sources – SFTP on Windows uses `curl\curl.exe` bundled with the portable package).
 - **Email & alerts** · **Schedules & tasks** · **Report recipients** (PRO) – see below.
 - **Context menu**: compact / extended tFolderAudit menu, Windows menu, "Scan with tFolderAudit" in Explorer.
+- **AI assistant (MCP)** (PRO): config snippets for Claude Desktop, Claude Code and VS Code (Copy buttons) so an AI assistant can call
+  tFolderAudit (`tFolderAudit-cli --mcp`, read-only by default), `mcp-log.csv` log – details in the CLI guide, section *AI assistants*.
 - **License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.
 
 ### Email & alerts {#mail}

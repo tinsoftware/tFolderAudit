@@ -32,8 +32,8 @@ const
     'ng lượng &amp; xuất báo cáo</a> <a href="#m3">3. Tìm file theo điều kiện</a> <a href="#m4">4. File trùng lặp</a> <a href="#m5">5. Bảo mật &amp; tuân thủ (chỉ đọc)</a> <a hr' +
     'ef="#m6">6. Ma trận phân quyền (chỉ đọc)</a> <a href="#m7">7. Quét nhiều nguồn (PRO)</a> <a href="#m8">8. Email &amp; cảnh báo theo ngưỡng (PRO)</a> <a href="#m9">9. Nguồn quét' +
     ' từ xa – FTP / SFTP / OneDrive / SharePoint (BẢN THỬ NGHIỆM)</a> <a href="#m10">10. Công cụ thay đổi dữ liệu – luôn chạy thử trước</a> <a href="#m11">11. Chạy theo lị' +
-    'ch</a> <a href="#m12">12. Kích hoạt Pro</a> <a href="#m13">13. Cập nhật</a> <a href="#m14">14. Docker</a> <a href="#m15">15. Biến môi trường</a> <a href="#m16">16. Công thức hay dùng<' +
-    '/a></nav><main><h1>Hướng dẫn sử dụng dòng lệnh – tFolderAudit</h1>' + #10 +
+    'ch</a> <a href="#m12">12. Kích hoạt Pro</a> <a href="#m13">13. Cập nhật</a> <a href="#m14">14. Trợ lý AI – máy chủ MCP (PRO)</a> <a href="#m15">15. Docker</a> <a href="#m16">16. Biến ' +
+    'môi trường</a> <a href="#m17">17. Công thức hay dùng</a></nav><main><h1>Hướng dẫn sử dụng dòng lệnh – tFolderAudit</h1>' + #10 +
     '<p>Bản dòng lệnh làm được gần hết việc của giao diện: quét dung lượng, xuất báo cáo, kiểm tra phân quyền, bảo mật, file trùng lặp, gửi email, và các công c' +
     'ụ thư mục. Dùng để <b>chạy theo lịch</b> (Task Scheduler, cron), chạy trên <b>máy chủ / NAS không có màn hình</b>, hoặc gọi từ <b>script</b> (PowerShell, batch, bash).</p>' + #10 +
     '<p>Xem nhanh mọi tham số: <code class="s">tFolderAudit-cli.exe --help</code>. Tài liệu này giải thích theo từng việc, kèm ví dụ.</p>' + #10 +
@@ -42,7 +42,7 @@ const
     '<table><tr><th>Máy</th><th>Lệnh</th><th>Ghi chú</th></tr><tr><td>Windows</td><td><code class="s">tFolderAudit-cli.exe</code></td><td>nằm cạnh <code class="s">tFolderAudit.exe</code> trong gói' +
     ' portable – <b>nên dùng trong script</b>: chờ chạy xong và trả mã thoát</td></tr><tr><td>Windows</td><td><code class="s">tFolderAudit.exe --scan …</code></td><td>cũng chạy được, ' +
     'nhưng là chương trình giao diện nên script không chờ / không đọc được mã thoát</td></tr><tr><td>Linux / NAS (gói SPK)</td><td><code class="s">tfolderaudit</code></td><td></td></t' +
-    'r><tr><td>Docker</td><td><code class="s">docker run --rm … tfolderaudit &lt;tham số&gt;</code></td><td>xem mục 14</td></tr></table>' + #10 +
+    'r><tr><td>Docker</td><td><code class="s">docker run --rm … tfolderaudit &lt;tham số&gt;</code></td><td>xem mục 15</td></tr></table>' + #10 +
     '<p>Trên Windows nên <b>chạy với quyền quản trị</b> (<i>Run as administrator</i>) khi quét ổ / chia sẻ của cả công ty: app bật quyền sao lưu (<i>Backup privilege</i>) để ' +
     'đọc được cả thư mục bị chặn quyền – vẫn <b>chỉ đọc</b>, không đổi quyền.</p>' + #10 +
     '<h3>Quy tắc chung</h3>' + #10 +
@@ -303,7 +303,42 @@ const
     'tFolderAudit-cli.exe --update</code></pre>' + #10 +
     '<p><code class="s">--check-update</code> trả mã thoát <b>10</b> khi có bản mới · <code class="s">--update</code> (Windows) tải, kiểm tra SHA-256 và thay file cạnh exe · <code class="' +
     's">--force</code> cài lại · <code class="s">--source 1|2|3</code> chỉ hỏi một nguồn.</p>' + #10 +
-    '<h2 id="m14">14. Docker</h2>' + #10 +
+    '<h2 id="m14">14. Trợ lý AI – máy chủ MCP (PRO)</h2>' + #10 +
+    '<p>Cho trợ lý AI (Claude Desktop / Claude Code, VS Code Copilot – chế độ Agent, Cursor…) gọi tFolderAudit qua <b>MCP (Model Context Protocol)</b> để trả lời bằng số liệu th' +
+    'ật: &quot;ổ D đầy vì đâu?&quot;, &quot;ai ghi được thư mục Kế toán?&quot;, &quot;dọn được bao nhiêu?&quot;, &quot;bản sao lưu SQL có đều không?&quot;. Trợ lý AI t' +
+    'ự chạy chương trình – người dùng không gõ lệnh.</p>' + #10 +
+    '<p><b>Trên máy (stdio)</b> – lấy đoạn cấu hình đúng đường dẫn: app › <b>Cài đặt › Trợ lý AI (MCP)</b> (nút Sao chép) hoặc:</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --mcp-config' + #10 +
+    'rem Claude Code:' + #10 +
+    'claude mcp add tfolderaudit -- &quot;C:\Tools\tFolderAudit\tFolderAudit-cli.exe&quot; --mcp</code></pre>' + #10 +
+    '<p>Claude Desktop: <i>Settings › Developer › Edit Config</i> → dán vào <code class="s">claude_desktop_config.json</code>:</p>' + #10 +
+    '<pre><code>{ &quot;mcpServers&quot;: { &quot;tfolderaudit&quot;: { &quot;command&quot;: &quot;C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe&quot;, &quot;args&quot;: [&quot;--mcp&quot;] } } }</code></p' +
+    're>' + #10 +
+    '<p><code class="s">--mcp-roots &quot;D:\Data;\\fs01\share&quot;</code> chỉ cho phép các thư mục này · <code class="s">--mcp-allow-write</code> bật công cụ ghi (xem dưới).</p>' + #10 +
+    '<p><b>Máy chủ / NAS (HTTP)</b> – bản <code class="s">--serve</code>: trang web <b>Cài đặt › Trợ lý AI (MCP)</b> › <i>Bật &amp; tạo token</i> (token chỉ hiện một lần; lưu' +
+    ' dạng mã băm), hoặc biến môi trường <code class="s">TFA_MCP_TOKEN</code> (Docker). Địa chỉ <code class="s">http://&lt;máy-chủ&gt;:8080/mcp</code> (POST, <code class="s">Authorizati' +
+    'on: Bearer &lt;token&gt;</code>), phạm vi = vùng dữ liệu <code class="s">--data</code>. Truy cập từ Internet: đặt sau reverse proxy HTTPS.</p>' + #10 +
+    '<pre><code>claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header &quot;Authorization: Bearer tfa_…&quot;</code></pre>' + #10 +
+    '<table><tr><th>Công cụ</th><th>Làm gì (mặc định <b>chỉ đọc</b>)</th></tr><tr><td><code class="s">scan</code></td><td>quét thư mục (giữ trong phiên – các công cụ khác dùng' +
+    ' lại), tổng dung lượng, 10 thư mục lớn nhất</td></tr><tr><td><code class="s">top_folders</code> · <code class="s">largest_files</code></td><td>thư mục / file lớn nhất (theo thư ' +
+    'mục con, nhiều cấp)</td></tr><tr><td><code class="s">find_files</code></td><td>tìm theo điều kiện như <code class="s">--find</code> (<code class="s">type=video; size&gt;=1GB; age&gt;=365<' +
+    '/code>…), chia trang</td></tr><tr><td><code class="s">files_by_type</code></td><td>theo nhóm loại file; <code class="s">real_type</code> = nhận diện loại thật (đổi đuôi, giả dạng' +
+    ', không khớp)</td></tr><tr><td><code class="s">duplicates</code></td><td>trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ)</td></tr><tr><td><code c' +
+    'lass="s">permissions</code> · <code class="s">permission_risks</code></td><td>ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ &amp; rủi ro kèm khuyến nghị</td></tr><tr><td><code cla' +
+    'ss="s">security_scan</code></td><td>dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_t' +
+    'rend</code></td><td>so với lần quét trước · tốc độ tăng, dự báo đầy ổ</td></tr><tr><td><code class="s">export_report</code></td><td>xuất báo cáo HTML / PDF / CSV chuẩn (th' +
+    'ư mục <code class="s">mcp-reports</code> trong thư mục cấu hình)</td></tr></table>' + #10 +
+    '<p>Kèm <b>tài nguyên</b> (<code class="s">tfa://session</code>, hướng dẫn dòng lệnh, cú pháp tìm) và <b>mẫu lệnh</b>: <code class="s">storage_audit</code>, <code class="s">permissio' +
+    'n_review</code>, <code class="s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
+    '<p><b>Công cụ ghi</b> (chỉ khi <code class="s">--mcp-allow-write</code> / tích ở trang Cài đặt của máy chủ): <code class="s">quarantine_duplicates</code> (dời bản thừa vào thư' +
+    ' mục cách ly), <code class="s">fix_extensions</code> (sửa đuôi về đúng loại), <code class="s">undo_quarantine</code>, <code class="s">undo_fix_extensions</code>. Luôn <b>2 bước</b>: g' +
+    'ọi lần 1 nhận kế hoạch + <b>mã xác nhận</b> (trợ lý AI phải hỏi người dùng), gọi lần 2 kèm mã mới làm; mọi thao tác hoàn tác được và ghi nhật ký. Không ' +
+    'có công cụ xoá vĩnh viễn.</p>' + #10 +
+    '<ul><li>Mỗi lần gọi ghi <code class="s">mcp-log.csv</code> (thư mục cấu hình). Kết quả trả cho trợ lý AI (tên thư mục, file, tài khoản, dung lượng) <b>được gửi t' +
+    'ới nhà cung cấp AI</b> đó – cân nhắc với dữ liệu nhạy cảm, dùng <code class="s">--mcp-roots</code> để giới hạn.</li><li>Kết quả chia trang (<code class="s">limit</cod' +
+    'e> ≤ 500, <code class="s">offset</code>). Kiểm thử: <code>npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp</code>.</li><li>Tính năng PRO: khi chưa kích hoạt / hết dùng th' +
+    'ử, công cụ trả thông báo kích hoạt.</li></ul>' + #10 +
+    '<h2 id="m15">15. Docker</h2>' + #10 +
     '<pre><code># một lần quét, báo cáo ghi vào ./reports' + #10 +
     'docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
     '  --scan /data --html /reports/data.html --csv /reports/data.csv' + #10 +
@@ -314,14 +349,14 @@ const
     '  -e TFA_SMTP_USER=baocao@congty.vn -e TFA_SMTP_PASSWORD=... -e TFA_SMTP_TO=it@congty.vn \' + #10 +
     '  tfolderaudit --scan /data --pdf /reports/data.pdf --mail always</code></pre>' + #10 +
     '<p>Gắn thư mục dữ liệu ở chế độ chỉ đọc (<code class="s">:ro</code>) khi chỉ kiểm kê.</p>' + #10 +
-    '<h2 id="m15">15. Biến môi trường</h2>' + #10 +
+    '<h2 id="m16">16. Biến môi trường</h2>' + #10 +
     '<table><tr><th>Biến</th><th>Tác dụng</th></tr><tr><td><code class="s">TFA_LANG</code></td><td><code class="s">vi</code> / <code class="s">en</code></td></tr><tr><td><code class="s">TFA_CONFIG</co' +
     'de></td><td>thư mục cấu hình cố định</td></tr><tr><td><code class="s">TFA_PORT</code>, <code class="s">TFA_DATA</code>, <code class="s">TFA_REPORTS</code>, <code class="s">TFA_PASSWORD</cod' +
-    'e></td><td>bản máy chủ</td></tr><tr><td><code class="s">TFA_SMTP_HOST</code> … <code class="s">TFA_SMTP_TO</code></td><td>ghi đè cấu hình email (mục 8)</td></tr><tr><td><code class="s">T' +
-    'FA_EXPERIMENTAL=1</code></td><td>bật tính năng thử nghiệm (nguồn quét từ xa)</td></tr><tr><td><code class="s">TFA_REMOTE_PASSWORD</code></td><td>mật khẩu cho <code class="s">--remote-' +
-    'save</code></td></tr><tr><td><code class="s">TFA_LICENSE</code></td><td>mã kích hoạt Pro (mã dài hoặc đường dẫn file <code class="s">.lic</code>) – tiện cho Docker / NAS</td></tr></t' +
-    'able>' + #10 +
-    '<h2 id="m16">16. Công thức hay dùng</h2>' + #10 +
+    'e></td><td>bản máy chủ</td></tr><tr><td><code class="s">TFA_MCP_TOKEN</code></td><td>token MCP của bản máy chủ (trợ lý AI – mục 14)</td></tr><tr><td><code class="s">TFA_SMTP_HOST</c' +
+    'ode> … <code class="s">TFA_SMTP_TO</code></td><td>ghi đè cấu hình email (mục 8)</td></tr><tr><td><code class="s">TFA_EXPERIMENTAL=1</code></td><td>bật tính năng thử nghiệm (nguồn qu' +
+    'ét từ xa)</td></tr><tr><td><code class="s">TFA_REMOTE_PASSWORD</code></td><td>mật khẩu cho <code class="s">--remote-save</code></td></tr><tr><td><code class="s">TFA_LICENSE</code></td><td>mã k' +
+    'ích hoạt Pro (mã dài hoặc đường dẫn file <code class="s">.lic</code>) – tiện cho Docker / NAS</td></tr></table>' + #10 +
+    '<h2 id="m17">17. Công thức hay dùng</h2>' + #10 +
     '<table><tr><th>Việc</th><th>Lệnh</th></tr><tr><td>Báo cáo dung lượng hằng tuần cho lãnh đạo, gửi email</td><td><code>--scan &quot;\\fs01\Data&quot; --profile &quot;Tóm tắt cho l' +
     'ãnh đạo&quot; --pdf &quot;D:\BaoCao\{name}_{date}.pdf&quot; --mail always</code></td></tr><tr><td>Mỗi phòng ban một báo cáo</td><td><code>--scan &quot;\\fs01\Data&quot; --units &quot;*&quot' +
     '; --split unit --pdf &quot;D:\BaoCao\{unit}_{date}.pdf&quot;</code></td></tr><tr><td>Tìm file Outlook (.pst) lớn</td><td><code>--scan &quot;\\fs01\Users&quot; --find &quot;ext=pst; size&gt;=2GB&quo' +
@@ -343,7 +378,7 @@ const
     'TR	Windows	`tFolderAudit-cli.exe`	nằm cạnh `tFolderAudit.exe` trong gói portable – **nên dùng trong script**: chờ chạy xong và trả mã thoát' + #10 +
     'TR	Windows	`tFolderAudit.exe --scan …`	cũng chạy được, nhưng là chương trình giao diện nên script không chờ / không đọc được mã thoát' + #10 +
     'TR	Linux / NAS (gói SPK)	`tfolderaudit`	' + #10 +
-    'TR	Docker	`docker run --rm … tfolderaudit <tham số>`	xem mục 14' + #10 +
+    'TR	Docker	`docker run --rm … tfolderaudit <tham số>`	xem mục 15' + #10 +
     '/T' + #10 +
     'P	Trên Windows nên **chạy với quyền quản trị** (*Run as administrator*) khi quét ổ / chia sẻ của cả công ty: app bật quyền sao lưu (*Backup privilege*) để đọc được' +
     ' cả thư mục bị chặn quyền – vẫn **chỉ đọc**, không đổi quyền.' + #10 +
@@ -630,7 +665,44 @@ const
     '/C' + #10 +
     'P	`--check-update` trả mã thoát **10** khi có bản mới · `--update` (Windows) tải, kiểm tra SHA-256 và thay file cạnh exe · `--force` cài lại · `--source 1|2|3` chỉ hỏi một ' +
     'nguồn.' + #10 +
-    'H2	m14	14. Docker' + #10 +
+    'H2	m14	14. Trợ lý AI – máy chủ MCP (PRO)' + #10 +
+    'P	Cho trợ lý AI (Claude Desktop / Claude Code, VS Code Copilot – chế độ Agent, Cursor…) gọi tFolderAudit qua **MCP (Model Context Protocol)** để trả lời bằng số liệu thật:' +
+    ' "ổ D đầy vì đâu?", "ai ghi được thư mục Kế toán?", "dọn được bao nhiêu?", "bản sao lưu SQL có đều không?". Trợ lý AI tự chạy chương trình – người dùng' +
+    ' không gõ lệnh.' + #10 +
+    'P	**Trên máy (stdio)** – lấy đoạn cấu hình đúng đường dẫn: app › **Cài đặt › Trợ lý AI (MCP)** (nút Sao chép) hoặc:' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-config' + #10 +
+    'C	rem Claude Code:' + #10 +
+    'C	claude mcp add tfolderaudit -- "C:\Tools\tFolderAudit\tFolderAudit-cli.exe" --mcp' + #10 +
+    '/C' + #10 +
+    'P	Claude Desktop: *Settings › Developer › Edit Config* → dán vào `claude_desktop_config.json`:' + #10 +
+    'C	{ "mcpServers": { "tfolderaudit": { "command": "C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } }' + #10 +
+    '/C' + #10 +
+    'P	`--mcp-roots "D:\Data;\\fs01\share"` chỉ cho phép các thư mục này · `--mcp-allow-write` bật công cụ ghi (xem dưới).' + #10 +
+    'P	**Máy chủ / NAS (HTTP)** – bản `--serve`: trang web **Cài đặt › Trợ lý AI (MCP)** › *Bật & tạo token* (token chỉ hiện một lần; lưu dạng mã băm), hoặc biến môi' +
+    ' trường `TFA_MCP_TOKEN` (Docker). Địa chỉ `http://<máy-chủ>:8080/mcp` (POST, `Authorization: Bearer <token>`), phạm vi = vùng dữ liệu `--data`. Truy cập từ Internet: đặt sau r' +
+    'everse proxy HTTPS.' + #10 +
+    'C	claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Authorization: Bearer tfa_…"' + #10 +
+    '/C' + #10 +
+    'TR	Công cụ	Làm gì (mặc định **chỉ đọc**)' + #10 +
+    'TR	`scan`	quét thư mục (giữ trong phiên – các công cụ khác dùng lại), tổng dung lượng, 10 thư mục lớn nhất' + #10 +
+    'TR	`top_folders` · `largest_files`	thư mục / file lớn nhất (theo thư mục con, nhiều cấp)' + #10 +
+    'TR	`find_files`	tìm theo điều kiện như `--find` (`type=video; size>=1GB; age>=365`…), chia trang' + #10 +
+    'TR	`files_by_type`	theo nhóm loại file; `real_type` = nhận diện loại thật (đổi đuôi, giả dạng, không khớp)' + #10 +
+    'TR	`duplicates`	trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ)' + #10 +
+    'TR	`permissions` · `permission_risks`	ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị' + #10 +
+    'TR	`security_scan`	dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…' + #10 +
+    'TR	`compare_previous` · `growth_trend`	so với lần quét trước · tốc độ tăng, dự báo đầy ổ' + #10 +
+    'TR	`export_report`	xuất báo cáo HTML / PDF / CSV chuẩn (thư mục `mcp-reports` trong thư mục cấu hình)' + #10 +
+    '/T' + #10 +
+    'P	Kèm **tài nguyên** (`tfa://session`, hướng dẫn dòng lệnh, cú pháp tìm) và **mẫu lệnh**: `storage_audit`, `permission_review`, `cleanup_plan`, `backup_health`, `security_check`.' + #10 +
+    'P	**Công cụ ghi** (chỉ khi `--mcp-allow-write` / tích ở trang Cài đặt của máy chủ): `quarantine_duplicates` (dời bản thừa vào thư mục cách ly), `fix_extensions` (sửa đu' +
+    'ôi về đúng loại), `undo_quarantine`, `undo_fix_extensions`. Luôn **2 bước**: gọi lần 1 nhận kế hoạch + **mã xác nhận** (trợ lý AI phải hỏi người dùng), gọi lần ' +
+    '2 kèm mã mới làm; mọi thao tác hoàn tác được và ghi nhật ký. Không có công cụ xoá vĩnh viễn.' + #10 +
+    'LI	Mỗi lần gọi ghi `mcp-log.csv` (thư mục cấu hình). Kết quả trả cho trợ lý AI (tên thư mục, file, tài khoản, dung lượng) **được gửi tới nhà cung cấp AI** đ' +
+    'ó – cân nhắc với dữ liệu nhạy cảm, dùng `--mcp-roots` để giới hạn.' + #10 +
+    'LI	Kết quả chia trang (`limit` ≤ 500, `offset`). Kiểm thử: `npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp`.' + #10 +
+    'LI	Tính năng PRO: khi chưa kích hoạt / hết dùng thử, công cụ trả thông báo kích hoạt.' + #10 +
+    'H2	m15	15. Docker' + #10 +
     'C	# một lần quét, báo cáo ghi vào ./reports' + #10 +
     'C	docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
     'C	  --scan /data --html /reports/data.html --csv /reports/data.csv' + #10 +
@@ -642,17 +714,18 @@ const
     'C	  tfolderaudit --scan /data --pdf /reports/data.pdf --mail always' + #10 +
     '/C' + #10 +
     'P	Gắn thư mục dữ liệu ở chế độ chỉ đọc (`:ro`) khi chỉ kiểm kê.' + #10 +
-    'H2	m15	15. Biến môi trường' + #10 +
+    'H2	m16	16. Biến môi trường' + #10 +
     'TR	Biến	Tác dụng' + #10 +
     'TR	`TFA_LANG`	`vi` / `en`' + #10 +
     'TR	`TFA_CONFIG`	thư mục cấu hình cố định' + #10 +
     'TR	`TFA_PORT`, `TFA_DATA`, `TFA_REPORTS`, `TFA_PASSWORD`	bản máy chủ' + #10 +
+    'TR	`TFA_MCP_TOKEN`	token MCP của bản máy chủ (trợ lý AI – mục 14)' + #10 +
     'TR	`TFA_SMTP_HOST` … `TFA_SMTP_TO`	ghi đè cấu hình email (mục 8)' + #10 +
     'TR	`TFA_EXPERIMENTAL=1`	bật tính năng thử nghiệm (nguồn quét từ xa)' + #10 +
     'TR	`TFA_REMOTE_PASSWORD`	mật khẩu cho `--remote-save`' + #10 +
     'TR	`TFA_LICENSE`	mã kích hoạt Pro (mã dài hoặc đường dẫn file `.lic`) – tiện cho Docker / NAS' + #10 +
     '/T' + #10 +
-    'H2	m16	16. Công thức hay dùng' + #10 +
+    'H2	m17	17. Công thức hay dùng' + #10 +
     'TR	Việc	Lệnh' + #10 +
     'TR	Báo cáo dung lượng hằng tuần cho lãnh đạo, gửi email	`--scan "\\fs01\Data" --profile "Tóm tắt cho lãnh đạo" --pdf "D:\BaoCao\{name}_{date}.pdf" --mail always`' + #10 +
     'TR	Mỗi phòng ban một báo cáo	`--scan "\\fs01\Data" --units "*" --split unit --pdf "D:\BaoCao\{unit}_{date}.pdf"`' + #10 +
@@ -696,7 +769,8 @@ const
     'e &amp; export reports</a> <a href="#m3">3. Find files by criteria</a> <a href="#m4">4. Duplicate files</a> <a href="#m5">5. Security &amp; compliance (read-only)</a> <a href="#m6">6. Permission matri' +
     'x (read-only)</a> <a href="#m7">7. Multi-source scan (PRO)</a> <a href="#m8">8. Email &amp; threshold alerts (PRO)</a> <a href="#m9">9. Remote sources – FTP / SFTP / OneDrive / SharePoint (EXPERIMEN' +
     'TAL)</a> <a href="#m10">10. Tools that change data – always do a dry run first</a> <a href="#m11">11. Scheduling</a> <a href="#m12">12. Activating Pro</a> <a href="#m13">13. Updates</a> <a href="#m1' +
-    '4">14. Docker</a> <a href="#m15">15. Environment variables</a> <a href="#m16">16. Recipes</a></nav><main><h1>Command-line guide – tFolderAudit</h1>' + #10 +
+    '4">14. AI assistants – MCP server (PRO)</a> <a href="#m15">15. Docker</a> <a href="#m16">16. Environment variables</a> <a href="#m17">17. Recipes</a></nav><main><h1>Command-line guide – tFolderAud' +
+    'it</h1>' + #10 +
     '<p>The command-line edition does almost everything the GUI does: scan disk usage, export reports, audit permissions and security, find duplicate files, send email, and run the folder tools. Use it to ' +
     '<b>run on a schedule</b> (Task Scheduler, cron), on <b>headless servers / NAS</b>, or from <b>scripts</b> (PowerShell, batch, bash).</p>' + #10 +
     '<p>Quick list of every option: <code class="s">tFolderAudit-cli.exe --help</code>. This guide explains the options by task, with examples.</p>' + #10 +
@@ -705,7 +779,7 @@ const
     '<table><tr><th>System</th><th>Command</th><th>Notes</th></tr><tr><td>Windows</td><td><code class="s">tFolderAudit-cli.exe</code></td><td>next to <code class="s">tFolderAudit.exe</code> in the portable' +
     ' package – <b>use this in scripts</b>: waits until done and returns an exit code</td></tr><tr><td>Windows</td><td><code class="s">tFolderAudit.exe --scan …</code></td><td>also works, but it is a G' +
     'UI program, so scripts cannot wait for it or read its exit code</td></tr><tr><td>Linux / NAS (SPK package)</td><td><code class="s">tfolderaudit</code></td><td></td></tr><tr><td>Docker</td><td><code cl' +
-    'ass="s">docker run --rm … tfolderaudit &lt;options&gt;</code></td><td>see section 14</td></tr></table>' + #10 +
+    'ass="s">docker run --rm … tfolderaudit &lt;options&gt;</code></td><td>see section 15</td></tr></table>' + #10 +
     '<p>On Windows, <b>run as administrator</b> when scanning company-wide drives / shares: the app enables the <i>Backup privilege</i> to read folders that deny access – still <b>read-only</b>, permissi' +
     'ons are never changed.</p>' + #10 +
     '<h3>General rules</h3>' + #10 +
@@ -958,7 +1032,39 @@ const
     'tFolderAudit-cli.exe --update</code></pre>' + #10 +
     '<p><code class="s">--check-update</code> returns exit code <b>10</b> when a new version is available · <code class="s">--update</code> (Windows) downloads, verifies the SHA-256 and replaces the files' +
     ' next to the exe · <code class="s">--force</code> reinstall · <code class="s">--source 1|2|3</code> ask only one source.</p>' + #10 +
-    '<h2 id="m14">14. Docker</h2>' + #10 +
+    '<h2 id="m14">14. AI assistants – MCP server (PRO)</h2>' + #10 +
+    '<p>Let AI assistants (Claude Desktop / Claude Code, VS Code Copilot agent mode, Cursor…) call tFolderAudit through <b>MCP (Model Context Protocol)</b> and answer with real data: &quot;why is drive D' +
+    ' full?&quot;, &quot;who can write to the Accounting folder?&quot;, &quot;how much can we clean up?&quot;, &quot;are the SQL backups regular?&quot;. The assistant starts the program itself – nobody t' +
+    'ypes commands.</p>' + #10 +
+    '<p><b>On a computer (stdio)</b> – get the config with the right path: app › <b>Settings › AI assistant (MCP)</b> (Copy buttons) or:</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --mcp-config' + #10 +
+    'rem Claude Code:' + #10 +
+    'claude mcp add tfolderaudit -- &quot;C:\Tools\tFolderAudit\tFolderAudit-cli.exe&quot; --mcp</code></pre>' + #10 +
+    '<p>Claude Desktop: <i>Settings › Developer › Edit Config</i> → paste into <code class="s">claude_desktop_config.json</code>:</p>' + #10 +
+    '<pre><code>{ &quot;mcpServers&quot;: { &quot;tfolderaudit&quot;: { &quot;command&quot;: &quot;C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe&quot;, &quot;args&quot;: [&quot;--mcp&quot;] } } }</code></p' +
+    're>' + #10 +
+    '<p><code class="s">--mcp-roots &quot;D:\Data;\\fs01\share&quot;</code> allows only these folders · <code class="s">--mcp-allow-write</code> enables write tools (see below).</p>' + #10 +
+    '<p><b>Server / NAS (HTTP)</b> – <code class="s">--serve</code>: web page <b>Settings › AI assistant (MCP)</b> › <i>Enable &amp; create token</i> (the token is shown once and stored as a hash), o' +
+    'r the <code class="s">TFA_MCP_TOKEN</code> environment variable (Docker). Endpoint <code class="s">http://&lt;server&gt;:8080/mcp</code> (POST, <code class="s">Authorization: Bearer &lt;token&gt;</cod' +
+    'e>), scope = the <code class="s">--data</code> areas. From the Internet: put it behind an HTTPS reverse proxy.</p>' + #10 +
+    '<pre><code>claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header &quot;Authorization: Bearer tfa_…&quot;</code></pre>' + #10 +
+    '<table><tr><th>Tool</th><th>What it does (<b>read-only</b> by default)</th></tr><tr><td><code class="s">scan</code></td><td>scan a folder (cached per session – other tools reuse it), total size, 10 ' +
+    'largest folders</td></tr><tr><td><code class="s">top_folders</code> · <code class="s">largest_files</code></td><td>largest folders / files (per sub-folder, several levels)</td></tr><tr><td><code clas' +
+    's="s">find_files</code></td><td>criteria like <code class="s">--find</code> (<code class="s">type=video; size&gt;=1GB; age&gt;=365</code>…), paged</td></tr><tr><td><code class="s">files_by_type</cod' +
+    'e></td><td>by file-type group; <code class="s">real_type</code> = real-type detection (renamed, disguised, mismatched)</td></tr><tr><td><code class="s">duplicates</code></td><td>same content / name / ' +
+    'similar names / backup series (retention policy, health)</td></tr><tr><td><code class="s">permissions</code> · <code class="s">permission_risks</code></td><td>permission matrix (NTFS / POSIX, AD) · ' +
+    'exceptions &amp; risks with advice</td></tr><tr><td><code class="s">security_scan</code></td><td>ransomware indicators, EFS, long paths, invalid names…</td></tr><tr><td><code class="s">compare_previ' +
+    'ous</code> · <code class="s">growth_trend</code></td><td>change since the last scan · growth rate, disk-full forecast</td></tr><tr><td><code class="s">export_report</code></td><td>standard HTML / PD' +
+    'F / CSV report (<code class="s">mcp-reports</code> in the config folder)</td></tr></table>' + #10 +
+    '<p>Plus <b>resources</b> (<code class="s">tfa://session</code>, CLI guide, find syntax) and <b>prompts</b>: <code class="s">storage_audit</code>, <code class="s">permission_review</code>, <code class=' +
+    '"s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
+    '<p><b>Write tools</b> (only with <code class="s">--mcp-allow-write</code> / the server setting): <code class="s">quarantine_duplicates</code> (move extra copies to a quarantine folder), <code class="s' +
+    '">fix_extensions</code> (rename to the real type&#x27;s extension), <code class="s">undo_quarantine</code>, <code class="s">undo_fix_extensions</code>. Always <b>two steps</b>: the first call returns ' +
+    'a plan and a <b>confirmation code</b> (the assistant must ask the user), the second call with the code does it; everything is reversible and logged. There is no permanent-delete tool.</p>' + #10 +
+    '<ul><li>Every call is logged in <code class="s">mcp-log.csv</code> (config folder). Results returned to the assistant (folder / file / account names, sizes) <b>are sent to that AI provider</b> – con' +
+    'sider this for sensitive data and limit the scope with <code class="s">--mcp-roots</code>.</li><li>Results are paged (<code class="s">limit</code> ≤ 500, <code class="s">offset</code>). Test with <c' +
+    'ode>npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp</code>.</li><li>PRO feature: when not activated / trial ended, tools return an activation message.</li></ul>' + #10 +
+    '<h2 id="m15">15. Docker</h2>' + #10 +
     '<pre><code># one-off scan, reports written to ./reports' + #10 +
     'docker run --rm -v /srv/company:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
     '  --scan /data --html /reports/data.html --csv /reports/data.csv' + #10 +
@@ -969,13 +1075,14 @@ const
     '  -e TFA_SMTP_USER=reports@company.com -e TFA_SMTP_PASSWORD=... -e TFA_SMTP_TO=it@company.com \' + #10 +
     '  tfolderaudit --scan /data --pdf /reports/data.pdf --mail always</code></pre>' + #10 +
     '<p>Mount data folders read-only (<code class="s">:ro</code>) when you only take inventory.</p>' + #10 +
-    '<h2 id="m15">15. Environment variables</h2>' + #10 +
+    '<h2 id="m16">16. Environment variables</h2>' + #10 +
     '<table><tr><th>Variable</th><th>Effect</th></tr><tr><td><code class="s">TFA_LANG</code></td><td><code class="s">en</code> / <code class="s">vi</code></td></tr><tr><td><code class="s">TFA_CONFIG</code>' +
     '</td><td>fixed settings folder</td></tr><tr><td><code class="s">TFA_PORT</code>, <code class="s">TFA_DATA</code>, <code class="s">TFA_REPORTS</code>, <code class="s">TFA_PASSWORD</code></td><td>server' +
-    ' edition</td></tr><tr><td><code class="s">TFA_SMTP_HOST</code> … <code class="s">TFA_SMTP_TO</code></td><td>override email settings (section 8)</td></tr><tr><td><code class="s">TFA_EXPERIMENTAL=1</c' +
-    'ode></td><td>enable experimental features (remote sources)</td></tr><tr><td><code class="s">TFA_REMOTE_PASSWORD</code></td><td>password for <code class="s">--remote-save</code></td></tr><tr><td><code ' +
-    'class="s">TFA_LICENSE</code></td><td>Pro activation key (long key or path to a <code class="s">.lic</code> file) – handy for Docker / NAS</td></tr></table>' + #10 +
-    '<h2 id="m16">16. Recipes</h2>' + #10 +
+    ' edition</td></tr><tr><td><code class="s">TFA_MCP_TOKEN</code></td><td>MCP token of the server edition (AI assistants – section 14)</td></tr><tr><td><code class="s">TFA_SMTP_HOST</code> … <code cl' +
+    'ass="s">TFA_SMTP_TO</code></td><td>override email settings (section 8)</td></tr><tr><td><code class="s">TFA_EXPERIMENTAL=1</code></td><td>enable experimental features (remote sources)</td></tr><tr><td' +
+    '><code class="s">TFA_REMOTE_PASSWORD</code></td><td>password for <code class="s">--remote-save</code></td></tr><tr><td><code class="s">TFA_LICENSE</code></td><td>Pro activation key (long key or path t' +
+    'o a <code class="s">.lic</code> file) – handy for Docker / NAS</td></tr></table>' + #10 +
+    '<h2 id="m17">17. Recipes</h2>' + #10 +
     '<table><tr><th>Task</th><th>Command</th></tr><tr><td>Weekly usage report for management, by email</td><td><code>--scan &quot;\\fs01\Data&quot; --profile &quot;Management summary&quot; --pdf &quot;D:\R' +
     'eports\{name}_{date}.pdf&quot; --mail always</code></td></tr><tr><td>One report per department</td><td><code>--scan &quot;\\fs01\Data&quot; --units &quot;*&quot; --split unit --pdf &quot;D:\Reports\{u' +
     'nit}_{date}.pdf&quot;</code></td></tr><tr><td>Find large Outlook (.pst) files</td><td><code>--scan &quot;\\fs01\Users&quot; --find &quot;ext=pst; size&gt;=2GB&quot; --find-csv D:\Reports\pst.csv</code' +
@@ -997,7 +1104,7 @@ const
     'TR	Windows	`tFolderAudit-cli.exe`	next to `tFolderAudit.exe` in the portable package – **use this in scripts**: waits until done and returns an exit code' + #10 +
     'TR	Windows	`tFolderAudit.exe --scan …`	also works, but it is a GUI program, so scripts cannot wait for it or read its exit code' + #10 +
     'TR	Linux / NAS (SPK package)	`tfolderaudit`	' + #10 +
-    'TR	Docker	`docker run --rm … tfolderaudit <options>`	see section 14' + #10 +
+    'TR	Docker	`docker run --rm … tfolderaudit <options>`	see section 15' + #10 +
     '/T' + #10 +
     'P	On Windows, **run as administrator** when scanning company-wide drives / shares: the app enables the *Backup privilege* to read folders that deny access – still **read-only**, permissions are neve' +
     'r changed.' + #10 +
@@ -1279,7 +1386,42 @@ const
     '/C' + #10 +
     'P	`--check-update` returns exit code **10** when a new version is available · `--update` (Windows) downloads, verifies the SHA-256 and replaces the files next to the exe · `--force` reinstall · `--' +
     'source 1|2|3` ask only one source.' + #10 +
-    'H2	m14	14. Docker' + #10 +
+    'H2	m14	14. AI assistants – MCP server (PRO)' + #10 +
+    'P	Let AI assistants (Claude Desktop / Claude Code, VS Code Copilot agent mode, Cursor…) call tFolderAudit through **MCP (Model Context Protocol)** and answer with real data: "why is drive D full?", ' +
+    '"who can write to the Accounting folder?", "how much can we clean up?", "are the SQL backups regular?". The assistant starts the program itself – nobody types commands.' + #10 +
+    'P	**On a computer (stdio)** – get the config with the right path: app › **Settings › AI assistant (MCP)** (Copy buttons) or:' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-config' + #10 +
+    'C	rem Claude Code:' + #10 +
+    'C	claude mcp add tfolderaudit -- "C:\Tools\tFolderAudit\tFolderAudit-cli.exe" --mcp' + #10 +
+    '/C' + #10 +
+    'P	Claude Desktop: *Settings › Developer › Edit Config* → paste into `claude_desktop_config.json`:' + #10 +
+    'C	{ "mcpServers": { "tfolderaudit": { "command": "C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } }' + #10 +
+    '/C' + #10 +
+    'P	`--mcp-roots "D:\Data;\\fs01\share"` allows only these folders · `--mcp-allow-write` enables write tools (see below).' + #10 +
+    'P	**Server / NAS (HTTP)** – `--serve`: web page **Settings › AI assistant (MCP)** › *Enable & create token* (the token is shown once and stored as a hash), or the `TFA_MCP_TOKEN` environment var' +
+    'iable (Docker). Endpoint `http://<server>:8080/mcp` (POST, `Authorization: Bearer <token>`), scope = the `--data` areas. From the Internet: put it behind an HTTPS reverse proxy.' + #10 +
+    'C	claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Authorization: Bearer tfa_…"' + #10 +
+    '/C' + #10 +
+    'TR	Tool	What it does (**read-only** by default)' + #10 +
+    'TR	`scan`	scan a folder (cached per session – other tools reuse it), total size, 10 largest folders' + #10 +
+    'TR	`top_folders` · `largest_files`	largest folders / files (per sub-folder, several levels)' + #10 +
+    'TR	`find_files`	criteria like `--find` (`type=video; size>=1GB; age>=365`…), paged' + #10 +
+    'TR	`files_by_type`	by file-type group; `real_type` = real-type detection (renamed, disguised, mismatched)' + #10 +
+    'TR	`duplicates`	same content / name / similar names / backup series (retention policy, health)' + #10 +
+    'TR	`permissions` · `permission_risks`	permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice' + #10 +
+    'TR	`security_scan`	ransomware indicators, EFS, long paths, invalid names…' + #10 +
+    'TR	`compare_previous` · `growth_trend`	change since the last scan · growth rate, disk-full forecast' + #10 +
+    'TR	`export_report`	standard HTML / PDF / CSV report (`mcp-reports` in the config folder)' + #10 +
+    '/T' + #10 +
+    'P	Plus **resources** (`tfa://session`, CLI guide, find syntax) and **prompts**: `storage_audit`, `permission_review`, `cleanup_plan`, `backup_health`, `security_check`.' + #10 +
+    'P	**Write tools** (only with `--mcp-allow-write` / the server setting): `quarantine_duplicates` (move extra copies to a quarantine folder), `fix_extensions` (rename to the real type''s extension), `und' +
+    'o_quarantine`, `undo_fix_extensions`. Always **two steps**: the first call returns a plan and a **confirmation code** (the assistant must ask the user), the second call with the code does it; everythi' +
+    'ng is reversible and logged. There is no permanent-delete tool.' + #10 +
+    'LI	Every call is logged in `mcp-log.csv` (config folder). Results returned to the assistant (folder / file / account names, sizes) **are sent to that AI provider** – consider this for sensitive data' +
+    ' and limit the scope with `--mcp-roots`.' + #10 +
+    'LI	Results are paged (`limit` ≤ 500, `offset`). Test with `npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp`.' + #10 +
+    'LI	PRO feature: when not activated / trial ended, tools return an activation message.' + #10 +
+    'H2	m15	15. Docker' + #10 +
     'C	# one-off scan, reports written to ./reports' + #10 +
     'C	docker run --rm -v /srv/company:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
     'C	  --scan /data --html /reports/data.html --csv /reports/data.csv' + #10 +
@@ -1291,17 +1433,18 @@ const
     'C	  tfolderaudit --scan /data --pdf /reports/data.pdf --mail always' + #10 +
     '/C' + #10 +
     'P	Mount data folders read-only (`:ro`) when you only take inventory.' + #10 +
-    'H2	m15	15. Environment variables' + #10 +
+    'H2	m16	16. Environment variables' + #10 +
     'TR	Variable	Effect' + #10 +
     'TR	`TFA_LANG`	`en` / `vi`' + #10 +
     'TR	`TFA_CONFIG`	fixed settings folder' + #10 +
     'TR	`TFA_PORT`, `TFA_DATA`, `TFA_REPORTS`, `TFA_PASSWORD`	server edition' + #10 +
+    'TR	`TFA_MCP_TOKEN`	MCP token of the server edition (AI assistants – section 14)' + #10 +
     'TR	`TFA_SMTP_HOST` … `TFA_SMTP_TO`	override email settings (section 8)' + #10 +
     'TR	`TFA_EXPERIMENTAL=1`	enable experimental features (remote sources)' + #10 +
     'TR	`TFA_REMOTE_PASSWORD`	password for `--remote-save`' + #10 +
     'TR	`TFA_LICENSE`	Pro activation key (long key or path to a `.lic` file) – handy for Docker / NAS' + #10 +
     '/T' + #10 +
-    'H2	m16	16. Recipes' + #10 +
+    'H2	m17	17. Recipes' + #10 +
     'TR	Task	Command' + #10 +
     'TR	Weekly usage report for management, by email	`--scan "\\fs01\Data" --profile "Management summary" --pdf "D:\Reports\{name}_{date}.pdf" --mail always`' + #10 +
     'TR	One report per department	`--scan "\\fs01\Data" --units "*" --split unit --pdf "D:\Reports\{unit}_{date}.pdf"`' + #10 +

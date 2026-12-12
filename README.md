@@ -385,6 +385,13 @@ tiếng Việt / tiếng Anh (mặc định theo ngôn ngữ giao diện, đổi
 F1 hướng dẫn sử dụng · F5 quét lại cả gốc · Shift+F5 quét lại nhánh đang chọn · Esc dừng · Del / Shift+Del xoá · Enter mở · Ctrl+C sao chép đường dẫn ·
 Ctrl+E báo cáo đầy đủ · Ctrl+Shift+E xuất thẻ đang xem như hiển thị · Ctrl+, cài đặt · phím Menu / Shift+F10 menu chuột phải.
 
+## Trợ lý AI – máy chủ MCP (PRO)
+
+Cho Claude Desktop / Claude Code, VS Code Copilot, Cursor… gọi tFolderAudit qua **MCP** và trả lời bằng số liệu thật (dung lượng,
+file lớn, file trùng, loại file, phân quyền, bảo mật, xu hướng). Trên máy: `tFolderAudit-cli --mcp` (lấy đoạn cấu hình ở **Cài đặt ›
+Trợ lý AI (MCP)** hoặc `--mcp-config`); máy chủ / NAS: `POST /mcp` của bản `--serve` với token. Mặc định chỉ đọc; công cụ ghi (cách ly
+file trùng, sửa đuôi) chỉ khi bật và luôn 2 bước có mã xác nhận. Chi tiết: hướng dẫn dòng lệnh mục 14.
+
 ## Dòng lệnh (Task Scheduler, Server Core)
 
 ```bat

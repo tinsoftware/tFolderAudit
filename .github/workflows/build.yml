@@ -893,6 +893,20 @@ jobs:
           grep -q 'đuôi sai 1 · không đuôi 1 · giả dạng 1 · nội dung không khớp 1' $T/ft2.txt || { echo 'nhận diện loại thật sai'; cat $T/ft2.txt; exit 1; }
           grep -q 'anh-doi.dat;.*;Ảnh PNG;' $T/ft2.csv && grep -q 'hoadon.jpg;.*Giả dạng' $T/ft2.csv && ! grep -q '^anh.png;' $T/ft2.csv || { echo 'CSV loại thật sai'; cat $T/ft2.csv; exit 1; }
           $N ./bin/tfacli --scan $F --find "type=image" --no-history | grep -q 'hoadon.jpg' || { echo '--find type= sai'; exit 1; }
+          # Trợ lý AI – máy chủ MCP (PRO – dùng thử): stdio chỉ đọc, stdio có công cụ ghi (2 bước, hoàn tác), HTTP /mcp + token
+          Q=$T/mcp; mkdir -p "$Q/Kế toán/2025" $Q/A $Q/B $T/mcph
+          printf '\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x10\0\0\0\x08\x08\x02\0\0\0' > $Q/anh-doi.dat
+          head -c 5000 /dev/urandom > "$Q/A/bao cao.xlsx"; cp "$Q/A/bao cao.xlsx" "$Q/B/bao cao - Copy.xlsx"; head -c 20000 /dev/zero > "$Q/Kế toán/2025/so cai.pdf"
+          MC="env HOME=$T/mcph TFA_CONFIG=$T/mcpc TFA_LANG=vi"
+          $MC python3 scripts/test_mcp.py stdio ./bin/tfacli $Q
+          $MC python3 scripts/test_mcp.py stdio ./bin/tfacli $Q --write
+          test $(find $Q -type f | wc -l) = 4 || { echo 'MCP: sau hoàn tác phải còn đủ 4 file'; find $Q; exit 1; }
+          $MC ./bin/tfacli --mcp-config | grep -q '"--mcp"' || { echo '--mcp-config sai'; exit 1; }
+          $MC TFA_PASSWORD=matkhau123 TFA_MCP_TOKEN=tok-ci-123 ./bin/tfacli --serve --port 8097 --reports $T/mcpr --data $Q > $T/mcps.log 2>&1 & MS=$!
+          sleep 2
+          $MC python3 scripts/test_mcp.py http http://127.0.0.1:8097/mcp tok-ci-123 $Q
+          kill $MS
+          grep -q ';stdio;scan;' $T/mcpc/mcp-log.csv && grep -q ';http;scan;' $T/mcpc/mcp-log.csv || { echo 'thiếu nhật ký mcp-log.csv'; exit 1; }
           # GĐ7h1: Pro – dùng thử 30 ngày, mã kích hoạt ký số (mã mẫu tests/license/*.lic: ký thật nhưng không mở Pro)
           L="env HOME=$T/lic/h TFA_CONFIG=$T/lic/c TFA_LANG=vi"; mkdir -p $T/lic/h
           $L ./bin/tfacli --license | grep -q 'Dùng thử Pro: còn 30 ngày' || { echo 'dùng thử Pro sai'; exit 1; }

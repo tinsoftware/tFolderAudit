@@ -137,12 +137,24 @@
 
 ## Kiểm tra
 
+- **Trợ lý AI – máy chủ MCP (PRO `pfMcp`)** – lõi `tfa_mcp` (không LCL): JSON-RPC 2.0 MCP (protocol 2025-06-18 / 03-26 / 2024-11-05),
+  một bộ xử lý `McpHandle` cho 2 đường: **stdio** `tfacli --mcp` (stdout CHỈ JSON – `HasConsole := False`; bản GUI Windows cũng chạy được)
+  và **HTTP** `POST /mcp` của `--serve` (`McpHttp` trong `tfa_server`: Bearer token – Cài đặt web tạo token, lưu `McpTokenHash` SHA-256,
+  hoặc `TFA_MCP_TOKEN`; chặn Origin lạ; phạm vi = `DataRoots`; không SSE, thông báo → 202). Công cụ chỉ đọc: scan (giữ ≤ 4 lần quét trong
+  phiên), top_folders, largest_files, find_files, files_by_type, duplicates, permissions, permission_risks, security_scan, compare_previous,
+  growth_trend, export_report; ghi (chỉ `--mcp-allow-write` / `McpWrite`): quarantine_duplicates, undo_quarantine, fix_extensions,
+  undo_fix_extensions – luôn 2 bước (lần 1 trả kế hoạch + `confirm_code`, lần 2 kèm mã), có `destructiveHint`. Kèm resources
+  (`tfa://session`, `tfa://guide/cli`, `tfa://scan/<n>`) & prompts (storage_audit, permission_review, cleanup_plan, backup_health,
+  security_check). `--mcp-roots`, kết quả ≤ 500 dòng / lần, nhật ký `mcp-log.csv`, tiến độ quét qua notifications/progress (stdio).
+  Mô tả công cụ tiếng Anh (cho mô hình). Cài đặt › **Trợ lý AI (MCP)** trong app: đoạn cấu hình Claude Desktop / Claude Code / VS Code
+  (`--mcp-config` in ra). Kiểm thử `scripts/test_mcp.py` (CI: stdio, stdio --write, HTTP). Công cụ mới → thêm vào `ToolsList` + `CallTool`
+  + test + tài liệu (mục 14 hướng dẫn dòng lệnh).
 - **Bản Linux**: giao diện GTK2 (Ubuntu 24.04+ không có sẵn → `scripts/linux/tFolderAudit.sh` kiểm tra & báo lệnh cài; `.deb`
   `Depends: libgtk2.0-0t64 | libgtk2.0-0`; `install.sh` cài cho người dùng). Đóng gói `scripts/linux/build.sh`. HTTPS: FPC 3.2.2 không biết
   `libssl.so.3` → `tfa_ssl3` chèn ".3" vào `DLLVersions` (dùng trước `opensslsockets`). Quét bỏ hệ thống file ảo (`/proc`, `/sys`…) và
   file không thường (socket, FIFO, thiết bị). `RelaunchSelf` (đổi ngôn ngữ / cỡ chữ) lấy đường dẫn thật `/proc/self/exe`, `setsid` + chờ 1 giây.
 - **Trước khi đẩy, biên dịch chéo bản Windows** (unit `Windows` che `Max`/`Min`/`FindClose`… của RTL – bản Linux không thấy lỗi):
-  `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi` và `fpc -Twin64 -Px86_64 -O2 -dTFA_CONSOLE -Fu/opt/lazarus/components/lazutils/lib/x86_64-win64 -Fusrc -FUlib/cliw -FE<thư mục tạm> tfacli.lpr`.
+  `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi` và `mkdir -p lib/cliw && fpc -Twin64 -Px86_64 -O2 -dTFA_CONSOLE -Fu/opt/lazarus/components/lazutils/lib/x86_64-win64 -Fusrc -FUlib/cliw -FE<thư mục tạm> tfacli.lpr`.
 - Linux: `lazbuild --ws=gtk2 tfa.lpi`; chạy thử giao diện `xvfb-run` + `TFA_DEMO=units|files|types|ages|dup|ftype|ftypereal|perm|security|securitydeep|volume|volopen|mkdir|export|profiles|about`
   (quét xong tự mở thẻ / hộp thoại để chụp ảnh).
 - Windows (build chéo): `lazbuild --os=win64 --cpu=x86_64 --ws=win32 tfa.lpi`; bản dòng lệnh

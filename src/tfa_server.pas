@@ -24,7 +24,7 @@ implementation
 uses
   Classes, SysUtils, IniFiles, DateUtils, StrUtils, Math, SyncObjs, Process, fphttpserver, httpdefs, sha1, hmac,
   tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro, tfa_license, tfa_remote,
-  tfa_jobs;
+  tfa_jobs, tfa_mcp, tfa_sha256;
 
 type
   TJob = record
@@ -56,6 +56,9 @@ var
   CfgFile, StateFile, ReportsDir: string;
   DataRoots: TStringList;
   PwdHash, PwdSalt, SrvLang: string;
+  // trợ lý AI (MCP, PRO): mã băm SHA-256 của token (token chỉ hiện một lần lúc tạo) · bật công cụ ghi
+  McpTokHash: string;
+  McpWrite: Boolean;
   Sessions: TStringList;          // sid=hạn (số ngày TDateTime)
   RunQueue: TStringList;             // id công việc chờ chạy
   RunningId, RunLine, RunDir: string;
@@ -247,6 +250,8 @@ begin
     ini.WriteString('server', 'PasswordHash', PwdHash);
     ini.WriteString('server', 'PasswordSalt', PwdSalt);
     ini.WriteString('server', 'Lang', SrvLang);
+    ini.WriteString('server', 'McpTokenHash', McpTokHash);
+    ini.WriteBool('server', 'McpWrite', McpWrite);
     for i := 0 to High(Jobs) do
       with Jobs[i] do
       begin
@@ -315,6 +320,8 @@ begin
     PwdHash := ini.ReadString('server', 'PasswordHash', '');
     PwdSalt := ini.ReadString('server', 'PasswordSalt', '');
     SrvLang := ini.ReadString('server', 'Lang', '');
+    McpTokHash := ini.ReadString('server', 'McpTokenHash', '');
+    McpWrite := ini.ReadBool('server', 'McpWrite', False);
     ini.ReadSections(l);
     ordv := nil;
     for i := 0 to l.Count - 1 do
@@ -993,6 +1000,88 @@ var
   end;
 
   { Cài đặt › Email & cảnh báo (PRO) – dùng chung mail.ini với dòng lệnh }
+  { POST /mcp – MCP Streamable HTTP (chỉ trả JSON, không mở luồng SSE). Xác thực: Authorization: Bearer <token>
+    (Cài đặt › Trợ lý AI hoặc biến môi trường TFA_MCP_TOKEN). Phạm vi = vùng dữ liệu của máy chủ. }
+  procedure McpHttp;
+  var
+    auth, tok, envTok, origin, host, resp: string;
+    okAuth: Boolean;
+  begin
+    AResponse.ContentType := 'application/json; charset=utf-8';
+    envTok := Trim(GetEnvironmentVariable('TFA_MCP_TOKEN'));
+    if (McpTokHash = '') and (envTok = '') then
+    begin
+      AResponse.Code := 403;
+      AResponse.Content := '{"error":"MCP is not enabled on this server – create a token in Settings › AI assistant (MCP)"}';
+      Exit;
+    end;
+    // chống DNS rebinding: Origin (nếu có) phải cùng máy chủ
+    origin := ARequest.GetFieldByName('Origin');
+    host := ARequest.Host;
+    if (origin <> '') and (host <> '') and not EndsText('//' + host, origin) then
+    begin
+      AResponse.Code := 403;
+      AResponse.Content := '{"error":"origin not allowed"}';
+      Exit;
+    end;
+    auth := ARequest.Authorization;
+    tok := '';
+    if SameText(Copy(auth, 1, 7), 'Bearer ') then
+      tok := Trim(Copy(auth, 8, MaxInt));
+    okAuth := (tok <> '') and (((envTok <> '') and (tok = envTok)) or ((McpTokHash <> '') and (Sha256String(tok) = McpTokHash)));
+    if not okAuth then
+    begin
+      Sleep(500);
+      AResponse.Code := 401;
+      AResponse.SetCustomHeader('WWW-Authenticate', 'Bearer realm="tFolderAudit MCP"');
+      AResponse.Content := '{"error":"invalid or missing bearer token"}';
+      Exit;
+    end;
+    if m <> 'POST' then
+    begin
+      AResponse.Code := 405;
+      AResponse.SetCustomHeader('Allow', 'POST');
+      AResponse.Content := '{"error":"only POST is supported (no SSE stream)"}';
+      Exit;
+    end;
+    McpOpt.Transport := 'http';
+    McpOpt.AllowWrite := McpWrite;
+    McpOpt.Roots := StringReplace(Trim(DataRoots.Text), LineEnding, ';', [rfReplaceAll]);
+    McpNotify := nil;
+    resp := McpHandle(ARequest.Content);
+    if resp = '' then
+    begin
+      AResponse.Code := 202;
+      AResponse.Content := '';
+    end
+    else
+      AResponse.Content := resp;
+  end;
+
+  function McpForm(const NewToken: string): string;
+  var
+    url, on: string;
+  begin
+    url := 'http://' + IfThen(ARequest.Host <> '', ARequest.Host, _('<máy-chủ>:8080')) + '/mcp';
+    on := IfThen((McpTokHash <> '') or (Trim(GetEnvironmentVariable('TFA_MCP_TOKEN')) <> ''), _('đang bật'), _('đang tắt'));
+    Result := '<div class="card" id="mcp"><h2>' + H(_('Trợ lý AI (MCP)')) + ' <small class="note">PRO</small></h2>' +
+      '<p>' + H(_('Cho trợ lý AI (Claude, VS Code, Cursor…) hỏi trực tiếp dữ liệu của máy chủ này: dung lượng, file lớn, file trùng, loại file, phân quyền, bảo mật, xu hướng – trong phạm vi vùng dữ liệu.')) + '</p>' +
+      '<table><tbody><tr><th>' + H(_('Trạng thái')) + '</th><td>' + H(on) + '</td></tr>' +
+      '<tr><th>' + H(_('Địa chỉ')) + '</th><td><code>' + H(url) + '</code></td></tr></tbody></table>';
+    if NewToken <> '' then
+      Result := Result + '<div class="msg">' + H(_('Token mới (chỉ hiện một lần – sao chép ngay):')) + '<br><code style="word-break:break-all">' +
+        H(NewToken) + '</code></div><p class="note">' + H(_('Claude Code:')) + ' <code>claude mcp add --transport http tfolderaudit ' + H(url) +
+        ' --header "Authorization: Bearer ' + H(NewToken) + '"</code></p>';
+    Result := Result + '<form method="post" action="/settings/mcp"><input type="hidden" name="csrf" value="' + csrf + '">' +
+      '<label><input type="checkbox" name="write" value="1"' + IfThen(McpWrite, ' checked') + '> ' +
+      H(_('Cho phép công cụ ghi (cách ly file trùng, sửa đuôi, hoàn tác) – luôn 2 bước có mã xác nhận')) + '</label>' +
+      '<p><button class="btn pr" name="act" value="gen">' + H(IfThen(McpTokHash <> '', _('Tạo token mới (token cũ hết hiệu lực)'), _('Bật & tạo token'))) +
+      '</button> <button class="btn" name="act" value="save">' + H(_('Lưu')) + '</button>' +
+      IfThen(McpTokHash <> '', ' <button class="btn" name="act" value="off">' + H(_('Tắt MCP')) + '</button>') + '</p></form>' +
+      '<p class="note">' + H(_('Dữ liệu trả cho trợ lý AI sẽ được gửi tới nhà cung cấp AI đó. Mỗi lần gọi được ghi vào mcp-log.csv (thư mục cấu hình).')) +
+      IfThen(not ProAllowed(pfMcp), ' ' + H(ProLockedMsg(pfMcp)), '') + '</p></div>';
+  end;
+
   function ProForm: string;
   var
     L: TLicense;
@@ -1380,6 +1469,11 @@ begin
         SetupPage('');
       Exit;
     end;
+    if path = '/mcp' then
+    begin
+      McpHttp;
+      Exit;
+    end;
     if path = '/login' then
     begin
       if m = 'POST' then
@@ -1452,7 +1546,7 @@ begin
     // ----- thao tác (POST) -----
     if (path = '/run') or (path = '/stop') or (path = '/job/delete') or (path = '/job/save') or (path = '/settings/save') or
       (path = '/settings/mail') or (path = '/settings/mailtest') or (path = '/settings/license') or
-      (path = '/settings/unlicense') or (Copy(path, 1, 16) = '/settings/remote') then
+      (path = '/settings/unlicense') or (path = '/settings/mcp') or (Copy(path, 1, 16) = '/settings/remote') then
     begin
       if not PostOk then
       begin
@@ -1644,6 +1738,29 @@ begin
           Redirect(AResponse, '/settings?mailok=1#mail')
         else
           Redirect(AResponse, '/settings?ok=1#mail');
+      end
+      else if path = '/settings/mcp' then
+      begin
+        msg := '';
+        Lock.Acquire;
+        try
+          McpWrite := F('write') = '1';
+          if F('act') = 'gen' then
+          begin
+            msg := 'tfa_' + LowerCase(RandomHex(24));
+            McpTokHash := Sha256String(msg);
+          end
+          else if F('act') = 'off' then
+            McpTokHash := '';
+          SaveConfig;
+        finally
+          Lock.Release;
+        end;
+        if msg <> '' then
+          // token chỉ hiện ngay trong trang trả về (không đưa vào URL / chuyển hướng)
+          SendHtml(AResponse, Page(_('Cài đặt'), 'settings', '<h1>' + H(_('Cài đặt')) + '</h1>' + McpForm(msg), sid))
+        else
+          Redirect(AResponse, '/settings?ok=1#mcp');
       end
       else if (path = '/settings/license') or (path = '/settings/unlicense') then
       begin
@@ -2010,7 +2127,7 @@ begin
         '<h2 style="margin-top:18px">' + H(_('Đổi mật khẩu')) + '</h2><div class="row"><div><label>' + H(_('Mật khẩu hiện tại')) +
         '</label><input type="password" name="old"></div><div><label>' + H(_('Mật khẩu mới')) +
         '</label><input type="password" name="p1"></div><div><label>' + H(_('Nhập lại')) + '</label><input type="password" name="p2"></div></div>' +
-        '<p><button class="btn pr">' + H(_('Lưu')) + '</button></p></form>' + ProForm + MailForm + RemoteForm +
+        '<p><button class="btn pr">' + H(_('Lưu')) + '</button></p></form>' + ProForm + McpForm('') + MailForm + RemoteForm +
         '<div class="card"><h2>' + H(_('Máy chủ')) + '</h2><table><tbody>' +
         '<tr><th>' + H(_('Phiên bản')) + '</th><td>' + AppName + ' ' + AppVersion + '</td></tr>' +
         '<tr><th>' + H(_('Vùng dữ liệu (chỉ đọc)')) + '</th><td>' + IfThen(s <> '', '<ul style="margin:0;padding-left:18px">' + s + '</ul>',

@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -586,6 +586,12 @@ begin
   Say('');
   Say(_('Bản máy chủ (NAS / Docker / Windows Server) – lịch quét & giao diện web:'));
   Say(_('  tFolderAudit-cli --serve [--port 8080] [--reports <thư mục báo cáo>] [--data <vùng dữ liệu;…>]'));
+  Say('');
+  Say(_('Trợ lý AI – máy chủ MCP (PRO; Claude Desktop / Claude Code, VS Code, Cursor…):'));
+  Say(_('  --mcp               chạy máy chủ MCP qua stdio (trợ lý AI tự gọi – không chạy tay); mặc định chỉ đọc'));
+  Say(_('  --mcp-roots <ds>    chỉ cho phép các thư mục này, ngăn cách ";" (mặc định: mọi thư mục)'));
+  Say(_('  --mcp-allow-write   bật công cụ ghi (cách ly file trùng, sửa đuôi, hoàn tác) – luôn 2 bước có mã xác nhận'));
+  Say(_('  --mcp-config        in đoạn cấu hình mcpServers để dán vào trợ lý AI'));
   Say(_('  (biến môi trường: TFA_PORT, TFA_REPORTS, TFA_DATA, TFA_CONFIG, TFA_PASSWORD – mật khẩu quản trị ban đầu)'));
   Say('');
   Say(_('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):'));
@@ -1933,8 +1939,8 @@ var
 begin
   Result := 0;
   {$IF DEFINED(WINDOWS) AND NOT DEFINED(TFA_CONSOLE)}
-  // bản giao diện (GUI): gắn vào cửa sổ dòng lệnh đã gọi nó để in tiến độ (nếu có)
-  if XAttachConsole(DWORD(-1)) then
+  // bản giao diện (GUI): gắn vào cửa sổ dòng lệnh đã gọi nó để in tiến độ (nếu có) – MCP: stdout chỉ dành cho JSON
+  if not HasFlag('--mcp') and XAttachConsole(DWORD(-1)) then
   begin
     StdOutputHandle := GetStdHandle(STD_OUTPUT_HANDLE);
     AssignFile(Output, '');
@@ -2288,6 +2294,26 @@ begin
     if (ArgValue('--organize', path) or ArgValue('--organize-folder', path) or ArgValue('--organize-watch', path) or
       ArgValue('--undo-organize', path)) and not HasFlag('--help') then
       Exit(RunOrganize);
+    // máy chủ MCP cho trợ lý AI (PRO): stdout chỉ chứa JSON-RPC – không in gì khác
+    if HasFlag('--mcp-config') and not HasFlag('--help') then
+    begin
+      v := FullPathUtf8(ParamStr(0));
+      Say(McpConfigSnippet(v));
+      Say('');
+      Say(_('Dán vào cấu hình MCP của trợ lý AI: Claude Desktop – claude_desktop_config.json (Settings › Developer › Edit Config);'));
+      Say(_('Claude Code – lệnh: claude mcp add tfolderaudit -- "<đường dẫn cli>" --mcp; VS Code – .vscode/mcp.json ("servers").'));
+      if not ProAllowed(pfMcp) then
+        Say(ProLockedMsg(pfMcp));
+      Exit(0);
+    end;
+    if HasFlag('--mcp') and not HasFlag('--help') then
+    begin
+      HasConsole := False;
+      McpOpt.Roots := '';
+      ArgValue('--mcp-roots', McpOpt.Roots);
+      McpOpt.AllowWrite := HasFlag('--mcp-allow-write');
+      Exit(McpRunStdio);
+    end;
     if HasFlag('--serve') and not HasFlag('--help') then
     begin
       ArgValue('--port', v);
