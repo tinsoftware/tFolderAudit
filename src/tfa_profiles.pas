@@ -123,6 +123,11 @@ type
     DupPreferDir: string;   // thư mục ưu tiên giữ (quy tắc KEEP_PREFER)
     DupQuarDir: string;     // thư mục cách ly (rỗng = <ổ>\tFolderAudit-CachLy)
     DupCache: Boolean;      // bộ nhớ đệm mã băm
+    DupMode: Integer;       // kiểu tìm – DM_* (0 nội dung · 1 trùng tên · 2 tên gần giống · 3 chuỗi sao lưu)
+    DupSim: Integer;        // % giống tối thiểu (tên gần giống)
+    DupPolicy: string;      // chính sách giữ chuỗi sao lưu: keep:7 · age:90,3 · 7d,4w,12m,2y
+    DupAcross: Boolean;     // chuỗi sao lưu gộp nhiều thư mục
+    DupSort: Integer;       // sắp xếp nhóm – DSORT_*
     View: TStringList;      // tuỳ chọn hiển thị cây / treemap (mục [view] – tên=giá trị)
     function VInt(const Key: string; Def: Integer): Integer;
     function VBool(const Key: string; Def: Boolean): Boolean;
@@ -720,6 +725,8 @@ begin
   Lang := 'auto';
   DupMinSize := 500 * 1024;
   DupCache := True;
+  DupSim := 85;
+  DupPolicy := 'keep:7';
 end;
 
 destructor TAppSettings.Destroy;
@@ -810,6 +817,11 @@ begin
     DupPreferDir := ini.ReadString('dup', 'PreferDir', DupPreferDir);
     DupQuarDir := ini.ReadString('dup', 'QuarDir', DupQuarDir);
     DupCache := ini.ReadBool('dup', 'Cache', DupCache);
+    DupMode := ini.ReadInteger('dup', 'Mode', DupMode);
+    DupSim := ini.ReadInteger('dup', 'Sim', DupSim);
+    DupPolicy := ini.ReadString('dup', 'Policy', DupPolicy);
+    DupAcross := ini.ReadBool('dup', 'Across', DupAcross);
+    DupSort := ini.ReadInteger('dup', 'Sort', DupSort);
     ini.ReadSectionValues('view', View);
     if (UiZoom < 80) or (UiZoom > 200) then
       UiZoom := 110;
@@ -887,6 +899,11 @@ begin
       ini.WriteString('dup', 'PreferDir', DupPreferDir);
       ini.WriteString('dup', 'QuarDir', DupQuarDir);
       ini.WriteBool('dup', 'Cache', DupCache);
+      ini.WriteInteger('dup', 'Mode', DupMode);
+      ini.WriteInteger('dup', 'Sim', DupSim);
+      ini.WriteString('dup', 'Policy', DupPolicy);
+      ini.WriteBool('dup', 'Across', DupAcross);
+      ini.WriteInteger('dup', 'Sort', DupSort);
       ini.WriteInteger('perm', 'Depth', PermDepth);
       ini.WriteString('perm', 'DepthAt', PermDepthAt);
       ini.WriteString('perm', 'UserMap', PermUserMap);

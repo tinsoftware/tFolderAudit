@@ -860,6 +860,21 @@ jobs:
           grep -q '^To: b@example.com' $T/g/out/graph-1.eml || { echo 'thư Graph sai'; ls $T/g/out; exit 1; }
           $G ./bin/tfacli --mail-via smtp > /dev/null && grep -q '^via=0' $T/g/c/mail.ini || { echo '--mail-via sai'; exit 1; }
           kill $GM
+          # Tìm trùng mở rộng (PRO – dùng thử): trùng tên · tên gần giống · chuỗi bản sao lưu + sức khoẻ (mã thoát 3)
+          D=$T/dn; mkdir -p $D/A $D/B $D/bk
+          printf 'aaaa' > "$D/A/Báo cáo Quý 3.docx"; printf 'bbbbbb' > "$D/B/bao cao quy 3.docx"; printf 'cc' > "$D/B/Bao cao Quy 3 - Copy (1).docx"
+          for i in 01 02 03 04 05 06 07 08; do head -c 200000 /dev/zero > $D/bk/ketoan_2026-11-$i.bak; done
+          head -c 1000 /dev/zero > $D/bk/ketoan_2026-11-09.bak
+          N="env HOME=$T/dnh TFA_CONFIG=$T/dnc TFA_LANG=vi"; mkdir -p $T/dnh
+          $N ./bin/tfacli --scan $D --dup-mode name --dup-csv $T/dn/n.csv --no-history > /dev/null || { echo '--dup-mode name lỗi'; exit 1; }
+          test $(grep -c 'Báo cáo Quý 3.docx\|bao cao quy 3.docx' $T/dn/n.csv) = 2 || { echo 'trùng tên sai'; cat $T/dn/n.csv; exit 1; }
+          $N ./bin/tfacli --scan $D --dup-mode similar --dup-csv $T/dn/s.csv --no-history > /dev/null || { echo '--dup-mode similar lỗi'; exit 1; }
+          grep -q 'Copy (1).docx' $T/dn/s.csv && ! grep -q 'ketoan' $T/dn/s.csv || { echo 'tên gần giống sai'; cat $T/dn/s.csv; exit 1; }
+          set +e; $N ./bin/tfacli --scan $D --dup-mode series --dup-policy keep:3 --dup-csv $T/dn/b.csv --dup-html $T/dn/b.html --no-history > $T/dn/b.txt; rc=$?; set -e
+          test $rc = 3 || { echo "chuỗi sao lưu có bản nhỏ bất thường phải trả mã 3, được $rc"; cat $T/dn/b.txt; exit 1; }
+          grep -q '1 chuỗi · 6 bản ngoài chính sách' $T/dn/b.txt && grep -q 'nhỏ bất thường' $T/dn/b.txt || { echo 'chuỗi sao lưu sai'; cat $T/dn/b.txt; exit 1; }
+          test $(grep -c 'Ngoài chính sách' $T/dn/b.csv) = 6 && grep -q 'Báo cáo chuỗi bản sao lưu' $T/dn/b.html || { echo 'báo cáo chuỗi sao lưu sai'; exit 1; }
+          test $(ls $D/bk | wc -l) = 9 || { echo 'dòng lệnh không được xoá bản sao lưu'; exit 1; }
           # GĐ7h1: Pro – dùng thử 30 ngày, mã kích hoạt ký số (mã mẫu tests/license/*.lic: ký thật nhưng không mở Pro)
           L="env HOME=$T/lic/h TFA_CONFIG=$T/lic/c TFA_LANG=vi"; mkdir -p $T/lic/h
           $L ./bin/tfacli --license | grep -q 'Dùng thử Pro: còn 30 ngày' || { echo 'dùng thử Pro sai'; exit 1; }

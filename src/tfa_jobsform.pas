@@ -396,7 +396,22 @@ begin
   k := TJobKind(CbKind.ItemIndex);
   keep := FJob.Profile;
   CbProf.Items.Clear;
-  if k = jkPerm then
+  if k = jkBackup then
+  begin
+    LblProf.Caption := _('Chính sách giữ lại mỗi chuỗi');
+    CbProf.Items.Add('keep:7 – ' + _('7 bản mới nhất'));
+    CbProf.Items.Add('keep:14 – ' + _('14 bản mới nhất'));
+    CbProf.Items.Add('keep:30 – ' + _('30 bản mới nhất'));
+    CbProf.Items.Add('age:30,3 – ' + _('bản trong 30 ngày (tối thiểu 3)'));
+    CbProf.Items.Add('age:90,3 – ' + _('bản trong 90 ngày (tối thiểu 3)'));
+    CbProf.Items.Add('7d,4w,12m,2y – ' + _('GFS 7 ngày · 4 tuần · 12 tháng · 2 năm'));
+    CbProf.ItemIndex := 0;
+    for i := 0 to CbProf.Items.Count - 1 do
+      if (keep <> '') and (Pos(Trim(Copy(keep + ' ', 1, Pos(' ', keep + ' ') - 1)) + ' ', CbProf.Items[i] + ' ') = 1) then
+        CbProf.ItemIndex := i;
+    Exit;
+  end
+  else if k = jkPerm then
   begin
     LblProf.Caption := _('Hồ sơ phân quyền');
     CbProf.Items.Add(_('(mặc định)'));
@@ -431,6 +446,7 @@ begin
   old := EdTarget.Text;
   case k of
     jkScan, jkScanPerm, jkPerm: LblTarget.Caption := _('Thư mục / ổ / chia sẻ mạng');
+    jkBackup: LblTarget.Caption := _('Thư mục chứa bản sao lưu (VD D:\Backup)');
     jkVerify: LblTarget.Caption := _('File danh mục SHA-256 (.sha256 / .csv) cần kiểm tra');
     jkCopy: LblTarget.Caption := _('Tác vụ sao chép đã lưu (Công cụ › Sao chép & di chuyển)');
     jkOrganize: LblTarget.Caption := _('Bộ quy tắc sắp xếp đã lưu (Công cụ › Sắp xếp theo quy tắc)');
@@ -447,18 +463,18 @@ begin
       l.Free;
     end;
   end;
-  BtnTarget.Visible := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkCopy, jkOrganize];
+  BtnTarget.Visible := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkCopy, jkOrganize, jkBackup];
   CbSet.Enabled := isScan;
-  CbSet.Visible := k <> jkVerify;
+  CbSet.Visible := not (k in [jkVerify, jkBackup]);
   EdRoot.Visible := k = jkVerify;
   if k = jkVerify then
     LblSet.Caption := _('Thư mục cần kiểm tra')
   else
     LblSet.Caption := _('Hoặc bộ nguồn quét (quét nhiều nguồn)');
-  CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm];
+  CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkBackup];
   ChkPdf.Enabled := isScan;
-  ChkHtml.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify];
-  ChkCsv.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify];
+  ChkHtml.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup];
+  ChkCsv.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup];
   ChkXlsx.Enabled := k = jkPerm;
   ChkSec.Enabled := isScan;
   ChkUnits.Enabled := isScan;

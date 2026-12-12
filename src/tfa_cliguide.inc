@@ -57,8 +57,8 @@ const
     'ường <code class="s">TFA_CONFIG=&lt;thư mục&gt;</code>.</li></ul>' + #10 +
     '<h3>Mã thoát (dùng trong script)</h3>' + #10 +
     '<table><tr><th>Mã</th><th>Ý nghĩa</th></tr><tr><td>0</td><td>xong</td></tr><tr><td>1</td><td>có lỗi (không đọc được thư mục, gửi email lỗi, có file chép lỗi…)</td></tr><tr><' +
-    'td>2</td><td>sai tham số / thiếu cấu hình / tính năng đang khoá</td></tr><tr><td>3</td><td>so sánh / kiểm tra danh mục: <b>có khác biệt</b></td></tr><tr><td>10</td><td><code class=' +
-    '"s">--check-update</code>: có bản mới</td></tr></table>' + #10 +
+    'td>2</td><td>sai tham số / thiếu cấu hình / tính năng đang khoá</td></tr><tr><td>3</td><td>so sánh / kiểm tra danh mục: <b>có khác biệt</b> · chuỗi sao lưu (<code class="s">--d' +
+    'up-mode series</code>): <b>có chuỗi cần chú ý</b></td></tr><tr><td>10</td><td><code class="s">--check-update</code>: có bản mới</td></tr></table>' + #10 +
     '<p>PowerShell: <code>&amp; .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }</code> · batch: <code class="s">if errorlevel 1 …</code> · bash: <code class="s">$?</code>.</p>' + #10 +
     '<h2 id="m2">2. Quét dung lượng &amp; xuất báo cáo</h2>' + #10 +
     '<p>Lệnh cơ bản: <code class="s">--scan &lt;thư mục&gt;</code> + ít nhất một kiểu xuất (<code class="s">--html</code>, <code class="s">--pdf</code>, <code class="s">--csv</code>, <code' +
@@ -110,6 +110,28 @@ const
     '<pre><code>tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --dup-html D:\BaoCao\trung.html --dup-csv D:\BaoCao\trung.csv --dup-min 1MB</code></pre>' + #10 +
     '<p><code class="s">--dup-min &lt;cỡ&gt;</code> (mặc định 500KB) · <code>--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other</code> · <code>--dup-keep oldest|newes' +
     't|shortest|&lt;thư mục ưu tiên&gt;</code> (bản đề xuất giữ lại) · <code class="s">--no-dup-cache</code>.</p>' + #10 +
+    '<h3>Kiểu tìm – trùng tên, tên gần giống, chuỗi bản sao lưu (PRO)</h3>' + #10 +
+    '<pre><code>rem trùng tên ở các thư mục khác nhau (không phân biệt hoa thường, dấu tiếng Việt)' + #10 +
+    'tFolderAudit-cli.exe --scan D:\Data --dup-mode name --dup-html D:\BaoCao\trung-ten.html' + #10 +
+    'rem tên gần giống: &quot;Báo cáo Q3 (1).docx&quot;, &quot;bao_cao_q3 - Copy.docx&quot;, &quot;Bao cao Q3 final.docx&quot;…' + #10 +
+    'tFolderAudit-cli.exe --scan D:\Data --dup-mode similar --dup-sim 80 --dup-csv D:\BaoCao\gan-giong.csv' + #10 +
+    'rem chuỗi bản sao lưu: giữ 7 bản mới nhất mỗi chuỗi, báo bản ngoài chính sách + sức khoẻ sao lưu' + #10 +
+    'tFolderAudit-cli.exe --scan E:\Backup --dup-mode series --dup-policy 7d,4w,12m,2y --dup-html D:\BaoCao\saoluu.html --mail alert</code></pre>' + #10 +
+    '<table><tr><th><code class="s">--dup-mode</code></th><th>Tìm gì</th><th>Đọc nội dung</th></tr><tr><td><code class="s">content</code> (mặc định)</td><td>giống từng byte</td><td>có (bă' +
+    'm xxHash64)</td></tr><tr><td><code class="s">name</code></td><td>cùng tên file ở <b>thư mục khác nhau</b>; ghi rõ cùng / khác cỡ</td><td>không</td></tr><tr><td><code class="s">similar</c' +
+    'ode></td><td>tên gần giống sau khi bỏ dấu, hoa thường, ký tự ngăn cách, đuôi bản sao (<code class="s">Copy</code>, <code class="s">(1)</code>, <code class="s">final</code>, <code ' +
+    'class="s">_v2</code>…) – cùng đuôi file</td><td>không</td></tr><tr><td><code class="s">series</code></td><td>cùng gốc tên, khác <b>mốc thời gian</b> (<code class="s">2026-12-01</code>' +
+    ', <code class="s">20261201</code>, <code class="s">01-12-2026_2300</code>…) hoặc <b>số phiên bản</b> (<code class="s">_v2</code>, <code class="s">(3)</code>, <code class="s">.001</code>, <cod' +
+    'e class="s">.bak</code>)</td><td>không</td></tr></table>' + #10 +
+    '<ul><li><code class="s">--dup-sim &lt;50–100&gt;</code> (mặc định 85) – độ giống tên cho <code class="s">similar</code>.</li><li><code class="s">--dup-policy</code> – chính sách gi' +
+    'ữ của <code class="s">series</code>: <code class="s">keep:N</code> (N bản mới nhất) · <code class="s">age:&lt;ngày&gt;,&lt;tối thiểu&gt;</code> · GFS <code class="s">7d,4w,12m,2y</cod' +
+    'e> (bản mới nhất mỗi ngày / tuần / tháng / năm). Bản <b>ngoài chính sách</b> = bản có thể dọn; dung lượng giải phóng được = tổng cỡ.</li><li><b>Sức khoẻ sao ' +
+    'lưu</b> (<code class="s">series</code>): bản mới nhất quá cũ so với nhịp thường lệ (lịch sao lưu có thể đã ngừng), thiếu lần sao lưu, bản nhỏ bất thường (&lt;' +
+    ' 50% thường lệ – có thể hỏng) → mã thoát <b>3</b>, kèm <code class="s">--mail</code> thì gửi cảnh báo <i>Sức khoẻ sao lưu</i>.</li><li><code class="s">--dup-across-dirs</co' +
+    'de> – gộp chuỗi cùng tên ở mọi thư mục (mặc định mỗi thư mục một chuỗi).</li><li><code>--dup-sort waste|name|size|date|count|path</code> – thứ tự nhóm trong báo c' +
+    'áo.</li><li>Kiểu theo tên mặc định không giới hạn cỡ tối thiểu (<code class="s">--dup-min</code> vẫn dùng được). Nhóm đánh dấu <i>Không phải trùng</i> trong giao di' +
+    'ện (<code class="s">dup-ignore.txt</code>) được bỏ qua cả ở dòng lệnh.</li><li>Chạy định kỳ: <b>Cài đặt › Lịch &amp; tác vụ › Lịch mới › Kiểm tra chuỗi sao' +
+    ' lưu</b>.</li></ul>' + #10 +
     '<h2 id="m5">5. Bảo mật &amp; tuân thủ (chỉ đọc)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --sec-html D:\BaoCao\baomat.html --sec-csv D:\BaoCao\baomat.csv' + #10 +
     'tFolderAudit-cli.exe --scan D:\Data --sec-html D:\BaoCao\baomat.html --sec-deep' + #10 +
@@ -331,7 +353,7 @@ const
     'TR	0	xong' + #10 +
     'TR	1	có lỗi (không đọc được thư mục, gửi email lỗi, có file chép lỗi…)' + #10 +
     'TR	2	sai tham số / thiếu cấu hình / tính năng đang khoá' + #10 +
-    'TR	3	so sánh / kiểm tra danh mục: **có khác biệt**' + #10 +
+    'TR	3	so sánh / kiểm tra danh mục: **có khác biệt** · chuỗi sao lưu (`--dup-mode series`): **có chuỗi cần chú ý**' + #10 +
     'TR	10	`--check-update`: có bản mới' + #10 +
     '/T' + #10 +
     'P	PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.' + #10 +
@@ -389,6 +411,30 @@ const
     '/C' + #10 +
     'P	`--dup-min <cỡ>` (mặc định 500KB) · `--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other` · `--dup-keep oldest|newest|shortest|<thư mục ưu tiên>` (bản đ' +
     'ề xuất giữ lại) · `--no-dup-cache`.' + #10 +
+    'H3		Kiểu tìm – trùng tên, tên gần giống, chuỗi bản sao lưu (PRO)' + #10 +
+    'C	rem trùng tên ở các thư mục khác nhau (không phân biệt hoa thường, dấu tiếng Việt)' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --dup-mode name --dup-html D:\BaoCao\trung-ten.html' + #10 +
+    'C	rem tên gần giống: "Báo cáo Q3 (1).docx", "bao_cao_q3 - Copy.docx", "Bao cao Q3 final.docx"…' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --dup-mode similar --dup-sim 80 --dup-csv D:\BaoCao\gan-giong.csv' + #10 +
+    'C	rem chuỗi bản sao lưu: giữ 7 bản mới nhất mỗi chuỗi, báo bản ngoài chính sách + sức khoẻ sao lưu' + #10 +
+    'C	tFolderAudit-cli.exe --scan E:\Backup --dup-mode series --dup-policy 7d,4w,12m,2y --dup-html D:\BaoCao\saoluu.html --mail alert' + #10 +
+    '/C' + #10 +
+    'TR	`--dup-mode`	Tìm gì	Đọc nội dung' + #10 +
+    'TR	`content` (mặc định)	giống từng byte	có (băm xxHash64)' + #10 +
+    'TR	`name`	cùng tên file ở **thư mục khác nhau**; ghi rõ cùng / khác cỡ	không' + #10 +
+    'TR	`similar`	tên gần giống sau khi bỏ dấu, hoa thường, ký tự ngăn cách, đuôi bản sao (`Copy`, `(1)`, `final`, `_v2`…) – cùng đuôi file	không' + #10 +
+    'TR	`series`	cùng gốc tên, khác **mốc thời gian** (`2026-12-01`, `20261201`, `01-12-2026_2300`…) hoặc **số phiên bản** (`_v2`, `(3)`, `.001`, `.bak`)	không' + #10 +
+    '/T' + #10 +
+    'LI	`--dup-sim <50–100>` (mặc định 85) – độ giống tên cho `similar`.' + #10 +
+    'LI	`--dup-policy` – chính sách giữ của `series`: `keep:N` (N bản mới nhất) · `age:<ngày>,<tối thiểu>` · GFS `7d,4w,12m,2y` (bản mới nhất mỗi ngày / tuần / tháng / năm' +
+    '). Bản **ngoài chính sách** = bản có thể dọn; dung lượng giải phóng được = tổng cỡ.' + #10 +
+    'LI	**Sức khoẻ sao lưu** (`series`): bản mới nhất quá cũ so với nhịp thường lệ (lịch sao lưu có thể đã ngừng), thiếu lần sao lưu, bản nhỏ bất thường (< 50%' +
+    ' thường lệ – có thể hỏng) → mã thoát **3**, kèm `--mail` thì gửi cảnh báo *Sức khoẻ sao lưu*.' + #10 +
+    'LI	`--dup-across-dirs` – gộp chuỗi cùng tên ở mọi thư mục (mặc định mỗi thư mục một chuỗi).' + #10 +
+    'LI	`--dup-sort waste|name|size|date|count|path` – thứ tự nhóm trong báo cáo.' + #10 +
+    'LI	Kiểu theo tên mặc định không giới hạn cỡ tối thiểu (`--dup-min` vẫn dùng được). Nhóm đánh dấu *Không phải trùng* trong giao diện (`dup-ignore.txt`) được b' +
+    'ỏ qua cả ở dòng lệnh.' + #10 +
+    'LI	Chạy định kỳ: **Cài đặt › Lịch & tác vụ › Lịch mới › Kiểm tra chuỗi sao lưu**.' + #10 +
     'H2	m5	5. Bảo mật & tuân thủ (chỉ đọc)' + #10 +
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --sec-html D:\BaoCao\baomat.html --sec-csv D:\BaoCao\baomat.csv' + #10 +
     'C	tFolderAudit-cli.exe --scan D:\Data --sec-html D:\BaoCao\baomat.html --sec-deep' + #10 +
@@ -655,8 +701,8 @@ const
     'A%\tinsoftware\tFolderAudit</code> (Windows), <code class="s">~/.config/tFolderAudit</code> (Linux). Override with the environment variable <code class="s">TFA_CONFIG=&lt;folder&gt;</code>.</li></ul>' + #10 +
     '<h3>Exit codes (for scripts)</h3>' + #10 +
     '<table><tr><th>Code</th><th>Meaning</th></tr><tr><td>0</td><td>done</td></tr><tr><td>1</td><td>error (unreadable folder, email failed, some files failed to copy…)</td></tr><tr><td>2</td><td>wrong op' +
-    'tions / missing configuration / feature locked</td></tr><tr><td>3</td><td>compare / manifest check: <b>differences found</b></td></tr><tr><td>10</td><td><code class="s">--check-update</code>: a new ve' +
-    'rsion is available</td></tr></table>' + #10 +
+    'tions / missing configuration / feature locked</td></tr><tr><td>3</td><td>compare / manifest check: <b>differences found</b> · backup series (<code class="s">--dup-mode series</code>): <b>series need' +
+    ' attention</b></td></tr><tr><td>10</td><td><code class="s">--check-update</code>: a new version is available</td></tr></table>' + #10 +
     '<p>PowerShell: <code>&amp; .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }</code> · batch: <code class="s">if errorlevel 1 …</code> · bash: <code class="s">$?</code>.</p>' + #10 +
     '<h2 id="m2">2. Scan disk usage &amp; export reports</h2>' + #10 +
     '<p>Basic command: <code class="s">--scan &lt;folder&gt;</code> + at least one output (<code class="s">--html</code>, <code class="s">--pdf</code>, <code class="s">--csv</code>, <code class="s">--tree-' +
@@ -707,6 +753,25 @@ const
     '<pre><code>tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --dup-html D:\Reports\dups.html --dup-csv D:\Reports\dups.csv --dup-min 1MB</code></pre>' + #10 +
     '<p><code class="s">--dup-min &lt;size&gt;</code> (default 500KB) · <code>--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other</code> · <code>--dup-keep oldest|newest|shor' +
     'test|&lt;preferred folder&gt;</code> (suggested copy to keep) · <code class="s">--no-dup-cache</code>.</p>' + #10 +
+    '<h3>Modes – same name, similar names, backup series (PRO)</h3>' + #10 +
+    '<pre><code>rem same file name in different folders (ignoring case and Vietnamese accents)' + #10 +
+    'tFolderAudit-cli.exe --scan D:\Data --dup-mode name --dup-html D:\Reports\same-name.html' + #10 +
+    'rem similar names: &quot;Report Q3 (1).docx&quot;, &quot;report_q3 - Copy.docx&quot;, &quot;Report Q3 final.docx&quot;…' + #10 +
+    'tFolderAudit-cli.exe --scan D:\Data --dup-mode similar --dup-sim 80 --dup-csv D:\Reports\similar.csv' + #10 +
+    'rem backup series: keep a GFS set per series, report copies outside the policy + backup health' + #10 +
+    'tFolderAudit-cli.exe --scan E:\Backup --dup-mode series --dup-policy 7d,4w,12m,2y --dup-html D:\Reports\backups.html --mail alert</code></pre>' + #10 +
+    '<table><tr><th><code class="s">--dup-mode</code></th><th>Finds</th><th>Reads content</th></tr><tr><td><code class="s">content</code> (default)</td><td>byte-identical files</td><td>yes (xxHash64)</td><' +
+    '/tr><tr><td><code class="s">name</code></td><td>same file name in <b>different folders</b>; flags same / different size</td><td>no</td></tr><tr><td><code class="s">similar</code></td><td>similar names' +
+    ' after removing accents, case, separators, copy suffixes (<code class="s">Copy</code>, <code class="s">(1)</code>, <code class="s">final</code>, <code class="s">_v2</code>…) – same extension</td><' +
+    'td>no</td></tr><tr><td><code class="s">series</code></td><td>same base name, different <b>timestamp</b> (<code class="s">2026-12-01</code>, <code class="s">20261201</code>, <code class="s">01-12-2026_' +
+    '2300</code>…) or <b>version number</b> (<code class="s">_v2</code>, <code class="s">(3)</code>, <code class="s">.001</code>, <code class="s">.bak</code>)</td><td>no</td></tr></table>' + #10 +
+    '<ul><li><code class="s">--dup-sim &lt;50–100&gt;</code> (default 85) – name similarity for <code class="s">similar</code>.</li><li><code class="s">--dup-policy</code> – retention policy for <cod' +
+    'e class="s">series</code>: <code class="s">keep:N</code> (N newest) · <code class="s">age:&lt;days&gt;,&lt;minimum&gt;</code> · GFS <code class="s">7d,4w,12m,2y</code> (newest copy per day / week / ' +
+    'month / year). Copies <b>outside the policy</b> can be cleaned up; the space they use is reported.</li><li><b>Backup health</b> (<code class="s">series</code>): newest copy too old for the usual inter' +
+    'val (the backup job may have stopped), missing backups, unusually small copies (&lt; 50% of usual – may be corrupt) → exit code <b>3</b>; with <code class="s">--mail</code> a <i>Backup health</i> ' +
+    'alert is sent.</li><li><code class="s">--dup-across-dirs</code> – merge same-named series across folders (default: one series per folder).</li><li><code>--dup-sort waste|name|size|date|count|path</c' +
+    'ode> – group order in reports.</li><li>Name-based modes have no minimum size by default (<code class="s">--dup-min</code> still applies if given). Groups marked <i>Not a duplicate</i> in the GUI (<c' +
+    'ode class="s">dup-ignore.txt</code>) are skipped on the command line too.</li><li>Scheduled runs: <b>Settings › Schedules &amp; tasks › New schedule › Check backup series</b>.</li></ul>' + #10 +
     '<h2 id="m5">5. Security &amp; compliance (read-only)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --sec-html D:\Reports\security.html --sec-csv D:\Reports\security.csv' + #10 +
     'tFolderAudit-cli.exe --scan D:\Data --sec-html D:\Reports\security.html --sec-deep' + #10 +
@@ -924,7 +989,7 @@ const
     'TR	0	done' + #10 +
     'TR	1	error (unreadable folder, email failed, some files failed to copy…)' + #10 +
     'TR	2	wrong options / missing configuration / feature locked' + #10 +
-    'TR	3	compare / manifest check: **differences found**' + #10 +
+    'TR	3	compare / manifest check: **differences found** · backup series (`--dup-mode series`): **series need attention**' + #10 +
     'TR	10	`--check-update`: a new version is available' + #10 +
     '/T' + #10 +
     'P	PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.' + #10 +
@@ -982,6 +1047,29 @@ const
     '/C' + #10 +
     'P	`--dup-min <size>` (default 500KB) · `--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other` · `--dup-keep oldest|newest|shortest|<preferred folder>` (suggested copy to ' +
     'keep) · `--no-dup-cache`.' + #10 +
+    'H3		Modes – same name, similar names, backup series (PRO)' + #10 +
+    'C	rem same file name in different folders (ignoring case and Vietnamese accents)' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --dup-mode name --dup-html D:\Reports\same-name.html' + #10 +
+    'C	rem similar names: "Report Q3 (1).docx", "report_q3 - Copy.docx", "Report Q3 final.docx"…' + #10 +
+    'C	tFolderAudit-cli.exe --scan D:\Data --dup-mode similar --dup-sim 80 --dup-csv D:\Reports\similar.csv' + #10 +
+    'C	rem backup series: keep a GFS set per series, report copies outside the policy + backup health' + #10 +
+    'C	tFolderAudit-cli.exe --scan E:\Backup --dup-mode series --dup-policy 7d,4w,12m,2y --dup-html D:\Reports\backups.html --mail alert' + #10 +
+    '/C' + #10 +
+    'TR	`--dup-mode`	Finds	Reads content' + #10 +
+    'TR	`content` (default)	byte-identical files	yes (xxHash64)' + #10 +
+    'TR	`name`	same file name in **different folders**; flags same / different size	no' + #10 +
+    'TR	`similar`	similar names after removing accents, case, separators, copy suffixes (`Copy`, `(1)`, `final`, `_v2`…) – same extension	no' + #10 +
+    'TR	`series`	same base name, different **timestamp** (`2026-12-01`, `20261201`, `01-12-2026_2300`…) or **version number** (`_v2`, `(3)`, `.001`, `.bak`)	no' + #10 +
+    '/T' + #10 +
+    'LI	`--dup-sim <50–100>` (default 85) – name similarity for `similar`.' + #10 +
+    'LI	`--dup-policy` – retention policy for `series`: `keep:N` (N newest) · `age:<days>,<minimum>` · GFS `7d,4w,12m,2y` (newest copy per day / week / month / year). Copies **outside the policy** can ' +
+    'be cleaned up; the space they use is reported.' + #10 +
+    'LI	**Backup health** (`series`): newest copy too old for the usual interval (the backup job may have stopped), missing backups, unusually small copies (< 50% of usual – may be corrupt) → exit code' +
+    ' **3**; with `--mail` a *Backup health* alert is sent.' + #10 +
+    'LI	`--dup-across-dirs` – merge same-named series across folders (default: one series per folder).' + #10 +
+    'LI	`--dup-sort waste|name|size|date|count|path` – group order in reports.' + #10 +
+    'LI	Name-based modes have no minimum size by default (`--dup-min` still applies if given). Groups marked *Not a duplicate* in the GUI (`dup-ignore.txt`) are skipped on the command line too.' + #10 +
+    'LI	Scheduled runs: **Settings › Schedules & tasks › New schedule › Check backup series**.' + #10 +
     'H2	m5	5. Security & compliance (read-only)' + #10 +
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --sec-html D:\Reports\security.html --sec-csv D:\Reports\security.csv' + #10 +
     'C	tFolderAudit-cli.exe --scan D:\Data --sec-html D:\Reports\security.html --sec-deep' + #10 +

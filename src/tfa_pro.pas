@@ -19,7 +19,8 @@ type
     pfOrgWatch,       // sắp xếp theo quy tắc: theo dõi thư mục
     pfOrgSchedule,    // sắp xếp theo quy tắc: theo lịch
     pfCmpContent,     // so sánh thư mục theo nội dung (SHA-256)
-    pfCmpAcl          // so sánh quyền NTFS giữa hai thư mục
+    pfCmpAcl,         // so sánh quyền NTFS giữa hai thư mục
+    pfDupName         // tìm trùng theo tên: trùng tên, tên gần giống, chuỗi bản sao lưu (giữ lại theo chính sách, sức khoẻ sao lưu)
   );
 
 { Được dùng tính năng F không (đã kích hoạt, hoặc còn dùng thử). }
@@ -81,6 +82,7 @@ begin
     pfOrgSchedule: Result := _('Sắp xếp theo lịch');
     pfCmpContent: Result := _('So sánh theo nội dung (SHA-256)');
     pfCmpAcl: Result := _('So sánh quyền NTFS');
+    pfDupName: Result := _('Tìm trùng theo tên & chuỗi bản sao lưu');
   else
     Result := '';
   end;

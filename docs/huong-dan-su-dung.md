@@ -107,6 +107,16 @@ Tìm file **trùng nội dung** (giống từng byte, không xét tên hay ngày
   Thùng rác · thay bằng hard link · xoá vĩnh viễn. Mỗi bậc có cảnh báo, phải tích xác nhận; bậc nặng phải gõ số file.
   Ngay trước khi xử lý, file được băm lại – file đã đổi / đang khoá bị bỏ qua. Nhật ký ở `dup-log\`.
 
+**Kiểu tìm** (PRO – không đọc nội dung, chỉ dùng tên, cỡ, ngày từ lần quét nên rất nhanh):
+
+- **Trùng tên** – cùng tên file ở các thư mục khác nhau (không phân biệt hoa thường, dấu tiếng Việt); ghi rõ *cùng cỡ* (nhiều khả năng trùng) hay *khác cỡ*.
+- **Tên gần giống** – bỏ dấu, ký tự ngăn cách và đuôi kiểu bản sao (`Copy`, `(1)`, `final`, `_v2`…) rồi so độ giống tên trong cùng đuôi file; chọn mức **Giống ≥** (mặc định 85%).
+- **Chuỗi bản sao lưu / phiên bản** – cùng gốc tên, khác mốc thời gian (`ketoan_2026-12-01.bak`, `site_20261201_2300.zip`, `01-12-2026`…) hoặc số phiên bản (`_v2`, `(3)`, `.001`, `.bak`).
+  Mốc lấy từ tên, không có thì ngày sửa. **Chính sách giữ**: N bản mới nhất · bản trong N ngày (tối thiểu M) · GFS (bản mới nhất mỗi ngày / tuần / tháng / năm) – gõ được chính sách riêng, đổi lúc nào cũng được không cần tìm lại; bản **ngoài chính sách** là bản có thể dọn. **Sức khoẻ sao lưu** cảnh báo bản mới nhất quá cũ, thiếu lần sao lưu, bản nhỏ bất thường. Mặc định mỗi thư mục một chuỗi – bật *Gộp chuỗi ở nhiều thư mục* để gộp.
+- **Sắp xếp** nhóm: lãng phí nhiều nhất · tên · cỡ file · mới nhất · nhiều bản nhất · đường dẫn. Chuột phải › **Không phải trùng** để ẩn nhóm (lần sau không hiện – `dup-ignore.txt`).
+- Nhóm theo tên không chắc trùng nội dung → chỉ cho **Cách ly** / **Thùng rác**; ngay trước khi xử lý kiểm lại cỡ & ngày sửa.
+- Chạy định kỳ: **Cài đặt › Lịch & tác vụ › Lịch mới › Kiểm tra chuỗi sao lưu** (báo cáo + email cảnh báo *Sức khoẻ sao lưu*).
+
 ## Phân quyền {#perm}
 
 ![Ma trận phân quyền](perm)

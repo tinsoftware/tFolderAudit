@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -564,6 +564,13 @@ begin
   Say(_('  --dup-types <ds>    loại file: video;image;audio;doc;email;archive;db;software;code;temp;font;other'));
   Say(_('  --dup-keep <x>      bản giữ lại: oldest (mặc định) · newest · shortest · <thư mục ưu tiên>'));
   Say(_('  --no-dup-cache      không dùng bộ nhớ đệm mã băm'));
+  Say(_('  --dup-mode <x>      content (mặc định – giống từng byte) · name (trùng tên, khác thư mục) · similar (tên gần giống)'));
+  Say(_('                      · series (chuỗi bản sao lưu / phiên bản) – name / similar / series là PRO, không đọc nội dung'));
+  Say(_('  --dup-sim <%>       độ giống tên tối thiểu cho similar, 50–100 (mặc định 85)'));
+  Say(_('  --dup-policy <x>    chính sách giữ của series: keep:7 (mặc định) · age:90,3 (trong 90 ngày, tối thiểu 3) · 7d,4w,12m,2y (GFS)'));
+  Say(_('  --dup-across-dirs   series: gộp chuỗi cùng tên ở mọi thư mục (mặc định mỗi thư mục một chuỗi)'));
+  Say(_('  --dup-sort <x>      thứ tự nhóm: waste (mặc định) · name · size · date · count · path'));
+  Say(_('                      series có chuỗi cần chú ý (quá hạn, thiếu bản, bản nhỏ bất thường) → mã thoát 3; --mail gửi cảnh báo'));
   Say('');
   Say(_('Bảo mật & tuân thủ (chỉ đọc – dùng cùng --scan):'));
   Say(_('  --sec-html <file>   báo cáo HTML: dấu hiệu mã độc tống tiền, EFS, CLSID, file ẩn, đường dẫn dài, tên lỗi,'));
@@ -695,6 +702,71 @@ begin
   Result := 0;
 end;
 
+{ Chuỗi sao lưu: cảnh báo sức khoẻ (bản mới nhất quá cũ, thiếu lần, bản nhỏ bất thường) – email theo --mail always|alert }
+procedure BackupMail(R: TDupResult; const Files: array of string);
+var
+  mode: TMailMode;
+  v, scope, subj, txt, err, f: string;
+  a: TAlertArray;
+  g, nNotify: Integer;
+  ac: TAlertCfg;
+  mc: TMailCfg;
+  att: TStringArray;
+  sent: Boolean;
+begin
+  mode := mmNever;
+  if HasFlag('--mail') then
+  begin
+    ArgValue('--mail', v);
+    if Copy(v, 1, 2) = '--' then
+      v := '';
+    if not MailModeFromText(v, mode) then
+      mode := mmAlways;
+  end;
+  a := nil;
+  for g := 0 to High(R.Groups) do
+    if R.Groups[g].Health <> '' then
+      AddAlert(a, akBackup, alWarn, 'backup:' + LowerCase(ExtractFileDir(R.Groups[g].Files[0].Path)) + '|' + LowerCase(R.Groups[g].Key), 1,
+        Format(_('Chuỗi sao lưu %s: %s'), [R.Groups[g].Key, R.Groups[g].Health]), ExtractFileDir(R.Groups[g].Files[0].Path));
+  if not ArgValue('--mail-scope', scope) or (scope = '') then
+    scope := 'backup:' + LowerCase(R.Root);
+  ac := LoadAlertCfg;
+  nNotify := ApplyAlertState(scope, a, ac.RepeatDays, nil);
+  sent := False;
+  if ((mode = mmAlways) or ((mode = mmAlert) and (nNotify > 0))) and ProAllowed(pfEmail) then
+  begin
+    mc := LoadMailCfg;
+    ArgSet('--mail-to', mc.ToList);
+    if MailCfgProblem(mc) = '' then
+    begin
+      subj := IfThen(Length(a) > 0, Format(_('%d chuỗi sao lưu cần chú ý'), [Length(a)]), _('Sao lưu: ổn')) + ' – ' +
+        ExtractFileName(ExcludeTrailingPathDelimiter(R.Root)) + ' (' + FormatDateTime('dd"/"mm"/"yyyy hh:nn', Now) + ')';
+      txt := AppName + ' – ' + R.Root + LineEnding + _('Chính sách giữ: ') + SeriesPolicyText(R.Opt.Series) + LineEnding +
+        Format(_('%d chuỗi · %d bản ngoài chính sách · giải phóng được %s'), [Length(R.Groups), R.ExtraFiles, FmtSize(R.Wasted)]) +
+        LineEnding + LineEnding;
+      if Length(a) > 0 then
+        txt := txt + AlertsText(a) + LineEnding
+      else
+        txt := txt + _('Mọi chuỗi sao lưu đều đều đặn, không có bản bất thường.') + LineEnding + LineEnding;
+      att := nil;
+      for f in Files do
+        if (f <> '') and FileExists(f) then
+        begin
+          SetLength(att, Length(att) + 1);
+          att[High(att)] := f;
+        end;
+      txt := txt + '-- ' + LineEnding + AppName + ' ' + AppVersion + ' · tinsoftware.net';
+      sent := SendMail(mc, subj, txt, '', att, err);
+      if sent then
+        Say(_('Đã gửi email tới ') + mc.ToList)
+      else
+        Say(_('Không gửi được email: ') + err);
+    end;
+  end;
+  CommitAlertState(scope, a, sent);
+  WriteRunInfo(Length(a), nNotify, sent, IfThen(Length(a) > 0, Format(_('%d chuỗi sao lưu cần chú ý'), [Length(a)]), ''));
+end;
+
 { TrungLap: tìm file trùng (chỉ báo cáo – dòng lệnh không xoá / dời file) }
 function RunDupCli(Root: TDirNode; const UnitRows: TUnitRowArray; const OutHtml, OutCsv: string; Sayer: TCliSay): Integer;
 var
@@ -702,9 +774,10 @@ var
   st: TAppSettings;
   v: string;
   r: TDupResult;
-  i: Integer;
+  i, sortBy, nWarn: Integer;
 begin
   Result := 0;
+  opt := Default(TDupOptions);
   st := TAppSettings.Create;
   try
     st.Load;
@@ -713,8 +786,28 @@ begin
     opt.Keep := st.DupKeep;
     opt.PreferDir := st.DupPreferDir;
     opt.UseCache := st.DupCache;
+    opt.Mode := DM_CONTENT;   // dòng lệnh: mặc định trùng nội dung (như trước) – đổi bằng --dup-mode
+    opt.MinSim := st.DupSim;
+    opt.SeriesAcrossDirs := st.DupAcross;
+    opt.Series := DefaultSeriesPolicy;
+    ParseSeriesPolicy(st.DupPolicy, opt.Series);
+    sortBy := st.DupSort;
   finally
     st.Free;
+  end;
+  if ArgValue('--dup-mode', v) then
+  begin
+    opt.Mode := DupModeOfKey(v);
+    if opt.Mode < 0 then
+    begin
+      Say(_('Lỗi: --dup-mode phải là content, name, similar hoặc series'));
+      Exit(2);
+    end;
+  end;
+  if (opt.Mode <> DM_CONTENT) and not ProAllowed(pfDupName) then
+  begin
+    Say(ProLockedMsg(pfDupName));
+    Exit(2);
   end;
   if ArgValue('--dup-min', v) then
   begin
@@ -724,7 +817,9 @@ begin
       Say(_('Lỗi: --dup-min không hợp lệ, VD 500KB, 1MB, 2GB'));
       Exit(2);
     end;
-  end;
+  end
+  else if opt.Mode <> DM_CONTENT then
+    opt.MinSize := 0;   // tìm theo tên: mặc định xét mọi cỡ
   ArgSet('--dup-types', opt.Cats);
   if ArgValue('--dup-keep', v) then
   begin
@@ -737,13 +832,45 @@ begin
       opt.PreferDir := v;
     end;
   end;
+  if ArgValue('--dup-sim', v) then
+    opt.MinSim := EnsureRange(StrToIntDef(v, 85), 50, 100);
+  if ArgValue('--dup-policy', v) and not ParseSeriesPolicy(v, opt.Series) then
+  begin
+    Say(_('Lỗi: --dup-policy không hợp lệ, VD keep:7 · age:90,3 · 7d,4w,12m,2y'));
+    Exit(2);
+  end;
+  if HasFlag('--dup-across-dirs') then
+    opt.SeriesAcrossDirs := True;
+  if ArgValue('--dup-sort', v) then
+    sortBy := Max(0, AnsiIndexText(v, ['waste', 'name', 'size', 'date', 'count', 'path']));
   if HasFlag('--no-dup-cache') then
     opt.UseCache := False;
-  Say(Format(_('Đang tìm file trùng (≥ %s)…'), [FmtSize(opt.MinSize)]));
-  r := DupRun(Root, opt, UnitRows, nil);
+  if opt.Mode = DM_CONTENT then
+    Say(Format(_('Đang tìm file trùng (≥ %s)…'), [FmtSize(opt.MinSize)]))
+  else
+    Say(Format(_('Đang tìm: %s…'), [DupModeName(opt.Mode)]));
+  r := DupRunAny(Root, opt, UnitRows, nil);
   try
-    Say(Format(_('Trùng lặp: %s nhóm · %s bản thừa · lãng phí %s · đọc %s · %s'), [FmtInt(Length(r.Groups)),
-      FmtInt(r.ExtraFiles), FmtSize(r.Wasted), FmtSize(r.BytesRead), FmtDuration(r.ElapsedMs)]));
+    r.SortGroups(sortBy);
+    if opt.Mode = DM_SERIES then
+    begin
+      nWarn := 0;
+      for i := 0 to High(r.Groups) do
+        if r.Groups[i].Health <> '' then
+          Inc(nWarn);
+      Say(Format(_('Chuỗi sao lưu: %s chuỗi · %s bản ngoài chính sách (%s) · giải phóng được %s · %s chuỗi cần chú ý'),
+        [FmtInt(Length(r.Groups)), FmtInt(r.ExtraFiles), SeriesPolicyText(opt.Series), FmtSize(r.Wasted), FmtInt(nWarn)]));
+      for i := 0 to High(r.Groups) do
+        if r.Groups[i].Health <> '' then
+          Say('  ! ' + r.Groups[i].Key + ' – ' + r.Groups[i].Health);
+      if nWarn > 0 then
+        Result := 3;   // giống kiểm tra danh mục: có chuỗi cần chú ý
+    end
+    else
+      Say(Format(_('Trùng lặp: %s nhóm · %s bản thừa · lãng phí %s · đọc %s · %s'), [FmtInt(Length(r.Groups)),
+        FmtInt(r.ExtraFiles), FmtSize(r.Wasted), FmtSize(r.BytesRead), FmtDuration(r.ElapsedMs)]));
+    if r.Ignored > 0 then
+      Say(Format(_('  %d nhóm đã đánh dấu "Không phải trùng" – không tính'), [r.Ignored]));
     if OutHtml <> '' then
     begin
       ForceDirectories(ExtractFileDir(ExpandFileName(OutHtml)));
@@ -759,6 +886,8 @@ begin
     i := r.ReadErrors;
     if i > 0 then
       Say(Format(_('  %d file không đọc được (đang khoá / không có quyền)'), [i]));
+    if opt.Mode = DM_SERIES then
+      BackupMail(r, [OutHtml, OutCsv]);
   finally
     r.Free;
   end;
@@ -1640,7 +1769,7 @@ begin
     try
       RunJobProcess(j, ParamStr(0), @sayer.Line, run);
       // kiểm tra SHA-256 trả mã 3 khi có file khác danh mục – là cảnh báo (đã báo theo email), không phải lịch lỗi
-      if (j.Kind = jkVerify) and (run.Code = 3) then
+      if (j.Kind in [jkVerify, jkBackup]) and (run.Code = 3) then
         run.Code := 0;
       if (run.Code <> 0) and (run.Note = '') then
         run.Note := Trim(TailOf(IncludeTrailingPathDelimiter(run.Dir) + 'run.log', 1));
@@ -1691,6 +1820,7 @@ end;
 
 function RunCli: Integer;
 var
+  dupCode: Integer;
   path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt, findQ, findCsv: string;
   tto: TTreeTxtOptions;
   tsl: TStringList;
@@ -2454,8 +2584,16 @@ begin
             if dupCsv <> '' then
               dupCsv := ExpandOutName(dupCsv, path);
             if (dupHtml <> '') or (dupCsv <> '') then
-              if RunDupCli(root, unitRows, dupHtml, dupCsv, sayer) <> 0 then
+            begin
+              dupCode := RunDupCli(root, unitRows, dupHtml, dupCsv, sayer);
+              if dupCode = 3 then
+              begin
+                if Result = 0 then
+                  Result := 3;   // chuỗi sao lưu cần chú ý (đã báo) – như kiểm tra SHA-256
+              end
+              else if dupCode <> 0 then
                 Result := 2;
+            end;
             if secHtml <> '' then
               secHtml := ExpandOutName(secHtml, path);
             if secCsv <> '' then

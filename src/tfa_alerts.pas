@@ -34,7 +34,7 @@ type
     NotifyLate: Boolean;   // báo khi lịch khác không chạy quá 2 chu kỳ
   end;
 
-  TAlertKind = (akDisk, akFull, akGrow, akQuota, akRansom, akPerm, akVerify, akJob);
+  TAlertKind = (akDisk, akFull, akGrow, akQuota, akRansom, akPerm, akVerify, akJob, akBackup);
   { trạng thái so với lần báo trước (chống gửi lặp) }
   TAlertStatus = (asNew, asWorse, asRepeat, asOngoing);
   TAlertLevel = (alCritical, alWarn);
@@ -221,6 +221,7 @@ begin
     akRansom: Result := _('Dấu hiệu mã độc tống tiền');
     akPerm: Result := _('Phân quyền');
     akVerify: Result := _('Kiểm tra SHA-256');
+    akBackup: Result := _('Sức khoẻ sao lưu');
     akJob: Result := _('Lịch & tác vụ');
   else
     Result := '';

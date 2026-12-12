@@ -9,7 +9,7 @@ interface
 
 uses
   Classes, SysUtils, Controls, ExtCtrls, StdCtrls, ComCtrls, Graphics, Dialogs, Forms, Types, Menus, LCLType, Clipbrd,
-  laz.VirtualTrees, tfa_model, tfa_report, tfa_profiles, tfa_ui, tfa_dup;
+  laz.VirtualTrees, tfa_model, tfa_report, tfa_profiles, tfa_ui, tfa_dup, tfa_dupname;
 
 type
   TGetDirRootFunc = function: TDirNode of object;
@@ -46,7 +46,8 @@ type
     FActCancel: Boolean;
     FActing: Boolean;
     Bar1, InfoBar, Note, Side: TPanel;
-    CbMin, CbCat, CbKeep: TComboBox;
+    CbMin, CbCat, CbKeep, CbMode, CbSim, CbPolicy, CbSort: TComboBox;
+    ChkAcross: TCheckBox;
     EdPrefer: TEdit;
     BtnPrefer, BtnRun, BtnStop, BtnExport, BtnAct: TTfaButton;
     LblInfo: TLabel;
@@ -65,6 +66,13 @@ type
     procedure TimerTick(Sender: TObject);
     procedure OptChange(Sender: TObject);
     procedure KeepChange(Sender: TObject);
+    procedure ModeChange(Sender: TObject);
+    procedure PolicyChange(Sender: TObject);
+    procedure SortChange(Sender: TObject);
+    procedure MiIgnore(Sender: TObject);
+    function CurMode: Integer;
+    function CurPolicy: TSeriesPolicy;
+    procedure ModeVisibility;
     procedure PreferClick(Sender: TObject);
     procedure ExportBtnClick(Sender: TObject);
     procedure ExportHtmlClick(Sender: TObject);
@@ -120,10 +128,13 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_dupreport, tfa_dupact, tfa_dupwarn, tfa_brand;
+  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_dupreport, tfa_dupact, tfa_dupwarn, tfa_brand, tfa_pro, tfa_proform;
 
 const
-  MIN_SIZES: array[0..5] of string = ('100 KB', '500 KB', '1 MB', '10 MB', '100 MB', '1 GB');
+  MIN_SIZES: array[0..6] of string = ('0 B', '100 KB', '500 KB', '1 MB', '10 MB', '100 MB', '1 GB');
+  // chính sách giữ chuỗi sao lưu có sẵn (ô xổ xuống) – gõ được chính sách khác: keep:N · age:N,M · 7d,4w,12m,2y
+  POLICIES: array[0..7] of string = ('keep:3', 'keep:7', 'keep:14', 'keep:30', 'age:30,3', 'age:90,3', '7d,4w,12m,2y', '14d,8w,24m,5y');
+  SIMS: array[0..6] of Integer = (100, 95, 90, 85, 80, 75, 70);
 
 { ---------- luồng ---------- }
 
@@ -138,7 +149,11 @@ end;
 procedure TDupThread.Execute;
 begin
   try
-    DupFind(Cands, R, @Cancel, @Prog);
+    if R.Opt.Mode = DM_CONTENT then
+      DupFind(Cands, R, @Cancel, @Prog)
+    else
+      DupFindByName(Cands, R, @Cancel);
+    R.Ignored := DupApplyIgnore(R);
   except
     on E: Exception do
       R.Partial := True;
@@ -304,7 +319,7 @@ begin
   Bar1 := TPanel.Create(Self);
   Bar1.Parent := Self;
   Bar1.Align := alTop;
-  Bar1.Height := S(44);
+  Bar1.Height := S(80);
   Bar1.BevelOuter := bvNone;
   Bar1.Color := clWhite;
   Bar1.OnResize := @LayoutBar;
@@ -354,8 +369,80 @@ begin
   BtnPrefer.IconOnly := True;
   BtnPrefer.Width := S(30);
   BtnPrefer.Hint := _('Chọn thư mục ưu tiên giữ (VD thư mục lưu trữ chính thức)');
+  // kiểu tìm (theo tên = PRO)
+  l := MkLbl(Bar1, _('Kiểu tìm'));
+  l.Tag := 4;
+  CbMode := TComboBox.Create(Self);
+  CbMode.Parent := Bar1;
+  CbMode.Style := csDropDownList;
+  for i := DM_CONTENT to DM_SERIES do
+    CbMode.Items.Add(DupModeName(i) + IfThen(i > DM_CONTENT, '  · PRO'));
+  CbMode.ItemIndex := EnsureRange(FSettings.DupMode, DM_CONTENT, DM_SERIES);
+  CbMode.Hint := _('Trùng nội dung: giống từng byte (đọc file).') + LineEnding +
+    _('Trùng tên / Tên gần giống / Chuỗi bản sao lưu: chỉ dùng tên, cỡ, ngày từ lần quét – không đọc nội dung, rất nhanh (PRO).');
+  CbMode.ShowHint := True;
+  CbMode.OnChange := @ModeChange;
+  l := MkLbl(Bar1, _('Giống ≥'));
+  l.Tag := 5;
+  CbSim := TComboBox.Create(Self);
+  CbSim.Parent := Bar1;
+  CbSim.Style := csDropDownList;
+  for i := 0 to High(SIMS) do
+    CbSim.Items.Add(IntToStr(SIMS[i]) + '%');
+  CbSim.ItemIndex := 3;
+  for i := 0 to High(SIMS) do
+    if SIMS[i] = FSettings.DupSim then
+      CbSim.ItemIndex := i;
+  CbSim.Hint := _('Độ giống tên tối thiểu (đã bỏ dấu, hoa thường, ký tự ngăn cách, "Copy", "(1)", "final"…). 100% = chỉ các tên giống hệt sau khi chuẩn hoá.');
+  CbSim.ShowHint := True;
+  CbSim.OnChange := @OptChange;
+  l := MkLbl(Bar1, _('Giữ lại'));
+  l.Tag := 6;
+  CbPolicy := TComboBox.Create(Self);
+  CbPolicy.Parent := Bar1;
+  CbPolicy.Style := csDropDown;
+  CbPolicy.Items.Add(_('3 bản mới nhất'));
+  CbPolicy.Items.Add(_('7 bản mới nhất'));
+  CbPolicy.Items.Add(_('14 bản mới nhất'));
+  CbPolicy.Items.Add(_('30 bản mới nhất'));
+  CbPolicy.Items.Add(_('Bản trong 30 ngày (tối thiểu 3)'));
+  CbPolicy.Items.Add(_('Bản trong 90 ngày (tối thiểu 3)'));
+  CbPolicy.Items.Add(_('GFS: 7 ngày · 4 tuần · 12 tháng · 2 năm'));
+  CbPolicy.Items.Add(_('GFS: 14 ngày · 8 tuần · 24 tháng · 5 năm'));
+  CbPolicy.ItemIndex := -1;
+  for i := 0 to High(POLICIES) do
+    if SameText(FSettings.DupPolicy, POLICIES[i]) then
+      CbPolicy.ItemIndex := i;
+  if CbPolicy.ItemIndex < 0 then
+    CbPolicy.Text := FSettings.DupPolicy;
+  CbPolicy.Hint := _('Chính sách giữ lại mỗi chuỗi sao lưu – bản ngoài chính sách là bản có thể dọn.') + LineEnding +
+    _('Gõ được chính sách khác: keep:10 (10 bản mới nhất) · age:60,5 (bản trong 60 ngày, tối thiểu 5) · 7d,4w,12m,2y (GFS).') + LineEnding +
+    _('Đổi bất cứ lúc nào – không cần tìm lại. Chuột phải một file › Giữ thêm / Bỏ giữ bản này.');
+  CbPolicy.ShowHint := True;
+  CbPolicy.OnChange := @PolicyChange;
+  ChkAcross := TCheckBox.Create(Self);
+  ChkAcross.Parent := Bar1;
+  ChkAcross.Caption := _('Gộp chuỗi ở nhiều thư mục');
+  ChkAcross.Checked := FSettings.DupAcross;
+  ChkAcross.Hint := _('Mặc định mỗi thư mục là một chuỗi riêng (VD D:\Backup\SQL và D:\Backup\Web). Bật để gộp cùng tên ở mọi nơi.');
+  ChkAcross.ShowHint := True;
+  ChkAcross.OnChange := @OptChange;
+  l := MkLbl(Bar1, _('Sắp xếp'));
+  l.Tag := 7;
+  CbSort := TComboBox.Create(Self);
+  CbSort.Parent := Bar1;
+  CbSort.Style := csDropDownList;
+  CbSort.Items.Add(_('Lãng phí nhiều nhất'));
+  CbSort.Items.Add(_('Tên A → Z'));
+  CbSort.Items.Add(_('Cỡ file lớn nhất'));
+  CbSort.Items.Add(_('Mới nhất'));
+  CbSort.Items.Add(_('Nhiều bản nhất'));
+  CbSort.Items.Add(_('Đường dẫn'));
+  CbSort.ItemIndex := EnsureRange(FSettings.DupSort, DSORT_WASTE, DSORT_PATH);
+  CbSort.OnChange := @SortChange;
+
   BtnRun := MkBtn(Bar1, bkPrimary, _('Tìm trùng'), 'scan-search', @RunClick);
-  BtnRun.Hint := _('Tìm file trùng nội dung trong kết quả quét hiện tại (chỉ đọc file)');
+  BtnRun.Hint := _('Tìm theo kiểu đã chọn trong kết quả quét hiện tại (chỉ đọc)');
   BtnStop := MkBtn(Bar1, bkLight, _('Dừng'), 'square', @StopClick);
   BtnExport := MkBtn(Bar1, bkLight, _('Xuất báo cáo'), 'file-down', @ExportBtnClick);
   BtnAct := MkBtn(Bar1, bkWarn, _('Xử lý…'), 'triangle-alert', @ActBtnClick);
@@ -490,6 +577,7 @@ begin
   PopTree.Images := MakeImageList(Self, S(16));
   PopTree.OnPopup := @PopTreePopup;
   NewMi(PopTree, _('Giữ lại bản này (các bản khác là bản thừa)'), 'shield-check', 0, @MiKeep);
+  NewMi(PopTree, _('Không phải trùng – ẩn nhóm này (lần sau không hiện)'), 'eye-off', 0, @MiIgnore);
   PopTree.Items.AddSeparator;
   NewMi(PopTree, _('Chọn mọi bản thừa để xử lý'), 'list-checks', 0, @MiMarkAll);
   NewMi(PopTree, _('Bỏ chọn tất cả'), 'square', 0, @MiUnmarkAll);
@@ -505,18 +593,12 @@ begin
   Timer.Enabled := False;
   Timer.OnTimer := @TimerTick;
   KeepChange(nil);
+  ModeVisibility;
 end;
 
 procedure TDupPanel.LayoutBar(Sender: TObject);
 var
-  x, y, h, i: Integer;
-  c: TControl;
-
-  procedure Place(C: TControl; W: Integer);
-  begin
-    C.SetBounds(x, y, W, h);
-    x := x + W + S(8);
-  end;
+  x, y, h, row2, bx: Integer;
 
   function LblTag(T: Integer): TControl;
   var
@@ -528,44 +610,62 @@ var
         Exit(Bar1.Controls[k]);
   end;
 
+  { nhãn (theo Tag) + ô – bỏ qua khi ô đang ẩn }
+  procedure Pair(T: Integer; C: TControl; W: Integer);
+  var
+    l: TControl;
+  begin
+    l := LblTag(T);
+    if l <> nil then
+      l.Visible := C.Visible;
+    if not C.Visible then
+      Exit;
+    if l <> nil then
+    begin
+      l.SetBounds(x, y + S(5), TLabel(l).Canvas.TextWidth(TLabel(l).Caption) + S(4), S(20));
+      x := x + l.Width + S(4);
+    end;
+    C.SetBounds(x, y, W, h);
+    x := x + W + S(14);
+  end;
+
+  procedure Ctl(C: TControl; W: Integer);
+  begin
+    if not C.Visible then
+      Exit;
+    C.SetBounds(x, y, W, h);
+    x := x + W + S(8);
+  end;
+
 begin
   if not Bar1.HandleAllocated then
     Exit;   // chưa gắn vào cửa sổ – bố cục khi hiện
   h := S(28);
-  y := (Bar1.Height - h) div 2;
+  // hàng 1: kiểu tìm + điều kiện · nút bên phải
+  y := S(8);
   x := S(10);
-  for i := 1 to 3 do
-  begin
-    c := LblTag(i);
-    if c = nil then
-      Continue;
-    c.SetBounds(x, y + S(5), TLabel(c).Canvas.TextWidth(TLabel(c).Caption) + S(4), S(20));
-    x := x + c.Width + S(4);
-    case i of
-      1: Place(CbMin, S(90));
-      2: Place(CbCat, S(150));
-      3:
-        begin
-          Place(CbKeep, S(190));
-          if EdPrefer.Visible then
-          begin
-            Place(EdPrefer, S(160));
-            Place(BtnPrefer, S(30));
-          end;
-        end;
-    end;
-    x := x + S(6);
-  end;
-  // nút bên phải
-  x := Bar1.Width - S(10);
-  x := x - BtnAct.Width;
-  BtnAct.SetBounds(x, y - S(1), BtnAct.Width, S(30));
-  x := x - S(8) - BtnExport.Width;
-  BtnExport.SetBounds(x, y - S(1), BtnExport.Width, S(30));
-  x := x - S(8);
-  i := Max(S(10), x - BtnRun.Width - BtnStop.Width - S(8));
-  BtnRun.SetBounds(i, y - S(1), BtnRun.Width, S(30));
-  BtnStop.SetBounds(i + BtnRun.Width + S(8), y - S(1), BtnStop.Width, S(30));
+  Pair(4, CbMode, S(250));
+  Pair(5, CbSim, S(70));
+  Pair(1, CbMin, S(90));
+  Pair(2, CbCat, S(150));
+  bx := Bar1.Width - S(10) - BtnAct.Width;
+  BtnAct.SetBounds(bx, y - S(1), BtnAct.Width, S(30));
+  bx := bx - S(8) - BtnExport.Width;
+  BtnExport.SetBounds(bx, y - S(1), BtnExport.Width, S(30));
+  bx := Max(x, bx - S(8) - BtnRun.Width - BtnStop.Width - S(8));
+  BtnRun.SetBounds(bx, y - S(1), BtnRun.Width, S(30));
+  BtnStop.SetBounds(bx + BtnRun.Width + S(8), y - S(1), BtnStop.Width, S(30));
+  // hàng 2: giữ lại (quy tắc / chính sách) · sắp xếp
+  row2 := y + h + S(8);
+  y := row2;
+  x := S(10);
+  Pair(3, CbKeep, S(190));
+  Ctl(EdPrefer, S(160));
+  Ctl(BtnPrefer, S(30));
+  Pair(6, CbPolicy, S(260));
+  if ChkAcross.Visible then
+    Ctl(ChkAcross, Bar1.Canvas.TextWidth(ChkAcross.Caption) + S(30));
+  Pair(7, CbSort, S(170));
 end;
 
 procedure TDupPanel.LayoutInfo(Sender: TObject);
@@ -588,6 +688,106 @@ begin
   Result.Keep := Max(0, CbKeep.ItemIndex);
   Result.PreferDir := Trim(EdPrefer.Text);
   Result.UseCache := FSettings.DupCache;
+  Result.Mode := CurMode;
+  Result.MinSim := SIMS[Max(0, CbSim.ItemIndex)];
+  Result.Series := CurPolicy;
+  Result.SeriesAcrossDirs := ChkAcross.Checked;
+end;
+
+function TDupPanel.CurMode: Integer;
+begin
+  Result := EnsureRange(CbMode.ItemIndex, DM_CONTENT, DM_SERIES);
+end;
+
+function TDupPanel.CurPolicy: TSeriesPolicy;
+var
+  t: string;
+begin
+  Result := DefaultSeriesPolicy;
+  if (CbPolicy.ItemIndex >= 0) and (CbPolicy.ItemIndex <= High(POLICIES)) and (CbPolicy.Text = CbPolicy.Items[CbPolicy.ItemIndex]) then
+    t := POLICIES[CbPolicy.ItemIndex]
+  else
+    t := Trim(CbPolicy.Text);
+  if not ParseSeriesPolicy(t, Result) then
+    Result := DefaultSeriesPolicy;
+end;
+
+procedure TDupPanel.ModeVisibility;
+var
+  m: Integer;
+begin
+  m := CurMode;
+  CbSim.Visible := m = DM_SIMILAR;
+  CbPolicy.Visible := m = DM_SERIES;
+  ChkAcross.Visible := m = DM_SERIES;
+  CbKeep.Visible := m <> DM_SERIES;
+  EdPrefer.Visible := CbKeep.Visible and (CbKeep.ItemIndex = KEEP_PREFER);
+  BtnPrefer.Visible := EdPrefer.Visible;
+  LayoutBar(nil);
+  UpdateInfo;
+end;
+
+procedure TDupPanel.ModeChange(Sender: TObject);
+begin
+  if (CurMode <> DM_CONTENT) and not ProAllowed(pfDupName) then
+  begin
+    CbMode.ItemIndex := DM_CONTENT;
+    ProLockedDlg(pfDupName);
+  end;
+  // tìm theo tên: mặc định xét mọi cỡ (500 KB là mặc định của trùng nội dung)
+  if (CurMode <> DM_CONTENT) and (ParseSizeText(CbMin.Text, 0) = 500 * 1024) then
+    CbMin.Text := '0 B'
+  else if (CurMode = DM_CONTENT) and (ParseSizeText(CbMin.Text, 0) = 0) then
+    CbMin.Text := '500 KB';
+  FSettings.DupMode := CurMode;
+  OptChange(nil);
+  ModeVisibility;
+end;
+
+procedure TDupPanel.PolicyChange(Sender: TObject);
+var
+  i: Integer;
+begin
+  i := CbPolicy.ItemIndex;
+  if (i >= 0) and (i <= High(POLICIES)) and (CbPolicy.Text = CbPolicy.Items[i]) then
+    FSettings.DupPolicy := POLICIES[i]
+  else
+    FSettings.DupPolicy := Trim(CbPolicy.Text);
+  if (FR <> nil) and not Busy and (FR.Opt.Mode = DM_SERIES) then
+  begin
+    FR.Opt.Series := CurPolicy;
+    ApplySeriesPolicy(FR, FR.Opt.Series, Now);
+    ShowResult;
+  end;
+end;
+
+procedure TDupPanel.SortChange(Sender: TObject);
+begin
+  FSettings.DupSort := Max(0, CbSort.ItemIndex);
+  if (FR <> nil) and not Busy then
+  begin
+    FR.SortGroups(FSettings.DupSort);
+    ShowResult;
+  end;
+end;
+
+procedure TDupPanel.MiIgnore(Sender: TObject);
+var
+  d: PDupNode;
+  g, i: Integer;
+begin
+  if (FR = nil) or (Tree.FocusedNode = nil) then
+    Exit;
+  d := Tree.GetNodeData(Tree.FocusedNode);
+  g := d^.G;
+  if (g < 0) or (g > High(FR.Groups)) then
+    Exit;
+  DupIgnoreAdd(DupIgnoreKey(FR.Groups[g]));
+  for i := g to High(FR.Groups) - 1 do
+    FR.Groups[i] := FR.Groups[i + 1];
+  SetLength(FR.Groups, Length(FR.Groups) - 1);
+  Inc(FR.Ignored);
+  ShowResult;
 end;
 
 procedure TDupPanel.OptChange(Sender: TObject);
@@ -597,13 +797,15 @@ begin
   o := ReadOptions;
   FSettings.DupMinSize := o.MinSize;
   FSettings.DupCat := o.Cats;
+  FSettings.DupSim := o.MinSim;
+  FSettings.DupAcross := o.SeriesAcrossDirs;
 end;
 
 procedure TDupPanel.KeepChange(Sender: TObject);
 var
   v: Boolean;
 begin
-  v := CbKeep.ItemIndex = KEEP_PREFER;
+  v := (CbKeep.ItemIndex = KEEP_PREFER) and ((CbMode = nil) or (CurMode <> DM_SERIES));
   if EdPrefer.Visible <> v then
   begin
     EdPrefer.Visible := v;
@@ -665,7 +867,13 @@ begin
     Exit;
   end;
   o := ReadOptions;
+  if (o.Mode <> DM_CONTENT) and not ProAllowed(pfDupName) then
+  begin
+    ProLockedDlg(pfDupName);
+    Exit;
+  end;
   OptChange(nil);
+  FSettings.DupMode := o.Mode;
   FSettings.Save;
   units := nil;
   FreeAndNil(FOld);
@@ -683,7 +891,10 @@ begin
   Prog.Position := 0;
   Prog.Visible := True;
   LayoutInfo(nil);
-  LblInfo.Caption := Format(_('Đang so kích thước %s file…'), [FmtInt(Length(FThread.Cands))]);
+  if o.Mode = DM_CONTENT then
+    LblInfo.Caption := Format(_('Đang so kích thước %s file…'), [FmtInt(Length(FThread.Cands))])
+  else
+    LblInfo.Caption := Format(_('Đang so tên %s file…'), [FmtInt(Length(FThread.Cands))]);
   UpdateButtons;
   Timer.Enabled := True;
   FThread.Start;
@@ -702,6 +913,8 @@ var
 begin
   t := FThread;
   if t = nil then
+    Exit;
+  if t.R.Opt.Mode <> DM_CONTENT then
     Exit;
   case t.Stage of
     2:
@@ -737,6 +950,8 @@ begin
   FreeAndNil(FOld);
   FOld := FThread;
   FThread := nil;
+  if FSettings.DupSort <> DSORT_WASTE then
+    FR.SortGroups(FSettings.DupSort);
   ShowResult;
 end;
 
@@ -801,17 +1016,32 @@ end;
 procedure TDupPanel.UpdateInfo;
 var
   s: string;
-  n: Integer;
+  n, k: Integer;
   b: Int64;
 begin
   if FThread <> nil then
     Exit;
   if FR = nil then
   begin
-    LblInfo.Caption := _('Tìm file TRÙNG NỘI DUNG (giống từng byte, không xét tên) trong kết quả quét: so kích thước → phần đầu/giữa/cuối → toàn bộ (xxHash64). Bấm Tìm trùng.');
+    case CurMode of
+      DM_NAME: LblInfo.Caption := _('Tìm file CÙNG TÊN ở các thư mục khác nhau (không phân biệt hoa thường, dấu tiếng Việt) – không đọc nội dung. Bấm Tìm trùng.');
+      DM_SIMILAR: LblInfo.Caption := _('Tìm file TÊN GẦN GIỐNG: bỏ dấu, ký tự ngăn cách và đuôi kiểu bản sao ("Copy", "(1)", "final", "_v2"…), so độ giống tên – không đọc nội dung. Bấm Tìm trùng.');
+      DM_SERIES: LblInfo.Caption := _('Tìm CHUỖI BẢN SAO LƯU / PHIÊN BẢN (cùng gốc tên, khác ngày / số phiên bản), giữ lại theo chính sách và kiểm tra sức khoẻ sao lưu. Bấm Tìm trùng.');
+    else
+      LblInfo.Caption := _('Tìm file TRÙNG NỘI DUNG (giống từng byte, không xét tên) trong kết quả quét: so kích thước → phần đầu/giữa/cuối → toàn bộ (xxHash64). Bấm Tìm trùng.');
+    end;
     Exit;
   end;
-  if Length(FR.Groups) = 0 then
+  if FR.Opt.Mode = DM_SERIES then
+  begin
+    n := 0;
+    for k := 0 to High(FR.Groups) do
+      if FR.Groups[k].Health <> '' then
+        Inc(n);
+    s := Format(_('%s chuỗi · %s bản ngoài chính sách (%s) · giải phóng được %s · %s chuỗi cần chú ý'),
+      [FmtInt(Length(FR.Groups)), FmtInt(FR.ExtraFiles), SeriesPolicyText(FR.Opt.Series), FmtSize(FR.Wasted), FmtInt(n)]);
+  end
+  else if Length(FR.Groups) = 0 then
     s := Format(_('Không có file trùng · đã xét %s file ≥ %s'), [FmtInt(FR.Considered), FmtSize(FR.Opt.MinSize)])
   else
     s := Format(_('%s nhóm · %s bản thừa · lãng phí %s (%s thư mục) · đã xét %s file ≥ %s'),
@@ -819,6 +1049,8 @@ begin
       FmtPct(IfThen(FR.RootSize > 0, FR.Wasted * 100.0 / Max(1, FR.RootSize), 0)), FmtInt(FR.Considered),
       FmtSize(FR.Opt.MinSize)]);
   s := s + ' · ' + FmtDuration(FR.ElapsedMs);
+  if FR.Ignored > 0 then
+    s := s + ' · ' + Format(_('ẩn %s nhóm "Không phải trùng"'), [FmtInt(FR.Ignored)]);
   if FR.SkipCloud > 0 then
     s := s + ' · ' + Format(_('bỏ qua %s file chỉ trên mây'), [FmtInt(FR.SkipCloud)]);
   if FR.HardLinks > 0 then
@@ -844,6 +1076,7 @@ begin
   BtnAct.Enabled := not Busy;   // vẫn mở được để Hoàn tác cách ly
   CbMin.Enabled := not Busy;
   CbCat.Enabled := not Busy;
+  CbMode.Enabled := not Busy;
 end;
 
 { ---------- cây ---------- }
@@ -924,11 +1157,22 @@ begin
   g := @FR.Groups[d^.G];
   if d^.F < 0 then
     case Column of
-      0: CellText := Format(_('%d bản – %s'), [Length(g^.Files), ExtractFileName(g^.Files[0].Path)]);
-      1: CellText := g^.Cat + IfThen(g^.CrossUnit, ' · ' + _('nhiều nhóm dữ liệu')) +
-           IfThen(g^.Reparse, ' · ' + _('có file reparse'));
-      2: CellText := FmtSize(g^.Size);
-      5: CellText := _('lãng phí ') + FmtSize(FR.GroupWasted(d^.G));
+      0: if g^.Kind = DM_CONTENT then
+           CellText := Format(_('%d bản – %s'), [Length(g^.Files), ExtractFileName(g^.Files[0].Path)])
+         else
+           CellText := Format(_('%d bản – %s'), [Length(g^.Files), g^.Key]);
+      1: CellText := IfThen(g^.Kind <> DM_CONTENT, GroupReason(g^) + ' · ') + g^.Cat +
+           IfThen(g^.CrossUnit, ' · ' + _('nhiều nhóm dữ liệu')) + IfThen(g^.Reparse, ' · ' + _('có file reparse'));
+      2: if g^.Kind = DM_CONTENT then
+           CellText := FmtSize(g^.Size);
+      3: if g^.Kind = DM_SERIES then
+           CellText := _('mới nhất ') + FmtDate(GroupNewest(g^));
+      5: if g^.Health <> '' then
+           CellText := '⚠ ' + g^.Health
+         else if g^.Kind = DM_SERIES then
+           CellText := _('giải phóng được ') + FmtSize(FR.GroupWasted(d^.G))
+         else
+           CellText := _('lãng phí ') + FmtSize(FR.GroupWasted(d^.G));
     end
   else
     with g^.Files[d^.F] do
@@ -936,7 +1180,10 @@ begin
         0: CellText := ExtractFileName(Path);
         1: CellText := RelDir(Path);
         2: CellText := FmtSize(Size);
-        3: CellText := FmtDate(MTime);
+        3: if StampFromName then
+             CellText := FmtDate(Stamp) + _(' (trong tên)')
+           else
+             CellText := FmtDate(MTime);
         4: if (UnitIdx >= 0) and (UnitIdx < Length(FR.Units)) then
              CellText := FR.Units[UnitIdx];
         5: if Keep then
@@ -946,9 +1193,9 @@ begin
            else if Status <> DS_NONE then
              CellText := DupStatusText(Status)
            else if Mark then
-             CellText := _('Bản thừa – sẽ xử lý')
+             CellText := FileRole(g^, g^.Files[d^.F]) + _(' – sẽ xử lý')
            else
-             CellText := _('Bản thừa – không xử lý');
+             CellText := FileRole(g^, g^.Files[d^.F]) + _(' – không xử lý');
       end;
 end;
 
@@ -981,7 +1228,12 @@ begin
   begin
     TargetCanvas.Font.Style := [fsBold];
     if Column = 5 then
-      TargetCanvas.Font.Color := HexToColor('#B45309');
+    begin
+      if FR.Groups[d^.G].Health <> '' then
+        TargetCanvas.Font.Color := ClrDanger
+      else
+        TargetCanvas.Font.Color := HexToColor('#B45309');
+    end;
   end
   else
     with FR.Groups[d^.G].Files[d^.F] do
@@ -1054,7 +1306,11 @@ begin
     with FR.Groups[d^.G].Files[d^.F] do
       HintText := Path + IfThen(Note <> '', LineEnding + Note)
   else
-    HintText := 'xxh64 ' + HashHex(FR.Groups[d^.G].Hash);
+  begin
+    HintText := GroupReason(FR.Groups[d^.G]);
+    if FR.Groups[d^.G].Health <> '' then
+      HintText := HintText + LineEnding + '⚠ ' + FR.Groups[d^.G].Health;
+  end;
 end;
 
 procedure TDupPanel.PopTreePopup(Sender: TObject);
@@ -1069,10 +1325,15 @@ begin
   if (f < 0) and (PopTree.Items.Count > 0) then
   begin
     PopTree.Items[0].Enabled := False;
-    PopTree.Items[5].Enabled := False;
     PopTree.Items[6].Enabled := False;
     PopTree.Items[7].Enabled := False;
+    PopTree.Items[8].Enabled := False;
   end;
+  // chuỗi sao lưu: nhiều bản giữ lại – bấm để giữ thêm / bỏ giữ
+  if (FR <> nil) and (FR.Opt.Mode = DM_SERIES) then
+    PopTree.Items[0].Caption := _('Giữ thêm / bỏ giữ bản này')
+  else
+    PopTree.Items[0].Caption := _('Giữ lại bản này (các bản khác là bản thừa)');
 end;
 
 procedure TDupPanel.MiKeep(Sender: TObject);
@@ -1086,7 +1347,14 @@ begin
   d := Tree.GetNodeData(n);
   if FR.Groups[d^.G].Files[d^.F].Status <> DS_NONE then
     Exit;
-  FR.SetKeep(d^.G, d^.F);
+  if FR.Groups[d^.G].Kind = DM_SERIES then
+    with FR.Groups[d^.G].Files[d^.F] do
+    begin
+      Keep := not Keep;
+      Mark := False;
+    end
+  else
+    FR.SetKeep(d^.G, d^.F);
   // dựng lại nhóm
   n := Tree.NodeParent[n];
   Tree.ReinitChildren(n, True);
@@ -1247,7 +1515,8 @@ begin
   n := DupCountMarked(FR, b);
   for i := 0 to PopAct.Items.Count - 1 do
     if PopAct.Items[i].Tag >= DA_QUAR then
-      PopAct.Items[i].Enabled := n > 0;
+      PopAct.Items[i].Enabled := (n > 0) and ((FR = nil) or (FR.Opt.Mode = DM_CONTENT) or
+        (PopAct.Items[i].Tag in [DA_QUAR, DA_RECYCLE]));
   p := BtnAct.ClientToScreen(Point(0, BtnAct.Height));
   PopAct.PopUp(p.X, p.Y);
 end;

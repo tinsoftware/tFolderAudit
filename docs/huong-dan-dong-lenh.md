@@ -40,7 +40,7 @@ sao lưu (*Backup privilege*) để đọc được cả thư mục bị chặn 
 | 0 | xong |
 | 1 | có lỗi (không đọc được thư mục, gửi email lỗi, có file chép lỗi…) |
 | 2 | sai tham số / thiếu cấu hình / tính năng đang khoá |
-| 3 | so sánh / kiểm tra danh mục: **có khác biệt** |
+| 3 | so sánh / kiểm tra danh mục: **có khác biệt** · chuỗi sao lưu (`--dup-mode series`): **có chuỗi cần chú ý** |
 | 10 | `--check-update`: có bản mới |
 
 PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.
@@ -126,6 +126,35 @@ tFolderAudit-cli.exe --scan "\\fs01\Data" --dup-html D:\BaoCao\trung.html --dup-
 
 `--dup-min <cỡ>` (mặc định 500KB) · `--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other` ·
 `--dup-keep oldest|newest|shortest|<thư mục ưu tiên>` (bản đề xuất giữ lại) · `--no-dup-cache`.
+
+### Kiểu tìm – trùng tên, tên gần giống, chuỗi bản sao lưu (PRO)
+
+```bat
+rem trùng tên ở các thư mục khác nhau (không phân biệt hoa thường, dấu tiếng Việt)
+tFolderAudit-cli.exe --scan D:\Data --dup-mode name --dup-html D:\BaoCao\trung-ten.html
+rem tên gần giống: "Báo cáo Q3 (1).docx", "bao_cao_q3 - Copy.docx", "Bao cao Q3 final.docx"…
+tFolderAudit-cli.exe --scan D:\Data --dup-mode similar --dup-sim 80 --dup-csv D:\BaoCao\gan-giong.csv
+rem chuỗi bản sao lưu: giữ 7 bản mới nhất mỗi chuỗi, báo bản ngoài chính sách + sức khoẻ sao lưu
+tFolderAudit-cli.exe --scan E:\Backup --dup-mode series --dup-policy 7d,4w,12m,2y --dup-html D:\BaoCao\saoluu.html --mail alert
+```
+
+| `--dup-mode` | Tìm gì | Đọc nội dung |
+|---|---|---|
+| `content` (mặc định) | giống từng byte | có (băm xxHash64) |
+| `name` | cùng tên file ở **thư mục khác nhau**; ghi rõ cùng / khác cỡ | không |
+| `similar` | tên gần giống sau khi bỏ dấu, hoa thường, ký tự ngăn cách, đuôi bản sao (`Copy`, `(1)`, `final`, `_v2`…) – cùng đuôi file | không |
+| `series` | cùng gốc tên, khác **mốc thời gian** (`2026-12-01`, `20261201`, `01-12-2026_2300`…) hoặc **số phiên bản** (`_v2`, `(3)`, `.001`, `.bak`) | không |
+
+- `--dup-sim <50–100>` (mặc định 85) – độ giống tên cho `similar`.
+- `--dup-policy` – chính sách giữ của `series`: `keep:N` (N bản mới nhất) · `age:<ngày>,<tối thiểu>` · GFS `7d,4w,12m,2y`
+  (bản mới nhất mỗi ngày / tuần / tháng / năm). Bản **ngoài chính sách** = bản có thể dọn; dung lượng giải phóng được = tổng cỡ.
+- **Sức khoẻ sao lưu** (`series`): bản mới nhất quá cũ so với nhịp thường lệ (lịch sao lưu có thể đã ngừng), thiếu lần sao lưu,
+  bản nhỏ bất thường (< 50% thường lệ – có thể hỏng) → mã thoát **3**, kèm `--mail` thì gửi cảnh báo *Sức khoẻ sao lưu*.
+- `--dup-across-dirs` – gộp chuỗi cùng tên ở mọi thư mục (mặc định mỗi thư mục một chuỗi).
+- `--dup-sort waste|name|size|date|count|path` – thứ tự nhóm trong báo cáo.
+- Kiểu theo tên mặc định không giới hạn cỡ tối thiểu (`--dup-min` vẫn dùng được). Nhóm đánh dấu *Không phải trùng* trong giao diện
+  (`dup-ignore.txt`) được bỏ qua cả ở dòng lệnh.
+- Chạy định kỳ: **Cài đặt › Lịch & tác vụ › Lịch mới › Kiểm tra chuỗi sao lưu**.
 
 ## 5. Bảo mật & tuân thủ (chỉ đọc)
 

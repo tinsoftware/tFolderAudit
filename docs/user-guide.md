@@ -109,6 +109,16 @@ Finds files with **identical content** (byte for byte, regardless of name or dat
   Recycle Bin · replace with a hard link · delete permanently. Every level shows a warning and needs a tick; the heavy ones need you
   to type the number of files. Files are re-hashed right before processing – changed / locked files are skipped. Logs in `dup-log\`.
 
+**Modes** (PRO – no content is read, only name, size and date from the scan, so they are very fast):
+
+- **Same name** – same file name in different folders (ignoring case and Vietnamese accents); flags *same size* (likely duplicates) or *different size*.
+- **Similar names** – removes accents, separators and copy suffixes (`Copy`, `(1)`, `final`, `_v2`…) and compares name similarity within the same extension; set **Similar ≥** (default 85%).
+- **Backup / version series** – same base name, different timestamp (`accounting_2026-12-01.bak`, `site_20261201_2300.zip`, `01-12-2026`…) or version number (`_v2`, `(3)`, `.001`, `.bak`).
+  The timestamp comes from the name, otherwise the modified date. **Retention policy**: N newest · copies from N days (min. M) · GFS (newest per day / week / month / year) – type your own, change it any time without searching again; copies **outside the policy** can be cleaned up. **Backup health** warns about a stale newest copy, missing backups and unusually small copies. Each folder is its own series by default – tick *Merge series across folders* to merge.
+- **Sort** groups: most wasted · name · file size · newest · most copies · path. Right-click › **Not a duplicate** hides a group (it won't show again – `dup-ignore.txt`).
+- Name-based groups may differ in content → only **Quarantine** / **Recycle Bin**; size & modified date are re-checked right before acting.
+- Scheduled runs: **Settings › Schedules & tasks › New schedule › Check backup series** (report + *Backup health* email alert).
+
 ## Permissions {#perm}
 
 ![Permission matrix](perm)

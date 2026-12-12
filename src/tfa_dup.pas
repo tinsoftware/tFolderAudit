@@ -39,7 +39,25 @@ const
   FILE_ATTRIBUTE_RECALL_ON_OPEN_ = $40000;
   FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS_ = $400000;
 
+  // kiểu tìm (tfa_dupname – theo tên, không đọc nội dung)
+  DM_CONTENT = 0;    // trùng nội dung (xxHash64)
+  DM_NAME = 1;       // trùng tên, khác thư mục
+  DM_SIMILAR = 2;    // tên gần giống
+  DM_SERIES = 3;     // chuỗi bản sao lưu / phiên bản
+
+  // chính sách giữ lại chuỗi sao lưu
+  RET_KEEPN = 0;     // N bản mới nhất
+  RET_AGE = 1;       // bản trong N ngày (tối thiểu M bản)
+  RET_GFS = 2;       // ông – cha – con: ngày / tuần / tháng / năm
+
+  // sắp xếp nhóm
+  DSORT_WASTE = 0; DSORT_NAME = 1; DSORT_SIZE = 2; DSORT_DATE = 3; DSORT_COUNT = 4; DSORT_PATH = 5;
+
 type
+  TSeriesPolicy = record
+    Mode, KeepN, AgeDays, MinKeep, Daily, Weekly, Monthly, Yearly: Integer;
+  end;
+
   TDupCatDef = record
     Key: string;     // khoá dòng lệnh / cài đặt
     Cat: string;     // tên loại trong tfa_report (FileCategory, chưa dịch)
@@ -59,6 +77,10 @@ type
     Keep: Integer;
     PreferDir: string;
     UseCache: Boolean;
+    Mode: Integer;            // DM_*
+    MinSim: Integer;          // DM_SIMILAR: % giống tối thiểu (mặc định 85)
+    Series: TSeriesPolicy;    // DM_SERIES
+    SeriesAcrossDirs: Boolean; // gộp chuỗi ở nhiều thư mục (mặc định: mỗi thư mục một chuỗi)
   end;
 
   TDupFile = record
@@ -73,6 +95,9 @@ type
     Mark: Boolean;       // chọn để xử lý (bản thừa)
     Status: Integer;     // DS_*
     Note: string;
+    Stamp: TDateTime;    // DM_SERIES: mốc thời gian (trong tên, không có thì ngày sửa)
+    StampFromName: Boolean;
+    Ver: Int64;          // DM_SERIES: số phiên bản trong tên (-1 = không có)
   end;
   TDupFileArray = array of TDupFile;
 
@@ -83,6 +108,11 @@ type
     Files: TDupFileArray;
     Reparse: Boolean;    // có file reparse (ổ bật Data Deduplication…) – dung lượng thật có thể đã được khử
     CrossUnit: Boolean;  // nằm ở nhiều nhóm dữ liệu
+    Kind: Integer;       // DM_* – nhóm theo tên (Kind > 0) không chắc trùng nội dung
+    Key: string;         // tên chung / tên chuẩn hoá / gốc chuỗi
+    Score: Integer;      // DM_SIMILAR: % giống thấp nhất trong nhóm
+    SameSize: Boolean;   // mọi file cùng cỡ (nhóm theo tên – dấu hiệu trùng thật)
+    Health: string;      // DM_SERIES: cảnh báo sức khoẻ chuỗi ('' = ổn)
   end;
   TDupGroupArray = array of TDupGroup;
 
@@ -108,6 +138,7 @@ type
     Candidates: Int64;           // số file có cùng kích thước với file khác
     BytesRead: Int64;
     SkipCloud, SkipSystem, HardLinks, ReadErrors, CacheHits: Integer;
+    Ignored: Integer;            // nhóm đã đánh dấu "Không phải trùng" – không hiện
     Partial: Boolean;
     ElapsedMs: Int64;
     When: TDateTime;
@@ -118,7 +149,7 @@ type
     function GroupPresent(G: Integer): Integer;
     procedure ApplyKeep(Rule: Integer; const PreferDir: string);
     procedure SetKeep(G, F: Integer);
-    procedure SortGroups;
+    procedure SortGroups(By: Integer = DSORT_WASTE);
     function ByUnit: TDupStatArray;
     function ByCat: TDupStatArray;
   end;
@@ -149,6 +180,15 @@ function DupCatTitle(const Key: string): string;
 function LooksLikeCopy(const Name: string): Boolean;
 function KeepRuleName(Rule: Integer): string;
 function DupStatusText(St: Integer): string;
+function DupModeName(Mode: Integer): string;
+{ lý do vào nhóm (báo cáo, giao diện) }
+function GroupReason(const G: TDupGroup): string;
+{ vai trò của file trong nhóm: Giữ lại / Bản thừa / Ngoài chính sách }
+function FileRole(const G: TDupGroup; const F: TDupFile): string;
+function DupModeKey(Mode: Integer): string;
+function DupModeOfKey(const Key: string): Integer;
+function DefaultSeriesPolicy: TSeriesPolicy;
+function GroupNewest(const G: TDupGroup): TDateTime;
 function ParseSizeText(const S: string; Def: Int64): Int64;
 { băm toàn bộ một file – dùng lại khi kiểm tra trước khi xử lý }
 function HashWholeFile(const Path: string; out H: QWord; out Ident: string; Cancel: PBoolean): Boolean;
@@ -466,6 +506,79 @@ begin
   end;
 end;
 
+function DupModeName(Mode: Integer): string;
+begin
+  case Mode of
+    DM_NAME: Result := _('Trùng tên (khác thư mục)');
+    DM_SIMILAR: Result := _('Tên gần giống');
+    DM_SERIES: Result := _('Chuỗi bản sao lưu / phiên bản');
+  else
+    Result := _('Trùng nội dung (giống từng byte)');
+  end;
+end;
+
+function GroupReason(const G: TDupGroup): string;
+begin
+  case G.Kind of
+    DM_NAME:
+      if G.SameSize then
+        Result := _('Cùng tên · cùng cỡ (nhiều khả năng trùng)')
+      else
+        Result := _('Cùng tên · khác cỡ (nội dung khác nhau)');
+    DM_SIMILAR:
+      begin
+        Result := Format(_('Tên giống %d%%'), [G.Score]);
+        if G.SameSize then
+          Result := Result + _(' · cùng cỡ');
+      end;
+    DM_SERIES: Result := _('Chuỗi sao lưu / phiên bản');
+  else
+    Result := _('Cùng nội dung') + ' · xxh64 ' + HashHex(G.Hash);
+  end;
+end;
+
+function FileRole(const G: TDupGroup; const F: TDupFile): string;
+begin
+  if F.Keep then
+    Result := _('Giữ lại')
+  else if G.Kind = DM_SERIES then
+    Result := _('Ngoài chính sách')
+  else
+    Result := _('Bản thừa');
+end;
+
+function DupModeKey(Mode: Integer): string;
+begin
+  case Mode of
+    DM_NAME: Result := 'name';
+    DM_SIMILAR: Result := 'similar';
+    DM_SERIES: Result := 'series';
+  else
+    Result := 'content';
+  end;
+end;
+
+function DupModeOfKey(const Key: string): Integer;
+begin
+  for Result := DM_CONTENT to DM_SERIES do
+    if SameText(Key, DupModeKey(Result)) then
+      Exit;
+  Result := -1;
+end;
+
+function DefaultSeriesPolicy: TSeriesPolicy;
+begin
+  Result := Default(TSeriesPolicy);
+  Result.Mode := RET_KEEPN;
+  Result.KeepN := 7;
+  Result.AgeDays := 90;
+  Result.MinKeep := 3;
+  Result.Daily := 7;
+  Result.Weekly := 4;
+  Result.Monthly := 12;
+  Result.Yearly := 2;
+end;
+
 function ParseSizeText(const S: string; Def: Int64): Int64;
 var
   t, num, u: string;
@@ -514,10 +627,16 @@ var
   n: Integer;
 begin
   n := GroupPresent(G);
-  if n > 1 then
-    Result := Int64(n - 1) * Groups[G].Size
-  else
-    Result := 0;
+  if n <= 1 then
+    Exit(0);
+  if Groups[G].Kind = DM_CONTENT then
+    Exit(Int64(n - 1) * Groups[G].Size);
+  // nhóm theo tên: dung lượng các bản KHÔNG giữ lại (còn trên đĩa)
+  Result := 0;
+  for n := 0 to High(Groups[G].Files) do
+    with Groups[G].Files[n] do
+      if not Keep and (Status in [DS_NONE, DS_ERROR]) then
+        Inc(Result, Size);
 end;
 
 function TDupResult.Wasted: Int64;
@@ -535,11 +654,18 @@ var
 begin
   Result := 0;
   for g := 0 to High(Groups) do
-  begin
-    n := GroupPresent(g);
-    if n > 1 then
-      Inc(Result, n - 1);
-  end;
+    if Groups[g].Kind = DM_SERIES then
+    begin
+      for n := 0 to High(Groups[g].Files) do
+        if not Groups[g].Files[n].Keep and (Groups[g].Files[n].Status in [DS_NONE, DS_ERROR]) then
+          Inc(Result);
+    end
+    else
+    begin
+      n := GroupPresent(g);
+      if n > 1 then
+        Inc(Result, n - 1);
+    end;
 end;
 
 procedure TDupResult.SetKeep(G, F: Integer);
@@ -601,6 +727,8 @@ begin
     pd := LowerCase(IncludeTrailingPathDelimiter(Trim(PreferDir)));
   for g := 0 to High(Groups) do
   begin
+    if Groups[g].Kind = DM_SERIES then
+      Continue;   // chuỗi sao lưu: chính sách giữ lại riêng (tfa_dupname.ApplySeriesPolicy)
     best := -1;
     for i := 0 to High(Groups[g].Files) do
       if Groups[g].Files[i].Status = DS_NONE then
@@ -621,41 +749,94 @@ begin
   end;
 end;
 
-procedure TDupResult.SortGroups;
+function GroupNewest(const G: TDupGroup): TDateTime;
+var
+  i: Integer;
+begin
+  Result := 0;
+  for i := 0 to High(G.Files) do
+    if G.Files[i].StampFromName then
+      Result := Max(Result, G.Files[i].Stamp)
+    else
+      Result := Max(Result, G.Files[i].MTime);
+end;
+
+procedure TDupResult.SortGroups(By: Integer);
+var
+  vals: array of Int64;
+  keys: array of string;
+  idx: array of Integer;
+  tmp: TDupGroupArray;
+  i, j: Integer;
+
+  function Before(A, B: Integer): Boolean;
+  begin
+    case By of
+      DSORT_NAME, DSORT_PATH:
+        if keys[A] <> keys[B] then
+          Exit(keys[A] < keys[B]);
+    else
+      if vals[A] <> vals[B] then
+        Exit(vals[A] > vals[B]);
+    end;
+    Result := A < B;
+  end;
 
   procedure QS(L, R: Integer);
   var
-    i, j: Integer;
-    p: Int64;
-    t: TDupGroup;
+    i, j, p, x: Integer;
   begin
     repeat
       i := L;
       j := R;
-      p := Int64(Length(Groups[(L + R) shr 1].Files) - 1) * Groups[(L + R) shr 1].Size;
+      p := idx[(L + R) shr 1];
       repeat
-        while Int64(Length(Groups[i].Files) - 1) * Groups[i].Size > p do
-          Inc(i);
-        while Int64(Length(Groups[j].Files) - 1) * Groups[j].Size < p do
-          Dec(j);
+        while Before(idx[i], p) do Inc(i);
+        while Before(p, idx[j]) do Dec(j);
         if i <= j then
         begin
-          t := Groups[i];
-          Groups[i] := Groups[j];
-          Groups[j] := t;
-          Inc(i);
-          Dec(j);
+          x := idx[i]; idx[i] := idx[j]; idx[j] := x;
+          Inc(i); Dec(j);
         end;
       until i > j;
-      if L < j then
-        QS(L, j);
+      if L < j then QS(L, j);
       L := i;
     until i >= R;
   end;
 
 begin
-  if Length(Groups) > 1 then
-    QS(0, High(Groups));
+  if Length(Groups) < 2 then
+    Exit;
+  SetLength(vals, Length(Groups));
+  SetLength(keys, Length(Groups));
+  SetLength(idx, Length(Groups));
+  for i := 0 to High(Groups) do
+  begin
+    idx[i] := i;
+    case By of
+      DSORT_NAME:
+        if Groups[i].Key <> '' then
+          keys[i] := LowerCase(Groups[i].Key)
+        else
+          keys[i] := LowerCase(ExtractFileName(Groups[i].Files[0].Path));
+      DSORT_PATH: keys[i] := LowerCase(Groups[i].Files[0].Path);
+      DSORT_SIZE:
+        begin
+          vals[i] := 0;
+          for j := 0 to High(Groups[i].Files) do
+            vals[i] := Max(vals[i], Groups[i].Files[j].Size);
+        end;
+      DSORT_DATE: vals[i] := Round(GroupNewest(Groups[i]) * 86400);
+      DSORT_COUNT: vals[i] := Length(Groups[i].Files);
+    else
+      vals[i] := GroupWasted(i);
+    end;
+  end;
+  QS(0, High(idx));
+  SetLength(tmp, Length(Groups));
+  for i := 0 to High(idx) do
+    tmp[i] := Groups[idx[i]];
+  Groups := tmp;
 end;
 
 procedure SortStats(var A: TDupStatArray);
@@ -750,7 +931,9 @@ begin
       Result[k].Name := Groups[g].Cat;
     end;
     Inc(Result[k].Groups);
-    Inc(Result[k].Files, GroupPresent(g) - 1);
+    for i := 0 to High(Groups[g].Files) do
+      if not Groups[g].Files[i].Keep and (Groups[g].Files[i].Status in [DS_NONE, DS_ERROR]) then
+        Inc(Result[k].Files);
     Inc(Result[k].Wasted, w);
   end;
   SortStats(Result);

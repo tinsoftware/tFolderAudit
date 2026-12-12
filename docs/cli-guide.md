@@ -40,7 +40,7 @@ to read folders that deny access – still **read-only**, permissions are never 
 | 0 | done |
 | 1 | error (unreadable folder, email failed, some files failed to copy…) |
 | 2 | wrong options / missing configuration / feature locked |
-| 3 | compare / manifest check: **differences found** |
+| 3 | compare / manifest check: **differences found** · backup series (`--dup-mode series`): **series need attention** |
 | 10 | `--check-update`: a new version is available |
 
 PowerShell: `& .\tFolderAudit-cli.exe --scan … ; if ($LASTEXITCODE -ne 0) { … }` · batch: `if errorlevel 1 …` · bash: `$?`.
@@ -126,6 +126,35 @@ tFolderAudit-cli.exe --scan "\\fs01\Data" --dup-html D:\Reports\dups.html --dup-
 
 `--dup-min <size>` (default 500KB) · `--dup-types video;image;audio;doc;email;archive;db;software;code;temp;font;other` ·
 `--dup-keep oldest|newest|shortest|<preferred folder>` (suggested copy to keep) · `--no-dup-cache`.
+
+### Modes – same name, similar names, backup series (PRO)
+
+```bat
+rem same file name in different folders (ignoring case and Vietnamese accents)
+tFolderAudit-cli.exe --scan D:\Data --dup-mode name --dup-html D:\Reports\same-name.html
+rem similar names: "Report Q3 (1).docx", "report_q3 - Copy.docx", "Report Q3 final.docx"…
+tFolderAudit-cli.exe --scan D:\Data --dup-mode similar --dup-sim 80 --dup-csv D:\Reports\similar.csv
+rem backup series: keep a GFS set per series, report copies outside the policy + backup health
+tFolderAudit-cli.exe --scan E:\Backup --dup-mode series --dup-policy 7d,4w,12m,2y --dup-html D:\Reports\backups.html --mail alert
+```
+
+| `--dup-mode` | Finds | Reads content |
+|---|---|---|
+| `content` (default) | byte-identical files | yes (xxHash64) |
+| `name` | same file name in **different folders**; flags same / different size | no |
+| `similar` | similar names after removing accents, case, separators, copy suffixes (`Copy`, `(1)`, `final`, `_v2`…) – same extension | no |
+| `series` | same base name, different **timestamp** (`2026-12-01`, `20261201`, `01-12-2026_2300`…) or **version number** (`_v2`, `(3)`, `.001`, `.bak`) | no |
+
+- `--dup-sim <50–100>` (default 85) – name similarity for `similar`.
+- `--dup-policy` – retention policy for `series`: `keep:N` (N newest) · `age:<days>,<minimum>` · GFS `7d,4w,12m,2y`
+  (newest copy per day / week / month / year). Copies **outside the policy** can be cleaned up; the space they use is reported.
+- **Backup health** (`series`): newest copy too old for the usual interval (the backup job may have stopped), missing backups,
+  unusually small copies (< 50% of usual – may be corrupt) → exit code **3**; with `--mail` a *Backup health* alert is sent.
+- `--dup-across-dirs` – merge same-named series across folders (default: one series per folder).
+- `--dup-sort waste|name|size|date|count|path` – group order in reports.
+- Name-based modes have no minimum size by default (`--dup-min` still applies if given). Groups marked *Not a duplicate* in the
+  GUI (`dup-ignore.txt`) are skipped on the command line too.
+- Scheduled runs: **Settings › Schedules & tasks › New schedule › Check backup series**.
 
 ## 5. Security & compliance (read-only)
 

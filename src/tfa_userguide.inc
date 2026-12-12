@@ -99,6 +99,18 @@ const
     'gắn nhất, thư mục ưu tiên); chuột phải › <i>Giữ lại bản này</i> để chọn tay.</li><li>Mặc định <b>chỉ báo cáo</b>. <b>Xử lý…</b> chỉ áp cho bản thừa đã' +
     ' tích chọn, theo bậc: dời vào thư mục cách ly (hoàn tác được) · Thùng rác · thay bằng hard link · xoá vĩnh viễn. Mỗi bậc có cảnh báo, phải tích xác nhận; b' +
     'ậc nặng phải gõ số file. Ngay trước khi xử lý, file được băm lại – file đã đổi / đang khoá bị bỏ qua. Nhật ký ở <code class="s">dup-log\</code>.</li></ul>' + #10 +
+    '<p><b>Kiểu tìm</b> (PRO – không đọc nội dung, chỉ dùng tên, cỡ, ngày từ lần quét nên rất nhanh):</p>' + #10 +
+    '<ul><li><b>Trùng tên</b> – cùng tên file ở các thư mục khác nhau (không phân biệt hoa thường, dấu tiếng Việt); ghi rõ <i>cùng cỡ</i> (nhiều khả năng trùng) hay <i>k' +
+    'hác cỡ</i>.</li><li><b>Tên gần giống</b> – bỏ dấu, ký tự ngăn cách và đuôi kiểu bản sao (<code class="s">Copy</code>, <code class="s">(1)</code>, <code class="s">final</code>' +
+    ', <code class="s">_v2</code>…) rồi so độ giống tên trong cùng đuôi file; chọn mức <b>Giống ≥</b> (mặc định 85%).</li><li><b>Chuỗi bản sao lưu / phiên bản</b> – cùn' +
+    'g gốc tên, khác mốc thời gian (<code class="s">ketoan_2026-12-01.bak</code>, <code class="s">site_20261201_2300.zip</code>, <code class="s">01-12-2026</code>…) hoặc số phiên bản (<cod' +
+    'e class="s">_v2</code>, <code class="s">(3)</code>, <code class="s">.001</code>, <code class="s">.bak</code>). Mốc lấy từ tên, không có thì ngày sửa. <b>Chính sách giữ</b>: N bản m' +
+    'ới nhất · bản trong N ngày (tối thiểu M) · GFS (bản mới nhất mỗi ngày / tuần / tháng / năm) – gõ được chính sách riêng, đổi lúc nào cũng được không cần' +
+    ' tìm lại; bản <b>ngoài chính sách</b> là bản có thể dọn. <b>Sức khoẻ sao lưu</b> cảnh báo bản mới nhất quá cũ, thiếu lần sao lưu, bản nhỏ bất thường. Mặ' +
+    'c định mỗi thư mục một chuỗi – bật <i>Gộp chuỗi ở nhiều thư mục</i> để gộp.</li><li><b>Sắp xếp</b> nhóm: lãng phí nhiều nhất · tên · cỡ file · mới nh' +
+    'ất · nhiều bản nhất · đường dẫn. Chuột phải › <b>Không phải trùng</b> để ẩn nhóm (lần sau không hiện – <code class="s">dup-ignore.txt</code>).</li><li>Nhóm theo' +
+    ' tên không chắc trùng nội dung → chỉ cho <b>Cách ly</b> / <b>Thùng rác</b>; ngay trước khi xử lý kiểm lại cỡ &amp; ngày sửa.</li><li>Chạy định kỳ: <b>Cài đặt ' +
+    '› Lịch &amp; tác vụ › Lịch mới › Kiểm tra chuỗi sao lưu</b> (báo cáo + email cảnh báo <i>Sức khoẻ sao lưu</i>).</li></ul>' + #10 +
     '<h2 id="perm">Phân quyền</h2>' + #10 +
     '<figure><img src="{IMG}perm.png" alt="Ma trận phân quyền" onerror="this.parentNode.remove()"><figcaption>Ma trận phân quyền</figcaption></figure>' + #10 +
     '<p>Ma trận <b>tài khoản × thư mục</b> theo quyền NTFS (chỉ đọc). Chọn độ sâu rồi bấm <b>Lập ma trận</b>.</p>' + #10 +
@@ -301,6 +313,18 @@ const
     'LI	Mặc định **chỉ báo cáo**. **Xử lý…** chỉ áp cho bản thừa đã tích chọn, theo bậc: dời vào thư mục cách ly (hoàn tác được) · Thùng rác · thay bằng hard ' +
     'link · xoá vĩnh viễn. Mỗi bậc có cảnh báo, phải tích xác nhận; bậc nặng phải gõ số file. Ngay trước khi xử lý, file được băm lại – file đã đổi / đang k' +
     'hoá bị bỏ qua. Nhật ký ở `dup-log\`.' + #10 +
+    'P	**Kiểu tìm** (PRO – không đọc nội dung, chỉ dùng tên, cỡ, ngày từ lần quét nên rất nhanh):' + #10 +
+    'LI	**Trùng tên** – cùng tên file ở các thư mục khác nhau (không phân biệt hoa thường, dấu tiếng Việt); ghi rõ *cùng cỡ* (nhiều khả năng trùng) hay *khác cỡ*.' + #10 +
+    'LI	**Tên gần giống** – bỏ dấu, ký tự ngăn cách và đuôi kiểu bản sao (`Copy`, `(1)`, `final`, `_v2`…) rồi so độ giống tên trong cùng đuôi file; chọn mức **Giốn' +
+    'g ≥** (mặc định 85%).' + #10 +
+    'LI	**Chuỗi bản sao lưu / phiên bản** – cùng gốc tên, khác mốc thời gian (`ketoan_2026-12-01.bak`, `site_20261201_2300.zip`, `01-12-2026`…) hoặc số phiên bản (`_v2`, `(3)`, ' +
+    '`.001`, `.bak`). Mốc lấy từ tên, không có thì ngày sửa. **Chính sách giữ**: N bản mới nhất · bản trong N ngày (tối thiểu M) · GFS (bản mới nhất mỗi ngày / tu' +
+    'ần / tháng / năm) – gõ được chính sách riêng, đổi lúc nào cũng được không cần tìm lại; bản **ngoài chính sách** là bản có thể dọn. **Sức khoẻ sao lưu** ' +
+    'cảnh báo bản mới nhất quá cũ, thiếu lần sao lưu, bản nhỏ bất thường. Mặc định mỗi thư mục một chuỗi – bật *Gộp chuỗi ở nhiều thư mục* để gộp.' + #10 +
+    'LI	**Sắp xếp** nhóm: lãng phí nhiều nhất · tên · cỡ file · mới nhất · nhiều bản nhất · đường dẫn. Chuột phải › **Không phải trùng** để ẩn nhóm (lần' +
+    ' sau không hiện – `dup-ignore.txt`).' + #10 +
+    'LI	Nhóm theo tên không chắc trùng nội dung → chỉ cho **Cách ly** / **Thùng rác**; ngay trước khi xử lý kiểm lại cỡ & ngày sửa.' + #10 +
+    'LI	Chạy định kỳ: **Cài đặt › Lịch & tác vụ › Lịch mới › Kiểm tra chuỗi sao lưu** (báo cáo + email cảnh báo *Sức khoẻ sao lưu*).' + #10 +
     'H2	perm	Phân quyền' + #10 +
     'IMG	perm	Ma trận phân quyền' + #10 +
     'P	Ma trận **tài khoản × thư mục** theo quyền NTFS (chỉ đọc). Chọn độ sâu rồi bấm **Lập ma trận**.' + #10 +
@@ -537,6 +561,17 @@ const
     '/b>. <b>Process…</b> acts only on the ticked surplus copies, by level: move to a quarantine folder (undoable) · Recycle Bin · replace with a hard link · delete permanently. Every level shows a wa' +
     'rning and needs a tick; the heavy ones need you to type the number of files. Files are re-hashed right before processing – changed / locked files are skipped. Logs in <code class="s">dup-log\</code>' +
     '.</li></ul>' + #10 +
+    '<p><b>Modes</b> (PRO – no content is read, only name, size and date from the scan, so they are very fast):</p>' + #10 +
+    '<ul><li><b>Same name</b> – same file name in different folders (ignoring case and Vietnamese accents); flags <i>same size</i> (likely duplicates) or <i>different size</i>.</li><li><b>Similar names</' +
+    'b> – removes accents, separators and copy suffixes (<code class="s">Copy</code>, <code class="s">(1)</code>, <code class="s">final</code>, <code class="s">_v2</code>…) and compares name similarity' +
+    ' within the same extension; set <b>Similar ≥</b> (default 85%).</li><li><b>Backup / version series</b> – same base name, different timestamp (<code class="s">accounting_2026-12-01.bak</code>, <cod' +
+    'e class="s">site_20261201_2300.zip</code>, <code class="s">01-12-2026</code>…) or version number (<code class="s">_v2</code>, <code class="s">(3)</code>, <code class="s">.001</code>, <code class="s"' +
+    '>.bak</code>). The timestamp comes from the name, otherwise the modified date. <b>Retention policy</b>: N newest · copies from N days (min. M) · GFS (newest per day / week / month / year) – type y' +
+    'our own, change it any time without searching again; copies <b>outside the policy</b> can be cleaned up. <b>Backup health</b> warns about a stale newest copy, missing backups and unusually small copie' +
+    's. Each folder is its own series by default – tick <i>Merge series across folders</i> to merge.</li><li><b>Sort</b> groups: most wasted · name · file size · newest · most copies · path. Right-c' +
+    'lick › <b>Not a duplicate</b> hides a group (it won&#x27;t show again – <code class="s">dup-ignore.txt</code>).</li><li>Name-based groups may differ in content → only <b>Quarantine</b> / <b>Recy' +
+    'cle Bin</b>; size &amp; modified date are re-checked right before acting.</li><li>Scheduled runs: <b>Settings › Schedules &amp; tasks › New schedule › Check backup series</b> (report + <i>Backup' +
+    ' health</i> email alert).</li></ul>' + #10 +
     '<h2 id="perm">Permissions</h2>' + #10 +
     '<figure><img src="{IMG}perm.png" alt="Permission matrix" onerror="this.parentNode.remove()"><figcaption>Permission matrix</figcaption></figure>' + #10 +
     '<p>An <b>account × folder</b> matrix of NTFS permissions (read-only). Choose a depth and click <b>Build matrix</b>.</p>' + #10 +
@@ -723,6 +758,16 @@ const
     'LI	Default is **report only**. **Process…** acts only on the ticked surplus copies, by level: move to a quarantine folder (undoable) · Recycle Bin · replace with a hard link · delete permanently.' +
     ' Every level shows a warning and needs a tick; the heavy ones need you to type the number of files. Files are re-hashed right before processing – changed / locked files are skipped. Logs in `dup-log' +
     '\`.' + #10 +
+    'P	**Modes** (PRO – no content is read, only name, size and date from the scan, so they are very fast):' + #10 +
+    'LI	**Same name** – same file name in different folders (ignoring case and Vietnamese accents); flags *same size* (likely duplicates) or *different size*.' + #10 +
+    'LI	**Similar names** – removes accents, separators and copy suffixes (`Copy`, `(1)`, `final`, `_v2`…) and compares name similarity within the same extension; set **Similar ≥** (default 85%).' + #10 +
+    'LI	**Backup / version series** – same base name, different timestamp (`accounting_2026-12-01.bak`, `site_20261201_2300.zip`, `01-12-2026`…) or version number (`_v2`, `(3)`, `.001`, `.bak`). The ti' +
+    'mestamp comes from the name, otherwise the modified date. **Retention policy**: N newest · copies from N days (min. M) · GFS (newest per day / week / month / year) – type your own, change it any t' +
+    'ime without searching again; copies **outside the policy** can be cleaned up. **Backup health** warns about a stale newest copy, missing backups and unusually small copies. Each folder is its own seri' +
+    'es by default – tick *Merge series across folders* to merge.' + #10 +
+    'LI	**Sort** groups: most wasted · name · file size · newest · most copies · path. Right-click › **Not a duplicate** hides a group (it won''t show again – `dup-ignore.txt`).' + #10 +
+    'LI	Name-based groups may differ in content → only **Quarantine** / **Recycle Bin**; size & modified date are re-checked right before acting.' + #10 +
+    'LI	Scheduled runs: **Settings › Schedules & tasks › New schedule › Check backup series** (report + *Backup health* email alert).' + #10 +
     'H2	perm	Permissions' + #10 +
     'IMG	perm	Permission matrix' + #10 +
     'P	An **account × folder** matrix of NTFS permissions (read-only). Choose a depth and click **Build matrix**.' + #10 +

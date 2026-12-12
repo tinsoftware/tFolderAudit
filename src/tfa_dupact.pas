@@ -202,6 +202,20 @@ begin
   end;
 end;
 
+{ file còn nguyên như lúc quét (cùng cỡ, ngày sửa lệch ≤ 2 giây) }
+function SameOnDisk(const Path: string; Size: Int64; MTime: TDateTime): Boolean;
+var
+  sr: TSearchRec;
+begin
+  Result := False;
+  if FindFirst(Path, faAnyFile, sr) = 0 then
+  try
+    Result := (sr.Size = Size) and (Abs(FileDateToDateTime(sr.Time) - MTime) <= 2 / 86400);
+  finally
+    FindClose(sr);
+  end;
+end;
+
 function RunDupAction(R: TDupResult; Action: Integer; const QuarBase: string; OwnerWnd: THandle;
   Progress: TDupActProgress; Cancel: PBoolean): TDupActStats;
 var
@@ -209,7 +223,7 @@ var
   lg: TStringList;
   stamp, keepPath, keepIdent, ident, err, dst, actKey: string;
   hv: QWord;
-  ok: Boolean;
+  ok, byName: Boolean;
   f: ^TDupFile;
 
   procedure AddLog(const Path: string; Size: Int64; const Dest, Res: string);
@@ -263,8 +277,15 @@ begin
       if k < 0 then
         Continue;
       Inc(Result.Groups);
-      // 1. bản giữ lại phải còn nguyên (cùng nội dung)
-      ok := (keepPath <> '') and HashWholeFile(keepPath, hv, keepIdent, Cancel) and (hv = R.Groups[g].Hash);
+      // 1. bản giữ lại phải còn nguyên (cùng nội dung) – nhóm theo tên: chỉ cần còn trên đĩa
+      byName := R.Groups[g].Kind <> DM_CONTENT;
+      if byName then
+      begin
+        ok := (keepPath <> '') and FileExists(keepPath);
+        keepIdent := '';
+      end
+      else
+        ok := (keepPath <> '') and HashWholeFile(keepPath, hv, keepIdent, Cancel) and (hv = R.Groups[g].Hash);
       for i := 0 to High(R.Groups[g].Files) do
       begin
         f := @R.Groups[g].Files[i];
@@ -285,13 +306,28 @@ begin
           Skip(f^, _('file hệ thống / thư mục Windows – không xử lý'));
           Continue;
         end;
+        // nhóm theo tên KHÔNG chắc trùng nội dung: chỉ cho Cách ly / Thùng rác (lấy lại được), kiểm tra cỡ + ngày sửa
+        if byName then
+        begin
+          if (Action = DA_LINK) or (Action = DA_DELETE) then
+          begin
+            Skip(f^, _('nhóm theo tên không chắc cùng nội dung – chỉ Cách ly hoặc Thùng rác'));
+            Continue;
+          end;
+          if not SameOnDisk(f^.Path, f^.Size, f^.MTime) then
+          begin
+            Skip(f^, _('file đã thay đổi / không còn từ lúc tìm'));
+            Continue;
+          end;
+          ident := '';
+        end
         // 2. bản thừa vẫn đúng nội dung đã tìm thấy
-        if not HashWholeFile(f^.Path, hv, ident, Cancel) then
+        else if not HashWholeFile(f^.Path, hv, ident, Cancel) then
         begin
           Skip(f^, _('không đọc được (đã xoá, đang khoá hoặc không có quyền)'));
           Continue;
         end;
-        if hv <> R.Groups[g].Hash then
+        if not byName and (hv <> R.Groups[g].Hash) then
         begin
           Skip(f^, _('nội dung đã thay đổi từ lúc tìm'));
           Continue;

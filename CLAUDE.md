@@ -60,6 +60,14 @@
   3 Thùng rác · 4 hard link · 5 xoá – luôn qua `tfa_dupwarn` (cảnh báo nghiêm trọng, tích xác nhận; bậc 4–5 gõ số file),
   băm lại trước khi làm, bỏ qua file đổi / hệ thống / Windows, ghi `dup-log\*.csv`, cập nhật mô hình (`MarkFileDeleted`).
   Mô hình đổi cấu trúc (quét mới, quét lại nhánh, xoá thư mục) → `DupPanel.Reset`. Dòng lệnh chỉ báo cáo (`--dup-html/--dup-csv`).
+  **Kiểu tìm theo tên (PRO `pfDupName`)** – lõi `tfa_dupname` (không LCL, không đọc nội dung; KHÔNG dùng UnicodeString / WideLowerCase
+  – bản Linux không có widestring manager, tự giải mã UTF-8; TRegExpr không có lookbehind/lookahead): `DM_NAME` trùng tên khác thư mục ·
+  `DM_SIMILAR` tên gần giống (`NormName` bỏ dấu, `StripCopyMarks` bỏ Copy/(1)/final/_v2, Levenshtein trong cùng đuôi + 2 chữ đầu,
+  hai tên có mốc thời gian khác nhau không gộp) · `DM_SERIES` chuỗi sao lưu (`SplitStamp` yyyy-mm-dd / dd-mm-yyyy / số phiên bản,
+  `SplitNameExt` .bak/.old/.NNN; mặc định mỗi thư mục một chuỗi) + chính sách giữ `TSeriesPolicy` (keep:N · age:N,M · GFS 7d,4w,12m,2y –
+  `ApplySeriesPolicy`) + sức khoẻ `SeriesHealth` (quá hạn so với nhịp trung vị, thiếu lần, bản < 50% → CLI mã thoát 3, cảnh báo
+  `akBackup`, lịch `jkBackup`). Nhóm theo tên chỉ cho Cách ly / Thùng rác, `tfa_dupact` kiểm lại cỡ + ngày sửa (`SameOnDisk`).
+  "Không phải trùng" → `dup-ignore.txt` (`DupApplyIgnore`). Cài đặt `[dup]` trong ini (Mode, Sim, Policy, Across, Sort).
   Giai đoạn sau: ảnh / video / âm thanh gần giống (pHash, ffmpeg, Chromaprint).
 - **TaoThuMuc – tạo thư mục hàng loạt** (thẻ Tạo thư mục): lõi `tfa_mkdir` (không LCL – dùng cả `--mkdirs`): mẫu cấu trúc
   (thụt lề = con, `\`/`/` = nhiều cấp, `{biến:định dạng}`, `[lặp:]` `[nếu:]` `[sắp:]` – từ khoá Việt/Anh) + danh sách (tab/;/,,
