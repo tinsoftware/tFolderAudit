@@ -752,13 +752,18 @@ end;
 function GroupNewest(const G: TDupGroup): TDateTime;
 var
   i: Integer;
+  t: TDateTime;
 begin
   Result := 0;
   for i := 0 to High(G.Files) do
+  begin
     if G.Files[i].StampFromName then
-      Result := Max(Result, G.Files[i].Stamp)
+      t := G.Files[i].Stamp
     else
-      Result := Max(Result, G.Files[i].MTime);
+      t := G.Files[i].MTime;
+    if t > Result then
+      Result := t;   // không dùng Max: trên Windows unit Windows che mất bản Double
+  end;
 end;
 
 procedure TDupResult.SortGroups(By: Integer);

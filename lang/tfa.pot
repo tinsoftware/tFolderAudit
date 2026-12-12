@@ -2870,7 +2870,7 @@ msgstr ""
 msgid "Bản thừa"
 msgstr ""
 
-#: src/tfa_dup.pas:875
+#: src/tfa_dup.pas:880
 msgid "Ngoài các nhóm dữ liệu"
 msgstr ""
 
