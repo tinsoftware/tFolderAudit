@@ -17,7 +17,7 @@
 - Kết hợp các skill thương hiệu tinsoftware để có **bản sắc riêng**: chữ **t** đỏ `#F87171` (nền sáng) / vàng `#FDE047`
   (nền tối) + phần còn lại xanh `#3d9bff`; phông Chakra Petch (tiêu đề, số) + Exo 2 (nội dung); biểu tượng Lucide;
   nút chính viết HOA; nhà phát triển "tinsoftware" (https://tinsoftware.net · tinsoftware89@gmail.com).
-- Tên miền ngắn **`F.tinsoftware.net`** → trang giới thiệu tinsoftware.net/app/tfolderaudit (`SHORT_PAGES` bên tVietCalendar). Theo quy tắc bản web tKit (như tVideoAuto – TS-SKILL): **bản web chạy thật (công khai) rồi** mới chuyển `f.` sang `SHORT_DOMAINS` → `tfolderaudit.tinsoftware.net` (giữ đường dẫn) + sửa `tests/postscms.test.ts` bên tVietCalendar; trang giới thiệu vẫn là `/app/tfolderaudit`. Trong app máy tính luôn dùng link đầy đủ trang giới thiệu. In ấn, video viết HOA chữ đầu: `F.tinsoftware.net`.
+- Tên miền ngắn **`F.tinsoftware.net`** → **bản web** `tfolderaudit.tinsoftware.net` (`SHORT_DOMAINS` bên tVietCalendar, chuyển hướng 301 giữ đường dẫn – `F.tinsoftware.net/en` = bản tiếng Anh). Trang giới thiệu & tải bản máy tính vẫn là `https://tinsoftware.net/app/tfolderaudit` – trong app máy tính luôn dùng link đầy đủ này. In ấn, video viết HOA chữ đầu: `F.tinsoftware.net`.
 - Tool desktop **portable** cho IT hệ thống: Windows 7 / Server 2008 R2 trở lên (kể cả Server Core qua dòng lệnh), Mac sau.
   Lazarus / Free Pascal, một file exe, không runtime.
 - **GĐ1 – Dung lượng** (đã làm): quét đa luồng (SeBackupPrivilege khi chạy Admin), cây kiểu TreeSize, xoá (Thùng rác /
