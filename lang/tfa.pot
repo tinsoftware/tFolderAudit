@@ -14,7 +14,7 @@ msgstr ""
 msgid "Giới thiệu "
 msgstr ""
 
-#: src/tfa_aboutform.pas:199 src/tfa_main.pas:3810
+#: src/tfa_aboutform.pas:199 src/tfa_main.pas:3818
 msgid "Kiểm tra bản mới"
 msgstr ""
 
@@ -170,7 +170,7 @@ msgstr ""
 msgid "Kiểm tra ngay, ngắt máy nghi nhiễm khỏi mạng, KHÔNG trả tiền chuộc; đối chiếu bản sao lưu."
 msgstr ""
 
-#: src/tfa_alerts.pas:485 src/tfa_alerts.pas:789 src/tfa_main.pas:5255 src/tfa_pdf.pas:975
+#: src/tfa_alerts.pas:485 src/tfa_alerts.pas:789 src/tfa_main.pas:5263 src/tfa_pdf.pas:975
 msgid "mới"
 msgstr ""
 
@@ -266,7 +266,7 @@ msgstr ""
 msgid "Đang quét dung lượng "
 msgstr ""
 
-#: src/tfa_cli.pas:164 src/tfa_html.pas:743 src/tfa_main.pas:5745
+#: src/tfa_cli.pas:164 src/tfa_html.pas:743 src/tfa_main.pas:5753
 msgid "Dung lượng: "
 msgstr ""
 
@@ -1426,7 +1426,7 @@ msgstr ""
 msgid "Nhật ký (cuối):"
 msgstr ""
 
-#: src/tfa_cli.pas:1987 src/tfa_main.pas:2111 src/tfa_main.pas:6921 src/tfa_pdf.pas:1186
+#: src/tfa_cli.pas:1987 src/tfa_main.pas:2119 src/tfa_main.pas:6929 src/tfa_pdf.pas:1186
 msgid "Thư mục: "
 msgstr ""
 
@@ -1458,7 +1458,7 @@ msgstr ""
 msgid "Đang dùng bản mới nhất (%s)."
 msgstr ""
 
-#: src/tfa_cli.pas:2122 src/tfa_cli.pas:2157 src/tfa_updateform.pas:450
+#: src/tfa_cli.pas:2122 src/tfa_cli.pas:2157 src/tfa_updateform.pas:443
 msgid "Không kiểm tra được bản mới: "
 msgstr ""
 
@@ -1466,7 +1466,7 @@ msgstr ""
 msgid "Đang tải và cài bản %s…"
 msgstr ""
 
-#: src/tfa_cli.pas:2135 src/tfa_updateform.pas:257
+#: src/tfa_cli.pas:2135 src/tfa_updateform.pas:249
 msgid "Không cập nhật được: "
 msgstr ""
 
@@ -1662,7 +1662,7 @@ msgstr ""
 msgid "\". Dùng --list-profiles để xem danh sách."
 msgstr ""
 
-#: src/tfa_cli.pas:2715 src/tfa_main.pas:1821
+#: src/tfa_cli.pas:2715 src/tfa_main.pas:1829
 msgid "Nhiều nguồn"
 msgstr ""
 
@@ -2046,7 +2046,7 @@ msgstr ""
 msgid "Mở vị trí ở B"
 msgstr ""
 
-#: src/tfa_cmppanel.pas:447 src/tfa_copypanel.pas:500 src/tfa_duppanel.pas:587 src/tfa_main.pas:5460
+#: src/tfa_cmppanel.pas:447 src/tfa_copypanel.pas:500 src/tfa_duppanel.pas:587 src/tfa_main.pas:5468
 msgid "Sao chép đường dẫn"
 msgstr ""
 
@@ -3338,7 +3338,7 @@ msgstr ""
 msgid "Thay bằng hard link"
 msgstr ""
 
-#: src/tfa_dupact.pas:69 src/tfa_main.pas:5748 src/tfa_main.pas:5749
+#: src/tfa_dupact.pas:69 src/tfa_main.pas:5756 src/tfa_main.pas:5757
 msgid "Xoá vĩnh viễn"
 msgstr ""
 
@@ -3582,7 +3582,7 @@ msgstr ""
 msgid "Thay bằng hard link (không khuyên dùng)…"
 msgstr ""
 
-#: src/tfa_duppanel.pas:461 src/tfa_main.pas:5516
+#: src/tfa_duppanel.pas:461 src/tfa_main.pas:5524
 msgid "Xoá vĩnh viễn…"
 msgstr ""
 
@@ -3638,7 +3638,7 @@ msgstr ""
 msgid "Bỏ chọn tất cả"
 msgstr ""
 
-#: src/tfa_duppanel.pas:585 src/tfa_main.pas:5457 src/tfa_typepanel.pas:362
+#: src/tfa_duppanel.pas:585 src/tfa_main.pas:5465 src/tfa_typepanel.pas:362
 msgid "Mở file"
 msgstr ""
 
@@ -4430,7 +4430,7 @@ msgstr ""
 msgid "Đã xuất %d file vào %s:"
 msgstr ""
 
-#: src/tfa_exportform.pas:685 src/tfa_main.pas:5455 src/tfa_permpanel.pas:1561
+#: src/tfa_exportform.pas:685 src/tfa_main.pas:5463 src/tfa_permpanel.pas:1561
 msgid "Mở thư mục"
 msgstr ""
 
@@ -5550,7 +5550,7 @@ msgstr ""
 msgid "Nay"
 msgstr ""
 
-#: src/tfa_html.pas:657 src/tfa_html.pas:697 src/tfa_main.pas:2086 src/tfa_pdf.pas:1313
+#: src/tfa_html.pas:657 src/tfa_html.pas:697 src/tfa_main.pas:2094 src/tfa_pdf.pas:1313
 msgid "Thay đổi"
 msgstr ""
 
@@ -6022,7 +6022,7 @@ msgstr ""
 msgid "ngày giờ"
 msgstr ""
 
-#: src/tfa_jobsform.pas:617 src/tfa_main.pas:5470 src/tfa_proform.pas:213 src/tfa_secpanel.pas:696
+#: src/tfa_jobsform.pas:617 src/tfa_main.pas:5478 src/tfa_proform.pas:213 src/tfa_secpanel.pas:696
 msgid "Tất cả"
 msgstr ""
 
@@ -6678,7 +6678,7 @@ msgstr ""
 msgid "Xoá bộ nguồn \"%s\"? (Không đụng tới dữ liệu.)"
 msgstr ""
 
-#: src/tfa_main.pas:464 src/tfa_main.pas:3366
+#: src/tfa_main.pas:464 src/tfa_main.pas:3374
 msgid "Quét bằng tFolderAudit"
 msgstr ""
 
@@ -6742,7 +6742,7 @@ msgstr ""
 msgid "Gõ hoặc dán đường dẫn (VD D:\\Data, \\\\maychu\\share) rồi Enter"
 msgstr ""
 
-#: src/tfa_main.pas:877 src/tfa_main.pas:3721
+#: src/tfa_main.pas:877 src/tfa_main.pas:3729
 msgid "Nguồn quét"
 msgstr ""
 
@@ -6754,7 +6754,7 @@ msgstr ""
 msgid "Chọn thư mục…"
 msgstr ""
 
-#: src/tfa_main.pas:893 src/tfa_main.pas:1049 src/tfa_main.pas:3702
+#: src/tfa_main.pas:893 src/tfa_main.pas:1049 src/tfa_main.pas:3710
 msgid "Quét"
 msgstr ""
 
@@ -6786,7 +6786,7 @@ msgstr ""
 msgid "Cây thư mục"
 msgstr ""
 
-#: src/tfa_main.pas:998 src/tfa_main.pas:2327
+#: src/tfa_main.pas:998 src/tfa_main.pas:2335
 msgid "Phân loại file"
 msgstr ""
 
@@ -6842,7 +6842,7 @@ msgstr ""
 msgid "Cài đặt"
 msgstr ""
 
-#: src/tfa_main.pas:1048 src/tfa_main.pas:3035 src/tfa_main.pas:3680
+#: src/tfa_main.pas:1048 src/tfa_main.pas:3043 src/tfa_main.pas:3688
 msgid "Hiển thị"
 msgstr ""
 
@@ -6854,19 +6854,19 @@ msgstr ""
 msgid "Người nhận theo nhóm dữ liệu – mỗi phòng ban nhận báo cáo của mình"
 msgstr ""
 
-#: src/tfa_main.pas:1054 src/tfa_main.pas:3745
+#: src/tfa_main.pas:1054 src/tfa_main.pas:3753
 msgid "Menu chuột phải"
 msgstr ""
 
-#: src/tfa_main.pas:1055 src/tfa_main.pas:3758 src/tfa_server.pas:1067
+#: src/tfa_main.pas:1055 src/tfa_main.pas:3766 src/tfa_server.pas:1067
 msgid "Trợ lý AI (MCP)"
 msgstr ""
 
-#: src/tfa_main.pas:1057 src/tfa_main.pas:3799
+#: src/tfa_main.pas:1057 src/tfa_main.pas:3807
 msgid "Bản quyền & cập nhật"
 msgstr ""
 
-#: src/tfa_main.pas:1074 src/tfa_main.pas:3296 src/tfa_main.pas:3682
+#: src/tfa_main.pas:1074 src/tfa_main.pas:3304 src/tfa_main.pas:3690
 msgid "Hiện file trong cây"
 msgstr ""
 
@@ -6874,7 +6874,7 @@ msgstr ""
 msgid "Menu chuột phải của Windows"
 msgstr ""
 
-#: src/tfa_main.pas:1096 src/tfa_main.pas:3968 src/tfa_report.pas:2034
+#: src/tfa_main.pas:1096 src/tfa_main.pas:3976 src/tfa_report.pas:2034
 msgid "% thư mục cha"
 msgstr ""
 
@@ -6954,935 +6954,935 @@ msgstr ""
 msgid "Đang tải bản mới %s ở nền…"
 msgstr ""
 
-#: src/tfa_main.pas:1561
+#: src/tfa_main.pas:1564
 msgid "Không tự cập nhật được: "
 msgstr ""
 
-#: src/tfa_main.pas:1568
+#: src/tfa_main.pas:1576
 msgid "Đã tải bản mới %s – sẽ khởi động lại khi quét xong."
 msgstr ""
 
-#: src/tfa_main.pas:1580
+#: src/tfa_main.pas:1588
 msgid "Bản %s đã cài – dùng từ lần mở app sau."
 msgstr ""
 
-#: src/tfa_main.pas:1667
+#: src/tfa_main.pas:1675
 msgid "Vẫn đang theo dõi thư mục ở khay hệ thống. Thoát hẳn: chuột phải biểu tượng › Thoát."
 msgstr ""
 
-#: src/tfa_main.pas:1674
+#: src/tfa_main.pas:1682
 msgid "Đang sao chép – dừng lại và thoát? (Chạy lại tác vụ sau sẽ làm tiếp phần còn lại.)"
 msgstr ""
 
-#: src/tfa_main.pas:1810
+#: src/tfa_main.pas:1818
 msgid "Không mở được nguồn nào:"
 msgstr ""
 
-#: src/tfa_main.pas:1813
+#: src/tfa_main.pas:1821
 msgid "Không mở được các nguồn sau – vẫn quét các nguồn còn lại?"
 msgstr ""
 
-#: src/tfa_main.pas:1839 src/tfa_main.pas:1870
+#: src/tfa_main.pas:1847 src/tfa_main.pas:1878
 msgid "Đang quét…"
 msgstr ""
 
-#: src/tfa_main.pas:1855
+#: src/tfa_main.pas:1863
 msgid "Hãy nhập hoặc chọn ổ đĩa / thư mục cần quét."
 msgstr ""
 
-#: src/tfa_main.pas:1860
+#: src/tfa_main.pas:1868
 msgid "Không tìm thấy hoặc không mở được:"
 msgstr ""
 
-#: src/tfa_main.pas:1887
+#: src/tfa_main.pas:1895
 msgid "Đang dừng…"
 msgstr ""
 
-#: src/tfa_main.pas:1911
+#: src/tfa_main.pas:1919
 msgid "Đang quét: %s file · %s thư mục · %s · %s – %s"
 msgstr ""
 
-#: src/tfa_main.pas:1915
+#: src/tfa_main.pas:1923
 msgid "Đang quét… "
 msgstr ""
 
-#: src/tfa_main.pas:1942
+#: src/tfa_main.pas:1950
 msgid "Không đọc được nguồn:"
 msgstr ""
 
-#: src/tfa_main.pas:1949 src/tfa_main.pas:1950
+#: src/tfa_main.pas:1957 src/tfa_main.pas:1958
 msgid "Không đọc được "
 msgstr ""
 
-#: src/tfa_main.pas:1954
+#: src/tfa_main.pas:1962
 msgid "Có thư mục không đọc được: "
 msgstr ""
 
-#: src/tfa_main.pas:1965
+#: src/tfa_main.pas:1973
 msgid "Đã dừng sau %s – số liệu chưa đầy đủ."
 msgstr ""
 
-#: src/tfa_main.pas:1967
+#: src/tfa_main.pas:1975
 msgid "Hoàn tất quét trong %s · %s · %s file · %s thư mục · %s thư mục không đọc được"
 msgstr ""
 
-#: src/tfa_main.pas:2086
+#: src/tfa_main.pas:2094
 msgid "Bản đồ dung lượng ở mọi thẻ"
 msgstr ""
 
-#: src/tfa_main.pas:2087
+#: src/tfa_main.pas:2095
 msgid "Sửa lỗi khi quét ổ mạng"
 msgstr ""
 
-#: src/tfa_main.pas:2242
+#: src/tfa_main.pas:2250
 msgid "Kỳ báo cáo: Quý {quarter}/{year}"
 msgstr ""
 
-#: src/tfa_main.pas:2244 src/tfa_rephead.pas:31
+#: src/tfa_main.pas:2252 src/tfa_rephead.pas:31
 msgid "Nội bộ"
 msgstr ""
 
-#: src/tfa_main.pas:2245
+#: src/tfa_main.pas:2253
 msgid "Ban Giám đốc"
 msgstr ""
 
-#: src/tfa_main.pas:2247
+#: src/tfa_main.pas:2255
 msgid "Tài liệu nội bộ – không phát tán"
 msgstr ""
 
-#: src/tfa_main.pas:2325
+#: src/tfa_main.pas:2333
 msgid "Phân loại file (%s ⚠)"
 msgstr ""
 
-#: src/tfa_main.pas:2529
+#: src/tfa_main.pas:2537
 msgid "%s  ·  %s file  ·  %s thư mục"
 msgstr ""
 
-#: src/tfa_main.pas:2531
+#: src/tfa_main.pas:2539
 msgid "Trên đĩa "
 msgstr ""
 
-#: src/tfa_main.pas:2531
+#: src/tfa_main.pas:2539
 msgid " · quét "
 msgstr ""
 
-#: src/tfa_main.pas:2531 src/tfa_permxlsx.pas:447
+#: src/tfa_main.pas:2539 src/tfa_permxlsx.pas:447
 msgid " lúc "
 msgstr ""
 
-#: src/tfa_main.pas:2534
+#: src/tfa_main.pas:2542
 msgid " thư mục không đọc được"
 msgstr ""
 
-#: src/tfa_main.pas:2536
+#: src/tfa_main.pas:2544
 msgid " · ĐÃ DỪNG GIỮA CHỪNG"
 msgstr ""
 
-#: src/tfa_main.pas:2555
+#: src/tfa_main.pas:2563
 msgid "cụm %s"
 msgstr ""
 
-#: src/tfa_main.pas:2559
+#: src/tfa_main.pas:2567
 msgid "Ổ %s · đã dùng %s / %s · còn trống %s"
 msgstr ""
 
-#: src/tfa_main.pas:2698
+#: src/tfa_main.pas:2706
 msgid "  (không có quyền)"
 msgstr ""
 
-#: src/tfa_main.pas:2700
+#: src/tfa_main.pas:2708
 msgid "  (liên kết – bỏ qua)"
 msgstr ""
 
-#: src/tfa_main.pas:3031
+#: src/tfa_main.pas:3039
 msgid "Lùi (Alt+←)"
 msgstr ""
 
-#: src/tfa_main.pas:3032
+#: src/tfa_main.pas:3040
 msgid "Tiến (Alt+→)"
 msgstr ""
 
-#: src/tfa_main.pas:3033
+#: src/tfa_main.pas:3041
 msgid "Lên thư mục cha (Alt+↑ / Backspace)"
 msgstr ""
 
-#: src/tfa_main.pas:3034 src/tfa_main.pas:3746 src/tfa_main.pas:5466
+#: src/tfa_main.pas:3042 src/tfa_main.pas:3754 src/tfa_main.pas:5474
 msgid "Mở rộng"
 msgstr ""
 
-#: src/tfa_main.pas:3034
+#: src/tfa_main.pas:3042
 msgid "Mở rộng cây đến cấp…"
 msgstr ""
 
-#: src/tfa_main.pas:3035
+#: src/tfa_main.pas:3043
 msgid "Tuỳ chọn hiển thị cây"
 msgstr ""
 
-#: src/tfa_main.pas:3036
+#: src/tfa_main.pas:3044
 msgid "Lọc"
 msgstr ""
 
-#: src/tfa_main.pas:3036 src/tfa_main.pas:4193
+#: src/tfa_main.pas:3044 src/tfa_main.pas:4201
 msgid "Ẩn thư mục rỗng, lọc file theo mẫu (VD *.mp4;*.mkv)"
 msgstr ""
 
-#: src/tfa_main.pas:3044
+#: src/tfa_main.pas:3052
 msgid "Bấm một đoạn đường dẫn để chuyển tới thư mục đó"
 msgstr ""
 
-#: src/tfa_main.pas:3049
+#: src/tfa_main.pas:3057
 msgid "Tìm trong cây…  Ctrl+F"
 msgstr ""
 
-#: src/tfa_main.pas:3050
+#: src/tfa_main.pas:3058
 msgid "Tìm theo tên thư mục / file (không phân biệt hoa thường, có dấu hay không dấu)."
 msgstr ""
 
-#: src/tfa_main.pas:3051
+#: src/tfa_main.pas:3059
 msgid "Enter / F3: kết quả kế tiếp · Shift+Enter / Shift+F3: kết quả trước · Esc: xoá"
 msgstr ""
 
-#: src/tfa_main.pas:3073
+#: src/tfa_main.pas:3081
 msgid "Đến cấp %d"
 msgstr ""
 
-#: src/tfa_main.pas:3079
+#: src/tfa_main.pas:3087
 msgid "Mở rộng hết"
 msgstr ""
 
-#: src/tfa_main.pas:3086
+#: src/tfa_main.pas:3094
 msgid "Thu gọn hết"
 msgstr ""
 
-#: src/tfa_main.pas:3298 src/tfa_main.pas:3748
+#: src/tfa_main.pas:3306 src/tfa_main.pas:3756
 msgid "Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)"
 msgstr ""
 
-#: src/tfa_main.pas:3300 src/tfa_main.pas:3690 src/tfa_main.pas:4793 src/tfa_main.pas:4865
+#: src/tfa_main.pas:3308 src/tfa_main.pas:3698 src/tfa_main.pas:4801 src/tfa_main.pas:4873
 msgid "Bản đồ dung lượng"
 msgstr ""
 
-#: src/tfa_main.pas:3301
+#: src/tfa_main.pas:3309
 msgid "Bản đồ dung lượng ở các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất"
 msgstr ""
 
-#: src/tfa_main.pas:3304 src/tfa_main.pas:3683
+#: src/tfa_main.pas:3312 src/tfa_main.pas:3691
 msgid "Tô màu dung lượng theo đơn vị (TB đỏ đậm → KB xám)"
 msgstr ""
 
-#: src/tfa_main.pas:3305 src/tfa_main.pas:3684
+#: src/tfa_main.pas:3313 src/tfa_main.pas:3692
 msgid "In đậm mục lớn (≥ 10% thư mục cha)"
 msgstr ""
 
-#: src/tfa_main.pas:3306 src/tfa_main.pas:3685
+#: src/tfa_main.pas:3314 src/tfa_main.pas:3693
 msgid "Thanh dung lượng làm nền cột Tên"
 msgstr ""
 
-#: src/tfa_main.pas:3307 src/tfa_main.pas:3686
+#: src/tfa_main.pas:3315 src/tfa_main.pas:3694
 msgid "Ghi dung lượng trước tên"
 msgstr ""
 
-#: src/tfa_main.pas:3309 src/tfa_main.pas:3688
+#: src/tfa_main.pas:3317 src/tfa_main.pas:3696
 msgid "Tô màu mục nén (xanh dương) / mã hoá (xanh lá)"
 msgstr ""
 
-#: src/tfa_main.pas:3311 src/tfa_main.pas:3694
+#: src/tfa_main.pas:3319 src/tfa_main.pas:3702
 msgid "% thư mục cha tính theo"
 msgstr ""
 
-#: src/tfa_main.pas:3313 src/tfa_main.pas:3694
+#: src/tfa_main.pas:3321 src/tfa_main.pas:3702
 msgid "Dung lượng trên đĩa"
 msgstr ""
 
-#: src/tfa_main.pas:3315 src/tfa_main.pas:3695
+#: src/tfa_main.pas:3323 src/tfa_main.pas:3703
 msgid "Đơn vị dung lượng"
 msgstr ""
 
-#: src/tfa_main.pas:3316 src/tfa_main.pas:3322 src/tfa_main.pas:3695 src/tfa_main.pas:3696
+#: src/tfa_main.pas:3324 src/tfa_main.pas:3330 src/tfa_main.pas:3703 src/tfa_main.pas:3704
 msgid "Tự động"
 msgstr ""
 
-#: src/tfa_main.pas:3321 src/tfa_main.pas:3696
+#: src/tfa_main.pas:3329 src/tfa_main.pas:3704
 msgid "Số chữ số thập phân"
 msgstr ""
 
-#: src/tfa_main.pas:3325
+#: src/tfa_main.pas:3333
 msgid "Menu chuột phải của tFolderAudit"
 msgstr ""
 
-#: src/tfa_main.pas:3326
+#: src/tfa_main.pas:3334
 msgid "Mở rộng (lệnh chính ở ngoài, lệnh khác trong menu con)"
 msgstr ""
 
-#: src/tfa_main.pas:3327
+#: src/tfa_main.pas:3335
 msgid "Gọn (1 mục tFolderAudit ▸ chứa mọi lệnh)"
 msgstr ""
 
-#: src/tfa_main.pas:3329
+#: src/tfa_main.pas:3337
 msgid "Thư mục luôn bỏ qua khi quét…"
 msgstr ""
 
-#: src/tfa_main.pas:3331 src/tfa_main.pas:3751
+#: src/tfa_main.pas:3339 src/tfa_main.pas:3759
 msgid "Thêm \"Quét bằng tFolderAudit\" vào menu chuột phải của Explorer"
 msgstr ""
 
-#: src/tfa_main.pas:3334
+#: src/tfa_main.pas:3342
 msgid "Tất cả cài đặt…"
 msgstr ""
 
-#: src/tfa_main.pas:3357
+#: src/tfa_main.pas:3365
 msgid "Đã gỡ \"Quét bằng tFolderAudit\" khỏi menu Explorer."
 msgstr ""
 
-#: src/tfa_main.pas:3359
+#: src/tfa_main.pas:3367
 msgid "Thêm mục \"Quét bằng tFolderAudit\" vào menu chuột phải của thư mục và ổ đĩa trong Explorer?"
 msgstr ""
 
-#: src/tfa_main.pas:3361
+#: src/tfa_main.pas:3369
 msgid "• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền quản trị, gỡ được bất cứ lúc nào ở đây."
 msgstr ""
 
-#: src/tfa_main.pas:3362
+#: src/tfa_main.pas:3370
 msgid "• Windows 11: nằm trong \"Hiện thêm tuỳ chọn\" (Shift+F10)."
 msgstr ""
 
-#: src/tfa_main.pas:3363
+#: src/tfa_main.pas:3371
 msgid "• Bản portable: nếu dời thư mục chứa tFolderAudit, mở app một lần để tự cập nhật đường dẫn."
 msgstr ""
 
-#: src/tfa_main.pas:3367
+#: src/tfa_main.pas:3375
 msgid "Đã thêm \"Quét bằng tFolderAudit\" vào menu chuột phải của Explorer."
 msgstr ""
 
-#: src/tfa_main.pas:3369
+#: src/tfa_main.pas:3377
 msgid "Không ghi được vào registry (HKCU)."
 msgstr ""
 
-#: src/tfa_main.pas:3681
+#: src/tfa_main.pas:3689
 msgid "Cây thư mục & danh sách"
 msgstr ""
 
-#: src/tfa_main.pas:3691
+#: src/tfa_main.pas:3699
 msgid "Dưới cây thư mục"
 msgstr ""
 
-#: src/tfa_main.pas:3692
+#: src/tfa_main.pas:3700
 msgid "Bên phải các thẻ Nhóm dữ liệu, Theo loại file, Theo tuổi file, File lớn nhất"
 msgstr ""
 
-#: src/tfa_main.pas:3693
+#: src/tfa_main.pas:3701
 msgid "Số liệu"
 msgstr ""
 
-#: src/tfa_main.pas:3697
+#: src/tfa_main.pas:3705
 msgid "Ngôn ngữ & cỡ chữ"
 msgstr ""
 
-#: src/tfa_main.pas:3698
+#: src/tfa_main.pas:3706
 msgid "Đổi bằng nút ngôn ngữ (VI / EN) và nút Aa trên thanh đầu."
 msgstr ""
 
-#: src/tfa_main.pas:3703
+#: src/tfa_main.pas:3711
 msgid "Thư mục luôn bỏ qua"
 msgstr ""
 
-#: src/tfa_main.pas:3704
+#: src/tfa_main.pas:3712
 msgid "Ngăn cách ; – dùng được * ?. Áp dụng từ lần quét sau (F5)."
 msgstr ""
 
-#: src/tfa_main.pas:3712
+#: src/tfa_main.pas:3720
 msgid "Lịch sử quét"
 msgstr ""
 
-#: src/tfa_main.pas:3713
+#: src/tfa_main.pas:3721
 msgid "Mỗi lần quét lưu một ảnh chụp nhỏ trên máy (so sánh, xu hướng dung lượng, cảnh báo tăng đột biến). Giữ tối đa số lần gần nhất cho mỗi thư mục:"
 msgstr ""
 
-#: src/tfa_main.pas:3722 src/tfa_main.pas:6535
+#: src/tfa_main.pas:3730 src/tfa_main.pas:6543
 msgid "Bộ nguồn quét…"
 msgstr ""
 
-#: src/tfa_main.pas:3723
+#: src/tfa_main.pas:3731
 msgid "Quét nhiều ổ / thư mục / chia sẻ mạng thành một cây (PRO)"
 msgstr ""
 
-#: src/tfa_main.pas:3725
+#: src/tfa_main.pas:3733
 msgid "Kết nối từ xa…"
 msgstr ""
 
-#: src/tfa_main.pas:3729
+#: src/tfa_main.pas:3737
 msgid "Nguồn quét từ xa: FTP / SFTP, OneDrive / SharePoint (PRO)"
 msgstr ""
 
-#: src/tfa_main.pas:3734
+#: src/tfa_main.pas:3742
 msgid "Bản thử nghiệm, chưa kiểm thử đầy đủ – chỉ đọc danh sách thư mục & file."
 msgstr ""
 
-#: src/tfa_main.pas:3746
+#: src/tfa_main.pas:3754
 msgid "Menu của tFolderAudit"
 msgstr ""
 
-#: src/tfa_main.pas:3746
+#: src/tfa_main.pas:3754
 msgid "Gọn (1 mục tFolderAudit ▸)"
 msgstr ""
 
-#: src/tfa_main.pas:3749
+#: src/tfa_main.pas:3757
 msgid "Thêm \"Quét bằng tFolderAudit\" vào Explorer"
 msgstr ""
 
-#: src/tfa_main.pas:3753
+#: src/tfa_main.pas:3761
 msgid "Menu chuột phải của Windows / Explorer chỉ có trên Windows."
 msgstr ""
 
-#: src/tfa_main.pas:3759
+#: src/tfa_main.pas:3767
 msgid "Kết nối trợ lý AI (PRO)"
 msgstr ""
 
-#: src/tfa_main.pas:3760
+#: src/tfa_main.pas:3768
 msgid "Cho Claude, VS Code Copilot, Cursor… gọi tFolderAudit để trả lời bằng số liệu thật: \"ổ D đầy vì đâu?\", \"ai ghi được thư mục Kế toán?\", \"dọn được bao nhiêu?\". Trợ lý AI tự chạy tFolderAudit-cli --mcp – không cần mở app."
 msgstr ""
 
-#: src/tfa_main.pas:3761
+#: src/tfa_main.pas:3769
 msgid "Mặc định chỉ đọc. Thêm \"--mcp-roots\", \"D:\\Data;\\\\fs01\\share\" vào args để giới hạn thư mục; \"--mcp-allow-write\" để bật cách ly file trùng / sửa đuôi (luôn 2 bước có mã xác nhận, hoàn tác được)."
 msgstr ""
 
-#: src/tfa_main.pas:3762
+#: src/tfa_main.pas:3770
 msgid "Claude Desktop – Settings › Developer › Edit Config, dán vào claude_desktop_config.json rồi mở lại Claude:"
 msgstr ""
 
-#: src/tfa_main.pas:3763
+#: src/tfa_main.pas:3771
 msgid "Claude Code – chạy trong cửa sổ lệnh:"
 msgstr ""
 
-#: src/tfa_main.pas:3764
+#: src/tfa_main.pas:3772
 msgid "VS Code (Copilot – chế độ Agent) – tạo .vscode/mcp.json:"
 msgstr ""
 
-#: src/tfa_main.pas:3767
+#: src/tfa_main.pas:3775
 msgid "Máy chủ / NAS (tFolderAudit-cli --serve): bật ở trang web Cài đặt › Trợ lý AI (MCP) – địa chỉ http://<máy-chủ>:8080/mcp, xác thực bằng token."
 msgstr ""
 
-#: src/tfa_main.pas:3768
+#: src/tfa_main.pas:3776
 msgid "Dữ liệu trả cho trợ lý AI (tên thư mục, file, tài khoản, dung lượng) được gửi tới nhà cung cấp AI đó. Mỗi lần gọi ghi vào mcp-log.csv."
 msgstr ""
 
-#: src/tfa_main.pas:3769
+#: src/tfa_main.pas:3777
 msgid "Mở nhật ký MCP"
 msgstr ""
 
-#: src/tfa_main.pas:3800
+#: src/tfa_main.pas:3808
 msgid "Bản quyền Pro"
 msgstr ""
 
-#: src/tfa_main.pas:3802 src/tfa_proform.pas:289
+#: src/tfa_main.pas:3810 src/tfa_proform.pas:289
 msgid "Kích hoạt Pro…"
 msgstr ""
 
-#: src/tfa_main.pas:3803
+#: src/tfa_main.pas:3811
 msgid "Mua bản quyền"
 msgstr ""
 
-#: src/tfa_main.pas:3805
+#: src/tfa_main.pas:3813
 msgid "Máy không có Internet: Kích hoạt Pro hiện \"Mã máy này\" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác."
 msgstr ""
 
-#: src/tfa_main.pas:3806
+#: src/tfa_main.pas:3814
 msgid "Cập nhật"
 msgstr ""
 
-#: src/tfa_main.pas:3807
+#: src/tfa_main.pas:3815
 msgid "Tự cập nhật: tự tải bản mới và khởi động lại"
 msgstr ""
 
-#: src/tfa_main.pas:3809
+#: src/tfa_main.pas:3817
 msgid "Hỏi GitHub có bản mới khi mở app (cách nhau ≥ 6 giờ) – không gửi dữ liệu"
 msgstr ""
 
-#: src/tfa_main.pas:3920
+#: src/tfa_main.pas:3928
 msgid "Chưa có lần gọi nào từ trợ lý AI."
 msgstr ""
 
-#: src/tfa_main.pas:3965
+#: src/tfa_main.pas:3973
 msgid "% cha (trên đĩa)"
 msgstr ""
 
-#: src/tfa_main.pas:3966
+#: src/tfa_main.pas:3974
 msgid "% cha (số file)"
 msgstr ""
 
-#: src/tfa_main.pas:4017
+#: src/tfa_main.pas:4025
 msgid "Xuất bảng này như đang hiển thị (PDF / HTML / CSV)…"
 msgstr ""
 
-#: src/tfa_main.pas:4025
+#: src/tfa_main.pas:4033
 msgid "Bản đồ dung lượng bên phải"
 msgstr ""
 
-#: src/tfa_main.pas:4191 src/tfa_main.pas:4279
+#: src/tfa_main.pas:4199 src/tfa_main.pas:4287
 msgid "Đang lọc %s: %s file · %s"
 msgstr ""
 
-#: src/tfa_main.pas:4217
+#: src/tfa_main.pas:4225
 msgid "Ẩn thư mục rỗng (không có file)"
 msgstr ""
 
-#: src/tfa_main.pas:4220
+#: src/tfa_main.pas:4228
 msgid "Lọc theo mẫu: %s…"
 msgstr ""
 
-#: src/tfa_main.pas:4222
+#: src/tfa_main.pas:4230
 msgid "Lọc file theo mẫu…"
 msgstr ""
 
-#: src/tfa_main.pas:4223
+#: src/tfa_main.pas:4231
 msgid "Chỉ video (*.mp4;*.mkv;*.avi;*.mov…)"
 msgstr ""
 
-#: src/tfa_main.pas:4224
+#: src/tfa_main.pas:4232
 msgid "Chỉ ảnh (*.jpg;*.png;*.heic…)"
 msgstr ""
 
-#: src/tfa_main.pas:4225
+#: src/tfa_main.pas:4233
 msgid "Chỉ file nén / sao lưu (*.zip;*.rar;*.7z;*.bak…)"
 msgstr ""
 
-#: src/tfa_main.pas:4226
+#: src/tfa_main.pas:4234
 msgid "Chỉ ảnh đĩa / máy ảo (*.iso;*.vhdx;*.vmdk…)"
 msgstr ""
 
-#: src/tfa_main.pas:4228
+#: src/tfa_main.pas:4236
 msgid "Bỏ lọc"
 msgstr ""
 
-#: src/tfa_main.pas:4243
+#: src/tfa_main.pas:4251
 msgid "Mẫu tên file, ngăn cách bằng dấu ; (VD: *.mp4;*.mkv · bao*cao* · không có * thì tìm chứa chuỗi)"
 msgstr ""
 
-#: src/tfa_main.pas:4281
+#: src/tfa_main.pas:4289
 msgid "Đang ẩn thư mục rỗng."
 msgstr ""
 
-#: src/tfa_main.pas:4283
+#: src/tfa_main.pas:4291
 msgid "Đã bỏ lọc."
 msgstr ""
 
-#: src/tfa_main.pas:4376
+#: src/tfa_main.pas:4384
 msgid "không thấy"
 msgstr ""
 
-#: src/tfa_main.pas:4406
+#: src/tfa_main.pas:4414
 msgid "File \"%s\" nằm trong thư mục này – bật Hiển thị › Hiện file trong cây để thấy file."
 msgstr ""
 
-#: src/tfa_main.pas:4525
+#: src/tfa_main.pas:4533
 msgid "Ẩn bản đồ (bật lại: chuột phải tiêu đề cột)"
 msgstr ""
 
-#: src/tfa_main.pas:4607 src/tfa_report.pas:918 src/tfa_report.pas:945 src/tfa_report.pas:1286
+#: src/tfa_main.pas:4615 src/tfa_report.pas:918 src/tfa_report.pas:945 src/tfa_report.pas:1286
 msgid "Phần còn lại"
 msgstr ""
 
-#: src/tfa_main.pas:4720
+#: src/tfa_main.pas:4728
 msgid "Về thư mục gốc của lần quét"
 msgstr ""
 
-#: src/tfa_main.pas:4729
+#: src/tfa_main.pas:4737
 msgid "Lên thư mục cha"
 msgstr ""
 
-#: src/tfa_main.pas:4746
+#: src/tfa_main.pas:4754
 msgid "%d cấp"
 msgstr ""
 
-#: src/tfa_main.pas:4748
+#: src/tfa_main.pas:4756
 msgid "Số cấp thư mục lồng nhau trên bản đồ"
 msgstr ""
 
-#: src/tfa_main.pas:4755
+#: src/tfa_main.pas:4763
 msgid "Màu theo cấp"
 msgstr ""
 
-#: src/tfa_main.pas:4756
+#: src/tfa_main.pas:4764
 msgid "Màu theo loại file"
 msgstr ""
 
-#: src/tfa_main.pas:4772
+#: src/tfa_main.pas:4780
 msgid "Ẩn bản đồ dung lượng"
 msgstr ""
 
-#: src/tfa_main.pas:4794
+#: src/tfa_main.pas:4802
 msgid "Hiện / ẩn bản đồ dung lượng (treemap): mỗi ô là một thư mục, diện tích theo dung lượng"
 msgstr ""
 
-#: src/tfa_main.pas:4816
+#: src/tfa_main.pas:4824
 msgid "Đưa bản đồ sang bên phải"
 msgstr ""
 
-#: src/tfa_main.pas:4826
+#: src/tfa_main.pas:4834
 msgid "Đưa bản đồ xuống dưới"
 msgstr ""
 
-#: src/tfa_main.pas:5232 src/tfa_pdf.pas:957
+#: src/tfa_main.pas:5240 src/tfa_pdf.pas:957
 msgid "Phần còn lại (không thuộc nhóm dữ liệu nào)"
 msgstr ""
 
-#: src/tfa_main.pas:5234
+#: src/tfa_main.pas:5242
 msgid "  (không tìm thấy "
 msgstr ""
 
-#: src/tfa_main.pas:5236
+#: src/tfa_main.pas:5244
 msgid "  (%s thư mục không đọc được)"
 msgstr ""
 
-#: src/tfa_main.pas:5244
+#: src/tfa_main.pas:5252
 msgid "   (đã trừ: "
 msgstr ""
 
-#: src/tfa_main.pas:5246
+#: src/tfa_main.pas:5254
 msgid "   (nằm trong "
 msgstr ""
 
-#: src/tfa_main.pas:5458
+#: src/tfa_main.pas:5466
 msgid "Hiện trong Explorer"
 msgstr ""
 
-#: src/tfa_main.pas:5463
+#: src/tfa_main.pas:5471
 msgid "Quét lại nhánh này"
 msgstr ""
 
-#: src/tfa_main.pas:5467
+#: src/tfa_main.pas:5475
 msgid "1 cấp"
 msgstr ""
 
-#: src/tfa_main.pas:5468
+#: src/tfa_main.pas:5476
 msgid "2 cấp"
 msgstr ""
 
-#: src/tfa_main.pas:5469
+#: src/tfa_main.pas:5477
 msgid "3 cấp"
 msgstr ""
 
-#: src/tfa_main.pas:5472
+#: src/tfa_main.pas:5480
 msgid "Thu gọn"
 msgstr ""
 
-#: src/tfa_main.pas:5481
+#: src/tfa_main.pas:5489
 msgid "Quét thư mục này (làm gốc)"
 msgstr ""
 
-#: src/tfa_main.pas:5482
+#: src/tfa_main.pas:5490
 msgid "Xuất báo cáo thư mục này…"
 msgstr ""
 
-#: src/tfa_main.pas:5483
+#: src/tfa_main.pas:5491
 msgid "Xuất sơ đồ cây thư mục…"
 msgstr ""
 
-#: src/tfa_main.pas:5486
+#: src/tfa_main.pas:5494
 msgid "Đặt làm nhóm dữ liệu"
 msgstr ""
 
-#: src/tfa_main.pas:5488
+#: src/tfa_main.pas:5496
 msgid "Đặt các thư mục con làm nhóm dữ liệu"
 msgstr ""
 
-#: src/tfa_main.pas:5494
+#: src/tfa_main.pas:5502
 msgid "Loại khỏi kết quả (lần quét này)"
 msgstr ""
 
-#: src/tfa_main.pas:5498
+#: src/tfa_main.pas:5506
 msgid "Luôn bỏ qua thư mục tên \"%s\" khi quét…"
 msgstr ""
 
-#: src/tfa_main.pas:5500
+#: src/tfa_main.pas:5508
 msgid "Luôn bỏ qua các thư mục cùng tên này khi quét…"
 msgstr ""
 
-#: src/tfa_main.pas:5508
+#: src/tfa_main.pas:5516
 msgid "Mở CMD tại đây"
 msgstr ""
 
-#: src/tfa_main.pas:5509
+#: src/tfa_main.pas:5517
 msgid "Mở PowerShell tại đây"
 msgstr ""
 
-#: src/tfa_main.pas:5515 src/tfa_main.pas:5756 src/tfa_main.pas:5757
+#: src/tfa_main.pas:5523 src/tfa_main.pas:5764 src/tfa_main.pas:5765
 msgid "Xoá vào Thùng rác"
 msgstr ""
 
-#: src/tfa_main.pas:5570
+#: src/tfa_main.pas:5578
 msgid "Đã sao chép đường dẫn."
 msgstr ""
 
-#: src/tfa_main.pas:5714
+#: src/tfa_main.pas:5722
 msgid "Không xoá thư mục gốc đang quét."
 msgstr ""
 
-#: src/tfa_main.pas:5735
+#: src/tfa_main.pas:5743
 msgid "%d file:"
 msgstr ""
 
-#: src/tfa_main.pas:5737
+#: src/tfa_main.pas:5745
 msgid "%d thư mục:"
 msgstr ""
 
-#: src/tfa_main.pas:5739
+#: src/tfa_main.pas:5747
 msgid "%d thư mục, %d file:"
 msgstr ""
 
-#: src/tfa_main.pas:5743
+#: src/tfa_main.pas:5751
 msgid "… và %d mục khác"
 msgstr ""
 
-#: src/tfa_main.pas:5748
+#: src/tfa_main.pas:5756
 msgid "XOÁ VĨNH VIỄN (không vào Thùng rác, không khôi phục được):"
 msgstr ""
 
-#: src/tfa_main.pas:5755
+#: src/tfa_main.pas:5763
 msgid "Lưu ý: ổ mạng không có Thùng rác – Windows sẽ hỏi xoá vĩnh viễn."
 msgstr ""
 
-#: src/tfa_main.pas:5756
+#: src/tfa_main.pas:5764
 msgid "Chuyển vào Thùng rác:"
 msgstr ""
 
-#: src/tfa_main.pas:5876
+#: src/tfa_main.pas:5884
 msgid "Đã xoá %d mục khỏi kết quả."
 msgstr ""
 
-#: src/tfa_main.pas:5952
+#: src/tfa_main.pas:5960
 msgid "Các lần quét sau sẽ luôn bỏ qua mọi thư mục có tên:"
 msgstr ""
 
-#: src/tfa_main.pas:5955
+#: src/tfa_main.pas:5963
 msgid "Bỏ lại ở nút Hiển thị › Thư mục luôn bỏ qua khi quét."
 msgstr ""
 
-#: src/tfa_main.pas:5973
+#: src/tfa_main.pas:5981
 msgid "Đã loại %d mục; thêm vào danh sách luôn bỏ qua khi quét."
 msgstr ""
 
-#: src/tfa_main.pas:5975
+#: src/tfa_main.pas:5983
 msgid "Đã loại %d mục khỏi kết quả (file trên đĩa không bị đụng tới)."
 msgstr ""
 
-#: src/tfa_main.pas:5988
+#: src/tfa_main.pas:5996
 msgid "Đang loại %d mục · Quét lại"
 msgstr ""
 
-#: src/tfa_main.pas:6003
+#: src/tfa_main.pas:6011
 msgid "Tên thư mục luôn bỏ qua khi quét, ngăn cách bằng dấu ; (có thể dùng * ?, VD: node_modules;.git;*.tmp)"
 msgstr ""
 
-#: src/tfa_main.pas:6007
+#: src/tfa_main.pas:6015
 msgid "Đã lưu. Áp dụng từ lần quét sau (F5)."
 msgstr ""
 
-#: src/tfa_main.pas:6088
+#: src/tfa_main.pas:6096
 msgid "Đã quét lại "
 msgstr ""
 
-#: src/tfa_main.pas:6154
+#: src/tfa_main.pas:6162
 msgid "Hồ sơ này chưa có nhóm dữ liệu – bấm \"Sửa nhóm dữ liệu…\" hoặc chuột phải thư mục › Đặt làm nhóm dữ liệu."
 msgstr ""
 
-#: src/tfa_main.pas:6162
+#: src/tfa_main.pas:6170
 msgid "* (mọi thư mục cấp 1)"
 msgstr ""
 
-#: src/tfa_main.pas:6171
+#: src/tfa_main.pas:6179
 msgid "Nhóm dữ liệu: "
 msgstr ""
 
-#: src/tfa_main.pas:6171
+#: src/tfa_main.pas:6179
 msgid "   (chưa bật trong báo cáo)"
 msgstr ""
 
-#: src/tfa_main.pas:6187
+#: src/tfa_main.pas:6195
 msgid "Nhóm dữ liệu (%d)"
 msgstr ""
 
-#: src/tfa_main.pas:6212
+#: src/tfa_main.pas:6220
 msgid "Điều kiện chưa đúng: "
 msgstr ""
 
-#: src/tfa_main.pas:6217 src/tfa_treetxtform.pas:271
+#: src/tfa_main.pas:6225 src/tfa_treetxtform.pas:271
 msgid "Chưa có kết quả quét – chọn thư mục rồi bấm QUÉT trước."
 msgstr ""
 
-#: src/tfa_main.pas:6222
+#: src/tfa_main.pas:6230
 msgid "Chưa đặt điều kiện nào – nhập ít nhất một điều kiện (hoặc chọn bộ có sẵn)."
 msgstr ""
 
-#: src/tfa_main.pas:6238
+#: src/tfa_main.pas:6246
 msgid "%s file khớp (%s) – hiện %s file lớn nhất. Điều kiện: %s"
 msgstr ""
 
-#: src/tfa_main.pas:6241
+#: src/tfa_main.pas:6249
 msgid "%s file khớp · tổng %s · điều kiện: %s"
 msgstr ""
 
-#: src/tfa_main.pas:6253
+#: src/tfa_main.pas:6261
 msgid "Chưa có kết quả để xuất – bấm TÌM trước."
 msgstr ""
 
-#: src/tfa_main.pas:6274
+#: src/tfa_main.pas:6282
 msgid "đang tắt lưu lịch sử quét (Cài đặt) – bật lên để theo dõi tốc độ tăng."
 msgstr ""
 
-#: src/tfa_main.pas:6316 src/tfa_main.pas:6362 src/tfa_profileform.pas:901
+#: src/tfa_main.pas:6324 src/tfa_main.pas:6370 src/tfa_profileform.pas:901
 msgid "Không lưu được hồ sơ: "
 msgstr ""
 
-#: src/tfa_main.pas:6365
+#: src/tfa_main.pas:6373
 msgid "Đã thêm \"%s\" vào nhóm dữ liệu của hồ sơ \"%s\"."
 msgstr ""
 
-#: src/tfa_main.pas:6377
+#: src/tfa_main.pas:6385
 msgid "Đang quét – thả thư mục lại sau khi quét xong."
 msgstr ""
 
-#: src/tfa_main.pas:6422
+#: src/tfa_main.pas:6430
 msgid "Kéo thả thư mục hoặc ổ đĩa vào đây để quét"
 msgstr ""
 
-#: src/tfa_main.pas:6423
+#: src/tfa_main.pas:6431
 msgid "hoặc chọn thư mục ở ô phía trên rồi bấm QUÉT · thả nhiều thư mục = quét chung (PRO)"
 msgstr ""
 
-#: src/tfa_main.pas:6463
+#: src/tfa_main.pas:6471
 msgid "Chọn thư mục cần quét"
 msgstr ""
 
-#: src/tfa_main.pas:6478 src/tfa_sys.pas:399
+#: src/tfa_main.pas:6486 src/tfa_sys.pas:399
 msgid "USB / thẻ nhớ"
 msgstr ""
 
-#: src/tfa_main.pas:6480 src/tfa_sys.pas:401
+#: src/tfa_main.pas:6488 src/tfa_sys.pas:401
 msgid "Ổ mạng"
 msgstr ""
 
-#: src/tfa_main.pas:6508
+#: src/tfa_main.pas:6516
 msgid "   (%s – trống %s / %s)"
 msgstr ""
 
-#: src/tfa_main.pas:6541
+#: src/tfa_main.pas:6549
 msgid "Tìm thư mục chia sẻ trong mạng bằng tNetKit…"
 msgstr ""
 
-#: src/tfa_main.pas:6567
+#: src/tfa_main.pas:6575
 msgid "FTP / SFTP · OneDrive / SharePoint…"
 msgstr ""
 
-#: src/tfa_main.pas:6567 src/tfa_server.pas:1132
+#: src/tfa_main.pas:6575 src/tfa_server.pas:1132
 msgid "thử nghiệm"
 msgstr ""
 
-#: src/tfa_main.pas:6628
+#: src/tfa_main.pas:6636
 msgid "Không có bộ nguồn \"%s\"."
 msgstr ""
 
-#: src/tfa_main.pas:6649
+#: src/tfa_main.pas:6657
 msgid "Không mở được tệp danh sách nguồn:"
 msgstr ""
 
-#: src/tfa_main.pas:6658
+#: src/tfa_main.pas:6666
 msgid "Tệp không có đường dẫn nào (\\\\máy\\chia sẻ, ổ đĩa hoặc thư mục):"
 msgstr ""
 
-#: src/tfa_main.pas:6719
+#: src/tfa_main.pas:6727
 msgid "tNetKit quét mạng nội bộ tìm máy và thư mục chia sẻ, rồi gửi sang tFolderAudit để kiểm kê dung lượng & phân quyền."
 msgstr ""
 
-#: src/tfa_main.pas:6787
+#: src/tfa_main.pas:6795
 msgid "Cảnh báo theo ngưỡng (%d):"
 msgstr ""
 
-#: src/tfa_main.pas:6788
+#: src/tfa_main.pas:6796
 msgid "Đổi ngưỡng: Cài đặt › Email & cảnh báo."
 msgstr ""
 
-#: src/tfa_main.pas:6823
+#: src/tfa_main.pas:6831
 msgid "Không mở lại được với quyền quản trị (đã huỷ hoặc tài khoản không có quyền)."
 msgstr ""
 
-#: src/tfa_main.pas:6864
+#: src/tfa_main.pas:6872
 msgid "Báo cáo đầy đủ theo hồ sơ (HTML / PDF / CSV)…"
 msgstr ""
 
-#: src/tfa_main.pas:6866
+#: src/tfa_main.pas:6874
 msgid "Thẻ \"%s\" như đang hiển thị – PDF…"
 msgstr ""
 
-#: src/tfa_main.pas:6867
+#: src/tfa_main.pas:6875
 msgid "Thẻ \"%s\" như đang hiển thị – HTML…"
 msgstr ""
 
-#: src/tfa_main.pas:6868
+#: src/tfa_main.pas:6876
 msgid "Thẻ \"%s\" như đang hiển thị – CSV (Excel)…"
 msgstr ""
 
-#: src/tfa_main.pas:6870
+#: src/tfa_main.pas:6878
 msgid "Sơ đồ cây thư mục (.txt, như lệnh tree)…"
 msgstr ""
 
-#: src/tfa_main.pas:6872
+#: src/tfa_main.pas:6880
 msgid "Lịch quét & gửi báo cáo qua email…"
 msgstr ""
 
-#: src/tfa_main.pas:6906
+#: src/tfa_main.pas:6914
 msgid "Thẻ \"%s\" chưa có bảng nào để xuất."
 msgstr ""
 
-#: src/tfa_main.pas:6913
+#: src/tfa_main.pas:6921
 msgid "Thẻ \"%s\" chưa có dữ liệu để xuất (hãy quét hoặc tải dữ liệu trước)."
 msgstr ""
 
-#: src/tfa_main.pas:6921
+#: src/tfa_main.pas:6929
 msgid "quét lúc "
 msgstr ""
 
-#: src/tfa_main.pas:6925
+#: src/tfa_main.pas:6933
 msgid "Điều kiện: "
 msgstr ""
 
-#: src/tfa_main.pas:6927
+#: src/tfa_main.pas:6935
 msgid "Đang lọc: "
 msgstr ""
 
-#: src/tfa_main.pas:6928
+#: src/tfa_main.pas:6936
 msgid "ẩn thư mục rỗng"
 msgstr ""
 
-#: src/tfa_main.pas:6930
+#: src/tfa_main.pas:6938
 msgid "Cây xuất đúng các nhánh đang mở."
 msgstr ""
 
-#: src/tfa_main.pas:6933
+#: src/tfa_main.pas:6941
 msgid "Xuất thẻ \"%s\" như đang hiển thị"
 msgstr ""
 
-#: src/tfa_main.pas:7002
+#: src/tfa_main.pas:7010
 msgid "Đã xuất %s dòng: %s"
 msgstr ""
 
-#: src/tfa_main.pas:7016
+#: src/tfa_main.pas:7024
 msgid "Hãy quét một ổ đĩa / thư mục trước khi xuất báo cáo."
 msgstr ""
 
-#: src/tfa_main.pas:7070
+#: src/tfa_main.pas:7078
 msgid "Ngôn ngữ mới sẽ áp dụng khi mở lại tFolderAudit."
 msgstr ""
 
-#: src/tfa_main.pas:7071 src/tfa_main.pas:7088
+#: src/tfa_main.pas:7079 src/tfa_main.pas:7096
 msgid "Mở lại ngay? (kết quả quét đang xem sẽ đóng)"
 msgstr ""
 
-#: src/tfa_main.pas:7087
+#: src/tfa_main.pas:7095
 msgid "Cỡ chữ "
 msgstr ""
 
-#: src/tfa_main.pas:7087
+#: src/tfa_main.pas:7095
 msgid "% sẽ áp dụng khi mở lại tFolderAudit."
 msgstr ""
 
@@ -13224,7 +13224,7 @@ msgstr ""
 msgid "Ổ cục bộ"
 msgstr ""
 
-#: src/tfa_sys.pas:669
+#: src/tfa_sys.pas:674
 msgid "Ổ hệ thống"
 msgstr ""
 
@@ -13532,35 +13532,75 @@ msgstr ""
 msgid "Đã đổi lại tên %s file. Bấm Quét lại để cập nhật kết quả."
 msgstr ""
 
-#: src/tfa_update.pas:464
-msgid "Bản phát hành thiếu %s hoặc file .sha256"
+#: src/tfa_update.pas:375
+msgid "Tải gói từ GitHub, kiểm tra mã SHA-256 rồi thay file cạnh tFolderAudit.exe. "
 msgstr ""
 
-#: src/tfa_update.pas:482
+#: src/tfa_update.pas:376
+msgid "Cài đặt & hồ sơ giữ nguyên."
+msgstr ""
+
+#: src/tfa_update.pas:377
+msgid "Tải gói Linux từ GitHub, kiểm tra mã SHA-256 rồi thay file trong %s. Cài đặt & hồ sơ giữ nguyên."
+msgstr ""
+
+#: src/tfa_update.pas:379
+msgid "Tải gói .deb từ GitHub, kiểm tra mã SHA-256 rồi cài bằng apt – hệ thống sẽ hỏi mật khẩu quản trị."
+msgstr ""
+
+#: src/tfa_update.pas:383
+msgid "Bản cài từ gói .deb – tải gói mới ở trang tải rồi chạy: sudo apt install ./%s"
+msgstr ""
+
+#: src/tfa_update.pas:384
+msgid "bản"
+msgstr ""
+
+#: src/tfa_update.pas:386
+msgid "Không ghi được vào %s – mở trang tải để lấy gói mới, hoặc chép tFolderAudit sang thư mục có quyền ghi."
+msgstr ""
+
+#: src/tfa_update.pas:390
+msgid "Bản này không tự cài được – mở trang tải để lấy gói mới (máy chủ / NAS: cập nhật gói hoặc image)."
+msgstr ""
+
+#: src/tfa_update.pas:623
 msgid "File .sha256 không hợp lệ"
 msgstr ""
 
-#: src/tfa_update.pas:493
+#: src/tfa_update.pas:635
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ cập nhật."
 msgstr ""
 
-#: src/tfa_update.pas:504 src/tkit_link.pas:782
+#: src/tfa_update.pas:666
+msgid "Chưa cài: bạn đã huỷ hộp mật khẩu quản trị (hoặc tài khoản không có quyền sudo)."
+msgstr ""
+
+#: src/tfa_update.pas:668
+msgid "apt báo lỗi (mã %d): %s"
+msgstr ""
+
+#: src/tfa_update.pas:669
+msgid "Cài tay: sudo apt install %s"
+msgstr ""
+
+#: src/tfa_update.pas:726 src/tfa_update.pas:743 src/tkit_link.pas:782
 msgid "Giải nén: "
 msgstr ""
 
-#: src/tfa_update.pas:517
+#: src/tfa_update.pas:758
 msgid "Gói cập nhật không có "
 msgstr ""
 
-#: src/tfa_update.pas:520
+#: src/tfa_update.pas:761
 msgid "Không ghi được vào %s: %s – chạy tFolderAudit bằng quyền quản trị (chuột phải › Run as administrator) hoặc chép thư mục sang nơi có quyền ghi."
 msgstr ""
 
-#: src/tfa_update.pas:531
+#: src/tfa_update.pas:772
 msgid "tFolderAudit-cli.exe có thể đang chạy (lịch quét trong Task Scheduler, trợ lý AI…): đợi chạy xong hoặc đóng rồi thử lại."
 msgstr ""
 
-#: src/tfa_update.pas:532
+#: src/tfa_update.pas:773
 msgid "Không thay được %s: %s"
 msgstr ""
 
@@ -13580,51 +13620,39 @@ msgstr ""
 msgid "(Bản phát hành không có ghi chú.)"
 msgstr ""
 
-#: src/tfa_updateform.pas:176
-msgid "Tải gói từ GitHub, kiểm tra mã SHA-256 rồi thay file cạnh tFolderAudit.exe. "
-msgstr ""
-
-#: src/tfa_updateform.pas:177
-msgid "Cài đặt & hồ sơ giữ nguyên."
-msgstr ""
-
-#: src/tfa_updateform.pas:179
-msgid "Bản này không tự cài được – mở trang tải để lấy gói mới (máy chủ / NAS: cập nhật gói hoặc image)."
-msgstr ""
-
-#: src/tfa_updateform.pas:186
+#: src/tfa_updateform.pas:181
 msgid "Tự cập nhật: hỏi GitHub bản mới khi mở app, tự tải và khởi động lại (không gửi dữ liệu)"
 msgstr ""
 
-#: src/tfa_updateform.pas:193 src/tfa_updateform.pas:329
+#: src/tfa_updateform.pas:188 src/tfa_updateform.pas:322
 msgid "Để sau"
 msgstr ""
 
-#: src/tfa_updateform.pas:200
+#: src/tfa_updateform.pas:195
 msgid "Bỏ qua bản này"
 msgstr ""
 
-#: src/tfa_updateform.pas:211
+#: src/tfa_updateform.pas:205
 msgid "Cập nhật ngay"
 msgstr ""
 
-#: src/tfa_updateform.pas:214 src/tfa_updateform.pas:258 src/tkit_link.pas:599
+#: src/tfa_updateform.pas:207 src/tfa_updateform.pas:250 src/tkit_link.pas:599
 msgid "Mở trang tải"
 msgstr ""
 
-#: src/tfa_updateform.pas:239
+#: src/tfa_updateform.pas:231
 msgid "Đang tải và kiểm tra gói cập nhật…"
 msgstr ""
 
-#: src/tfa_updateform.pas:336
+#: src/tfa_updateform.pas:329
 msgid "Khởi động lại ngay"
 msgstr ""
 
-#: src/tfa_updateform.pas:349
+#: src/tfa_updateform.pas:342
 msgid "Đã tải và cài bản %s. tFolderAudit tự khởi động lại sau %d giây…"
 msgstr ""
 
-#: src/tfa_updateform.pas:448
+#: src/tfa_updateform.pas:441
 msgid "Bạn đang dùng bản mới nhất (%s)."
 msgstr ""
 

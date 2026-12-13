@@ -298,7 +298,9 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
   (downloads the latest version from the official release page, SHA-256 checked, extracted to `%LOCALAPPDATA%\tinsoftware\<app>` –
   no admin rights), **Choose path…** (app kept elsewhere), **About**. Drives tab › *Find network shared folders with tNetKit…* opens
   tNetKit to pick shares and send them back to tFolderAudit for scanning.
-- **License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.
+- **License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on
+  Windows and Linux: the `.tar.gz` edition replaces its files in the background; the `.deb` edition asks for the administrator password
+  and installs with apt.
 
 ### Email & alerts {#mail}
 

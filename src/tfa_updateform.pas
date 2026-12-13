@@ -170,14 +170,10 @@ begin
   LblState := TLabel.Create(Self);
   LblState.Parent := Self;
   LblState.WordWrap := True;
+  LblState.ShowAccelChar := False;   // chữ "&" (Cài đặt & hồ sơ) không phải phím tắt
   LblState.AutoSize := False;
   LblState.Font.Color := ClrMuted;
-  {$IFDEF WINDOWS}
-  LblState.Caption := _('Tải gói từ GitHub, kiểm tra mã SHA-256 rồi thay file cạnh tFolderAudit.exe. ') +
-    _('Cài đặt & hồ sơ giữ nguyên.');
-  {$ELSE}
-  LblState.Caption := _('Bản này không tự cài được – mở trang tải để lấy gói mới (máy chủ / NAS: cập nhật gói hoặc image).');
-  {$ENDIF}
+  LblState.Caption := UpdHowText(FInfo);
   LblState.SetBounds(S(24), y, w - S(48), S(36));
   Inc(y, S(42));
 
@@ -206,11 +202,9 @@ begin
   BtnNow.Parent := Self;
   BtnNow.Kind := bkPrimary;
   BtnNow.Upper := True;
-  {$IFDEF WINDOWS}
-  if (FInfo.ZipUrl <> '') and (FInfo.ShaUrl <> '') then
+  if UpdCanInstall(FInfo) then
     BtnNow.Caption := _('Cập nhật ngay')
   else
-  {$ENDIF}
     BtnNow.Caption := _('Mở trang tải');
   BtnNow.FitWidth;
   BtnNow.SetBounds(BtnSkip.Left - S(8) - BtnNow.Width, y, BtnNow.Width, S(36));
@@ -229,8 +223,7 @@ var
   t: TInstallThread;
 begin
   SaveAuto;
-  {$IFDEF WINDOWS}
-  if (FInfo.ZipUrl <> '') and (FInfo.ShaUrl <> '') then
+  if UpdCanInstall(FInfo) then
   begin
     BtnNow.Enabled := False;
     BtnSkip.Enabled := False;
@@ -258,6 +251,8 @@ begin
         BtnNow.Caption := _('Mở trang tải');
         BtnNow.FitWidth;
         FInfo.ZipUrl := '';
+        FInfo.TarUrl := '';
+        FInfo.DebUrl := '';
         BtnNow.Enabled := True;
         BtnSkip.Enabled := True;
         BtnLater.Enabled := True;
@@ -268,7 +263,6 @@ begin
     end;
     Exit;
   end;
-  {$ENDIF}
   OpenURL(FInfo.PageUrl);
   ModalResult := mrCancel;
 end;

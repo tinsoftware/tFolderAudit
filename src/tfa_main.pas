@@ -1534,18 +1534,21 @@ begin
       UpdTimer.Enabled := False;
       Exit;
     end;
-    {$IFDEF WINDOWS}
-    if (FUpdInfo.ZipUrl <> '') and (FUpdInfo.ShaUrl <> '') then
+    // Windows portable / Linux tar.gz: tự tải & thay file ở nền. Linux .deb cần mật khẩu quản trị → hỏi qua hộp thoại.
+    if (UpdModeOf(FUpdInfo) in [umZip, umTar]) and FSettings.VBool('upd.auto', True) then
     begin
       FInstThread := TInstallThread.Create(FUpdInfo);
       LblStatus.Caption := Format(_('Đang tải bản mới %s ở nền…'), [FUpdInfo.Version]);
       Exit;
     end;
-    {$ENDIF}
     FUpdReady := False;
     UpdTimer.Enabled := False;
     if FUpdInfo.Version <> FSettings.VStr('upd.skip', '') then
-      ShowUpdateDialog(Self, FUpdInfo, FSettings); // chỉ báo + mở trang tải
+      if ShowUpdateDialog(Self, FUpdInfo, FSettings) then   // Linux .deb (hỏi mật khẩu) / máy khác: mở trang tải
+      begin
+        RestartApp;
+        Close;
+      end;
     Exit;
   end;
   // 2) đang tải / cài ở nền
@@ -1560,8 +1563,13 @@ begin
       UpdTimer.Enabled := False;
       LblStatus.Caption := _('Không tự cập nhật được: ') + err;
       FUpdInfo.ZipUrl := ''; // hộp thoại chỉ còn nút mở trang tải
-      if not busy then
-        ShowUpdateDialog(Self, FUpdInfo, FSettings);
+      FUpdInfo.TarUrl := '';
+      FUpdInfo.DebUrl := '';
+      if not busy and ShowUpdateDialog(Self, FUpdInfo, FSettings) then
+      begin
+        RestartApp;
+        Close;
+      end;
       Exit;
     end;
     FUpdReady := True;
@@ -2087,6 +2095,8 @@ begin
       _('Sửa lỗi khi quét ổ mạng');
     ui.ZipUrl := 'x';
     ui.ShaUrl := 'x';
+    ui.TarUrl := 'x';
+    ui.TarShaUrl := 'x';
     ShowUpdateDialog(Self, ui, FSettings);
   end
   else if d = 'restart' then

@@ -228,7 +228,8 @@ const
     '– nút <b>Mở</b>, <b>Cài / cài lại…</b> (tải bản mới nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải nén vào <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;ap' +
     'p&gt;</code> – không cần quyền quản trị), <b>Chọn đường dẫn…</b> (app để ở chỗ khác), <b>Giới thiệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng ' +
     'bằng tNetKit…</i> mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; cập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, ' +
-    'tự cập nhật, kiểm tra bản mới.</li></ul>' + #10 +
+    'tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản <code class="s">.tar.gz</code> tự thay file ở nền; bản <code class="s">.deb</code> hỏi mậ' +
+    't khẩu quản trị rồi cài bằng apt.</li></ul>' + #10 +
     '<h3 id="mail">Email &amp; cảnh báo</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; cảnh báo" onerror="this.parentNode.remove()"><figcaption>Email &amp; cảnh báo</figcaption></figure>' + #10 +
     '<ul><li>Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc <b>Microsoft 365 – gửi qua Microsoft Graph</b> (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở ' +
@@ -481,7 +482,8 @@ const
     'LI	**Ứng dụng liên kết**: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút **Mở**, **Cài / cài lại…** (tải bản mới nhất từ trang phát hành c' +
     'hính thức, kiểm tra SHA-256, giải nén vào `%LOCALAPPDATA%\tinsoftware\<app>` – không cần quyền quản trị), **Chọn đường dẫn…** (app để ở chỗ khác), **Giới thiệ' +
     'u**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.' + #10 +
-    'LI	**Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới.' + #10 +
+    'LI	**Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản `.tar.gz' +
+    '` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt.' + #10 +
     'H3	mail	Email & cảnh báo' + #10 +
     'IMG	mail	Email & cảnh báo' + #10 +
     'LI	Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở trang đ' +
@@ -749,7 +751,9 @@ const
     '</code>, read-only by default), <code class="s">mcp-log.csv</code> log – details in the CLI guide, section <i>AI assistants</i>.</li><li><b>Linked apps</b>: whether tNetKit and tVideoAuto are on thi' +
     's machine (version, path) – buttons <b>Open</b>, <b>Install / reinstall…</b> (downloads the latest version from the official release page, SHA-256 checked, extracted to <code class="s">%LOCALAPPDA' +
     'TA%\tinsoftware\&lt;app&gt;</code> – no admin rights), <b>Choose path…</b> (app kept elsewhere), <b>About</b>. Drives tab › <i>Find network shared folders with tNetKit…</i> opens tNetKit to pi' +
-    'ck shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.</li></ul>' + #10 +
+    'ck shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work o' +
+    'n Windows and Linux: the <code class="s">.tar.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition asks for the administrator password and installs with apt.' +
+    '</li></ul>' + #10 +
     '<h3 id="mail">Email &amp; alerts</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; alerts" onerror="this.parentNode.remove()"><figcaption>Email &amp; alerts</figcaption></figure>' + #10 +
     '<ul><li>Mail server: pick a preset (Gmail, Microsoft 365, …) or <b>Microsoft 365 – send via Microsoft Graph</b> (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, e' +
@@ -989,7 +993,8 @@ const
     'LI	**Linked apps**: whether tNetKit and tVideoAuto are on this machine (version, path) – buttons **Open**, **Install / reinstall…** (downloads the latest version from the official release page, SH' +
     'A-256 checked, extracted to `%LOCALAPPDATA%\tinsoftware\<app>` – no admin rights), **Choose path…** (app kept elsewhere), **About**. Drives tab › *Find network shared folders with tNetKit…* op' +
     'ens tNetKit to pick shares and send them back to tFolderAudit for scanning.' + #10 +
-    'LI	**License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.' + #10 +
+    'LI	**License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on Windows and Linux: the `.tar.gz` edition replaces its files in the ba' +
+    'ckground; the `.deb` edition asks for the administrator password and installs with apt.' + #10 +
     'H3	mail	Email & alerts' + #10 +
     'IMG	mail	Email & alerts' + #10 +
     'LI	Mail server: pick a preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, enter the' +

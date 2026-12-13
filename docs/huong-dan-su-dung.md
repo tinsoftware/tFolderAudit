@@ -293,7 +293,8 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
   nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải nén vào `%LOCALAPPDATA%\tinsoftware\<app>` – không cần quyền quản trị),
   **Chọn đường dẫn…** (app để ở chỗ khác), **Giới thiệu**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit
   để chọn chia sẻ rồi gửi về tFolderAudit quét.
-- **Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới.
+- **Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows
+  và Linux: bản `.tar.gz` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt.
 
 ### Email & cảnh báo {#mail}
 

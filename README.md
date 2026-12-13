@@ -14,13 +14,15 @@ Trang giới thiệu: https://tinsoftware.net/app/tfolderaudit (link ngắn `F.t
    (cần đăng nhập GitHub; giữ 90 ngày).
 3. Giải nén vào một thư mục bất kỳ (VD `D:\Tools\tFolderAudit` hoặc USB) → chạy **`tFolderAudit.exe`**. Không cần cài.
    Windows SmartScreen có thể hỏi vì file chưa ký số: *More info* → *Run anyway*.
-4. **Tự cập nhật** (Windows): khi mở app (cách lần trước ≥ 6 giờ) app hỏi có bản mới không (chỉ số phiên bản, không gửi dữ liệu) – lần lượt 3 nguồn:
+4. **Tự cập nhật** (Windows, Linux): khi mở app (cách lần trước ≥ 6 giờ) app hỏi có bản mới không (chỉ số phiên bản, không gửi dữ liệu) – lần lượt 3 nguồn:
    GitHub *tFolderAudit-releases* → GitHub *tFolderAudit* → `tinsoftware.net/tFolderAudit-update.json` →
    **tự tải ở nền** (kiểm tra SHA-256, thay file cạnh exe; cài đặt & hồ sơ giữ nguyên) → chờ quét xong →
    hộp đếm ngược 10 giây rồi **tự khởi động lại** (*Khởi động lại ngay* / *Để sau* = dùng bản mới từ lần mở sau).
    Tải lỗi thì hiện hộp thoại ghi chú phát hành (*Mở trang tải* · *Bỏ qua bản này* · *Để sau*). Tắt tự cập nhật ở hộp thoại đó;
    kiểm tra tay ở **Giới thiệu › Kiểm tra bản mới**; dòng lệnh `tFolderAudit-cli.exe --check-update` (mã thoát 10 = có bản mới), `--update` tự tải & thay file (máy chủ Windows, Task Scheduler).
-   Máy chủ / NAS / Docker chỉ báo, cập nhật bằng gói / image mới.
+   **Linux** (giao diện): bản `.tar.gz` / `./install.sh` tự tải & thay file ở nền như Windows; bản `.deb` (`/opt/tfolderaudit`)
+   hỏi trước rồi cài bằng `pkexec apt-get install` (hệ thống hiện hộp mật khẩu quản trị) và mở lại app.
+   Máy chủ / NAS / Docker, macOS chỉ báo, cập nhật bằng gói / image mới.
 4. Trên máy chủ / Server Core / Task Scheduler dùng **`tFolderAudit-cli.exe`** (xem *Dòng lệnh*).
 5. **Linux (Ubuntu / Debian)** – giao diện dùng **GTK2**, Ubuntu 24.04+ không cài sẵn:
    - Gói **`tfolderaudit_<phiên bản>_amd64.deb`** (khuyên dùng): `sudo apt install ./tfolderaudit_1.0.10_amd64.deb` – apt tự cài GTK2,

@@ -599,6 +599,11 @@ begin
   exe := fpReadLink('/proc/self/exe');
   if exe = '' then
     exe := ExpandFileName(ParamStr(0));
+  // vừa tự cập nhật: exe cũ đã bị thay / đổi tên → "/…/tFolderAudit (deleted)" hoặc "/…/tFolderAudit.old"
+  if Copy(exe, Length(exe) - 9, 10) = ' (deleted)' then
+    SetLength(exe, Length(exe) - 10);
+  if Pos('.old', LowerCase(ExtractFileExt(exe))) = 1 then
+    exe := ChangeFileExt(exe, '');
   if FileExists(ExtractFilePath(exe) + 'tFolderAudit.sh') then
     exe := ExtractFilePath(exe) + 'tFolderAudit.sh';
   q := '''' + StringReplace(exe, '''', '''\''''', [rfReplaceAll]) + '''';
