@@ -517,7 +517,9 @@ end;
 
 function KitLinkIntro: string;
 begin
-  Result := _('Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại. App chưa có thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256).');
+  // 2 câu _() riêng: chuỗi > 255 byte làm hỏng bảng dịch nhúng của tVideoAuto / tNetKit
+  Result := _('Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại.') +
+    ' ' + _('App chưa có thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256).');
 end;
 
 function KitAppDesc(const Key: string): string;

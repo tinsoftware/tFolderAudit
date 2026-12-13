@@ -125,7 +125,8 @@ Bản dịch tiếng Anh (thêm vào `lang/en.po` của app – giữ đúng nh�
 | Tiếng Việt | English |
 |---|---|
 | Ứng dụng liên kết | Linked apps |
-| Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại. App chưa có thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256). | tinsoftware desktop apps find each other on this machine (each app registers itself when opened – no installer, no admin rights) to hand work to one another. Missing apps can be installed automatically from the official release page (SHA-256 checked). |
+| Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại. | tinsoftware desktop apps find each other on this machine (each app registers itself when opened – no installer, no admin rights) to hand work to one another. |
+| App chưa có thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256). | Missing apps can be installed automatically from the official release page (SHA-256 checked). |
 | Kiểm kê dung lượng & phân quyền thư mục, file trùng lặp, báo cáo cho IT. | Audits folder size & permissions, duplicate files, reports for IT. |
 | Quét mạng nội bộ, kho thiết bị, giám sát – tìm thư mục chia sẻ rồi gửi sang tFolderAudit kiểm kê. | Local network scan, device inventory, monitoring – finds shared folders and sends them to tFolderAudit for auditing. |
 | Tải video / playlist theo quy tắc, quản lý thư viện video và xử lý hàng loạt (cắt, đổi khung, tốc độ…). | Downloads videos / playlists by rules, manages a video library and batch-processes videos (trim, reframe, speed…). |
@@ -138,6 +139,8 @@ Bản dịch tiếng Anh (thêm vào `lang/en.po` của app – giữ đúng nh�
 | Tải & cài tự động: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256), giải nén vào %s – không cần quyền quản trị. | Download & install automatically: gets the latest version from the official release page (SHA-256 checked) and extracts it to %s – no admin rights needed. |
 | Linux: cài gói .deb hoặc .tar.gz ở trang tải, rồi mở lại. | Linux: install the .deb or .tar.gz package from the download page, then try again. |
 | Tải & cài tự động · Chọn đường dẫn… · Mở trang tải · Đóng | Download & install · Choose path… · Open download page · Close |
+
+Mỗi chuỗi `_()` trong unit **≤ 255 byte** (tVideoAuto / tNetKit nhúng bản dịch bằng hằng chuỗi Pascal – dài hơn là không tra được): câu dài thì tách 2 `_()`.
 
 Đổi mô tả app / chữ trên trang → sửa `tkit_link.pas` + bảng này ở **bản gốc**, rồi chép sang các app.
 

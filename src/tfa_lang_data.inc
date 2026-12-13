@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6941] of string = (
+  EMB_EN: array[0..6943] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -1342,6 +1342,8 @@ const
     'A: folder unreadable',
     'An toàn: chỉ ĐỌC danh sách quyền và thông tin tài khoản; không gọi bất kỳ lệnh sửa quyền hay sửa Active Directory nào.',
     'Safe: only READS ACLs and account information; never calls any API that changes permissions or Active Directory.',
+    'App chưa có thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256).',
+    'Missing apps can be installed automatically from the official release page (SHA-256 checked).',
     'Auditing (SACL) + chính sách "Audit File System" giúp truy được ai xoá / sửa / đổi quyền file (Event Viewer › Security, sự kiện 4663, 4660, 4670). Nên kiểm toán thao tác Xoá, Đổi quyền, Đổi chủ sở hữu' +
     ' cho Everyone ở thư mục dữ liệu quan trọng – tránh kiểm toán Đọc vì nhật ký phình rất nhanh.',
     'Auditing (SACL) together with the "Audit File System" policy lets you trace who deleted / changed / re-permissioned files (Event Viewer › Security, events 4663, 4660, 4670). Audit Delete, Change permi' +
@@ -2070,10 +2072,8 @@ const
     'Settings & profiles stored in: ',
     'Cài đặt: hiển thị, số liệu, menu chuột phải, quét, cập nhật (Ctrl+,)',
     'Settings: display, figures, context menu, scanning, updates (Ctrl+,)',
-    'Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại. App chưa có thì cài tự động từ trang phát' +
-    ' hành chính thức (kiểm tra SHA-256).',
-    'tinsoftware desktop apps find each other on this machine (each app registers itself when opened – no installer, no admin rights) to hand work to one another. Missing apps can be installed automaticall' +
-    'y from the official release page (SHA-256 checked).',
+    'Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại.',
+    'tinsoftware desktop apps find each other on this machine (each app registers itself when opened – no installer, no admin rights) to hand work to one another.',
     'Các bản thừa ĐƯỢC CHỌN sẽ bị DỜI khỏi vị trí hiện tại sang thư mục cách ly (giữ nguyên cấu trúc thư mục).',
     'The SELECTED extra copies will be MOVED from their current location to the quarantine folder (folder structure preserved).',
     'Các bản thừa ĐƯỢC CHỌN sẽ bị XOÁ HẲN – không qua Thùng rác, KHÔNG KHÔI PHỤC ĐƯỢC (trừ khi có bản sao lưu).',
