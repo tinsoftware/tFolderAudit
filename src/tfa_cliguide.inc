@@ -346,6 +346,14 @@ const
     'ới nhà cung cấp AI</b> đó – cân nhắc với dữ liệu nhạy cảm, dùng <code class="s">--mcp-roots</code> để giới hạn.</li><li>Kết quả chia trang (<code class="s">limit</cod' +
     'e> ≤ 500, <code class="s">offset</code>). Kiểm thử: <code>npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp</code>.</li><li>Tính năng PRO: khi chưa kích hoạt / hết dùng th' +
     'ử, công cụ trả thông báo kích hoạt.</li></ul>' + #10 +
+    '<h3>Liên kết app tinsoftware (tKit Link)</h3>' + #10 +
+    '<p>Các app máy tính của tinsoftware (tFolderAudit, tNetKit, tVideoAuto) tự ghi danh khi mở (<code class="s">HKCU\Software\tinsoftware\Apps\&lt;app&gt;</code>; Linux / macOS <code class="s">~/' +
+    '.config/tinsoftware/apps.ini</code>) để tìm thấy nhau – VD tNetKit gửi danh sách thư mục chia sẻ sang <code>tFolderAudit.exe --source-file &lt;csv&gt; --name &lt;tên&gt;</code>.</p>' + #10 +
+    '<ul><li><code class="s">tFolderAudit-cli --capabilities</code> – in JSON một dòng: phiên bản, các tham số tFolderAudit nhận (<code class="s">page</code>, <code class="s">source-file</code' +
+    '>, <code class="s">source-set</code>, <code class="s">import-sources</code>, <code class="s">list-sources</code>, <code class="s">mcp</code>), đường dẫn exe.</li><li><code class="s">tFolderAudit' +
+    '-cli --find-app tnk</code> (<code class="s">tfa</code> / <code class="s">tnk</code> / <code class="s">tva</code>) – app đó ở đâu, phiên bản, tìm thấy từ đâu (<code class="s">manual</' +
+    'code> · <code class="s">registry</code> · <code class="s">sibling</code> · <code class="s">installed</code> · <code class="s">known</code>); chưa có → mã thoát 1 và thư mục sẽ cài t' +
+    'ự động.</li></ul>' + #10 +
     '<h2 id="m15">15. Docker</h2>' + #10 +
     '<pre><code># một lần quét, báo cáo ghi vào ./reports' + #10 +
     'docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
@@ -718,6 +726,13 @@ const
     'ó – cân nhắc với dữ liệu nhạy cảm, dùng `--mcp-roots` để giới hạn.' + #10 +
     'LI	Kết quả chia trang (`limit` ≤ 500, `offset`). Kiểm thử: `npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp`.' + #10 +
     'LI	Tính năng PRO: khi chưa kích hoạt / hết dùng thử, công cụ trả thông báo kích hoạt.' + #10 +
+    'H3		Liên kết app tinsoftware (tKit Link)' + #10 +
+    'P	Các app máy tính của tinsoftware (tFolderAudit, tNetKit, tVideoAuto) tự ghi danh khi mở (`HKCU\Software\tinsoftware\Apps\<app>`; Linux / macOS `~/.config/tinsoftware/apps.ini`) để tìm t' +
+    'hấy nhau – VD tNetKit gửi danh sách thư mục chia sẻ sang `tFolderAudit.exe --source-file <csv> --name <tên>`.' + #10 +
+    'LI	`tFolderAudit-cli --capabilities` – in JSON một dòng: phiên bản, các tham số tFolderAudit nhận (`page`, `source-file`, `source-set`, `import-sources`, `list-sources`, `mcp`), đường' +
+    ' dẫn exe.' + #10 +
+    'LI	`tFolderAudit-cli --find-app tnk` (`tfa` / `tnk` / `tva`) – app đó ở đâu, phiên bản, tìm thấy từ đâu (`manual` · `registry` · `sibling` · `installed` · `known`); chưa có →' +
+    ' mã thoát 1 và thư mục sẽ cài tự động.' + #10 +
     'H2	m15	15. Docker' + #10 +
     'C	# một lần quét, báo cáo ghi vào ./reports' + #10 +
     'C	docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
@@ -1088,6 +1103,14 @@ const
     '<ul><li>Every call is logged in <code class="s">mcp-log.csv</code> (config folder). Results returned to the assistant (folder / file / account names, sizes) <b>are sent to that AI provider</b> – con' +
     'sider this for sensitive data and limit the scope with <code class="s">--mcp-roots</code>.</li><li>Results are paged (<code class="s">limit</code> ≤ 500, <code class="s">offset</code>). Test with <c' +
     'ode>npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp</code>.</li><li>PRO feature: when not activated / trial ended, tools return an activation message.</li></ul>' + #10 +
+    '<h3>tinsoftware app link (tKit Link)</h3>' + #10 +
+    '<p>tinsoftware desktop apps (tFolderAudit, tNetKit, tVideoAuto) register themselves when opened (<code class="s">HKCU\Software\tinsoftware\Apps\&lt;app&gt;</code>; Linux / macOS <code class="s">~/.con' +
+    'fig/tinsoftware/apps.ini</code>) so they can find each other – e.g. tNetKit sends a list of shared folders to <code>tFolderAudit.exe --source-file &lt;csv&gt; --name &lt;name&gt;</code>.</p>' + #10 +
+    '<ul><li><code class="s">tFolderAudit-cli --capabilities</code> – prints one line of JSON: version, the arguments tFolderAudit accepts (<code class="s">page</code>, <code class="s">source-file</code>' +
+    ', <code class="s">source-set</code>, <code class="s">import-sources</code>, <code class="s">list-sources</code>, <code class="s">mcp</code>), exe path.</li><li><code class="s">tFolderAudit-cli --find-' +
+    'app tnk</code> (<code class="s">tfa</code> / <code class="s">tnk</code> / <code class="s">tva</code>) – where that app is, its version and where it was found (<code class="s">manual</code> · <code ' +
+    'class="s">registry</code> · <code class="s">sibling</code> · <code class="s">installed</code> · <code class="s">known</code>); not found → exit code 1 plus the folder auto-install would use.</li>' +
+    '</ul>' + #10 +
     '<h2 id="m15">15. Docker</h2>' + #10 +
     '<pre><code># one-off scan, reports written to ./reports' + #10 +
     'docker run --rm -v /srv/company:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
@@ -1453,6 +1476,12 @@ const
     ' and limit the scope with `--mcp-roots`.' + #10 +
     'LI	Results are paged (`limit` ≤ 500, `offset`). Test with `npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp`.' + #10 +
     'LI	PRO feature: when not activated / trial ended, tools return an activation message.' + #10 +
+    'H3		tinsoftware app link (tKit Link)' + #10 +
+    'P	tinsoftware desktop apps (tFolderAudit, tNetKit, tVideoAuto) register themselves when opened (`HKCU\Software\tinsoftware\Apps\<app>`; Linux / macOS `~/.config/tinsoftware/apps.ini`) so they can find' +
+    ' each other – e.g. tNetKit sends a list of shared folders to `tFolderAudit.exe --source-file <csv> --name <name>`.' + #10 +
+    'LI	`tFolderAudit-cli --capabilities` – prints one line of JSON: version, the arguments tFolderAudit accepts (`page`, `source-file`, `source-set`, `import-sources`, `list-sources`, `mcp`), exe path.' + #10 +
+    'LI	`tFolderAudit-cli --find-app tnk` (`tfa` / `tnk` / `tva`) – where that app is, its version and where it was found (`manual` · `registry` · `sibling` · `installed` · `known`); not found → ex' +
+    'it code 1 plus the folder auto-install would use.' + #10 +
     'H2	m15	15. Docker' + #10 +
     'C	# one-off scan, reports written to ./reports' + #10 +
     'C	docker run --rm -v /srv/company:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +

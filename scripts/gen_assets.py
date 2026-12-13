@@ -31,7 +31,7 @@ ICONS = {
     'R': 'trash-2 folder-lock triangle-alert archive link octagon-alert folder-x',
     'M': 'file folder-symlink hard-drive folder',
     # B: thẻ con đang chọn (thanh thẻ con ngang / dọc)
-    'B': 'hard-drive chart-pie calendar-clock triangle-alert file-search shapes bot files copy folder-plus folder-sync workflow git-compare eye scan-search mail users mouse-pointer-click badge-check',
+    'B': 'hard-drive chart-pie calendar-clock triangle-alert file-search shapes bot link files copy folder-plus folder-sync workflow git-compare eye scan-search mail users mouse-pointer-click badge-check',
     'E': 'folder-plus',
 }
 

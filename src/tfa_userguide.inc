@@ -211,8 +211,11 @@ const
     'url\curl.exe</code> đi kèm gói portable).</li><li><b>Email &amp; cảnh báo</b> · <b>Lịch &amp; tác vụ</b> · <b>Người nhận báo cáo</b> (PRO) – xem bên dưới.</li><li><b>Menu chu' +
     'ột phải</b>: menu tFolderAudit gọn / mở rộng, menu Windows, thêm &quot;Quét bằng tFolderAudit&quot; vào Explorer.</li><li><b>Trợ lý AI (MCP)</b> (PRO): đoạn cấu hình cho Claude' +
     ' Desktop, Claude Code, VS Code (nút Sao chép) để trợ lý AI gọi tFolderAudit (<code class="s">tFolderAudit-cli --mcp</code>, mặc định chỉ đọc), nhật ký <code class="s">mcp-log.cs' +
-    'v</code> – chi tiết ở Hướng dẫn dòng lệnh, mục <i>Trợ lý AI</i>.</li><li><b>Bản quyền &amp; cập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập ' +
-    'nhật, kiểm tra bản mới.</li></ul>' + #10 +
+    'v</code> – chi tiết ở Hướng dẫn dòng lệnh, mục <i>Trợ lý AI</i>.</li><li><b>Ứng dụng liên kết</b>: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) ' +
+    '– nút <b>Mở</b>, <b>Cài / cài lại…</b> (tải bản mới nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải nén vào <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;ap' +
+    'p&gt;</code> – không cần quyền quản trị), <b>Chọn đường dẫn…</b> (app để ở chỗ khác), <b>Giới thiệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng ' +
+    'bằng tNetKit…</i> mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; cập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, ' +
+    'tự cập nhật, kiểm tra bản mới.</li></ul>' + #10 +
     '<h3 id="mail">Email &amp; cảnh báo</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; cảnh báo" onerror="this.parentNode.remove()"><figcaption>Email &amp; cảnh báo</figcaption></figure>' + #10 +
     '<ul><li>Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc <b>Microsoft 365 – gửi qua Microsoft Graph</b> (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở ' +
@@ -449,6 +452,9 @@ const
     'LI	**Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer.' + #10 +
     'LI	**Trợ lý AI (MCP)** (PRO): đoạn cấu hình cho Claude Desktop, Claude Code, VS Code (nút Sao chép) để trợ lý AI gọi tFolderAudit (`tFolderAudit-cli --mcp`, mặc định chỉ đ' +
     'ọc), nhật ký `mcp-log.csv` – chi tiết ở Hướng dẫn dòng lệnh, mục *Trợ lý AI*.' + #10 +
+    'LI	**Ứng dụng liên kết**: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút **Mở**, **Cài / cài lại…** (tải bản mới nhất từ trang phát hành c' +
+    'hính thức, kiểm tra SHA-256, giải nén vào `%LOCALAPPDATA%\tinsoftware\<app>` – không cần quyền quản trị), **Chọn đường dẫn…** (app để ở chỗ khác), **Giới thiệ' +
+    'u**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.' + #10 +
     'LI	**Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới.' + #10 +
     'H3	mail	Email & cảnh báo' + #10 +
     'IMG	mail	Email & cảnh báo' + #10 +
@@ -702,8 +708,10 @@ const
     'ts, remote connections, experimental features (remote sources – SFTP on Windows uses <code class="s">curl\curl.exe</code> bundled with the portable package).</li><li><b>Email &amp; alerts</b> · <b>' +
     'Schedules &amp; tasks</b> · <b>Report recipients</b> (PRO) – see below.</li><li><b>Context menu</b>: compact / extended tFolderAudit menu, Windows menu, &quot;Scan with tFolderAudit&quot; in Explor' +
     'er.</li><li><b>AI assistant (MCP)</b> (PRO): config snippets for Claude Desktop, Claude Code and VS Code (Copy buttons) so an AI assistant can call tFolderAudit (<code class="s">tFolderAudit-cli --mcp' +
-    '</code>, read-only by default), <code class="s">mcp-log.csv</code> log – details in the CLI guide, section <i>AI assistants</i>.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a' +
-    ' license, automatic updates, check for updates.</li></ul>' + #10 +
+    '</code>, read-only by default), <code class="s">mcp-log.csv</code> log – details in the CLI guide, section <i>AI assistants</i>.</li><li><b>Linked apps</b>: whether tNetKit and tVideoAuto are on thi' +
+    's machine (version, path) – buttons <b>Open</b>, <b>Install / reinstall…</b> (downloads the latest version from the official release page, SHA-256 checked, extracted to <code class="s">%LOCALAPPDA' +
+    'TA%\tinsoftware\&lt;app&gt;</code> – no admin rights), <b>Choose path…</b> (app kept elsewhere), <b>About</b>. Drives tab › <i>Find network shared folders with tNetKit…</i> opens tNetKit to pi' +
+    'ck shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.</li></ul>' + #10 +
     '<h3 id="mail">Email &amp; alerts</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; alerts" onerror="this.parentNode.remove()"><figcaption>Email &amp; alerts</figcaption></figure>' + #10 +
     '<ul><li>Mail server: pick a preset (Gmail, Microsoft 365, …) or <b>Microsoft 365 – send via Microsoft Graph</b> (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, e' +
@@ -927,6 +935,9 @@ const
     'LI	**Context menu**: compact / extended tFolderAudit menu, Windows menu, "Scan with tFolderAudit" in Explorer.' + #10 +
     'LI	**AI assistant (MCP)** (PRO): config snippets for Claude Desktop, Claude Code and VS Code (Copy buttons) so an AI assistant can call tFolderAudit (`tFolderAudit-cli --mcp`, read-only by default), `' +
     'mcp-log.csv` log – details in the CLI guide, section *AI assistants*.' + #10 +
+    'LI	**Linked apps**: whether tNetKit and tVideoAuto are on this machine (version, path) – buttons **Open**, **Install / reinstall…** (downloads the latest version from the official release page, SH' +
+    'A-256 checked, extracted to `%LOCALAPPDATA%\tinsoftware\<app>` – no admin rights), **Choose path…** (app kept elsewhere), **About**. Drives tab › *Find network shared folders with tNetKit…* op' +
+    'ens tNetKit to pick shares and send them back to tFolderAudit for scanning.' + #10 +
     'LI	**License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.' + #10 +
     'H3	mail	Email & alerts' + #10 +
     'IMG	mail	Email & alerts' + #10 +

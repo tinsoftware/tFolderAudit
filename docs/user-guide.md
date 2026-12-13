@@ -273,6 +273,10 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
 - **Context menu**: compact / extended tFolderAudit menu, Windows menu, "Scan with tFolderAudit" in Explorer.
 - **AI assistant (MCP)** (PRO): config snippets for Claude Desktop, Claude Code and VS Code (Copy buttons) so an AI assistant can call
   tFolderAudit (`tFolderAudit-cli --mcp`, read-only by default), `mcp-log.csv` log – details in the CLI guide, section *AI assistants*.
+- **Linked apps**: whether tNetKit and tVideoAuto are on this machine (version, path) – buttons **Open**, **Install / reinstall…**
+  (downloads the latest version from the official release page, SHA-256 checked, extracted to `%LOCALAPPDATA%\tinsoftware\<app>` –
+  no admin rights), **Choose path…** (app kept elsewhere), **About**. Drives tab › *Find network shared folders with tNetKit…* opens
+  tNetKit to pick shares and send them back to tFolderAudit for scanning.
 - **License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates.
 
 ### Email & alerts {#mail}

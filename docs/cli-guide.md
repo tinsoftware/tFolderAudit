@@ -504,6 +504,17 @@ reversible and logged. There is no permanent-delete tool.
 - Results are paged (`limit` ≤ 500, `offset`). Test with `npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp`.
 - PRO feature: when not activated / trial ended, tools return an activation message.
 
+### tinsoftware app link (tKit Link)
+
+tinsoftware desktop apps (tFolderAudit, tNetKit, tVideoAuto) register themselves when opened (`HKCU\Software\tinsoftware\Apps\<app>`;
+Linux / macOS `~/.config/tinsoftware/apps.ini`) so they can find each other – e.g. tNetKit sends a list of shared folders to
+`tFolderAudit.exe --source-file <csv> --name <name>`.
+
+- `tFolderAudit-cli --capabilities` – prints one line of JSON: version, the arguments tFolderAudit accepts (`page`, `source-file`,
+  `source-set`, `import-sources`, `list-sources`, `mcp`), exe path.
+- `tFolderAudit-cli --find-app tnk` (`tfa` / `tnk` / `tva`) – where that app is, its version and where it was found (`manual` ·
+  `registry` · `sibling` · `installed` · `known`); not found → exit code 1 plus the folder auto-install would use.
+
 ## 15. Docker
 
 ```bash

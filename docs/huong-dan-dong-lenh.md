@@ -496,6 +496,17 @@ Không có công cụ xoá vĩnh viễn.
 - Kết quả chia trang (`limit` ≤ 500, `offset`). Kiểm thử: `npx @modelcontextprotocol/inspector tFolderAudit-cli.exe --mcp`.
 - Tính năng PRO: khi chưa kích hoạt / hết dùng thử, công cụ trả thông báo kích hoạt.
 
+### Liên kết app tinsoftware (tKit Link)
+
+Các app máy tính của tinsoftware (tFolderAudit, tNetKit, tVideoAuto) tự ghi danh khi mở (`HKCU\Software\tinsoftware\Apps\<app>`;
+Linux / macOS `~/.config/tinsoftware/apps.ini`) để tìm thấy nhau – VD tNetKit gửi danh sách thư mục chia sẻ sang
+`tFolderAudit.exe --source-file <csv> --name <tên>`.
+
+- `tFolderAudit-cli --capabilities` – in JSON một dòng: phiên bản, các tham số tFolderAudit nhận (`page`, `source-file`,
+  `source-set`, `import-sources`, `list-sources`, `mcp`), đường dẫn exe.
+- `tFolderAudit-cli --find-app tnk` (`tfa` / `tnk` / `tva`) – app đó ở đâu, phiên bản, tìm thấy từ đâu (`manual` · `registry` ·
+  `sibling` · `installed` · `known`); chưa có → mã thoát 1 và thư mục sẽ cài tự động.
+
 ## 15. Docker
 
 ```bash

@@ -121,6 +121,13 @@
   (`FAutoPage` → `OpenAutoPage` sau `ScanFinished`) hoặc `--source-file <csv> --name <tên>` (`ImportSourceFile` → `ReadSourceList` trong
   `tfa_sources`, lưu bộ nguồn rồi quét) / `--source-set <tên>`; dòng lệnh `--import-sources <tệp> [--name]`, `--list-sources`.
   Tên tham số GUI **không** được trùng cờ của `IsCliMode` (VD `--sources` là chế độ dòng lệnh). Đổi các tham số này thì sửa cả `tnk_tfa` bên tNetKit.
+- **tKit Link** (liên kết app máy tính tinsoftware – skill chung `.claude/skills/tkit-link/SKILL.md`, **bản gốc ở repo này**): unit chung
+  `src/tkit_link.pas` (không LCL – chép nguyên văn sang tNetKit / tVideoAuto; sửa ở đây trước rồi chép) – ghi danh
+  `HKCU\Software\tinsoftware\Apps\<app>` / `~/.config/tinsoftware/apps.ini` (Path, Cli, Version, Caps, LastRun, ManualPath; kiểm thử
+  `TKIT_APPS_INI`), `KitFind` (tự chọn → ghi danh → bên cạnh → chỗ cài quen), `KitInstall` (Release chính thức, SHA-256 bắt buộc,
+  `%LOCALAPPDATA%\tinsoftware\<app>`). Phía tFA `tfa_kitlink` (`KitLinkInit` – nối HttpGet / Sha256File / `_`, `TFA_CAPS`; hộp thoại
+  chưa cài 4 nút `KitOpenApp`), Cài đặt › **Ứng dụng liên kết**, thẻ Ổ đĩa › *Tìm thư mục chia sẻ… bằng tNetKit* (`--page shares --for tfa`),
+  dòng lệnh `--capabilities` / `--find-app`. Thêm tham số GUI mới → thêm vào `TFA_CAPS` + bảng mục 5 của skill.
 - Đề xuất sau: thư mục rỗng. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã

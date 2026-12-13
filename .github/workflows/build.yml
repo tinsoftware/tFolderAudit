@@ -859,6 +859,15 @@ jobs:
           TFA_CONFIG=$T/ms/cfg2 ./bin/tfacli --list-sources | grep -q "^LAN	$T/msA|$T/msB$" || { echo '--list-sources sai'; exit 1; }
           set +e; TFA_CONFIG=$T/ms/cfg2 ./bin/tfacli --import-sources $T/ms/khong-co.csv; rc=$?; set -e
           test $rc = 2 || { echo "--import-sources tệp không có phải trả mã 2, được $rc"; exit 1; }
+          # tKit Link: ghi danh + --capabilities + --find-app (app bên cạnh / chưa có)
+          export TKIT_APPS_INI=$T/kit/apps.ini; mkdir -p $T/kit/tNetKit
+          ./bin/tfacli --capabilities | grep -q '"key" : "tfa".*"source-file"' || { echo '--capabilities sai'; exit 1; }
+          grep -q '^Caps=page,source-file' $TKIT_APPS_INI || { echo 'ghi danh tKit sai'; exit 1; }
+          set +e; ./bin/tfacli --find-app tnk > /dev/null; rc=$?; set -e
+          test $rc = 1 || { echo "--find-app app chưa có phải trả mã 1, được $rc"; exit 1; }
+          cp ./bin/tfacli $T/kit/tNetKit/tNetKit; printf '[tNetKit]\nManualPath=%s\n' "$T/kit/tNetKit/tNetKit" >> $TKIT_APPS_INI
+          ./bin/tfacli --find-app tnk | grep -q 'manual' || { echo '--find-app ManualPath sai'; exit 1; }
+          unset TKIT_APPS_INI
           TFA_CONFIG=$T/ms/cfg TFA_MAIL_DROP=$T/ms/drop TFA_SMTP_HOST=smtp.example.com TFA_SMTP_FROM=a@example.com ./bin/tfacli --lang en --mail-test --mail-to c@example.com | grep -q 'Test email sent' || { echo '--mail-test sai'; exit 1; }
           # GĐ7g: hướng dẫn dòng lệnh; nguồn quét FTP (bản thử nghiệm – khoá mặc định, mở bằng --experimental)
           ./bin/tfacli --guide $T/guide.html > /dev/null && grep -q 'Hướng dẫn sử dụng dòng lệnh' $T/guide.html || { echo '--guide sai'; exit 1; }

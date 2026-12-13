@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -594,6 +594,10 @@ begin
   Say(_('  --mcp-roots <ds>    chỉ cho phép các thư mục này, ngăn cách ";" (mặc định: mọi thư mục)'));
   Say(_('  --mcp-allow-write   bật công cụ ghi (cách ly file trùng, sửa đuôi, hoàn tác) – luôn 2 bước có mã xác nhận'));
   Say(_('  --mcp-config        in đoạn cấu hình mcpServers để dán vào trợ lý AI'));
+  Say('');
+  Say(_('Liên kết app tinsoftware (tKit Link):'));
+  Say(_('  --capabilities      in JSON: phiên bản & các tham số tFolderAudit nhận khi app khác (tNetKit…) gọi sang'));
+  Say(_('  --find-app <tfa|tnk|tva>  tìm app tinsoftware khác trên máy (đường dẫn, phiên bản, nguồn tìm thấy)'));
   Say(_('  (biến môi trường: TFA_PORT, TFA_REPORTS, TFA_DATA, TFA_CONFIG, TFA_PASSWORD – mật khẩu quản trị ban đầu)'));
   Say('');
   Say(_('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):'));
@@ -1900,6 +1904,7 @@ end;
 function RunCli: Integer;
 var
   dupCode: Integer;
+  kf: TKitFound;
   path, prof, outHtml, outPdf, outCsv, v, units, dupHtml, dupCsv, secHtml, secCsv, openCsv, treeTxt, findQ, findCsv,
   typeCsv, typeGroups: string;
   typeReal: Boolean;
@@ -2296,6 +2301,32 @@ begin
     if (ArgValue('--organize', path) or ArgValue('--organize-folder', path) or ArgValue('--organize-watch', path) or
       ArgValue('--undo-organize', path)) and not HasFlag('--help') then
       Exit(RunOrganize);
+    // tKit Link: ghi danh (app khác tìm thấy tFA – cả bản máy chủ / Task Scheduler) + nối tải HTTP, SHA-256, dịch
+    KitLinkInit;
+    // tKit Link: app khác hỏi tFA nhận được tham số nào (JSON một dòng)
+    if ArgValue('--find-app', v) then
+    begin
+      // chẩn đoán: tìm app tinsoftware khác trên máy (tfa · tnk · tva)
+      kf := KitFind(v);
+      if KitApp(v) < 0 then
+      begin
+        Say(_('Lỗi: --find-app cần tfa, tnk hoặc tva'));
+        Exit(2);
+      end;
+      if not kf.Ok then
+      begin
+        Say(Format(_('Chưa có %s trên máy này. Cài tự động sẽ vào: %s'), [KIT_APPS[KitApp(v)].Name, KitInstallDir(v)]));
+        Exit(1);
+      end;
+      Say(KIT_APPS[KitApp(v)].Name + ': ' + kf.Path + IfThen(kf.Cli <> '', ' · ' + kf.Cli, ''));
+      Say('  version=' + kf.Version + ' · caps=' + kf.Caps + ' · source=' + kf.Source);
+      Exit(0);
+    end;
+    if HasFlag('--capabilities') then
+    begin
+      Say(KitCapabilitiesJson('tfa', AppVersion, TFA_CAPS));
+      Exit(0);
+    end;
     // máy chủ MCP cho trợ lý AI (PRO): stdout chỉ chứa JSON-RPC – không in gì khác
     if HasFlag('--mcp-config') and not HasFlag('--help') then
     begin

@@ -81,7 +81,8 @@ type
     NavClass, NavFind, NavTools, NavSet: TTfaSubNav;
     // thẻ Cài đặt (cuối) – cột trái theo nhóm
     TsSet: TTabSheet;
-    PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetMenu, PgSetAi, PgSetLic: TPanel;
+    PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetMenu, PgSetAi, PgSetLink, PgSetLic: TPanel;
+    LblLink: array of TLabel;          // Cài đặt › Ứng dụng liên kết: trạng thái từng app
     FMcpMemo: array[0..2] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
@@ -157,6 +158,8 @@ type
     procedure SetUpdNowClick(Sender: TObject);
     procedure SetMailClick(Sender: TObject);
     procedure SourceSetsClick(Sender: TObject);
+    procedure NetKitClick(Sender: TObject);
+    procedure SetLinkClick(Sender: TObject);
     procedure SourceSetItemClick(Sender: TObject);
     procedure RemoteClick(Sender: TObject);
     procedure RemoteItemClick(Sender: TObject);
@@ -403,7 +406,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link;
 
 const
   // ảnh trong cây
@@ -456,6 +459,7 @@ begin
     EnableBackupPrivilege;
   BuildUI;
   ExplorerMenuRefresh(_('Quét bằng tFolderAudit')); // bản portable dời chỗ → cập nhật đường dẫn exe
+  KitLinkInit;   // tKit Link: ghi danh tFolderAudit để tNetKit / tVideoAuto… tìm thấy (HKCU / ~/.config)
   // tham số dòng lệnh: tFolderAudit.exe "D:\Thư mục" → quét luôn
   //   --page perm|files|tree|types|ages|units|dup|security|volume = mở thẻ đó khi quét xong
   //   --source-set <tên> = quét bộ nguồn đã lưu
@@ -1041,6 +1045,7 @@ begin
   NavSet.SetHint(PgSetUnits, _('Người nhận theo nhóm dữ liệu – mỗi phòng ban nhận báo cáo của mình'));
   PgSetMenu := NavSet.AddPage(_('Menu chuột phải'), 'mouse-pointer-click');
   PgSetAi := NavSet.AddPage(_('Trợ lý AI (MCP)'), 'bot');
+  PgSetLink := NavSet.AddPage(_('Ứng dụng liên kết'), 'link');
   PgSetLic := NavSet.AddPage(_('Bản quyền & cập nhật'), 'badge-check');
   NavSet.SetBadge(PgSetMail, 'PRO', False);
   NavSet.SetBadge(PgSetJobs, 'PRO', False);
@@ -1985,10 +1990,11 @@ begin
     ShowPage(PgSetMail);
     Exit;
   end;
-  if (d = 'settings') or (d = 'settingsscan') or (d = 'settingslic') or (d = 'settingsai') then
+  if (d = 'settings') or (d = 'settingsscan') or (d = 'settingslic') or (d = 'settingsai') or (d = 'settingslink') then
   begin
     if d = 'settingsscan' then ShowPage(PgSetScan)
     else if d = 'settingsai' then ShowPage(PgSetAi)
+    else if d = 'settingslink' then ShowPage(PgSetLink)
     else if d = 'settingslic' then ShowPage(PgSetLic)
     else ShowPage(PgSetView);
     Exit;
@@ -3481,7 +3487,7 @@ end;
 procedure TMainForm.BuildSettingsTab;
 var
   box: TScrollBox;
-  cy, cw, x0: Integer;
+  cy, cw, x0, i: Integer;
   b: TTfaButton;
   ed: TEdit;
   lb: TLabel;
@@ -3740,6 +3746,28 @@ begin
   Inc(cy, S(44));
   EndPage;
 
+  // ---- Ứng dụng liên kết (tKit Link) ----
+  box := Page(PgSetLink, _('Ứng dụng liên kết'));
+  Note(_('Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại, VD tNetKit tìm thư mục chia sẻ → tFolderAudit kiểm kê. Chưa có thì cài tự động từ trang phát hành chính thức.'), 58);
+  SetLength(LblLink, Length(KIT_APPS));
+  for i := 0 to High(KIT_APPS) do
+  begin
+    if KIT_APPS[i].Key = 'tfa' then
+      Continue;
+    Sec(KIT_APPS[i].Name);
+    LblLink[i] := Note('', 22);
+    b := Btn(_('Mở'), 'play', x0 + S(4), @SetLinkClick, bkPrimary);
+    b.Tag := i * 10;
+    b := Btn(_('Cài / cài lại…'), 'file-down', b.Left + b.Width + S(10), @SetLinkClick);
+    b.Tag := i * 10 + 1;
+    b := Btn(_('Chọn đường dẫn…'), 'folder-open', b.Left + b.Width + S(10), @SetLinkClick);
+    b.Tag := i * 10 + 2;
+    b := Btn(_('Giới thiệu'), 'info', b.Left + b.Width + S(10), @SetLinkClick);
+    b.Tag := i * 10 + 3;
+    Inc(cy, S(44));
+  end;
+  EndPage;
+
   // ---- Bản quyền & cập nhật ----
   box := Page(PgSetLic, _('Bản quyền & cập nhật'));
   Sec(_('Bản quyền Pro'));
@@ -3760,10 +3788,15 @@ begin
 end;
 
 procedure TMainForm.SettingsActivated;
+var
+  i: Integer;
 begin
   SyncSettings;
   if LblSetPro <> nil then
     LblSetPro.Caption := ProStatusText;
+  for i := 0 to High(LblLink) do
+    if LblLink[i] <> nil then
+      LblLink[i].Caption := KitStatusText(KIT_APPS[i].Key);
   if IsShown(PgSetJobs) then
     JobsPane.Activated;
 end;
@@ -6476,6 +6509,12 @@ begin
   mi.OnClick := @SourceSetsClick;
   mi.ImageIndex := AddIconToList(DrivesMenu.Images, 'layers', 'S');
   DrivesMenu.Items.Add(mi);
+  // tKit Link: tìm máy / thư mục chia sẻ trong mạng bằng tNetKit (chưa có → hộp thoại cài)
+  mi := TMenuItem.Create(DrivesMenu);
+  mi.Caption := _('Tìm thư mục chia sẻ trong mạng bằng tNetKit…');
+  mi.OnClick := @NetKitClick;
+  mi.ImageIndex := AddIconToList(DrivesMenu.Images, 'network', 'D');
+  DrivesMenu.Items.Add(mi);
   // nguồn từ xa (bản thử nghiệm): kết nối đã lưu + quản lý kết nối
   DrivesMenu.Items.AddSeparator;
   sets := ListRemoteProfiles;
@@ -6634,6 +6673,32 @@ begin
     ShowPage(TsVol);
     VolPanel.Activated;
   end;
+end;
+
+procedure TMainForm.NetKitClick(Sender: TObject);
+begin
+  // tNetKit mở thẳng danh sách chia sẻ; chọn xong bấm "Mở bằng tFolderAudit" → gọi lại tFA (--source-file / đường dẫn)
+  KitOpenApp('tnk', ['--page', 'shares', '--for', 'tfa'],
+    _('tNetKit quét mạng nội bộ tìm máy và thư mục chia sẻ, rồi gửi sang tFolderAudit để kiểm kê dung lượng & phân quyền.'));
+end;
+
+procedure TMainForm.SetLinkClick(Sender: TObject);
+var
+  k, a: Integer;
+  f: TKitFound;
+begin
+  // Tag = chỉ số app × 10 + thao tác (0 mở · 1 cài / cài lại · 2 chọn đường dẫn · 3 trang giới thiệu)
+  k := TComponent(Sender).Tag div 10;
+  a := TComponent(Sender).Tag mod 10;
+  if (k < 0) or (k > High(KIT_APPS)) then
+    Exit;
+  case a of
+    0: KitOpenApp(KIT_APPS[k].Key, [], '');
+    1: KitInstallDialog(KIT_APPS[k].Key, '', f);
+    2: KitChooseExe(KIT_APPS[k].Key, f);
+    3: OpenURL(KIT_APPS[k].Page);
+  end;
+  SettingsActivated;
 end;
 
 procedure TMainForm.SourceSetsClick(Sender: TObject);

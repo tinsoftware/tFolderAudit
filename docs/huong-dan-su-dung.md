@@ -270,6 +270,10 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
 - **Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer.
 - **Trợ lý AI (MCP)** (PRO): đoạn cấu hình cho Claude Desktop, Claude Code, VS Code (nút Sao chép) để trợ lý AI gọi tFolderAudit
   (`tFolderAudit-cli --mcp`, mặc định chỉ đọc), nhật ký `mcp-log.csv` – chi tiết ở Hướng dẫn dòng lệnh, mục *Trợ lý AI*.
+- **Ứng dụng liên kết**: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút **Mở**, **Cài / cài lại…** (tải bản mới
+  nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải nén vào `%LOCALAPPDATA%\tinsoftware\<app>` – không cần quyền quản trị),
+  **Chọn đường dẫn…** (app để ở chỗ khác), **Giới thiệu**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit
+  để chọn chia sẻ rồi gửi về tFolderAudit quét.
 - **Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới.
 
 ### Email & cảnh báo {#mail}
