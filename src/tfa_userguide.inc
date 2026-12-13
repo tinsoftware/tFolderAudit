@@ -40,9 +40,10 @@ const
     '<h2 id="start">Bắt đầu: quét một ổ đĩa / thư mục</h2>' + #10 +
     '<figure><img src="{IMG}tree.png" alt="Màn hình chính sau khi quét" onerror="this.parentNode.remove()"><figcaption>Màn hình chính sau khi quét</figcaption></figure>' + #10 +
     '<ol><li>Chọn nguồn ở ô <b>Ổ đĩa / thư mục</b>: gõ đường dẫn (<code class="s">D:\Data</code>, <code class="s">\\maychu\share</code>), bấm <b>Nguồn quét ▾</b> để chọn ' +
-    'ổ đĩa / chia sẻ, hoặc <b>Chọn thư mục…</b>.</li><li>Bấm <b>QUÉT</b> (F5). Thanh trạng thái hiện tiến độ; <b>Dừng</b> (Esc) để ngừng – phần đã quét vẫn xem ' +
-    'được.</li><li>Xong, các thẻ phía dưới dùng chung kết quả quét. F5 = quét lại cả thư mục gốc; Shift+F5 = chỉ quét lại nhánh đang chọn trong cây (nhanh hơn khi vừ' +
-    'a dọn một thư mục).</li></ol>' + #10 +
+    'ổ đĩa / chia sẻ, hoặc <b>Chọn thư mục…</b> – nhanh nhất: <b>kéo thả</b> thư mục / ổ đĩa từ Explorer vào cửa sổ là quét ngay (thả file = quét thư mục chứa ' +
+    'file; thả nhiều thư mục = quét chung nhiều nguồn – PRO).</li><li>Bấm <b>QUÉT</b> (F5). Thanh trạng thái hiện tiến độ; <b>Dừng</b> (Esc) để ngừng – phần đã quét' +
+    ' vẫn xem được.</li><li>Xong, các thẻ phía dưới dùng chung kết quả quét. F5 = quét lại cả thư mục gốc; Shift+F5 = chỉ quét lại nhánh đang chọn trong cây (nhanh h' +
+    'ơn khi vừa dọn một thư mục).</li></ol>' + #10 +
     '<ul><li><b>Chạy quyền quản trị</b>: nút trên thanh đầu mở lại app bằng UAC – đọc được cả thư mục bị chặn quyền (bật <code class="s">SeBackupPrivilege</code>).<' +
     '/li><li><b>Quét nhiều nguồn</b> (PRO): <b>Nguồn quét ▾ › Bộ nguồn quét…</b> gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây, mỗi nguồn mộ' +
     't nhánh cấp 1. Ô đường dẫn cũng nhận <code class="s">nguồn 1|nguồn 2</code>.</li><li><b>Từ tNetKit</b>: máy trạm / thư mục chia sẻ tNetKit tìm thấy có nút <b>Mở bằn' +
@@ -266,7 +267,8 @@ const
     'H2	start	Bắt đầu: quét một ổ đĩa / thư mục' + #10 +
     'IMG	tree	Màn hình chính sau khi quét' + #10 +
     'OL	1.	Chọn nguồn ở ô **Ổ đĩa / thư mục**: gõ đường dẫn (`D:\Data`, `\\maychu\share`), bấm **Nguồn quét ▾** để chọn ổ đĩa / chia sẻ, hoặc **Chọn thư mục…' +
-    '**.' + #10 +
+    '** – nhanh nhất: **kéo thả** thư mục / ổ đĩa từ Explorer vào cửa sổ là quét ngay (thả file = quét thư mục chứa file; thả nhiều thư mục = quét chung nhiều ngu' +
+    'ồn – PRO).' + #10 +
     'OL	2.	Bấm **QUÉT** (F5). Thanh trạng thái hiện tiến độ; **Dừng** (Esc) để ngừng – phần đã quét vẫn xem được.' + #10 +
     'OL	3.	Xong, các thẻ phía dưới dùng chung kết quả quét. F5 = quét lại cả thư mục gốc; Shift+F5 = chỉ quét lại nhánh đang chọn trong cây (nhanh hơn khi vừa dọn mộ' +
     't thư mục).' + #10 +
@@ -544,8 +546,9 @@ const
     '<h2 id="start">Getting started: scan a drive / folder</h2>' + #10 +
     '<figure><img src="{IMG}tree.png" alt="Main window after a scan" onerror="this.parentNode.remove()"><figcaption>Main window after a scan</figcaption></figure>' + #10 +
     '<ol><li>Pick a source in the <b>Drive / folder</b> box: type a path (<code class="s">D:\Data</code>, <code class="s">\\server\share</code>), click <b>Sources ▾</b> to choose a drive / share, or <b>B' +
-    'rowse folder…</b>.</li><li>Click <b>SCAN</b> (F5). The status bar shows progress; <b>Stop</b> (Esc) ends the scan – what has been scanned stays available.</li><li>All tabs below share the scan res' +
-    'ult. F5 rescans the whole root; Shift+F5 rescans only the branch selected in the tree (faster right after cleaning up one folder).</li></ol>' + #10 +
+    'rowse folder…</b> – quickest: <b>drag &amp; drop</b> a folder / drive from Explorer onto the window to scan it right away (dropping a file scans its folder; dropping several folders scans them tog' +
+    'ether as multiple sources – PRO).</li><li>Click <b>SCAN</b> (F5). The status bar shows progress; <b>Stop</b> (Esc) ends the scan – what has been scanned stays available.</li><li>All tabs below sha' +
+    're the scan result. F5 rescans the whole root; Shift+F5 rescans only the branch selected in the tree (faster right after cleaning up one folder).</li></ol>' + #10 +
     '<ul><li><b>Run as administrator</b>: the button in the top bar restarts the app through UAC so it can read folders you are denied (enables <code class="s">SeBackupPrivilege</code>).</li><li><b>Multi-s' +
     'ource scan</b> (PRO): <b>Sources ▾ › Source sets…</b> groups several drives / shares into a named set, scanned as one tree with one level-1 branch per source. The path box also accepts <code cla' +
     'ss="s">source 1|source 2</code>.</li><li><b>From tNetKit</b>: endpoints / shared folders found by tNetKit offer <b>Open in tFolderAudit</b> (scans that share and opens the Permissions or Largest files' +
@@ -750,7 +753,8 @@ const
     ' changes data – always with a dry run, a confirmation, a log and undo where possible.' + #10 +
     'H2	start	Getting started: scan a drive / folder' + #10 +
     'IMG	tree	Main window after a scan' + #10 +
-    'OL	1.	Pick a source in the **Drive / folder** box: type a path (`D:\Data`, `\\server\share`), click **Sources ▾** to choose a drive / share, or **Browse folder…**.' + #10 +
+    'OL	1.	Pick a source in the **Drive / folder** box: type a path (`D:\Data`, `\\server\share`), click **Sources ▾** to choose a drive / share, or **Browse folder…** – quickest: **drag & drop** a f' +
+    'older / drive from Explorer onto the window to scan it right away (dropping a file scans its folder; dropping several folders scans them together as multiple sources – PRO).' + #10 +
     'OL	2.	Click **SCAN** (F5). The status bar shows progress; **Stop** (Esc) ends the scan – what has been scanned stays available.' + #10 +
     'OL	3.	All tabs below share the scan result. F5 rescans the whole root; Shift+F5 rescans only the branch selected in the tree (faster right after cleaning up one folder).' + #10 +
     'LI	**Run as administrator**: the button in the top bar restarts the app through UAC so it can read folders you are denied (enables `SeBackupPrivilege`).' + #10 +

@@ -14,7 +14,8 @@ a confirmation, a log and undo where possible.
 ![Main window after a scan](tree)
 
 1. Pick a source in the **Drive / folder** box: type a path (`D:\Data`, `\\server\share`), click **Sources ▾** to choose a drive / share,
-   or **Browse folder…**.
+   or **Browse folder…** – quickest: **drag & drop** a folder / drive from Explorer onto the window to scan it right away (dropping a
+   file scans its folder; dropping several folders scans them together as multiple sources – PRO).
 2. Click **SCAN** (F5). The status bar shows progress; **Stop** (Esc) ends the scan – what has been scanned stays available.
 3. All tabs below share the scan result. F5 rescans the whole root; Shift+F5 rescans only the branch selected in the tree
    (faster right after cleaning up one folder).

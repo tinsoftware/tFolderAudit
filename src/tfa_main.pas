@@ -375,6 +375,8 @@ type
     procedure BtnZoomClick(Sender: TObject);
     procedure ZoomItemClick(Sender: TObject);
     procedure BtnLangClick(Sender: TObject);
+    procedure FormDropFiles(Sender: TObject; const FileNames: array of string);
+    procedure TreeAfterPaint(Sender: TBaseVirtualTree; TargetCanvas: TCanvas);
     procedure LangItemClick(Sender: TObject);
     procedure ChkFilesChange(Sender: TObject);
     procedure ChkShellChange(Sender: TObject);
@@ -919,7 +921,7 @@ begin
   LblSum2.ShowAccelChar := False;
   LblSum2.Parent := InfoBar;
   LblSum2.Font.Color := ClrMuted;
-  LblSum2.Caption := _('Chọn ổ đĩa hoặc thư mục rồi bấm QUÉT.');
+  LblSum2.Caption := _('Chọn ổ đĩa hoặc thư mục rồi bấm QUÉT – hoặc kéo thả thư mục vào cửa sổ.');
 
   Usage := TTfaUsageBar.Create(Self);
   Usage.Parent := InfoBar;
@@ -1095,6 +1097,10 @@ begin
   Tree.OnPaintText := @TreePaintText;
   Tree.OnGetHint := @TreeGetHint;
   Tree.OnFocusChanged := @TreeFocusChanged;
+  Tree.OnAfterPaint := @TreeAfterPaint;   // chưa quét: gợi ý kéo thả thư mục vào
+  // kéo thả thư mục / ổ đĩa (hoặc file → thư mục chứa) từ Explorer vào cửa sổ để quét
+  AllowDropFiles := True;
+  OnDropFiles := @FormDropFiles;
   LoadViewOptions;
   AttachColumnMenu(Tree, 'tree');
   TmShow(FSettings.VBool('tm.show', True));
@@ -6300,6 +6306,83 @@ begin
 end;
 
 { ---------------- nút ---------------- }
+
+procedure TMainForm.FormDropFiles(Sender: TObject; const FileNames: array of string);
+var
+  dirs: TStringList;
+  f, d: string;
+begin
+  if (FJob <> nil) or (FRescanJob <> nil) then
+  begin
+    LblStatus.Caption := _('Đang quét – thả thư mục lại sau khi quét xong.');
+    Exit;
+  end;
+  dirs := TStringList.Create;
+  try
+    dirs.CaseSensitive := False;
+    for f in FileNames do
+    begin
+      d := ExcludeTrailingPathDelimiter(f);
+      if (d = '') or (Length(d) = 2) and (d[2] = ':') then
+        d := IncludeTrailingPathDelimiter(f);   // ổ đĩa "D:\"
+      if not DirectoryExists(d) then
+        d := ExtractFileDir(f);                  // thả file → quét thư mục chứa
+      if (d <> '') and DirectoryExists(d) and (dirs.IndexOf(d) < 0) then
+        dirs.Add(d);
+    end;
+    if dirs.Count = 0 then
+      Exit;
+    if dirs.Count = 1 then
+      CbPath.Text := dirs[0]
+    else
+    begin
+      // nhiều thư mục → quét chung (Quét nhiều nguồn – PRO)
+      dirs.Delimiter := '|';
+      dirs.StrictDelimiter := True;
+      CbPath.Text := dirs.DelimitedText;
+    end;
+  finally
+    dirs.Free;
+  end;
+  ShowPage(TsTree);
+  StartScan(CbPath.Text);
+end;
+
+procedure TMainForm.TreeAfterPaint(Sender: TBaseVirtualTree; TargetCanvas: TCanvas);
+var
+  r: TRect;
+  cx, y, w: Integer;
+  t1, t2: string;
+begin
+  if (FRoot <> nil) or (FJob <> nil) or (Tree.RootNodeCount > 0) then
+    Exit;
+  r := Tree.ClientRect;
+  cx := (r.Left + r.Right) div 2;
+  y := r.Top + Max(S(40), (r.Bottom - r.Top) div 2 - S(70));
+  t1 := _('Kéo thả thư mục hoặc ổ đĩa vào đây để quét');
+  t2 := _('hoặc chọn thư mục ở ô phía trên rồi bấm QUÉT · thả nhiều thư mục = quét chung (PRO)');
+  TargetCanvas.Font.Name := UIFontBody;
+  TargetCanvas.Font.Size := FS(9);
+  w := TargetCanvas.TextWidth(t2);
+  TargetCanvas.Font.Name := UIFontHead;
+  TargetCanvas.Font.Size := FS(12);
+  TargetCanvas.Font.Style := [fsBold];
+  w := Min(Max(w, TargetCanvas.TextWidth(t1)) + S(64), r.Right - r.Left - S(24));
+  // khung nét đứt kiểu "thả vào đây"
+  TargetCanvas.Pen.Color := HexToColor('#CBD5E1');
+  TargetCanvas.Pen.Style := psDash;
+  TargetCanvas.Brush.Style := bsClear;
+  TargetCanvas.RoundRect(cx - w div 2, y - S(20), cx + w div 2, y + S(130), S(16), S(16));
+  TargetCanvas.Pen.Style := psSolid;
+  DrawIcon(TargetCanvas, 'folder', 'G', cx - S(20), y, S(40));
+  TargetCanvas.Font.Color := ClrInk;
+  TargetCanvas.TextOut(cx - TargetCanvas.TextWidth(t1) div 2, y + S(52), t1);
+  TargetCanvas.Font.Name := UIFontBody;
+  TargetCanvas.Font.Size := FS(9);
+  TargetCanvas.Font.Style := [];
+  TargetCanvas.Font.Color := ClrMuted;
+  TargetCanvas.TextOut(cx - TargetCanvas.TextWidth(t2) div 2, y + S(84), t2);
+end;
 
 procedure TMainForm.BtnScanClick(Sender: TObject);
 begin

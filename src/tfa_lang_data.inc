@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6859] of string = (
+  EMB_EN: array[0..6865] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -2000,8 +2000,8 @@ const
     'Choose at least one day of the week.',
     'Chọn ít nhất một định dạng (HTML, PDF hoặc CSV).',
     'Select at least one format (HTML, PDF or CSV).',
-    'Chọn ổ đĩa hoặc thư mục rồi bấm QUÉT.',
-    'Select a drive or folder and click SCAN.',
+    'Chọn ổ đĩa hoặc thư mục rồi bấm QUÉT – hoặc kéo thả thư mục vào cửa sổ.',
+    'Choose a drive or folder and click SCAN – or drag & drop a folder onto the window.',
     'Chọn…',
     'Browse…',
     'Chống làm phiền',
@@ -3190,6 +3190,8 @@ const
     'Include permissions (capacity × permissions)',
     'Kèm theo: ',
     'Also included: ',
+    'Kéo thả thư mục hoặc ổ đĩa vào đây để quét',
+    'Drag & drop a folder or drive here to scan it',
     'Kích hoạt',
     'Activate',
     'Kích hoạt Pro',
@@ -5659,6 +5661,8 @@ const
     'kept',
     'giữ nguyên, chỉ báo cáo',
     'kept, report only',
+    'hoặc chọn thư mục ở ô phía trên rồi bấm QUÉT · thả nhiều thư mục = quét chung (PRO)',
+    'or choose a folder in the box above and click SCAN · drop several folders to scan them together (PRO)',
     'hoặc tăng ≥ (GB)',
     'or grew ≥ (GB)',
     'hoặc ≥ (GB)',
@@ -6227,6 +6231,8 @@ const
     'Scanning source set "%s" (%d sources):',
     'Đang quét dung lượng ',
     'Scanning capacity of ',
+    'Đang quét – thả thư mục lại sau khi quét xong.',
+    'Scanning – drop the folder again when the scan has finished.',
     'Đang quét: %s file · %s thư mục · %s · %s – %s',
     'Scanning: %s files · %s folders · %s · %s – %s',
     'Đang quét…',

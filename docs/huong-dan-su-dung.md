@@ -13,7 +13,8 @@ không đóng file, không ngắt phiên. Chỉ thẻ **Công cụ** thay đổi
 ![Màn hình chính sau khi quét](tree)
 
 1. Chọn nguồn ở ô **Ổ đĩa / thư mục**: gõ đường dẫn (`D:\Data`, `\\maychu\share`), bấm **Nguồn quét ▾** để chọn ổ đĩa / chia sẻ,
-   hoặc **Chọn thư mục…**.
+   hoặc **Chọn thư mục…** – nhanh nhất: **kéo thả** thư mục / ổ đĩa từ Explorer vào cửa sổ là quét ngay (thả file = quét thư mục
+   chứa file; thả nhiều thư mục = quét chung nhiều nguồn – PRO).
 2. Bấm **QUÉT** (F5). Thanh trạng thái hiện tiến độ; **Dừng** (Esc) để ngừng – phần đã quét vẫn xem được.
 3. Xong, các thẻ phía dưới dùng chung kết quả quét. F5 = quét lại cả thư mục gốc; Shift+F5 = chỉ quét lại nhánh đang chọn
    trong cây (nhanh hơn khi vừa dọn một thư mục).
