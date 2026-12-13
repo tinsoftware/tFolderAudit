@@ -6302,7 +6302,7 @@ msgstr ""
 msgid "Xoá bộ nguồn \"%s\"? (Không đụng tới dữ liệu.)"
 msgstr ""
 
-#: src/tfa_main.pas:461 src/tfa_main.pas:3343
+#: src/tfa_main.pas:462 src/tfa_main.pas:3343
 msgid "Quét bằng tFolderAudit"
 msgstr ""
 
