@@ -3748,7 +3748,10 @@ begin
 
   // ---- Ứng dụng liên kết (tKit Link) ----
   box := Page(PgSetLink, _('Ứng dụng liên kết'));
-  Note(_('Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại, VD tNetKit tìm thư mục chia sẻ → tFolderAudit kiểm kê. Chưa có thì cài tự động từ trang phát hành chính thức.'), 58);
+  // bố cục chung 3 app – skill tkit-link mục 6b
+  Sec(_('Ứng dụng tinsoftware trên máy này'));
+  Note(_('Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần quyền quản trị) để gửi việc qua lại.'), 40);
+  Note(_('VD tNetKit tìm thư mục chia sẻ trong mạng → gửi sang tFolderAudit kiểm kê. Chưa có app thì cài tự động từ trang phát hành chính thức (kiểm tra SHA-256).'), 40);
   SetLength(LblLink, Length(KIT_APPS));
   for i := 0 to High(KIT_APPS) do
   begin
