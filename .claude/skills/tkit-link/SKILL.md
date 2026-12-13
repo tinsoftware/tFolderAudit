@@ -21,7 +21,7 @@ description: Quy ước liên kết giữa các app máy tính tinsoftware (tKit
 | Key | Tên (= mục ghi danh) | Exe giao diện | Exe dòng lệnh | Kho Release | Trang |
 |---|---|---|---|---|---|
 | `tfa` | tFolderAudit | `tFolderAudit(.exe)` | `tFolderAudit-cli.exe` · `tfolderaudit-cli` | `tinsoftware/tFolderAudit-releases` | tinsoftware.net/app/tfolderaudit |
-| `tnk` | tNetKit | `tNetKit(.exe)` | – | `tinsoftware/tNetKit` | tinsoftware.net/app/tnetkit |
+| `tnk` | tNetKit | `tNetKit(.exe)` | `tNetKit-cli.exe` · `tnkcli` | `tinsoftware/tNetKit` | tinsoftware.net/app/tnetkit |
 | `tva` | tVideoAuto | `tVideoAuto(.exe)` | `tVideoAuto-cli(.exe)` | `tinsoftware/tVideoAuto-releases` | tinsoftware.net/app/tvideoauto |
 
 App mới: thêm một dòng vào bảng này + `KIT_APPS` (bản gốc) rồi chép sang mọi app. Exe đổi tên / thêm bản dòng lệnh → sửa ở đây.
@@ -66,7 +66,11 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tFolderAudit | `source-set` | `--source-set <tên>` | quét bộ nguồn đã lưu |
 | tFolderAudit | `import-sources`, `list-sources` | (dòng lệnh) `--import-sources <tệp> [--name]`, `--list-sources` | nhập / liệt kê bộ nguồn |
 | tFolderAudit | `mcp` | (dòng lệnh) `--mcp` | máy chủ MCP cho trợ lý AI |
-| tNetKit | `page` *(đề xuất)* | `--page shares --for tfa` | mở thẳng danh sách thư mục chia sẻ, nút **Mở bằng tFolderAudit** gọi lại tFA |
+| tNetKit | `page` | `--page shares [--for tfa]` | mở thẻ Quét mạng (kết quả gần nhất, mở rộng mọi dòng) – hiện thư mục chia sẻ SMB của từng máy, chuột phải › **Mở bằng tFolderAudit** gọi lại tFA |
+| tNetKit | `page` | `--page scan\|inventory\|endpoints\|map\|monitor\|logs\|security\|host\|host-shares\|tools\|history\|settings` | mở thẳng thẻ / trang (`endpoints` = Kho thiết bị › Máy trạm, `logs` = Giám sát › Nhật ký thiết bị, `host-shares` = Máy này › Chia sẻ) |
+| tNetKit | `net-structure` | (dòng lệnh) `--net-structure [--json]` | cấu trúc mạng: tình huống nhận ra, các mạng, router |
+| tNetKit | `shares` | (dòng lệnh) `--shares [--csv <tệp>] [--tfa]` | thư mục chia sẻ của máy trạm (agent) → CSV / mở tFA |
+| tNetKit | `mcp` | (dòng lệnh) `--mcp` | máy chủ MCP cho trợ lý AI |
 | tVideoAuto | `download` | (dòng lệnh) `--download "<link>" [--rule <tên>] [--out <thư mục>]` | tải một video / playlist theo quy tắc (chờ xong rồi thoát) |
 | tVideoAuto | `find-videos` | (dòng lệnh) `--find-videos ["<thư mục>"] [--csv <tệp>]` | liệt kê video trên máy (Thư viện) |
 | tVideoAuto | `process` | (dòng lệnh) `--process <chuỗi \| mẫu> <file…> [--out <thư mục>]` | xử lý video (cắt, đổi khung, tốc độ…) |
