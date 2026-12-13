@@ -274,17 +274,38 @@ begin
   Result := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
 end;
 
+{ xoá *.old, *.old1… (bản cũ sau khi cập nhật) trong một thư mục }
+procedure CleanDir(const D: string);
+var
+  sr: TSearchRec;
+begin
+  if FindFirst(D + '*.old*', faAnyFile, sr) = 0 then
+  try
+    repeat
+      if ((sr.Attr and faDirectory) = 0) and (Pos('.old', LowerCase(ExtractFileExt(sr.Name))) = 1) then
+      begin
+        FileSetAttr(D + sr.Name, 0);
+        SysUtils.DeleteFile(D + sr.Name);
+      end;
+    until FindNext(sr) <> 0;
+  finally
+    SysUtils.FindClose(sr);
+  end;
+end;
+
 procedure CleanupOldFiles;
 var
   sr: TSearchRec;
   d: string;
 begin
   d := ExeDirPath;
-  if FindFirst(d + '*.old', faAnyFile, sr) = 0 then
+  CleanDir(d);
+  // thư mục con của gói (curl\, guide\…)
+  if FindFirst(d + '*', faDirectory, sr) = 0 then
   try
     repeat
-      if (sr.Attr and faDirectory) = 0 then
-        SysUtils.DeleteFile(d + sr.Name);
+      if ((sr.Attr and faDirectory) <> 0) and (sr.Name <> '.') and (sr.Name <> '..') then
+        CleanDir(d + sr.Name + PathDelim);
     until FindNext(sr) <> 0;
   finally
     SysUtils.FindClose(sr);
@@ -315,6 +336,113 @@ begin
       end
       else
         SysUtils.DeleteFile(D + sr.Name);
+    until FindNext(sr) <> 0;
+  finally
+    SysUtils.FindClose(sr);
+  end;
+end;
+
+{ đổi tên / dời, ghi đè đích nếu có }
+function MoveReplace(const Src, Dst: string): Boolean;
+begin
+  {$IFDEF WINDOWS}
+  Result := MoveFileExW(PWideChar(UnicodeString(Src)), PWideChar(UnicodeString(Dst)),
+    MOVEFILE_COPY_ALLOWED or MOVEFILE_REPLACE_EXISTING);
+  {$ELSE}
+  Result := SysUtils.RenameFile(Src, Dst);
+  {$ENDIF}
+end;
+
+function LastErr: string;
+begin
+  {$IFDEF WINDOWS}
+  Result := SysErrorMessage(GetLastError);
+  {$ELSE}
+  Result := SysErrorMessage(GetLastOSError);
+  {$ENDIF}
+end;
+
+{ xoá được thì xoá (bỏ thuộc tính chỉ đọc trước) }
+function KillFile(const F: string): Boolean;
+begin
+  if not FileExists(F) then
+    Exit(True);
+  FileSetAttr(F, 0);
+  Result := SysUtils.DeleteFile(F);
+end;
+
+{ exe là bắt buộc; tài liệu, curl… thì không }
+function IsEssential(const Rel: string): Boolean;
+begin
+  Result := (Pos(PathDelim, Rel) = 0) and SameText(ExtractFileExt(Rel), '.exe');
+end;
+
+{ thay một file: dst cũ → .old (hoặc .old1… nếu .old đang bị khoá), chép file mới; lỗi → trả lại bản cũ }
+function ReplaceOne(const Src, Dst: string; out Err: string): Boolean;
+var
+  bak: string;
+  n: Integer;
+begin
+  Err := '';
+  bak := '';
+  if FileExists(Dst) then
+  begin
+    bak := Dst + '.old';
+    n := 0;
+    while not KillFile(bak) and (n < 9) do
+    begin
+      Inc(n);
+      bak := Dst + '.old' + IntToStr(n);
+    end;
+    FileSetAttr(Dst, 0);
+    if not MoveReplace(Dst, bak) then
+    begin
+      Err := LastErr;
+      Exit(False);
+    end;
+  end;
+  Result := MoveReplace(Src, Dst);
+  if not Result then
+  begin
+    Err := LastErr;
+    if bak <> '' then
+      MoveReplace(bak, Dst);
+  end;
+end;
+
+{ có ghi được vào thư mục không (tạo rồi xoá một file thử) }
+function CanWriteDir(const Dir: string; out Err: string): Boolean;
+var
+  f: string;
+  h: THandle;
+begin
+  f := Dir + '.tfa-write-test';
+  h := FileCreate(f);
+  Result := h <> THandle(-1);
+  if Result then
+  begin
+    FileClose(h);
+    SysUtils.DeleteFile(f);
+    Err := '';
+  end
+  else
+    Err := LastErr;
+end;
+
+{ liệt kê file (đường dẫn tương đối) trong thư mục và thư mục con }
+procedure ListFilesRec(const Base, Rel: string; L: TStrings);
+var
+  sr: TSearchRec;
+begin
+  if FindFirst(Base + Rel + '*', faAnyFile, sr) = 0 then
+  try
+    repeat
+      if (sr.Name = '.') or (sr.Name = '..') then
+        Continue;
+      if (sr.Attr and faDirectory) <> 0 then
+        ListFilesRec(Base, Rel + sr.Name + PathDelim, L)
+      else
+        L.Add(Rel + sr.Name);
     until FindNext(sr) <> 0;
   finally
     SysUtils.FindClose(sr);
@@ -378,45 +506,33 @@ begin
   finally
     uz.Free;
   end;
-  // 4) chỉ thay các file nằm ở gốc gói (exe, tài liệu…); giữ nguyên cấu hình portable cạnh exe
+  // 4) thay mọi file trong gói (cả thư mục con curl\, guide\…); giữ nguyên cấu hình portable cạnh exe.
+  //    File đang chạy: đổi tên thành *.old (Windows cho phép) rồi chép file mới. Chỉ exe là bắt buộc – file tài liệu
+  //    đang mở / bị khoá thì bỏ qua, không làm hỏng cả lần cập nhật.
   files := TStringList.Create;
   done := TStringList.Create;
   try
-    if FindFirst(tmp + 'x' + PathDelim + '*', faAnyFile, sr) = 0 then
-    try
-      repeat
-        if (sr.Attr and faDirectory) = 0 then
-          files.Add(sr.Name);
-      until FindNext(sr) <> 0;
-    finally
-      SysUtils.FindClose(sr);
-    end;
+    ListFilesRec(tmp + 'x' + PathDelim, '', files);
     if files.IndexOf(ExtractFileName(ParamStr(0))) < 0 then
       Exit(_('Gói cập nhật không có ') + ExtractFileName(ParamStr(0)));
+    // thử quyền ghi trước khi đụng file nào
+    if not CanWriteDir(dir, err) then
+      Exit(Format(_('Không ghi được vào %s: %s – chạy tFolderAudit bằng quyền quản trị (chuột phải › Run as administrator) hoặc chép thư mục sang nơi có quyền ghi.'), [dir, err]));
     for i := 0 to files.Count - 1 do
     begin
       src := tmp + 'x' + PathDelim + files[i];
       dst := dir + files[i];
-      if FileExists(dst) then
+      ForceDirectories(ExtractFileDir(dst));
+      if not ReplaceOne(src, dst, err) then
       begin
-        SysUtils.DeleteFile(dst + '.old');
-        if not SysUtils.RenameFile(dst, dst + '.old') then
+        if IsEssential(files[i]) then
         begin
-          Result := Format(_('Không ghi được vào %s (thư mục chỉ đọc hoặc file đang mở).'), [dir]);
+          if SameText(ExtractFileName(files[i]), 'tFolderAudit-cli.exe') then
+            err := err + ' – ' + _('tFolderAudit-cli.exe có thể đang chạy (lịch quét trong Task Scheduler, trợ lý AI…): đợi chạy xong hoặc đóng rồi thử lại.');
+          Result := Format(_('Không thay được %s: %s'), [files[i], err]);
           Break;
         end;
-      end;
-      {$IFDEF WINDOWS}
-      if not MoveFileExW(PWideChar(UnicodeString(src)), PWideChar(UnicodeString(dst)),
-        MOVEFILE_COPY_ALLOWED or MOVEFILE_REPLACE_EXISTING) then
-      {$ELSE}
-      if not SysUtils.RenameFile(src, dst) then
-      {$ENDIF}
-      begin
-        if FileExists(dst + '.old') then
-          SysUtils.RenameFile(dst + '.old', dst);
-        Result := _('Không chép được ') + files[i];
-        Break;
+        Continue;   // tài liệu đang mở: giữ bản cũ
       end;
       done.Add(files[i]);
     end;
@@ -428,7 +544,7 @@ begin
         if FileExists(dst + '.old') then
         begin
           SysUtils.DeleteFile(dst);
-          SysUtils.RenameFile(dst + '.old', dst);
+          MoveReplace(dst + '.old', dst);
         end;
       end;
   finally

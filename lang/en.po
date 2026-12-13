@@ -13094,33 +13094,37 @@ msgstr "Rename back %s files from the extension fix of %s?"
 msgid "Đã đổi lại tên %s file. Bấm Quét lại để cập nhật kết quả."
 msgstr "Renamed back %s files. Click Scan again to refresh the results."
 
-#: src/tfa_update.pas:336
+#: src/tfa_update.pas:464
 msgid "Bản phát hành thiếu %s hoặc file .sha256"
 msgstr "The release is missing %s or its .sha256 file"
 
-#: src/tfa_update.pas:354
+#: src/tfa_update.pas:482
 msgid "File .sha256 không hợp lệ"
 msgstr "Invalid .sha256 file"
 
-#: src/tfa_update.pas:365
+#: src/tfa_update.pas:493
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ cập nhật."
 msgstr "SHA-256 mismatch – the download is corrupted or altered; update cancelled."
 
-#: src/tfa_update.pas:376
+#: src/tfa_update.pas:504
 msgid "Giải nén: "
 msgstr "Unzip: "
 
-#: src/tfa_update.pas:395
+#: src/tfa_update.pas:517
 msgid "Gói cập nhật không có "
 msgstr "The update package does not contain "
 
-#: src/tfa_update.pas:405
-msgid "Không ghi được vào %s (thư mục chỉ đọc hoặc file đang mở)."
-msgstr "Cannot write to %s (read-only folder or file in use)."
+#: src/tfa_update.pas:520
+msgid "Không ghi được vào %s: %s – chạy tFolderAudit bằng quyền quản trị (chuột phải › Run as administrator) hoặc chép thư mục sang nơi có quyền ghi."
+msgstr "Cannot write to %s: %s – run tFolderAudit as administrator (right-click › Run as administrator) or copy the folder to a writable location."
 
-#: src/tfa_update.pas:418
-msgid "Không chép được "
-msgstr "Could not copy "
+#: src/tfa_update.pas:531
+msgid "tFolderAudit-cli.exe có thể đang chạy (lịch quét trong Task Scheduler, trợ lý AI…): đợi chạy xong hoặc đóng rồi thử lại."
+msgstr "tFolderAudit-cli.exe may be running (a scheduled scan in Task Scheduler, an AI assistant…): wait for it to finish or close it, then try again."
+
+#: src/tfa_update.pas:532
+msgid "Không thay được %s: %s"
+msgstr "Could not replace %s: %s"
 
 #: src/tfa_updateform.pas:128
 msgid "Cập nhật "
@@ -13886,8 +13890,14 @@ msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete,
 #~ msgid "Hướng dẫn sử dụng (F1) – mở trong trình duyệt"
 #~ msgstr "User guide (F1) – opens in the browser"
 
+#~ msgid "Không chép được "
+#~ msgstr "Could not copy "
+
 #~ msgid "Không có cảnh báo – không gửi email."
 #~ msgstr "No alerts – email not sent."
+
+#~ msgid "Không ghi được vào %s (thư mục chỉ đọc hoặc file đang mở)."
+#~ msgstr "Cannot write to %s (read-only folder or file in use)."
 
 #~ msgid "Không đọc được (%s)"
 #~ msgstr "Inaccessible (%s)"

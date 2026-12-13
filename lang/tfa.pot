@@ -13092,32 +13092,36 @@ msgstr ""
 msgid "Đã đổi lại tên %s file. Bấm Quét lại để cập nhật kết quả."
 msgstr ""
 
-#: src/tfa_update.pas:336
+#: src/tfa_update.pas:464
 msgid "Bản phát hành thiếu %s hoặc file .sha256"
 msgstr ""
 
-#: src/tfa_update.pas:354
+#: src/tfa_update.pas:482
 msgid "File .sha256 không hợp lệ"
 msgstr ""
 
-#: src/tfa_update.pas:365
+#: src/tfa_update.pas:493
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ cập nhật."
 msgstr ""
 
-#: src/tfa_update.pas:376
+#: src/tfa_update.pas:504
 msgid "Giải nén: "
 msgstr ""
 
-#: src/tfa_update.pas:395
+#: src/tfa_update.pas:517
 msgid "Gói cập nhật không có "
 msgstr ""
 
-#: src/tfa_update.pas:405
-msgid "Không ghi được vào %s (thư mục chỉ đọc hoặc file đang mở)."
+#: src/tfa_update.pas:520
+msgid "Không ghi được vào %s: %s – chạy tFolderAudit bằng quyền quản trị (chuột phải › Run as administrator) hoặc chép thư mục sang nơi có quyền ghi."
 msgstr ""
 
-#: src/tfa_update.pas:418
-msgid "Không chép được "
+#: src/tfa_update.pas:531
+msgid "tFolderAudit-cli.exe có thể đang chạy (lịch quét trong Task Scheduler, trợ lý AI…): đợi chạy xong hoặc đóng rồi thử lại."
+msgstr ""
+
+#: src/tfa_update.pas:532
+msgid "Không thay được %s: %s"
 msgstr ""
 
 #: src/tfa_updateform.pas:128

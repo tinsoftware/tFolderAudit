@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6857] of string = (
+  EMB_EN: array[0..6859] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -2940,8 +2940,6 @@ const
     'Differences',
     'Khác nhau',
     'Different',
-    'Không chép được ',
-    'Could not copy ',
     'Không chạy được PowerShell: ',
     'Could not run PowerShell: ',
     'Không chạy được curl: ',
@@ -3000,8 +2998,8 @@ const
     'Cannot write the activation key file: %s',
     'Không ghi được file: ',
     'Cannot write file: ',
-    'Không ghi được vào %s (thư mục chỉ đọc hoặc file đang mở).',
-    'Cannot write to %s (read-only folder or file in use).',
+    'Không ghi được vào %s: %s – chạy tFolderAudit bằng quyền quản trị (chuột phải › Run as administrator) hoặc chép thư mục sang nơi có quyền ghi.',
+    'Cannot write to %s: %s – run tFolderAudit as administrator (right-click › Run as administrator) or copy the folder to a writable location.',
     'Không ghi được vào registry (HKCU).',
     'Could not write to the registry (HKCU).',
     'Không gồm nhóm con: ',
@@ -3050,6 +3048,8 @@ const
     'Not a duplicate – hide this group (won''t show again)',
     'Không rõ',
     'Unknown',
+    'Không thay được %s: %s',
+    'Could not replace %s: %s',
     'Không theo lịch',
     'Not scheduled',
     'Không thấy thư mục nguồn: ',
@@ -5941,6 +5941,8 @@ const
     'and the version number. Email is only sent when you turn it on, through your own SMTP server or Microsoft 365.',
     'tFolderAudit – Báo cáo dung lượng & phân quyền ổ đĩa, thư mục',
     'tFolderAudit – Disk & folder storage and permissions reports',
+    'tFolderAudit-cli.exe có thể đang chạy (lịch quét trong Task Scheduler, trợ lý AI…): đợi chạy xong hoặc đóng rồi thử lại.',
+    'tFolderAudit-cli.exe may be running (a scheduled scan in Task Scheduler, an AI assistant…): wait for it to finish or close it, then try again.',
     'theo năm',
     'annual',
     'thiếu dấu }',
