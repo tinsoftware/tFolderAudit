@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -594,6 +594,11 @@ begin
   Say(_('  --mcp-roots <ds>    chỉ cho phép các thư mục này, ngăn cách ";" (mặc định: mọi thư mục)'));
   Say(_('  --mcp-allow-write   bật công cụ ghi (cách ly file trùng, sửa đuôi, hoàn tác) – luôn 2 bước có mã xác nhận'));
   Say(_('  --mcp-config        in đoạn cấu hình mcpServers để dán vào trợ lý AI'));
+  Say('');
+  Say(_('Sức khoẻ ổ cứng (S.M.A.R.T., chỉ đọc – Windows cần quyền quản trị, Linux / NAS cần smartctl + root):'));
+  Say(_('  --disk-health       đọc mọi ổ: trạng thái, tuổi thọ, nhiệt độ, dữ liệu đã ghi, kết luận (mã thoát 3 = có ổ cần chú ý)'));
+  Say(_('    --json            in JSON (cho script / giám sát)'));
+  Say(_('    --html <file> · --csv <file> · --alerts · --mail [always|alert]   báo cáo, xu hướng & cảnh báo (PRO)'));
   Say('');
   Say(_('Liên kết app tinsoftware (tKit Link):'));
   Say(_('  --capabilities      in JSON: phiên bản & các tham số tFolderAudit nhận khi app khác (tNetKit…) gọi sang'));
@@ -1162,6 +1167,115 @@ begin
   end;
   CommitAlertState(scope, a, sent);
   WriteRunInfo(Length(a), nNotify, sent, IfThen(n > 0, Format(_('%d file khác danh mục'), [n]), ''));
+end;
+
+{ Sức khoẻ ổ cứng: đọc S.M.A.R.T. mọi ổ → in kết quả / JSON; PRO: báo cáo HTML / CSV, xu hướng, cảnh báo + email.
+  Mã thoát: 0 mọi ổ tốt · 3 có ổ cần chú ý / nguy hiểm · 1 không đọc được ổ nào · 2 thiếu PRO cho tuỳ chọn đã chọn }
+function RunDiskHealthCli: Integer;
+var
+  a: TDiskHealthArray;
+  err, v, fHtml, fCsv, scope, subj, txt: string;
+  pro, wantAlerts, sent: Boolean;
+  mode: TMailMode;
+  al: TAlertArray;
+  ac: TAlertCfg;
+  mc: TMailCfg;
+  nNotify, nProb: Integer;
+  att: TStringArray;
+  e: string;
+begin
+  DiskHealthInit;
+  a := ReadDiskHealth(err, True);
+  pro := ProAllowed(pfDiskHealth);
+  fHtml := '';
+  fCsv := '';
+  ArgValue('--html', fHtml);
+  ArgValue('--csv', fCsv);
+  mode := mmNever;
+  if HasFlag('--mail') then
+  begin
+    ArgValue('--mail', v);
+    if Copy(v, 1, 2) = '--' then
+      v := '';
+    if not MailModeFromText(v, mode) then
+      mode := mmAlways;
+  end;
+  wantAlerts := HasFlag('--alerts') or (mode <> mmNever);
+  if ((fHtml <> '') or (fCsv <> '') or wantAlerts) and not pro then
+  begin
+    Say(ProLockedMsg(pfDiskHealth));
+    fHtml := '';
+    fCsv := '';
+    wantAlerts := False;
+    mode := mmNever;
+    Result := 2;
+  end
+  else
+    Result := 0;
+  if HasFlag('--json') then
+    Say(SmartJson(a))
+  else
+    Say(DiskHealthText(a, err, pro));
+  if fHtml <> '' then
+  begin
+    WriteDiskHealthHtml(a, err, True, fHtml);
+    if not HasFlag('--json') then
+      Say(_('Đã ghi báo cáo HTML: ') + fHtml);
+  end;
+  if fCsv <> '' then
+  begin
+    WriteDiskHealthCsv(a, fCsv);
+    if not HasFlag('--json') then
+      Say(_('Đã ghi CSV: ') + fCsv);
+  end;
+  nProb := DiskProblemCount(a);
+  if wantAlerts then
+  begin
+    al := DiskHealthAlerts(a);
+    if not ArgValue('--mail-scope', scope) or (scope = '') then
+      scope := 'disk-health';
+    ac := LoadAlertCfg;
+    nNotify := ApplyAlertState(scope, al, ac.RepeatDays, nil);
+    if not HasFlag('--json') and (Length(al) > 0) then
+      Say(AlertsText(al));
+    sent := False;
+    if ((mode = mmAlways) or ((mode = mmAlert) and (nNotify > 0))) and ProAllowed(pfEmail) then
+    begin
+      mc := LoadMailCfg;
+      ArgSet('--mail-to', mc.ToList);
+      if MailCfgProblem(mc) = '' then
+      begin
+        subj := IfThen(HasCritical(al), _('KHẨN – '), '') + IfThen(nProb > 0,
+          Format(_('%d ổ cứng cần chú ý'), [nProb]), _('Sức khoẻ ổ cứng: tốt')) + ' – ' + MachineName + ' (' +
+          FormatDateTime('dd"/"mm"/"yyyy hh:nn', Now) + ')';
+        txt := '';
+        if Length(al) > 0 then
+          txt := AlertsText(al) + LineEnding;
+        txt := txt + DiskHealthText(a, err, True) + LineEnding + '-- ' + LineEnding + AppName + ' ' + AppVersion + ' · tinsoftware.net';
+        att := nil;
+        if (fHtml <> '') and FileExists(fHtml) then
+        begin
+          SetLength(att, 1);
+          att[0] := fHtml;
+        end;
+        if HasCritical(al) and (ac.UrgentTo <> '') then
+          mc.ToList := MergeAddrs(mc.ToList, ac.UrgentTo);
+        sent := SendMail(mc, subj, txt, '', att, e);
+        if sent then
+          Say(_('Đã gửi email tới ') + mc.ToList)
+        else
+          Say(_('Không gửi được email: ') + e);
+      end
+      else
+        Say(_('Chưa cấu hình email: ') + MailCfgProblem(mc));
+    end;
+    CommitAlertState(scope, al, sent);
+    WriteRunInfo(Length(al), nNotify, sent, IfThen(nProb > 0, Format(_('%d ổ cứng cần chú ý'), [nProb]), ''));
+  end;
+  if Length(a) = 0 then
+    Exit(1);
+  if (Result = 0) and (nProb > 0) then
+    Result := 3;
 end;
 
 function RunCompare: Integer;
@@ -1852,7 +1966,7 @@ begin
     try
       RunJobProcess(j, ParamStr(0), @sayer.Line, run);
       // kiểm tra SHA-256 trả mã 3 khi có file khác danh mục – là cảnh báo (đã báo theo email), không phải lịch lỗi
-      if (j.Kind in [jkVerify, jkBackup]) and (run.Code = 3) then
+      if (j.Kind in [jkVerify, jkBackup, jkDisk]) and (run.Code = 3) then
         run.Code := 0;
       if (run.Code <> 0) and (run.Note = '') then
         run.Note := Trim(TailOf(IncludeTrailingPathDelimiter(run.Dir) + 'run.log', 1));
@@ -2322,6 +2436,8 @@ begin
       Say('  version=' + kf.Version + ' · caps=' + kf.Caps + ' · source=' + kf.Source);
       Exit(0);
     end;
+    if HasFlag('--disk-health') and not HasFlag('--help') then
+      Exit(RunDiskHealthCli);
     if HasFlag('--capabilities') then
     begin
       Say(KitCapabilitiesJson('tfa', AppVersion, TFA_CAPS));

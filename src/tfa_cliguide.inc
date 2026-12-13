@@ -148,6 +148,18 @@ const
     '<p>Kiểm tra: dấu hiệu mã độc tống tiền, file mã hoá EFS, CLSID, file ẩn, đường dẫn quá dài, tên lỗi; ổ đĩa (BitLocker, Shadow Copy, hạn mức) và chia sẻ SMB. <co' +
     'de class="s">--sec-deep</code> đọc thêm luồng dữ liệu phụ (ADS), người dùng EFS, <code class="s">desktop.ini</code>, chủ sở hữu – chậm hơn. <code class="s">--no-volume</code' +
     '> bỏ phần ổ đĩa &amp; chia sẻ. <code class="s">--open-csv</code> liệt kê file đang mở (ai mở, đọc / ghi) – <b>không</b> đóng file.</p>' + #10 +
+    '<h3>Sức khoẻ ổ cứng (S.M.A.R.T.)</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --disk-health' + #10 +
+    'tFolderAudit-cli.exe --disk-health --json' + #10 +
+    'tFolderAudit-cli.exe --disk-health --html D:\BaoCao\o-cung.html --csv D:\BaoCao\o-cung.csv --mail alert</code></pre>' + #10 +
+    '<p>Đọc S.M.A.R.T. mọi ổ vật lý (HDD, SSD SATA, NVMe, ổ USB qua cầu SAT) – <b>chỉ đọc</b>, không self-test. Windows: chạy bằng quyền quản trị. Linux / NAS / Docker: cầ' +
+    'n <code class="s">smartctl</code> (smartmontools) và root (Docker: <code class="s">--privileged</code> hoặc <code class="s">--device /dev/sda</code>). In trạng thái <b>Tốt / Cần chú ý / Ng' +
+    'uy hiểm</b>, tuổi thọ, nhiệt độ, giờ chạy, dữ liệu đã ghi / TBW, các phát hiện và <b>kết luận bằng lời</b>. <code class="s">--json</code> cho script / giám sát. Mã' +
+    ' thoát: <code class="s">0</code> mọi ổ tốt · <code class="s">3</code> có ổ cần chú ý / nguy hiểm · <code class="s">1</code> không đọc được ổ nào. PRO: <code class="s">--ht' +
+    'ml</code> / <code class="s">--csv</code> báo cáo, xu hướng &amp; dự báo (lịch sử ở <code class="s">&lt;thư mục cấu hình&gt;/disk-health/</code>), <code class="s">--alerts</code> / ' +
+    '<code class="s">--mail [always|alert]</code> cảnh báo (ổ nguy hiểm = KHẨN, cần chú ý, lỗi mới phát sinh, đã ghi ≥ 90 % mức bảo hành hoặc dự báo chạm trong 90 ngày). ' +
+    'Mức ghi bảo hành tự nhập: <code class="s">disk-health.ini</code>, mục <code class="s">[tbw]</code>, <code class="s">serial=TB</code>. Chạy định kỳ: <b>Lịch &amp; tác vụ › Lị' +
+    'ch mới › Sức khoẻ ổ cứng</b>.</p>' + #10 +
     '<h2 id="m6">6. Ma trận phân quyền (chỉ đọc)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx' + #10 +
     'tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --perm-profile &quot;Kiểm tra quý&quot; --html &quot;D:\BaoCao\quyen_{date}.html&quot;</code></pre>' + #10 +
@@ -333,9 +345,10 @@ const
     '/code>…), chia trang</td></tr><tr><td><code class="s">files_by_type</code></td><td>theo nhóm loại file; <code class="s">real_type</code> = nhận diện loại thật (đổi đuôi, giả dạng' +
     ', không khớp)</td></tr><tr><td><code class="s">duplicates</code></td><td>trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ)</td></tr><tr><td><code c' +
     'lass="s">permissions</code> · <code class="s">permission_risks</code></td><td>ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ &amp; rủi ro kèm khuyến nghị</td></tr><tr><td><code cla' +
-    'ss="s">security_scan</code></td><td>dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_t' +
-    'rend</code></td><td>so với lần quét trước · tốc độ tăng, dự báo đầy ổ</td></tr><tr><td><code class="s">export_report</code></td><td>xuất báo cáo HTML / PDF / CSV chuẩn (th' +
-    'ư mục <code class="s">mcp-reports</code> trong thư mục cấu hình)</td></tr></table>' + #10 +
+    'ss="s">security_scan</code></td><td>dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…</td></tr><tr><td><code class="s">disk_health</code></td><td>sức khoẻ ổ cứng ' +
+    '(S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng &amp; dự báo</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend</code></td' +
+    '><td>so với lần quét trước · tốc độ tăng, dự báo đầy ổ</td></tr><tr><td><code class="s">export_report</code></td><td>xuất báo cáo HTML / PDF / CSV chuẩn (thư mục <code ' +
+    'class="s">mcp-reports</code> trong thư mục cấu hình)</td></tr></table>' + #10 +
     '<p>Kèm <b>tài nguyên</b> (<code class="s">tfa://session</code>, hướng dẫn dòng lệnh, cú pháp tìm) và <b>mẫu lệnh</b>: <code class="s">storage_audit</code>, <code class="s">permissio' +
     'n_review</code>, <code class="s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
     '<p><b>Công cụ ghi</b> (chỉ khi <code class="s">--mcp-allow-write</code> / tích ở trang Cài đặt của máy chủ): <code class="s">quarantine_duplicates</code> (dời bản thừa vào thư' +
@@ -512,6 +525,17 @@ const
     'P	Kiểm tra: dấu hiệu mã độc tống tiền, file mã hoá EFS, CLSID, file ẩn, đường dẫn quá dài, tên lỗi; ổ đĩa (BitLocker, Shadow Copy, hạn mức) và chia sẻ SMB. `--s' +
     'ec-deep` đọc thêm luồng dữ liệu phụ (ADS), người dùng EFS, `desktop.ini`, chủ sở hữu – chậm hơn. `--no-volume` bỏ phần ổ đĩa & chia sẻ. `--open-csv` liệt kê fil' +
     'e đang mở (ai mở, đọc / ghi) – **không** đóng file.' + #10 +
+    'H3		Sức khoẻ ổ cứng (S.M.A.R.T.)' + #10 +
+    'C	tFolderAudit-cli.exe --disk-health' + #10 +
+    'C	tFolderAudit-cli.exe --disk-health --json' + #10 +
+    'C	tFolderAudit-cli.exe --disk-health --html D:\BaoCao\o-cung.html --csv D:\BaoCao\o-cung.csv --mail alert' + #10 +
+    '/C' + #10 +
+    'P	Đọc S.M.A.R.T. mọi ổ vật lý (HDD, SSD SATA, NVMe, ổ USB qua cầu SAT) – **chỉ đọc**, không self-test. Windows: chạy bằng quyền quản trị. Linux / NAS / Docker: cần `s' +
+    'martctl` (smartmontools) và root (Docker: `--privileged` hoặc `--device /dev/sda`). In trạng thái **Tốt / Cần chú ý / Nguy hiểm**, tuổi thọ, nhiệt độ, giờ chạy, dữ liệu ' +
+    'đã ghi / TBW, các phát hiện và **kết luận bằng lời**. `--json` cho script / giám sát. Mã thoát: `0` mọi ổ tốt · `3` có ổ cần chú ý / nguy hiểm · `1` không đọc ' +
+    'được ổ nào. PRO: `--html` / `--csv` báo cáo, xu hướng & dự báo (lịch sử ở `<thư mục cấu hình>/disk-health/`), `--alerts` / `--mail [always|alert]` cảnh báo (ổ nguy hi' +
+    'ểm = KHẨN, cần chú ý, lỗi mới phát sinh, đã ghi ≥ 90 % mức bảo hành hoặc dự báo chạm trong 90 ngày). Mức ghi bảo hành tự nhập: `disk-health.ini`, mục `[tbw]`, ' +
+    '`serial=TB`. Chạy định kỳ: **Lịch & tác vụ › Lịch mới › Sức khoẻ ổ cứng**.' + #10 +
     'H2	m6	6. Ma trận phân quyền (chỉ đọc)' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Kiểm tra quý" --html "D:\BaoCao\quyen_{date}.html"' + #10 +
@@ -715,6 +739,7 @@ const
     'TR	`duplicates`	trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ)' + #10 +
     'TR	`permissions` · `permission_risks`	ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị' + #10 +
     'TR	`security_scan`	dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…' + #10 +
+    'TR	`disk_health`	sức khoẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng & dự báo' + #10 +
     'TR	`compare_previous` · `growth_trend`	so với lần quét trước · tốc độ tăng, dự báo đầy ổ' + #10 +
     'TR	`export_report`	xuất báo cáo HTML / PDF / CSV chuẩn (thư mục `mcp-reports` trong thư mục cấu hình)' + #10 +
     '/T' + #10 +
@@ -911,6 +936,17 @@ const
     '<p>Checks: ransomware indicators, EFS-encrypted files, CLSID folders, hidden files, over-long paths, invalid names; volumes (BitLocker, Shadow Copies, quotas) and SMB shares. <code class="s">--sec-dee' +
     'p</code> also reads alternate data streams (ADS), EFS users, <code class="s">desktop.ini</code>, owners – slower. <code class="s">--no-volume</code> skips the volume &amp; share part. <code class="s' +
     '">--open-csv</code> lists open files (who has them, read / write) – it <b>never</b> closes files.</p>' + #10 +
+    '<h3>Disk health (S.M.A.R.T.)</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --disk-health' + #10 +
+    'tFolderAudit-cli.exe --disk-health --json' + #10 +
+    'tFolderAudit-cli.exe --disk-health --html D:\Reports\disks.html --csv D:\Reports\disks.csv --mail alert</code></pre>' + #10 +
+    '<p>Reads S.M.A.R.T. of every physical disk (HDD, SATA SSD, NVMe, USB disks via SAT bridges) – <b>read-only</b>, no self-test. Windows: run as administrator. Linux / NAS / Docker: needs <code class="' +
+    's">smartctl</code> (smartmontools) and root (Docker: <code class="s">--privileged</code> or <code class="s">--device /dev/sda</code>). Prints <b>Good / Needs attention / Danger</b>, life left, tempera' +
+    'ture, power-on hours, data written / TBW, the findings and a <b>plain-language verdict</b>. <code class="s">--json</code> for scripts / monitoring. Exit codes: <code class="s">0</code> all disks good ' +
+    '· <code class="s">3</code> a disk needs attention / is in danger · <code class="s">1</code> no disk could be read. PRO: <code class="s">--html</code> / <code class="s">--csv</code> reports, trend &a' +
+    'mp; forecast (history in <code class="s">&lt;config folder&gt;/disk-health/</code>), <code class="s">--alerts</code> / <code class="s">--mail [always|alert]</code> alerts (danger = URGENT, needs atten' +
+    'tion, new errors, ≥ 90 % of the warranty limit written or forecast within 90 days). Your own warranty limit: <code class="s">disk-health.ini</code>, section <code class="s">[tbw]</code>, <code class' +
+    '="s">serial=TB</code>. Scheduled: <b>Schedules › New › Disk health</b>.</p>' + #10 +
     '<h2 id="m6">6. Permission matrix (read-only)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx' + #10 +
     'tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --perm-profile &quot;Quarterly review&quot; --html &quot;D:\Reports\permissions_{date}.html&quot;</code></pre>' + #10 +
@@ -1092,9 +1128,10 @@ const
     's="s">find_files</code></td><td>criteria like <code class="s">--find</code> (<code class="s">type=video; size&gt;=1GB; age&gt;=365</code>…), paged</td></tr><tr><td><code class="s">files_by_type</cod' +
     'e></td><td>by file-type group; <code class="s">real_type</code> = real-type detection (renamed, disguised, mismatched)</td></tr><tr><td><code class="s">duplicates</code></td><td>same content / name / ' +
     'similar names / backup series (retention policy, health)</td></tr><tr><td><code class="s">permissions</code> · <code class="s">permission_risks</code></td><td>permission matrix (NTFS / POSIX, AD) · ' +
-    'exceptions &amp; risks with advice</td></tr><tr><td><code class="s">security_scan</code></td><td>ransomware indicators, EFS, long paths, invalid names…</td></tr><tr><td><code class="s">compare_previ' +
-    'ous</code> · <code class="s">growth_trend</code></td><td>change since the last scan · growth rate, disk-full forecast</td></tr><tr><td><code class="s">export_report</code></td><td>standard HTML / PD' +
-    'F / CSV report (<code class="s">mcp-reports</code> in the config folder)</td></tr></table>' + #10 +
+    'exceptions &amp; risks with advice</td></tr><tr><td><code class="s">security_scan</code></td><td>ransomware indicators, EFS, long paths, invalid names…</td></tr><tr><td><code class="s">disk_health</' +
+    'code></td><td>disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend &amp; forecast</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend</c' +
+    'ode></td><td>change since the last scan · growth rate, disk-full forecast</td></tr><tr><td><code class="s">export_report</code></td><td>standard HTML / PDF / CSV report (<code class="s">mcp-reports</' +
+    'code> in the config folder)</td></tr></table>' + #10 +
     '<p>Plus <b>resources</b> (<code class="s">tfa://session</code>, CLI guide, find syntax) and <b>prompts</b>: <code class="s">storage_audit</code>, <code class="s">permission_review</code>, <code class=' +
     '"s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
     '<p><b>Write tools</b> (only with <code class="s">--mcp-allow-write</code> / the server setting): <code class="s">quarantine_duplicates</code> (move extra copies to a quarantine folder), <code class="s' +
@@ -1267,6 +1304,16 @@ const
     'P	Checks: ransomware indicators, EFS-encrypted files, CLSID folders, hidden files, over-long paths, invalid names; volumes (BitLocker, Shadow Copies, quotas) and SMB shares. `--sec-deep` also reads al' +
     'ternate data streams (ADS), EFS users, `desktop.ini`, owners – slower. `--no-volume` skips the volume & share part. `--open-csv` lists open files (who has them, read / write) – it **never** closes' +
     ' files.' + #10 +
+    'H3		Disk health (S.M.A.R.T.)' + #10 +
+    'C	tFolderAudit-cli.exe --disk-health' + #10 +
+    'C	tFolderAudit-cli.exe --disk-health --json' + #10 +
+    'C	tFolderAudit-cli.exe --disk-health --html D:\Reports\disks.html --csv D:\Reports\disks.csv --mail alert' + #10 +
+    '/C' + #10 +
+    'P	Reads S.M.A.R.T. of every physical disk (HDD, SATA SSD, NVMe, USB disks via SAT bridges) – **read-only**, no self-test. Windows: run as administrator. Linux / NAS / Docker: needs `smartctl` (smart' +
+    'montools) and root (Docker: `--privileged` or `--device /dev/sda`). Prints **Good / Needs attention / Danger**, life left, temperature, power-on hours, data written / TBW, the findings and a **plain-l' +
+    'anguage verdict**. `--json` for scripts / monitoring. Exit codes: `0` all disks good · `3` a disk needs attention / is in danger · `1` no disk could be read. PRO: `--html` / `--csv` reports, trend &' +
+    ' forecast (history in `<config folder>/disk-health/`), `--alerts` / `--mail [always|alert]` alerts (danger = URGENT, needs attention, new errors, ≥ 90 % of the warranty limit written or forecast wit' +
+    'hin 90 days). Your own warranty limit: `disk-health.ini`, section `[tbw]`, `serial=TB`. Scheduled: **Schedules › New › Disk health**.' + #10 +
     'H2	m6	6. Permission matrix (read-only)' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Quarterly review" --html "D:\Reports\permissions_{date}.html"' + #10 +
@@ -1465,6 +1512,7 @@ const
     'TR	`duplicates`	same content / name / similar names / backup series (retention policy, health)' + #10 +
     'TR	`permissions` · `permission_risks`	permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice' + #10 +
     'TR	`security_scan`	ransomware indicators, EFS, long paths, invalid names…' + #10 +
+    'TR	`disk_health`	disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend & forecast' + #10 +
     'TR	`compare_previous` · `growth_trend`	change since the last scan · growth rate, disk-full forecast' + #10 +
     'TR	`export_report`	standard HTML / PDF / CSV report (`mcp-reports` in the config folder)' + #10 +
     '/T' + #10 +

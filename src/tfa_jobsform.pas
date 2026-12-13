@@ -447,6 +447,7 @@ begin
   case k of
     jkScan, jkScanPerm, jkPerm: LblTarget.Caption := _('Thư mục / ổ / chia sẻ mạng');
     jkBackup: LblTarget.Caption := _('Thư mục chứa bản sao lưu (VD D:\Backup)');
+    jkDisk: LblTarget.Caption := _('Mọi ổ cứng của máy này (không cần chọn)');
     jkVerify: LblTarget.Caption := _('File danh mục SHA-256 (.sha256 / .csv) cần kiểm tra');
     jkCopy: LblTarget.Caption := _('Tác vụ sao chép đã lưu (Công cụ › Sao chép & di chuyển)');
     jkOrganize: LblTarget.Caption := _('Bộ quy tắc sắp xếp đã lưu (Công cụ › Sắp xếp theo quy tắc)');
@@ -464,8 +465,10 @@ begin
     end;
   end;
   BtnTarget.Visible := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkCopy, jkOrganize, jkBackup];
+  EdTarget.Visible := k <> jkDisk;
   CbSet.Enabled := isScan;
-  CbSet.Visible := not (k in [jkVerify, jkBackup]);
+  CbSet.Visible := not (k in [jkVerify, jkBackup, jkDisk]);
+  LblSet.Visible := CbSet.Visible or (k = jkVerify);
   EdRoot.Visible := k = jkVerify;
   if k = jkVerify then
     LblSet.Caption := _('Thư mục cần kiểm tra')
@@ -473,8 +476,8 @@ begin
     LblSet.Caption := _('Hoặc bộ nguồn quét (quét nhiều nguồn)');
   CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkBackup];
   ChkPdf.Enabled := isScan;
-  ChkHtml.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup];
-  ChkCsv.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup];
+  ChkHtml.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup, jkDisk];
+  ChkCsv.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup, jkDisk];
   ChkXlsx.Enabled := k = jkPerm;
   ChkSec.Enabled := isScan;
   ChkUnits.Enabled := isScan;
@@ -699,7 +702,7 @@ begin
     EdName.SetFocus;
     Exit;
   end;
-  if (j.Target = '') and (j.SetName = '') then
+  if (j.Target = '') and (j.SetName = '') and (j.Kind <> jkDisk) then
   begin
     LblMsg.Caption := _('Cần chọn thư mục / tác vụ cần chạy.');
     Exit;
@@ -713,6 +716,11 @@ begin
   if not ProAllowed(pfEmail) then
   begin
     LblMsg.Caption := ProLockedMsg(pfEmail);
+    Exit;
+  end;
+  if (j.Kind = jkDisk) and not ProAllowed(pfDiskHealth) then
+  begin
+    LblMsg.Caption := ProLockedMsg(pfDiskHealth);
     Exit;
   end;
   if j.OutDir = '' then

@@ -385,6 +385,14 @@ tiếng Việt / tiếng Anh (mặc định theo ngôn ngữ giao diện, đổi
 F1 hướng dẫn sử dụng · F5 quét lại cả gốc · Shift+F5 quét lại nhánh đang chọn · Esc dừng · Del / Shift+Del xoá · Enter mở · Ctrl+C sao chép đường dẫn ·
 Ctrl+E báo cáo đầy đủ · Ctrl+Shift+E xuất thẻ đang xem như hiển thị · Ctrl+, cài đặt · phím Menu / Shift+F10 menu chuột phải.
 
+## Sức khoẻ ổ cứng (S.M.A.R.T.)
+
+Thẻ **Ổ đĩa & chia sẻ › Sức khoẻ ổ cứng** (và `tFolderAudit-cli --disk-health`) đọc S.M.A.R.T. mọi ổ – HDD, SSD SATA, NVMe, ổ USB – chỉ
+đọc: trạng thái **Tốt / Cần chú ý / Nguy hiểm**, tuổi thọ còn lại, nhiệt độ, giờ chạy, dữ liệu đã ghi so với mức ghi bảo hành (TBW), các
+phát hiện và **kết luận bằng lời** (VD "nên lên kế hoạch thay trong 6–12 tháng tới"). Windows cần quyền quản trị; Linux / NAS cần
+`smartctl`. PRO: xu hướng & dự báo ngày chạm mức bảo hành, lỗi mới phát sinh, cảnh báo email, lịch "Sức khoẻ ổ cứng", báo cáo HTML / CSV,
+công cụ MCP `disk_health`.
+
 ## Trợ lý AI – máy chủ MCP (PRO)
 
 Cho Claude Desktop / Claude Code, VS Code Copilot, Cursor… gọi tFolderAudit qua **MCP** và trả lời bằng số liệu thật (dung lượng,

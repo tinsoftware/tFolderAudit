@@ -23,7 +23,7 @@ const
   JOB_LOG_KEEP = 200;     // số dòng nhật ký giữ cho mỗi lịch
 
 type
-  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup);
+  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkDisk);
 
   TJobDef = record
     Id, Name: string;
@@ -122,7 +122,7 @@ uses
   IniFiles, DateUtils, StrUtils, Math, Process, tfa_profiles, tfa_i18n, tfa_sys, tfa_copy, tfa_mail;
 
 const
-  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup');
+  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk');
 
 function JobsFile: string;
 begin
@@ -153,6 +153,7 @@ begin
     jkVerify: Result := _('Kiểm tra SHA-256');
     jkCopy: Result := _('Sao chép & di chuyển');
     jkBackup: Result := _('Kiểm tra chuỗi sao lưu');
+    jkDisk: Result := _('Sức khoẻ ổ cứng');
   else
     Result := _('Sắp xếp theo quy tắc');
   end;
@@ -191,7 +192,9 @@ begin
   Result.Enabled := True;
   Result.Pdf := AKind in [jkScan, jkScanPerm];
   Result.Xlsx := AKind = jkPerm;
-  Result.Html := AKind in [jkPerm, jkVerify, jkBackup];
+  Result.Html := AKind in [jkPerm, jkVerify, jkBackup, jkDisk];
+  if AKind = jkDisk then
+    Result.Schedule := 'daily 08:00';
   if AKind = jkBackup then
     Result.Profile := 'keep:7';
   Result.Keep := 12;
@@ -644,6 +647,19 @@ begin
           2: A2('--mail', 'alert');
         end;
       end;
+    jkDisk:
+      begin
+        // đọc S.M.A.R.T. mọi ổ của máy, ghi lịch sử (xu hướng), cảnh báo khi ổ cần chú ý / nguy hiểm / lỗi mới / gần TBW
+        A('--disk-health');
+        if J.Html or not J.Csv then A2('--html', base + '.html');
+        if J.Csv then A2('--csv', base + '.csv');
+        case J.Mail of
+          1: A2('--mail', 'always');
+          2: A2('--mail', 'alert');
+        else
+          A('--alerts');
+        end;
+      end;
     jkCopy:
       A2('--copy-job', J.Target);
     jkOrganize:
@@ -653,7 +669,7 @@ begin
     A2('--mail-to', J.MailTo);
   if (J.Mail > 0) and (J.Attach > 0) then
     A2('--mail-attach', IfThen(J.Attach = 1, 'link', 'none'));
-  if (J.Mail > 0) or (J.Kind in [jkScan, jkScanPerm, jkPerm, jkBackup]) then
+  if (J.Mail > 0) or (J.Kind in [jkScan, jkScanPerm, jkPerm, jkBackup, jkDisk]) then
     A2('--mail-scope', J.Id);   // khoá chống gửi lặp cảnh báo riêng cho lịch này
   if InfoFile <> '' then
     A2('--run-info', InfoFile);

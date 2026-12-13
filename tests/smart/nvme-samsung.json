@@ -1,0 +1,52 @@
+{
+ "json_format_version": [
+  1,
+  0
+ ],
+ "smartctl": {
+  "version": [
+   7,
+   4
+  ],
+  "exit_status": 0
+ },
+ "device": {
+  "name": "/dev/nvme0",
+  "info_name": "/dev/nvme0",
+  "type": "nvme",
+  "protocol": "NVMe"
+ },
+ "model_name": "Samsung SSD 980 PRO 1TB",
+ "serial_number": "S5GXNX0T123456A",
+ "firmware_version": "5B2QGXA7",
+ "user_capacity": {
+  "blocks": 1953525168,
+  "bytes": 1000204886016
+ },
+ "smart_status": {
+  "passed": true
+ },
+ "temperature": {
+  "current": 36
+ },
+ "power_on_time": {
+  "hours": 4120
+ },
+ "power_cycle_count": 610,
+ "nvme_smart_health_information_log": {
+  "critical_warning": 0,
+  "temperature": 36,
+  "available_spare": 100,
+  "available_spare_threshold": 10,
+  "percentage_used": 3,
+  "data_units_read": 101777000,
+  "data_units_written": 74631000,
+  "host_reads": 1,
+  "host_writes": 1,
+  "power_cycles": 610,
+  "power_on_hours": 4120,
+  "unsafe_shutdowns": 31,
+  "media_errors": 0,
+  "num_err_log_entries": 0
+ }
+}

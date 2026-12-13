@@ -182,6 +182,22 @@ Shadow Copy, hạn mức) và chia sẻ SMB. `--sec-deep` đọc thêm luồng d
 chủ sở hữu – chậm hơn. `--no-volume` bỏ phần ổ đĩa & chia sẻ. `--open-csv` liệt kê file đang mở (ai mở, đọc / ghi) –
 **không** đóng file.
 
+### Sức khoẻ ổ cứng (S.M.A.R.T.)
+
+```bat
+tFolderAudit-cli.exe --disk-health
+tFolderAudit-cli.exe --disk-health --json
+tFolderAudit-cli.exe --disk-health --html D:\BaoCao\o-cung.html --csv D:\BaoCao\o-cung.csv --mail alert
+```
+
+Đọc S.M.A.R.T. mọi ổ vật lý (HDD, SSD SATA, NVMe, ổ USB qua cầu SAT) – **chỉ đọc**, không self-test. Windows: chạy bằng quyền
+quản trị. Linux / NAS / Docker: cần `smartctl` (smartmontools) và root (Docker: `--privileged` hoặc `--device /dev/sda`).
+In trạng thái **Tốt / Cần chú ý / Nguy hiểm**, tuổi thọ, nhiệt độ, giờ chạy, dữ liệu đã ghi / TBW, các phát hiện và **kết luận bằng lời**.
+`--json` cho script / giám sát. Mã thoát: `0` mọi ổ tốt · `3` có ổ cần chú ý / nguy hiểm · `1` không đọc được ổ nào.
+PRO: `--html` / `--csv` báo cáo, xu hướng & dự báo (lịch sử ở `<thư mục cấu hình>/disk-health/`), `--alerts` / `--mail [always|alert]`
+cảnh báo (ổ nguy hiểm = KHẨN, cần chú ý, lỗi mới phát sinh, đã ghi ≥ 90 % mức bảo hành hoặc dự báo chạm trong 90 ngày).
+Mức ghi bảo hành tự nhập: `disk-health.ini`, mục `[tbw]`, `serial=TB`. Chạy định kỳ: **Lịch & tác vụ › Lịch mới › Sức khoẻ ổ cứng**.
+
 ## 6. Ma trận phân quyền (chỉ đọc)
 
 ```bat
@@ -480,6 +496,7 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `duplicates` | trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ) |
 | `permissions` · `permission_risks` | ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị |
 | `security_scan` | dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi… |
+| `disk_health` | sức khoẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng & dự báo |
 | `compare_previous` · `growth_trend` | so với lần quét trước · tốc độ tăng, dự báo đầy ổ |
 | `export_report` | xuất báo cáo HTML / PDF / CSV chuẩn (thư mục `mcp-reports` trong thư mục cấu hình) |
 

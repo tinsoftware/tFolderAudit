@@ -117,6 +117,13 @@ jobs:
           [Console]::OutputEncoding = [Text.Encoding]::UTF8   # đọc đúng tiếng Việt từ chương trình console
           New-Item -ItemType Directory -Force out | Out-Null
           ./bin/tFolderAudit-cli.exe --version
+          # Sức khoẻ ổ cứng (S.M.A.R.T.) trên máy CI thật (quyền quản trị, ổ ảo của Azure): không lỗi, JSON hợp lệ
+          $o = ./bin/tFolderAudit-cli.exe --disk-health --json 2>&1 | Out-String; $rc = $LASTEXITCODE
+          Write-Host $o
+          if ($rc -notin 0, 1, 3) { throw "--disk-health: mã thoát $rc" }
+          $dj = $o | ConvertFrom-Json
+          Write-Host ("disk-health: {0} ổ" -f @($dj.disks).Count)
+          ./bin/tFolderAudit-cli.exe --disk-health; $global:LASTEXITCODE = 0
           # hỏi GitHub bản mới (WinINet): 0 = mới nhất / chưa có bản phát hành, 10 = có bản mới, 1 = lỗi mạng
           # 403 = GitHub giới hạn lượt gọi ẩn danh của máy CI dùng chung → chỉ cảnh báo
           $o = ./bin/tFolderAudit-cli.exe --check-update 2>&1 | Out-String; $rc = $LASTEXITCODE; $o
@@ -609,7 +616,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           # tên ảnh = tên trong "![…](tên)" của docs/huong-dan-su-dung.md / docs/user-guide.md
-          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'mkdir', 'copy', 'organize', 'cmp', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
+          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'disk', 'mkdir', 'copy', 'organize', 'cmp', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
           foreach ($lang in 'vi', 'en') {
             New-Item -ItemType Directory -Force "guide/$lang" | Out-Null
             foreach ($d in $shots) {
@@ -932,6 +939,17 @@ jobs:
           grep -q 'đuôi sai 1 · không đuôi 1 · giả dạng 1 · nội dung không khớp 1' $T/ft2.txt || { echo 'nhận diện loại thật sai'; cat $T/ft2.txt; exit 1; }
           grep -q 'anh-doi.dat;.*;Ảnh PNG;' $T/ft2.csv && grep -q 'hoadon.jpg;.*Giả dạng' $T/ft2.csv && ! grep -q '^anh.png;' $T/ft2.csv || { echo 'CSV loại thật sai'; cat $T/ft2.csv; exit 1; }
           $N ./bin/tfacli --scan $F --find "type=image" --no-history | grep -q 'hoadon.jpg' || { echo '--find type= sai'; exit 1; }
+          # Sức khoẻ ổ cứng: đầu ra smartctl mẫu (tests/smart) → trạng thái, kết luận, mã thoát 3, xu hướng từ lịch sử, HTML / CSV / JSON
+          export TKIT_SMARTCTL_JSON="tests/smart/ata-wd.json;tests/smart/nvme-samsung.json;tests/smart/hdd-failing.json"
+          mkdir -p $T/dh/disk-health; d=$(date -d '-90 days' +%Y-%m-%dT%H:%M:%S)
+          printf 'time;temp;power_on_hours;host_writes;host_reads;life_pct;reallocated;pending;uncorrectable;media_errors;crc;status\n%s;40;53700;161000000000000;0;61;0;-1;0;-1;0;1\n' "$d" > $T/dh/disk-health/191507A0123C.csv
+          set +e; TFA_CONFIG=$T/dh TFA_LANG=vi ./bin/tfacli --disk-health --alerts --html $T/dh.html --csv $T/dh.csv > $T/dh.txt; rc=$?; set -e
+          test $rc = 3 || { echo "--disk-health có ổ hỏng phải trả mã 3, được $rc"; cat $T/dh.txt; exit 1; }
+          grep -q '\[Nguy hiểm\] ST2000DM008' $T/dh.txt && grep -q 'nên lên kế hoạch thay' $T/dh.txt && grep -q 'Dự báo chạm mức ghi bảo hành 200 TBW' $T/dh.txt && grep -q 'NGUY HIỂM – sao lưu ngay' $T/dh.txt || { echo 'kết luận / dự báo / cảnh báo sức khoẻ ổ cứng sai'; cat $T/dh.txt; exit 1; }
+          grep -q 'Báo cáo sức khoẻ ổ cứng' $T/dh.html && test $(wc -l < $T/dh.csv) = 4 || { echo 'báo cáo HTML / CSV sức khoẻ ổ cứng sai'; exit 1; }
+          TFA_CONFIG=$T/dh ./bin/tfacli --disk-health --json > $T/dh.json || true
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1]))['disks']; assert len(d)==3 and d[0]['life_left_pct']==58 and d[0]['tbw_tb']==200 and d[1]['host_writes_bytes']==38211072000000 and d[2]['status']=='bad', d" $T/dh.json || { echo '--disk-health --json sai'; exit 1; }
+          unset TKIT_SMARTCTL_JSON
           # Trợ lý AI – máy chủ MCP (PRO – dùng thử): stdio chỉ đọc, stdio có công cụ ghi (2 bước, hoàn tác), HTTP /mcp + token
           Q=$T/mcp; mkdir -p "$Q/Kế toán/2025" $Q/A $Q/B $T/mcph
           printf '\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x10\0\0\0\x08\x08\x02\0\0\0' > $Q/anh-doi.dat

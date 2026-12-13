@@ -1,0 +1,327 @@
+{
+ "json_format_version": [
+  1,
+  0
+ ],
+ "smartctl": {
+  "version": [
+   7,
+   4
+  ],
+  "exit_status": 0
+ },
+ "device": {
+  "name": "/dev/sda",
+  "info_name": "/dev/sda [SAT]",
+  "type": "sat",
+  "protocol": "ATA"
+ },
+ "model_name": "WDC WDS500G2B0A-00SM50",
+ "serial_number": "191507A0123C",
+ "firmware_version": "X61190WD",
+ "user_capacity": {
+  "blocks": 976773168,
+  "bytes": 500107862016
+ },
+ "rotation_rate": 0,
+ "smart_status": {
+  "passed": true
+ },
+ "temperature": {
+  "current": 42
+ },
+ "power_on_time": {
+  "hours": 55857
+ },
+ "power_cycle_count": 1811,
+ "ata_smart_attributes": {
+  "revision": 4,
+  "table": [
+   {
+    "id": 5,
+    "name": "Reallocated_Sector_Ct",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 0,
+     "string": "0"
+    }
+   },
+   {
+    "id": 9,
+    "name": "Power_On_Hours",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 55857,
+     "string": "55857"
+    }
+   },
+   {
+    "id": 12,
+    "name": "Power_Cycle_Count",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 1811,
+     "string": "1811"
+    }
+   },
+   {
+    "id": 165,
+    "name": "Block_Erase_Count",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 14385082422042,
+     "string": "14385082422042"
+    }
+   },
+   {
+    "id": 169,
+    "name": "Total_Bad_Block",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 494,
+     "string": "494"
+    }
+   },
+   {
+    "id": 170,
+    "name": "Grown_Bad_Blocks",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 0,
+     "string": "0"
+    }
+   },
+   {
+    "id": 171,
+    "name": "Program_Fail_Count",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 0,
+     "string": "0"
+    }
+   },
+   {
+    "id": 172,
+    "name": "Erase_Fail_Count",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 0,
+     "string": "0"
+    }
+   },
+   {
+    "id": 173,
+    "name": "Average_PE_Cycles_TLC",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 210,
+     "string": "210"
+    }
+   },
+   {
+    "id": 174,
+    "name": "Unexpected_Power_Loss",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 232,
+     "string": "232"
+    }
+   },
+   {
+    "id": 187,
+    "name": "Reported_Uncorrect",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 0,
+     "string": "0"
+    }
+   },
+   {
+    "id": 188,
+    "name": "Command_Timeout",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 6,
+     "string": "6"
+    }
+   },
+   {
+    "id": 194,
+    "name": "Temperature_Celsius",
+    "value": 58,
+    "worst": 50,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 214749478954,
+     "string": "214749478954"
+    }
+   },
+   {
+    "id": 199,
+    "name": "UDMA_CRC_Error_Count",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 0,
+     "string": "0"
+    }
+   },
+   {
+    "id": 230,
+    "name": "Perc_Write/Erase_Count",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 42,
+     "string": "42"
+    }
+   },
+   {
+    "id": 232,
+    "name": "Perc_Avail_Resrvd_Space",
+    "value": 100,
+    "worst": 100,
+    "thresh": 4,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 100,
+     "string": "100"
+    }
+   },
+   {
+    "id": 233,
+    "name": "Total_NAND_Writes_GiB",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 104602,
+     "string": "104602"
+    }
+   },
+   {
+    "id": 241,
+    "name": "Total_Writes_GiB",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 161354,
+     "string": "161354"
+    }
+   },
+   {
+    "id": 242,
+    "name": "Total_Reads_GiB",
+    "value": 100,
+    "worst": 100,
+    "thresh": 0,
+    "when_failed": "",
+    "flags": {
+     "value": 50
+    },
+    "raw": {
+     "value": 353715,
+     "string": "353715"
+    }
+   }
+  ]
+ }
+}

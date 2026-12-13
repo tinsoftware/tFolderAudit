@@ -121,6 +121,20 @@
   (`FAutoPage` → `OpenAutoPage` sau `ScanFinished`) hoặc `--source-file <csv> --name <tên>` (`ImportSourceFile` → `ReadSourceList` trong
   `tfa_sources`, lưu bộ nguồn rồi quét) / `--source-set <tên>`; dòng lệnh `--import-sources <tệp> [--name]`, `--list-sources`.
   Tên tham số GUI **không** được trùng cờ của `IsCliMode` (VD `--sources` là chế độ dòng lệnh). Đổi các tham số này thì sửa cả `tnk_tfa` bên tNetKit.
+- **Sức khoẻ ổ cứng (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; sau này tNetKit dùng lại – chép nguyên văn): Windows
+  `\\.\PhysicalDriveN` (IOCTL_STORAGE_QUERY_PROPERTY tên / serial / bus / SSD-HDD; SATA `SMART_RCV_DRIVE_DATA` → dự phòng
+  `IOCTL_ATA_PASS_THROUGH`; USB lệnh SAT qua `IOCTL_SCSI_PASS_THROUGH` ATA16/12; NVMe log 02h qua StorageDeviceProtocolSpecificProperty;
+  ổ logic `IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS`) – cần quyền quản trị; Linux / macOS / NAS `smartctl --scan -j` + `-a -j`
+  (`SmartFromSmartctlJson`; không có smartctl → chỉ liệt kê /sys/block). Tên thuộc tính theo hãng (`VendorOf`: wd, samsung, crucial,
+  kingston, intel, seagate…), dữ liệu đã ghi theo đơn vị của hãng (GiB / LBA / 32 MiB), tuổi thọ (WD E6 raw, Samsung B1, Crucial CA,
+  Intel E9, E7), bảng TBW `TBW_TABLE` (model + dung lượng); `SmartEvaluate` → Tốt / Cần chú ý / Nguy hiểm + phát hiện + câu kết luận.
+  Kiểm thử không cần ổ thật: `TKIT_SMART_DEMO=1` · `TKIT_SMARTCTL_JSON=<tệp;…>` (mẫu `tests/smart/*.json`); `TFA_DEMO` → `SmartDemo`.
+  Lớp tFA `tfa_diskhealth`: lịch sử `<config>/disk-health/<serial>.csv` (ghi cả bản miễn phí, ≤ 1 dòng / 6 giờ nếu không đổi), xu hướng
+  & dự báo (`DiskTrendOf`, `DiskTrendLines`), TBW tự nhập `disk-health.ini [tbw]`, cảnh báo `akDiskHealth` (`DiskHealthAlerts`, khoá
+  `smart:<serial>` / `smart-tbw:<serial>`), HTML / CSV. Giao diện `tfa_diskpanel` = thẻ con **Ổ đĩa & chia sẻ › Sức khoẻ ổ cứng**
+  (`NavVol`: `TsVolMain` · `TsDisk`; demo `TFA_DEMO=disk`; `--page disk`). Dòng lệnh `--disk-health [--json] [--html] [--csv] [--alerts]
+  [--mail]` (mã thoát 3 = có ổ cần chú ý), lịch `jkDisk` ('disk'), MCP `disk_health`. PRO `pfDiskHealth`: xu hướng, dự báo, cảnh báo,
+  email, lịch, xuất báo cáo; đọc + kết luận miễn phí. CHỈ ĐỌC – không self-test.
 - **tKit Link** (liên kết app máy tính tinsoftware – skill chung `.claude/skills/tkit-link/SKILL.md`, **bản gốc ở repo này**): unit chung
   `src/tkit_link.pas` (không LCL – chép nguyên văn sang tNetKit / tVideoAuto; sửa ở đây trước rồi chép) – ghi danh
   `HKCU\Software\tinsoftware\Apps\<app>` / `~/.config/tinsoftware/apps.ini` (Path, Cli, Version, Caps, LastRun, ManualPath; kiểm thử
@@ -152,7 +166,7 @@
   một bộ xử lý `McpHandle` cho 2 đường: **stdio** `tfacli --mcp` (stdout CHỈ JSON – `HasConsole := False`; bản GUI Windows cũng chạy được)
   và **HTTP** `POST /mcp` của `--serve` (`McpHttp` trong `tfa_server`: Bearer token – Cài đặt web tạo token, lưu `McpTokenHash` SHA-256,
   hoặc `TFA_MCP_TOKEN`; chặn Origin lạ; phạm vi = `DataRoots`; không SSE, thông báo → 202). Công cụ chỉ đọc: scan (giữ ≤ 4 lần quét trong
-  phiên), top_folders, largest_files, find_files, files_by_type, duplicates, permissions, permission_risks, security_scan, compare_previous,
+  phiên), top_folders, largest_files, find_files, files_by_type, duplicates, permissions, permission_risks, security_scan, disk_health, compare_previous,
   growth_trend, export_report; ghi (chỉ `--mcp-allow-write` / `McpWrite`): quarantine_duplicates, undo_quarantine, fix_extensions,
   undo_fix_extensions – luôn 2 bước (lần 1 trả kế hoạch + `confirm_code`, lần 2 kèm mã), có `destructiveHint`. Kèm resources
   (`tfa://session`, `tfa://guide/cli`, `tfa://scan/<n>`) & prompts (storage_audit, permission_review, cleanup_plan, backup_health,

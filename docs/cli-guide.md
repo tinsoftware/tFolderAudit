@@ -182,6 +182,22 @@ Checks: ransomware indicators, EFS-encrypted files, CLSID folders, hidden files,
 `desktop.ini`, owners – slower. `--no-volume` skips the volume & share part. `--open-csv` lists open files (who has them,
 read / write) – it **never** closes files.
 
+### Disk health (S.M.A.R.T.)
+
+```bat
+tFolderAudit-cli.exe --disk-health
+tFolderAudit-cli.exe --disk-health --json
+tFolderAudit-cli.exe --disk-health --html D:\Reports\disks.html --csv D:\Reports\disks.csv --mail alert
+```
+
+Reads S.M.A.R.T. of every physical disk (HDD, SATA SSD, NVMe, USB disks via SAT bridges) – **read-only**, no self-test. Windows: run as
+administrator. Linux / NAS / Docker: needs `smartctl` (smartmontools) and root (Docker: `--privileged` or `--device /dev/sda`).
+Prints **Good / Needs attention / Danger**, life left, temperature, power-on hours, data written / TBW, the findings and a
+**plain-language verdict**. `--json` for scripts / monitoring. Exit codes: `0` all disks good · `3` a disk needs attention / is in danger ·
+`1` no disk could be read. PRO: `--html` / `--csv` reports, trend & forecast (history in `<config folder>/disk-health/`), `--alerts` /
+`--mail [always|alert]` alerts (danger = URGENT, needs attention, new errors, ≥ 90 % of the warranty limit written or forecast within
+90 days). Your own warranty limit: `disk-health.ini`, section `[tbw]`, `serial=TB`. Scheduled: **Schedules › New › Disk health**.
+
 ## 6. Permission matrix (read-only)
 
 ```bat
@@ -488,6 +504,7 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `duplicates` | same content / name / similar names / backup series (retention policy, health) |
 | `permissions` · `permission_risks` | permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice |
 | `security_scan` | ransomware indicators, EFS, long paths, invalid names… |
+| `disk_health` | disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend & forecast |
 | `compare_previous` · `growth_trend` | change since the last scan · growth rate, disk-full forecast |
 | `export_report` | standard HTML / PDF / CSV report (`mcp-reports` in the config folder) |
 

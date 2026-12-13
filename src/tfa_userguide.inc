@@ -161,6 +161,19 @@ const
     'a sẻ &amp; quyền hiệu lực</b> · <b>File đang mở</b> · <b>Phiên SMB</b> · <b>Ứng dụng giữ file</b> – kéo thanh chia để đổi chiều cao.</li><li><b>Chia sẻ &amp; quyền ' +
     'hiệu lực</b>: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.</li><li><b>File đang mở</b> (chỉ liệt kê): file đang mở' +
     ' qua mạng, ai mở, chế độ; <b>Phiên SMB</b>; <b>Ứng dụng giữ file</b> trên chính máy này.</li></ul>' + #10 +
+    '<h3 id="disk">Sức khoẻ ổ cứng</h3>' + #10 +
+    '<figure><img src="{IMG}disk.png" alt="Sức khoẻ ổ cứng" onerror="this.parentNode.remove()"><figcaption>Sức khoẻ ổ cứng</figcaption></figure>' + #10 +
+    '<p>Thẻ con <b>Sức khoẻ ổ cứng</b> đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – <b>chỉ đọc</b>, không chạy self-tes' +
+    't, không ghi gì lên ổ. Windows cần <b>Quyền quản trị</b>; Linux / NAS cần <code class="s">smartctl</code> (gói smartmontools) và quyền root.</p>' + #10 +
+    '<ul><li>Bảng trên: <b>Sức khoẻ</b> (Tốt · Cần chú ý · Nguy hiểm), ổ logic (C: D:), model, loại, dung lượng, <b>tuổi thọ còn lại</b>, nhiệt độ, thời gian đã ch' +
+    'ạy, <b>dữ liệu đã ghi / mức ghi bảo hành (TBW)</b>, <b>kết luận bằng lời</b> (VD &quot;Ổ chưa có lỗi nhưng đã dùng nhiều – nên lên kế hoạch thay trong 6–12 t' +
+    'háng tới&quot;).</li><li>Bên dưới: các phát hiện của ổ đang chọn (sector thay thế / chờ thay, lỗi không sửa được, NVMe báo nghiêm trọng, quá nóng, mất điện đ' +
+    'ột ngột, lỗi cáp SATA…) và <b>bảng thuộc tính</b> S.M.A.R.T. (ID, Hiện tại, Tệ nhất, Ngưỡng, Raw, giá trị đã giải mã, ý nghĩa).</li><li><b>Mức ghi bảo hành…<' +
+    '/b>: TBW lấy theo bảng thông số hãng của tFolderAudit (tham khảo); model chưa có hoặc muốn sửa thì nhập tay.</li><li>PRO: <b>xu hướng</b> (ghi trung bình bao nhiêu TB / th' +
+    'áng, tuổi thọ giảm bao nhiêu % / năm), <b>dự báo</b> ngày chạm mức ghi bảo hành / hết tuổi thọ, <b>lỗi mới phát sinh</b> so với lần đọc trước, <b>Xuất báo c' +
+    'áo</b> HTML / CSV, <b>Theo dõi theo lịch…</b> (lịch &quot;Sức khoẻ ổ cứng&quot; đọc mỗi ngày, gửi email khi ổ cần chú ý / nguy hiểm / lỗi mới / gần mức bảo h' +
+    'ành). Mỗi lần đọc đều được ghi lại (kể cả bản miễn phí) nên khi kích hoạt PRO đã có sẵn lịch sử.</li><li>Ổ sau bộ điều khiển RAID cứng, ổ ảo (máy' +
+    ' ảo) hoặc hộp USB không hỗ trợ thì không đọc được – dùng công cụ của hãng.</li></ul>' + #10 +
     '<h2 id="tools">Công cụ</h2>' + #10 +
     '<p>Bốn công cụ – ba công cụ đầu <b>thay đổi dữ liệu</b>: luôn bấm <b>Chạy thử</b> để xem kế hoạch trước, <b>Chạy…</b> hỏi lại kèm tóm tắt, mọi thao t' +
     'ác ghi nhật ký CSV và <b>Hoàn tác…</b> được.</p>' + #10 +
@@ -400,6 +413,19 @@ const
     'Ứng dụng giữ file** – kéo thanh chia để đổi chiều cao.' + #10 +
     'LI	**Chia sẻ & quyền hiệu lực**: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.' + #10 +
     'LI	**File đang mở** (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; **Phiên SMB**; **Ứng dụng giữ file** trên chính máy này.' + #10 +
+    'H3	disk	Sức khoẻ ổ cứng' + #10 +
+    'IMG	disk	Sức khoẻ ổ cứng' + #10 +
+    'P	Thẻ con **Sức khoẻ ổ cứng** đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – **chỉ đọc**, không chạy self-test, khô' +
+    'ng ghi gì lên ổ. Windows cần **Quyền quản trị**; Linux / NAS cần `smartctl` (gói smartmontools) và quyền root.' + #10 +
+    'LI	Bảng trên: **Sức khoẻ** (Tốt · Cần chú ý · Nguy hiểm), ổ logic (C: D:), model, loại, dung lượng, **tuổi thọ còn lại**, nhiệt độ, thời gian đã chạy, **dữ ' +
+    'liệu đã ghi / mức ghi bảo hành (TBW)**, **kết luận bằng lời** (VD "Ổ chưa có lỗi nhưng đã dùng nhiều – nên lên kế hoạch thay trong 6–12 tháng tới").' + #10 +
+    'LI	Bên dưới: các phát hiện của ổ đang chọn (sector thay thế / chờ thay, lỗi không sửa được, NVMe báo nghiêm trọng, quá nóng, mất điện đột ngột, lỗi cáp S' +
+    'ATA…) và **bảng thuộc tính** S.M.A.R.T. (ID, Hiện tại, Tệ nhất, Ngưỡng, Raw, giá trị đã giải mã, ý nghĩa).' + #10 +
+    'LI	**Mức ghi bảo hành…**: TBW lấy theo bảng thông số hãng của tFolderAudit (tham khảo); model chưa có hoặc muốn sửa thì nhập tay.' + #10 +
+    'LI	PRO: **xu hướng** (ghi trung bình bao nhiêu TB / tháng, tuổi thọ giảm bao nhiêu % / năm), **dự báo** ngày chạm mức ghi bảo hành / hết tuổi thọ, **lỗi mới phát si' +
+    'nh** so với lần đọc trước, **Xuất báo cáo** HTML / CSV, **Theo dõi theo lịch…** (lịch "Sức khoẻ ổ cứng" đọc mỗi ngày, gửi email khi ổ cần chú ý / nguy hiểm' +
+    ' / lỗi mới / gần mức bảo hành). Mỗi lần đọc đều được ghi lại (kể cả bản miễn phí) nên khi kích hoạt PRO đã có sẵn lịch sử.' + #10 +
+    'LI	Ổ sau bộ điều khiển RAID cứng, ổ ảo (máy ảo) hoặc hộp USB không hỗ trợ thì không đọc được – dùng công cụ của hãng.' + #10 +
     'H2	tools	Công cụ' + #10 +
     'P	Bốn công cụ – ba công cụ đầu **thay đổi dữ liệu**: luôn bấm **Chạy thử** để xem kế hoạch trước, **Chạy…** hỏi lại kèm tóm tắt, mọi thao tác ghi nh' +
     'ật ký CSV và **Hoàn tác…** được.' + #10 +
@@ -660,6 +686,18 @@ const
     ' and FSRM <b>quotas</b>.</li><li>Top: <b>Needs attention</b> (severity, area, finding, recommendation). Below, tabs: <b>Volumes</b> · <b>Shares &amp; effective access</b> · <b>Open files</b> · <b>S' +
     'MB sessions</b> · <b>Apps holding files</b> – drag the splitter to resize.</li><li><b>Shares &amp; effective access</b>: SMB shares; network access = the stricter of share and NTFS permissions at t' +
     'he share root.</li><li><b>Open files</b> (listing only): files open over the network, who opened them, mode; <b>SMB sessions</b>; <b>Apps holding files</b> on this computer.</li></ul>' + #10 +
+    '<h3 id="disk">Disk health</h3>' + #10 +
+    '<figure><img src="{IMG}disk.png" alt="Disk health" onerror="this.parentNode.remove()"><figcaption>Disk health</figcaption></figure>' + #10 +
+    '<p>The <b>Disk health</b> sub-tab reads S.M.A.R.T. of every physical disk (HDD, SATA SSD, NVMe, USB disks if the enclosure supports it) – <b>read-only</b>, no self-test, nothing is written to the di' +
+    'sk. Windows needs <b>administrator rights</b>; Linux / NAS needs <code class="s">smartctl</code> (smartmontools package) and root.</p>' + #10 +
+    '<ul><li>Top table: <b>Health</b> (Good · Needs attention · Danger), volumes (C: D:), model, type, size, <b>life left</b>, temperature, power-on time, <b>data written / warranty write limit (TBW)</b>' +
+    ', a <b>plain-language verdict</b> (e.g. &quot;No errors yet but heavily used – plan to replace it within the next 6–12 months&quot;).</li><li>Below: findings of the selected disk (reallocated / pe' +
+    'nding sectors, uncorrectable errors, NVMe critical warnings, overheating, unexpected power losses, SATA cable errors…) and the S.M.A.R.T. <b>attribute table</b> (ID, Current, Worst, Threshold, Raw, ' +
+    'decoded value, meaning).</li><li><b>Warranty TBW…</b>: TBW comes from tFolderAudit&#x27;s table of manufacturer specs (for reference); enter it yourself for unknown models.</li><li>PRO: <b>trend</b>' +
+    ' (TB written per month, % life lost per year), <b>forecast</b> of when the warranty limit / NAND life will be reached, <b>new errors</b> since the previous reading, <b>Export report</b> HTML / CSV, <b' +
+    '>Track on a schedule…</b> (a daily &quot;Disk health&quot; schedule that emails you when a disk needs attention / is in danger / gets new errors / nears its warranty limit). Every reading is recorde' +
+    'd (also in the free edition), so the history is ready when you activate PRO.</li><li>Disks behind a hardware RAID controller, virtual disks (VMs) or unsupported USB enclosures cannot be read – use t' +
+    'he vendor&#x27;s tool.</li></ul>' + #10 +
     '<h2 id="tools">Tools</h2>' + #10 +
     '<p>Four tools – the first three <b>change data</b>: always click <b>Dry run</b> to see the plan first, <b>Run…</b> asks again with a summary, every operation is logged to CSV and can be reverted w' +
     'ith <b>Undo…</b>.</p>' + #10 +
@@ -883,6 +921,19 @@ const
     'g the splitter to resize.' + #10 +
     'LI	**Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.' + #10 +
     'LI	**Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.' + #10 +
+    'H3	disk	Disk health' + #10 +
+    'IMG	disk	Disk health' + #10 +
+    'P	The **Disk health** sub-tab reads S.M.A.R.T. of every physical disk (HDD, SATA SSD, NVMe, USB disks if the enclosure supports it) – **read-only**, no self-test, nothing is written to the disk. Win' +
+    'dows needs **administrator rights**; Linux / NAS needs `smartctl` (smartmontools package) and root.' + #10 +
+    'LI	Top table: **Health** (Good · Needs attention · Danger), volumes (C: D:), model, type, size, **life left**, temperature, power-on time, **data written / warranty write limit (TBW)**, a **plain-la' +
+    'nguage verdict** (e.g. "No errors yet but heavily used – plan to replace it within the next 6–12 months").' + #10 +
+    'LI	Below: findings of the selected disk (reallocated / pending sectors, uncorrectable errors, NVMe critical warnings, overheating, unexpected power losses, SATA cable errors…) and the S.M.A.R.T. **a' +
+    'ttribute table** (ID, Current, Worst, Threshold, Raw, decoded value, meaning).' + #10 +
+    'LI	**Warranty TBW…**: TBW comes from tFolderAudit''s table of manufacturer specs (for reference); enter it yourself for unknown models.' + #10 +
+    'LI	PRO: **trend** (TB written per month, % life lost per year), **forecast** of when the warranty limit / NAND life will be reached, **new errors** since the previous reading, **Export report** HTML /' +
+    ' CSV, **Track on a schedule…** (a daily "Disk health" schedule that emails you when a disk needs attention / is in danger / gets new errors / nears its warranty limit). Every reading is recorded (al' +
+    'so in the free edition), so the history is ready when you activate PRO.' + #10 +
+    'LI	Disks behind a hardware RAID controller, virtual disks (VMs) or unsupported USB enclosures cannot be read – use the vendor''s tool.' + #10 +
     'H2	tools	Tools' + #10 +
     'P	Four tools – the first three **change data**: always click **Dry run** to see the plan first, **Run…** asks again with a summary, every operation is logged to CSV and can be reverted with **Undo' +
     '…**.' + #10 +

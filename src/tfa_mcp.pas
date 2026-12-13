@@ -49,8 +49,8 @@ uses
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   Math, StrUtils, DateUtils, SyncObjs, fpjson, jsonparser,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
-  tfa_dup, tfa_dupname, tfa_dupact, tfa_perm, tfa_permrisk, tfa_sec, tfa_snapshot, tfa_trend, tfa_split;
+  tkit_smart, tfa_diskhealth, tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
+  tfa_dup, tfa_dupname, tfa_dupact, tfa_perm, tfa_permrisk, tfa_sec, tfa_snapshot, tfa_trend, tfa_split, tfa_sys;
 
 const
   PROTO_VERSIONS: array[0..2] of string = ('2025-06-18', '2025-03-26', '2024-11-05');
@@ -840,6 +840,43 @@ begin
   end;
 end;
 
+{ sức khoẻ ổ cứng (S.M.A.R.T.) của máy chạy tFolderAudit – không cần quét thư mục }
+function ToolDiskHealth(Args: TJSONObject): TJSONObject;
+var
+  a: TDiskHealthArray;
+  err: string;
+  d: TJSONData;
+  arr: TJSONArray;
+  tl: TJSONArray;
+  lines: TStringArray;
+  i, j: Integer;
+begin
+  DiskHealthInit;
+  a := ReadDiskHealth(err, True);
+  d := GetJSON(SmartJson(a));
+  if not (d is TJSONObject) then
+  begin
+    d.Free;
+    raise EMcpError.CreateCode(-32603, 'disk health: bad JSON');
+  end;
+  Result := TJSONObject(d);
+  Result.Add('machine', MachineName);
+  if err <> '' then
+    Result.Add('note', err);
+  arr := Result.Arrays['disks'];
+  for i := 0 to Min(High(a), arr.Count - 1) do
+  begin
+    if not a[i].SmartOk then
+      Continue;
+    tl := TJSONArray.Create;
+    lines := DiskTrendLines(a[i], DiskTrendOf(a[i], Now));
+    for j := 0 to High(lines) do
+      tl.Add(lines[j]);
+    TJSONObject(arr.Items[i]).Add('trend', tl);
+  end;
+  Result.Add('problem_disks', DiskProblemCount(a));
+end;
+
 function ToolCompare(Args: TJSONObject): TJSONObject;
 var
   s: TMcpScan;
@@ -1384,6 +1421,11 @@ begin
   Result.Add(Tool('security_scan', 'Security & compliance check',
     'Read-only security check of the scanned tree: ransomware indicators, EFS-encrypted files, CLSID folders, hidden / system files, ' +
     'over-long paths, invalid names, with advice.', Schema([PathP, LimitP], ['path', 'limit'], ['path']), True, False));
+  Result.Add(Tool('disk_health', 'Disk health (S.M.A.R.T.)',
+    'Read S.M.A.R.T. of every physical disk of this machine (HDD, SATA SSD, NVMe; read-only): status good / caution / bad, ' +
+    'a plain-language verdict, findings (reallocated / pending sectors, uncorrectable errors, NVMe critical warnings, temperature), ' +
+    'life left %, power-on hours, data written vs. warranty TBW, trend & forecast from history, all attributes. ' +
+    'Windows needs administrator rights; Linux / NAS needs smartctl and root.', Schema([], [], []), True, False));
   Result.Add(Tool('compare_previous', 'Compare with previous scan',
     'Compare the current scan with the last saved scan of the same folder: total change and the folders that grew / shrank most.',
     Schema([PathP, LimitP], ['path', 'limit'], ['path']), True, False));
@@ -1426,6 +1468,7 @@ begin
     'permissions': Result := ToolPermissions(Args, False);
     'permission_risks': Result := ToolPermissions(Args, True);
     'security_scan': Result := ToolSecurity(Args);
+    'disk_health': Result := ToolDiskHealth(Args);
     'compare_previous': Result := ToolCompare(Args);
     'growth_trend': Result := ToolTrend(Args);
     'export_report': Result := ToolExport(Args);

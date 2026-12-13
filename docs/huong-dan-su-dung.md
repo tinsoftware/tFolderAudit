@@ -189,6 +189,25 @@ Thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục `\\máy\c
 - **Chia sẻ & quyền hiệu lực**: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.
 - **File đang mở** (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; **Phiên SMB**; **Ứng dụng giữ file** trên chính máy này.
 
+### Sức khoẻ ổ cứng {#disk}
+
+![Sức khoẻ ổ cứng](disk)
+
+Thẻ con **Sức khoẻ ổ cứng** đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – **chỉ đọc**,
+không chạy self-test, không ghi gì lên ổ. Windows cần **Quyền quản trị**; Linux / NAS cần `smartctl` (gói smartmontools) và quyền root.
+
+- Bảng trên: **Sức khoẻ** (Tốt · Cần chú ý · Nguy hiểm), ổ logic (C: D:), model, loại, dung lượng, **tuổi thọ còn lại**, nhiệt độ,
+  thời gian đã chạy, **dữ liệu đã ghi / mức ghi bảo hành (TBW)**, **kết luận bằng lời** (VD "Ổ chưa có lỗi nhưng đã dùng nhiều – nên lên
+  kế hoạch thay trong 6–12 tháng tới").
+- Bên dưới: các phát hiện của ổ đang chọn (sector thay thế / chờ thay, lỗi không sửa được, NVMe báo nghiêm trọng, quá nóng, mất điện
+  đột ngột, lỗi cáp SATA…) và **bảng thuộc tính** S.M.A.R.T. (ID, Hiện tại, Tệ nhất, Ngưỡng, Raw, giá trị đã giải mã, ý nghĩa).
+- **Mức ghi bảo hành…**: TBW lấy theo bảng thông số hãng của tFolderAudit (tham khảo); model chưa có hoặc muốn sửa thì nhập tay.
+- PRO: **xu hướng** (ghi trung bình bao nhiêu TB / tháng, tuổi thọ giảm bao nhiêu % / năm), **dự báo** ngày chạm mức ghi bảo hành /
+  hết tuổi thọ, **lỗi mới phát sinh** so với lần đọc trước, **Xuất báo cáo** HTML / CSV, **Theo dõi theo lịch…** (lịch "Sức khoẻ ổ
+  cứng" đọc mỗi ngày, gửi email khi ổ cần chú ý / nguy hiểm / lỗi mới / gần mức bảo hành). Mỗi lần đọc đều được ghi lại (kể cả bản
+  miễn phí) nên khi kích hoạt PRO đã có sẵn lịch sử.
+- Ổ sau bộ điều khiển RAID cứng, ổ ảo (máy ảo) hoặc hộp USB không hỗ trợ thì không đọc được – dùng công cụ của hãng.
+
 ## Công cụ {#tools}
 
 Bốn công cụ – ba công cụ đầu **thay đổi dữ liệu**: luôn bấm **Chạy thử** để xem kế hoạch trước, **Chạy…** hỏi lại kèm tóm tắt,

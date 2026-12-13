@@ -22,7 +22,8 @@ type
     pfCmpAcl,         // so sánh quyền NTFS giữa hai thư mục
     pfDupName,        // tìm trùng theo tên: trùng tên, tên gần giống, chuỗi bản sao lưu (giữ lại theo chính sách, sức khoẻ sao lưu)
     pfTypeReal,       // Tìm file › Theo loại: nhận diện loại thật (đổi đuôi, giả dạng, nội dung không khớp) + sửa đuôi
-    pfMcp             // máy chủ MCP cho trợ lý AI (--mcp, /mcp của bản máy chủ)
+    pfMcp,            // máy chủ MCP cho trợ lý AI (--mcp, /mcp của bản máy chủ)
+    pfDiskHealth      // sức khoẻ ổ cứng: xu hướng & dự báo, cảnh báo / email, lịch, báo cáo (đọc S.M.A.R.T. thì miễn phí)
   );
 
 { Được dùng tính năng F không (đã kích hoạt, hoặc còn dùng thử). }
@@ -87,6 +88,7 @@ begin
     pfDupName: Result := _('Tìm trùng theo tên & chuỗi bản sao lưu');
     pfTypeReal: Result := _('Nhận diện loại thật của file (phát hiện đổi đuôi, giả dạng)');
     pfMcp: Result := _('Kết nối trợ lý AI (MCP)');
+    pfDiskHealth: Result := _('Theo dõi sức khoẻ ổ cứng: xu hướng, dự báo, cảnh báo, báo cáo');
   else
     Result := '';
   end;

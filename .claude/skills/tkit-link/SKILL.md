@@ -61,7 +61,7 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 
 | App nhận | Cap | Tham số | Ý nghĩa |
 |---|---|---|---|
-| tFolderAudit | `page` | `"<đường dẫn>" --page perm\|files\|tree\|types\|ages\|units\|dup\|security\|volume` | quét rồi mở thẳng thẻ |
+| tFolderAudit | `page` | `"<đường dẫn>" --page perm\|files\|tree\|types\|ages\|units\|dup\|security\|volume\|disk` | quét rồi mở thẳng thẻ (`disk` = Sức khoẻ ổ cứng) |
 | tFolderAudit | `source-file` | `--source-file <csv> [--name <tên>]` | lưu danh sách nguồn (mỗi dòng / cột đầu CSV một đường dẫn) thành bộ nguồn rồi quét |
 | tFolderAudit | `source-set` | `--source-set <tên>` | quét bộ nguồn đã lưu |
 | tFolderAudit | `import-sources`, `list-sources` | (dòng lệnh) `--import-sources <tệp> [--name]`, `--list-sources` | nhập / liệt kê bộ nguồn |

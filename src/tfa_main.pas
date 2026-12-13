@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -78,7 +78,7 @@ type
     TsTree, TsUnits, TsPerm, TsSec, TsVol: TTabSheet;
     // thẻ nhóm: Phân loại file · Tìm file · Công cụ (thẻ con là TPanel trong TTfaSubNav)
     TsGrpClass, TsGrpFind, TsTools: TTabSheet;
-    NavClass, NavFind, NavTools, NavSet: TTfaSubNav;
+    NavClass, NavFind, NavTools, NavSet, NavVol: TTfaSubNav;
     // thẻ Cài đặt (cuối) – cột trái theo nhóm
     TsSet: TTabSheet;
     PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetMenu, PgSetAi, PgSetLink, PgSetLic: TPanel;
@@ -87,7 +87,7 @@ type
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
     LblSetPro: TLabel;
-    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg: TPanel;
+    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
@@ -100,6 +100,7 @@ type
     FQuitting, FTrayStart, FTrayTold: Boolean;
     SecPanel: TSecPanel;
     VolPanel: TVolPanel;
+    DiskPanel: TDiskPanel;
     FScanSet: string;       // quét nhiều nguồn: tên bộ nguồn ('' = một nguồn)
     FScanSetPending: string; // tên bộ nguồn chọn từ menu / hộp thoại cho lần quét sắp chạy
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
@@ -160,6 +161,7 @@ type
     procedure SourceSetsClick(Sender: TObject);
     procedure NetKitClick(Sender: TObject);
     procedure SetLinkClick(Sender: TObject);
+    procedure DiskSchedule(Sender: TObject);
     procedure SourceSetItemClick(Sender: TObject);
     procedure RemoteClick(Sender: TObject);
     procedure RemoteItemClick(Sender: TObject);
@@ -461,7 +463,7 @@ begin
   BuildUI;
   ExplorerMenuRefresh(_('Quét bằng tFolderAudit')); // bản portable dời chỗ → cập nhật đường dẫn exe
   // tham số dòng lệnh: tFolderAudit.exe "D:\Thư mục" → quét luôn
-  //   --page perm|files|tree|types|ages|units|dup|security|volume = mở thẻ đó khi quét xong
+  //   --page perm|files|tree|types|ages|units|dup|security|volume|disk = mở thẻ đó khi quét xong
   //   --source-set <tên> = quét bộ nguồn đã lưu
   //   --source-file <tệp> [--name <tên>] = lưu danh sách nguồn trong tệp (VD tNetKit xuất thư mục chia sẻ)
   //     thành bộ nguồn rồi quét
@@ -1021,6 +1023,12 @@ begin
   TsVol := Pages.AddTabSheet;
   TsVol.Caption := _('Ổ đĩa && chia sẻ');
   TsVol.ImageIndex := 10;
+  // Ổ đĩa & chia sẻ › Ổ, chia sẻ & file đang mở · Sức khoẻ ổ cứng (S.M.A.R.T.)
+  NavVol := TTfaSubNav.CreateNav(Self, TsVol, False);
+  NavVol.OnChange := @PagesChange;
+  TsVolMain := NavVol.AddPage(_('Ổ, chia sẻ & file đang mở'), 'hard-drive');
+  TsDisk := NavVol.AddPage(_('Sức khoẻ ổ cứng'), 'heart-pulse');
+  NavVol.SetHint(TsDisk, _('S.M.A.R.T.: tuổi thọ, nhiệt độ, dữ liệu đã ghi, lỗi – kết luận ổ còn tốt hay sắp hỏng'));
   // Công cụ (thao tác trên thư mục, không phải kiểm kê) – thẻ con dọc
   TsTools := Pages.AddTabSheet;
   TsTools.Caption := _('Công cụ');
@@ -1306,7 +1314,9 @@ begin
 
   // thẻ bảo mật, ổ đĩa & chia sẻ (giai đoạn 5) – unit riêng tfa_secpanel
   SecPanel := TSecPanel.CreatePanel(Self, TsSec, FSettings, @DupRoot);
-  VolPanel := TVolPanel.CreatePanel(Self, TsVol, FSettings, @VolPath);
+  VolPanel := TVolPanel.CreatePanel(Self, TsVolMain, FSettings, @VolPath);
+  DiskPanel := TDiskPanel.CreatePanel(Self, TsDisk, FSettings);
+  DiskPanel.OnSchedule := @DiskSchedule;
 
   ShowPage(TsTree);
 
@@ -1688,6 +1698,8 @@ begin
     SecPanel.StopAndWait;
   if VolPanel <> nil then
     VolPanel.StopAndWait;
+  if DiskPanel <> nil then
+    DiskPanel.StopAndWait;
   if PermPanel <> nil then
     PermPanel.StopAndWait;
   if CmpPanel <> nil then
@@ -2168,9 +2180,14 @@ begin
     if d = 'securitydeep' then
       SecPanel.RunDeep;
   end
+  else if d = 'disk' then
+  begin
+    ShowPage(TsDisk);
+    DiskPanel.Activated;
+  end
   else if (d = 'volume') or (d = 'volopen') then
   begin
-    ShowPage(TsVol);
+    ShowPage(TsVolMain);
     VolPanel.Activated;
     if d = 'volopen' then
       VolPanel.ShowOpenTab;
@@ -2370,7 +2387,9 @@ begin
   else if (NavTools <> nil) and NavTools.HasPage(P) then
     Result := NavTools
   else if (NavSet <> nil) and NavSet.HasPage(P) then
-    Result := NavSet;
+    Result := NavSet
+  else if (NavVol <> nil) and NavVol.HasPage(P) then
+    Result := NavVol;
 end;
 
 procedure TMainForm.ShowPage(P: TWinControl);
@@ -2456,8 +2475,10 @@ begin
     Result := 'perm'
   else if p = TsSec then
     Result := 'sec'
-  else if p = TsVol then
+  else if (p = TsVol) or (p = TsVolMain) then
     Result := 'vol'
+  else if p = TsDisk then
+    Result := 'disk'
   else if p = TsMk then
     Result := 'mk'
   else if p = TsCopy then
@@ -2485,8 +2506,10 @@ begin
     OrgPanel.Activated;
   if (SecPanel <> nil) and IsShown(TsSec) then
     SecPanel.Activated;
-  if (VolPanel <> nil) and IsShown(TsVol) then
+  if (VolPanel <> nil) and IsShown(TsVolMain) then
     VolPanel.Activated;   // lập lại xem trước (ổ có thể vừa thay đổi)
+  if (DiskPanel <> nil) and IsShown(TsDisk) then
+    DiskPanel.Activated;
   if (TsSet <> nil) and (Pages.ActivePage = TsSet) then
     SettingsActivated;
 end;
@@ -6674,9 +6697,19 @@ begin
   end
   else if pg = 'volume' then
   begin
-    ShowPage(TsVol);
+    ShowPage(TsVolMain);
     VolPanel.Activated;
+  end
+  else if pg = 'disk' then
+  begin
+    ShowPage(TsDisk);
+    DiskPanel.Activated;
   end;
+end;
+
+procedure TMainForm.DiskSchedule(Sender: TObject);
+begin
+  OpenJobFor(jkDisk, '');
 end;
 
 procedure TMainForm.NetKitClick(Sender: TObject);

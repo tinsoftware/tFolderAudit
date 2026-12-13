@@ -191,6 +191,27 @@ Information about the drive / server holding the selected folder (for `\\server\
 - **Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.
 - **Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.
 
+### Disk health {#disk}
+
+![Disk health](disk)
+
+The **Disk health** sub-tab reads S.M.A.R.T. of every physical disk (HDD, SATA SSD, NVMe, USB disks if the enclosure supports it) –
+**read-only**, no self-test, nothing is written to the disk. Windows needs **administrator rights**; Linux / NAS needs `smartctl`
+(smartmontools package) and root.
+
+- Top table: **Health** (Good · Needs attention · Danger), volumes (C: D:), model, type, size, **life left**, temperature, power-on time,
+  **data written / warranty write limit (TBW)**, a **plain-language verdict** (e.g. "No errors yet but heavily used – plan to replace it
+  within the next 6–12 months").
+- Below: findings of the selected disk (reallocated / pending sectors, uncorrectable errors, NVMe critical warnings, overheating,
+  unexpected power losses, SATA cable errors…) and the S.M.A.R.T. **attribute table** (ID, Current, Worst, Threshold, Raw, decoded
+  value, meaning).
+- **Warranty TBW…**: TBW comes from tFolderAudit's table of manufacturer specs (for reference); enter it yourself for unknown models.
+- PRO: **trend** (TB written per month, % life lost per year), **forecast** of when the warranty limit / NAND life will be reached,
+  **new errors** since the previous reading, **Export report** HTML / CSV, **Track on a schedule…** (a daily "Disk health" schedule that
+  emails you when a disk needs attention / is in danger / gets new errors / nears its warranty limit). Every reading is recorded (also
+  in the free edition), so the history is ready when you activate PRO.
+- Disks behind a hardware RAID controller, virtual disks (VMs) or unsupported USB enclosures cannot be read – use the vendor's tool.
+
 ## Tools {#tools}
 
 Four tools – the first three **change data**: always click **Dry run** to see the plan first, **Run…** asks again with a summary,
