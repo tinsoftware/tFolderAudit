@@ -141,8 +141,8 @@ const
     'ô hiệu hoá, Deny, tắt kế thừa… kèm khuyến nghị.</li><li>Chế độ xem <b>Thay đổi</b>: so với lần kiểm tra trước (quyền mới cấp, bị thu hồi, tài khoản mới' +
     ' / không còn).</li><li><b>Hồ sơ</b> phân quyền (ô <i>Hồ sơ</i>, nút ⋯) ghi nhớ độ sâu, nhánh riêng, họ tên, phạm vi, màu và cách hiển thị.</li><li><b>Xuất…</b>: ' +
     'Excel (.xlsx) có màu, HTML, CSV – <i>như đang hiển thị</i> hoặc <i>đầy đủ</i>, chọn cột / tài khoản / thư mục, có xem trước. <b>Thông tin báo cáo…</b> để đặt' +
-    ' tiêu đề, số hiệu, kính gửi, mức độ mật; <b>Báo cáo sạch</b> bỏ thương hiệu tFolderAudit.</li><li>Đã quét dung lượng cùng thư mục gốc thì tiêu đề thư mụ' +
-    'c ghi thêm dung lượng cả nhánh.</li></ul>' + #10 +
+    ' tiêu đề, số hiệu, kính gửi, mức độ mật; <b>Báo cáo sạch</b> (PRO) bỏ thương hiệu tFolderAudit.</li><li>Đã quét dung lượng cùng thư mục gốc thì tiêu đề th' +
+    'ư mục ghi thêm dung lượng cả nhánh.</li></ul>' + #10 +
     '<h2 id="sec">Bảo mật</h2>' + #10 +
     '<figure><img src="{IMG}security.png" alt="Thẻ Bảo mật" onerror="this.parentNode.remove()"><figcaption>Thẻ Bảo mật</figcaption></figure>' + #10 +
     '<p>Kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); <b>Kiểm tra sâu</b> đọc thêm (chạy nền, có việc cần quyền quản trị). Chọn một nhóm / dòn' +
@@ -215,7 +215,7 @@ const
     '<p>Bộ thiết lập báo cáo có tên: <i>Chi tiết cho IT</i>, <i>Tóm tắt cho lãnh đạo</i>, <i>Dọn dẹp &amp; lưu trữ</i>, <i>Theo phòng ban</i> + tự tạo.</p>' + #10 +
     '<ul><li>Chọn phần báo cáo, số cấp cây, top N, ngưỡng file cũ, ngưỡng cảnh báo ổ đầy, <b>phạm vi</b> (toàn bộ / chỉ nhóm dữ liệu), nhóm dữ liệu.</li><li><b>S' +
     'ố hiệu, ngày…</b>: tiêu đề, kỳ báo cáo, số hiệu, kính gửi, mức độ mật, đơn vị, người lập, logo; mẫu <code class="s">{month}</code>, <code class="s">{year}</code' +
-    '>…</li><li><b>Trình bày…</b>: phông, cỡ chữ, khổ giấy, lề, màu chủ đạo – có xem trước. <b>Báo cáo sạch</b>: bỏ thương hiệu tFolderAudit.</li></ul>' + #10 +
+    '>…</li><li><b>Trình bày…</b>: phông, cỡ chữ, khổ giấy, lề, màu chủ đạo – có xem trước. <b>Báo cáo sạch</b> (PRO): bỏ thương hiệu tFolderAudit.</li></ul>' + #10 +
     '<h2 id="settings">Cài đặt</h2>' + #10 +
     '<figure><img src="{IMG}settings.png" alt="Cài đặt" onerror="this.parentNode.remove()"><figcaption>Cài đặt</figcaption></figure>' + #10 +
     '<p>Thẻ <b>Cài đặt</b> cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trái chia nhóm, mỗi trang tự cuộn; đổi là áp dụng ngay:</p>' + #10 +
@@ -392,7 +392,7 @@ const
     'LI	Chế độ xem **Thay đổi**: so với lần kiểm tra trước (quyền mới cấp, bị thu hồi, tài khoản mới / không còn).' + #10 +
     'LI	**Hồ sơ** phân quyền (ô *Hồ sơ*, nút ⋯) ghi nhớ độ sâu, nhánh riêng, họ tên, phạm vi, màu và cách hiển thị.' + #10 +
     'LI	**Xuất…**: Excel (.xlsx) có màu, HTML, CSV – *như đang hiển thị* hoặc *đầy đủ*, chọn cột / tài khoản / thư mục, có xem trước. **Thông tin báo cáo…** để ' +
-    'đặt tiêu đề, số hiệu, kính gửi, mức độ mật; **Báo cáo sạch** bỏ thương hiệu tFolderAudit.' + #10 +
+    'đặt tiêu đề, số hiệu, kính gửi, mức độ mật; **Báo cáo sạch** (PRO) bỏ thương hiệu tFolderAudit.' + #10 +
     'LI	Đã quét dung lượng cùng thư mục gốc thì tiêu đề thư mục ghi thêm dung lượng cả nhánh.' + #10 +
     'H2	sec	Bảo mật' + #10 +
     'IMG	security	Thẻ Bảo mật' + #10 +
@@ -467,7 +467,7 @@ const
     'P	Bộ thiết lập báo cáo có tên: *Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo.' + #10 +
     'LI	Chọn phần báo cáo, số cấp cây, top N, ngưỡng file cũ, ngưỡng cảnh báo ổ đầy, **phạm vi** (toàn bộ / chỉ nhóm dữ liệu), nhóm dữ liệu.' + #10 +
     'LI	**Số hiệu, ngày…**: tiêu đề, kỳ báo cáo, số hiệu, kính gửi, mức độ mật, đơn vị, người lập, logo; mẫu `{month}`, `{year}`…' + #10 +
-    'LI	**Trình bày…**: phông, cỡ chữ, khổ giấy, lề, màu chủ đạo – có xem trước. **Báo cáo sạch**: bỏ thương hiệu tFolderAudit.' + #10 +
+    'LI	**Trình bày…**: phông, cỡ chữ, khổ giấy, lề, màu chủ đạo – có xem trước. **Báo cáo sạch** (PRO): bỏ thương hiệu tFolderAudit.' + #10 +
     'H2	settings	Cài đặt' + #10 +
     'IMG	settings	Cài đặt' + #10 +
     'P	Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trái chia nhóm, mỗi trang tự cuộn; đổi là áp dụng ngay:' + #10 +
@@ -669,8 +669,8 @@ const
     'rts always state the scope.</li><li><b>Exceptions &amp; risks</b> view: broad groups with write access, permissions granted directly to users, Full control for normal accounts, orphaned SIDs, disabled' +
     ' accounts, Deny, inheritance turned off… with recommendations.</li><li><b>Changes</b> view: compared with the previous audit (newly granted, revoked, new / removed accounts).</li><li>Permission <b>p' +
     'rofiles</b> (<i>Profile</i> box, ⋯ button) remember depth, per-branch depth, names, scope, colours and view settings.</li><li><b>Export…</b>: colour Excel (.xlsx), HTML, CSV – <i>as shown</i> or' +
-    ' <i>full</i>, choose columns / accounts / folders, with preview. <b>Report details…</b> sets title, document number, recipient, classification; <b>Unbranded report</b> removes tFolderAudit branding.' +
-    '</li><li>If the same root has been scanned for size, folder headers also show the size of each branch.</li></ul>' + #10 +
+    ' <i>full</i>, choose columns / accounts / folders, with preview. <b>Report details…</b> sets title, document number, recipient, classification; <b>Unbranded report</b> (PRO) removes tFolderAudit bra' +
+    'nding.</li><li>If the same root has been scanned for size, folder headers also show the size of each branch.</li></ul>' + #10 +
     '<h2 id="sec">Security</h2>' + #10 +
     '<figure><img src="{IMG}security.png" alt="Security tab" onerror="this.parentNode.remove()"><figcaption>Security tab</figcaption></figure>' + #10 +
     '<p>A quick check runs from the scan result (no extra disk reads); <b>Deep check</b> reads more (in the background, some items need administrator rights). Select a group / row for its meaning and recom' +
@@ -738,7 +738,7 @@ const
     '<p>Named report settings: <i>Detailed for IT</i>, <i>Executive summary</i>, <i>Cleanup &amp; archiving</i>, <i>By department</i> + your own.</p>' + #10 +
     '<ul><li>Choose report sections, tree depth, top N, old-file threshold, full-drive warning threshold, <b>scope</b> (everything / data groups only), data groups.</li><li><b>Doc no., date…</b>: title, ' +
     'period, document number, recipient, classification, organisation, author, logo; patterns <code class="s">{month}</code>, <code class="s">{year}</code>…</li><li><b>Layout…</b>: fonts, sizes, paper,' +
-    ' margins, accent colour – with preview. <b>Unbranded report</b>: removes tFolderAudit branding.</li></ul>' + #10 +
+    ' margins, accent colour – with preview. <b>Unbranded report</b> (PRO): removes tFolderAudit branding.</li></ul>' + #10 +
     '<h2 id="settings">Settings</h2>' + #10 +
     '<figure><img src="{IMG}settings.png" alt="Settings" onerror="this.parentNode.remove()"><figcaption>Settings</figcaption></figure>' + #10 +
     '<p>The <b>Settings</b> tab at the end of the tab bar (gear button · Ctrl+,). Groups on the left, each page scrolls; changes apply immediately:</p>' + #10 +
@@ -901,7 +901,7 @@ const
     'LI	**Changes** view: compared with the previous audit (newly granted, revoked, new / removed accounts).' + #10 +
     'LI	Permission **profiles** (*Profile* box, ⋯ button) remember depth, per-branch depth, names, scope, colours and view settings.' + #10 +
     'LI	**Export…**: colour Excel (.xlsx), HTML, CSV – *as shown* or *full*, choose columns / accounts / folders, with preview. **Report details…** sets title, document number, recipient, classificat' +
-    'ion; **Unbranded report** removes tFolderAudit branding.' + #10 +
+    'ion; **Unbranded report** (PRO) removes tFolderAudit branding.' + #10 +
     'LI	If the same root has been scanned for size, folder headers also show the size of each branch.' + #10 +
     'H2	sec	Security' + #10 +
     'IMG	security	Security tab' + #10 +
@@ -975,7 +975,7 @@ const
     'P	Named report settings: *Detailed for IT*, *Executive summary*, *Cleanup & archiving*, *By department* + your own.' + #10 +
     'LI	Choose report sections, tree depth, top N, old-file threshold, full-drive warning threshold, **scope** (everything / data groups only), data groups.' + #10 +
     'LI	**Doc no., date…**: title, period, document number, recipient, classification, organisation, author, logo; patterns `{month}`, `{year}`…' + #10 +
-    'LI	**Layout…**: fonts, sizes, paper, margins, accent colour – with preview. **Unbranded report**: removes tFolderAudit branding.' + #10 +
+    'LI	**Layout…**: fonts, sizes, paper, margins, accent colour – with preview. **Unbranded report** (PRO): removes tFolderAudit branding.' + #10 +
     'H2	settings	Settings' + #10 +
     'IMG	settings	Settings' + #10 +
     'P	The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups on the left, each page scrolls; changes apply immediately:' + #10 +

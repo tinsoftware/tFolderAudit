@@ -20,7 +20,7 @@ function TrendSvg(const S: array of TTrendSeries; First0Bold: Boolean): string;
 implementation
 
 uses
-  Math, StrUtils, base64, tfa_fmt, tfa_brand, tfa_rephead, tfa_style, tfa_i18n, tfa_tmlayout;
+  Math, StrUtils, base64, tfa_fmt, tfa_brand, tfa_rephead, tfa_style, tfa_i18n, tfa_tmlayout, tfa_pro;
 
 const
   Palette: array[0..11] of string = ('#2563EB', '#F59E0B', '#10B981', '#EF4444', '#8B5CF6', '#06B6D4',
@@ -525,7 +525,7 @@ begin
   begin
     A('<!doctype html>');
     A('<html lang="' + CurLang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
-    if not R.P.Clean then
+    if not ProClean(R.P.Clean) then
       A('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
     A('<title>' + HtmlEsc(HeadExpand(R.P.Title, R.RootPath, R.Info.ScanEnd)) + ' – ' + HtmlEsc(R.RootPath) + '</title>');
     if StyleUsesBundled(R.P.Style) then
@@ -542,7 +542,7 @@ begin
 
     // ---- đầu trang ----
     logo := ImageDataUri(R.P.LogoFile);
-    if R.P.Clean then
+    if ProClean(R.P.Clean) then
       s := '<header class="hd cl">'   // báo cáo sạch: chỉ logo & tên đơn vị
     else
       s := '<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
@@ -554,7 +554,7 @@ begin
         s := s + '<img src="' + logo + '" alt="">';
       s := s + HtmlEsc(R.P.Org) + '</div>';
     end;
-    if (not R.P.Clean) or (logo <> '') or (R.P.Org <> '') then
+    if (not ProClean(R.P.Clean)) or (logo <> '') or (R.P.Org <> '') then
       A(s + '</header>');
 
     A(HeadHtmlTop(hd, R.RootPath, R.Info.ScanEnd));
@@ -899,7 +899,7 @@ begin
     if Toc <> '' then
       A(Toc);
     s := HeadFooterText(hd, R.RootPath, R.Info.ScanEnd);
-    if R.P.Clean then
+    if ProClean(R.P.Clean) then
       A('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s), _('Lập lúc ') + FmtDate(R.Generated) +
         IfThen(R.P.Author <> '', ' · ' + HtmlEsc(R.P.Author)) + IfThen(R.P.Org <> '', ' · ' + HtmlEsc(R.P.Org))) + '</footer>')
     else

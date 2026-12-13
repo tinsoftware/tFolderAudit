@@ -76,6 +76,7 @@ type
     function RowKey(R: Integer): string;
     procedure GridMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
     procedure GridDblClick(Sender: TObject);
+    procedure CleanChange(Sender: TObject);
     procedure GridKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure PopItem(Pop: TPopupMenu; const Cap: string; ATag: Integer; AEnabled: Boolean; Handler: TNotifyEvent;
       const AIcon: string = ''; AColor: Char = 'D');
@@ -148,7 +149,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLType, tfa_combo, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform, tfa_permcodeform, tfa_i18n;
+  Math, StrUtils, LCLType, tfa_combo, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform, tfa_permcodeform, tfa_i18n, tfa_pro, tfa_proform;
 
 const
   FIXEDCOLS = 3;
@@ -485,7 +486,8 @@ begin
   PopGrid.Images := MakeImageList(Self, S(16));
   ChkClean := TCheckBox.Create(Self);
   ChkClean.Parent := ViewBar;
-  ChkClean.Caption := _('Báo cáo sạch');
+  ChkClean.Caption := _('Báo cáo sạch') + ProSuffix;
+  ChkClean.OnChange := @CleanChange;
   ChkClean.Checked := FSettings.PermHead.Clean;
   ChkClean.Hint := _('File xuất không ghi tên, logo, chân trang tFolderAudit');
   ChkClean.ShowHint := True;
@@ -687,9 +689,9 @@ begin
   end;
   BtnHead.Height := S(30);
   BtnHead.FitWidth;
-  x := Max(x + S(10), ViewBar.ClientWidth - S(150) - BtnHead.Width - S(10));
+  x := Max(x + S(10), ViewBar.ClientWidth - S(185) - BtnHead.Width - S(10));
   BtnHead.SetBounds(x, S(5), BtnHead.Width, S(30));
-  ChkClean.SetBounds(x + BtnHead.Width + S(12), S(10), S(140), S(20));
+  ChkClean.SetBounds(x + BtnHead.Width + S(12), S(10), S(175), S(20));
 end;
 
 procedure TPermPanel.ViewClick(Sender: TObject);
@@ -1562,6 +1564,17 @@ begin
     Exit;
   pt := Grid.ClientToScreen(Point(X, Y));
   PopGrid.PopUp(pt.X, pt.Y);
+end;
+
+{ báo cáo sạch là tính năng PRO (quy tắc chung tKit – tGKIT) }
+procedure TPermPanel.CleanChange(Sender: TObject);
+begin
+  // chỉ khi người dùng bấm (nạp cấu hình cũ thì để nguyên – lúc ghi file ProClean vẫn chặn)
+  if ChkClean.Checked and ChkClean.Focused and not ProAllowed(pfCleanReport) then
+  begin
+    ChkClean.Checked := False;
+    ProLockedDlg(pfCleanReport);
+  end;
 end;
 
 procedure TPermPanel.GridDblClick(Sender: TObject);

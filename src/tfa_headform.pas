@@ -16,7 +16,7 @@ function EditReportHead(AOwner: TComponent; var H: TReportHead; const Root: stri
 implementation
 
 uses
-  Math, StrUtils, tfa_ui, tfa_brand, tfa_i18n;
+  Math, StrUtils, tfa_ui, tfa_brand, tfa_i18n, tfa_pro, tfa_proform;
 
 type
   THeadForm = class(TForm)
@@ -30,6 +30,7 @@ type
     function Lbl(const Cap: string; X, Y: Integer): TLabel;
     function Ed(X, Y, W: Integer; const AHint: string = ''): TEdit;
     procedure Changed(Sender: TObject);
+    procedure CleanChange(Sender: TObject);
     procedure OkClick(Sender: TObject);
     procedure CancelClick(Sender: TObject);
   public
@@ -127,8 +128,8 @@ begin
   ChkClean := TCheckBox.Create(Self);
   ChkClean.Parent := Self;
   ChkClean.SetBounds(x1, y, w, S(22));
-  ChkClean.Caption := _('Báo cáo sạch (không ghi tên, logo, chân trang ') + AppName + ')';
-  ChkClean.OnChange := @Changed;
+  ChkClean.Caption := _('Báo cáo sạch (không ghi tên, logo, chân trang ') + AppName + ')' + ProSuffix;
+  ChkClean.OnChange := @CleanChange;
   Inc(y, S(30));
   l := TLabel.Create(Self);
   l.Parent := Self;
@@ -197,6 +198,18 @@ begin
   Result.Footer := Trim(EdFooter.Text);
   Result.HideTech := ChkHideTech.Checked;
   Result.Clean := ChkClean.Checked;
+end;
+
+{ báo cáo sạch là tính năng PRO (quy tắc chung tKit – tGKIT) }
+procedure THeadForm.CleanChange(Sender: TObject);
+begin
+  // chỉ khi người dùng bấm (nạp cấu hình cũ thì để nguyên – lúc ghi file ProClean vẫn chặn)
+  if ChkClean.Checked and ChkClean.Focused and not ProAllowed(pfCleanReport) then
+  begin
+    ChkClean.Checked := False;
+    ProLockedDlg(pfCleanReport);
+  end;
+  Changed(Sender);
 end;
 
 procedure THeadForm.Changed(Sender: TObject);

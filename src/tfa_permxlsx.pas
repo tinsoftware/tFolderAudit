@@ -15,7 +15,7 @@ procedure WritePermXlsx(M: TPermMatrix; const FileName: string);
 implementation
 
 uses
-  Math, StrUtils, tfa_xlsx, tfa_fmt, tfa_brand, tfa_permrisk, tfa_permsnap, tfa_rephead, tfa_i18n;
+  Math, StrUtils, tfa_xlsx, tfa_fmt, tfa_brand, tfa_permrisk, tfa_permsnap, tfa_rephead, tfa_i18n, tfa_pro;
 
 const
   FOLDER_W = 11;
@@ -103,7 +103,7 @@ var
 begin
   bk := TXlsxBook.Create;
   try
-    if not M.Opt.Head.Clean then
+    if not ProClean(M.Opt.Head.Clean) then
       bk.Creator := AppName + ' ' + AppVersion;
     hd := M.Opt.Head;
     bk.Title := HeadExpand(hd.Title, M.Root, M.StartTime);

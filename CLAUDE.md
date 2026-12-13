@@ -121,6 +121,8 @@
   (`FAutoPage` → `OpenAutoPage` sau `ScanFinished`) hoặc `--source-file <csv> --name <tên>` (`ImportSourceFile` → `ReadSourceList` trong
   `tfa_sources`, lưu bộ nguồn rồi quét) / `--source-set <tên>`; dòng lệnh `--import-sources <tệp> [--name]`, `--list-sources`.
   Tên tham số GUI **không** được trùng cờ của `IsCliMode` (VD `--sources` là chế độ dòng lệnh). Đổi các tham số này thì sửa cả `tnk_tfa` bên tNetKit.
+- **Báo cáo sạch = PRO** (`pfCleanReport`, quy tắc chung tKit – tGKIT mục 11): mọi bộ ghi dùng `ProClean(…Clean)` (tfa_html, tfa_pdf,
+  tfa_permhtml, tfa_permxlsx, WriteTableHtml); ô Báo cáo sạch (hồ sơ báo cáo, thẻ Phân quyền) có ` · PRO`; `--clean` chưa Pro thì báo & bỏ qua.
 - **Sức khoẻ ổ cứng (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; sau này tNetKit dùng lại – chép nguyên văn): Windows
   `\\.\PhysicalDriveN` (IOCTL_STORAGE_QUERY_PROPERTY tên / serial / bus / SSD-HDD; SATA `SMART_RCV_DRIVE_DATA` → dự phòng
   `IOCTL_ATA_PASS_THROUGH`; USB lệnh SAT qua `IOCTL_SCSI_PASS_THROUGH` ATA16/12; NVMe log 02h qua StorageDeviceProtocolSpecificProperty;

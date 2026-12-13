@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..7317] of string = (
+  EMB_EN: array[0..7319] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -1462,6 +1462,8 @@ const
     'Unbranded report (no tFolderAudit name or logo)',
     'Báo cáo sạch (không ghi tên, logo, chân trang ',
     'Unbranded report (no name, logo or footer of ',
+    'Báo cáo sạch (không ghi tên, logo, chân trang tFolderAudit)',
+    'Unbranded report (no tFolderAudit name, logo or footer)',
     'Báo cáo sức khoẻ ổ cứng',
     'Disk health report',
     'Báo cáo sức khoẻ ổ cứng (S.M.A.R.T.)',

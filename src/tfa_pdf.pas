@@ -47,7 +47,7 @@ procedure WritePdfTable(T: TViewTable; P: TReportProfile; const FileName: string
 implementation
 
 uses
-  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_combo, tfa_style, tfa_i18n, tfa_tmlayout, tfa_trend, tfa_owners;
+  Math, StrUtils, fpPDF, fpTTF, FPImage, FPReadPNG, FPReadJPEG, tfa_fmt, tfa_brand, tfa_assets, tfa_rephead, tfa_combo, tfa_style, tfa_i18n, tfa_tmlayout, tfa_trend, tfa_owners, tfa_pro;
 
 type
   TFontKind = (fkBody, fkBold, fkHead, fkHeadBold);
@@ -284,7 +284,7 @@ begin
     Doc.Infos.Author := R.P.Author
   else
     Doc.Infos.Author := R.UserName;
-  if R.P.Clean then
+  if ProClean(R.P.Clean) then
   begin
     Doc.Infos.Producer := R.P.Org;
     Doc.Infos.ApplicationName := R.P.Org;
@@ -402,7 +402,7 @@ begin
   if (Pages.Count > 1) and not NoContHead then
   begin
     // đầu trang phụ: tên app (báo cáo sạch: tên đơn vị) + thư mục
-    if R.P.Clean then
+    if ProClean(R.P.Clean) then
       Txt(ML, Y, Fit(R.P.Org, fkHeadBold, 9, 70), fkHeadBold, 9, CInk)
     else
     begin
@@ -752,7 +752,7 @@ begin
     HLine(ML, PW - MR, PH - 11, CLine);
     x := ML;
     s := HeadFooterText(R.P.Head, R.RootPath, R.Info.ScanEnd);
-    if R.P.Clean then
+    if ProClean(R.P.Clean) then
       Txt(x, PH - 9.5, Fit(IfThen(s <> '', s, _('Lập lúc ') + FmtDate(R.Generated) + IfThen(R.P.Org <> '', ' · ' + R.P.Org)),
         fkBody, 7.5, CW - 25), fkBody, 7.5, CMuted)
     else
@@ -830,7 +830,7 @@ begin
       Page := TPDFPage(Pages[Pages.Count - 1]);
     CurK := KBody;
   end;
-  if not main.P.Clean then
+  if not ProClean(main.P.Clean) then
   begin
     Ensure(12);
     Y := Y + 4;
@@ -843,7 +843,7 @@ procedure TPdfOut.Banner;
 var
   x, w, h: Double;
 begin
-  if R.P.Clean then
+  if ProClean(R.P.Clean) then
   begin
     // ---- báo cáo sạch: chỉ logo & tên đơn vị (nếu có), không có thương hiệu tFolderAudit ----
     x := ML;

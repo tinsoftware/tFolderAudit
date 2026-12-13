@@ -103,7 +103,7 @@ tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "By department" --split unit
   `--landscape` · `--margin 15` · `--color #2563EB`.
 - Text fields: `--title`, `--subtitle`, `--doc-no "RPT-{year}-01/IT"`, `--report-date`, `--date-style 0|1|2`, `--to`,
   `--classif "Internal"`, `--org`, `--author`, `--footer`. Placeholders: `{name} {date} {day} {month} {quarter} {year} {host}`.
-- `--hide-tech` hides technical details (computer, account, scan time) · `--clean` clean report (no app name / logo).
+- `--hide-tech` hides technical details (computer, account, scan time) · `--clean` clean report (no app name / logo – PRO).
 
 ## 3. Find files by criteria
 

@@ -158,7 +158,7 @@ Ma trận **tài khoản × thư mục** theo quyền NTFS (chỉ đọc). Chọ
 - Chế độ xem **Thay đổi**: so với lần kiểm tra trước (quyền mới cấp, bị thu hồi, tài khoản mới / không còn).
 - **Hồ sơ** phân quyền (ô *Hồ sơ*, nút ⋯) ghi nhớ độ sâu, nhánh riêng, họ tên, phạm vi, màu và cách hiển thị.
 - **Xuất…**: Excel (.xlsx) có màu, HTML, CSV – *như đang hiển thị* hoặc *đầy đủ*, chọn cột / tài khoản / thư mục, có xem trước.
-  **Thông tin báo cáo…** để đặt tiêu đề, số hiệu, kính gửi, mức độ mật; **Báo cáo sạch** bỏ thương hiệu tFolderAudit.
+  **Thông tin báo cáo…** để đặt tiêu đề, số hiệu, kính gửi, mức độ mật; **Báo cáo sạch** (PRO) bỏ thương hiệu tFolderAudit.
 - Đã quét dung lượng cùng thư mục gốc thì tiêu đề thư mục ghi thêm dung lượng cả nhánh.
 
 ## Bảo mật {#sec}
@@ -274,7 +274,7 @@ Bộ thiết lập báo cáo có tên: *Chi tiết cho IT*, *Tóm tắt cho lãn
 
 - Chọn phần báo cáo, số cấp cây, top N, ngưỡng file cũ, ngưỡng cảnh báo ổ đầy, **phạm vi** (toàn bộ / chỉ nhóm dữ liệu), nhóm dữ liệu.
 - **Số hiệu, ngày…**: tiêu đề, kỳ báo cáo, số hiệu, kính gửi, mức độ mật, đơn vị, người lập, logo; mẫu `{month}`, `{year}`…
-- **Trình bày…**: phông, cỡ chữ, khổ giấy, lề, màu chủ đạo – có xem trước. **Báo cáo sạch**: bỏ thương hiệu tFolderAudit.
+- **Trình bày…**: phông, cỡ chữ, khổ giấy, lề, màu chủ đạo – có xem trước. **Báo cáo sạch** (PRO): bỏ thương hiệu tFolderAudit.
 
 ## Cài đặt {#settings}
 

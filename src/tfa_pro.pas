@@ -23,11 +23,14 @@ type
     pfDupName,        // tìm trùng theo tên: trùng tên, tên gần giống, chuỗi bản sao lưu (giữ lại theo chính sách, sức khoẻ sao lưu)
     pfTypeReal,       // Tìm file › Theo loại: nhận diện loại thật (đổi đuôi, giả dạng, nội dung không khớp) + sửa đuôi
     pfMcp,            // máy chủ MCP cho trợ lý AI (--mcp, /mcp của bản máy chủ)
+    pfCleanReport,    // báo cáo sạch (white-label): bỏ tên, logo, chân trang tFolderAudit – giữ logo & tên đơn vị (quy tắc chung tKit – tGKIT)
     pfDiskHealth      // sức khoẻ ổ cứng: xu hướng & dự báo, cảnh báo / email, lịch, báo cáo (đọc S.M.A.R.T. thì miễn phí)
   );
 
 { Được dùng tính năng F không (đã kích hoạt, hoặc còn dùng thử). }
 function ProAllowed(F: TProFeat): Boolean;
+{ báo cáo sạch chỉ có hiệu lực khi được dùng PRO (chưa có thì vẫn ghi tên, logo, chân trang app) }
+function ProClean(B: Boolean): Boolean;
 { Đã kích hoạt bản Pro (mã kích hoạt còn hạn). }
 function ProUnlocked: Boolean;
 { Thông báo khi tính năng PRO bị khoá: "<tên> là tính năng PRO. <tình trạng>. Kích hoạt: …" }
@@ -51,6 +54,11 @@ end;
 function ProAllowed(F: TProFeat): Boolean;
 begin
   Result := ProState in [psLicensed, psTrial];
+end;
+
+function ProClean(B: Boolean): Boolean;
+begin
+  Result := B and ProAllowed(pfCleanReport);
 end;
 
 function ProTag: string;
@@ -88,6 +96,7 @@ begin
     pfDupName: Result := _('Tìm trùng theo tên & chuỗi bản sao lưu');
     pfTypeReal: Result := _('Nhận diện loại thật của file (phát hiện đổi đuôi, giả dạng)');
     pfMcp: Result := _('Kết nối trợ lý AI (MCP)');
+    pfCleanReport: Result := _('Báo cáo sạch (không ghi tên, logo, chân trang tFolderAudit)');
     pfDiskHealth: Result := _('Theo dõi sức khoẻ ổ cứng: xu hướng, dự báo, cảnh báo, báo cáo');
   else
     Result := '';

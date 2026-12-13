@@ -103,7 +103,7 @@ tFolderAudit-cli.exe --scan "\\fs01\Data" --profile "Theo phòng ban" --split un
   `--landscape` · `--margin 15` · `--color #2563EB`.
 - Ô chữ: `--title`, `--subtitle`, `--doc-no "BC-{year}-01/CNTT"`, `--report-date`, `--date-style 0|1|2`, `--to`,
   `--classif "Nội bộ"`, `--org`, `--author`, `--footer`. Mẫu dùng được: `{name} {date} {day} {month} {quarter} {year} {host}`.
-- `--hide-tech` ẩn thông tin kỹ thuật (máy, tài khoản, thời gian quét) · `--clean` báo cáo sạch (không ghi tên / logo app).
+- `--hide-tech` ẩn thông tin kỹ thuật (máy, tài khoản, thời gian quét) · `--clean` báo cáo sạch (không ghi tên / logo app – PRO).
 
 ## 3. Tìm file theo điều kiện
 

@@ -136,7 +136,11 @@ begin
   if HasFlag('--hide-tech') then
     H.HideTech := True;
   if HasFlag('--clean') then
-    H.Clean := True;
+  begin
+    H.Clean := ProAllowed(pfCleanReport);
+    if not H.Clean then
+      Say(ProLockedMsg(pfCleanReport));
+  end;
 end;
 
 { --with-size: quét dung lượng thư mục gốc rồi ghi dung lượng (cả nhánh) dưới tên từng thư mục của ma trận }

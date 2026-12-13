@@ -80,7 +80,7 @@ cả thư mục bị chặn). Có thể chạy từ máy trạm trỏ tới `\\m
   đơn vị, người lập, chân trang; tuỳ chọn ẩn thông tin kỹ thuật (máy, tài khoản chạy, thời gian quét).
   Mẫu trong các ô chữ: `{name}` tên thư mục, `{date}`, `{day}`, `{month}`, `{quarter}`, `{year}`, `{host}` –
   VD tiêu đề "Báo cáo dung lượng tháng {month}/{year}", số hiệu "BC-{year}-01/CNTT" tự đổi theo lần quét.
-- **Báo cáo sạch** (hồ sơ báo cáo › *Báo cáo sạch*; thẻ Phân quyền › ô *Báo cáo sạch*; dòng lệnh `--clean`) –
+- **Báo cáo sạch** (PRO; hồ sơ báo cáo › *Báo cáo sạch*; thẻ Phân quyền › ô *Báo cáo sạch*; dòng lệnh `--clean`) –
   file xuất không ghi tên, logo, khẩu hiệu, chân trang, metadata của tFolderAudit; vẫn giữ logo & tên đơn vị của bạn,
   chân trang chỉ còn "Lập lúc …". Dùng khi nộp báo cáo cho lãnh đạo / khách hàng như tài liệu của nhóm dữ liệu.
 - **Xuất HTML / PDF / CSV** – PDF tạo trực tiếp (nhúng phông Chakra Petch + Exo 2 đủ dấu tiếng Việt),

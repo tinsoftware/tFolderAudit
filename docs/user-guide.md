@@ -160,7 +160,7 @@ An **account × folder** matrix of NTFS permissions (read-only). Choose a depth 
 - **Changes** view: compared with the previous audit (newly granted, revoked, new / removed accounts).
 - Permission **profiles** (*Profile* box, ⋯ button) remember depth, per-branch depth, names, scope, colours and view settings.
 - **Export…**: colour Excel (.xlsx), HTML, CSV – *as shown* or *full*, choose columns / accounts / folders, with preview.
-  **Report details…** sets title, document number, recipient, classification; **Unbranded report** removes tFolderAudit branding.
+  **Report details…** sets title, document number, recipient, classification; **Unbranded report** (PRO) removes tFolderAudit branding.
 - If the same root has been scanned for size, folder headers also show the size of each branch.
 
 ## Security {#sec}
@@ -279,7 +279,7 @@ Named report settings: *Detailed for IT*, *Executive summary*, *Cleanup & archiv
 
 - Choose report sections, tree depth, top N, old-file threshold, full-drive warning threshold, **scope** (everything / data groups only), data groups.
 - **Doc no., date…**: title, period, document number, recipient, classification, organisation, author, logo; patterns `{month}`, `{year}`…
-- **Layout…**: fonts, sizes, paper, margins, accent colour – with preview. **Unbranded report**: removes tFolderAudit branding.
+- **Layout…**: fonts, sizes, paper, margins, accent colour – with preview. **Unbranded report** (PRO): removes tFolderAudit branding.
 
 ## Settings {#settings}
 

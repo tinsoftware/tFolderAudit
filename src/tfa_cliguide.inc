@@ -97,7 +97,7 @@ const
     's">--title</code>, <code class="s">--subtitle</code>, <code class="s">--doc-no &quot;BC-{year}-01/CNTT&quot;</code>, <code class="s">--report-date</code>, <code class="s">--date-style 0|1|2</code>, <c' +
     'ode class="s">--to</code>, <code class="s">--classif &quot;Nội bộ&quot;</code>, <code class="s">--org</code>, <code class="s">--author</code>, <code class="s">--footer</code>. Mẫu dùng được' +
     ': <code>{name} {date} {day} {month} {quarter} {year} {host}</code>.</li><li><code class="s">--hide-tech</code> ẩn thông tin kỹ thuật (máy, tài khoản, thời gian quét) · <code class="s">-' +
-    '-clean</code> báo cáo sạch (không ghi tên / logo app).</li></ul>' + #10 +
+    '-clean</code> báo cáo sạch (không ghi tên / logo app – PRO).</li></ul>' + #10 +
     '<h2 id="m3">3. Tìm file theo điều kiện</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --find &quot;ext=pst,ost; size&gt;=1GB&quot; --find-csv D:\BaoCao\pst.csv' + #10 +
     'tFolderAudit-cli.exe --scan D:\Data --find &quot;age&gt;=365; path=Luu tru&quot; --find-csv D:\BaoCao\cu.csv</code></pre>' + #10 +
@@ -472,7 +472,7 @@ const
     'LI	Phông, khổ giấy: `--font "Exo 2"` (`--font-body` / `--font-head` riêng) · `--font-size 10` · `--paper A4|A3|A5|Letter` · `--landscape` · `--margin 15` · `--color #2563EB`.' + #10 +
     'LI	Ô chữ: `--title`, `--subtitle`, `--doc-no "BC-{year}-01/CNTT"`, `--report-date`, `--date-style 0|1|2`, `--to`, `--classif "Nội bộ"`, `--org`, `--author`, `--footer`. Mẫu dùng được: `{' +
     'name} {date} {day} {month} {quarter} {year} {host}`.' + #10 +
-    'LI	`--hide-tech` ẩn thông tin kỹ thuật (máy, tài khoản, thời gian quét) · `--clean` báo cáo sạch (không ghi tên / logo app).' + #10 +
+    'LI	`--hide-tech` ẩn thông tin kỹ thuật (máy, tài khoản, thời gian quét) · `--clean` báo cáo sạch (không ghi tên / logo app – PRO).' + #10 +
     'H2	m3	3. Tìm file theo điều kiện' + #10 +
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --find "ext=pst,ost; size>=1GB" --find-csv D:\BaoCao\pst.csv' + #10 +
     'C	tFolderAudit-cli.exe --scan D:\Data --find "age>=365; path=Luu tru" --find-csv D:\BaoCao\cu.csv' + #10 +
@@ -889,7 +889,7 @@ const
     '">--title</code>, <code class="s">--subtitle</code>, <code class="s">--doc-no &quot;RPT-{year}-01/IT&quot;</code>, <code class="s">--report-date</code>, <code class="s">--date-style 0|1|2</code>, <cod' +
     'e class="s">--to</code>, <code class="s">--classif &quot;Internal&quot;</code>, <code class="s">--org</code>, <code class="s">--author</code>, <code class="s">--footer</code>. Placeholders: <code>{nam' +
     'e} {date} {day} {month} {quarter} {year} {host}</code>.</li><li><code class="s">--hide-tech</code> hides technical details (computer, account, scan time) · <code class="s">--clean</code> clean report' +
-    ' (no app name / logo).</li></ul>' + #10 +
+    ' (no app name / logo – PRO).</li></ul>' + #10 +
     '<h2 id="m3">3. Find files by criteria</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --scan &quot;\\fs01\Data&quot; --find &quot;ext=pst,ost; size&gt;=1GB&quot; --find-csv D:\Reports\pst.csv' + #10 +
     'tFolderAudit-cli.exe --scan D:\Data --find &quot;age&gt;=365; path=Archive&quot; --find-csv D:\Reports\old.csv</code></pre>' + #10 +
@@ -1252,7 +1252,7 @@ const
     'LI	Fonts, paper: `--font "Exo 2"` (`--font-body` / `--font-head` separately) · `--font-size 10` · `--paper A4|A3|A5|Letter` · `--landscape` · `--margin 15` · `--color #2563EB`.' + #10 +
     'LI	Text fields: `--title`, `--subtitle`, `--doc-no "RPT-{year}-01/IT"`, `--report-date`, `--date-style 0|1|2`, `--to`, `--classif "Internal"`, `--org`, `--author`, `--footer`. Placeholders: `{name} {d' +
     'ate} {day} {month} {quarter} {year} {host}`.' + #10 +
-    'LI	`--hide-tech` hides technical details (computer, account, scan time) · `--clean` clean report (no app name / logo).' + #10 +
+    'LI	`--hide-tech` hides technical details (computer, account, scan time) · `--clean` clean report (no app name / logo – PRO).' + #10 +
     'H2	m3	3. Find files by criteria' + #10 +
     'C	tFolderAudit-cli.exe --scan "\\fs01\Data" --find "ext=pst,ost; size>=1GB" --find-csv D:\Reports\pst.csv' + #10 +
     'C	tFolderAudit-cli.exe --scan D:\Data --find "age>=365; path=Archive" --find-csv D:\Reports\old.csv' + #10 +

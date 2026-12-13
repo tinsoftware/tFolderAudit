@@ -27,7 +27,7 @@ procedure WritePermHtml(M: TPermMatrix; const FileName: string);
 implementation
 
 uses
-  Math, StrUtils, tfa_fmt, tfa_brand, tfa_html, tfa_acl, tfa_permrisk, tfa_permsnap, tfa_permcode, tfa_rephead, tfa_i18n;
+  Math, StrUtils, tfa_fmt, tfa_brand, tfa_html, tfa_acl, tfa_permrisk, tfa_permsnap, tfa_permcode, tfa_rephead, tfa_i18n, tfa_pro;
 
 const
   PermCss =
@@ -287,13 +287,13 @@ begin
   try
     h.Add('<!doctype html>');
     h.Add('<html lang="' + CurLang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
-    if not M.Opt.Head.Clean then
+    if not ProClean(M.Opt.Head.Clean) then
       h.Add('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
     h.Add('<title>' + HtmlEsc(HeadExpand(M.Opt.Head.Title, M.Root, M.StartTime)) + ' – ' + HtmlEsc(M.Root) + '</title>');
     h.Add('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
     h.Add('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
     h.Add('<style>' + ReportCss + PermCss + '</style></head><body><div class="page">');
-    if not M.Opt.Head.Clean then
+    if not ProClean(M.Opt.Head.Clean) then
       h.Add('<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
       '</span></div><div class="tg">' + _(AppTagline) + '</div></div></header>')
     else if M.Opt.Head.Org <> '' then
@@ -436,7 +436,7 @@ begin
     end;
 
     s := HeadFooterText(M.Opt.Head, M.Root, M.StartTime);
-    if M.Opt.Head.Clean then
+    if ProClean(M.Opt.Head.Clean) then
       h.Add('<footer class="ft">' + IfThen(s <> '', HtmlEsc(s), _('Lập lúc ') + FmtDate(Now) +
         IfThen(M.Opt.Head.Author <> '', ' · ' + HtmlEsc(M.Opt.Head.Author)) +
         IfThen(M.Opt.Head.Org <> '', ' · ' + HtmlEsc(M.Opt.Head.Org))) + '</footer>')

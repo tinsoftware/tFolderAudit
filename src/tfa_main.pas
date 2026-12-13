@@ -6993,7 +6993,7 @@ begin
           WritePdfTable(T, prof, fn);
       end
       else if prof <> nil then
-        WriteTableHtml(T, fn, prof.Org, prof.Clean)
+        WriteTableHtml(T, fn, prof.Org, ProClean(prof.Clean))
       else
         WriteTableHtml(T, fn, '', False);
     finally
