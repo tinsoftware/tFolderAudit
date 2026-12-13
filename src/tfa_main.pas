@@ -457,9 +457,9 @@ begin
   SkinInit;   // ô nhập & ô chọn: viền mảnh bo góc, chevron (Windows)
   if IsElevated then
     EnableBackupPrivilege;
+  KitLinkInit;   // tKit Link: ghi danh tFolderAudit để tNetKit / tVideoAuto… tìm thấy (HKCU / ~/.config); nối hàm dịch trước khi dựng giao diện
   BuildUI;
   ExplorerMenuRefresh(_('Quét bằng tFolderAudit')); // bản portable dời chỗ → cập nhật đường dẫn exe
-  KitLinkInit;   // tKit Link: ghi danh tFolderAudit để tNetKit / tVideoAuto… tìm thấy (HKCU / ~/.config)
   // tham số dòng lệnh: tFolderAudit.exe "D:\Thư mục" → quét luôn
   //   --page perm|files|tree|types|ages|units|dup|security|volume = mở thẻ đó khi quét xong
   //   --source-set <tên> = quét bộ nguồn đã lưu
@@ -1045,7 +1045,7 @@ begin
   NavSet.SetHint(PgSetUnits, _('Người nhận theo nhóm dữ liệu – mỗi phòng ban nhận báo cáo của mình'));
   PgSetMenu := NavSet.AddPage(_('Menu chuột phải'), 'mouse-pointer-click');
   PgSetAi := NavSet.AddPage(_('Trợ lý AI (MCP)'), 'bot');
-  PgSetLink := NavSet.AddPage(_('Ứng dụng liên kết'), 'link');
+  PgSetLink := NavSet.AddPage(KitLinkTitle, KIT_LINK_ICON);
   PgSetLic := NavSet.AddPage(_('Bản quyền & cập nhật'), 'badge-check');
   NavSet.SetBadge(PgSetMail, 'PRO', False);
   NavSet.SetBadge(PgSetJobs, 'PRO', False);
@@ -3488,6 +3488,7 @@ procedure TMainForm.BuildSettingsTab;
 var
   box: TScrollBox;
   cy, cw, x0, i: Integer;
+  ka: TKitAction;
   b: TTfaButton;
   ed: TEdit;
   lb: TLabel;
@@ -3747,23 +3748,26 @@ begin
   EndPage;
 
   // ---- Ứng dụng liên kết (tKit Link) ----
-  box := Page(PgSetLink, _('Ứng dụng liên kết'));
-  Note(_('Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại, VD tNetKit tìm thư mục chia sẻ → tFolderAudit kiểm kê. Chưa có thì cài tự động từ trang phát hành chính thức.'), 58);
+  // bố cục & chữ giống hệt tNetKit, tVideoAuto – skill tkit-link mục 6 (chữ lấy từ tkit_link)
+  box := Page(PgSetLink, KitLinkTitle);
+  Note(KitLinkIntro, 62);
   SetLength(LblLink, Length(KIT_APPS));
   for i := 0 to High(KIT_APPS) do
   begin
     if KIT_APPS[i].Key = 'tfa' then
       Continue;
     Sec(KIT_APPS[i].Name);
+    Note(KitAppDesc(KIT_APPS[i].Key), 40);
     LblLink[i] := Note('', 22);
-    b := Btn(_('Mở'), 'play', x0 + S(4), @SetLinkClick, bkPrimary);
-    b.Tag := i * 10;
-    b := Btn(_('Cài / cài lại…'), 'file-down', b.Left + b.Width + S(10), @SetLinkClick);
-    b.Tag := i * 10 + 1;
-    b := Btn(_('Chọn đường dẫn…'), 'folder-open', b.Left + b.Width + S(10), @SetLinkClick);
-    b.Tag := i * 10 + 2;
-    b := Btn(_('Giới thiệu'), 'info', b.Left + b.Width + S(10), @SetLinkClick);
-    b.Tag := i * 10 + 3;
+    b := nil;
+    for ka := Low(TKitAction) to High(TKitAction) do
+    begin
+      if b = nil then
+        b := Btn(KitActionCaption(ka), KIT_ACTION_ICON[ka], x0 + S(4), @SetLinkClick, bkPrimary)
+      else
+        b := Btn(KitActionCaption(ka), KIT_ACTION_ICON[ka], b.Left + b.Width + S(10), @SetLinkClick);
+      b.Tag := i * 10 + Ord(ka);
+    end;
     Inc(cy, S(44));
   end;
   EndPage;
@@ -6692,11 +6696,11 @@ begin
   a := TComponent(Sender).Tag mod 10;
   if (k < 0) or (k > High(KIT_APPS)) then
     Exit;
-  case a of
-    0: KitOpenApp(KIT_APPS[k].Key, [], '');
-    1: KitInstallDialog(KIT_APPS[k].Key, '', f);
-    2: KitChooseExe(KIT_APPS[k].Key, f);
-    3: OpenURL(KIT_APPS[k].Page);
+  case TKitAction(a) of
+    kaOpen: KitOpenApp(KIT_APPS[k].Key, [], '');
+    kaInstall: KitInstallDialog(KIT_APPS[k].Key, '', f);
+    kaChoose: KitChooseExe(KIT_APPS[k].Key, f);
+    kaAbout: OpenURL(KIT_APPS[k].Page);
   end;
   SettingsActivated;
 end;

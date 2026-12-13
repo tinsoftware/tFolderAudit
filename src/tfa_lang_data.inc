@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..6931] of string = (
+  EMB_EN: array[0..6941] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -918,6 +918,8 @@ const
     '(all)',
     '(vùng dữ liệu)',
     '(data areas)',
+    '(đường dẫn tự chọn)',
+    '(custom path)',
     ') · Thời điểm quét: ',
     ') · Scanned at: ',
     ')</b> qua nhóm <b>',
@@ -2068,10 +2070,10 @@ const
     'Settings & profiles stored in: ',
     'Cài đặt: hiển thị, số liệu, menu chuột phải, quét, cập nhật (Ctrl+,)',
     'Settings: display, figures, context menu, scanning, updates (Ctrl+,)',
-    'Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại, VD tNetKit tìm thư mục chia sẻ → tFolderA' +
-    'udit kiểm kê. Chưa có thì cài tự động từ trang phát hành chính thức.',
-    'tinsoftware desktop apps find each other on this machine (each app registers itself when opened – no installer, no admin rights) to hand work to one another, e.g. tNetKit finds shared folders → tFolde' +
-    'rAudit audits them. Missing apps can be installed automatically from the official release page.',
+    'Các app máy tính của tinsoftware tự tìm thấy nhau trên máy này (mỗi app tự ghi danh khi mở – không cần cài đặt, không cần quyền quản trị) để gửi việc qua lại. App chưa có thì cài tự động từ trang phát' +
+    ' hành chính thức (kiểm tra SHA-256).',
+    'tinsoftware desktop apps find each other on this machine (each app registers itself when opened – no installer, no admin rights) to hand work to one another. Missing apps can be installed automaticall' +
+    'y from the official release page (SHA-256 checked).',
     'Các bản thừa ĐƯỢC CHỌN sẽ bị DỜI khỏi vị trí hiện tại sang thư mục cách ly (giữ nguyên cấu trúc thư mục).',
     'The SELECTED extra copies will be MOVED from their current location to the quarantine folder (folder structure preserved).',
     'Các bản thừa ĐƯỢC CHỌN sẽ bị XOÁ HẲN – không qua Thùng rác, KHÔNG KHÔI PHỤC ĐƯỢC (trừ khi có bản sao lưu).',
@@ -3172,6 +3174,8 @@ const
     'Sales',
     'Kinh doanh;có',
     'Sales;yes',
+    'Kiểm kê dung lượng & phân quyền thư mục, file trùng lặp, báo cáo cho IT.',
+    'Audits folder size & permissions, duplicate files, reports for IT.',
     'Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. ',
     'Disk and folder storage inventory, cleanup, HTML / PDF / CSV reports by profile. ',
     'Kiểm toán truy cập (Auditing)',
@@ -4245,8 +4249,6 @@ const
     'Version',
     'Phiên bản ',
     'Version ',
-    'Phiên bản %s · %s',
-    'Version %s · %s',
     'Phiên của %s từ %s không hoạt động %s nhưng còn mở %d file',
     'Session of %s from %s idle for %s but still holding %d open files',
     'Phiên khách (Guest) đang kết nối từ %s',
@@ -4367,6 +4369,8 @@ const
     'Rescan this branch',
     'Quét mạng & kiểm kê thiết bị cho IT',
     'Network scanner & device inventory for IT',
+    'Quét mạng nội bộ, kho thiết bị, giám sát – tìm thư mục chia sẻ rồi gửi sang tFolderAudit kiểm kê.',
+    'Local network scan, device inventory, monitoring – finds shared folders and sends them to tFolderAudit for auditing.',
     'Quét một ổ đĩa / thư mục để xem bản đồ dung lượng.',
     'Scan a drive / folder to see the storage map.',
     'Quét nhiều nguồn',
@@ -5201,6 +5205,8 @@ const
     'Download & install automatically: gets the latest version from the official release page (SHA-256 checked) and extracts it to %s – no admin rights needed.',
     'Tải gói từ GitHub, kiểm tra mã SHA-256 rồi thay file cạnh tFolderAudit.exe. ',
     'Downloads the package from GitHub, verifies its SHA-256 and replaces the files next to tFolderAudit.exe. ',
+    'Tải video / playlist theo quy tắc, quản lý thư viện video và xử lý hàng loạt (cắt, đổi khung, tốc độ…).',
+    'Downloads videos / playlists by rules, manages a video library and batch-processes videos (trim, reframe, speed…).',
     'Tải video HD & tự ghi livestream',
     'HD video downloader & auto livestream recorder',
     'Tất cả',
@@ -6395,6 +6401,10 @@ const
     'Exists',
     'Đã có hồ sơ tên "',
     'A profile with this name already exists: "',
+    'Đã có · %s',
+    'Installed · %s',
+    'Đã có · phiên bản %s · %s',
+    'Installed · version %s · %s',
     'Đã dùng / hạn mức (byte)',
     'Used / limit (bytes)',
     'Đã dùng ≥ (%)',
