@@ -327,6 +327,18 @@ const
     '<p>Cho trợ lý AI (Claude Desktop / Claude Code, VS Code Copilot – chế độ Agent, Cursor…) gọi tFolderAudit qua <b>MCP (Model Context Protocol)</b> để trả lời bằng số liệu th' +
     'ật: &quot;ổ D đầy vì đâu?&quot;, &quot;ai ghi được thư mục Kế toán?&quot;, &quot;dọn được bao nhiêu?&quot;, &quot;bản sao lưu SQL có đều không?&quot;. Trợ lý AI t' +
     'ự chạy chương trình – người dùng không gõ lệnh.</p>' + #10 +
+    '<p><b>Cách nhanh nhất – tự thêm</b> (khuyên dùng): app › <b>Cài đặt › Trợ lý AI (MCP)</b> › <i>Thêm vào mọi trợ lý AI có trên máy</i> (hoặc <i>Thêm / sửa</i> từ' +
+    'ng dòng), hoặc dòng lệnh:</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --mcp-clients' + #10 +
+    'tFolderAudit-cli.exe --mcp-install all' + #10 +
+    'tFolderAudit-cli.exe --mcp-install claude-desktop --mcp-roots &quot;D:\Data;\\fs01\share&quot;' + #10 +
+    'tFolderAudit-cli.exe --mcp-uninstall cursor</code></pre>' + #10 +
+    '<p>Hỗ trợ: <code class="s">claude-desktop</code> (cả bản Microsoft Store – app đọc tệp trong <code>%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude\</code>, không phải <c' +
+    'ode class="s">%APPDATA%\Claude\</code>; tFolderAudit ghi vào mọi bản tìm thấy) · <code class="s">claude-code</code> (qua <code class="s">claude mcp add --scope user</code>) · <code class="s"' +
+    '>cursor</code> · <code class="s">windsurf</code> · <code class="s">antigravity</code> (<code class="s">~/.gemini/config/mcp_config.json</code>) · <code class="s">gemini-cli</code> · <code class="s' +
+    '">vscode</code> (<code class="s">mcp.json</code> cấp người dùng) · <code class="s">cline</code> · <code class="s">codex</code> (<code class="s">~/.codex/config.toml</code>) · <code class="s">' +
+    'lmstudio</code>. Mỗi lần ghi: sao lưu <code class="s">&lt;tệp&gt;.bak-tfa-&lt;thời gian&gt;</code>, giữ nguyên mọi mục khác, tự sửa tệp lỗi do dán thêm khối <code class="s' +
+    '">{ }</code> hoặc dán <code class="s">mcpServers</code> nhầm vào trong <code class="s">&quot;preferences&quot;</code>. Xong: thoát hẳn trợ lý AI rồi mở lại.</p>' + #10 +
     '<p><b>Trên máy (stdio) – từng bước</b></p>' + #10 +
     '<p>Cần: tFolderAudit đã giải nén (VD <code class="s">D:\tFolderAudit\</code>), bản quyền PRO hoặc đang dùng thử. Lấy đoạn cấu hình đúng đường dẫn máy bạn ở app ' +
     '› <b>Cài đặt › Trợ lý AI (MCP)</b> (nút Sao chép) hoặc <code class="s">tFolderAudit-cli.exe --mcp-config</code>.</p>' + #10 +
@@ -745,6 +757,17 @@ const
     'P	Cho trợ lý AI (Claude Desktop / Claude Code, VS Code Copilot – chế độ Agent, Cursor…) gọi tFolderAudit qua **MCP (Model Context Protocol)** để trả lời bằng số liệu thật:' +
     ' "ổ D đầy vì đâu?", "ai ghi được thư mục Kế toán?", "dọn được bao nhiêu?", "bản sao lưu SQL có đều không?". Trợ lý AI tự chạy chương trình – người dùng' +
     ' không gõ lệnh.' + #10 +
+    'P	**Cách nhanh nhất – tự thêm** (khuyên dùng): app › **Cài đặt › Trợ lý AI (MCP)** › *Thêm vào mọi trợ lý AI có trên máy* (hoặc *Thêm / sửa* từng dòng), hoặc' +
+    ' dòng lệnh:' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-clients' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-install all' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-install claude-desktop --mcp-roots "D:\Data;\\fs01\share"' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-uninstall cursor' + #10 +
+    '/C' + #10 +
+    'P	Hỗ trợ: `claude-desktop` (cả bản Microsoft Store – app đọc tệp trong `%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude\`, không phải `%APPDATA%\Claude\`; tFolderAudit g' +
+    'hi vào mọi bản tìm thấy) · `claude-code` (qua `claude mcp add --scope user`) · `cursor` · `windsurf` · `antigravity` (`~/.gemini/config/mcp_config.json`) · `gemini-cli` · `vscode` (`mcp.' +
+    'json` cấp người dùng) · `cline` · `codex` (`~/.codex/config.toml`) · `lmstudio`. Mỗi lần ghi: sao lưu `<tệp>.bak-tfa-<thời gian>`, giữ nguyên mọi mục khác, tự sửa tệp l' +
+    'ỗi do dán thêm khối `{ }` hoặc dán `mcpServers` nhầm vào trong `"preferences"`. Xong: thoát hẳn trợ lý AI rồi mở lại.' + #10 +
     'P	**Trên máy (stdio) – từng bước**' + #10 +
     'P	Cần: tFolderAudit đã giải nén (VD `D:\tFolderAudit\`), bản quyền PRO hoặc đang dùng thử. Lấy đoạn cấu hình đúng đường dẫn máy bạn ở app › **Cài đặt › Tr' +
     'ợ lý AI (MCP)** (nút Sao chép) hoặc `tFolderAudit-cli.exe --mcp-config`.' + #10 +
@@ -1164,6 +1187,18 @@ const
     '<p>Let AI assistants (Claude Desktop / Claude Code, VS Code Copilot agent mode, Cursor…) call tFolderAudit through <b>MCP (Model Context Protocol)</b> and answer with real data: &quot;why is drive D' +
     ' full?&quot;, &quot;who can write to the Accounting folder?&quot;, &quot;how much can we clean up?&quot;, &quot;are the SQL backups regular?&quot;. The assistant starts the program itself – nobody t' +
     'ypes commands.</p>' + #10 +
+    '<p><b>Quickest – add automatically</b> (recommended): app › <b>Settings › AI assistant (MCP)</b> › <i>Add to every AI assistant on this computer</i> (or <i>Add / fix</i> per row), or the comma' +
+    'nd line:</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --mcp-clients' + #10 +
+    'tFolderAudit-cli.exe --mcp-install all' + #10 +
+    'tFolderAudit-cli.exe --mcp-install claude-desktop --mcp-roots &quot;D:\Data;\\fs01\share&quot;' + #10 +
+    'tFolderAudit-cli.exe --mcp-uninstall cursor</code></pre>' + #10 +
+    '<p>Supported: <code class="s">claude-desktop</code> (also the Microsoft Store edition – it reads the file in <code>%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude\</code>, not <code cla' +
+    'ss="s">%APPDATA%\Claude\</code>; tFolderAudit writes every copy it finds) · <code class="s">claude-code</code> (via <code class="s">claude mcp add --scope user</code>) · <code class="s">cursor</code' +
+    '> · <code class="s">windsurf</code> · <code class="s">antigravity</code> (<code class="s">~/.gemini/config/mcp_config.json</code>) · <code class="s">gemini-cli</code> · <code class="s">vscode</cod' +
+    'e> (user-level <code class="s">mcp.json</code>) · <code class="s">cline</code> · <code class="s">codex</code> (<code class="s">~/.codex/config.toml</code>) · <code class="s">lmstudio</code>. Every ' +
+    'write backs up <code class="s">&lt;file&gt;.bak-tfa-&lt;time&gt;</code>, keeps all other entries and repairs files broken by a pasted second <code class="s">{ }</code> block or by <code class="s">mcpS' +
+    'ervers</code> pasted inside <code class="s">&quot;preferences&quot;</code>. Then quit the assistant completely and reopen it.</p>' + #10 +
     '<p><b>On this computer (stdio) – step by step</b></p>' + #10 +
     '<p>Needs: tFolderAudit unpacked (e.g. <code class="s">D:\tFolderAudit\</code>), a PRO license or the trial. Copy the snippet with your real path from the app › <b>Settings › AI assistant (MCP)</b>' +
     ' (Copy buttons) or <code class="s">tFolderAudit-cli.exe --mcp-config</code>.</p>' + #10 +
@@ -1567,6 +1602,16 @@ const
     'H2	m14	14. AI assistants – MCP server (PRO)' + #10 +
     'P	Let AI assistants (Claude Desktop / Claude Code, VS Code Copilot agent mode, Cursor…) call tFolderAudit through **MCP (Model Context Protocol)** and answer with real data: "why is drive D full?", ' +
     '"who can write to the Accounting folder?", "how much can we clean up?", "are the SQL backups regular?". The assistant starts the program itself – nobody types commands.' + #10 +
+    'P	**Quickest – add automatically** (recommended): app › **Settings › AI assistant (MCP)** › *Add to every AI assistant on this computer* (or *Add / fix* per row), or the command line:' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-clients' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-install all' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-install claude-desktop --mcp-roots "D:\Data;\\fs01\share"' + #10 +
+    'C	tFolderAudit-cli.exe --mcp-uninstall cursor' + #10 +
+    '/C' + #10 +
+    'P	Supported: `claude-desktop` (also the Microsoft Store edition – it reads the file in `%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude\`, not `%APPDATA%\Claude\`; tFolderAudit writes e' +
+    'very copy it finds) · `claude-code` (via `claude mcp add --scope user`) · `cursor` · `windsurf` · `antigravity` (`~/.gemini/config/mcp_config.json`) · `gemini-cli` · `vscode` (user-level `mcp.js' +
+    'on`) · `cline` · `codex` (`~/.codex/config.toml`) · `lmstudio`. Every write backs up `<file>.bak-tfa-<time>`, keeps all other entries and repairs files broken by a pasted second `{ }` block or by `' +
+    'mcpServers` pasted inside `"preferences"`. Then quit the assistant completely and reopen it.' + #10 +
     'P	**On this computer (stdio) – step by step**' + #10 +
     'P	Needs: tFolderAudit unpacked (e.g. `D:\tFolderAudit\`), a PRO license or the trial. Copy the snippet with your real path from the app › **Settings › AI assistant (MCP)** (Copy buttons) or `tFold' +
     'erAudit-cli.exe --mcp-config`.' + #10 +

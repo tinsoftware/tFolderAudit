@@ -294,7 +294,8 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
 - **Context menu**: compact / extended tFolderAudit menu, Windows menu, "Scan with tFolderAudit" in Explorer.
 - **AI assistant (MCP)** (PRO): connect Claude Desktop, Claude Code, VS Code, Cursor and ask in plain words ("which folders take the
   most space?", "how much can be cleaned up?", "who can write to the Accounting folder?") – the assistant calls `tFolderAudit-cli --mcp`
-  (read-only by default), log `mcp-log.csv`. The page has **step-by-step instructions for Claude Desktop** (Settings › Developer › Edit
+  (read-only by default), log `mcp-log.csv`. The **Add to every AI assistant on this computer** button (and *Add / fix* · *Remove* per row: Claude Desktop, Claude Code,
+  Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) writes the right config file. The page also has **step-by-step instructions for Claude Desktop** (Settings › Developer › Edit
   Config; if the file already has content, add only `"mcpServers"` **inside** the outer `{ }` pair with a comma – do not paste a second
   `{ }` block), the snippet with your path (Copy button), the Claude Code command and **example questions**. Details and common errors:
   CLI guide, section *AI assistants*.

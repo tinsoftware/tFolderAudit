@@ -471,6 +471,22 @@ Let AI assistants (Claude Desktop / Claude Code, VS Code Copilot agent mode, Cur
 Protocol)** and answer with real data: "why is drive D full?", "who can write to the Accounting folder?", "how much can we clean up?",
 "are the SQL backups regular?". The assistant starts the program itself – nobody types commands.
 
+**Quickest – add automatically** (recommended): app › **Settings › AI assistant (MCP)** › *Add to every AI assistant on this computer*
+(or *Add / fix* per row), or the command line:
+
+```bat
+tFolderAudit-cli.exe --mcp-clients
+tFolderAudit-cli.exe --mcp-install all
+tFolderAudit-cli.exe --mcp-install claude-desktop --mcp-roots "D:\Data;\\fs01\share"
+tFolderAudit-cli.exe --mcp-uninstall cursor
+```
+
+Supported: `claude-desktop` (also the Microsoft Store edition – it reads the file in `%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude\`,
+not `%APPDATA%\Claude\`; tFolderAudit writes every copy it finds) · `claude-code` (via `claude mcp add --scope user`) · `cursor` ·
+`windsurf` · `antigravity` (`~/.gemini/config/mcp_config.json`) · `gemini-cli` · `vscode` (user-level `mcp.json`) · `cline` ·
+`codex` (`~/.codex/config.toml`) · `lmstudio`. Every write backs up `<file>.bak-tfa-<time>`, keeps all other entries and repairs files
+broken by a pasted second `{ }` block or by `mcpServers` pasted inside `"preferences"`. Then quit the assistant completely and reopen it.
+
 **On this computer (stdio) – step by step**
 
 Needs: tFolderAudit unpacked (e.g. `D:\tFolderAudit\`), a PRO license or the trial. Copy the snippet with your real path from the app

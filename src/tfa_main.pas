@@ -82,7 +82,8 @@ type
     // thẻ Cài đặt (cuối) – cột trái theo nhóm
     TsSet: TTabSheet;
     PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetMenu, PgSetAi, PgSetLink, PgSetLic: TPanel;
-    LblLink: array of TLabel;          // Cài đặt › Ứng dụng liên kết: trạng thái từng app
+    LblLink: array of TLabel;
+    LblMcpCli: array of TLabel;        // Cài đặt › Trợ lý AI: trạng thái từng trợ lý AI (Claude Desktop, Cursor…)          // Cài đặt › Ứng dụng liên kết: trạng thái từng app
     FMcpMemo: array[0..3] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
@@ -162,6 +163,8 @@ type
     procedure NetKitClick(Sender: TObject);
     procedure SetLinkClick(Sender: TObject);
     procedure DiskSchedule(Sender: TObject);
+    procedure McpCliClick(Sender: TObject);
+    procedure McpCliRefresh;
     procedure SourceSetItemClick(Sender: TObject);
     procedure RemoteClick(Sender: TObject);
     procedure RemoteItemClick(Sender: TObject);
@@ -408,7 +411,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link, tfa_mcpclients;
 
 const
   // ảnh trong cây
@@ -3516,6 +3519,18 @@ begin
     ShowPage(PgSetView);
 end;
 
+{ trợ lý AI chạy bản dòng lệnh cạnh exe (Windows: tFolderAudit-cli.exe · Linux: tfolderaudit-cli); không có thì chính exe này }
+function TfaCliExePath: string;
+begin
+  {$IFDEF WINDOWS}
+  Result := ExtractFilePath(ExpandFileName(ParamStr(0))) + 'tFolderAudit-cli.exe';
+  {$ELSE}
+  Result := ExtractFilePath(ExpandFileName(ParamStr(0))) + 'tfolderaudit-cli';
+  {$ENDIF}
+  if not FileExists(Result) then
+    Result := ExpandFileName(ParamStr(0));
+end;
+
 { thẻ Cài đặt: mỗi nhóm một trang tự cuộn (đổi là áp dụng ngay – cũng có ở menu Hiển thị) }
 procedure TMainForm.BuildSettingsTab;
 var
@@ -3641,14 +3656,7 @@ var
 
   function McpCliPath: string;
   begin
-    // trợ lý AI chạy bản dòng lệnh cạnh exe (Windows: tFolderAudit-cli.exe · Linux: tfolderaudit-cli); không có thì chính exe này
-    {$IFDEF WINDOWS}
-    Result := ExtractFilePath(ParamStr(0)) + 'tFolderAudit-cli.exe';
-    {$ELSE}
-    Result := ExtractFilePath(ParamStr(0)) + 'tfolderaudit-cli';
-    {$ENDIF}
-    if not FileExists(Result) then
-      Result := ParamStr(0);
+    Result := TfaCliExePath;
   end;
 
   function McpCliPathJson: string;
@@ -3769,7 +3777,32 @@ begin
   Sec(_('Kết nối trợ lý AI (PRO)'));
   Note(_('Cho Claude, VS Code Copilot, Cursor… gọi tFolderAudit để trả lời bằng số liệu thật: "ổ D đầy vì đâu?", "ai ghi được thư mục Kế toán?", "dọn được bao nhiêu?". Trợ lý AI tự chạy tFolderAudit-cli --mcp – không cần mở app.'), 58);
   Note(_('Mặc định chỉ đọc. Thêm "--mcp-roots", "D:\Data;\\fs01\share" vào args để giới hạn thư mục; "--mcp-allow-write" để bật cách ly file trùng / sửa đuôi (luôn 2 bước có mã xác nhận, hoàn tác được).'), 58);
-  Sec(_('Claude Desktop – từng bước'));
+  // ---- thêm nhanh: tự ghi đúng tệp cấu hình của từng trợ lý AI (tfa_mcpclients) ----
+  Sec(_('Thêm nhanh vào trợ lý AI trên máy này'));
+  Note(_('tFolderAudit tự ghi đúng tệp cấu hình (cả bản Claude Desktop cài từ Microsoft Store): sao lưu tệp cũ, giữ nguyên các mục khác, tự sửa tệp lỗi do dán thêm khối { } hoặc dán nhầm vào "preferences". Xong thì thoát hẳn trợ lý AI rồi mở lại.'), 58);
+  b := Btn(_('Thêm vào mọi trợ lý AI có trên máy'), 'plug', x0 + S(4), @McpCliClick, bkPrimary);
+  b.Tag := 9999;
+  Inc(cy, S(44));
+  SetLength(LblMcpCli, Length(MCP_CLIENTS));
+  for i := 0 to High(MCP_CLIENTS) do
+  begin
+    LblMcpCli[i] := TLabel.Create(Self);
+    LblMcpCli[i].Parent := box;
+    LblMcpCli[i].ShowAccelChar := False;
+    LblMcpCli[i].AutoSize := False;
+    LblMcpCli[i].Layout := tlCenter;
+    LblMcpCli[i].SetBounds(x0 + S(4), cy, cw - S(250), S(32));
+    b := Btn(_('Thêm / sửa'), 'plus', x0 + cw - S(240), @McpCliClick);
+    b.Height := S(30);
+    b.Tag := i * 10;
+    b := Btn(_('Gỡ'), 'trash-2', b.Left + b.Width + S(8), @McpCliClick);
+    b.Height := S(30);
+    b.Tag := i * 10 + 1;
+    Inc(cy, S(36));
+  end;
+  McpCliRefresh;
+  Inc(cy, S(8));
+  Sec(_('Hoặc tự sửa tay – Claude Desktop từng bước'));
   Note(_('1. Mở Claude Desktop › Settings › Developer › Edit Config (mở đúng tệp claude_desktop_config.json đang dùng – đừng tự tìm trong AppData).'), 40);
   Note(_('2. Tệp trống hoặc chỉ có {} → thay toàn bộ bằng đoạn dưới. Tệp ĐÃ có nội dung (VD "preferences": {…}) → KHÔNG dán thêm khối { } thứ hai ở cuối: chỉ chép phần "mcpServers": {…} vào BÊN TRONG cặp { } ngoài cùng, trước dấu } cuối tệp, và thêm dấu phẩy sau mục đứng trước.'), 58);
   Note(_('3. Lưu, thoát hẳn Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại. Settings › Developer thấy tfolderaudit · running là xong. Báo "Unexpected non-whitespace character after JSON" = tệp có hai khối { } → làm lại bước 2.'), 58);
@@ -3850,6 +3883,7 @@ begin
   for i := 0 to High(LblLink) do
     if LblLink[i] <> nil then
       LblLink[i].Caption := KitStatusText(KIT_APPS[i].Key);
+  McpCliRefresh;
   if IsShown(PgSetJobs) then
     JobsPane.Activated;
 end;
@@ -3933,6 +3967,89 @@ begin
     if not ProAllowed(pfMcp) then
       ProLockedDlg(pfMcp);
   end;
+end;
+
+procedure TMainForm.McpCliRefresh;
+var
+  i: Integer;
+  st: TMcpClientState;
+begin
+  for i := 0 to High(LblMcpCli) do
+    if LblMcpCli[i] <> nil then
+    begin
+      st := McpClientState(i);
+      if st.Broken then
+      begin
+        LblMcpCli[i].Caption := MCP_CLIENTS[i].Name + ' – ' + _('cấu hình lỗi / đặt sai chỗ – bấm Thêm / sửa');
+        LblMcpCli[i].Font.Color := ClrDanger;
+      end
+      else if st.Configured then
+      begin
+        LblMcpCli[i].Caption := MCP_CLIENTS[i].Name + ' – ' + _('đã thêm');
+        LblMcpCli[i].Font.Color := ClrOk;
+      end
+      else if st.Installed then
+      begin
+        LblMcpCli[i].Caption := MCP_CLIENTS[i].Name + ' – ' + _('có trên máy, chưa thêm');
+        LblMcpCli[i].Font.Color := ClrInk;
+      end
+      else
+      begin
+        LblMcpCli[i].Caption := MCP_CLIENTS[i].Name + ' – ' + _('không thấy trên máy');
+        LblMcpCli[i].Font.Color := ClrMuted;
+      end;
+    end;
+end;
+
+{ Tag = chỉ số trợ lý AI × 10 + thao tác (0 thêm / sửa · 1 gỡ); 9999 = thêm vào mọi trợ lý AI có trên máy }
+procedure TMainForm.McpCliClick(Sender: TObject);
+var
+  k, a, i: Integer;
+  msg, all: string;
+  ok, done: Boolean;
+begin
+  if not ProAllowed(pfMcp) then
+  begin
+    ProLockedDlg(pfMcp);
+    Exit;
+  end;
+  k := TComponent(Sender).Tag;
+  all := '';
+  done := False;
+  Screen.Cursor := crHourGlass;
+  try
+    if k = 9999 then
+    begin
+      for i := 0 to High(MCP_CLIENTS) do
+        if McpClientState(i).Installed then
+        begin
+          ok := McpClientInstall(i, TfaCliExePath, [], msg);
+          all := all + IfThen(ok, '✓ ', '✗ ') + MCP_CLIENTS[i].Name + LineEnding + IfThen(msg <> '', msg + LineEnding);
+          done := True;
+        end;
+      if not done then
+        all := _('Không thấy trợ lý AI nào trên máy này – cài Claude Desktop (claude.ai/download) hoặc chọn từng dòng ở dưới để tạo cấu hình.');
+    end
+    else
+    begin
+      a := k mod 10;
+      k := k div 10;
+      if (k < 0) or (k > High(MCP_CLIENTS)) then
+        Exit;
+      if a = 1 then
+        ok := McpClientUninstall(k, msg)
+      else
+        ok := McpClientInstall(k, TfaCliExePath, [], msg);
+      all := IfThen(ok, IfThen(a = 1, _('Đã gỡ khỏi '), _('Đã thêm vào ')), _('Lỗi – ')) + MCP_CLIENTS[k].Name + LineEnding + msg;
+      done := ok and (a = 0);
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  McpCliRefresh;
+  if done then
+    all := all + LineEnding + _('Bước cuối: thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại. Trong chat mới hỏi: "Dùng tfolderaudit quét D:\ – thư mục nào lớn nhất?"');
+  MessageDlg(AppName, all, mtInformation, [mbOK], 0);
 end;
 
 procedure TMainForm.SetMcpLogClick(Sender: TObject);

@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -598,6 +598,9 @@ begin
   Say(_('  --mcp-roots <ds>    chỉ cho phép các thư mục này, ngăn cách ";" (mặc định: mọi thư mục)'));
   Say(_('  --mcp-allow-write   bật công cụ ghi (cách ly file trùng, sửa đuôi, hoàn tác) – luôn 2 bước có mã xác nhận'));
   Say(_('  --mcp-config        in đoạn cấu hình mcpServers để dán vào trợ lý AI'));
+  Say(_('  --mcp-clients       liệt kê trợ lý AI trên máy (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio)'));
+  Say(_('  --mcp-install <tên|all> [--mcp-roots <ds>] [--mcp-allow-write]   tự thêm tfolderaudit vào cấu hình (sao lưu tệp cũ)'));
+  Say(_('  --mcp-uninstall <tên|all>  gỡ tfolderaudit khỏi cấu hình'));
   Say('');
   Say(_('Sức khoẻ ổ cứng (S.M.A.R.T., chỉ đọc – Windows cần quyền quản trị, Linux / NAS cần smartctl + root):'));
   Say(_('  --disk-health       đọc mọi ổ: trạng thái, tuổi thọ, nhiệt độ, dữ liệu đã ghi, kết luận (mã thoát 3 = có ổ cần chú ý)'));
@@ -1280,6 +1283,78 @@ begin
     Exit(1);
   if (Result = 0) and (nProb > 0) then
     Result := 3;
+end;
+
+function RunMcpClientsCli: Integer;
+var
+  v, msg, roots, exe: string;
+  i: Integer;
+  st: TMcpClientState;
+  remove, ok, any: Boolean;
+  extra: array of string;
+begin
+  Result := 0;
+  exe := FullPathUtf8(ParamStr(0));
+  if HasFlag('--mcp-clients') then
+  begin
+    for i := 0 to High(MCP_CLIENTS) do
+    begin
+      st := McpClientState(i);
+      Say(Format('%-16s %-20s %s', [MCP_CLIENTS[i].Key, MCP_CLIENTS[i].Name,
+        IfThen(st.Broken, _('cấu hình lỗi / đặt sai chỗ – chạy --mcp-install để sửa'), IfThen(st.Configured, _('đã thêm'),
+        IfThen(st.Installed, _('có trên máy – chưa thêm'), _('không thấy trên máy'))))]));
+      if st.Installed or st.Configured then
+        for v in st.Files do
+          Say('                 ' + v);
+    end;
+    Exit(0);
+  end;
+  remove := ArgValue('--mcp-uninstall', v);
+  if not remove then
+    ArgValue('--mcp-install', v);
+  extra := nil;
+  if ArgValue('--mcp-roots', roots) and (roots <> '') then
+  begin
+    SetLength(extra, 2);
+    extra[0] := '--mcp-roots';
+    extra[1] := roots;
+  end;
+  if HasFlag('--mcp-allow-write') then
+  begin
+    SetLength(extra, Length(extra) + 1);
+    extra[High(extra)] := '--mcp-allow-write';
+  end;
+  any := False;
+  for i := 0 to High(MCP_CLIENTS) do
+  begin
+    if SameText(v, 'all') then
+    begin
+      st := McpClientState(i);
+      if not (st.Installed or (remove and st.Configured)) then
+        Continue;
+    end
+    else if not SameText(v, MCP_CLIENTS[i].Key) then
+      Continue;
+    any := True;
+    if remove then
+      ok := McpClientUninstall(i, msg)
+    else
+      ok := McpClientInstall(i, exe, extra, msg);
+    Say(MCP_CLIENTS[i].Name + ': ' + IfThen(ok, IfThen(remove, _('đã gỡ'), _('đã thêm')), _('lỗi')));
+    if msg <> '' then
+      Say('  ' + StringReplace(msg, LineEnding, LineEnding + '  ', [rfReplaceAll]));
+    if not ok then
+      Result := 1;
+  end;
+  if not any then
+  begin
+    Say(_('Lỗi: cần tên trợ lý AI hoặc all – xem --mcp-clients'));
+    Exit(2);
+  end;
+  if not remove then
+    Say(_('Thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại để nhận máy chủ MCP.'));
+  if not ProAllowed(pfMcp) then
+    Say(ProLockedMsg(pfMcp));
 end;
 
 function RunCompare: Integer;
@@ -2448,6 +2523,11 @@ begin
       Exit(0);
     end;
     // máy chủ MCP cho trợ lý AI (PRO): stdout chỉ chứa JSON-RPC – không in gì khác
+    // tự thêm / gỡ tfolderaudit vào cấu hình các trợ lý AI (Claude Desktop, Claude Code, Cursor, Antigravity…)
+    if HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) then
+    begin
+      Exit(RunMcpClientsCli);
+    end;
     if HasFlag('--mcp-config') and not HasFlag('--help') then
     begin
       v := FullPathUtf8(ParamStr(0));

@@ -463,6 +463,22 @@ Cho trợ lý AI (Claude Desktop / Claude Code, VS Code Copilot – chế độ 
 Protocol)** để trả lời bằng số liệu thật: "ổ D đầy vì đâu?", "ai ghi được thư mục Kế toán?", "dọn được bao nhiêu?", "bản sao lưu
 SQL có đều không?". Trợ lý AI tự chạy chương trình – người dùng không gõ lệnh.
 
+**Cách nhanh nhất – tự thêm** (khuyên dùng): app › **Cài đặt › Trợ lý AI (MCP)** › *Thêm vào mọi trợ lý AI có trên máy* (hoặc
+*Thêm / sửa* từng dòng), hoặc dòng lệnh:
+
+```bat
+tFolderAudit-cli.exe --mcp-clients
+tFolderAudit-cli.exe --mcp-install all
+tFolderAudit-cli.exe --mcp-install claude-desktop --mcp-roots "D:\Data;\\fs01\share"
+tFolderAudit-cli.exe --mcp-uninstall cursor
+```
+
+Hỗ trợ: `claude-desktop` (cả bản Microsoft Store – app đọc tệp trong `%LOCALAPPDATA%\Packages\Claude_…\LocalCache\Roaming\Claude\`,
+không phải `%APPDATA%\Claude\`; tFolderAudit ghi vào mọi bản tìm thấy) · `claude-code` (qua `claude mcp add --scope user`) · `cursor` ·
+`windsurf` · `antigravity` (`~/.gemini/config/mcp_config.json`) · `gemini-cli` · `vscode` (`mcp.json` cấp người dùng) · `cline` ·
+`codex` (`~/.codex/config.toml`) · `lmstudio`. Mỗi lần ghi: sao lưu `<tệp>.bak-tfa-<thời gian>`, giữ nguyên mọi mục khác, tự sửa tệp
+lỗi do dán thêm khối `{ }` hoặc dán `mcpServers` nhầm vào trong `"preferences"`. Xong: thoát hẳn trợ lý AI rồi mở lại.
+
 **Trên máy (stdio) – từng bước**
 
 Cần: tFolderAudit đã giải nén (VD `D:\tFolderAudit\`), bản quyền PRO hoặc đang dùng thử. Lấy đoạn cấu hình đúng đường dẫn máy bạn ở

@@ -289,7 +289,8 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
 - **Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer.
 - **Trợ lý AI (MCP)** (PRO): kết nối Claude Desktop, Claude Code, VS Code, Cursor để hỏi bằng lời ("thư mục nào chiếm nhiều nhất?",
   "dọn được bao nhiêu?", "ai ghi được thư mục Kế toán?") – trợ lý AI tự gọi `tFolderAudit-cli --mcp` (mặc định chỉ đọc), nhật ký
-  `mcp-log.csv`. Trang này có **từng bước cho Claude Desktop** (Settings › Developer › Edit Config; tệp đã có nội dung thì chỉ thêm
+  `mcp-log.csv`. Nút **Thêm vào mọi trợ lý AI có trên máy** (và *Thêm / sửa* · *Gỡ* từng dòng: Claude Desktop, Claude Code, Cursor,
+  Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) tự ghi đúng tệp cấu hình. Trang này cũng có **từng bước cho Claude Desktop** (Settings › Developer › Edit Config; tệp đã có nội dung thì chỉ thêm
   `"mcpServers"` vào **bên trong** cặp `{ }` ngoài cùng, có dấu phẩy – không dán khối `{ }` thứ hai), đoạn cấu hình đúng đường dẫn máy
   bạn (nút Sao chép), lệnh Claude Code và **câu hỏi mẫu**. Chi tiết, lỗi thường gặp: Hướng dẫn dòng lệnh, mục *Trợ lý AI*.
 - **Ứng dụng liên kết**: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút **Mở**, **Cài / cài lại…** (tải bản mới

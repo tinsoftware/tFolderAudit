@@ -123,6 +123,13 @@
   Tên tham số GUI **không** được trùng cờ của `IsCliMode` (VD `--sources` là chế độ dòng lệnh). Đổi các tham số này thì sửa cả `tnk_tfa` bên tNetKit.
 - **Báo cáo sạch = PRO** (`pfCleanReport`, quy tắc chung tKit – tGKIT mục 11): mọi bộ ghi dùng `ProClean(…Clean)` (tfa_html, tfa_pdf,
   tfa_permhtml, tfa_permxlsx, WriteTableHtml); ô Báo cáo sạch (hồ sơ báo cáo, thẻ Phân quyền) có ` · PRO`; `--clean` chưa Pro thì báo & bỏ qua.
+- **Tự thêm MCP vào trợ lý AI** – `tfa_mcpclients` (không LCL): `MCP_CLIENTS` (claude-desktop, claude-code, cursor, windsurf, antigravity,
+  gemini-cli, vscode, cline, codex, lmstudio) – `Locate` tìm mọi tệp cấu hình (Claude Desktop MSIX: `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\
+  Roaming\Claude\` + `%APPDATA%\Claude\` + `%LOCALAPPDATA%\Claude-Data\*`), ghi `mcpServers.tfolderaudit` (VS Code `servers` + type stdio, Codex
+  TOML `[mcp_servers.tfolderaudit]`, Claude Code qua `claude mcp add --scope user`, không có lệnh thì `~/.claude.json`); sao lưu `.bak-tfa-…`,
+  gộp nhiều khối `{ }` (`McpRepairJson` – fpjson chỉ đọc khối đầu, bỏ phần sau!), bỏ `preferences.mcpServers` đặt nhầm, tự ghi JSON (số thực
+  giữ dạng thập phân). Giao diện: Cài đặt › Trợ lý AI › Thêm nhanh (`McpCliClick`, `McpCliRefresh`); dòng lệnh `--mcp-clients`,
+  `--mcp-install <tên|all>`, `--mcp-uninstall`; CI thử với HOME giả.
 - **Sức khoẻ ổ cứng (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; sau này tNetKit dùng lại – chép nguyên văn): Windows
   `\\.\PhysicalDriveN` (IOCTL_STORAGE_QUERY_PROPERTY tên / serial / bus / SSD-HDD; SATA `SMART_RCV_DRIVE_DATA` → dự phòng
   `IOCTL_ATA_PASS_THROUGH`; USB lệnh SAT qua `IOCTL_SCSI_PASS_THROUGH` ATA16/12; NVMe log 02h qua StorageDeviceProtocolSpecificProperty;

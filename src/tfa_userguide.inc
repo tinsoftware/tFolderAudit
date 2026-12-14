@@ -224,15 +224,16 @@ const
     'url\curl.exe</code> đi kèm gói portable).</li><li><b>Email &amp; cảnh báo</b> · <b>Lịch &amp; tác vụ</b> · <b>Người nhận báo cáo</b> (PRO) – xem bên dưới.</li><li><b>Menu chu' +
     'ột phải</b>: menu tFolderAudit gọn / mở rộng, menu Windows, thêm &quot;Quét bằng tFolderAudit&quot; vào Explorer.</li><li><b>Trợ lý AI (MCP)</b> (PRO): kết nối Claude Desktop, Cl' +
     'aude Code, VS Code, Cursor để hỏi bằng lời (&quot;thư mục nào chiếm nhiều nhất?&quot;, &quot;dọn được bao nhiêu?&quot;, &quot;ai ghi được thư mục Kế toán?&quot;) ' +
-    '– trợ lý AI tự gọi <code class="s">tFolderAudit-cli --mcp</code> (mặc định chỉ đọc), nhật ký <code class="s">mcp-log.csv</code>. Trang này có <b>từng bước cho Claude Deskt' +
-    'op</b> (Settings › Developer › Edit Config; tệp đã có nội dung thì chỉ thêm <code class="s">&quot;mcpServers&quot;</code> vào <b>bên trong</b> cặp <code class="s">{ }</code> ngoài ' +
-    'cùng, có dấu phẩy – không dán khối <code class="s">{ }</code> thứ hai), đoạn cấu hình đúng đường dẫn máy bạn (nút Sao chép), lệnh Claude Code và <b>câu hỏi mẫu' +
-    '</b>. Chi tiết, lỗi thường gặp: Hướng dẫn dòng lệnh, mục <i>Trợ lý AI</i>.</li><li><b>Ứng dụng liên kết</b>: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đư' +
-    'ờng dẫn) – nút <b>Mở</b>, <b>Cài / cài lại…</b> (tải bản mới nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải nén vào <code class="s">%LOCALAPPDATA%\tinso' +
-    'ftware\&lt;app&gt;</code> – không cần quyền quản trị), <b>Chọn đường dẫn…</b> (app để ở chỗ khác), <b>Giới thiệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ ' +
-    'trong mạng bằng tNetKit…</i> mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; cập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua b' +
-    'ản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản <code class="s">.tar.gz</code> tự thay file ở nền; bản <code class="s">.deb</co' +
-    'de> hỏi mật khẩu quản trị rồi cài bằng apt.</li></ul>' + #10 +
+    '– trợ lý AI tự gọi <code class="s">tFolderAudit-cli --mcp</code> (mặc định chỉ đọc), nhật ký <code class="s">mcp-log.csv</code>. Nút <b>Thêm vào mọi trợ lý AI có trên m' +
+    'áy</b> (và <i>Thêm / sửa</i> · <i>Gỡ</i> từng dòng: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) tự ghi đúng tệp cấu hì' +
+    'nh. Trang này cũng có <b>từng bước cho Claude Desktop</b> (Settings › Developer › Edit Config; tệp đã có nội dung thì chỉ thêm <code class="s">&quot;mcpServers&quot;</code> vào' +
+    ' <b>bên trong</b> cặp <code class="s">{ }</code> ngoài cùng, có dấu phẩy – không dán khối <code class="s">{ }</code> thứ hai), đoạn cấu hình đúng đường dẫn máy bạn (' +
+    'nút Sao chép), lệnh Claude Code và <b>câu hỏi mẫu</b>. Chi tiết, lỗi thường gặp: Hướng dẫn dòng lệnh, mục <i>Trợ lý AI</i>.</li><li><b>Ứng dụng liên kết</b>: tNe' +
+    'tKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút <b>Mở</b>, <b>Cài / cài lại…</b> (tải bản mới nhất từ trang phát hành chính thức, kiểm tra SHA-2' +
+    '56, giải nén vào <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code> – không cần quyền quản trị), <b>Chọn đường dẫn…</b> (app để ở chỗ khác), <b>Giới thi' +
+    'ệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng bằng tNetKit…</i> mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; c' +
+    'ập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản <code class="s">.tar.gz</cod' +
+    'e> tự thay file ở nền; bản <code class="s">.deb</code> hỏi mật khẩu quản trị rồi cài bằng apt.</li></ul>' + #10 +
     '<h3 id="mail">Email &amp; cảnh báo</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; cảnh báo" onerror="this.parentNode.remove()"><figcaption>Email &amp; cảnh báo</figcaption></figure>' + #10 +
     '<ul><li>Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc <b>Microsoft 365 – gửi qua Microsoft Graph</b> (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở ' +
@@ -481,9 +482,11 @@ const
     'LI	**Email & cảnh báo** · **Lịch & tác vụ** · **Người nhận báo cáo** (PRO) – xem bên dưới.' + #10 +
     'LI	**Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer.' + #10 +
     'LI	**Trợ lý AI (MCP)** (PRO): kết nối Claude Desktop, Claude Code, VS Code, Cursor để hỏi bằng lời ("thư mục nào chiếm nhiều nhất?", "dọn được bao nhiêu?", "ai ghi đ' +
-    'ược thư mục Kế toán?") – trợ lý AI tự gọi `tFolderAudit-cli --mcp` (mặc định chỉ đọc), nhật ký `mcp-log.csv`. Trang này có **từng bước cho Claude Desktop** (Setti' +
-    'ngs › Developer › Edit Config; tệp đã có nội dung thì chỉ thêm `"mcpServers"` vào **bên trong** cặp `{ }` ngoài cùng, có dấu phẩy – không dán khối `{ }` thứ hai), đo' +
-    'ạn cấu hình đúng đường dẫn máy bạn (nút Sao chép), lệnh Claude Code và **câu hỏi mẫu**. Chi tiết, lỗi thường gặp: Hướng dẫn dòng lệnh, mục *Trợ lý AI*.' + #10 +
+    'ược thư mục Kế toán?") – trợ lý AI tự gọi `tFolderAudit-cli --mcp` (mặc định chỉ đọc), nhật ký `mcp-log.csv`. Nút **Thêm vào mọi trợ lý AI có trên máy** (và ' +
+    '*Thêm / sửa* · *Gỡ* từng dòng: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) tự ghi đúng tệp cấu hình. Trang này cũng c' +
+    'ó **từng bước cho Claude Desktop** (Settings › Developer › Edit Config; tệp đã có nội dung thì chỉ thêm `"mcpServers"` vào **bên trong** cặp `{ }` ngoài cùng, có dấu ph' +
+    'ẩy – không dán khối `{ }` thứ hai), đoạn cấu hình đúng đường dẫn máy bạn (nút Sao chép), lệnh Claude Code và **câu hỏi mẫu**. Chi tiết, lỗi thường gặp: H' +
+    'ướng dẫn dòng lệnh, mục *Trợ lý AI*.' + #10 +
     'LI	**Ứng dụng liên kết**: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút **Mở**, **Cài / cài lại…** (tải bản mới nhất từ trang phát hành c' +
     'hính thức, kiểm tra SHA-256, giải nén vào `%LOCALAPPDATA%\tinsoftware\<app>` – không cần quyền quản trị), **Chọn đường dẫn…** (app để ở chỗ khác), **Giới thiệ' +
     'u**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.' + #10 +
@@ -754,13 +757,15 @@ const
     'Schedules &amp; tasks</b> · <b>Report recipients</b> (PRO) – see below.</li><li><b>Context menu</b>: compact / extended tFolderAudit menu, Windows menu, &quot;Scan with tFolderAudit&quot; in Explor' +
     'er.</li><li><b>AI assistant (MCP)</b> (PRO): connect Claude Desktop, Claude Code, VS Code, Cursor and ask in plain words (&quot;which folders take the most space?&quot;, &quot;how much can be cleaned ' +
     'up?&quot;, &quot;who can write to the Accounting folder?&quot;) – the assistant calls <code class="s">tFolderAudit-cli --mcp</code> (read-only by default), log <code class="s">mcp-log.csv</code>. Th' +
-    'e page has <b>step-by-step instructions for Claude Desktop</b> (Settings › Developer › Edit Config; if the file already has content, add only <code class="s">&quot;mcpServers&quot;</code> <b>insid' +
-    'e</b> the outer <code class="s">{ }</code> pair with a comma – do not paste a second <code class="s">{ }</code> block), the snippet with your path (Copy button), the Claude Code command and <b>examp' +
-    'le questions</b>. Details and common errors: CLI guide, section <i>AI assistants</i>.</li><li><b>Linked apps</b>: whether tNetKit and tVideoAuto are on this machine (version, path) – buttons <b>Open' +
-    '</b>, <b>Install / reinstall…</b> (downloads the latest version from the official release page, SHA-256 checked, extracted to <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code> – no adm' +
-    'in rights), <b>Choose path…</b> (app kept elsewhere), <b>About</b>. Drives tab › <i>Find network shared folders with tNetKit…</i> opens tNetKit to pick shares and send them back to tFolderAudit ' +
-    'for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on Windows and Linux: the <code class="s">.tar' +
-    '.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition asks for the administrator password and installs with apt.</li></ul>' + #10 +
+    'e <b>Add to every AI assistant on this computer</b> button (and <i>Add / fix</i> · <i>Remove</i> per row: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex' +
+    ', LM Studio) writes the right config file. The page also has <b>step-by-step instructions for Claude Desktop</b> (Settings › Developer › Edit Config; if the file already has content, add only <cod' +
+    'e class="s">&quot;mcpServers&quot;</code> <b>inside</b> the outer <code class="s">{ }</code> pair with a comma – do not paste a second <code class="s">{ }</code> block), the snippet with your path (' +
+    'Copy button), the Claude Code command and <b>example questions</b>. Details and common errors: CLI guide, section <i>AI assistants</i>.</li><li><b>Linked apps</b>: whether tNetKit and tVideoAuto are o' +
+    'n this machine (version, path) – buttons <b>Open</b>, <b>Install / reinstall…</b> (downloads the latest version from the official release page, SHA-256 checked, extracted to <code class="s">%LOCAL' +
+    'APPDATA%\tinsoftware\&lt;app&gt;</code> – no admin rights), <b>Choose path…</b> (app kept elsewhere), <b>About</b>. Drives tab › <i>Find network shared folders with tNetKit…</i> opens tNetKit ' +
+    'to pick shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates w' +
+    'ork on Windows and Linux: the <code class="s">.tar.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition asks for the administrator password and installs with' +
+    ' apt.</li></ul>' + #10 +
     '<h3 id="mail">Email &amp; alerts</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; alerts" onerror="this.parentNode.remove()"><figcaption>Email &amp; alerts</figcaption></figure>' + #10 +
     '<ul><li>Mail server: pick a preset (Gmail, Microsoft 365, …) or <b>Microsoft 365 – send via Microsoft Graph</b> (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, e' +
@@ -996,9 +1001,10 @@ const
     'LI	**Email & alerts** · **Schedules & tasks** · **Report recipients** (PRO) – see below.' + #10 +
     'LI	**Context menu**: compact / extended tFolderAudit menu, Windows menu, "Scan with tFolderAudit" in Explorer.' + #10 +
     'LI	**AI assistant (MCP)** (PRO): connect Claude Desktop, Claude Code, VS Code, Cursor and ask in plain words ("which folders take the most space?", "how much can be cleaned up?", "who can write to the' +
-    ' Accounting folder?") – the assistant calls `tFolderAudit-cli --mcp` (read-only by default), log `mcp-log.csv`. The page has **step-by-step instructions for Claude Desktop** (Settings › Developer ' +
-    '› Edit Config; if the file already has content, add only `"mcpServers"` **inside** the outer `{ }` pair with a comma – do not paste a second `{ }` block), the snippet with your path (Copy button),' +
-    ' the Claude Code command and **example questions**. Details and common errors: CLI guide, section *AI assistants*.' + #10 +
+    ' Accounting folder?") – the assistant calls `tFolderAudit-cli --mcp` (read-only by default), log `mcp-log.csv`. The **Add to every AI assistant on this computer** button (and *Add / fix* · *Remove*' +
+    ' per row: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) writes the right config file. The page also has **step-by-step instructions for Clau' +
+    'de Desktop** (Settings › Developer › Edit Config; if the file already has content, add only `"mcpServers"` **inside** the outer `{ }` pair with a comma – do not paste a second `{ }` block), the ' +
+    'snippet with your path (Copy button), the Claude Code command and **example questions**. Details and common errors: CLI guide, section *AI assistants*.' + #10 +
     'LI	**Linked apps**: whether tNetKit and tVideoAuto are on this machine (version, path) – buttons **Open**, **Install / reinstall…** (downloads the latest version from the official release page, SH' +
     'A-256 checked, extracted to `%LOCALAPPDATA%\tinsoftware\<app>` – no admin rights), **Choose path…** (app kept elsewhere), **About**. Drives tab › *Find network shared folders with tNetKit…* op' +
     'ens tNetKit to pick shares and send them back to tFolderAudit for scanning.' + #10 +

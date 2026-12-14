@@ -950,6 +950,15 @@ jobs:
           TFA_CONFIG=$T/dh ./bin/tfacli --disk-health --json > $T/dh.json || true
           python3 -c "import json,sys; d=json.load(open(sys.argv[1]))['disks']; assert len(d)==3 and d[0]['life_left_pct']==58 and d[0]['tbw_tb']==200 and d[1]['host_writes_bytes']==38211072000000 and d[2]['status']=='bad', d" $T/dh.json || { echo '--disk-health --json sai'; exit 1; }
           unset TKIT_SMARTCTL_JSON
+          # tự thêm tfolderaudit vào cấu hình trợ lý AI (HOME giả): sửa tệp có hai khối { } + mcpServers đặt nhầm trong preferences
+          H=$T/mcphome; mkdir -p $H/.config/Claude $H/.cursor $H/.codex
+          printf '{"preferences":{"z":1.25,"mcpServers":{"tfolderaudit":{}}}}\n{"mcpServers":{"x":{"command":"y"}}}\n' > $H/.config/Claude/claude_desktop_config.json
+          printf 'model = "m"\n' > $H/.codex/config.toml
+          HOME=$H XDG_CONFIG_HOME= PATH=/usr/bin:/bin ./bin/tfacli --mcp-install all > $T/mi.txt || { echo '--mcp-install lỗi'; cat $T/mi.txt; exit 1; }
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['mcpServers']['tfolderaudit']['args']==['--mcp'] and 'x' in d['mcpServers'] and 'mcpServers' not in d['preferences'] and d['preferences']['z']==1.25, d" $H/.config/Claude/claude_desktop_config.json || { echo '--mcp-install Claude Desktop sai'; exit 1; }
+          python3 -c "import json,sys; assert 'tfolderaudit' in json.load(open(sys.argv[1]))['mcpServers']" $H/.cursor/mcp.json && grep -q '^\[mcp_servers.tfolderaudit\]' $H/.codex/config.toml || { echo '--mcp-install Cursor / Codex sai'; exit 1; }
+          HOME=$H XDG_CONFIG_HOME= PATH=/usr/bin:/bin TFA_LANG=vi ./bin/tfacli --mcp-clients | grep -q '^claude-desktop .*đã thêm' || { echo '--mcp-clients sai'; exit 1; }
+          HOME=$H XDG_CONFIG_HOME= PATH=/usr/bin:/bin ./bin/tfacli --mcp-uninstall cursor > /dev/null && ! grep -q tfolderaudit $H/.cursor/mcp.json || { echo '--mcp-uninstall sai'; exit 1; }
           # Trợ lý AI – máy chủ MCP (PRO – dùng thử): stdio chỉ đọc, stdio có công cụ ghi (2 bước, hoàn tác), HTTP /mcp + token
           Q=$T/mcp; mkdir -p "$Q/Kế toán/2025" $Q/A $Q/B $T/mcph
           printf '\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x10\0\0\0\x08\x08\x02\0\0\0' > $Q/anh-doi.dat
