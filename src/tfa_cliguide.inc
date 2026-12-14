@@ -160,6 +160,19 @@ const
     '<code class="s">--mail [always|alert]</code> cảnh báo (ổ nguy hiểm = KHẨN, cần chú ý, lỗi mới phát sinh, đã ghi ≥ 90 % mức bảo hành hoặc dự báo chạm trong 90 ngày). ' +
     'Mức ghi bảo hành tự nhập: <code class="s">disk-health.ini</code>, mục <code class="s">[tbw]</code>, <code class="s">serial=TB</code>. Chạy định kỳ: <b>Lịch &amp; tác vụ › Lị' +
     'ch mới › Sức khoẻ ổ cứng</b>.</p>' + #10 +
+    '<h3>Thùng rác</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --recycle-bin' + #10 +
+    'tFolderAudit-cli.exe --recycle-bin --all-users --json' + #10 +
+    'tFolderAudit-cli.exe --empty-recycle-bin --older-than 30' + #10 +
+    'tFolderAudit-cli.exe --empty-recycle-bin --older-than 30 --all-users --yes --mail alert' + #10 +
+    'tFolderAudit-cli.exe --recycle-bin --path &quot;\\fs01\Data&quot; --alerts --max-gb 50 --max-pct 10</code></pre>' + #10 +
+    '<p><code class="s">--recycle-bin</code> in dung lượng, số mục, mục cũ nhất của Thùng rác từng ổ (<code class="s">--json</code> cho script). <code class="s">--empty-recycle-bin</cod' +
+    'e> <b>xoá vĩnh viễn</b> – thiếu <code class="s">--yes</code> chỉ chạy thử (in sẽ xoá bao nhiêu); <code class="s">--drive D:</code> chỉ một ổ. PRO: <code class="s">--all-users</' +
+    'code> (mọi tài khoản – chạy bằng quyền quản trị), <code class="s">--others</code> (liệt kê tên mục của người khác), <code class="s">--path</code> (máy chủ <code class="' +
+    's">\\srv\share</code> → Thùng rác cục bộ của máy chủ qua <code class="s">\\srv\X$</code>; NAS <code class="s">#recycle</code> / <code class="s">@Recycle</code> / <code class="s">.recycle<' +
+    '/code>), <code class="s">--older-than &lt;ngày&gt;</code>, <code class="s">--alerts</code> (mã thoát 3 khi Thùng rác một ổ ≥ <code class="s">--max-gb</code> hoặc ≥ <code class="s">--max' +
+    '-pct</code> % dung lượng ổ), <code class="s">--mail</code>. Mọi lần làm trống ghi <code class="s">recycle-log.csv</code>. Chạy định kỳ: <b>Lịch &amp; tác vụ › Làm trống Th' +
+    'ùng rác</b>.</p>' + #10 +
     '<h2 id="m6">6. Ma trận phân quyền (chỉ đọc)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx' + #10 +
     'tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --perm-profile &quot;Kiểm tra quý&quot; --html &quot;D:\BaoCao\quyen_{date}.html&quot;</code></pre>' + #10 +
@@ -385,10 +398,11 @@ const
     '/code>…), chia trang</td></tr><tr><td><code class="s">files_by_type</code></td><td>theo nhóm loại file; <code class="s">real_type</code> = nhận diện loại thật (đổi đuôi, giả dạng' +
     ', không khớp)</td></tr><tr><td><code class="s">duplicates</code></td><td>trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ)</td></tr><tr><td><code c' +
     'lass="s">permissions</code> · <code class="s">permission_risks</code></td><td>ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ &amp; rủi ro kèm khuyến nghị</td></tr><tr><td><code cla' +
-    'ss="s">security_scan</code></td><td>dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…</td></tr><tr><td><code class="s">disk_health</code></td><td>sức khoẻ ổ cứng ' +
-    '(S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng &amp; dự báo</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend</code></td' +
-    '><td>so với lần quét trước · tốc độ tăng, dự báo đầy ổ</td></tr><tr><td><code class="s">export_report</code></td><td>xuất báo cáo HTML / PDF / CSV chuẩn (thư mục <code ' +
-    'class="s">mcp-reports</code> trong thư mục cấu hình)</td></tr></table>' + #10 +
+    'ss="s">security_scan</code></td><td>dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…</td></tr><tr><td><code class="s">recycle_bin</code> · <code class="s">empty_recycle' +
+    '_bin</code></td><td>Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác)</td></tr><tr><td><code class="s">disk_health</code></td><td>sức khoẻ ' +
+    'ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng &amp; dự báo</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend' +
+    '</code></td><td>so với lần quét trước · tốc độ tăng, dự báo đầy ổ</td></tr><tr><td><code class="s">export_report</code></td><td>xuất báo cáo HTML / PDF / CSV chuẩn (thư m' +
+    'ục <code class="s">mcp-reports</code> trong thư mục cấu hình)</td></tr></table>' + #10 +
     '<p>Kèm <b>tài nguyên</b> (<code class="s">tfa://session</code>, hướng dẫn dòng lệnh, cú pháp tìm) và <b>mẫu lệnh</b>: <code class="s">storage_audit</code>, <code class="s">permissio' +
     'n_review</code>, <code class="s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
     '<p><b>Công cụ ghi</b> (chỉ khi <code class="s">--mcp-allow-write</code> / tích ở trang Cài đặt của máy chủ): <code class="s">quarantine_duplicates</code> (dời bản thừa vào thư' +
@@ -576,6 +590,17 @@ const
     'được ổ nào. PRO: `--html` / `--csv` báo cáo, xu hướng & dự báo (lịch sử ở `<thư mục cấu hình>/disk-health/`), `--alerts` / `--mail [always|alert]` cảnh báo (ổ nguy hi' +
     'ểm = KHẨN, cần chú ý, lỗi mới phát sinh, đã ghi ≥ 90 % mức bảo hành hoặc dự báo chạm trong 90 ngày). Mức ghi bảo hành tự nhập: `disk-health.ini`, mục `[tbw]`, ' +
     '`serial=TB`. Chạy định kỳ: **Lịch & tác vụ › Lịch mới › Sức khoẻ ổ cứng**.' + #10 +
+    'H3		Thùng rác' + #10 +
+    'C	tFolderAudit-cli.exe --recycle-bin' + #10 +
+    'C	tFolderAudit-cli.exe --recycle-bin --all-users --json' + #10 +
+    'C	tFolderAudit-cli.exe --empty-recycle-bin --older-than 30' + #10 +
+    'C	tFolderAudit-cli.exe --empty-recycle-bin --older-than 30 --all-users --yes --mail alert' + #10 +
+    'C	tFolderAudit-cli.exe --recycle-bin --path "\\fs01\Data" --alerts --max-gb 50 --max-pct 10' + #10 +
+    '/C' + #10 +
+    'P	`--recycle-bin` in dung lượng, số mục, mục cũ nhất của Thùng rác từng ổ (`--json` cho script). `--empty-recycle-bin` **xoá vĩnh viễn** – thiếu `--yes` chỉ chạy thử ' +
+    '(in sẽ xoá bao nhiêu); `--drive D:` chỉ một ổ. PRO: `--all-users` (mọi tài khoản – chạy bằng quyền quản trị), `--others` (liệt kê tên mục của người khác), `--pat' +
+    'h` (máy chủ `\\srv\share` → Thùng rác cục bộ của máy chủ qua `\\srv\X$`; NAS `#recycle` / `@Recycle` / `.recycle`), `--older-than <ngày>`, `--alerts` (mã thoát 3 khi Thùng rác m' +
+    'ột ổ ≥ `--max-gb` hoặc ≥ `--max-pct` % dung lượng ổ), `--mail`. Mọi lần làm trống ghi `recycle-log.csv`. Chạy định kỳ: **Lịch & tác vụ › Làm trống Thùng rác**.' + #10 +
     'H2	m6	6. Ma trận phân quyền (chỉ đọc)' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Kiểm tra quý" --html "D:\BaoCao\quyen_{date}.html"' + #10 +
@@ -815,6 +840,7 @@ const
     'TR	`duplicates`	trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ)' + #10 +
     'TR	`permissions` · `permission_risks`	ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị' + #10 +
     'TR	`security_scan`	dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…' + #10 +
+    'TR	`recycle_bin` · `empty_recycle_bin`	Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác)' + #10 +
     'TR	`disk_health`	sức khoẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng & dự báo' + #10 +
     'TR	`compare_previous` · `growth_trend`	so với lần quét trước · tốc độ tăng, dự báo đầy ổ' + #10 +
     'TR	`export_report`	xuất báo cáo HTML / PDF / CSV chuẩn (thư mục `mcp-reports` trong thư mục cấu hình)' + #10 +
@@ -1023,6 +1049,18 @@ const
     'mp; forecast (history in <code class="s">&lt;config folder&gt;/disk-health/</code>), <code class="s">--alerts</code> / <code class="s">--mail [always|alert]</code> alerts (danger = URGENT, needs atten' +
     'tion, new errors, ≥ 90 % of the warranty limit written or forecast within 90 days). Your own warranty limit: <code class="s">disk-health.ini</code>, section <code class="s">[tbw]</code>, <code class' +
     '="s">serial=TB</code>. Scheduled: <b>Schedules › New › Disk health</b>.</p>' + #10 +
+    '<h3>Recycle Bin</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --recycle-bin' + #10 +
+    'tFolderAudit-cli.exe --recycle-bin --all-users --json' + #10 +
+    'tFolderAudit-cli.exe --empty-recycle-bin --older-than 30' + #10 +
+    'tFolderAudit-cli.exe --empty-recycle-bin --older-than 30 --all-users --yes --mail alert' + #10 +
+    'tFolderAudit-cli.exe --recycle-bin --path &quot;\\fs01\Data&quot; --alerts --max-gb 50 --max-pct 10</code></pre>' + #10 +
+    '<p><code class="s">--recycle-bin</code> prints size, item count and oldest item of each drive&#x27;s Recycle Bin (<code class="s">--json</code> for scripts). <code class="s">--empty-recycle-bin</code>' +
+    ' <b>deletes permanently</b> – without <code class="s">--yes</code> it is only a dry run (prints what would be deleted); <code class="s">--drive D:</code> for one drive only. PRO: <code class="s">--a' +
+    'll-users</code> (every account – run as administrator), <code class="s">--others</code> (list other users&#x27; item names), <code class="s">--path</code> (server <code class="s">\\srv\share</code> ' +
+    '→ the server&#x27;s local Recycle Bin via <code class="s">\\srv\X$</code>; NAS <code class="s">#recycle</code> / <code class="s">@Recycle</code> / <code class="s">.recycle</code>), <code class="s">-' +
+    '-older-than &lt;days&gt;</code>, <code class="s">--alerts</code> (exit code 3 when a drive&#x27;s Recycle Bin is ≥ <code class="s">--max-gb</code> or ≥ <code class="s">--max-pct</code> % of the dr' +
+    'ive), <code class="s">--mail</code>. Every emptying is logged in <code class="s">recycle-log.csv</code>. Scheduled: <b>Schedules › Empty Recycle Bin</b>.</p>' + #10 +
     '<h2 id="m6">6. Permission matrix (read-only)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx' + #10 +
     'tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --perm-profile &quot;Quarterly review&quot; --html &quot;D:\Reports\permissions_{date}.html&quot;</code></pre>' + #10 +
@@ -1239,10 +1277,11 @@ const
     's="s">find_files</code></td><td>criteria like <code class="s">--find</code> (<code class="s">type=video; size&gt;=1GB; age&gt;=365</code>…), paged</td></tr><tr><td><code class="s">files_by_type</cod' +
     'e></td><td>by file-type group; <code class="s">real_type</code> = real-type detection (renamed, disguised, mismatched)</td></tr><tr><td><code class="s">duplicates</code></td><td>same content / name / ' +
     'similar names / backup series (retention policy, health)</td></tr><tr><td><code class="s">permissions</code> · <code class="s">permission_risks</code></td><td>permission matrix (NTFS / POSIX, AD) · ' +
-    'exceptions &amp; risks with advice</td></tr><tr><td><code class="s">security_scan</code></td><td>ransomware indicators, EFS, long paths, invalid names…</td></tr><tr><td><code class="s">disk_health</' +
-    'code></td><td>disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend &amp; forecast</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend</c' +
-    'ode></td><td>change since the last scan · growth rate, disk-full forecast</td></tr><tr><td><code class="s">export_report</code></td><td>standard HTML / PDF / CSV report (<code class="s">mcp-reports</' +
-    'code> in the config folder)</td></tr></table>' + #10 +
+    'exceptions &amp; risks with advice</td></tr><tr><td><code class="s">security_scan</code></td><td>ransomware indicators, EFS, long paths, invalid names…</td></tr><tr><td><code class="s">recycle_bin</' +
+    'code> · <code class="s">empty_recycle_bin</code></td><td>Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone)</td></tr><tr><td><code class="s">disk_health</code></td><t' +
+    'd>disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend &amp; forecast</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend</code></td><td' +
+    '>change since the last scan · growth rate, disk-full forecast</td></tr><tr><td><code class="s">export_report</code></td><td>standard HTML / PDF / CSV report (<code class="s">mcp-reports</code> in the' +
+    ' config folder)</td></tr></table>' + #10 +
     '<p>Plus <b>resources</b> (<code class="s">tfa://session</code>, CLI guide, find syntax) and <b>prompts</b>: <code class="s">storage_audit</code>, <code class="s">permission_review</code>, <code class=' +
     '"s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
     '<p><b>Write tools</b> (only with <code class="s">--mcp-allow-write</code> / the server setting): <code class="s">quarantine_duplicates</code> (move extra copies to a quarantine folder), <code class="s' +
@@ -1425,6 +1464,17 @@ const
     'anguage verdict**. `--json` for scripts / monitoring. Exit codes: `0` all disks good · `3` a disk needs attention / is in danger · `1` no disk could be read. PRO: `--html` / `--csv` reports, trend &' +
     ' forecast (history in `<config folder>/disk-health/`), `--alerts` / `--mail [always|alert]` alerts (danger = URGENT, needs attention, new errors, ≥ 90 % of the warranty limit written or forecast wit' +
     'hin 90 days). Your own warranty limit: `disk-health.ini`, section `[tbw]`, `serial=TB`. Scheduled: **Schedules › New › Disk health**.' + #10 +
+    'H3		Recycle Bin' + #10 +
+    'C	tFolderAudit-cli.exe --recycle-bin' + #10 +
+    'C	tFolderAudit-cli.exe --recycle-bin --all-users --json' + #10 +
+    'C	tFolderAudit-cli.exe --empty-recycle-bin --older-than 30' + #10 +
+    'C	tFolderAudit-cli.exe --empty-recycle-bin --older-than 30 --all-users --yes --mail alert' + #10 +
+    'C	tFolderAudit-cli.exe --recycle-bin --path "\\fs01\Data" --alerts --max-gb 50 --max-pct 10' + #10 +
+    '/C' + #10 +
+    'P	`--recycle-bin` prints size, item count and oldest item of each drive''s Recycle Bin (`--json` for scripts). `--empty-recycle-bin` **deletes permanently** – without `--yes` it is only a dry run (pr' +
+    'ints what would be deleted); `--drive D:` for one drive only. PRO: `--all-users` (every account – run as administrator), `--others` (list other users'' item names), `--path` (server `\\srv\share` →' +
+    ' the server''s local Recycle Bin via `\\srv\X$`; NAS `#recycle` / `@Recycle` / `.recycle`), `--older-than <days>`, `--alerts` (exit code 3 when a drive''s Recycle Bin is ≥ `--max-gb` or ≥ `--max-pct' +
+    '` % of the drive), `--mail`. Every emptying is logged in `recycle-log.csv`. Scheduled: **Schedules › Empty Recycle Bin**.' + #10 +
     'H2	m6	6. Permission matrix (read-only)' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Quarterly review" --html "D:\Reports\permissions_{date}.html"' + #10 +
@@ -1657,6 +1707,7 @@ const
     'TR	`duplicates`	same content / name / similar names / backup series (retention policy, health)' + #10 +
     'TR	`permissions` · `permission_risks`	permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice' + #10 +
     'TR	`security_scan`	ransomware indicators, EFS, long paths, invalid names…' + #10 +
+    'TR	`recycle_bin` · `empty_recycle_bin`	Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone)' + #10 +
     'TR	`disk_health`	disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend & forecast' + #10 +
     'TR	`compare_previous` · `growth_trend`	change since the last scan · growth rate, disk-full forecast' + #10 +
     'TR	`export_report`	standard HTML / PDF / CSV report (`mcp-reports` in the config folder)' + #10 +

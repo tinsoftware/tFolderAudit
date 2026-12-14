@@ -212,6 +212,23 @@ The **Disk health** sub-tab reads S.M.A.R.T. of every physical disk (HDD, SATA S
   in the free edition), so the history is ready when you activate PRO.
 - Disks behind a hardware RAID controller, virtual disks (VMs) or unsupported USB enclosures cannot be read – use the vendor's tool.
 
+### Recycle Bin {#recycle}
+
+![Recycle Bin](recycle)
+
+The **Recycle Bin** sub-tab shows how much each drive's Recycle Bin holds (size, item count, oldest item) – Windows (`$Recycle.Bin`),
+Linux (Trash) and NAS share recycle bins (`#recycle`, `@Recycle`, `.recycle`). The drive bar at the top also shows *"Recycle Bin 12.4 GB"*;
+in the folder tree `$Recycle.Bin` / `#recycle` appear as "Recycle Bin (…)".
+
+- Item list: name, original location, deletion date, size – filter *In the Recycle Bin for more than 7 / 14 / 30 / 60 / 90 days* (PRO).
+- **Restore** puts items back where they were (an existing name gets "(restored N)"). **Delete permanently…** the selected items.
+- **Empty Recycle Bin…** asks for confirmation (drive, owner, how many items / GB, *cannot be undone*); select a row above to empty only
+  that Recycle Bin; pick an age filter to delete only old items. Every emptying / restore is logged in `recycle-log.csv` (config folder).
+- PRO: **Every user** (every account on the computer – needs administrator rights; other users' item names are not listed by default
+  for privacy, only counts & sizes; emptying someone else's bin needs an extra confirmation), **server / NAS** (path box – `\\fs01\Data`
+  reads the server's local Recycle Bin via `\\fs01\D$`; deleting over SMB does **not** use the Recycle Bin), age filter, **Schedule…**
+  (an *Empty Recycle Bin* schedule: items older than N days, weekly), alerts when a drive's Recycle Bin gets too large.
+
 ## Tools {#tools}
 
 Four tools – the first three **change data**: always click **Dry run** to see the plan first, **Run…** asks again with a summary,

@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -606,6 +606,12 @@ begin
   Say(_('  --disk-health       đọc mọi ổ: trạng thái, tuổi thọ, nhiệt độ, dữ liệu đã ghi, kết luận (mã thoát 3 = có ổ cần chú ý)'));
   Say(_('    --json            in JSON (cho script / giám sát)'));
   Say(_('    --html <file> · --csv <file> · --alerts · --mail [always|alert]   báo cáo, xu hướng & cảnh báo (PRO)'));
+  Say('');
+  Say(_('Thùng rác (Recycle Bin / Trash / #recycle của NAS):'));
+  Say(_('  --recycle-bin [--json]          dung lượng, số mục, mục cũ nhất của Thùng rác từng ổ (của bạn)'));
+  Say(_('  --empty-recycle-bin [--drive D:] [--yes]   làm trống – XOÁ VĨNH VIỄN; thiếu --yes chỉ chạy thử'));
+  Say(_('    PRO: --all-users (mọi người dùng, cần quyền quản trị) · --others (liệt kê mục của người khác) ·'));
+  Say(_('         --path "\\fs01\Data;/volume1/share" (máy chủ / NAS) · --older-than <ngày> · --alerts [--max-gb 50] [--max-pct 10] · --mail'));
   Say('');
   Say(_('Liên kết app tinsoftware (tKit Link):'));
   Say(_('  --capabilities      in JSON: phiên bản & các tham số tFolderAudit nhận khi app khác (tNetKit…) gọi sang'));
@@ -1355,6 +1361,204 @@ begin
     Say(_('Thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại để nhận máy chủ MCP.'));
   if not ProAllowed(pfMcp) then
     Say(ProLockedMsg(pfMcp));
+end;
+
+function IndexOfInt(const A: array of Integer; V: Integer): Integer;
+var
+  i: Integer;
+begin
+  for i := 0 to High(A) do
+    if A[i] = V then
+      Exit(i);
+  Result := -1;
+end;
+
+{ Thùng rác: --recycle-bin (xem) · --empty-recycle-bin (làm trống – thiếu --yes thì chỉ chạy thử).
+  PRO: --all-users, --path (máy chủ / NAS), --older-than, --alerts / --mail. Mã thoát: 0 · 3 vượt ngưỡng cảnh báo · 2 thiếu PRO / lỗi tham số }
+function RunRecycleCli: Integer;
+var
+  o: TRecycleOpt;
+  r: TRecycleResult;
+  v, scope, subj, txt, e, err: string;
+  older, n, i, k, nNotify: Integer;
+  freed, tot, fr, cnt, byVol: Int64;
+  pro, doEmpty, yes, sent: Boolean;
+  mode: TMailMode;
+  al: TAlertArray;
+  ac: TAlertCfg;
+  mc: TMailCfg;
+  maxGb, maxPct: Double;
+  vols: TStringList;
+  idx: array of Integer;
+begin
+  Result := 0;
+  pro := ProAllowed(pfRecycle);
+  o := DefaultRecycleOpt;
+  o.AllUsers := HasFlag('--all-users');
+  o.Others := HasFlag('--others');
+  ArgValue('--path', o.Extra);
+  doEmpty := HasFlag('--empty-recycle-bin');
+  yes := HasFlag('--yes');
+  older := 0;
+  if ArgValue('--older-than', v) then
+    older := StrToIntDef(v, 0);
+  mode := mmNever;
+  if HasFlag('--mail') then
+  begin
+    ArgValue('--mail', v);
+    if Copy(v, 1, 2) = '--' then
+      v := '';
+    if not MailModeFromText(v, mode) then
+      mode := mmAlways;
+  end;
+  if (o.AllUsers or (o.Extra <> '') or (older > 0) or HasFlag('--alerts') or (mode <> mmNever)) and not pro then
+  begin
+    Say(ProLockedMsg(pfRecycle));
+    Exit(2);
+  end;
+  if doEmpty and o.AllUsers then
+    o.Others := True;    // cần danh sách mục của người khác để xoá
+  {$IFDEF WINDOWS}
+  if o.AllUsers and not IsElevated then
+    Say(_('Cảnh báo: chưa chạy bằng quyền quản trị – chỉ đọc được Thùng rác của tài khoản này.'));
+  {$ENDIF}
+  r := RecycleScan(o);
+  if HasFlag('--json') and not doEmpty then
+  begin
+    Say(RecycleJson(r));
+  end
+  else
+    Say(RecycleText(r));
+  if doEmpty then
+  begin
+    // ổ cụ thể: --drive D:
+    idx := nil;
+    if ArgValue('--drive', v) and (v <> '') then
+    begin
+      for i := 0 to High(r.Bins) do
+        if SameText(Copy(r.Bins[i].Volume, 1, Length(v)), v) then
+        begin
+          SetLength(idx, Length(idx) + 1);
+          idx[High(idx)] := i;
+        end;
+      if Length(idx) = 0 then
+      begin
+        Say(Format(_('Không thấy Thùng rác của ổ %s'), [v]));
+        Exit(2);
+      end;
+    end;
+    // tính trước sẽ xoá bao nhiêu
+    cnt := 0;
+    tot := 0;
+    for i := 0 to High(r.Items) do
+      if ((Length(idx) = 0) or (IndexOfInt(idx, r.Items[i].Bin) >= 0)) and
+        ((older <= 0) or ((r.Items[i].Deleted > 0) and (r.Items[i].Deleted < Now - older))) then
+      begin
+        Inc(cnt);
+        Inc(tot, r.Items[i].Size);
+      end;
+    if older <= 0 then
+    begin
+      cnt := 0;
+      tot := 0;
+      for i := 0 to High(r.Bins) do
+        if (Length(idx) = 0) or (IndexOfInt(idx, i) >= 0) then
+        begin
+          Inc(cnt, r.Bins[i].Count);
+          Inc(tot, r.Bins[i].Size);
+        end;
+    end;
+    if not yes then
+    begin
+      Say(Format(_('Chạy thử: sẽ xoá vĩnh viễn %s mục (%s)%s. Thêm --yes để làm thật.'), [FmtInt(cnt), FmtSize(tot),
+        IfThen(older > 0, ' ' + Format(_('đã nằm trong Thùng rác hơn %d ngày'), [older]), '')]));
+      Exit(0);
+    end;
+    n := RecycleEmpty(r, idx, older, freed, err);
+    Say(Format(_('Đã làm trống Thùng rác: xoá vĩnh viễn %s mục, giải phóng %s.'), [FmtInt(n), FmtSize(freed)]));
+    if err <> '' then
+      Say(_('Bỏ qua: ') + err);
+    Say(_('Nhật ký: ') + RecycleLogFile);
+    if (mode = mmAlways) or ((mode = mmAlert) and (n > 0)) then
+      if ProAllowed(pfEmail) then
+      begin
+        mc := LoadMailCfg;
+        ArgSet('--mail-to', mc.ToList);
+        if MailCfgProblem(mc) = '' then
+        begin
+          subj := Format(_('Đã làm trống Thùng rác: %s – %s'), [FmtSize(freed), MachineName]);
+          txt := Format(_('Đã làm trống Thùng rác: xoá vĩnh viễn %s mục, giải phóng %s.'), [FmtInt(n), FmtSize(freed)]) + LineEnding +
+            IfThen(older > 0, Format(_('Chỉ mục đã nằm trong Thùng rác hơn %d ngày.'), [older]) + LineEnding) + LineEnding +
+            RecycleText(r) + LineEnding + '-- ' + LineEnding + AppName + ' ' + AppVersion;
+          if SendMail(mc, subj, txt, '', [], e) then
+            Say(_('Đã gửi email tới ') + mc.ToList)
+          else
+            Say(_('Không gửi được email: ') + e);
+        end;
+      end;
+    WriteRunInfo(0, 0, False, Format(_('xoá %s mục, %s'), [FmtInt(n), FmtSize(freed)]));
+    Exit(0);
+  end;
+  // cảnh báo: Thùng rác một ổ ≥ X GB hoặc ≥ Y% dung lượng ổ
+  if HasFlag('--alerts') or (mode <> mmNever) then
+  begin
+    maxGb := 50;
+    maxPct := 10;
+    if ArgValue('--max-gb', v) then
+      maxGb := StrToFloatDef(v, maxGb);
+    if ArgValue('--max-pct', v) then
+      maxPct := StrToFloatDef(v, maxPct);
+    al := nil;
+    vols := TStringList.Create;
+    try
+      for i := 0 to High(r.Bins) do
+        if vols.IndexOf(r.Bins[i].Volume) < 0 then
+          vols.Add(r.Bins[i].Volume);
+      for k := 0 to vols.Count - 1 do
+      begin
+        byVol := 0;
+        for i := 0 to High(r.Bins) do
+          if r.Bins[i].Volume = vols[k] then
+            Inc(byVol, r.Bins[i].Size);
+        if not GetDiskSpace(vols[k], tot, fr) then
+          tot := 0;
+        if (byVol >= maxGb * 1073741824) or ((tot > 0) and (byVol * 100.0 / tot >= maxPct)) then
+          AddAlert(al, akRecycle, alWarn, 'recycle:' + LowerCase(vols[k]), byVol / 1073741824,
+            Format(_('Thùng rác ổ %s chiếm %s%s'), [vols[k], FmtSize(byVol), IfThen(tot > 0, ' (' + FmtPct(byVol * 100.0 / tot) + ')', '')]),
+            _('Làm trống ở tFolderAudit › Ổ đĩa & chia sẻ › Thùng rác, hoặc đặt lịch "Làm trống Thùng rác".'));
+      end;
+    finally
+      vols.Free;
+    end;
+    if not ArgValue('--mail-scope', scope) or (scope = '') then
+      scope := 'recycle';
+    ac := LoadAlertCfg;
+    nNotify := ApplyAlertState(scope, al, ac.RepeatDays, nil);
+    if Length(al) > 0 then
+    begin
+      Say(AlertsText(al));
+      Result := 3;
+    end;
+    sent := False;
+    if ((mode = mmAlways) or ((mode = mmAlert) and (nNotify > 0))) and ProAllowed(pfEmail) then
+    begin
+      mc := LoadMailCfg;
+      ArgSet('--mail-to', mc.ToList);
+      if MailCfgProblem(mc) = '' then
+      begin
+        subj := IfThen(Length(al) > 0, _('Thùng rác lớn'), _('Thùng rác')) + ': ' + FmtSize(r.Total) + ' – ' + MachineName;
+        txt := IfThen(Length(al) > 0, AlertsText(al) + LineEnding) + RecycleText(r) + LineEnding + '-- ' + LineEnding +
+          AppName + ' ' + AppVersion;
+        sent := SendMail(mc, subj, txt, '', [], e);
+        if sent then
+          Say(_('Đã gửi email tới ') + mc.ToList)
+        else
+          Say(_('Không gửi được email: ') + e);
+      end;
+    end;
+    CommitAlertState(scope, al, sent);
+    WriteRunInfo(Length(al), nNotify, sent, '');
+  end;
 end;
 
 function RunCompare: Integer;
@@ -2515,6 +2719,8 @@ begin
       Say('  version=' + kf.Version + ' · caps=' + kf.Caps + ' · source=' + kf.Source);
       Exit(0);
     end;
+    if (HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin')) and not HasFlag('--help') then
+      Exit(RunRecycleCli);
     if HasFlag('--disk-health') and not HasFlag('--help') then
       Exit(RunDiskHealthCli);
     if HasFlag('--capabilities') then

@@ -124,6 +124,20 @@ jobs:
           $dj = $o | ConvertFrom-Json
           Write-Host ("disk-health: {0} ổ" -f @($dj.disks).Count)
           ./bin/tFolderAudit-cli.exe --disk-health; $global:LASTEXITCODE = 0
+          # Thùng rác thật: bỏ một file vào Thùng rác (shell) → tFA đọc bản ghi $I đúng tên & chỗ cũ → làm trống
+          Add-Type -AssemblyName Microsoft.VisualBasic
+          New-Item -ItemType Directory -Force out/rb | Out-Null
+          Set-Content -Path out/rb/thu-rac.txt -Value ('x' * 5000)
+          [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile((Resolve-Path out/rb/thu-rac.txt).Path, 'OnlyErrorDialogs', 'SendToRecycleBin')
+          $o = ./bin/tFolderAudit-cli.exe --recycle-bin --json 2>&1 | Out-String
+          $rj = $o | ConvertFrom-Json
+          $hit = @($rj.list) | Where-Object { $_.name -eq 'thu-rac.txt' -and $_.original_path -like '*out\rb\thu-rac.txt' }
+          if (-not $hit) { Write-Host $o; throw '--recycle-bin không thấy file vừa bỏ vào Thùng rác' }
+          $o = ./bin/tFolderAudit-cli.exe --empty-recycle-bin 2>&1 | Out-String
+          if ($o -notmatch 'thêm --yes|--yes') { Write-Host $o; throw '--empty-recycle-bin thiếu --yes phải chỉ chạy thử' }
+          ./bin/tFolderAudit-cli.exe --empty-recycle-bin --yes; $global:LASTEXITCODE = 0
+          $o = ./bin/tFolderAudit-cli.exe --recycle-bin --json 2>&1 | Out-String
+          if (@(($o | ConvertFrom-Json).list | Where-Object { $_.name -eq 'thu-rac.txt' })) { throw 'làm trống Thùng rác chưa xoá file' }
           # hỏi GitHub bản mới (WinINet): 0 = mới nhất / chưa có bản phát hành, 10 = có bản mới, 1 = lỗi mạng
           # 403 = GitHub giới hạn lượt gọi ẩn danh của máy CI dùng chung → chỉ cảnh báo
           $o = ./bin/tFolderAudit-cli.exe --check-update 2>&1 | Out-String; $rc = $LASTEXITCODE; $o
@@ -616,7 +630,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           # tên ảnh = tên trong "![…](tên)" của docs/huong-dan-su-dung.md / docs/user-guide.md
-          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'disk', 'mkdir', 'copy', 'organize', 'cmp', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
+          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'disk', 'recycle', 'mkdir', 'copy', 'organize', 'cmp', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
           foreach ($lang in 'vi', 'en') {
             New-Item -ItemType Directory -Force "guide/$lang" | Out-Null
             foreach ($d in $shots) {
@@ -950,6 +964,21 @@ jobs:
           TFA_CONFIG=$T/dh ./bin/tfacli --disk-health --json > $T/dh.json || true
           python3 -c "import json,sys; d=json.load(open(sys.argv[1]))['disks']; assert len(d)==3 and d[0]['life_left_pct']==58 and d[0]['tbw_tb']==200 and d[1]['host_writes_bytes']==38211072000000 and d[2]['status']=='bad', d" $T/dh.json || { echo '--disk-health --json sai'; exit 1; }
           unset TKIT_SMARTCTL_JSON
+          # Thùng rác (HOME giả): Trash chuẩn freedesktop + #recycle của NAS → đọc, chạy thử, khôi phục, làm trống mục cũ, cảnh báo
+          H=$T/rbhome; N=$T/rbnas; mkdir -p $H/.local/share/Trash/files $H/.local/share/Trash/info "$N/#recycle/KeToan"
+          head -c 300000 /dev/zero > $H/.local/share/Trash/files/old.iso; head -c 1000 /dev/zero > $H/.local/share/Trash/files/new.txt
+          printf '[Trash Info]\nPath=/data/old.iso\nDeletionDate=2026-01-01T10:00:00\n' > $H/.local/share/Trash/info/old.iso.trashinfo
+          printf '[Trash Info]\nPath=%s/khoiphuc/new.txt\nDeletionDate=%s\n' $T "$(date +%Y-%m-%dT%H:%M:%S)" > $H/.local/share/Trash/info/new.txt.trashinfo
+          head -c 2000 /dev/zero > "$N/#recycle/KeToan/a.xlsx"; touch -d '2026-01-01' "$N/#recycle/KeToan/a.xlsx"
+          HOME=$H XDG_DATA_HOME= TFA_CONFIG=$T/rbcfg TFA_LANG=vi ./bin/tfacli --recycle-bin --path $N > $T/rb.txt || { echo '--recycle-bin lỗi'; cat $T/rb.txt; exit 1; }
+          grep -q 'trong 3 mục' $T/rb.txt || { echo '--recycle-bin đếm sai'; cat $T/rb.txt; exit 1; }
+          HOME=$H XDG_DATA_HOME= TFA_CONFIG=$T/rbcfg TFA_LANG=vi ./bin/tfacli --empty-recycle-bin --older-than 30 --path $N | grep -q 'Chạy thử: sẽ xoá vĩnh viễn 2 mục' || { echo '--empty-recycle-bin chạy thử sai'; exit 1; }
+          test -f $H/.local/share/Trash/files/old.iso || { echo 'chạy thử đã xoá file!'; exit 1; }
+          HOME=$H XDG_DATA_HOME= TFA_CONFIG=$T/rbcfg ./bin/tfacli --empty-recycle-bin --older-than 30 --path $N --yes > /dev/null
+          test ! -e $H/.local/share/Trash/files/old.iso && test -f $H/.local/share/Trash/files/new.txt && test ! -e "$N/#recycle/KeToan/a.xlsx" || { echo 'làm trống mục cũ sai'; exit 1; }
+          grep -q 'empty-older-30' $T/rbcfg/recycle-log.csv || { echo 'nhật ký Thùng rác thiếu'; exit 1; }
+          set +e; HOME=$H XDG_DATA_HOME= TFA_CONFIG=$T/rbcfg ./bin/tfacli --recycle-bin --alerts --max-gb 0.0000001 > /dev/null; rc=$?; set -e
+          test $rc = 3 || { echo "--recycle-bin --alerts phải trả mã 3, được $rc"; exit 1; }
           # tự thêm tfolderaudit vào cấu hình trợ lý AI (HOME giả): sửa tệp có hai khối { } + mcpServers đặt nhầm trong preferences
           H=$T/mcphome; mkdir -p $H/.config/Claude $H/.cursor $H/.codex
           printf '{"preferences":{"z":1.25,"mcpServers":{"tfolderaudit":{}}}}\n{"mcpServers":{"x":{"command":"y"}}}\n' > $H/.config/Claude/claude_desktop_config.json

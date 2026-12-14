@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel, tfa_recyclepanel;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -88,7 +88,7 @@ type
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
     LblSetPro: TLabel;
-    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk: TPanel;
+    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk, TsRecycle: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
@@ -102,6 +102,7 @@ type
     SecPanel: TSecPanel;
     VolPanel: TVolPanel;
     DiskPanel: TDiskPanel;
+    RecyclePanel: TRecyclePanel;
     FScanSet: string;       // quét nhiều nguồn: tên bộ nguồn ('' = một nguồn)
     FScanSetPending: string; // tên bộ nguồn chọn từ menu / hộp thoại cho lần quét sắp chạy
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
@@ -163,6 +164,7 @@ type
     procedure NetKitClick(Sender: TObject);
     procedure SetLinkClick(Sender: TObject);
     procedure DiskSchedule(Sender: TObject);
+    procedure RecycleSchedule(Sender: TObject);
     procedure McpCliClick(Sender: TObject);
     procedure McpCliRefresh;
     procedure SourceSetItemClick(Sender: TObject);
@@ -411,7 +413,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link, tfa_mcpclients;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link, tfa_mcpclients, tfa_recycle;
 
 const
   // ảnh trong cây
@@ -466,7 +468,7 @@ begin
   BuildUI;
   ExplorerMenuRefresh(_('Quét bằng tFolderAudit')); // bản portable dời chỗ → cập nhật đường dẫn exe
   // tham số dòng lệnh: tFolderAudit.exe "D:\Thư mục" → quét luôn
-  //   --page perm|files|tree|types|ages|units|dup|security|volume|disk = mở thẻ đó khi quét xong
+  //   --page perm|files|tree|types|ages|units|dup|security|volume|disk|recycle = mở thẻ đó khi quét xong
   //   --source-set <tên> = quét bộ nguồn đã lưu
   //   --source-file <tệp> [--name <tên>] = lưu danh sách nguồn trong tệp (VD tNetKit xuất thư mục chia sẻ)
   //     thành bộ nguồn rồi quét
@@ -1032,6 +1034,8 @@ begin
   TsVolMain := NavVol.AddPage(_('Ổ, chia sẻ & file đang mở'), 'hard-drive');
   TsDisk := NavVol.AddPage(_('Sức khoẻ ổ cứng'), 'heart-pulse');
   NavVol.SetHint(TsDisk, _('S.M.A.R.T.: tuổi thọ, nhiệt độ, dữ liệu đã ghi, lỗi – kết luận ổ còn tốt hay sắp hỏng'));
+  TsRecycle := NavVol.AddPage(_('Thùng rác'), 'trash-2');
+  NavVol.SetHint(TsRecycle, _('Thùng rác từng ổ: bao nhiêu dữ liệu, của ai, mục cũ nhất – khôi phục, làm trống'));
   // Công cụ (thao tác trên thư mục, không phải kiểm kê) – thẻ con dọc
   TsTools := Pages.AddTabSheet;
   TsTools.Caption := _('Công cụ');
@@ -1320,6 +1324,8 @@ begin
   VolPanel := TVolPanel.CreatePanel(Self, TsVolMain, FSettings, @VolPath);
   DiskPanel := TDiskPanel.CreatePanel(Self, TsDisk, FSettings);
   DiskPanel.OnSchedule := @DiskSchedule;
+  RecyclePanel := TRecyclePanel.CreatePanel(Self, TsRecycle, FSettings);
+  RecyclePanel.OnSchedule := @RecycleSchedule;
 
   ShowPage(TsTree);
 
@@ -1711,6 +1717,8 @@ begin
     VolPanel.StopAndWait;
   if DiskPanel <> nil then
     DiskPanel.StopAndWait;
+  if RecyclePanel <> nil then
+    RecyclePanel.StopAndWait;
   if PermPanel <> nil then
     PermPanel.StopAndWait;
   if CmpPanel <> nil then
@@ -2198,6 +2206,11 @@ begin
     ShowPage(TsDisk);
     DiskPanel.Activated;
   end
+  else if d = 'recycle' then
+  begin
+    ShowPage(TsRecycle);
+    RecyclePanel.Activated;
+  end
   else if (d = 'volume') or (d = 'volopen') then
   begin
     ShowPage(TsVolMain);
@@ -2492,6 +2505,8 @@ begin
     Result := 'vol'
   else if p = TsDisk then
     Result := 'disk'
+  else if p = TsRecycle then
+    Result := 'recycle'
   else if p = TsMk then
     Result := 'mk'
   else if p = TsCopy then
@@ -2523,6 +2538,8 @@ begin
     VolPanel.Activated;   // lập lại xem trước (ổ có thể vừa thay đổi)
   if (DiskPanel <> nil) and IsShown(TsDisk) then
     DiskPanel.Activated;
+  if (RecyclePanel <> nil) and IsShown(TsRecycle) then
+    RecyclePanel.Activated;
   if (TsSet <> nil) and (Pages.ActivePage = TsSet) then
     SettingsActivated;
 end;
@@ -2552,6 +2569,7 @@ end;
 
 procedure TMainForm.UpdateDrive(const APath: string);
 var
+  rb, rbn: Int64;
   t, f, cl: Int64;
   p, fs, extra: string;
 begin
@@ -2569,6 +2587,10 @@ begin
       if fs <> '' then
         extra := extra + ' · ' + fs;
     end;
+    // Thùng rác của người đang dùng trên ổ này (nhanh – SHQueryRecycleBin); chi tiết ở Ổ đĩa & chia sẻ › Thùng rác
+    rb := RecycleSizeOfVolume(p, rbn);
+    if rb > 0 then
+      extra := extra + ' · ' + Format(_('Thùng rác %s'), [FmtSize(rb)]);
     Usage.SetData((t - f) * 100.0 / t, Format(_('Ổ %s · đã dùng %s / %s · còn trống %s'),
       [PathRoot(p), FmtSize(t - f), FmtSize(t), FmtSize(f)]) + extra, 85);
   end
@@ -2705,6 +2727,8 @@ begin
           begin
             if Parent = nil then
               CellText := FullPath
+            else if IsRecycleDirName(Name) then
+              CellText := RecycleDisplayName(Name)   // $Recycle.Bin · #recycle · .Trash-1000 → "Thùng rác (…)"
             else
               CellText := Name;
             if dfDenied in Flags then
@@ -6847,7 +6871,17 @@ begin
   begin
     ShowPage(TsDisk);
     DiskPanel.Activated;
+  end
+  else if pg = 'recycle' then
+  begin
+    ShowPage(TsRecycle);
+    RecyclePanel.Activated;
   end;
+end;
+
+procedure TMainForm.RecycleSchedule(Sender: TObject);
+begin
+  OpenJobFor(jkRecycle, '');
 end;
 
 procedure TMainForm.DiskSchedule(Sender: TObject);

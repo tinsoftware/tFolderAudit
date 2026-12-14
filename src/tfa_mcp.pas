@@ -49,7 +49,7 @@ uses
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   Math, StrUtils, DateUtils, SyncObjs, fpjson, jsonparser,
-  tkit_smart, tfa_diskhealth, tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
+  tkit_smart, tfa_diskhealth, tfa_recycle, tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
   tfa_dup, tfa_dupname, tfa_dupact, tfa_perm, tfa_permrisk, tfa_sec, tfa_snapshot, tfa_trend, tfa_split, tfa_sys;
 
 const
@@ -1103,6 +1103,100 @@ begin
   Result := True;
 end;
 
+function RecycleOptOf(Args: TJSONObject): TRecycleOpt;
+var
+  v: string;
+begin
+  Result := DefaultRecycleOpt;
+  Result.AllUsers := JBool(Args, 'all_users', False);
+  Result.Extra := JStr(Args, 'path');
+  Result.Others := JBool(Args, 'list_other_users', False);
+  if (Result.AllUsers or (Result.Extra <> '')) and not ProAllowed(pfRecycle) then
+    raise Bad(ProLockedMsg(pfRecycle));
+  if Result.Extra <> '' then
+    for v in Result.Extra.Split([';']) do
+      if Trim(v) <> '' then
+        CheckPath(v);
+end;
+
+{ Thùng rác: dung lượng / số mục / mục cũ nhất theo ổ & người dùng, danh sách mục của mình (chỉ đọc) }
+function ToolRecycleBin(Args: TJSONObject): TJSONObject;
+var
+  r: TRecycleResult;
+  d: TJSONData;
+begin
+  r := RecycleScan(RecycleOptOf(Args));
+  d := GetJSON(RecycleJson(r));
+  Result := TJSONObject(d);
+  if r.Note <> '' then
+    Result.Add('note', r.Note);
+  Result.Add('how_to_empty', 'empty_recycle_bin (needs --mcp-allow-write; 2 steps with a confirm code; permanent – cannot be undone)');
+end;
+
+function ToolEmptyRecycleBin(Args: TJSONObject): TJSONObject;
+var
+  o: TRecycleOpt;
+  r: TRecycleResult;
+  older, i, n, cnt: Integer;
+  drive, code, err: string;
+  tot, freed: Int64;
+  idx: array of Integer;
+begin
+  NeedWrite('empty_recycle_bin');
+  o := RecycleOptOf(Args);
+  if o.AllUsers then
+    o.Others := True;
+  older := JInt(Args, 'older_than_days', 0);
+  if (older > 0) and not ProAllowed(pfRecycle) then
+    raise Bad(ProLockedMsg(pfRecycle));
+  drive := JStr(Args, 'drive');
+  r := RecycleScan(o);
+  idx := nil;
+  for i := 0 to High(r.Bins) do
+    if (drive = '') or SameText(Copy(r.Bins[i].Volume, 1, Length(drive)), drive) then
+    begin
+      SetLength(idx, Length(idx) + 1);
+      idx[High(idx)] := i;
+    end;
+  cnt := 0;
+  tot := 0;
+  if older > 0 then
+  begin
+    for i := 0 to High(r.Items) do
+      if (r.Items[i].Deleted > 0) and (r.Items[i].Deleted < Now - older) then
+      begin
+        Inc(cnt);
+        Inc(tot, r.Items[i].Size);
+      end;
+  end
+  else
+    for i in idx do
+    begin
+      Inc(cnt, r.Bins[i].Count);
+      Inc(tot, r.Bins[i].Size);
+    end;
+  Result := TJSONObject.Create;
+  Result.Add('items', cnt);
+  SizeObj(Result, 'size', tot);
+  if not Confirmed(Args, 'empty_recycle_bin', drive + '|' + IntToStr(older) + '|' + BoolToStr(o.AllUsers, True), code) then
+  begin
+    Result.Add('plan', Format('PERMANENTLY delete %d items (%s) from the Recycle Bin%s%s%s. This cannot be undone.',
+      [cnt, FmtSize(tot), IfThen(drive <> '', ' of ' + drive, ''), IfThen(older > 0, Format(' that were deleted more than %d days ago', [older]), ''),
+      IfThen(o.AllUsers, ' – ALL users of this computer', ' – only the current account')]));
+    Result.Add('confirm_code', code);
+    Result.Add('next_step', 'Show this plan to the user. Only if the user explicitly agrees, call empty_recycle_bin again with the same arguments and confirm="' + code + '".');
+    Exit;
+  end;
+  if drive = '' then
+    idx := nil;
+  n := RecycleEmpty(r, idx, older, freed, err);
+  Result.Add('deleted', n);
+  SizeObj(Result, 'freed', freed);
+  if err <> '' then
+    Result.Add('skipped', err);
+  Result.Add('log_file', RecycleLogFile);
+end;
+
 function ToolQuarantine(Args: TJSONObject): TJSONObject;
 var
   s: TMcpScan;
@@ -1426,6 +1520,19 @@ begin
     'a plain-language verdict, findings (reallocated / pending sectors, uncorrectable errors, NVMe critical warnings, temperature), ' +
     'life left %, power-on hours, data written vs. warranty TBW, trend & forecast from history, all attributes. ' +
     'Windows needs administrator rights; Linux / NAS needs smartctl and root.', Schema([], [], []), True, False));
+  Result.Add(Tool('recycle_bin', 'Recycle Bin',
+    'How much data sits in the Recycle Bin / Trash: size, item count and oldest item per drive and per user, plus the list of the ' +
+    'current user''s items (name, original path, deletion date, size). all_users = every account (administrator, PRO); path = a ' +
+    'server share (\\srv\share – reads the server''s local Recycle Bin) or a NAS share (#recycle, @Recycle, .recycle – PRO).',
+    Schema([Prop('boolean', 'Include the Recycle Bins of all users (needs administrator rights, PRO)'),
+      Prop('string', 'Server / NAS share paths, separated by ;'), Prop('boolean', 'Also list item names of other users (privacy – default false)')],
+      ['all_users', 'path', 'list_other_users'], []), True, False));
+  Result.Add(Tool('empty_recycle_bin', 'Empty Recycle Bin',
+    'Permanently delete Recycle Bin items (2 steps: the first call returns a plan + confirm code – ask the user; the second call with ' +
+    'confirm deletes). older_than_days (PRO) keeps recently deleted items. Cannot be undone; every deletion is logged. Needs --mcp-allow-write.',
+    Schema([Prop('integer', 'Only items deleted more than N days ago (0 = all, PRO for > 0)'), Prop('string', 'Only this drive, e.g. D:'),
+      Prop('boolean', 'All users (administrator, PRO)'), Prop('string', 'Server / NAS share paths, separated by ;'),
+      Prop('string', 'Confirm code from the first call')], ['older_than_days', 'drive', 'all_users', 'path', 'confirm'], []), False, True));
   Result.Add(Tool('compare_previous', 'Compare with previous scan',
     'Compare the current scan with the last saved scan of the same folder: total change and the folders that grew / shrank most.',
     Schema([PathP, LimitP], ['path', 'limit'], ['path']), True, False));
@@ -1469,6 +1576,8 @@ begin
     'permission_risks': Result := ToolPermissions(Args, True);
     'security_scan': Result := ToolSecurity(Args);
     'disk_health': Result := ToolDiskHealth(Args);
+    'recycle_bin': Result := ToolRecycleBin(Args);
+    'empty_recycle_bin': Result := ToolEmptyRecycleBin(Args);
     'compare_previous': Result := ToolCompare(Args);
     'growth_trend': Result := ToolTrend(Args);
     'export_report': Result := ToolExport(Args);

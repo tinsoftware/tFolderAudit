@@ -130,6 +130,15 @@
   gộp nhiều khối `{ }` (`McpRepairJson` – fpjson chỉ đọc khối đầu, bỏ phần sau!), bỏ `preferences.mcpServers` đặt nhầm, tự ghi JSON (số thực
   giữ dạng thập phân). Giao diện: Cài đặt › Trợ lý AI › Thêm nhanh (`McpCliClick`, `McpCliRefresh`); dòng lệnh `--mcp-clients`,
   `--mcp-install <tên|all>`, `--mcp-uninstall`; CI thử với HOME giả.
+- **Thùng rác** – lõi `tfa_recycle` (không LCL): Windows `X:\$Recycle.Bin\<SID>\` (cặp `$I` bản ghi v1/v2: cỡ, giờ xoá FILETIME,
+  đường dẫn gốc + `$R` dữ liệu; của mình `SHQueryRecycleBin` / `SHEmptyRecycleBin`; mọi người dùng cần quyền quản trị + Backup; máy chủ
+  `\\srv\share` → `NetShareGetInfo` → `\\srv\X$\$Recycle.Bin`), Linux freedesktop Trash (`~/.local/share/Trash` + `.Trash-<uid>`,
+  `.Trash/<uid>` từng ổ), NAS `#recycle` / `@Recycle` / `.recycle` (giờ = mtime). Mặc định không liệt kê tên mục của người khác (riêng tư).
+  `RecycleEmpty` (theo Thùng rác / tuổi), `RecycleDeleteItems`, `RecycleRestore` (trùng tên → "(khôi phục N)"), nhật ký `recycle-log.csv`.
+  Giao diện `tfa_recyclepanel` = thẻ con **Ổ đĩa & chia sẻ › Thùng rác** (`TsRecycle`, demo `TFA_DEMO=recycle`, `--page recycle`); thanh
+  thông tin ổ hiện "Thùng rác X" (`RecycleSizeOfVolume`); cây thư mục hiện "Thùng rác (…)" (`IsRecycleDirName`). Dòng lệnh `--recycle-bin`,
+  `--empty-recycle-bin` (thiếu `--yes` = chạy thử), lịch `jkRecycle` ('recycle', Profile = "<ngày>[ all]"), cảnh báo `akRecycle`, MCP
+  `recycle_bin` + `empty_recycle_bin` (ghi, 2 bước). PRO `pfRecycle`: mọi người dùng, máy chủ / NAS, theo tuổi, lịch, cảnh báo.
 - **Sức khoẻ ổ cứng (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; sau này tNetKit dùng lại – chép nguyên văn): Windows
   `\\.\PhysicalDriveN` (IOCTL_STORAGE_QUERY_PROPERTY tên / serial / bus / SSD-HDD; SATA `SMART_RCV_DRIVE_DATA` → dự phòng
   `IOCTL_ATA_PASS_THROUGH`; USB lệnh SAT qua `IOCTL_SCSI_PASS_THROUGH` ATA16/12; NVMe log 02h qua StorageDeviceProtocolSpecificProperty;

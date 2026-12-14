@@ -127,7 +127,7 @@ begin
           AddUnique(A, IncludeTrailingPathDelimiter(Base) + sr.Name + PathDelim + P(Tail));
     until FindNext(sr) <> 0;
   finally
-    FindClose(sr);
+    SysUtils.FindClose(sr);
   end;
 end;
 

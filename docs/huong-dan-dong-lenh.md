@@ -198,6 +198,22 @@ PRO: `--html` / `--csv` báo cáo, xu hướng & dự báo (lịch sử ở `<th
 cảnh báo (ổ nguy hiểm = KHẨN, cần chú ý, lỗi mới phát sinh, đã ghi ≥ 90 % mức bảo hành hoặc dự báo chạm trong 90 ngày).
 Mức ghi bảo hành tự nhập: `disk-health.ini`, mục `[tbw]`, `serial=TB`. Chạy định kỳ: **Lịch & tác vụ › Lịch mới › Sức khoẻ ổ cứng**.
 
+### Thùng rác
+
+```bat
+tFolderAudit-cli.exe --recycle-bin
+tFolderAudit-cli.exe --recycle-bin --all-users --json
+tFolderAudit-cli.exe --empty-recycle-bin --older-than 30
+tFolderAudit-cli.exe --empty-recycle-bin --older-than 30 --all-users --yes --mail alert
+tFolderAudit-cli.exe --recycle-bin --path "\\fs01\Data" --alerts --max-gb 50 --max-pct 10
+```
+
+`--recycle-bin` in dung lượng, số mục, mục cũ nhất của Thùng rác từng ổ (`--json` cho script). `--empty-recycle-bin` **xoá vĩnh viễn**
+– thiếu `--yes` chỉ chạy thử (in sẽ xoá bao nhiêu); `--drive D:` chỉ một ổ. PRO: `--all-users` (mọi tài khoản – chạy bằng quyền quản
+trị), `--others` (liệt kê tên mục của người khác), `--path` (máy chủ `\\srv\share` → Thùng rác cục bộ của máy chủ qua `\\srv\X$`;
+NAS `#recycle` / `@Recycle` / `.recycle`), `--older-than <ngày>`, `--alerts` (mã thoát 3 khi Thùng rác một ổ ≥ `--max-gb` hoặc
+≥ `--max-pct` % dung lượng ổ), `--mail`. Mọi lần làm trống ghi `recycle-log.csv`. Chạy định kỳ: **Lịch & tác vụ › Làm trống Thùng rác**.
+
 ## 6. Ma trận phân quyền (chỉ đọc)
 
 ```bat
@@ -567,6 +583,7 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `duplicates` | trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ) |
 | `permissions` · `permission_risks` | ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị |
 | `security_scan` | dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi… |
+| `recycle_bin` · `empty_recycle_bin` | Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác) |
 | `disk_health` | sức khoẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng & dự báo |
 | `compare_previous` · `growth_trend` | so với lần quét trước · tốc độ tăng, dự báo đầy ổ |
 | `export_report` | xuất báo cáo HTML / PDF / CSV chuẩn (thư mục `mcp-reports` trong thư mục cấu hình) |

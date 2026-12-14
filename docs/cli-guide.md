@@ -198,6 +198,23 @@ Prints **Good / Needs attention / Danger**, life left, temperature, power-on hou
 `--mail [always|alert]` alerts (danger = URGENT, needs attention, new errors, ≥ 90 % of the warranty limit written or forecast within
 90 days). Your own warranty limit: `disk-health.ini`, section `[tbw]`, `serial=TB`. Scheduled: **Schedules › New › Disk health**.
 
+### Recycle Bin
+
+```bat
+tFolderAudit-cli.exe --recycle-bin
+tFolderAudit-cli.exe --recycle-bin --all-users --json
+tFolderAudit-cli.exe --empty-recycle-bin --older-than 30
+tFolderAudit-cli.exe --empty-recycle-bin --older-than 30 --all-users --yes --mail alert
+tFolderAudit-cli.exe --recycle-bin --path "\\fs01\Data" --alerts --max-gb 50 --max-pct 10
+```
+
+`--recycle-bin` prints size, item count and oldest item of each drive's Recycle Bin (`--json` for scripts). `--empty-recycle-bin`
+**deletes permanently** – without `--yes` it is only a dry run (prints what would be deleted); `--drive D:` for one drive only. PRO:
+`--all-users` (every account – run as administrator), `--others` (list other users' item names), `--path` (server `\\srv\share` → the
+server's local Recycle Bin via `\\srv\X$`; NAS `#recycle` / `@Recycle` / `.recycle`), `--older-than <days>`, `--alerts` (exit code 3
+when a drive's Recycle Bin is ≥ `--max-gb` or ≥ `--max-pct` % of the drive), `--mail`. Every emptying is logged in `recycle-log.csv`.
+Scheduled: **Schedules › Empty Recycle Bin**.
+
 ## 6. Permission matrix (read-only)
 
 ```bat
@@ -574,6 +591,7 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `duplicates` | same content / name / similar names / backup series (retention policy, health) |
 | `permissions` · `permission_risks` | permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice |
 | `security_scan` | ransomware indicators, EFS, long paths, invalid names… |
+| `recycle_bin` · `empty_recycle_bin` | Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone) |
 | `disk_health` | disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend & forecast |
 | `compare_previous` · `growth_trend` | change since the last scan · growth rate, disk-full forecast |
 | `export_report` | standard HTML / PDF / CSV report (`mcp-reports` in the config folder) |

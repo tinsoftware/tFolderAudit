@@ -396,6 +396,20 @@ begin
   k := TJobKind(CbKind.ItemIndex);
   keep := FJob.Profile;
   CbProf.Items.Clear;
+  if k = jkRecycle then
+  begin
+    LblProf.Caption := _('Xoá vĩnh viễn mục đã nằm trong Thùng rác lâu hơn');
+    CbProf.Items.Add('14 – ' + _('14 ngày (Thùng rác của tài khoản chạy lịch)'));
+    CbProf.Items.Add('30 – ' + _('30 ngày (Thùng rác của tài khoản chạy lịch)'));
+    CbProf.Items.Add('60 – ' + _('60 ngày (Thùng rác của tài khoản chạy lịch)'));
+    CbProf.Items.Add('30 all – ' + _('30 ngày, mọi người dùng (lịch chạy bằng quyền quản trị)'));
+    CbProf.Items.Add('60 all – ' + _('60 ngày, mọi người dùng (lịch chạy bằng quyền quản trị)'));
+    CbProf.ItemIndex := 1;
+    for i := 0 to CbProf.Items.Count - 1 do
+      if (keep <> '') and (Pos(Trim(keep) + ' –', CbProf.Items[i]) = 1) then
+        CbProf.ItemIndex := i;
+    Exit;
+  end;
   if k = jkBackup then
   begin
     LblProf.Caption := _('Chính sách giữ lại mỗi chuỗi');
@@ -448,6 +462,7 @@ begin
     jkScan, jkScanPerm, jkPerm: LblTarget.Caption := _('Thư mục / ổ / chia sẻ mạng');
     jkBackup: LblTarget.Caption := _('Thư mục chứa bản sao lưu (VD D:\Backup)');
     jkDisk: LblTarget.Caption := _('Mọi ổ cứng của máy này (không cần chọn)');
+    jkRecycle: LblTarget.Caption := _('Thêm Thùng rác của máy chủ / NAS (tuỳ chọn, VD \\fs01\Data) – để trống = các ổ của máy này');
     jkVerify: LblTarget.Caption := _('File danh mục SHA-256 (.sha256 / .csv) cần kiểm tra');
     jkCopy: LblTarget.Caption := _('Tác vụ sao chép đã lưu (Công cụ › Sao chép & di chuyển)');
     jkOrganize: LblTarget.Caption := _('Bộ quy tắc sắp xếp đã lưu (Công cụ › Sắp xếp theo quy tắc)');
@@ -466,15 +481,16 @@ begin
   end;
   BtnTarget.Visible := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkCopy, jkOrganize, jkBackup];
   EdTarget.Visible := k <> jkDisk;
+  BtnTarget.Visible := BtnTarget.Visible and (k <> jkRecycle);
   CbSet.Enabled := isScan;
-  CbSet.Visible := not (k in [jkVerify, jkBackup, jkDisk]);
+  CbSet.Visible := not (k in [jkVerify, jkBackup, jkDisk, jkRecycle]);
   LblSet.Visible := CbSet.Visible or (k = jkVerify);
   EdRoot.Visible := k = jkVerify;
   if k = jkVerify then
     LblSet.Caption := _('Thư mục cần kiểm tra')
   else
     LblSet.Caption := _('Hoặc bộ nguồn quét (quét nhiều nguồn)');
-  CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkBackup];
+  CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkBackup, jkRecycle];
   ChkPdf.Enabled := isScan;
   ChkHtml.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup, jkDisk];
   ChkCsv.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup, jkDisk];
@@ -702,7 +718,7 @@ begin
     EdName.SetFocus;
     Exit;
   end;
-  if (j.Target = '') and (j.SetName = '') and (j.Kind <> jkDisk) then
+  if (j.Target = '') and (j.SetName = '') and not (j.Kind in [jkDisk, jkRecycle]) then
   begin
     LblMsg.Caption := _('Cần chọn thư mục / tác vụ cần chạy.');
     Exit;
@@ -716,6 +732,11 @@ begin
   if not ProAllowed(pfEmail) then
   begin
     LblMsg.Caption := ProLockedMsg(pfEmail);
+    Exit;
+  end;
+  if (j.Kind = jkRecycle) and not ProAllowed(pfRecycle) then
+  begin
+    LblMsg.Caption := ProLockedMsg(pfRecycle);
     Exit;
   end;
   if (j.Kind = jkDisk) and not ProAllowed(pfDiskHealth) then

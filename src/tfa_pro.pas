@@ -24,6 +24,7 @@ type
     pfTypeReal,       // Tìm file › Theo loại: nhận diện loại thật (đổi đuôi, giả dạng, nội dung không khớp) + sửa đuôi
     pfMcp,            // máy chủ MCP cho trợ lý AI (--mcp, /mcp của bản máy chủ)
     pfCleanReport,    // báo cáo sạch (white-label): bỏ tên, logo, chân trang tFolderAudit – giữ logo & tên đơn vị (quy tắc chung tKit – tGKIT)
+    pfRecycle,        // Thùng rác nâng cao: mọi người dùng, máy chủ / NAS, xoá theo tuổi, lịch, cảnh báo, MCP
     pfDiskHealth      // sức khoẻ ổ cứng: xu hướng & dự báo, cảnh báo / email, lịch, báo cáo (đọc S.M.A.R.T. thì miễn phí)
   );
 
@@ -97,6 +98,7 @@ begin
     pfTypeReal: Result := _('Nhận diện loại thật của file (phát hiện đổi đuôi, giả dạng)');
     pfMcp: Result := _('Kết nối trợ lý AI (MCP)');
     pfCleanReport: Result := _('Báo cáo sạch (không ghi tên, logo, chân trang tFolderAudit)');
+    pfRecycle: Result := _('Thùng rác nâng cao: mọi người dùng, máy chủ / NAS, xoá theo tuổi, lịch, cảnh báo');
     pfDiskHealth: Result := _('Theo dõi sức khoẻ ổ cứng: xu hướng, dự báo, cảnh báo, báo cáo');
   else
     Result := '';

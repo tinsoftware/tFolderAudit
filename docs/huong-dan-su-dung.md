@@ -208,6 +208,23 @@ không chạy self-test, không ghi gì lên ổ. Windows cần **Quyền quản
   miễn phí) nên khi kích hoạt PRO đã có sẵn lịch sử.
 - Ổ sau bộ điều khiển RAID cứng, ổ ảo (máy ảo) hoặc hộp USB không hỗ trợ thì không đọc được – dùng công cụ của hãng.
 
+### Thùng rác {#recycle}
+
+![Thùng rác](recycle)
+
+Thẻ con **Thùng rác** cho biết Thùng rác từng ổ đang chứa bao nhiêu (dung lượng, số mục, mục cũ nhất) – Windows (`$Recycle.Bin`),
+Linux (Trash), Thùng rác của thư mục chia sẻ NAS (`#recycle`, `@Recycle`, `.recycle`). Thanh thông tin ổ ở đầu cửa sổ cũng hiện
+*"Thùng rác 12,4 GB"*; trong cây thư mục, `$Recycle.Bin` / `#recycle` hiện là "Thùng rác (…)".
+
+- Danh sách mục: tên, chỗ cũ, ngày xoá, dung lượng – lọc *Đã nằm trong Thùng rác hơn 7 / 14 / 30 / 60 / 90 ngày* (PRO).
+- **Khôi phục**: trả mục về chỗ cũ (trùng tên thì thêm "(khôi phục N)"). **Xoá vĩnh viễn…** mục đang chọn.
+- **Làm trống Thùng rác…**: hỏi xác nhận (ổ nào, của ai, bao nhiêu mục / GB, *không khôi phục được*); chọn một dòng ở bảng trên để chỉ
+  làm trống Thùng rác đó; chọn lọc tuổi để chỉ xoá mục cũ. Mỗi lần làm trống / khôi phục ghi `recycle-log.csv` (thư mục cấu hình).
+- PRO: **Mọi người dùng** (Thùng rác của mọi tài khoản trên máy – cần Quyền quản trị; mặc định không liệt kê tên mục của người khác
+  vì riêng tư, chỉ số mục & dung lượng; làm trống của người khác phải xác nhận thêm), **máy chủ / NAS** (ô đường dẫn – `\\fs01\Data`
+  đọc Thùng rác cục bộ của máy chủ qua `\\fs01\D$`; xoá qua mạng SMB **không** vào Thùng rác), lọc tuổi, **Đặt lịch…** (lịch *Làm trống
+  Thùng rác*: mục cũ hơn N ngày, mỗi tuần), cảnh báo khi Thùng rác một ổ quá lớn.
+
 ## Công cụ {#tools}
 
 Bốn công cụ – ba công cụ đầu **thay đổi dữ liệu**: luôn bấm **Chạy thử** để xem kế hoạch trước, **Chạy…** hỏi lại kèm tóm tắt,

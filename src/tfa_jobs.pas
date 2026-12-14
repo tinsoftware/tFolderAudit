@@ -23,7 +23,7 @@ const
   JOB_LOG_KEEP = 200;     // số dòng nhật ký giữ cho mỗi lịch
 
 type
-  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkDisk);
+  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkDisk, jkRecycle);
 
   TJobDef = record
     Id, Name: string;
@@ -122,7 +122,7 @@ uses
   IniFiles, DateUtils, StrUtils, Math, Process, tfa_profiles, tfa_i18n, tfa_sys, tfa_copy, tfa_mail;
 
 const
-  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk');
+  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk', 'recycle');
 
 function JobsFile: string;
 begin
@@ -154,6 +154,7 @@ begin
     jkCopy: Result := _('Sao chép & di chuyển');
     jkBackup: Result := _('Kiểm tra chuỗi sao lưu');
     jkDisk: Result := _('Sức khoẻ ổ cứng');
+    jkRecycle: Result := _('Làm trống Thùng rác');
   else
     Result := _('Sắp xếp theo quy tắc');
   end;
@@ -195,6 +196,12 @@ begin
   Result.Html := AKind in [jkPerm, jkVerify, jkBackup, jkDisk];
   if AKind = jkDisk then
     Result.Schedule := 'daily 08:00';
+  if AKind = jkRecycle then
+  begin
+    Result.Profile := '30';     // số ngày: chỉ xoá mục đã nằm trong Thùng rác lâu hơn
+    Result.Html := False;
+    Result.Schedule := 'weekly sun 22:00';
+  end;
   if AKind = jkBackup then
     Result.Profile := 'keep:7';
   Result.Keep := 12;
@@ -658,6 +665,21 @@ begin
           2: A2('--mail', 'alert');
         else
           A('--alerts');
+        end;
+      end;
+    jkRecycle:
+      begin
+        // Profile = "<số ngày>[ all]" – all = mọi người dùng (cần chạy bằng quyền quản trị); Target = đường dẫn máy chủ / NAS (tuỳ chọn)
+        A('--empty-recycle-bin');
+        A2('--older-than', IntToStr(StrToIntDef(Trim(Copy(J.Profile + ' ', 1, Pos(' ', J.Profile + ' ') - 1)), 30)));
+        if SameText(Copy(Trim(J.Profile) + '  ', Pos(' ', Trim(J.Profile) + ' ') + 1, 3), 'all') then
+          A('--all-users');
+        if Trim(J.Target) <> '' then
+          A2('--path', J.Target);
+        A('--yes');
+        case J.Mail of
+          1: A2('--mail', 'always');
+          2: A2('--mail', 'alert');
         end;
       end;
     jkCopy:

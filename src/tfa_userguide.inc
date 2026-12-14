@@ -174,6 +174,18 @@ const
     'áo</b> HTML / CSV, <b>Theo dõi theo lịch…</b> (lịch &quot;Sức khoẻ ổ cứng&quot; đọc mỗi ngày, gửi email khi ổ cần chú ý / nguy hiểm / lỗi mới / gần mức bảo h' +
     'ành). Mỗi lần đọc đều được ghi lại (kể cả bản miễn phí) nên khi kích hoạt PRO đã có sẵn lịch sử.</li><li>Ổ sau bộ điều khiển RAID cứng, ổ ảo (máy' +
     ' ảo) hoặc hộp USB không hỗ trợ thì không đọc được – dùng công cụ của hãng.</li></ul>' + #10 +
+    '<h3 id="recycle">Thùng rác</h3>' + #10 +
+    '<figure><img src="{IMG}recycle.png" alt="Thùng rác" onerror="this.parentNode.remove()"><figcaption>Thùng rác</figcaption></figure>' + #10 +
+    '<p>Thẻ con <b>Thùng rác</b> cho biết Thùng rác từng ổ đang chứa bao nhiêu (dung lượng, số mục, mục cũ nhất) – Windows (<code class="s">$Recycle.Bin</code>), Linux (Trash)' +
+    ', Thùng rác của thư mục chia sẻ NAS (<code class="s">#recycle</code>, <code class="s">@Recycle</code>, <code class="s">.recycle</code>). Thanh thông tin ổ ở đầu cửa sổ cũng hiệ' +
+    'n <i>&quot;Thùng rác 12,4 GB&quot;</i>; trong cây thư mục, <code class="s">$Recycle.Bin</code> / <code class="s">#recycle</code> hiện là &quot;Thùng rác (…)&quot;.</p>' + #10 +
+    '<ul><li>Danh sách mục: tên, chỗ cũ, ngày xoá, dung lượng – lọc <i>Đã nằm trong Thùng rác hơn 7 / 14 / 30 / 60 / 90 ngày</i> (PRO).</li><li><b>Khôi phục</b>: trả mục về' +
+    ' chỗ cũ (trùng tên thì thêm &quot;(khôi phục N)&quot;). <b>Xoá vĩnh viễn…</b> mục đang chọn.</li><li><b>Làm trống Thùng rác…</b>: hỏi xác nhận (ổ nào, của ai, bao' +
+    ' nhiêu mục / GB, <i>không khôi phục được</i>); chọn một dòng ở bảng trên để chỉ làm trống Thùng rác đó; chọn lọc tuổi để chỉ xoá mục cũ. Mỗi lần là' +
+    'm trống / khôi phục ghi <code class="s">recycle-log.csv</code> (thư mục cấu hình).</li><li>PRO: <b>Mọi người dùng</b> (Thùng rác của mọi tài khoản trên máy – cần Quyề' +
+    'n quản trị; mặc định không liệt kê tên mục của người khác vì riêng tư, chỉ số mục &amp; dung lượng; làm trống của người khác phải xác nhận thêm), <b>m' +
+    'áy chủ / NAS</b> (ô đường dẫn – <code class="s">\\fs01\Data</code> đọc Thùng rác cục bộ của máy chủ qua <code class="s">\\fs01\D$</code>; xoá qua mạng SMB <b>không</b> v' +
+    'ào Thùng rác), lọc tuổi, <b>Đặt lịch…</b> (lịch <i>Làm trống Thùng rác</i>: mục cũ hơn N ngày, mỗi tuần), cảnh báo khi Thùng rác một ổ quá lớn.</li></ul>' + #10 +
     '<h2 id="tools">Công cụ</h2>' + #10 +
     '<p>Bốn công cụ – ba công cụ đầu <b>thay đổi dữ liệu</b>: luôn bấm <b>Chạy thử</b> để xem kế hoạch trước, <b>Chạy…</b> hỏi lại kèm tóm tắt, mọi thao t' +
     'ác ghi nhật ký CSV và <b>Hoàn tác…</b> được.</p>' + #10 +
@@ -431,6 +443,19 @@ const
     'nh** so với lần đọc trước, **Xuất báo cáo** HTML / CSV, **Theo dõi theo lịch…** (lịch "Sức khoẻ ổ cứng" đọc mỗi ngày, gửi email khi ổ cần chú ý / nguy hiểm' +
     ' / lỗi mới / gần mức bảo hành). Mỗi lần đọc đều được ghi lại (kể cả bản miễn phí) nên khi kích hoạt PRO đã có sẵn lịch sử.' + #10 +
     'LI	Ổ sau bộ điều khiển RAID cứng, ổ ảo (máy ảo) hoặc hộp USB không hỗ trợ thì không đọc được – dùng công cụ của hãng.' + #10 +
+    'H3	recycle	Thùng rác' + #10 +
+    'IMG	recycle	Thùng rác' + #10 +
+    'P	Thẻ con **Thùng rác** cho biết Thùng rác từng ổ đang chứa bao nhiêu (dung lượng, số mục, mục cũ nhất) – Windows (`$Recycle.Bin`), Linux (Trash), Thùng rác của thư ' +
+    'mục chia sẻ NAS (`#recycle`, `@Recycle`, `.recycle`). Thanh thông tin ổ ở đầu cửa sổ cũng hiện *"Thùng rác 12,4 GB"*; trong cây thư mục, `$Recycle.Bin` / `#recycle` hiện là' +
+    ' "Thùng rác (…)".' + #10 +
+    'LI	Danh sách mục: tên, chỗ cũ, ngày xoá, dung lượng – lọc *Đã nằm trong Thùng rác hơn 7 / 14 / 30 / 60 / 90 ngày* (PRO).' + #10 +
+    'LI	**Khôi phục**: trả mục về chỗ cũ (trùng tên thì thêm "(khôi phục N)"). **Xoá vĩnh viễn…** mục đang chọn.' + #10 +
+    'LI	**Làm trống Thùng rác…**: hỏi xác nhận (ổ nào, của ai, bao nhiêu mục / GB, *không khôi phục được*); chọn một dòng ở bảng trên để chỉ làm trống Thùng r' +
+    'ác đó; chọn lọc tuổi để chỉ xoá mục cũ. Mỗi lần làm trống / khôi phục ghi `recycle-log.csv` (thư mục cấu hình).' + #10 +
+    'LI	PRO: **Mọi người dùng** (Thùng rác của mọi tài khoản trên máy – cần Quyền quản trị; mặc định không liệt kê tên mục của người khác vì riêng tư, chỉ ' +
+    'số mục & dung lượng; làm trống của người khác phải xác nhận thêm), **máy chủ / NAS** (ô đường dẫn – `\\fs01\Data` đọc Thùng rác cục bộ của máy chủ qua `' +
+    '\\fs01\D$`; xoá qua mạng SMB **không** vào Thùng rác), lọc tuổi, **Đặt lịch…** (lịch *Làm trống Thùng rác*: mục cũ hơn N ngày, mỗi tuần), cảnh báo khi Thùng rác ' +
+    'một ổ quá lớn.' + #10 +
     'H2	tools	Công cụ' + #10 +
     'P	Bốn công cụ – ba công cụ đầu **thay đổi dữ liệu**: luôn bấm **Chạy thử** để xem kế hoạch trước, **Chạy…** hỏi lại kèm tóm tắt, mọi thao tác ghi nh' +
     'ật ký CSV và **Hoàn tác…** được.' + #10 +
@@ -708,6 +733,18 @@ const
     '>Track on a schedule…</b> (a daily &quot;Disk health&quot; schedule that emails you when a disk needs attention / is in danger / gets new errors / nears its warranty limit). Every reading is recorde' +
     'd (also in the free edition), so the history is ready when you activate PRO.</li><li>Disks behind a hardware RAID controller, virtual disks (VMs) or unsupported USB enclosures cannot be read – use t' +
     'he vendor&#x27;s tool.</li></ul>' + #10 +
+    '<h3 id="recycle">Recycle Bin</h3>' + #10 +
+    '<figure><img src="{IMG}recycle.png" alt="Recycle Bin" onerror="this.parentNode.remove()"><figcaption>Recycle Bin</figcaption></figure>' + #10 +
+    '<p>The <b>Recycle Bin</b> sub-tab shows how much each drive&#x27;s Recycle Bin holds (size, item count, oldest item) – Windows (<code class="s">$Recycle.Bin</code>), Linux (Trash) and NAS share recy' +
+    'cle bins (<code class="s">#recycle</code>, <code class="s">@Recycle</code>, <code class="s">.recycle</code>). The drive bar at the top also shows <i>&quot;Recycle Bin 12.4 GB&quot;</i>; in the folder ' +
+    'tree <code class="s">$Recycle.Bin</code> / <code class="s">#recycle</code> appear as &quot;Recycle Bin (…)&quot;.</p>' + #10 +
+    '<ul><li>Item list: name, original location, deletion date, size – filter <i>In the Recycle Bin for more than 7 / 14 / 30 / 60 / 90 days</i> (PRO).</li><li><b>Restore</b> puts items back where they w' +
+    'ere (an existing name gets &quot;(restored N)&quot;). <b>Delete permanently…</b> the selected items.</li><li><b>Empty Recycle Bin…</b> asks for confirmation (drive, owner, how many items / GB, <i>' +
+    'cannot be undone</i>); select a row above to empty only that Recycle Bin; pick an age filter to delete only old items. Every emptying / restore is logged in <code class="s">recycle-log.csv</code> (con' +
+    'fig folder).</li><li>PRO: <b>Every user</b> (every account on the computer – needs administrator rights; other users&#x27; item names are not listed by default for privacy, only counts &amp; sizes; ' +
+    'emptying someone else&#x27;s bin needs an extra confirmation), <b>server / NAS</b> (path box – <code class="s">\\fs01\Data</code> reads the server&#x27;s local Recycle Bin via <code class="s">\\fs01' +
+    '\D$</code>; deleting over SMB does <b>not</b> use the Recycle Bin), age filter, <b>Schedule…</b> (an <i>Empty Recycle Bin</i> schedule: items older than N days, weekly), alerts when a drive&#x27;s R' +
+    'ecycle Bin gets too large.</li></ul>' + #10 +
     '<h2 id="tools">Tools</h2>' + #10 +
     '<p>Four tools – the first three <b>change data</b>: always click <b>Dry run</b> to see the plan first, <b>Run…</b> asks again with a summary, every operation is logged to CSV and can be reverted w' +
     'ith <b>Undo…</b>.</p>' + #10 +
@@ -950,6 +987,17 @@ const
     ' CSV, **Track on a schedule…** (a daily "Disk health" schedule that emails you when a disk needs attention / is in danger / gets new errors / nears its warranty limit). Every reading is recorded (al' +
     'so in the free edition), so the history is ready when you activate PRO.' + #10 +
     'LI	Disks behind a hardware RAID controller, virtual disks (VMs) or unsupported USB enclosures cannot be read – use the vendor''s tool.' + #10 +
+    'H3	recycle	Recycle Bin' + #10 +
+    'IMG	recycle	Recycle Bin' + #10 +
+    'P	The **Recycle Bin** sub-tab shows how much each drive''s Recycle Bin holds (size, item count, oldest item) – Windows (`$Recycle.Bin`), Linux (Trash) and NAS share recycle bins (`#recycle`, `@Recycl' +
+    'e`, `.recycle`). The drive bar at the top also shows *"Recycle Bin 12.4 GB"*; in the folder tree `$Recycle.Bin` / `#recycle` appear as "Recycle Bin (…)".' + #10 +
+    'LI	Item list: name, original location, deletion date, size – filter *In the Recycle Bin for more than 7 / 14 / 30 / 60 / 90 days* (PRO).' + #10 +
+    'LI	**Restore** puts items back where they were (an existing name gets "(restored N)"). **Delete permanently…** the selected items.' + #10 +
+    'LI	**Empty Recycle Bin…** asks for confirmation (drive, owner, how many items / GB, *cannot be undone*); select a row above to empty only that Recycle Bin; pick an age filter to delete only old item' +
+    's. Every emptying / restore is logged in `recycle-log.csv` (config folder).' + #10 +
+    'LI	PRO: **Every user** (every account on the computer – needs administrator rights; other users'' item names are not listed by default for privacy, only counts & sizes; emptying someone else''s bin ne' +
+    'eds an extra confirmation), **server / NAS** (path box – `\\fs01\Data` reads the server''s local Recycle Bin via `\\fs01\D$`; deleting over SMB does **not** use the Recycle Bin), age filter, **Schedu' +
+    'le…** (an *Empty Recycle Bin* schedule: items older than N days, weekly), alerts when a drive''s Recycle Bin gets too large.' + #10 +
     'H2	tools	Tools' + #10 +
     'P	Four tools – the first three **change data**: always click **Dry run** to see the plan first, **Run…** asks again with a summary, every operation is logged to CSV and can be reverted with **Undo' +
     '…**.' + #10 +
