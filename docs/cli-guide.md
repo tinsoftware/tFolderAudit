@@ -471,21 +471,75 @@ Let AI assistants (Claude Desktop / Claude Code, VS Code Copilot agent mode, Cur
 Protocol)** and answer with real data: "why is drive D full?", "who can write to the Accounting folder?", "how much can we clean up?",
 "are the SQL backups regular?". The assistant starts the program itself – nobody types commands.
 
-**On a computer (stdio)** – get the config with the right path: app › **Settings › AI assistant (MCP)** (Copy buttons) or:
+**On this computer (stdio) – step by step**
+
+Needs: tFolderAudit unpacked (e.g. `D:\tFolderAudit\`), a PRO license or the trial. Copy the snippet with your real path from the app
+› **Settings › AI assistant (MCP)** (Copy buttons) or `tFolderAudit-cli.exe --mcp-config`.
+
+*Claude Desktop* (the Claude desktop app – also works on the Free plan):
+
+1. Open Claude Desktop › **Settings › Developer › Edit Config** – it opens the exact `claude_desktop_config.json` Claude uses
+   (do not hunt for the file in AppData – there may be several copies).
+2. **Empty file / just `{}`**: replace everything with
+   ```json
+   {
+     "mcpServers": {
+       "tfolderaudit": {
+         "command": "D:\\tFolderAudit\\tFolderAudit-cli.exe",
+         "args": ["--mcp"]
+       }
+     }
+   }
+   ```
+3. **File already has content** (usually `"preferences": { … }`): do **NOT** paste a second `{ … }` block at the end – a JSON file has
+   **one** outer `{ }`. Add `"mcpServers"` **inside** that outer pair, **before the last `}`**, with a **comma** after the previous entry:
+   ```json
+   {
+     "preferences": {
+       …unchanged…
+     },
+     "mcpServers": {
+       "tfolderaudit": {
+         "command": "D:\\tFolderAudit\\tFolderAudit-cli.exe",
+         "args": ["--mcp"]
+       }
+     }
+   }
+   ```
+   Already have `"mcpServers"` (other servers)? Only add the `"tfolderaudit": { … }` block inside it (comma-separated). Paths in JSON
+   use `\\` (double backslash).
+4. Save, **quit** Claude completely (right-click the tray icon › Quit) and open it again.
+5. Check: **Settings › Developer** shows `tfolderaudit` · *running*. *Couldn't load app settings … Unexpected non-whitespace character
+   after JSON* = the file has two `{ }` blocks (redo step 3); *Expected ',' or '}'* = a missing / extra comma. Server error:
+   **Open Logs Folder** › `mcp-server-tfolderaudit.log`; test `"D:\tFolderAudit\tFolderAudit-cli.exe" --mcp` in cmd – it prints one
+   JSON line and waits (Ctrl+C to quit).
+
+*Claude Code* (command line – separate configuration, NOT shared with Claude Desktop):
 
 ```bat
-tFolderAudit-cli.exe --mcp-config
-rem Claude Code:
-claude mcp add tfolderaudit -- "C:\Tools\tFolderAudit\tFolderAudit-cli.exe" --mcp
+claude mcp add --scope user tfolderaudit -- "D:\tFolderAudit\tFolderAudit-cli.exe" --mcp
+claude mcp list
 ```
 
-Claude Desktop: *Settings › Developer › Edit Config* → paste into `claude_desktop_config.json`:
+`claude mcp list` showing `tfolderaudit … ✓ Connected` means it works (`--scope user` = every folder; without it = current project only).
+In a Claude Code session type `/mcp` to see the tools. Remove: `claude mcp remove tfolderaudit`.
 
-```json
-{ "mcpServers": { "tfolderaudit": { "command": "C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } }
-```
+*VS Code (Copilot – Agent mode) / Cursor*: create `.vscode/mcp.json` (Cursor: `.cursor/mcp.json`) from the snippet on the Settings page.
 
-`--mcp-roots "D:\Data;\\fs01\share"` allows only these folders · `--mcp-allow-write` enables write tools (see below).
+`--mcp-roots "D:\Data;\\fs01\share"` (add to `args`) allows only these folders · `--mcp-allow-write` enables the write tools (below).
+
+**Connected – how to use it** – just ask in the chat and **name the folder / drive**; the assistant calls tFolderAudit by itself (the
+first time Claude asks to run the tool – choose *Allow* / *Always allow*). For a new folder it first runs `scan` (large folders take a
+few minutes); later questions reuse that result in the session. Examples:
+
+- *"Use tfolderaudit to scan D:\Data – which folders take the most space, which files are the largest?"*
+- *"Any duplicate files in \\fs01\Accounting, how many GB can be freed? Make a safe clean-up plan."*
+- *"Videos and archives older than 1 year in D:\Data – list the 20 largest."*
+- *"Who can write / delete in D:\Data\Accounting? Any permission risks?"*
+- *"How fast is drive D growing, when will it be full?"* · *"Run a security check on D:\Data (ransomware signs)."*
+- *"How healthy are the disks of this machine, which one should be replaced?"* (`disk_health` – run Claude as administrator)
+- *"Export a storage report of D:\Data as HTML."* · Ready prompts: in the chat click **+** › pick a tfolderaudit prompt
+  (`storage_audit`, `cleanup_plan`, `permission_review`, `backup_health`, `security_check`).
 
 **Server / NAS (HTTP)** – `--serve`: web page **Settings › AI assistant (MCP)** › *Enable & create token* (the token is shown once and
 stored as a hash), or the `TFA_MCP_TOKEN` environment variable (Docker). Endpoint `http://<server>:8080/mcp` (POST,

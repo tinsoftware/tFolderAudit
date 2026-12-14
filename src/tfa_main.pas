@@ -83,7 +83,7 @@ type
     TsSet: TTabSheet;
     PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetMenu, PgSetAi, PgSetLink, PgSetLic: TPanel;
     LblLink: array of TLabel;          // Cài đặt › Ứng dụng liên kết: trạng thái từng app
-    FMcpMemo: array[0..2] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
+    FMcpMemo: array[0..3] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
     LblSetPro: TLabel;
@@ -3769,11 +3769,27 @@ begin
   Sec(_('Kết nối trợ lý AI (PRO)'));
   Note(_('Cho Claude, VS Code Copilot, Cursor… gọi tFolderAudit để trả lời bằng số liệu thật: "ổ D đầy vì đâu?", "ai ghi được thư mục Kế toán?", "dọn được bao nhiêu?". Trợ lý AI tự chạy tFolderAudit-cli --mcp – không cần mở app.'), 58);
   Note(_('Mặc định chỉ đọc. Thêm "--mcp-roots", "D:\Data;\\fs01\share" vào args để giới hạn thư mục; "--mcp-allow-write" để bật cách ly file trùng / sửa đuôi (luôn 2 bước có mã xác nhận, hoàn tác được).'), 58);
-  McpAdd(0, _('Claude Desktop – Settings › Developer › Edit Config, dán vào claude_desktop_config.json rồi mở lại Claude:'), McpConfigSnippet(McpCliPath), 150);
-  McpAdd(1, _('Claude Code – chạy trong cửa sổ lệnh:'), 'claude mcp add tfolderaudit -- "' + McpCliPath + '" --mcp', 40);
+  Sec(_('Claude Desktop – từng bước'));
+  Note(_('1. Mở Claude Desktop › Settings › Developer › Edit Config (mở đúng tệp claude_desktop_config.json đang dùng – đừng tự tìm trong AppData).'), 40);
+  Note(_('2. Tệp trống hoặc chỉ có {} → thay toàn bộ bằng đoạn dưới. Tệp ĐÃ có nội dung (VD "preferences": {…}) → KHÔNG dán thêm khối { } thứ hai ở cuối: chỉ chép phần "mcpServers": {…} vào BÊN TRONG cặp { } ngoài cùng, trước dấu } cuối tệp, và thêm dấu phẩy sau mục đứng trước.'), 58);
+  Note(_('3. Lưu, thoát hẳn Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại. Settings › Developer thấy tfolderaudit · running là xong. Báo "Unexpected non-whitespace character after JSON" = tệp có hai khối { } → làm lại bước 2.'), 58);
+  McpAdd(0, _('Đoạn cấu hình (đường dẫn đúng máy này):'), McpConfigSnippet(McpCliPath), 150);
+  Sec(_('Claude Code · VS Code · Cursor'));
+  McpAdd(1, _('Claude Code (dòng lệnh – cấu hình riêng, không dùng chung với Claude Desktop) – chạy trong cửa sổ lệnh, rồi kiểm tra bằng: claude mcp list (thấy ✓ Connected là được):'),
+    'claude mcp add --scope user tfolderaudit -- "' + McpCliPath + '" --mcp', 40);
   McpAdd(2, _('VS Code (Copilot – chế độ Agent) – tạo .vscode/mcp.json:'),
     '{' + LineEnding + '  "servers": {' + LineEnding + '    "tfolderaudit": { "type": "stdio", "command": ' +
     StringReplace(McpCliPathJson, '', '\', [rfReplaceAll]) + ', "args": ["--mcp"] }' + LineEnding + '  }' + LineEnding + '}', 110);
+  Sec(_('Kết nối xong – dùng thế nào?'));
+  Note(_('Cứ hỏi bằng lời trong khung chat và nêu rõ thư mục / ổ – trợ lý AI tự gọi tFolderAudit. Lần đầu Claude hỏi quyền chạy công cụ: chọn Allow / Always allow. Thư mục mới được quét trước (thư mục lớn mất vài phút), các câu sau dùng lại kết quả. Mẫu lệnh có sẵn: trong khung chat bấm + › chọn mẫu của tfolderaudit.'), 58);
+  McpAdd(3, _('Câu hỏi mẫu (sửa đường dẫn cho đúng máy bạn):'),
+    _('Dùng tfolderaudit quét D:\Data – thư mục nào chiếm nhiều nhất, file nào lớn nhất?') + LineEnding +
+    _('Trong D:\Data có file trùng không, dọn được bao nhiêu GB? Lập kế hoạch dọn an toàn.') + LineEnding +
+    _('Video, file nén cũ hơn 1 năm trong D:\Data – liệt kê 20 file lớn nhất.') + LineEnding +
+    _('Ai ghi / xoá được thư mục D:\Data\KeToan? Có rủi ro phân quyền nào không?') + LineEnding +
+    _('Ổ D tăng nhanh thế nào, bao giờ đầy?') + LineEnding +
+    _('Sức khoẻ ổ cứng máy này thế nào, ổ nào sắp phải thay?') + LineEnding +
+    _('Xuất báo cáo dung lượng D:\Data ra HTML.'), 150);
   Note(_('Máy chủ / NAS (tFolderAudit-cli --serve): bật ở trang web Cài đặt › Trợ lý AI (MCP) – địa chỉ http://<máy-chủ>:8080/mcp, xác thực bằng token.'), 40);
   Note(_('Dữ liệu trả cho trợ lý AI (tên thư mục, file, tài khoản, dung lượng) được gửi tới nhà cung cấp AI đó. Mỗi lần gọi ghi vào mcp-log.csv.'), 40);
   b := Btn(_('Mở nhật ký MCP'), 'file-text', x0 + S(4), @SetMcpLogClick);

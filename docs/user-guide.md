@@ -292,8 +292,12 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
   experimental features (remote sources – SFTP on Windows uses `curl\curl.exe` bundled with the portable package).
 - **Email & alerts** · **Schedules & tasks** · **Report recipients** (PRO) – see below.
 - **Context menu**: compact / extended tFolderAudit menu, Windows menu, "Scan with tFolderAudit" in Explorer.
-- **AI assistant (MCP)** (PRO): config snippets for Claude Desktop, Claude Code and VS Code (Copy buttons) so an AI assistant can call
-  tFolderAudit (`tFolderAudit-cli --mcp`, read-only by default), `mcp-log.csv` log – details in the CLI guide, section *AI assistants*.
+- **AI assistant (MCP)** (PRO): connect Claude Desktop, Claude Code, VS Code, Cursor and ask in plain words ("which folders take the
+  most space?", "how much can be cleaned up?", "who can write to the Accounting folder?") – the assistant calls `tFolderAudit-cli --mcp`
+  (read-only by default), log `mcp-log.csv`. The page has **step-by-step instructions for Claude Desktop** (Settings › Developer › Edit
+  Config; if the file already has content, add only `"mcpServers"` **inside** the outer `{ }` pair with a comma – do not paste a second
+  `{ }` block), the snippet with your path (Copy button), the Claude Code command and **example questions**. Details and common errors:
+  CLI guide, section *AI assistants*.
 - **Linked apps**: whether tNetKit and tVideoAuto are on this machine (version, path) – buttons **Open**, **Install / reinstall…**
   (downloads the latest version from the official release page, SHA-256 checked, extracted to `%LOCALAPPDATA%\tinsoftware\<app>` –
   no admin rights), **Choose path…** (app kept elsewhere), **About**. Drives tab › *Find network shared folders with tNetKit…* opens

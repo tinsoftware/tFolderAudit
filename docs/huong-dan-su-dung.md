@@ -287,8 +287,11 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
   tính năng thử nghiệm (nguồn quét từ xa – SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable).
 - **Email & cảnh báo** · **Lịch & tác vụ** · **Người nhận báo cáo** (PRO) – xem bên dưới.
 - **Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer.
-- **Trợ lý AI (MCP)** (PRO): đoạn cấu hình cho Claude Desktop, Claude Code, VS Code (nút Sao chép) để trợ lý AI gọi tFolderAudit
-  (`tFolderAudit-cli --mcp`, mặc định chỉ đọc), nhật ký `mcp-log.csv` – chi tiết ở Hướng dẫn dòng lệnh, mục *Trợ lý AI*.
+- **Trợ lý AI (MCP)** (PRO): kết nối Claude Desktop, Claude Code, VS Code, Cursor để hỏi bằng lời ("thư mục nào chiếm nhiều nhất?",
+  "dọn được bao nhiêu?", "ai ghi được thư mục Kế toán?") – trợ lý AI tự gọi `tFolderAudit-cli --mcp` (mặc định chỉ đọc), nhật ký
+  `mcp-log.csv`. Trang này có **từng bước cho Claude Desktop** (Settings › Developer › Edit Config; tệp đã có nội dung thì chỉ thêm
+  `"mcpServers"` vào **bên trong** cặp `{ }` ngoài cùng, có dấu phẩy – không dán khối `{ }` thứ hai), đoạn cấu hình đúng đường dẫn máy
+  bạn (nút Sao chép), lệnh Claude Code và **câu hỏi mẫu**. Chi tiết, lỗi thường gặp: Hướng dẫn dòng lệnh, mục *Trợ lý AI*.
 - **Ứng dụng liên kết**: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút **Mở**, **Cài / cài lại…** (tải bản mới
   nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải nén vào `%LOCALAPPDATA%\tinsoftware\<app>` – không cần quyền quản trị),
   **Chọn đường dẫn…** (app để ở chỗ khác), **Giới thiệu**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit

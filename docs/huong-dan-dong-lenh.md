@@ -463,21 +463,76 @@ Cho trợ lý AI (Claude Desktop / Claude Code, VS Code Copilot – chế độ 
 Protocol)** để trả lời bằng số liệu thật: "ổ D đầy vì đâu?", "ai ghi được thư mục Kế toán?", "dọn được bao nhiêu?", "bản sao lưu
 SQL có đều không?". Trợ lý AI tự chạy chương trình – người dùng không gõ lệnh.
 
-**Trên máy (stdio)** – lấy đoạn cấu hình đúng đường dẫn: app › **Cài đặt › Trợ lý AI (MCP)** (nút Sao chép) hoặc:
+**Trên máy (stdio) – từng bước**
+
+Cần: tFolderAudit đã giải nén (VD `D:\tFolderAudit\`), bản quyền PRO hoặc đang dùng thử. Lấy đoạn cấu hình đúng đường dẫn máy bạn ở
+app › **Cài đặt › Trợ lý AI (MCP)** (nút Sao chép) hoặc `tFolderAudit-cli.exe --mcp-config`.
+
+*Claude Desktop* (app Claude trên máy tính – gói Free cũng dùng được):
+
+1. Mở Claude Desktop › **Settings › Developer › Edit Config** – mở đúng tệp `claude_desktop_config.json` mà Claude đang dùng
+   (đừng tự tìm tệp trong thư mục AppData – có thể có nhiều bản).
+2. **Tệp trống / chỉ có `{}`**: thay toàn bộ bằng
+   ```json
+   {
+     "mcpServers": {
+       "tfolderaudit": {
+         "command": "D:\\tFolderAudit\\tFolderAudit-cli.exe",
+         "args": ["--mcp"]
+       }
+     }
+   }
+   ```
+3. **Tệp đã có nội dung** (thường có `"preferences": { … }`): **KHÔNG** dán thêm một khối `{ … }` thứ hai ở cuối – tệp JSON chỉ có
+   **một** cặp `{ }` ngoài cùng. Thêm `"mcpServers"` vào **bên trong** cặp ngoài cùng đó, **trước dấu `}` cuối tệp**, và thêm **dấu phẩy**
+   sau mục đứng trước:
+   ```json
+   {
+     "preferences": {
+       …giữ nguyên…
+     },
+     "mcpServers": {
+       "tfolderaudit": {
+         "command": "D:\\tFolderAudit\\tFolderAudit-cli.exe",
+         "args": ["--mcp"]
+       }
+     }
+   }
+   ```
+   Đã có `"mcpServers"` (server khác) thì chỉ thêm khối `"tfolderaudit": { … }` vào trong đó (cách server trước bằng dấu phẩy).
+   Đường dẫn trong JSON viết `\\` (hai gạch chéo).
+4. Lưu, **thoát hẳn** Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại.
+5. Kiểm tra: **Settings › Developer** thấy `tfolderaudit` · *running*. Báo *Couldn't load app settings … Unexpected non-whitespace
+   character after JSON* = tệp có hai khối `{ }` (làm lại bước 3); *Expected ',' or '}'* = thiếu / thừa dấu phẩy. Server báo lỗi:
+   **Open Logs Folder** › `mcp-server-tfolderaudit.log`; chạy thử `"D:\tFolderAudit\tFolderAudit-cli.exe" --mcp` trong cmd – in một
+   dòng JSON rồi chờ là đúng (Ctrl+C thoát).
+
+*Claude Code* (dòng lệnh – cấu hình riêng, KHÔNG dùng chung với Claude Desktop):
 
 ```bat
-tFolderAudit-cli.exe --mcp-config
-rem Claude Code:
-claude mcp add tfolderaudit -- "C:\Tools\tFolderAudit\tFolderAudit-cli.exe" --mcp
+claude mcp add --scope user tfolderaudit -- "D:\tFolderAudit\tFolderAudit-cli.exe" --mcp
+claude mcp list
 ```
 
-Claude Desktop: *Settings › Developer › Edit Config* → dán vào `claude_desktop_config.json`:
+`claude mcp list` hiện `tfolderaudit … ✓ Connected` là được (`--scope user` = dùng ở mọi thư mục; bỏ đi = chỉ dự án hiện tại).
+Trong phiên Claude Code gõ `/mcp` để xem công cụ. Gỡ: `claude mcp remove tfolderaudit`.
 
-```json
-{ "mcpServers": { "tfolderaudit": { "command": "C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } }
-```
+*VS Code (Copilot – chế độ Agent) / Cursor*: tạo `.vscode/mcp.json` (Cursor: `.cursor/mcp.json`) theo đoạn mẫu ở trang Cài đặt.
 
-`--mcp-roots "D:\Data;\\fs01\share"` chỉ cho phép các thư mục này · `--mcp-allow-write` bật công cụ ghi (xem dưới).
+`--mcp-roots "D:\Data;\\fs01\share"` (thêm vào `args`) chỉ cho phép các thư mục này · `--mcp-allow-write` bật công cụ ghi (xem dưới).
+
+**Kết nối xong dùng thế nào** – cứ hỏi bằng lời trong khung chat, **nêu rõ thư mục / ổ**; trợ lý AI tự gọi tFolderAudit (lần đầu
+Claude hỏi quyền chạy công cụ – chọn *Allow* / *Always allow*). Lần đầu với một thư mục, trợ lý chạy `scan` (thư mục lớn mất vài phút),
+các câu sau dùng lại kết quả trong phiên. Ví dụ:
+
+- *"Dùng tfolderaudit quét D:\Data – thư mục nào chiếm nhiều nhất, file nào lớn nhất?"*
+- *"Trong \\fs01\KeToan có file trùng không, dọn được bao nhiêu GB? Lập kế hoạch dọn an toàn."*
+- *"Video, file nén cũ hơn 1 năm trong D:\Data – liệt kê 20 file lớn nhất."*
+- *"Ai ghi / xoá được thư mục D:\Data\KeToan? Có rủi ro phân quyền nào không?"*
+- *"Ổ D tăng nhanh thế nào, bao giờ đầy?"* · *"Kiểm tra bảo mật D:\Data (dấu hiệu mã độc tống tiền)."*
+- *"Sức khoẻ ổ cứng máy này thế nào, ổ nào sắp phải thay?"* (công cụ `disk_health` – cần chạy Claude bằng quyền quản trị)
+- *"Xuất báo cáo dung lượng D:\Data ra HTML."* · Mẫu lệnh sẵn: trong khung chat bấm **+** › chọn mẫu của tfolderaudit
+  (`storage_audit`, `cleanup_plan`, `permission_review`, `backup_health`, `security_check`).
 
 **Máy chủ / NAS (HTTP)** – bản `--serve`: trang web **Cài đặt › Trợ lý AI (MCP)** › *Bật & tạo token* (token chỉ hiện một lần; lưu
 dạng mã băm), hoặc biến môi trường `TFA_MCP_TOKEN` (Docker). Địa chỉ `http://<máy-chủ>:8080/mcp` (POST, `Authorization: Bearer <token>`),

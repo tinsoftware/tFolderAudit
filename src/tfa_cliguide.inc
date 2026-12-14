@@ -327,14 +327,42 @@ const
     '<p>Cho trợ lý AI (Claude Desktop / Claude Code, VS Code Copilot – chế độ Agent, Cursor…) gọi tFolderAudit qua <b>MCP (Model Context Protocol)</b> để trả lời bằng số liệu th' +
     'ật: &quot;ổ D đầy vì đâu?&quot;, &quot;ai ghi được thư mục Kế toán?&quot;, &quot;dọn được bao nhiêu?&quot;, &quot;bản sao lưu SQL có đều không?&quot;. Trợ lý AI t' +
     'ự chạy chương trình – người dùng không gõ lệnh.</p>' + #10 +
-    '<p><b>Trên máy (stdio)</b> – lấy đoạn cấu hình đúng đường dẫn: app › <b>Cài đặt › Trợ lý AI (MCP)</b> (nút Sao chép) hoặc:</p>' + #10 +
-    '<pre><code>tFolderAudit-cli.exe --mcp-config' + #10 +
-    'rem Claude Code:' + #10 +
-    'claude mcp add tfolderaudit -- &quot;C:\Tools\tFolderAudit\tFolderAudit-cli.exe&quot; --mcp</code></pre>' + #10 +
-    '<p>Claude Desktop: <i>Settings › Developer › Edit Config</i> → dán vào <code class="s">claude_desktop_config.json</code>:</p>' + #10 +
-    '<pre><code>{ &quot;mcpServers&quot;: { &quot;tfolderaudit&quot;: { &quot;command&quot;: &quot;C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe&quot;, &quot;args&quot;: [&quot;--mcp&quot;] } } }</code></p' +
-    're>' + #10 +
-    '<p><code class="s">--mcp-roots &quot;D:\Data;\\fs01\share&quot;</code> chỉ cho phép các thư mục này · <code class="s">--mcp-allow-write</code> bật công cụ ghi (xem dưới).</p>' + #10 +
+    '<p><b>Trên máy (stdio) – từng bước</b></p>' + #10 +
+    '<p>Cần: tFolderAudit đã giải nén (VD <code class="s">D:\tFolderAudit\</code>), bản quyền PRO hoặc đang dùng thử. Lấy đoạn cấu hình đúng đường dẫn máy bạn ở app ' +
+    '› <b>Cài đặt › Trợ lý AI (MCP)</b> (nút Sao chép) hoặc <code class="s">tFolderAudit-cli.exe --mcp-config</code>.</p>' + #10 +
+    '<p><i>Claude Desktop</i> (app Claude trên máy tính – gói Free cũng dùng được):</p>' + #10 +
+    '<ol><li>Mở Claude Desktop › <b>Settings › Developer › Edit Config</b> – mở đúng tệp <code class="s">claude_desktop_config.json</code> mà Claude đang dùng (đừng tự tìm tệp tr' +
+    'ong thư mục AppData – có thể có nhiều bản).</li><li>**Tệp trống / chỉ có <code class="s">{}</code>**: thay toàn bộ bằng <code class="s"></code><code>json { &quot;mcpServers&qu' +
+    'ot;: { &quot;tfolderaudit&quot;: { &quot;command&quot;: &quot;D:\\tFolderAudit\\tFolderAudit-cli.exe&quot;, &quot;args&quot;: [&quot;--mcp&quot;] } } } </code><code class="s"></code></li><li><b>Tệp ' +
+    'đã có nội dung</b> (thường có <code class="s">&quot;preferences&quot;: { … }</code>): <b>KHÔNG</b> dán thêm một khối <code class="s">{ … }</code> thứ hai ở cuối – tệp JSO' +
+    'N chỉ có <b>một</b> cặp <code class="s">{ }</code> ngoài cùng. Thêm <code class="s">&quot;mcpServers&quot;</code> vào <b>bên trong</b> cặp ngoài cùng đó, **trước dấu <code class' +
+    '="s">}</code> cuối tệp<b>, và thêm </b>dấu phẩy** sau mục đứng trước: <code class="s"></code><code>json { &quot;preferences&quot;: { …giữ nguyên… }, &quot;mcpServers&quot;: { ' +
+    '&quot;tfolderaudit&quot;: { &quot;command&quot;: &quot;D:\\tFolderAudit\\tFolderAudit-cli.exe&quot;, &quot;args&quot;: [&quot;--mcp&quot;] } } } </code><code class="s"></code> Đã có <code class="s"' +
+    '>&quot;mcpServers&quot;</code> (server khác) thì chỉ thêm khối <code class="s">&quot;tfolderaudit&quot;: { … }</code> vào trong đó (cách server trước bằng dấu phẩy). Đường d' +
+    'ẫn trong JSON viết <code class="s">\\</code> (hai gạch chéo).</li><li>Lưu, <b>thoát hẳn</b> Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại.</li><li>' +
+    'Kiểm tra: <b>Settings › Developer</b> thấy <code class="s">tfolderaudit</code> · <i>running</i>. Báo <i>Couldn&#x27;t load app settings … Unexpected non-whitespace character after JSON</i> =' +
+    ' tệp có hai khối <code class="s">{ }</code> (làm lại bước 3); <i>Expected &#x27;,&#x27; or &#x27;}&#x27;</i> = thiếu / thừa dấu phẩy. Server báo lỗi: <b>Open Logs Folder</b> › ' +
+    '<code class="s">mcp-server-tfolderaudit.log</code>; chạy thử <code>&quot;D:\tFolderAudit\tFolderAudit-cli.exe&quot; --mcp</code> trong cmd – in một dòng JSON rồi chờ là đúng (Ctrl+C th' +
+    'oát).</li></ol>' + #10 +
+    '<p><i>Claude Code</i> (dòng lệnh – cấu hình riêng, KHÔNG dùng chung với Claude Desktop):</p>' + #10 +
+    '<pre><code>claude mcp add --scope user tfolderaudit -- &quot;D:\tFolderAudit\tFolderAudit-cli.exe&quot; --mcp' + #10 +
+    'claude mcp list</code></pre>' + #10 +
+    '<p><code class="s">claude mcp list</code> hiện <code class="s">tfolderaudit … ✓ Connected</code> là được (<code class="s">--scope user</code> = dùng ở mọi thư mục; bỏ đi = chỉ ' +
+    'dự án hiện tại). Trong phiên Claude Code gõ <code class="s">/mcp</code> để xem công cụ. Gỡ: <code class="s">claude mcp remove tfolderaudit</code>.</p>' + #10 +
+    '<p><i>VS Code (Copilot – chế độ Agent) / Cursor</i>: tạo <code class="s">.vscode/mcp.json</code> (Cursor: <code class="s">.cursor/mcp.json</code>) theo đoạn mẫu ở trang Cài đặt.</p' +
+    '>' + #10 +
+    '<p><code class="s">--mcp-roots &quot;D:\Data;\\fs01\share&quot;</code> (thêm vào <code class="s">args</code>) chỉ cho phép các thư mục này · <code class="s">--mcp-allow-write</code> bật c' +
+    'ông cụ ghi (xem dưới).</p>' + #10 +
+    '<p><b>Kết nối xong dùng thế nào</b> – cứ hỏi bằng lời trong khung chat, <b>nêu rõ thư mục / ổ</b>; trợ lý AI tự gọi tFolderAudit (lần đầu Claude hỏi quyền ch' +
+    'ạy công cụ – chọn <i>Allow</i> / <i>Always allow</i>). Lần đầu với một thư mục, trợ lý chạy <code class="s">scan</code> (thư mục lớn mất vài phút), các câu sau dù' +
+    'ng lại kết quả trong phiên. Ví dụ:</p>' + #10 +
+    '<ul><li><i>&quot;Dùng tfolderaudit quét D:\Data – thư mục nào chiếm nhiều nhất, file nào lớn nhất?&quot;</i></li><li><i>&quot;Trong \\fs01\KeToan có file trùng không, dọn đư' +
+    'ợc bao nhiêu GB? Lập kế hoạch dọn an toàn.&quot;</i></li><li><i>&quot;Video, file nén cũ hơn 1 năm trong D:\Data – liệt kê 20 file lớn nhất.&quot;</i></li><li><i>&quot;Ai ghi ' +
+    '/ xoá được thư mục D:\Data\KeToan? Có rủi ro phân quyền nào không?&quot;</i></li><li><i>&quot;Ổ D tăng nhanh thế nào, bao giờ đầy?&quot;</i> · <i>&quot;Kiểm tra bảo m' +
+    'ật D:\Data (dấu hiệu mã độc tống tiền).&quot;</i></li><li><i>&quot;Sức khoẻ ổ cứng máy này thế nào, ổ nào sắp phải thay?&quot;</i> (công cụ <code class="s">disk_he' +
+    'alth</code> – cần chạy Claude bằng quyền quản trị)</li><li><i>&quot;Xuất báo cáo dung lượng D:\Data ra HTML.&quot;</i> · Mẫu lệnh sẵn: trong khung chat bấm <b>+</b> › c' +
+    'họn mẫu của tfolderaudit (<code class="s">storage_audit</code>, <code class="s">cleanup_plan</code>, <code class="s">permission_review</code>, <code class="s">backup_health</code>, <code class="' +
+    's">security_check</code>).</li></ul>' + #10 +
     '<p><b>Máy chủ / NAS (HTTP)</b> – bản <code class="s">--serve</code>: trang web <b>Cài đặt › Trợ lý AI (MCP)</b> › <i>Bật &amp; tạo token</i> (token chỉ hiện một lần; lưu' +
     ' dạng mã băm), hoặc biến môi trường <code class="s">TFA_MCP_TOKEN</code> (Docker). Địa chỉ <code class="s">http://&lt;máy-chủ&gt;:8080/mcp</code> (POST, <code class="s">Authorizati' +
     'on: Bearer &lt;token&gt;</code>), phạm vi = vùng dữ liệu <code class="s">--data</code>. Truy cập từ Internet: đặt sau reverse proxy HTTPS.</p>' + #10 +
@@ -717,15 +745,40 @@ const
     'P	Cho trợ lý AI (Claude Desktop / Claude Code, VS Code Copilot – chế độ Agent, Cursor…) gọi tFolderAudit qua **MCP (Model Context Protocol)** để trả lời bằng số liệu thật:' +
     ' "ổ D đầy vì đâu?", "ai ghi được thư mục Kế toán?", "dọn được bao nhiêu?", "bản sao lưu SQL có đều không?". Trợ lý AI tự chạy chương trình – người dùng' +
     ' không gõ lệnh.' + #10 +
-    'P	**Trên máy (stdio)** – lấy đoạn cấu hình đúng đường dẫn: app › **Cài đặt › Trợ lý AI (MCP)** (nút Sao chép) hoặc:' + #10 +
-    'C	tFolderAudit-cli.exe --mcp-config' + #10 +
-    'C	rem Claude Code:' + #10 +
-    'C	claude mcp add tfolderaudit -- "C:\Tools\tFolderAudit\tFolderAudit-cli.exe" --mcp' + #10 +
+    'P	**Trên máy (stdio) – từng bước**' + #10 +
+    'P	Cần: tFolderAudit đã giải nén (VD `D:\tFolderAudit\`), bản quyền PRO hoặc đang dùng thử. Lấy đoạn cấu hình đúng đường dẫn máy bạn ở app › **Cài đặt › Tr' +
+    'ợ lý AI (MCP)** (nút Sao chép) hoặc `tFolderAudit-cli.exe --mcp-config`.' + #10 +
+    'P	*Claude Desktop* (app Claude trên máy tính – gói Free cũng dùng được):' + #10 +
+    'OL	1.	Mở Claude Desktop › **Settings › Developer › Edit Config** – mở đúng tệp `claude_desktop_config.json` mà Claude đang dùng (đừng tự tìm tệp trong thư mục AppData –' +
+    ' có thể có nhiều bản).' + #10 +
+    'OL	2.	**Tệp trống / chỉ có `{}`**: thay toàn bộ bằng ```json { "mcpServers": { "tfolderaudit": { "command": "D:\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } } ```' + #10 +
+    'OL	3.	**Tệp đã có nội dung** (thường có `"preferences": { … }`): **KHÔNG** dán thêm một khối `{ … }` thứ hai ở cuối – tệp JSON chỉ có **một** cặp `{ }` ngoài c' +
+    'ùng. Thêm `"mcpServers"` vào **bên trong** cặp ngoài cùng đó, **trước dấu `}` cuối tệp**, và thêm **dấu phẩy** sau mục đứng trước: ```json { "preferences": { …giữ ' +
+    'nguyên… }, "mcpServers": { "tfolderaudit": { "command": "D:\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } } ``` Đã có `"mcpServers"` (server khác) thì chỉ thêm khối `"tfolde' +
+    'raudit": { … }` vào trong đó (cách server trước bằng dấu phẩy). Đường dẫn trong JSON viết `\\` (hai gạch chéo).' + #10 +
+    'OL	4.	Lưu, **thoát hẳn** Claude (chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại.' + #10 +
+    'OL	5.	Kiểm tra: **Settings › Developer** thấy `tfolderaudit` · *running*. Báo *Couldn''t load app settings … Unexpected non-whitespace character after JSON* = tệp có hai khối `{ }` (làm' +
+    ' lại bước 3); *Expected '','' or ''}''* = thiếu / thừa dấu phẩy. Server báo lỗi: **Open Logs Folder** › `mcp-server-tfolderaudit.log`; chạy thử `"D:\tFolderAudit\tFolderAudit-cli.exe' +
+    '" --mcp` trong cmd – in một dòng JSON rồi chờ là đúng (Ctrl+C thoát).' + #10 +
+    'P	*Claude Code* (dòng lệnh – cấu hình riêng, KHÔNG dùng chung với Claude Desktop):' + #10 +
+    'C	claude mcp add --scope user tfolderaudit -- "D:\tFolderAudit\tFolderAudit-cli.exe" --mcp' + #10 +
+    'C	claude mcp list' + #10 +
     '/C' + #10 +
-    'P	Claude Desktop: *Settings › Developer › Edit Config* → dán vào `claude_desktop_config.json`:' + #10 +
-    'C	{ "mcpServers": { "tfolderaudit": { "command": "C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } }' + #10 +
-    '/C' + #10 +
-    'P	`--mcp-roots "D:\Data;\\fs01\share"` chỉ cho phép các thư mục này · `--mcp-allow-write` bật công cụ ghi (xem dưới).' + #10 +
+    'P	`claude mcp list` hiện `tfolderaudit … ✓ Connected` là được (`--scope user` = dùng ở mọi thư mục; bỏ đi = chỉ dự án hiện tại). Trong phiên Claude Code gõ `/mcp` đ' +
+    'ể xem công cụ. Gỡ: `claude mcp remove tfolderaudit`.' + #10 +
+    'P	*VS Code (Copilot – chế độ Agent) / Cursor*: tạo `.vscode/mcp.json` (Cursor: `.cursor/mcp.json`) theo đoạn mẫu ở trang Cài đặt.' + #10 +
+    'P	`--mcp-roots "D:\Data;\\fs01\share"` (thêm vào `args`) chỉ cho phép các thư mục này · `--mcp-allow-write` bật công cụ ghi (xem dưới).' + #10 +
+    'P	**Kết nối xong dùng thế nào** – cứ hỏi bằng lời trong khung chat, **nêu rõ thư mục / ổ**; trợ lý AI tự gọi tFolderAudit (lần đầu Claude hỏi quyền chạy côn' +
+    'g cụ – chọn *Allow* / *Always allow*). Lần đầu với một thư mục, trợ lý chạy `scan` (thư mục lớn mất vài phút), các câu sau dùng lại kết quả trong phiên. Ví d' +
+    'ụ:' + #10 +
+    'LI	*"Dùng tfolderaudit quét D:\Data – thư mục nào chiếm nhiều nhất, file nào lớn nhất?"*' + #10 +
+    'LI	*"Trong \\fs01\KeToan có file trùng không, dọn được bao nhiêu GB? Lập kế hoạch dọn an toàn."*' + #10 +
+    'LI	*"Video, file nén cũ hơn 1 năm trong D:\Data – liệt kê 20 file lớn nhất."*' + #10 +
+    'LI	*"Ai ghi / xoá được thư mục D:\Data\KeToan? Có rủi ro phân quyền nào không?"*' + #10 +
+    'LI	*"Ổ D tăng nhanh thế nào, bao giờ đầy?"* · *"Kiểm tra bảo mật D:\Data (dấu hiệu mã độc tống tiền)."*' + #10 +
+    'LI	*"Sức khoẻ ổ cứng máy này thế nào, ổ nào sắp phải thay?"* (công cụ `disk_health` – cần chạy Claude bằng quyền quản trị)' + #10 +
+    'LI	*"Xuất báo cáo dung lượng D:\Data ra HTML."* · Mẫu lệnh sẵn: trong khung chat bấm **+** › chọn mẫu của tfolderaudit (`storage_audit`, `cleanup_plan`, `permission_review`, `b' +
+    'ackup_health`, `security_check`).' + #10 +
     'P	**Máy chủ / NAS (HTTP)** – bản `--serve`: trang web **Cài đặt › Trợ lý AI (MCP)** › *Bật & tạo token* (token chỉ hiện một lần; lưu dạng mã băm), hoặc biến môi' +
     ' trường `TFA_MCP_TOKEN` (Docker). Địa chỉ `http://<máy-chủ>:8080/mcp` (POST, `Authorization: Bearer <token>`), phạm vi = vùng dữ liệu `--data`. Truy cập từ Internet: đặt sau r' +
     'everse proxy HTTPS.' + #10 +
@@ -1111,14 +1164,37 @@ const
     '<p>Let AI assistants (Claude Desktop / Claude Code, VS Code Copilot agent mode, Cursor…) call tFolderAudit through <b>MCP (Model Context Protocol)</b> and answer with real data: &quot;why is drive D' +
     ' full?&quot;, &quot;who can write to the Accounting folder?&quot;, &quot;how much can we clean up?&quot;, &quot;are the SQL backups regular?&quot;. The assistant starts the program itself – nobody t' +
     'ypes commands.</p>' + #10 +
-    '<p><b>On a computer (stdio)</b> – get the config with the right path: app › <b>Settings › AI assistant (MCP)</b> (Copy buttons) or:</p>' + #10 +
-    '<pre><code>tFolderAudit-cli.exe --mcp-config' + #10 +
-    'rem Claude Code:' + #10 +
-    'claude mcp add tfolderaudit -- &quot;C:\Tools\tFolderAudit\tFolderAudit-cli.exe&quot; --mcp</code></pre>' + #10 +
-    '<p>Claude Desktop: <i>Settings › Developer › Edit Config</i> → paste into <code class="s">claude_desktop_config.json</code>:</p>' + #10 +
-    '<pre><code>{ &quot;mcpServers&quot;: { &quot;tfolderaudit&quot;: { &quot;command&quot;: &quot;C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe&quot;, &quot;args&quot;: [&quot;--mcp&quot;] } } }</code></p' +
-    're>' + #10 +
-    '<p><code class="s">--mcp-roots &quot;D:\Data;\\fs01\share&quot;</code> allows only these folders · <code class="s">--mcp-allow-write</code> enables write tools (see below).</p>' + #10 +
+    '<p><b>On this computer (stdio) – step by step</b></p>' + #10 +
+    '<p>Needs: tFolderAudit unpacked (e.g. <code class="s">D:\tFolderAudit\</code>), a PRO license or the trial. Copy the snippet with your real path from the app › <b>Settings › AI assistant (MCP)</b>' +
+    ' (Copy buttons) or <code class="s">tFolderAudit-cli.exe --mcp-config</code>.</p>' + #10 +
+    '<p><i>Claude Desktop</i> (the Claude desktop app – also works on the Free plan):</p>' + #10 +
+    '<ol><li>Open Claude Desktop › <b>Settings › Developer › Edit Config</b> – it opens the exact <code class="s">claude_desktop_config.json</code> Claude uses (do not hunt for the file in AppData ' +
+    '– there may be several copies).</li><li>**Empty file / just <code class="s">{}</code>**: replace everything with <code class="s"></code><code>json { &quot;mcpServers&quot;: { &quot;tfolderaudit&quot' +
+    ';: { &quot;command&quot;: &quot;D:\\tFolderAudit\\tFolderAudit-cli.exe&quot;, &quot;args&quot;: [&quot;--mcp&quot;] } } } </code><code class="s"></code></li><li><b>File already has content</b> (usuall' +
+    'y <code class="s">&quot;preferences&quot;: { … }</code>): do <b>NOT</b> paste a second <code class="s">{ … }</code> block at the end – a JSON file has <b>one</b> outer <code class="s">{ }</code>' +
+    '. Add <code class="s">&quot;mcpServers&quot;</code> <b>inside</b> that outer pair, **before the last <code class="s">}</code><b>, with a </b>comma** after the previous entry: <code class="s"></code><c' +
+    'ode>json { &quot;preferences&quot;: { …unchanged… }, &quot;mcpServers&quot;: { &quot;tfolderaudit&quot;: { &quot;command&quot;: &quot;D:\\tFolderAudit\\tFolderAudit-cli.exe&quot;, &quot;args&quot;' +
+    ': [&quot;--mcp&quot;] } } } </code><code class="s"></code> Already have <code class="s">&quot;mcpServers&quot;</code> (other servers)? Only add the <code class="s">&quot;tfolderaudit&quot;: { … }</c' +
+    'ode> block inside it (comma-separated). Paths in JSON use <code class="s">\\</code> (double backslash).</li><li>Save, <b>quit</b> Claude completely (right-click the tray icon › Quit) and open it aga' +
+    'in.</li><li>Check: <b>Settings › Developer</b> shows <code class="s">tfolderaudit</code> · <i>running</i>. <i>Couldn&#x27;t load app settings … Unexpected non-whitespace character after JSON</i> ' +
+    '= the file has two <code class="s">{ }</code> blocks (redo step 3); <i>Expected &#x27;,&#x27; or &#x27;}&#x27;</i> = a missing / extra comma. Server error: <b>Open Logs Folder</b> › <code class="s">' +
+    'mcp-server-tfolderaudit.log</code>; test <code>&quot;D:\tFolderAudit\tFolderAudit-cli.exe&quot; --mcp</code> in cmd – it prints one JSON line and waits (Ctrl+C to quit).</li></ol>' + #10 +
+    '<p><i>Claude Code</i> (command line – separate configuration, NOT shared with Claude Desktop):</p>' + #10 +
+    '<pre><code>claude mcp add --scope user tfolderaudit -- &quot;D:\tFolderAudit\tFolderAudit-cli.exe&quot; --mcp' + #10 +
+    'claude mcp list</code></pre>' + #10 +
+    '<p><code class="s">claude mcp list</code> showing <code class="s">tfolderaudit … ✓ Connected</code> means it works (<code class="s">--scope user</code> = every folder; without it = current project' +
+    ' only). In a Claude Code session type <code class="s">/mcp</code> to see the tools. Remove: <code class="s">claude mcp remove tfolderaudit</code>.</p>' + #10 +
+    '<p><i>VS Code (Copilot – Agent mode) / Cursor</i>: create <code class="s">.vscode/mcp.json</code> (Cursor: <code class="s">.cursor/mcp.json</code>) from the snippet on the Settings page.</p>' + #10 +
+    '<p><code class="s">--mcp-roots &quot;D:\Data;\\fs01\share&quot;</code> (add to <code class="s">args</code>) allows only these folders · <code class="s">--mcp-allow-write</code> enables the write tool' +
+    's (below).</p>' + #10 +
+    '<p><b>Connected – how to use it</b> – just ask in the chat and <b>name the folder / drive</b>; the assistant calls tFolderAudit by itself (the first time Claude asks to run the tool – choose <i>' +
+    'Allow</i> / <i>Always allow</i>). For a new folder it first runs <code class="s">scan</code> (large folders take a few minutes); later questions reuse that result in the session. Examples:</p>' + #10 +
+    '<ul><li><i>&quot;Use tfolderaudit to scan D:\Data – which folders take the most space, which files are the largest?&quot;</i></li><li><i>&quot;Any duplicate files in \\fs01\Accounting, how many GB c' +
+    'an be freed? Make a safe clean-up plan.&quot;</i></li><li><i>&quot;Videos and archives older than 1 year in D:\Data – list the 20 largest.&quot;</i></li><li><i>&quot;Who can write / delete in D:\Dat' +
+    'a\Accounting? Any permission risks?&quot;</i></li><li><i>&quot;How fast is drive D growing, when will it be full?&quot;</i> · <i>&quot;Run a security check on D:\Data (ransomware signs).&quot;</i></l' +
+    'i><li><i>&quot;How healthy are the disks of this machine, which one should be replaced?&quot;</i> (<code class="s">disk_health</code> – run Claude as administrator)</li><li><i>&quot;Export a storage' +
+    ' report of D:\Data as HTML.&quot;</i> · Ready prompts: in the chat click <b>+</b> › pick a tfolderaudit prompt (<code class="s">storage_audit</code>, <code class="s">cleanup_plan</code>, <code clas' +
+    's="s">permission_review</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>).</li></ul>' + #10 +
     '<p><b>Server / NAS (HTTP)</b> – <code class="s">--serve</code>: web page <b>Settings › AI assistant (MCP)</b> › <i>Enable &amp; create token</i> (the token is shown once and stored as a hash), o' +
     'r the <code class="s">TFA_MCP_TOKEN</code> environment variable (Docker). Endpoint <code class="s">http://&lt;server&gt;:8080/mcp</code> (POST, <code class="s">Authorization: Bearer &lt;token&gt;</cod' +
     'e>), scope = the <code class="s">--data</code> areas. From the Internet: put it behind an HTTPS reverse proxy.</p>' + #10 +
@@ -1491,15 +1567,39 @@ const
     'H2	m14	14. AI assistants – MCP server (PRO)' + #10 +
     'P	Let AI assistants (Claude Desktop / Claude Code, VS Code Copilot agent mode, Cursor…) call tFolderAudit through **MCP (Model Context Protocol)** and answer with real data: "why is drive D full?", ' +
     '"who can write to the Accounting folder?", "how much can we clean up?", "are the SQL backups regular?". The assistant starts the program itself – nobody types commands.' + #10 +
-    'P	**On a computer (stdio)** – get the config with the right path: app › **Settings › AI assistant (MCP)** (Copy buttons) or:' + #10 +
-    'C	tFolderAudit-cli.exe --mcp-config' + #10 +
-    'C	rem Claude Code:' + #10 +
-    'C	claude mcp add tfolderaudit -- "C:\Tools\tFolderAudit\tFolderAudit-cli.exe" --mcp' + #10 +
+    'P	**On this computer (stdio) – step by step**' + #10 +
+    'P	Needs: tFolderAudit unpacked (e.g. `D:\tFolderAudit\`), a PRO license or the trial. Copy the snippet with your real path from the app › **Settings › AI assistant (MCP)** (Copy buttons) or `tFold' +
+    'erAudit-cli.exe --mcp-config`.' + #10 +
+    'P	*Claude Desktop* (the Claude desktop app – also works on the Free plan):' + #10 +
+    'OL	1.	Open Claude Desktop › **Settings › Developer › Edit Config** – it opens the exact `claude_desktop_config.json` Claude uses (do not hunt for the file in AppData – there may be several c' +
+    'opies).' + #10 +
+    'OL	2.	**Empty file / just `{}`**: replace everything with ```json { "mcpServers": { "tfolderaudit": { "command": "D:\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } } ```' + #10 +
+    'OL	3.	**File already has content** (usually `"preferences": { … }`): do **NOT** paste a second `{ … }` block at the end – a JSON file has **one** outer `{ }`. Add `"mcpServers"` **inside** that ' +
+    'outer pair, **before the last `}`**, with a **comma** after the previous entry: ```json { "preferences": { …unchanged… }, "mcpServers": { "tfolderaudit": { "command": "D:\\tFolderAudit\\tFolderAud' +
+    'it-cli.exe", "args": ["--mcp"] } } } ``` Already have `"mcpServers"` (other servers)? Only add the `"tfolderaudit": { … }` block inside it (comma-separated). Paths in JSON use `\\` (double backslash' +
+    ').' + #10 +
+    'OL	4.	Save, **quit** Claude completely (right-click the tray icon › Quit) and open it again.' + #10 +
+    'OL	5.	Check: **Settings › Developer** shows `tfolderaudit` · *running*. *Couldn''t load app settings … Unexpected non-whitespace character after JSON* = the file has two `{ }` blocks (redo step 3)' +
+    '; *Expected '','' or ''}''* = a missing / extra comma. Server error: **Open Logs Folder** › `mcp-server-tfolderaudit.log`; test `"D:\tFolderAudit\tFolderAudit-cli.exe" --mcp` in cmd – it prints one JS' +
+    'ON line and waits (Ctrl+C to quit).' + #10 +
+    'P	*Claude Code* (command line – separate configuration, NOT shared with Claude Desktop):' + #10 +
+    'C	claude mcp add --scope user tfolderaudit -- "D:\tFolderAudit\tFolderAudit-cli.exe" --mcp' + #10 +
+    'C	claude mcp list' + #10 +
     '/C' + #10 +
-    'P	Claude Desktop: *Settings › Developer › Edit Config* → paste into `claude_desktop_config.json`:' + #10 +
-    'C	{ "mcpServers": { "tfolderaudit": { "command": "C:\\Tools\\tFolderAudit\\tFolderAudit-cli.exe", "args": ["--mcp"] } } }' + #10 +
-    '/C' + #10 +
-    'P	`--mcp-roots "D:\Data;\\fs01\share"` allows only these folders · `--mcp-allow-write` enables write tools (see below).' + #10 +
+    'P	`claude mcp list` showing `tfolderaudit … ✓ Connected` means it works (`--scope user` = every folder; without it = current project only). In a Claude Code session type `/mcp` to see the tools. R' +
+    'emove: `claude mcp remove tfolderaudit`.' + #10 +
+    'P	*VS Code (Copilot – Agent mode) / Cursor*: create `.vscode/mcp.json` (Cursor: `.cursor/mcp.json`) from the snippet on the Settings page.' + #10 +
+    'P	`--mcp-roots "D:\Data;\\fs01\share"` (add to `args`) allows only these folders · `--mcp-allow-write` enables the write tools (below).' + #10 +
+    'P	**Connected – how to use it** – just ask in the chat and **name the folder / drive**; the assistant calls tFolderAudit by itself (the first time Claude asks to run the tool – choose *Allow* / ' +
+    '*Always allow*). For a new folder it first runs `scan` (large folders take a few minutes); later questions reuse that result in the session. Examples:' + #10 +
+    'LI	*"Use tfolderaudit to scan D:\Data – which folders take the most space, which files are the largest?"*' + #10 +
+    'LI	*"Any duplicate files in \\fs01\Accounting, how many GB can be freed? Make a safe clean-up plan."*' + #10 +
+    'LI	*"Videos and archives older than 1 year in D:\Data – list the 20 largest."*' + #10 +
+    'LI	*"Who can write / delete in D:\Data\Accounting? Any permission risks?"*' + #10 +
+    'LI	*"How fast is drive D growing, when will it be full?"* · *"Run a security check on D:\Data (ransomware signs)."*' + #10 +
+    'LI	*"How healthy are the disks of this machine, which one should be replaced?"* (`disk_health` – run Claude as administrator)' + #10 +
+    'LI	*"Export a storage report of D:\Data as HTML."* · Ready prompts: in the chat click **+** › pick a tfolderaudit prompt (`storage_audit`, `cleanup_plan`, `permission_review`, `backup_health`, `sec' +
+    'urity_check`).' + #10 +
     'P	**Server / NAS (HTTP)** – `--serve`: web page **Settings › AI assistant (MCP)** › *Enable & create token* (the token is shown once and stored as a hash), or the `TFA_MCP_TOKEN` environment var' +
     'iable (Docker). Endpoint `http://<server>:8080/mcp` (POST, `Authorization: Bearer <token>`), scope = the `--data` areas. From the Internet: put it behind an HTTPS reverse proxy.' + #10 +
     'C	claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Authorization: Bearer tfa_…"' + #10 +
