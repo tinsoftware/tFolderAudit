@@ -23,7 +23,7 @@ description: Quy ước liên kết giữa các app máy tính tinsoftware (tKit
 | `tfa` | tFolderAudit | `tFolderAudit(.exe)` | `tFolderAudit-cli.exe` · `tfolderaudit-cli` | `tinsoftware/tFolderAudit-releases` | tinsoftware.net/app/tfolderaudit |
 | `tnk` | tNetKit | `tNetKit(.exe)` | `tNetKit-cli.exe` · `tnkcli` | `tinsoftware/tNetKit` | tinsoftware.net/app/tnetkit |
 | `tva` | tVideoAuto | `tVideoAuto(.exe)` | `tVideoAuto-cli(.exe)` | `tinsoftware/tVideoAuto-releases` | tinsoftware.net/app/tvideoauto |
-| `tck` | tCleanKit (gọi tắt tCK) | `tCleanKit(.exe)` | `tCleanKit-cli.exe` · `tcleankit-cli` | `tinsoftware/tCleanKit` | tinsoftware.net/app/tcleankit |
+| `tck` | tCleanKit (gọi tắt tCK) | `tCleanKit(.exe)` | `tCleanKit-cli.exe` · `tcleankit-cli` | `tinsoftware/tCleanKit-releases` | tinsoftware.net/app/tcleankit |
 
 App mới: thêm một dòng vào bảng này + `KIT_APPS` (bản gốc) rồi chép sang mọi app. Exe đổi tên / thêm bản dòng lệnh → sửa ở đây.
 
@@ -238,7 +238,7 @@ gốc, giữ số thực; Cursor / Codex được thêm; `--mcp-clients` báo *�
 | tFolderAudit (`tfa`) | Bản gốc – nút Thêm vào mọi trợ lý AI, `--mcp-clients/--mcp-install/--mcp-uninstall`, CI | ✔ từ 1.0.15 |
 | tVideoAuto (`tva`) | Có / thêm máy chủ MCP `--mcp` → chép lõi mục 7a (`tva_mcpclients.pas`, tên `tvideoauto`), trang Cài đặt › Trợ lý AI (MCP) đúng bố cục, 4 tham số dòng lệnh, test CI HOME giả, i18n EN, hướng dẫn vi + en | ✔ từ 1.0.19 (`tva_mcpclients.pas`, e2e mục 7) |
 | tNetKit (`tnk`) | Đã có `--mcp` → chép lõi mục 7a (`tnk_mcpclients.pas`, tên `tnetkit`), trang Cài đặt › Trợ lý AI (MCP), 4 tham số dòng lệnh, test CI, i18n, hướng dẫn | ☐ lần build sau |
-| tCleanKit (`tck`) | Đã có `--mcp` → chép lõi mục 7a (`tck_mcpclients.pas`, tên `tcleankit`), trang Cài đặt › Trợ lý AI (MCP), 4 tham số dòng lệnh, test CI, i18n, hướng dẫn. Đồng bộ `tkit_link.pas` từ bản gốc (kho `tinsoftware/tCleanKit`) | ☐ lần build sau |
+| tCleanKit (`tck`) | Đã có `--mcp` → chép lõi mục 7a (`tck_mcpclients.pas`, tên `tcleankit`), trang Cài đặt › Trợ lý AI (MCP), 4 tham số dòng lệnh, test CI, i18n, hướng dẫn. Đồng bộ `tkit_link.pas` từ bản gốc | ☐ lần build sau |
 
 Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bản gốc** (tFolderAudit) rồi chép skill sang các app.
 
