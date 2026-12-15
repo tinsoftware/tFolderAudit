@@ -156,7 +156,7 @@ jobs:
           New-Item -ItemType Directory -Force out/pf/A/B | Out-Null
           icacls out\pf\A\B /grant 'Guests:(OI)(CI)R' | Out-Null
           ./bin/tFolderAudit-cli.exe --perm-backup out\pf\A --out out\pfacl.tfaacl
-          if (-not (Test-Path out\pfacl.tfaacl.icacls)) { throw '--perm-backup thiếu tệp .icacls' }
+          if (-not (Test-Path out\pfacl.icacls)) { throw '--perm-backup thiếu tệp .icacls' }
           icacls out\pf\A\B /remove Guests | Out-Null
           $o = ./bin/tFolderAudit-cli.exe --perm-restore out\pfacl.tfaacl 2>&1 | Out-String; $rc = $LASTEXITCODE
           if ($rc -ne 3) { Write-Host $o; throw "--perm-restore phải báo có mục khác (mã 3), được $rc" }
@@ -166,7 +166,7 @@ jobs:
           ./bin/tFolderAudit-cli.exe --perm-fix out\pf\A\B --op inherit --yes
           if ((icacls out\pf\A\B | Out-String) -notmatch '\(I\)') { icacls out\pf\A\B; throw '--perm-fix inherit không bật lại kế thừa' }
           # tệp .icacls khôi phục được bằng lệnh icacls có sẵn (tên trong tệp tương đối so với thư mục cha của gốc = out\pf)
-          icacls out\pf /restore out\pfacl.tfaacl.icacls; if ($LASTEXITCODE -ne 0) { throw 'icacls /restore không đọc được tệp .icacls' }
+          icacls out\pf /restore out\pfacl.icacls; if ($LASTEXITCODE -ne 0) { throw 'icacls /restore không đọc được tệp .icacls' }
           # Tìm nhanh: đọc MFT ổ C: (CI chạy quyền quản trị)
           $o = ./bin/tFolderAudit-cli.exe --quick-find "kernel32 ext:dll" --drive C: 2>&1 | Out-String
           if ($o -notmatch '(?i)System32\\kernel32\.dll') { Write-Host $o; throw '--quick-find không thấy kernel32.dll' }
