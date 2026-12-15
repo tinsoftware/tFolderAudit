@@ -49,7 +49,7 @@ uses
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   Math, StrUtils, DateUtils, SyncObjs, fpjson, jsonparser,
-  tkit_smart, tfa_diskhealth, tfa_recycle, tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
+  tkit_smart, tfa_diskhealth, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
   tfa_dup, tfa_dupname, tfa_dupact, tfa_perm, tfa_permrisk, tfa_sec, tfa_snapshot, tfa_trend, tfa_split, tfa_sys;
 
 const
@@ -1197,6 +1197,175 @@ begin
   Result.Add('log_file', RecycleLogFile);
 end;
 
+{ Tìm nhanh theo tên trên cả ổ – chỉ mục giữ trong bộ nhớ của phiên MCP (NTFS: tự cập nhật theo nhật ký USN) }
+var
+  McpQf: array of TQuickIndex;
+
+function ToolQuickFind(Args: TJSONObject): TJSONObject;
+var
+  roots: TStringArray;
+  d, q: string;
+  i, total: Integer;
+  h: TQfHitArray;
+  found: Boolean;
+  x: TQuickIndex;
+begin
+  q := JStr(Args, 'query');
+  if Trim(q) = '' then
+    raise Bad('query is required');
+  d := JStr(Args, 'drive');
+  if d <> '' then
+  begin
+    if (Length(d) = 2) and (d[2] = ':') then
+      d := d + '\';
+    SetLength(roots, 1);
+    roots[0] := CheckPath(d);
+  end
+  else
+    roots := QfDrives;
+  for d in roots do
+  begin
+    found := False;
+    for x in McpQf do
+      if SameText(IncludeTrailingPathDelimiter(x.Root), IncludeTrailingPathDelimiter(d)) then
+      begin
+        found := True;
+        if x.Refresh < 0 then
+          if x.Source = 'walk' then
+            if Now - x.Built > 10 / 1440 then
+              x.Build;   // duyệt thư mục: làm mới sau 10 phút
+      end;
+    if not found then
+    begin
+      x := TQuickIndex.Create(d);
+      x.Build;
+      SetLength(McpQf, Length(McpQf) + 1);
+      McpQf[High(McpQf)] := x;
+    end;
+  end;
+  h := QfSearch(McpQf, q, Max(1, Min(1000, JInt(Args, 'limit', 100))), JStr(Args, 'under'), total);
+  Result := TJSONObject(GetJSON(QfJson(h, total, q)));
+  for i := 0 to High(McpQf) do
+    Result.Add('index_' + IntToStr(i), McpQf[i].Root + ' · ' + IntToStr(McpQf[i].Count) + ' entries · ' + McpQf[i].Source +
+      IfThen(McpQf[i].Note <> '', ' · ' + McpQf[i].Note, ''));
+end;
+
+{ USB / thẻ nhớ bị virus shortcut: kiểm tra (chỉ đọc) }
+function ToolUsbCheck(Args: TJSONObject): TJSONObject;
+var
+  r: TUsbResult;
+begin
+  r := UsbCheck(CheckPath(JStr(Args, 'path')));
+  Result := TJSONObject(GetJSON(UsbJson(r)));
+  Result.Add('note', 'tFolderAudit is not an antivirus: after fixing, advise the user to scan the drive with Windows Security.');
+  Result.Add('how_to_fix', 'usb_fix (needs --mcp-allow-write; 2 steps with a confirm code; reversible – every change is logged)');
+end;
+
+function ToolUsbFix(Args: TJSONObject): TJSONObject;
+var
+  r: TUsbResult;
+  p, code, log, err, err2: string;
+  quar: Boolean;
+  n: Integer;
+begin
+  NeedWrite('usb_fix');
+  p := CheckPath(JStr(Args, 'path'));
+  quar := JBool(Args, 'quarantine', True);
+  r := UsbCheck(p);
+  Result := TJSONObject.Create;
+  if not Confirmed(Args, 'usb_fix', p + '|' + BoolToStr(quar, True), code) then
+  begin
+    Result.Add('plan', Format('Unhide %d hidden folders / files (remove Hidden, System, Read-only attributes)%s on %s. Reversible (log + undo).',
+      [r.Hidden, IfThen(quar and (r.Fake > 0), Format(' and move %d fake shortcuts / autorun.inf / scripts into quarantine (not deleted)', [r.Fake]), ''), p]));
+    Result.Add('confirm_code', code);
+    Result.Add('next_step', 'Show this plan to the user. Only if the user explicitly agrees, call usb_fix again with the same arguments and confirm="' + code + '".');
+    Exit;
+  end;
+  n := 0;
+  err := '';
+  if r.Hidden > 0 then
+  begin
+    n := UsbUnhide(r, log, err);
+    Result.Add('unhidden', n);
+    Result.Add('unhide_log', log);
+  end;
+  if quar and (r.Fake > 0) then
+  begin
+    n := UsbQuarantine(r, log, err2);
+    Result.Add('quarantined', n);
+    Result.Add('quarantine_log', log);
+    if err = '' then
+      err := err2;
+  end;
+  if err <> '' then
+    Result.Add('error', err);
+  Result.Add('undo', 'tFolderAudit app › Tools › Recover hidden files (USB) › Undo, or: tfacli --usb-undo <log>');
+end;
+
+{ sao lưu quyền (không đổi gì trên thư mục – chỉ ghi tệp sao lưu vào thư mục của tFolderAudit) }
+function ToolPermBackup(Args: TJSONObject): TJSONObject;
+var
+  p, f, err: string;
+  n: Integer;
+begin
+  p := ExcludeTrailingPathDelimiter(CheckPath(JStr(Args, 'path')));
+  f := PermBackupDir + FormatDateTime('yyyymmdd-hhnnss', Now) + '_' + SafeFileName(ExtractFileName(p)) + '.tfaacl';
+  Result := TJSONObject.Create;
+  if not PermBackup(p, f, JBool(Args, 'files', False), False, n, err) then
+    raise Bad(err);
+  Result.Add('entries', n);
+  Result.Add('backup_file', f);
+  if err <> '' then
+    Result.Add('skipped', err);
+end;
+
+function ToolPermFix(Args: TJSONObject): TJSONObject;
+var
+  p, code, bak, err: string;
+  op: TPermFixOp;
+  tree: Boolean;
+  ch: TPermChangeArray;
+  x: tfa_permfix.TPermChange;
+  a: TJSONArray;
+  o: TJSONObject;
+begin
+  NeedWrite('perm_fix');
+  if not ProAllowed(pfPermFix) then
+    raise Bad(ProLockedMsg(pfPermFix));
+  p := ExcludeTrailingPathDelimiter(CheckPath(JStr(Args, 'path')));
+  if not PermFixOpFromText(JStr(Args, 'operation'), op) then
+    raise Bad('operation must be inherit, reset, orphans or takeown');
+  tree := JBool(Args, 'tree', False);
+  Result := TJSONObject.Create;
+  if not Confirmed(Args, 'perm_fix', p + '|' + IntToStr(Ord(op)) + '|' + BoolToStr(tree, True), code) then
+  begin
+    if not PermFix(p, op, tree, True, ch, bak, err) then
+      raise Bad(err);
+    a := TJSONArray.Create;
+    for x in ch do
+    begin
+      o := TJSONObject.Create;
+      o.Add('path', x.Path);
+      o.Add('before', x.Before);
+      o.Add('after', x.After);
+      a.Add(o);
+      if a.Count >= 200 then
+        Break;
+    end;
+    Result.Add('changes', a);
+    Result.Add('plan', Format('%s on %s%s: %d items will change. Current permissions are backed up first (undo = restore that backup).',
+      [PermFixOpName(op), p, IfThen(tree or (op = pfoReset), ' and all subfolders', ''), Length(ch)]));
+    Result.Add('confirm_code', code);
+    Result.Add('next_step', 'Show this plan to the user. Only if the user explicitly agrees, call perm_fix again with the same arguments and confirm="' + code + '".');
+    Exit;
+  end;
+  if not PermFix(p, op, tree, False, ch, bak, err) then
+    raise Bad(err);
+  Result.Add('changed', Length(ch));
+  Result.Add('backup_file', bak);
+  Result.Add('undo', 'tfacli --perm-restore "' + bak + '" --owner --yes');
+end;
+
 function ToolQuarantine(Args: TJSONObject): TJSONObject;
 var
   s: TMcpScan;
@@ -1533,6 +1702,32 @@ begin
     Schema([Prop('integer', 'Only items deleted more than N days ago (0 = all, PRO for > 0)'), Prop('string', 'Only this drive, e.g. D:'),
       Prop('boolean', 'All users (administrator, PRO)'), Prop('string', 'Server / NAS share paths, separated by ;'),
       Prop('string', 'Confirm code from the first call')], ['older_than_days', 'drive', 'all_users', 'path', 'confirm'], []), False, True));
+  Result.Add(Tool('quick_find', 'Quick file search by name',
+    'Find files / folders by name on whole drives in milliseconds, without a scan (Windows NTFS + administrator: reads the MFT / USN ' +
+    'journal; otherwise walks folders once and keeps an in-memory index). Query syntax: words (all must match, case- and accent-' +
+    'insensitive) · "exact phrase" · *.bak (wildcards) · ext:pdf,docx · path:Accounting · folder: / file: · size:>1gb · ' +
+    'modified:>2026-01-01 · !word (exclude). Returns path, size, modified time.',
+    Schema([Prop('string', 'Search query, e.g. "contract ext:pdf" or "*.bak size:>1gb"'), Prop('string', 'Only this drive / folder to index, e.g. D: (default: all fixed drives)'),
+      Prop('string', 'Only results under this folder'), LimitP], ['query', 'drive', 'under', 'limit'], ['query']), True, False));
+  Result.Add(Tool('usb_check', 'Check USB for hidden files / shortcut virus',
+    'Read-only check of a USB stick / memory card / folder for the "shortcut virus" damage: folders and files set Hidden + System, ' +
+    'fake shortcuts (.lnk named like a hidden folder or running cmd / wscript / rundll32 / powershell / scripts), autorun.inf, ' +
+    'scripts at the drive root. Not an antivirus.', Schema([PathP], ['path'], ['path']), True, False));
+  Result.Add(Tool('usb_fix', 'Recover hidden files on USB',
+    'Unhide hidden folders / files (remove Hidden, System, Read-only) and move fake shortcuts / autorun.inf / scripts into quarantine ' +
+    '(never deleted; reversible – logged). 2 steps: the first call returns a plan + confirm code – ask the user. Needs --mcp-allow-write.',
+    Schema([PathP, Prop('boolean', 'Also quarantine fake shortcuts / autorun.inf / scripts (default true)'),
+      Prop('string', 'Confirm code from the first call')], ['path', 'quarantine', 'confirm'], ['path']), False, True));
+  Result.Add(Tool('perm_backup', 'Back up folder permissions (ACL)',
+    'Save owner + permissions (NTFS ACL / POSIX ACL) of a folder tree into a backup file in tFolderAudit''s folder ' +
+    '(.tfaacl + .icacls – restorable with icacls). Does not change anything on the folder.',
+    Schema([PathP, Prop('boolean', 'Include files too (slower; folders are usually enough)')], ['path', 'files'], ['path']), False, False));
+  Result.Add(Tool('perm_fix', 'Repair folder permissions (NTFS)',
+    'Windows: inherit = re-enable inheritance · reset = subfolders & files keep only inherited permissions (icacls /reset /t) · ' +
+    'orphans = remove unknown (deleted) accounts · takeown = owner Administrators + Full control for Administrators. Always backs up first. ' +
+    '2 steps: the first call returns the planned changes + confirm code – ask the user. PRO; needs --mcp-allow-write.',
+    Schema([PathP, Prop('string', 'inherit · reset · orphans · takeown'), Prop('boolean', 'Whole tree (all subfolders)'),
+      Prop('string', 'Confirm code from the first call')], ['path', 'operation', 'tree', 'confirm'], ['path', 'operation']), False, True));
   Result.Add(Tool('compare_previous', 'Compare with previous scan',
     'Compare the current scan with the last saved scan of the same folder: total change and the folders that grew / shrank most.',
     Schema([PathP, LimitP], ['path', 'limit'], ['path']), True, False));
@@ -1578,6 +1773,11 @@ begin
     'disk_health': Result := ToolDiskHealth(Args);
     'recycle_bin': Result := ToolRecycleBin(Args);
     'empty_recycle_bin': Result := ToolEmptyRecycleBin(Args);
+    'quick_find': Result := ToolQuickFind(Args);
+    'usb_check': Result := ToolUsbCheck(Args);
+    'usb_fix': Result := ToolUsbFix(Args);
+    'perm_backup': Result := ToolPermBackup(Args);
+    'perm_fix': Result := ToolPermFix(Args);
     'compare_previous': Result := ToolCompare(Args);
     'growth_trend': Result := ToolTrend(Args);
     'export_report': Result := ToolExport(Args);

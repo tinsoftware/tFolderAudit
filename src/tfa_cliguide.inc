@@ -173,6 +173,38 @@ const
     '/code>), <code class="s">--older-than &lt;ngày&gt;</code>, <code class="s">--alerts</code> (mã thoát 3 khi Thùng rác một ổ ≥ <code class="s">--max-gb</code> hoặc ≥ <code class="s">--max' +
     '-pct</code> % dung lượng ổ), <code class="s">--mail</code>. Mọi lần làm trống ghi <code class="s">recycle-log.csv</code>. Chạy định kỳ: <b>Lịch &amp; tác vụ › Làm trống Th' +
     'ùng rác</b>.</p>' + #10 +
+    '<h3>Tìm nhanh theo tên</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --quick-find &quot;hop dong ext:pdf&quot;' + #10 +
+    'tFolderAudit-cli.exe --quick-find &quot;*.bak size:&gt;1gb&quot; --drive D: --limit 500 --json' + #10 +
+    'tFolderAudit-cli.exe --quick-find &quot;path:KeToan folder: 2026&quot;</code></pre>' + #10 +
+    '<p>Tìm file / thư mục theo tên trên cả ổ, không cần quét. Windows + NTFS + chạy bằng quyền quản trị: đọc MFT qua nhật ký USN (vài giây cho cả triệu file); khác: du' +
+    'yệt thư mục. Mặc định mọi ổ cố định; <code class="s">--drive</code> một ổ / thư mục. Cú pháp: các từ (phải có đủ, không phân biệt hoa thường, gõ không d' +
+    'ấu được) · <code class="s">&quot;cả cụm&quot;</code> · <code class="s">*.bak</code> · <code class="s">ext:pdf,docx</code> · <code class="s">path:&lt;chữ&gt;</code> · <code class="s">f' +
+    'older:</code> / <code class="s">file:</code> · <code class="s">size:&gt;1gb</code> / <code class="s">size:&lt;10kb</code> · <code class="s">modified:&gt;2026-01-01</code> · <code class="s">!từ</c' +
+    'ode> (loại trừ). Mã thoát <code class="s">0</code> có kết quả · <code class="s">1</code> không có.</p>' + #10 +
+    '<h3>Khôi phục file bị ẩn (USB bị virus shortcut)</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --usb-check E:\' + #10 +
+    'tFolderAudit-cli.exe --usb-fix E:\ --quarantine' + #10 +
+    'tFolderAudit-cli.exe --usb-fix E:\ --quarantine --yes' + #10 +
+    'tFolderAudit-cli.exe --usb-undo &quot;%APPDATA%\tFolderAudit\usb-fix\unhide-20261215-101500.csv&quot;</code></pre>' + #10 +
+    '<p><code class="s">--usb-check</code> (chỉ đọc, <code class="s">--json</code>): thư mục / file bị bật Ẩn + Hệ thống, shortcut giả (trùng tên thư mục bị ẩn hoặc chạy cm' +
+    'd / wscript / rundll32 / powershell / script), <code class="s">autorun.inf</code>, script ở gốc ổ – mã thoát <code class="s">3</code> khi có. <code class="s">--usb-fix</code> bỏ thuộc t' +
+    'ính Ẩn / Hệ thống / Chỉ đọc, <code class="s">--quarantine</code> cách ly thêm shortcut giả / autorun / script (không xoá thẳng); thiếu <code class="s">--yes</code> chỉ chạy t' +
+    'hử. Mỗi lần sửa in tệp nhật ký – <code class="s">--usb-undo &lt;nhật ký&gt;</code> hoàn tác. Không phải phần mềm diệt virus: quét lại USB bằng Windows Security.</p>' + #10 +
+    '<h3>Sao lưu, khôi phục &amp; sửa quyền</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --perm-backup &quot;D:\Data&quot; --out &quot;E:\Backup\data-acl.tfaacl&quot;' + #10 +
+    'tFolderAudit-cli.exe --perm-restore &quot;E:\Backup\data-acl.tfaacl&quot;' + #10 +
+    'tFolderAudit-cli.exe --perm-restore &quot;E:\Backup\data-acl.tfaacl&quot; --root &quot;F:\Data&quot; --owner --yes' + #10 +
+    'tFolderAudit-cli.exe --perm-fix &quot;D:\Data\KeToan&quot; --op inherit' + #10 +
+    'tFolderAudit-cli.exe --perm-fix &quot;D:\Data\KeToan&quot; --op orphans --tree --yes</code></pre>' + #10 +
+    '<p><code class="s">--perm-backup</code> lưu chủ sở hữu + quyền (ACL) cả cây (<code class="s">--files</code> cả file, <code class="s">--sacl</code> nhật ký kiểm soát – quyền qu' +
+    'ản trị) vào <code class="s">.tfaacl</code> kèm tệp <code class="s">.icacls</code> – khôi phục được bằng lệnh có sẵn <code>icacls &quot;&lt;thư mục cha&gt;&quot; /restore &lt' +
+    ';tệp&gt;.icacls</code> không cần tFolderAudit (Linux: ACL POSIX qua <code class="s">getfacl</code> / <code class="s">setfacl</code>). <code class="s">--perm-restore</code> liệt kê mục khác ' +
+    'bản sao lưu (mã thoát <code class="s">3</code>); <code class="s">--yes</code> khôi phục đúng các mục đó (<code class="s">--root</code> sang thư mục khác, <code class="s">--owner</co' +
+    'de> cả chủ sở hữu). <code>--perm-fix --op inherit | reset | orphans | takeown</code> (Windows): bật kế thừa · đặt lại mục con chỉ nhận quyền kế thừa (như <code class="' +
+    's">icacls /reset /t</code>) · xoá tài khoản không xác định · nhận quyền sở hữu cho Administrators; thiếu <code class="s">--yes</code> chỉ chạy thử; có <code class="s">--yes' +
+    '</code> thì <b>tự sao lưu</b> quyền hiện tại trước (in lệnh hoàn tác). PRO: <code class="s">--tree</code>, <code class="s">--op reset</code>. Chạy định kỳ: <b>Lịch &amp; tác' +
+    ' vụ › Sao lưu quyền</b> (PRO). Mọi thay đổi ghi <code class="s">perm-fix-log.csv</code>.</p>' + #10 +
     '<h2 id="m6">6. Ma trận phân quyền (chỉ đọc)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx' + #10 +
     'tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --perm-profile &quot;Kiểm tra quý&quot; --html &quot;D:\BaoCao\quyen_{date}.html&quot;</code></pre>' + #10 +
@@ -399,10 +431,13 @@ const
     ', không khớp)</td></tr><tr><td><code class="s">duplicates</code></td><td>trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ)</td></tr><tr><td><code c' +
     'lass="s">permissions</code> · <code class="s">permission_risks</code></td><td>ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ &amp; rủi ro kèm khuyến nghị</td></tr><tr><td><code cla' +
     'ss="s">security_scan</code></td><td>dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…</td></tr><tr><td><code class="s">recycle_bin</code> · <code class="s">empty_recycle' +
-    '_bin</code></td><td>Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác)</td></tr><tr><td><code class="s">disk_health</code></td><td>sức khoẻ ' +
-    'ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng &amp; dự báo</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend' +
-    '</code></td><td>so với lần quét trước · tốc độ tăng, dự báo đầy ổ</td></tr><tr><td><code class="s">export_report</code></td><td>xuất báo cáo HTML / PDF / CSV chuẩn (thư m' +
-    'ục <code class="s">mcp-reports</code> trong thư mục cấu hình)</td></tr></table>' + #10 +
+    '_bin</code></td><td>Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác)</td></tr><tr><td><code class="s">quick_find</code></td><td>Tìm nhanh theo' +
+    ' tên trên cả ổ (NTFS: chỉ mục MFT / USN giữ trong bộ nhớ, tự cập nhật)</td></tr><tr><td><code class="s">usb_check</code> · <code class="s">usb_fix</code></td><td>USB bị virus ' +
+    'shortcut: tìm file bị ẩn / shortcut giả · hiện lại + cách ly (công cụ ghi – 2 bước, hoàn tác được)</td></tr><tr><td><code class="s">perm_backup</code> · <code class="s">per' +
+    'm_fix</code></td><td>Sao lưu quyền thư mục (ACL) · sửa quyền (công cụ ghi – 2 bước, tự sao lưu trước, PRO)</td></tr><tr><td><code class="s">disk_health</code></td><td>sức kh' +
+    'oẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng &amp; dự báo</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_' +
+    'trend</code></td><td>so với lần quét trước · tốc độ tăng, dự báo đầy ổ</td></tr><tr><td><code class="s">export_report</code></td><td>xuất báo cáo HTML / PDF / CSV chuẩn (t' +
+    'hư mục <code class="s">mcp-reports</code> trong thư mục cấu hình)</td></tr></table>' + #10 +
     '<p>Kèm <b>tài nguyên</b> (<code class="s">tfa://session</code>, hướng dẫn dòng lệnh, cú pháp tìm) và <b>mẫu lệnh</b>: <code class="s">storage_audit</code>, <code class="s">permissio' +
     'n_review</code>, <code class="s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
     '<p><b>Công cụ ghi</b> (chỉ khi <code class="s">--mcp-allow-write</code> / tích ở trang Cài đặt của máy chủ): <code class="s">quarantine_duplicates</code> (dời bản thừa vào thư' +
@@ -601,6 +636,38 @@ const
     '(in sẽ xoá bao nhiêu); `--drive D:` chỉ một ổ. PRO: `--all-users` (mọi tài khoản – chạy bằng quyền quản trị), `--others` (liệt kê tên mục của người khác), `--pat' +
     'h` (máy chủ `\\srv\share` → Thùng rác cục bộ của máy chủ qua `\\srv\X$`; NAS `#recycle` / `@Recycle` / `.recycle`), `--older-than <ngày>`, `--alerts` (mã thoát 3 khi Thùng rác m' +
     'ột ổ ≥ `--max-gb` hoặc ≥ `--max-pct` % dung lượng ổ), `--mail`. Mọi lần làm trống ghi `recycle-log.csv`. Chạy định kỳ: **Lịch & tác vụ › Làm trống Thùng rác**.' + #10 +
+    'H3		Tìm nhanh theo tên' + #10 +
+    'C	tFolderAudit-cli.exe --quick-find "hop dong ext:pdf"' + #10 +
+    'C	tFolderAudit-cli.exe --quick-find "*.bak size:>1gb" --drive D: --limit 500 --json' + #10 +
+    'C	tFolderAudit-cli.exe --quick-find "path:KeToan folder: 2026"' + #10 +
+    '/C' + #10 +
+    'P	Tìm file / thư mục theo tên trên cả ổ, không cần quét. Windows + NTFS + chạy bằng quyền quản trị: đọc MFT qua nhật ký USN (vài giây cho cả triệu file); khác: duy' +
+    'ệt thư mục. Mặc định mọi ổ cố định; `--drive` một ổ / thư mục. Cú pháp: các từ (phải có đủ, không phân biệt hoa thường, gõ không dấu được) · `"cả' +
+    ' cụm"` · `*.bak` · `ext:pdf,docx` · `path:<chữ>` · `folder:` / `file:` · `size:>1gb` / `size:<10kb` · `modified:>2026-01-01` · `!từ` (loại trừ). Mã thoát `0` có kết quả · `1` ' +
+    'không có.' + #10 +
+    'H3		Khôi phục file bị ẩn (USB bị virus shortcut)' + #10 +
+    'C	tFolderAudit-cli.exe --usb-check E:\' + #10 +
+    'C	tFolderAudit-cli.exe --usb-fix E:\ --quarantine' + #10 +
+    'C	tFolderAudit-cli.exe --usb-fix E:\ --quarantine --yes' + #10 +
+    'C	tFolderAudit-cli.exe --usb-undo "%APPDATA%\tFolderAudit\usb-fix\unhide-20261215-101500.csv"' + #10 +
+    '/C' + #10 +
+    'P	`--usb-check` (chỉ đọc, `--json`): thư mục / file bị bật Ẩn + Hệ thống, shortcut giả (trùng tên thư mục bị ẩn hoặc chạy cmd / wscript / rundll32 / powershell / scrip' +
+    't), `autorun.inf`, script ở gốc ổ – mã thoát `3` khi có. `--usb-fix` bỏ thuộc tính Ẩn / Hệ thống / Chỉ đọc, `--quarantine` cách ly thêm shortcut giả / autorun / script (' +
+    'không xoá thẳng); thiếu `--yes` chỉ chạy thử. Mỗi lần sửa in tệp nhật ký – `--usb-undo <nhật ký>` hoàn tác. Không phải phần mềm diệt virus: quét lại USB bằn' +
+    'g Windows Security.' + #10 +
+    'H3		Sao lưu, khôi phục & sửa quyền' + #10 +
+    'C	tFolderAudit-cli.exe --perm-backup "D:\Data" --out "E:\Backup\data-acl.tfaacl"' + #10 +
+    'C	tFolderAudit-cli.exe --perm-restore "E:\Backup\data-acl.tfaacl"' + #10 +
+    'C	tFolderAudit-cli.exe --perm-restore "E:\Backup\data-acl.tfaacl" --root "F:\Data" --owner --yes' + #10 +
+    'C	tFolderAudit-cli.exe --perm-fix "D:\Data\KeToan" --op inherit' + #10 +
+    'C	tFolderAudit-cli.exe --perm-fix "D:\Data\KeToan" --op orphans --tree --yes' + #10 +
+    '/C' + #10 +
+    'P	`--perm-backup` lưu chủ sở hữu + quyền (ACL) cả cây (`--files` cả file, `--sacl` nhật ký kiểm soát – quyền quản trị) vào `.tfaacl` kèm tệp `.icacls` – khôi phục ' +
+    'được bằng lệnh có sẵn `icacls "<thư mục cha>" /restore <tệp>.icacls` không cần tFolderAudit (Linux: ACL POSIX qua `getfacl` / `setfacl`). `--perm-restore` liệt kê mục khác b' +
+    'ản sao lưu (mã thoát `3`); `--yes` khôi phục đúng các mục đó (`--root` sang thư mục khác, `--owner` cả chủ sở hữu). `--perm-fix --op inherit | reset | orphans | takeown` (Wi' +
+    'ndows): bật kế thừa · đặt lại mục con chỉ nhận quyền kế thừa (như `icacls /reset /t`) · xoá tài khoản không xác định · nhận quyền sở hữu cho Administrators;' +
+    ' thiếu `--yes` chỉ chạy thử; có `--yes` thì **tự sao lưu** quyền hiện tại trước (in lệnh hoàn tác). PRO: `--tree`, `--op reset`. Chạy định kỳ: **Lịch & tác vụ ›' +
+    ' Sao lưu quyền** (PRO). Mọi thay đổi ghi `perm-fix-log.csv`.' + #10 +
     'H2	m6	6. Ma trận phân quyền (chỉ đọc)' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Kiểm tra quý" --html "D:\BaoCao\quyen_{date}.html"' + #10 +
@@ -841,6 +908,9 @@ const
     'TR	`permissions` · `permission_risks`	ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị' + #10 +
     'TR	`security_scan`	dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…' + #10 +
     'TR	`recycle_bin` · `empty_recycle_bin`	Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác)' + #10 +
+    'TR	`quick_find`	Tìm nhanh theo tên trên cả ổ (NTFS: chỉ mục MFT / USN giữ trong bộ nhớ, tự cập nhật)' + #10 +
+    'TR	`usb_check` · `usb_fix`	USB bị virus shortcut: tìm file bị ẩn / shortcut giả · hiện lại + cách ly (công cụ ghi – 2 bước, hoàn tác được)' + #10 +
+    'TR	`perm_backup` · `perm_fix`	Sao lưu quyền thư mục (ACL) · sửa quyền (công cụ ghi – 2 bước, tự sao lưu trước, PRO)' + #10 +
     'TR	`disk_health`	sức khoẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng & dự báo' + #10 +
     'TR	`compare_previous` · `growth_trend`	so với lần quét trước · tốc độ tăng, dự báo đầy ổ' + #10 +
     'TR	`export_report`	xuất báo cáo HTML / PDF / CSV chuẩn (thư mục `mcp-reports` trong thư mục cấu hình)' + #10 +
@@ -1061,6 +1131,37 @@ const
     '→ the server&#x27;s local Recycle Bin via <code class="s">\\srv\X$</code>; NAS <code class="s">#recycle</code> / <code class="s">@Recycle</code> / <code class="s">.recycle</code>), <code class="s">-' +
     '-older-than &lt;days&gt;</code>, <code class="s">--alerts</code> (exit code 3 when a drive&#x27;s Recycle Bin is ≥ <code class="s">--max-gb</code> or ≥ <code class="s">--max-pct</code> % of the dr' +
     'ive), <code class="s">--mail</code>. Every emptying is logged in <code class="s">recycle-log.csv</code>. Scheduled: <b>Schedules › Empty Recycle Bin</b>.</p>' + #10 +
+    '<h3>Quick search by name</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --quick-find &quot;contract ext:pdf&quot;' + #10 +
+    'tFolderAudit-cli.exe --quick-find &quot;*.bak size:&gt;1gb&quot; --drive D: --limit 500 --json' + #10 +
+    'tFolderAudit-cli.exe --quick-find &quot;path:Accounting folder: 2026&quot;</code></pre>' + #10 +
+    '<p>Finds files / folders by name on whole drives without a scan. Windows + NTFS + run as administrator: reads the MFT via the USN journal (seconds for a million files); otherwise walks the folders. De' +
+    'fault: all fixed drives; <code class="s">--drive</code> for one drive or folder. Syntax: words (all must match, case- and accent-insensitive) · <code class="s">&quot;exact phrase&quot;</code> · <cod' +
+    'e class="s">*.bak</code> · <code class="s">ext:pdf,docx</code> · <code class="s">path:&lt;text&gt;</code> · <code class="s">folder:</code> / <code class="s">file:</code> · <code class="s">size:&gt' +
+    ';1gb</code> / <code class="s">size:&lt;10kb</code> · <code class="s">modified:&gt;2026-01-01</code> · <code class="s">!word</code> (exclude). Exit code <code class="s">0</code> results found · <cod' +
+    'e class="s">1</code> none.</p>' + #10 +
+    '<h3>Recover hidden files (USB shortcut virus)</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --usb-check E:\' + #10 +
+    'tFolderAudit-cli.exe --usb-fix E:\ --quarantine' + #10 +
+    'tFolderAudit-cli.exe --usb-fix E:\ --quarantine --yes' + #10 +
+    'tFolderAudit-cli.exe --usb-undo &quot;%APPDATA%\tFolderAudit\usb-fix\unhide-20261215-101500.csv&quot;</code></pre>' + #10 +
+    '<p><code class="s">--usb-check</code> (read-only, <code class="s">--json</code>): folders / files set Hidden + System, fake shortcuts (named like a hidden folder or running cmd / wscript / rundll32 / ' +
+    'powershell / scripts), <code class="s">autorun.inf</code>, scripts at the drive root – exit code <code class="s">3</code> when found. <code class="s">--usb-fix</code> removes the Hidden / System / R' +
+    'ead-only attributes, <code class="s">--quarantine</code> also moves fake shortcuts / autorun / scripts into the quarantine folder (never deleted); without <code class="s">--yes</code> it is only a dry' +
+    ' run. Each fix prints a log file – <code class="s">--usb-undo &lt;log&gt;</code> reverts it. Not an antivirus: scan the drive with Windows Security afterwards.</p>' + #10 +
+    '<h3>Back up, restore &amp; repair permissions</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --perm-backup &quot;D:\Data&quot; --out &quot;E:\Backup\data-acl.tfaacl&quot;' + #10 +
+    'tFolderAudit-cli.exe --perm-restore &quot;E:\Backup\data-acl.tfaacl&quot;' + #10 +
+    'tFolderAudit-cli.exe --perm-restore &quot;E:\Backup\data-acl.tfaacl&quot; --root &quot;F:\Data&quot; --owner --yes' + #10 +
+    'tFolderAudit-cli.exe --perm-fix &quot;D:\Data\KeToan&quot; --op inherit' + #10 +
+    'tFolderAudit-cli.exe --perm-fix &quot;D:\Data\KeToan&quot; --op orphans --tree --yes</code></pre>' + #10 +
+    '<p><code class="s">--perm-backup</code> saves owner + permissions (ACL) of the whole tree (<code class="s">--files</code> files too, <code class="s">--sacl</code> auditing – admin) into <code class=' +
+    '"s">.tfaacl</code> plus an <code class="s">.icacls</code> file that the built-in <code class="s">icacls &quot;&lt;parent&gt;&quot; /restore &lt;file&gt;.icacls</code> can restore without tFolderAudit ' +
+    '(Linux: POSIX ACL via <code class="s">getfacl</code> / <code class="s">setfacl</code>). <code class="s">--perm-restore</code> lists the items that differ from the backup (exit code <code class="s">3</' +
+    'code>); <code class="s">--yes</code> restores only those (<code class="s">--root</code> into another folder, <code class="s">--owner</code> owners too). <code>--perm-fix --op inherit | reset | orphans' +
+    ' | takeown</code> (Windows): re-enable inheritance · reset children to inherit only (like <code class="s">icacls /reset /t</code>) · remove unknown accounts · take ownership for Administrators; wit' +
+    'hout <code class="s">--yes</code> it is a dry run; with <code class="s">--yes</code> the current permissions are <b>backed up first</b> (undo command printed). PRO: <code class="s">--tree</code>, <cod' +
+    'e class="s">--op reset</code>. Scheduled: <b>Schedules › Permission backup</b> (PRO). Every change is logged in <code class="s">perm-fix-log.csv</code>.</p>' + #10 +
     '<h2 id="m6">6. Permission matrix (read-only)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx' + #10 +
     'tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --perm-profile &quot;Quarterly review&quot; --html &quot;D:\Reports\permissions_{date}.html&quot;</code></pre>' + #10 +
@@ -1278,10 +1379,12 @@ const
     'e></td><td>by file-type group; <code class="s">real_type</code> = real-type detection (renamed, disguised, mismatched)</td></tr><tr><td><code class="s">duplicates</code></td><td>same content / name / ' +
     'similar names / backup series (retention policy, health)</td></tr><tr><td><code class="s">permissions</code> · <code class="s">permission_risks</code></td><td>permission matrix (NTFS / POSIX, AD) · ' +
     'exceptions &amp; risks with advice</td></tr><tr><td><code class="s">security_scan</code></td><td>ransomware indicators, EFS, long paths, invalid names…</td></tr><tr><td><code class="s">recycle_bin</' +
-    'code> · <code class="s">empty_recycle_bin</code></td><td>Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone)</td></tr><tr><td><code class="s">disk_health</code></td><t' +
-    'd>disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend &amp; forecast</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend</code></td><td' +
-    '>change since the last scan · growth rate, disk-full forecast</td></tr><tr><td><code class="s">export_report</code></td><td>standard HTML / PDF / CSV report (<code class="s">mcp-reports</code> in the' +
-    ' config folder)</td></tr></table>' + #10 +
+    'code> · <code class="s">empty_recycle_bin</code></td><td>Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone)</td></tr><tr><td><code class="s">quick_find</code></td><td' +
+    '>Quick search by name on whole drives (NTFS: MFT / USN index kept in memory, updates itself)</td></tr><tr><td><code class="s">usb_check</code> · <code class="s">usb_fix</code></td><td>USB shortcut vi' +
+    'rus: find hidden files / fake shortcuts · unhide + quarantine (write tool – 2 steps, reversible)</td></tr><tr><td><code class="s">perm_backup</code> · <code class="s">perm_fix</code></td><td>Back ' +
+    'up folder permissions (ACL) · repair permissions (write tool – 2 steps, backs up first, PRO)</td></tr><tr><td><code class="s">disk_health</code></td><td>disk health (S.M.A.R.T.) of the machine: sta' +
+    'tus, verdict, life left, TBW, trend &amp; forecast</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend</code></td><td>change since the last scan · growth rate, di' +
+    'sk-full forecast</td></tr><tr><td><code class="s">export_report</code></td><td>standard HTML / PDF / CSV report (<code class="s">mcp-reports</code> in the config folder)</td></tr></table>' + #10 +
     '<p>Plus <b>resources</b> (<code class="s">tfa://session</code>, CLI guide, find syntax) and <b>prompts</b>: <code class="s">storage_audit</code>, <code class="s">permission_review</code>, <code class=' +
     '"s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
     '<p><b>Write tools</b> (only with <code class="s">--mcp-allow-write</code> / the server setting): <code class="s">quarantine_duplicates</code> (move extra copies to a quarantine folder), <code class="s' +
@@ -1475,6 +1578,35 @@ const
     'ints what would be deleted); `--drive D:` for one drive only. PRO: `--all-users` (every account – run as administrator), `--others` (list other users'' item names), `--path` (server `\\srv\share` →' +
     ' the server''s local Recycle Bin via `\\srv\X$`; NAS `#recycle` / `@Recycle` / `.recycle`), `--older-than <days>`, `--alerts` (exit code 3 when a drive''s Recycle Bin is ≥ `--max-gb` or ≥ `--max-pct' +
     '` % of the drive), `--mail`. Every emptying is logged in `recycle-log.csv`. Scheduled: **Schedules › Empty Recycle Bin**.' + #10 +
+    'H3		Quick search by name' + #10 +
+    'C	tFolderAudit-cli.exe --quick-find "contract ext:pdf"' + #10 +
+    'C	tFolderAudit-cli.exe --quick-find "*.bak size:>1gb" --drive D: --limit 500 --json' + #10 +
+    'C	tFolderAudit-cli.exe --quick-find "path:Accounting folder: 2026"' + #10 +
+    '/C' + #10 +
+    'P	Finds files / folders by name on whole drives without a scan. Windows + NTFS + run as administrator: reads the MFT via the USN journal (seconds for a million files); otherwise walks the folders. Def' +
+    'ault: all fixed drives; `--drive` for one drive or folder. Syntax: words (all must match, case- and accent-insensitive) · `"exact phrase"` · `*.bak` · `ext:pdf,docx` · `path:<text>` · `folder:` /' +
+    ' `file:` · `size:>1gb` / `size:<10kb` · `modified:>2026-01-01` · `!word` (exclude). Exit code `0` results found · `1` none.' + #10 +
+    'H3		Recover hidden files (USB shortcut virus)' + #10 +
+    'C	tFolderAudit-cli.exe --usb-check E:\' + #10 +
+    'C	tFolderAudit-cli.exe --usb-fix E:\ --quarantine' + #10 +
+    'C	tFolderAudit-cli.exe --usb-fix E:\ --quarantine --yes' + #10 +
+    'C	tFolderAudit-cli.exe --usb-undo "%APPDATA%\tFolderAudit\usb-fix\unhide-20261215-101500.csv"' + #10 +
+    '/C' + #10 +
+    'P	`--usb-check` (read-only, `--json`): folders / files set Hidden + System, fake shortcuts (named like a hidden folder or running cmd / wscript / rundll32 / powershell / scripts), `autorun.inf`, scrip' +
+    'ts at the drive root – exit code `3` when found. `--usb-fix` removes the Hidden / System / Read-only attributes, `--quarantine` also moves fake shortcuts / autorun / scripts into the quarantine fold' +
+    'er (never deleted); without `--yes` it is only a dry run. Each fix prints a log file – `--usb-undo <log>` reverts it. Not an antivirus: scan the drive with Windows Security afterwards.' + #10 +
+    'H3		Back up, restore & repair permissions' + #10 +
+    'C	tFolderAudit-cli.exe --perm-backup "D:\Data" --out "E:\Backup\data-acl.tfaacl"' + #10 +
+    'C	tFolderAudit-cli.exe --perm-restore "E:\Backup\data-acl.tfaacl"' + #10 +
+    'C	tFolderAudit-cli.exe --perm-restore "E:\Backup\data-acl.tfaacl" --root "F:\Data" --owner --yes' + #10 +
+    'C	tFolderAudit-cli.exe --perm-fix "D:\Data\KeToan" --op inherit' + #10 +
+    'C	tFolderAudit-cli.exe --perm-fix "D:\Data\KeToan" --op orphans --tree --yes' + #10 +
+    '/C' + #10 +
+    'P	`--perm-backup` saves owner + permissions (ACL) of the whole tree (`--files` files too, `--sacl` auditing – admin) into `.tfaacl` plus an `.icacls` file that the built-in `icacls "<parent>" /resto' +
+    're <file>.icacls` can restore without tFolderAudit (Linux: POSIX ACL via `getfacl` / `setfacl`). `--perm-restore` lists the items that differ from the backup (exit code `3`); `--yes` restores only tho' +
+    'se (`--root` into another folder, `--owner` owners too). `--perm-fix --op inherit | reset | orphans | takeown` (Windows): re-enable inheritance · reset children to inherit only (like `icacls /reset /' +
+    't`) · remove unknown accounts · take ownership for Administrators; without `--yes` it is a dry run; with `--yes` the current permissions are **backed up first** (undo command printed). PRO: `--tree`' +
+    ', `--op reset`. Scheduled: **Schedules › Permission backup** (PRO). Every change is logged in `perm-fix-log.csv`.' + #10 +
     'H2	m6	6. Permission matrix (read-only)' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Quarterly review" --html "D:\Reports\permissions_{date}.html"' + #10 +
@@ -1708,6 +1840,9 @@ const
     'TR	`permissions` · `permission_risks`	permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice' + #10 +
     'TR	`security_scan`	ransomware indicators, EFS, long paths, invalid names…' + #10 +
     'TR	`recycle_bin` · `empty_recycle_bin`	Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone)' + #10 +
+    'TR	`quick_find`	Quick search by name on whole drives (NTFS: MFT / USN index kept in memory, updates itself)' + #10 +
+    'TR	`usb_check` · `usb_fix`	USB shortcut virus: find hidden files / fake shortcuts · unhide + quarantine (write tool – 2 steps, reversible)' + #10 +
+    'TR	`perm_backup` · `perm_fix`	Back up folder permissions (ACL) · repair permissions (write tool – 2 steps, backs up first, PRO)' + #10 +
     'TR	`disk_health`	disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend & forecast' + #10 +
     'TR	`compare_previous` · `growth_trend`	change since the last scan · growth rate, disk-full forecast' + #10 +
     'TR	`export_report`	standard HTML / PDF / CSV report (`mcp-reports` in the config folder)' + #10 +

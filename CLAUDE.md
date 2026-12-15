@@ -139,6 +139,26 @@
   thông tin ổ hiện "Thùng rác X" (`RecycleSizeOfVolume`); cây thư mục hiện "Thùng rác (…)" (`IsRecycleDirName`). Dòng lệnh `--recycle-bin`,
   `--empty-recycle-bin` (thiếu `--yes` = chạy thử), lịch `jkRecycle` ('recycle', Profile = "<ngày>[ all]"), cảnh báo `akRecycle`, MCP
   `recycle_bin` + `empty_recycle_bin` (ghi, 2 bước). PRO `pfRecycle`: mọi người dùng, máy chủ / NAS, theo tuổi, lịch, cảnh báo.
+- **Tìm nhanh** (kiểu Everything) – lõi `tfa_quickfind` (không LCL): Windows NTFS + quyền quản trị → `\\.\X:` + `FSCTL_ENUM_USN_DATA`
+  (USN_RECORD_V2: FRN / FRN cha 48 bit, tên) → bảng FRN sắp xếp + tìm nhị phân; gốc = FRN của `X:\` (`GetFileInformationByHandle`);
+  cập nhật `Refresh` = `FSCTL_READ_USN_JOURNAL` (tạo / đổi tên / xoá); khác → duyệt thư mục (`BuildWalk`). Mỗi mục giữ `Key` = tên viết
+  thường bỏ dấu (`QfFold` – `MkStripAccents`). Cú pháp `QfParse`: từ (AND) · "cụm" · `* ?` · `ext:` · `path:` · `folder:`/`file:` ·
+  `size:>` · `modified:>` · `!từ`; dung lượng / ngày chỉ đọc cho kết quả (lọc theo size tối đa 300.000 mục). Giao diện `tfa_quickpanel`
+  = thẻ con đầu **Tìm file › Tìm nhanh** (`TsQuick`, Ctrl+Shift+F, danh sách ảo OwnerData, demo `TFA_DEMO=quick` + `TFA_FIND`).
+  Dòng lệnh `--quick-find`, MCP `quick_find` (chỉ mục giữ trong phiên). Miễn phí.
+- **Khôi phục file ẩn (USB)** – lõi `tfa_usbfix` (không LCL): `UsbCheck` (Ẩn + Hệ thống – bỏ `SYS_NAMES`; .lnk đọc chuỗi in được tìm
+  `BAD_TARGETS` hoặc trùng tên thư mục bị ẩn; `autorun.inf`; script ở gốc), `UsbUnhide` / `UsbQuarantine` (vào `<config>/usb-fix/
+  quarantine-<giờ>/`, đuôi `.quarantine`, khác ổ thì chép rồi xoá) / `UsbUndo` theo nhật ký TAB `hành động·đường dẫn·thuộc tính·đích`.
+  Giao diện `tfa_usbfixpanel` = **Công cụ › Khôi phục file ẩn (USB)** (`TsUsbFix`, demo `usbfix` dùng `UsbDemo`). Dòng lệnh `--usb-check`
+  (mã 3), `--usb-fix [--quarantine] [--yes]`, `--usb-undo`; MCP `usb_check`, `usb_fix` (ghi, 2 bước). Miễn phí. Không phải diệt virus.
+- **Sao lưu & sửa quyền** – lõi `tfa_permfix` (không LCL): `.tfaacl` (UTF-8: `#tFolderAudit-acl 1`, `#root`, `#machine`, dòng
+  `tương đối TAB SDDL`) + `.icacls` (UTF-16LE không BOM, tên tương đối so với thư mục cha của gốc, dòng `D:` SDDL – `icacls /restore`
+  đọc được); `PermDiff` / `PermRestore` (chỉ mục khác, bỏ ACE kế thừa, cờ P → PROTECTED); `PermFix` inherit / reset (`D:AI` mọi mục con
+  kể cả file) / orphans (ACE `S-1-5-21-` không phân giải được) / takeown (`S-1-5-32-544` + `(A;OICI;FA;;;BA)`) – luôn tự sao lưu vào
+  `<config>/perm-backups/` trước, chặn thư mục hệ thống & gốc ổ (`PermProtectedPath`), nhật ký `perm-fix-log.csv`. Linux: `getfacl -R`
+  / `setfacl --restore` (sửa chỉ Windows). Giao diện `tfa_permfixpanel` = **Công cụ › Sao lưu & sửa quyền** (3 thẻ con). Dòng lệnh
+  `--perm-backup`, `--perm-restore [--yes]`, `--perm-fix --op … [--tree] [--yes]`; lịch `jkPermBackup` ('permbackup', Profile `dirs`
+  / `files`); MCP `perm_backup`, `perm_fix` (ghi, 2 bước). PRO `pfPermFix`: cả cây, reset, lịch, MCP sửa.
 - **Sức khoẻ ổ cứng (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; sau này tNetKit dùng lại – chép nguyên văn): Windows
   `\\.\PhysicalDriveN` (IOCTL_STORAGE_QUERY_PROPERTY tên / serial / bus / SSD-HDD; SATA `SMART_RCV_DRIVE_DATA` → dự phòng
   `IOCTL_ATA_PASS_THROUGH`; USB lệnh SAT qua `IOCTL_SCSI_PASS_THROUGH` ATA16/12; NVMe log 02h qua StorageDeviceProtocolSpecificProperty;

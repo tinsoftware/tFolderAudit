@@ -25,7 +25,8 @@ type
     pfMcp,            // máy chủ MCP cho trợ lý AI (--mcp, /mcp của bản máy chủ)
     pfCleanReport,    // báo cáo sạch (white-label): bỏ tên, logo, chân trang tFolderAudit – giữ logo & tên đơn vị (quy tắc chung tKit – tGKIT)
     pfRecycle,        // Thùng rác nâng cao: mọi người dùng, máy chủ / NAS, xoá theo tuổi, lịch, cảnh báo, MCP
-    pfDiskHealth      // sức khoẻ ổ cứng: xu hướng & dự báo, cảnh báo / email, lịch, báo cáo (đọc S.M.A.R.T. thì miễn phí)
+    pfDiskHealth,     // sức khoẻ ổ cứng: xu hướng & dự báo, cảnh báo / email, lịch, báo cáo (đọc S.M.A.R.T. thì miễn phí)
+    pfPermFix         // sửa quyền cả cây thư mục (đặt lại, kế thừa, SID mồ côi, nhận sở hữu), lịch sao lưu quyền, MCP sửa quyền
   );
 
 { Được dùng tính năng F không (đã kích hoạt, hoặc còn dùng thử). }
@@ -100,6 +101,7 @@ begin
     pfCleanReport: Result := _('Báo cáo sạch (không ghi tên, logo, chân trang tFolderAudit)');
     pfRecycle: Result := _('Thùng rác nâng cao: mọi người dùng, máy chủ / NAS, xoá theo tuổi, lịch, cảnh báo');
     pfDiskHealth: Result := _('Theo dõi sức khoẻ ổ cứng: xu hướng, dự báo, cảnh báo, báo cáo');
+    pfPermFix: Result := _('Sửa quyền cả cây thư mục, sao lưu quyền theo lịch');
   else
     Result := '';
   end;

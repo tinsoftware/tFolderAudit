@@ -138,6 +138,40 @@ jobs:
           ./bin/tFolderAudit-cli.exe --empty-recycle-bin --yes; $global:LASTEXITCODE = 0
           $o = ./bin/tFolderAudit-cli.exe --recycle-bin --json 2>&1 | Out-String
           if (@(($o | ConvertFrom-Json).list | Where-Object { $_.name -eq 'thu-rac.txt' })) { throw 'làm trống Thùng rác chưa xoá file' }
+          # Khôi phục file ẩn (USB): thư mục bị attrib +h +s + shortcut giả cùng tên chạy cmd.exe → kiểm tra, sửa + cách ly, hoàn tác
+          New-Item -ItemType Directory -Force out/usb/TaiLieu | Out-Null
+          Set-Content -Path out/usb/TaiLieu/a.txt -Value 'du lieu'
+          Set-Content -Path out/usb/TaiLieu.lnk -Value 'cmd.exe /c start x.vbs'
+          attrib +h +s out\usb\TaiLieu
+          $o = ./bin/tFolderAudit-cli.exe --usb-check out\usb --json 2>&1 | Out-String; $rc = $LASTEXITCODE
+          $uj = $o | ConvertFrom-Json
+          if ($rc -ne 3 -or $uj.hidden -lt 1 -or $uj.suspicious -lt 1 -or -not $uj.shortcut_virus_signs) { Write-Host $o; throw "--usb-check không nhận ra (mã $rc)" }
+          $o = ./bin/tFolderAudit-cli.exe --usb-fix out\usb --quarantine --yes 2>&1 | Out-String; Write-Host $o
+          if ((Get-Item out\usb\TaiLieu -Force).Attributes -match 'Hidden') { throw '--usb-fix chưa hiện lại thư mục' }
+          if (Test-Path out\usb\TaiLieu.lnk) { throw '--usb-fix chưa cách ly shortcut giả' }
+          $log = ([regex]::Matches($o, '\S+quarantine-\S+\.csv') | Select-Object -Last 1).Value
+          ./bin/tFolderAudit-cli.exe --usb-undo $log | Out-Null
+          if (-not (Test-Path out\usb\TaiLieu.lnk)) { throw '--usb-undo không trả shortcut về' }
+          # Sao lưu / khôi phục / sửa quyền NTFS (so với icacls)
+          New-Item -ItemType Directory -Force out/pf/A/B | Out-Null
+          icacls out\pf\A\B /grant 'Guests:(OI)(CI)R' | Out-Null
+          ./bin/tFolderAudit-cli.exe --perm-backup out\pf\A --out out\pfacl.tfaacl
+          if (-not (Test-Path out\pfacl.tfaacl.icacls)) { throw '--perm-backup thiếu tệp .icacls' }
+          icacls out\pf\A\B /remove Guests | Out-Null
+          $o = ./bin/tFolderAudit-cli.exe --perm-restore out\pfacl.tfaacl 2>&1 | Out-String; $rc = $LASTEXITCODE
+          if ($rc -ne 3) { Write-Host $o; throw "--perm-restore phải báo có mục khác (mã 3), được $rc" }
+          ./bin/tFolderAudit-cli.exe --perm-restore out\pfacl.tfaacl --yes
+          if ((icacls out\pf\A\B | Out-String) -notmatch 'Guests') { throw '--perm-restore không khôi phục quyền Guests' }
+          icacls out\pf\A\B /inheritance:r | Out-Null
+          ./bin/tFolderAudit-cli.exe --perm-fix out\pf\A\B --op inherit --yes
+          if ((icacls out\pf\A\B | Out-String) -notmatch '\(I\)') { icacls out\pf\A\B; throw '--perm-fix inherit không bật lại kế thừa' }
+          # tệp .icacls khôi phục được bằng lệnh icacls có sẵn (tên trong tệp tương đối so với thư mục cha của gốc = out\pf)
+          icacls out\pf /restore out\pfacl.tfaacl.icacls; if ($LASTEXITCODE -ne 0) { throw 'icacls /restore không đọc được tệp .icacls' }
+          # Tìm nhanh: đọc MFT ổ C: (CI chạy quyền quản trị)
+          $o = ./bin/tFolderAudit-cli.exe --quick-find "kernel32 ext:dll" --drive C: 2>&1 | Out-String
+          if ($o -notmatch '(?i)System32\\kernel32\.dll') { Write-Host $o; throw '--quick-find không thấy kernel32.dll' }
+          if ($o -notmatch 'usn') { Write-Host "::warning::--quick-find không đọc được MFT: $o" }
+          $global:LASTEXITCODE = 0
           # hỏi GitHub bản mới (WinINet): 0 = mới nhất / chưa có bản phát hành, 10 = có bản mới, 1 = lỗi mạng
           # 403 = GitHub giới hạn lượt gọi ẩn danh của máy CI dùng chung → chỉ cảnh báo
           $o = ./bin/tFolderAudit-cli.exe --check-update 2>&1 | Out-String; $rc = $LASTEXITCODE; $o
@@ -630,13 +664,13 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           # tên ảnh = tên trong "![…](tên)" của docs/huong-dan-su-dung.md / docs/user-guide.md
-          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'disk', 'recycle', 'mkdir', 'copy', 'organize', 'cmp', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
+          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'disk', 'recycle', 'quick', 'mkdir', 'copy', 'organize', 'cmp', 'permfix', 'usbfix', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
           foreach ($lang in 'vi', 'en') {
             New-Item -ItemType Directory -Force "guide/$lang" | Out-Null
             foreach ($d in $shots) {
               $env:TFA_DEMO = $d
               $env:TFA_LANG = $lang
-              $env:TFA_FIND = 'ext=dll; size>=1MB'
+              $env:TFA_FIND = if ($d -eq 'quick') { 'kernel ext:dll' } else { 'ext=dll; size>=1MB' }
               $env:TFA_CMP_A = ''; $env:TFA_CMP_B = ''
               if ($d -eq 'cmp') { $env:TFA_CMP_A = (Resolve-Path out/ftp/Chung).Path; $env:TFA_CMP_B = (Resolve-Path 'out/ftp/Kế toán').Path }
               $root = switch ($d) { 'perm' { (Resolve-Path out/PQ).Path } 'dup' { 'C:\Windows\Web' } default { 'C:\Windows\System32' } }
@@ -979,6 +1013,26 @@ jobs:
           grep -q 'empty-older-30' $T/rbcfg/recycle-log.csv || { echo 'nhật ký Thùng rác thiếu'; exit 1; }
           set +e; HOME=$H XDG_DATA_HOME= TFA_CONFIG=$T/rbcfg ./bin/tfacli --recycle-bin --alerts --max-gb 0.0000001 > /dev/null; rc=$?; set -e
           test $rc = 3 || { echo "--recycle-bin --alerts phải trả mã 3, được $rc"; exit 1; }
+          # Khôi phục file ẩn (USB, thư mục giả): shortcut giả chạy cmd.exe + autorun.inf → kiểm tra (mã 3), cách ly, hoàn tác
+          U=$T/usb; mkdir -p $U/Docs; printf 'x cmd.exe /c start x.vbs' > $U/Docs.lnk; printf '[autorun]\n' > $U/autorun.inf
+          set +e; TFA_CONFIG=$T/ucfg ./bin/tfacli --usb-check $U --json > $T/u.json; rc=$?; set -e
+          test $rc = 3 && python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['suspicious']==2, d" $T/u.json || { echo "--usb-check sai (mã $rc)"; cat $T/u.json; exit 1; }
+          TFA_CONFIG=$T/ucfg ./bin/tfacli --usb-fix $U --quarantine | grep -q -- '--yes' && test -f $U/Docs.lnk || { echo '--usb-fix thiếu --yes phải chỉ chạy thử'; exit 1; }
+          TFA_CONFIG=$T/ucfg ./bin/tfacli --usb-fix $U --quarantine --yes > /dev/null
+          test ! -e $U/Docs.lnk && test ! -e $U/autorun.inf || { echo '--usb-fix chưa cách ly'; exit 1; }
+          TFA_CONFIG=$T/ucfg ./bin/tfacli --usb-undo $(ls $T/ucfg/usb-fix/quarantine-*.csv) > /dev/null
+          test -f $U/Docs.lnk && test -f $U/autorun.inf || { echo '--usb-undo sai'; exit 1; }
+          # Sao lưu / khôi phục quyền (ACL POSIX qua getfacl / setfacl)
+          if command -v setfacl > /dev/null; then
+            P=$T/pf; mkdir -p $P/a/b; setfacl -m u:nobody:rx $P/a/b
+            TFA_CONFIG=$T/pcfg ./bin/tfacli --perm-backup $P/a --out $T/pf.tfaacl > /dev/null
+            setfacl -b $P/a/b
+            TFA_CONFIG=$T/pcfg ./bin/tfacli --perm-restore $T/pf.tfaacl --yes > /dev/null
+            getfacl -p $P/a/b | grep -q 'user:nobody:r-x' || { echo '--perm-restore (Linux) sai'; exit 1; }
+          fi
+          # Tìm nhanh (duyệt thư mục trên Linux)
+          ./bin/tfacli --quick-find "quickfind ext:pas" --drive $PWD/src | grep -q 'tfa_quickfind.pas' || { echo '--quick-find sai'; exit 1; }
+          ./bin/tfacli --quick-find 'path:src "usbfix" !panel' --drive $PWD --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['total']==1 and d['results'][0]['path'].endswith('tfa_usbfix.pas'), d" || { echo '--quick-find cú pháp sai'; exit 1; }
           # tự thêm tfolderaudit vào cấu hình trợ lý AI (HOME giả): sửa tệp có hai khối { } + mcpServers đặt nhầm trong preferences
           H=$T/mcphome; mkdir -p $H/.config/Claude $H/.cursor $H/.codex
           printf '{"preferences":{"z":1.25,"mcpServers":{"tfolderaudit":{}}}}\n{"mcpServers":{"x":{"command":"y"}}}\n' > $H/.config/Claude/claude_desktop_config.json

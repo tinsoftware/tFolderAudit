@@ -215,6 +215,52 @@ server's local Recycle Bin via `\\srv\X$`; NAS `#recycle` / `@Recycle` / `.recyc
 when a drive's Recycle Bin is ≥ `--max-gb` or ≥ `--max-pct` % of the drive), `--mail`. Every emptying is logged in `recycle-log.csv`.
 Scheduled: **Schedules › Empty Recycle Bin**.
 
+### Quick search by name
+
+```bat
+tFolderAudit-cli.exe --quick-find "contract ext:pdf"
+tFolderAudit-cli.exe --quick-find "*.bak size:>1gb" --drive D: --limit 500 --json
+tFolderAudit-cli.exe --quick-find "path:Accounting folder: 2026"
+```
+
+Finds files / folders by name on whole drives without a scan. Windows + NTFS + run as administrator: reads the MFT via the USN journal
+(seconds for a million files); otherwise walks the folders. Default: all fixed drives; `--drive` for one drive or folder. Syntax: words
+(all must match, case- and accent-insensitive) · `"exact phrase"` · `*.bak` · `ext:pdf,docx` · `path:<text>` · `folder:` / `file:` ·
+`size:>1gb` / `size:<10kb` · `modified:>2026-01-01` · `!word` (exclude). Exit code `0` results found · `1` none.
+
+### Recover hidden files (USB shortcut virus)
+
+```bat
+tFolderAudit-cli.exe --usb-check E:\
+tFolderAudit-cli.exe --usb-fix E:\ --quarantine
+tFolderAudit-cli.exe --usb-fix E:\ --quarantine --yes
+tFolderAudit-cli.exe --usb-undo "%APPDATA%\tFolderAudit\usb-fix\unhide-20261215-101500.csv"
+```
+
+`--usb-check` (read-only, `--json`): folders / files set Hidden + System, fake shortcuts (named like a hidden folder or running cmd /
+wscript / rundll32 / powershell / scripts), `autorun.inf`, scripts at the drive root – exit code `3` when found. `--usb-fix` removes the
+Hidden / System / Read-only attributes, `--quarantine` also moves fake shortcuts / autorun / scripts into the quarantine folder (never
+deleted); without `--yes` it is only a dry run. Each fix prints a log file – `--usb-undo <log>` reverts it. Not an antivirus: scan the
+drive with Windows Security afterwards.
+
+### Back up, restore & repair permissions
+
+```bat
+tFolderAudit-cli.exe --perm-backup "D:\Data" --out "E:\Backup\data-acl.tfaacl"
+tFolderAudit-cli.exe --perm-restore "E:\Backup\data-acl.tfaacl"
+tFolderAudit-cli.exe --perm-restore "E:\Backup\data-acl.tfaacl" --root "F:\Data" --owner --yes
+tFolderAudit-cli.exe --perm-fix "D:\Data\KeToan" --op inherit
+tFolderAudit-cli.exe --perm-fix "D:\Data\KeToan" --op orphans --tree --yes
+```
+
+`--perm-backup` saves owner + permissions (ACL) of the whole tree (`--files` files too, `--sacl` auditing – admin) into `.tfaacl` plus an
+`.icacls` file that the built-in `icacls "<parent>" /restore <file>.icacls` can restore without tFolderAudit (Linux: POSIX ACL via
+`getfacl` / `setfacl`). `--perm-restore` lists the items that differ from the backup (exit code `3`); `--yes` restores only those
+(`--root` into another folder, `--owner` owners too). `--perm-fix --op inherit | reset | orphans | takeown` (Windows): re-enable
+inheritance · reset children to inherit only (like `icacls /reset /t`) · remove unknown accounts · take ownership for Administrators;
+without `--yes` it is a dry run; with `--yes` the current permissions are **backed up first** (undo command printed). PRO: `--tree`,
+`--op reset`. Scheduled: **Schedules › Permission backup** (PRO). Every change is logged in `perm-fix-log.csv`.
+
 ## 6. Permission matrix (read-only)
 
 ```bat
@@ -592,6 +638,9 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `permissions` · `permission_risks` | permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice |
 | `security_scan` | ransomware indicators, EFS, long paths, invalid names… |
 | `recycle_bin` · `empty_recycle_bin` | Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone) |
+| `quick_find` | Quick search by name on whole drives (NTFS: MFT / USN index kept in memory, updates itself) |
+| `usb_check` · `usb_fix` | USB shortcut virus: find hidden files / fake shortcuts · unhide + quarantine (write tool – 2 steps, reversible) |
+| `perm_backup` · `perm_fix` | Back up folder permissions (ACL) · repair permissions (write tool – 2 steps, backs up first, PRO) |
 | `disk_health` | disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend & forecast |
 | `compare_previous` · `growth_trend` | change since the last scan · growth rate, disk-full forecast |
 | `export_report` | standard HTML / PDF / CSV report (`mcp-reports` in the config folder) |

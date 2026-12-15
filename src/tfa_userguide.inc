@@ -83,6 +83,18 @@ const
     '<p>Thư mục / file không đọc được khi quét (bị chặn quyền, đường dẫn hỏng, đang khoá) kèm lý do. Nhiều dòng <i>Access denied</i> → chạy lại bằng <b>Chạy quy' +
     'ền quản trị</b>.</p>' + #10 +
     '<h2 id="findgrp">Tìm file</h2>' + #10 +
+    '<h3 id="quick">Tìm nhanh</h3>' + #10 +
+    '<figure><img src="{IMG}quick.png" alt="Tìm nhanh" onerror="this.parentNode.remove()"><figcaption>Tìm nhanh</figcaption></figure>' + #10 +
+    '<p>Tìm theo <b>tên</b> trên cả ổ, gõ tới đâu ra tới đó – <b>không cần quét</b> (kiểu &quot;Everything&quot;). Mở bằng <b>Ctrl+Shift+F</b>.</p>' + #10 +
+    '<ul><li>Windows + ổ <b>NTFS</b> + chạy bằng <b>Quyền quản trị</b>: đọc thẳng bảng MFT qua nhật ký thay đổi USN – vài giây cho cả triệu file, sau đó tự cập nhật' +
+    ' theo nhật ký (file mới tạo / đổi tên / xoá hiện ngay). Ổ khác (FAT, exFAT, mạng), không có quyền quản trị, Linux / NAS: duyệt thư mục một lần rồi giữ chỉ m' +
+    'ục trong bộ nhớ (bấm <b>Lập lại chỉ mục</b> để đọc lại).</li><li>Chọn phạm vi: <b>Mọi ổ cứng</b> hoặc một ổ. Chỉ đọc tên – dung lượng, ngày sửa ch' +
+    'ỉ lấy cho kết quả hiện ra.</li><li>Cú pháp (nút <b>?</b>): <code class="s">hop dong</code> (đủ các từ, không phân biệt hoa thường, gõ không dấu cũng được) · <code c' +
+    'lass="s">&quot;bao cao thang&quot;</code> (cả cụm) · <code class="s">*.bak</code>, <code class="s">~$*</code> (mẫu tên) · <code class="s">ext:pdf,docx</code> · <code class="s">path:KeToan</c' +
+    'ode> · <code class="s">folder:</code> / <code class="s">file:</code> · <code class="s">size:&gt;1gb</code>, <code class="s">size:&lt;10kb</code> · <code class="s">modified:&gt;2026-01-01</code> · ' +
+    '<code class="s">!tam</code> (loại trừ).</li><li>Chuột phải kết quả: <b>Mở</b>, <b>Mở thư mục chứa</b>, <b>Sao chép đường dẫn</b>, <b>Quét dung lượng thư mục này</b>' +
+    '.</li><li>Khác <b>Theo điều kiện</b> bên cạnh: thẻ đó lọc trong <i>kết quả quét</i> (có dung lượng thư mục, thuộc tính, tuổi file…); Tìm nhanh tìm tên trên cả ' +
+    'ổ, không cần quét trước.</li></ul>' + #10 +
     '<h3 id="find">Theo điều kiện</h3>' + #10 +
     '<figure><img src="{IMG}findq.png" alt="Tìm file theo điều kiện" onerror="this.parentNode.remove()"><figcaption>Tìm file theo điều kiện</figcaption></figure>' + #10 +
     '<p>Tìm trong kết quả quét (không đọc lại đĩa): tên / trừ tên (mẫu <code class="s">* ?</code>), đuôi, thư mục chứa, dung lượng, ngày sửa, thuộc tính (ẩn, hệ th' +
@@ -187,8 +199,8 @@ const
     'áy chủ / NAS</b> (ô đường dẫn – <code class="s">\\fs01\Data</code> đọc Thùng rác cục bộ của máy chủ qua <code class="s">\\fs01\D$</code>; xoá qua mạng SMB <b>không</b> v' +
     'ào Thùng rác), lọc tuổi, <b>Đặt lịch…</b> (lịch <i>Làm trống Thùng rác</i>: mục cũ hơn N ngày, mỗi tuần), cảnh báo khi Thùng rác một ổ quá lớn.</li></ul>' + #10 +
     '<h2 id="tools">Công cụ</h2>' + #10 +
-    '<p>Bốn công cụ – ba công cụ đầu <b>thay đổi dữ liệu</b>: luôn bấm <b>Chạy thử</b> để xem kế hoạch trước, <b>Chạy…</b> hỏi lại kèm tóm tắt, mọi thao t' +
-    'ác ghi nhật ký CSV và <b>Hoàn tác…</b> được.</p>' + #10 +
+    '<p>Sáu công cụ – các công cụ <b>thay đổi dữ liệu / quyền</b> luôn có <b>Chạy thử</b> để xem kế hoạch trước, hỏi lại kèm tóm tắt trước khi làm, mọi thao' +
+    ' tác ghi nhật ký và <b>Hoàn tác</b> được.</p>' + #10 +
     '<h3 id="mk">Tạo thư mục</h3>' + #10 +
     '<figure><img src="{IMG}mkdir.png" alt="Tạo thư mục hàng loạt" onerror="this.parentNode.remove()"><figcaption>Tạo thư mục hàng loạt</figcaption></figure>' + #10 +
     '<p>Dựng cả cây thư mục theo <b>mẫu</b> + <b>danh sách</b> (dán từ Excel, mở CSV hoặc lấy từ nhóm dữ liệu).</p>' + #10 +
@@ -215,6 +227,32 @@ const
     'ước đó (khớp / đã sửa / thiếu / mới).</p>' + #10 +
     '<ul><li>Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.</li><li><b>Chép phần thiếu…</b> mở <i>Sao chép &amp; di chuyển</i> với đúng các mục chỉ có ở A.</li' +
     '></ul>' + #10 +
+    '<h3 id="permfix">Sao lưu &amp; sửa quyền</h3>' + #10 +
+    '<figure><img src="{IMG}permfix.png" alt="Sao lưu &amp; sửa quyền" onerror="this.parentNode.remove()"><figcaption>Sao lưu &amp; sửa quyền</figcaption></figure>' + #10 +
+    '<p>Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp &quot;Access denied&quot;.</p>' + #10 +
+    '<ul><li><b>Sao lưu quyền</b>: lưu chủ sở hữu + danh sách quyền (ACL) của cả cây thư mục (tuỳ chọn cả file, kèm SACL – cần Quyền quản trị) thành 2 tệp: <code cl' +
+    'ass="s">.tfaacl</code> (tFolderAudit đọc, so sánh, khôi phục) và <code class="s">.icacls</code> – khôi phục được bằng lệnh có sẵn của Windows trên máy không có tFolderAud' +
+    'it: <code>icacls &quot;&lt;thư mục cha của gốc&gt;&quot; /restore &quot;&lt;tệp&gt;.icacls&quot;</code>. Linux: ACL POSIX qua <code class="s">getfacl</code> (khôi phục <code class="s">setf' +
+    'acl --restore</code>). Danh sách <b>bản sao lưu gần đây</b> – bấm đúp để khôi phục. <b>Đặt lịch…</b> (PRO): lịch <i>Sao lưu quyền</i> hằng ngày, giữ nhiều bản.' +
+    '</li><li><b>Khôi phục quyền</b>: chọn bản sao lưu, <b>So sánh với hiện tại</b> (mục nào đã khác: hiện tại ↔ trong bản sao lưu) rồi <b>Khôi phục quyền…</b> – ' +
+    'chỉ ghi lại các mục khác, cha trước con. <i>Khôi phục vào</i> thư mục khác khi đã chuyển dữ liệu sang ổ / máy khác; tuỳ chọn khôi phục cả chủ sở hữu.</li>' +
+    '<li><b>Sửa quyền</b> (Windows / NTFS): <b>Bật kế thừa</b> (thư mục đang chặn kế thừa) · <b>Đặt lại quyền mọi mục con theo thư mục cha</b> (như <code class="s">icacl' +
+    's /reset /t</code> – PRO) · <b>Xoá tài khoản không xác định</b> (quyền cấp cho tài khoản đã bị xoá, hiện dạng <code class="s">S-1-5-21-…</code>) · <b>Nhận quyền sở' +
+    ' hữu</b> (chủ sở hữu → Administrators + Toàn quyền cho Administrators, như <code class="s">takeown</code> + <code class="s">icacls /grant</code>). <b>Chạy thử</b> liệt kê mục s' +
+    'ẽ thay đổi; <b>Sửa quyền…</b> luôn <b>tự sao lưu</b> quyền hiện tại trước (thư mục <code class="s">perm-backups</code> trong cấu hình) – <b>Hoàn tác lần sửa trư' +
+    'ớc</b> = khôi phục bản đó. Mỗi thay đổi ghi <code class="s">perm-fix-log.csv</code>. Không cho sửa cả cây ở thư mục hệ thống (Windows, Program Files, ProgramData) và gố' +
+    'c ổ.</li><li>Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: <b>Cả thư mục con</b>, đặt lại quyền, lịch sao lưu quyền, MCP <code class="s">perm_fix</code>.<' +
+    '/li></ul>' + #10 +
+    '<h3 id="usbfix">Khôi phục file ẩn (USB)</h3>' + #10 +
+    '<figure><img src="{IMG}usbfix.png" alt="Khôi phục file ẩn (USB)" onerror="this.parentNode.remove()"><figcaption>Khôi phục file ẩn (USB)</figcaption></figure>' + #10 +
+    '<p>USB / thẻ nhớ bị <b>&quot;virus shortcut&quot;</b>: thư mục, file biến mất, chỉ còn các shortcut cùng tên (bấm vào là chạy virus).</p>' + #10 +
+    '<ul><li>Chọn ổ USB (tự liệt kê ổ rời) hoặc thư mục bất kỳ → <b>Kiểm tra</b> (chỉ đọc): thư mục / file bị bật thuộc tính <i>Ẩn + Hệ thống</i> (bỏ qua th' +
+    'ư mục hệ thống thật), <b>shortcut giả</b> (trùng tên thư mục bị ẩn, hoặc chạy <code class="s">cmd</code>, <code class="s">wscript</code>, <code class="s">rundll32</code>, <code' +
+    ' class="s">powershell</code>, <code class="s">.vbs</code>, <code class="s">.js</code>…), <code class="s">autorun.inf</code>, script ở gốc ổ. Mục nên cách ly được tích sẵn.</li><li><' +
+    'b>Khôi phục file bị ẩn</b>: bỏ thuộc tính Ẩn / Hệ thống / Chỉ đọc (như <code class="s">attrib -h -s -r /s /d</code>). <b>Cách ly mục đã chọn…</b>: chuyển shortcut gi' +
+    'ả / <code class="s">autorun.inf</code> / script vào thư mục cách ly (<code class="s">usb-fix</code> trong cấu hình, đổi đuôi <code class="s">.quarantine</code> – không chạy đượ' +
+    'c), <b>không xoá thẳng</b>. <b>Hoàn tác lần trước</b> trả lại như cũ.</li><li>tFolderAudit <b>không phải phần mềm diệt virus</b> – sau khi khôi phục, bấm <b>Mở Windo' +
+    'ws Security</b> để quét USB. Miễn phí.</li></ul>' + #10 +
     '<h2 id="export">Xuất báo cáo</h2>' + #10 +
     '<figure><img src="{IMG}export.png" alt="Xuất báo cáo" onerror="this.parentNode.remove()"><figcaption>Xuất báo cáo</figcaption></figure>' + #10 +
     '<p>Nút <b>Xuất báo cáo</b> (Ctrl+E) – báo cáo đầy đủ theo <b>hồ sơ báo cáo</b> đang chọn: HTML, PDF (nhúng phông, không cần máy in ảo), CSV.</p>' + #10 +
@@ -281,9 +319,9 @@ const
     '<h2 id="keys">Phím tắt</h2>' + #10 +
     '<table><tr><th>Phím</th><th>Tác dụng</th></tr><tr><td>F1</td><td>Hướng dẫn sử dụng – mục của thẻ đang xem</td></tr><tr><td>F5 / Shift+F5</td><td>Quét lại cả thư mục gốc' +
     ' / chỉ quét lại nhánh đang chọn</td></tr><tr><td>Esc</td><td>Dừng quét</td></tr><tr><td>Enter</td><td>Mở</td></tr><tr><td>Del / Shift+Del</td><td>Xoá vào Thùng rác / xoá vĩnh viễ' +
-    'n</td></tr><tr><td>Ctrl+C</td><td>Sao chép đường dẫn</td></tr><tr><td>Ctrl+F · F3</td><td>Tìm trong cây · kết quả kế</td></tr><tr><td>Alt+← / Alt+→ / Alt+↑</td><td>Lùi / tiến' +
-    ' / thư mục cha</td></tr><tr><td>Ctrl+E</td><td>Xuất báo cáo đầy đủ</td></tr><tr><td>Ctrl+Shift+E</td><td>Xuất thẻ đang xem như đang hiển thị</td></tr><tr><td>Ctrl+,</td><td>Cà' +
-    'i đặt</td></tr><tr><td>Menu / Shift+F10</td><td>Menu chuột phải</td></tr></table>' + #10 +
+    'n</td></tr><tr><td>Ctrl+C</td><td>Sao chép đường dẫn</td></tr><tr><td>Ctrl+F · F3</td><td>Tìm trong cây · kết quả kế</td></tr><tr><td>Ctrl+Shift+F</td><td>Tìm nhanh theo tên trên c' +
+    'ả ổ</td></tr><tr><td>Alt+← / Alt+→ / Alt+↑</td><td>Lùi / tiến / thư mục cha</td></tr><tr><td>Ctrl+E</td><td>Xuất báo cáo đầy đủ</td></tr><tr><td>Ctrl+Shift+E</td><td>Xuất t' +
+    'hẻ đang xem như đang hiển thị</td></tr><tr><td>Ctrl+,</td><td>Cài đặt</td></tr><tr><td>Menu / Shift+F10</td><td>Menu chuột phải</td></tr></table>' + #10 +
     '<h2 id="data">Dữ liệu &amp; quyền riêng tư</h2>' + #10 +
     '<ul><li>Bản portable lưu cài đặt, hồ sơ, lịch sử quét, nhật ký <b>cạnh file exe</b> (mang theo USB được); thư mục exe không ghi được thì lưu ở <code class="s">%APPD' +
     'ATA%\tinsoftware\tFolderAudit</code>. Đường dẫn xem ở <b>ⓘ</b>.</li><li>Quét hoàn toàn trên máy – không gửi tên file, đường dẫn hay báo cáo lên mạng. Chỉ kiểm tra b' +
@@ -349,6 +387,18 @@ const
     'P	Thư mục / file không đọc được khi quét (bị chặn quyền, đường dẫn hỏng, đang khoá) kèm lý do. Nhiều dòng *Access denied* → chạy lại bằng **Chạy quyền qu' +
     'ản trị**.' + #10 +
     'H2	findgrp	Tìm file' + #10 +
+    'H3	quick	Tìm nhanh' + #10 +
+    'IMG	quick	Tìm nhanh' + #10 +
+    'P	Tìm theo **tên** trên cả ổ, gõ tới đâu ra tới đó – **không cần quét** (kiểu "Everything"). Mở bằng **Ctrl+Shift+F**.' + #10 +
+    'LI	Windows + ổ **NTFS** + chạy bằng **Quyền quản trị**: đọc thẳng bảng MFT qua nhật ký thay đổi USN – vài giây cho cả triệu file, sau đó tự cập nhật theo nhậ' +
+    't ký (file mới tạo / đổi tên / xoá hiện ngay). Ổ khác (FAT, exFAT, mạng), không có quyền quản trị, Linux / NAS: duyệt thư mục một lần rồi giữ chỉ mục trong b' +
+    'ộ nhớ (bấm **Lập lại chỉ mục** để đọc lại).' + #10 +
+    'LI	Chọn phạm vi: **Mọi ổ cứng** hoặc một ổ. Chỉ đọc tên – dung lượng, ngày sửa chỉ lấy cho kết quả hiện ra.' + #10 +
+    'LI	Cú pháp (nút **?**): `hop dong` (đủ các từ, không phân biệt hoa thường, gõ không dấu cũng được) · `"bao cao thang"` (cả cụm) · `*.bak`, `~$*` (mẫu tên) · `ext:pdf' +
+    ',docx` · `path:KeToan` · `folder:` / `file:` · `size:>1gb`, `size:<10kb` · `modified:>2026-01-01` · `!tam` (loại trừ).' + #10 +
+    'LI	Chuột phải kết quả: **Mở**, **Mở thư mục chứa**, **Sao chép đường dẫn**, **Quét dung lượng thư mục này**.' + #10 +
+    'LI	Khác **Theo điều kiện** bên cạnh: thẻ đó lọc trong *kết quả quét* (có dung lượng thư mục, thuộc tính, tuổi file…); Tìm nhanh tìm tên trên cả ổ, không cầ' +
+    'n quét trước.' + #10 +
     'H3	find	Theo điều kiện' + #10 +
     'IMG	findq	Tìm file theo điều kiện' + #10 +
     'P	Tìm trong kết quả quét (không đọc lại đĩa): tên / trừ tên (mẫu `* ?`), đuôi, thư mục chứa, dung lượng, ngày sửa, thuộc tính (ẩn, hệ thống, chỉ đọc, ch' +
@@ -457,8 +507,8 @@ const
     '\\fs01\D$`; xoá qua mạng SMB **không** vào Thùng rác), lọc tuổi, **Đặt lịch…** (lịch *Làm trống Thùng rác*: mục cũ hơn N ngày, mỗi tuần), cảnh báo khi Thùng rác ' +
     'một ổ quá lớn.' + #10 +
     'H2	tools	Công cụ' + #10 +
-    'P	Bốn công cụ – ba công cụ đầu **thay đổi dữ liệu**: luôn bấm **Chạy thử** để xem kế hoạch trước, **Chạy…** hỏi lại kèm tóm tắt, mọi thao tác ghi nh' +
-    'ật ký CSV và **Hoàn tác…** được.' + #10 +
+    'P	Sáu công cụ – các công cụ **thay đổi dữ liệu / quyền** luôn có **Chạy thử** để xem kế hoạch trước, hỏi lại kèm tóm tắt trước khi làm, mọi thao tác g' +
+    'hi nhật ký và **Hoàn tác** được.' + #10 +
     'H3	mk	Tạo thư mục' + #10 +
     'IMG	mkdir	Tạo thư mục hàng loạt' + #10 +
     'P	Dựng cả cây thư mục theo **mẫu** + **danh sách** (dán từ Excel, mở CSV hoặc lấy từ nhóm dữ liệu).' + #10 +
@@ -484,6 +534,30 @@ const
     'đó (khớp / đã sửa / thiếu / mới).' + #10 +
     'LI	Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.' + #10 +
     'LI	**Chép phần thiếu…** mở *Sao chép & di chuyển* với đúng các mục chỉ có ở A.' + #10 +
+    'H3	permfix	Sao lưu & sửa quyền' + #10 +
+    'IMG	permfix	Sao lưu & sửa quyền' + #10 +
+    'P	Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp "Access denied".' + #10 +
+    'LI	**Sao lưu quyền**: lưu chủ sở hữu + danh sách quyền (ACL) của cả cây thư mục (tuỳ chọn cả file, kèm SACL – cần Quyền quản trị) thành 2 tệp: `.tfaacl` (tFold' +
+    'erAudit đọc, so sánh, khôi phục) và `.icacls` – khôi phục được bằng lệnh có sẵn của Windows trên máy không có tFolderAudit: `icacls "<thư mục cha của gốc>" /restor' +
+    'e "<tệp>.icacls"`. Linux: ACL POSIX qua `getfacl` (khôi phục `setfacl --restore`). Danh sách **bản sao lưu gần đây** – bấm đúp để khôi phục. **Đặt lịch…** (PRO): lịch' +
+    ' *Sao lưu quyền* hằng ngày, giữ nhiều bản.' + #10 +
+    'LI	**Khôi phục quyền**: chọn bản sao lưu, **So sánh với hiện tại** (mục nào đã khác: hiện tại ↔ trong bản sao lưu) rồi **Khôi phục quyền…** – chỉ ghi lại' +
+    ' các mục khác, cha trước con. *Khôi phục vào* thư mục khác khi đã chuyển dữ liệu sang ổ / máy khác; tuỳ chọn khôi phục cả chủ sở hữu.' + #10 +
+    'LI	**Sửa quyền** (Windows / NTFS): **Bật kế thừa** (thư mục đang chặn kế thừa) · **Đặt lại quyền mọi mục con theo thư mục cha** (như `icacls /reset /t` – PRO) · ' +
+    '**Xoá tài khoản không xác định** (quyền cấp cho tài khoản đã bị xoá, hiện dạng `S-1-5-21-…`) · **Nhận quyền sở hữu** (chủ sở hữu → Administrators + Toàn qu' +
+    'yền cho Administrators, như `takeown` + `icacls /grant`). **Chạy thử** liệt kê mục sẽ thay đổi; **Sửa quyền…** luôn **tự sao lưu** quyền hiện tại trước (thư mục ' +
+    '`perm-backups` trong cấu hình) – **Hoàn tác lần sửa trước** = khôi phục bản đó. Mỗi thay đổi ghi `perm-fix-log.csv`. Không cho sửa cả cây ở thư mục hệ thống (W' +
+    'indows, Program Files, ProgramData) và gốc ổ.' + #10 +
+    'LI	Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: **Cả thư mục con**, đặt lại quyền, lịch sao lưu quyền, MCP `perm_fix`.' + #10 +
+    'H3	usbfix	Khôi phục file ẩn (USB)' + #10 +
+    'IMG	usbfix	Khôi phục file ẩn (USB)' + #10 +
+    'P	USB / thẻ nhớ bị **"virus shortcut"**: thư mục, file biến mất, chỉ còn các shortcut cùng tên (bấm vào là chạy virus).' + #10 +
+    'LI	Chọn ổ USB (tự liệt kê ổ rời) hoặc thư mục bất kỳ → **Kiểm tra** (chỉ đọc): thư mục / file bị bật thuộc tính *Ẩn + Hệ thống* (bỏ qua thư mục hệ' +
+    ' thống thật), **shortcut giả** (trùng tên thư mục bị ẩn, hoặc chạy `cmd`, `wscript`, `rundll32`, `powershell`, `.vbs`, `.js`…), `autorun.inf`, script ở gốc ổ. Mục nên cá' +
+    'ch ly được tích sẵn.' + #10 +
+    'LI	**Khôi phục file bị ẩn**: bỏ thuộc tính Ẩn / Hệ thống / Chỉ đọc (như `attrib -h -s -r /s /d`). **Cách ly mục đã chọn…**: chuyển shortcut giả / `autorun.inf` / s' +
+    'cript vào thư mục cách ly (`usb-fix` trong cấu hình, đổi đuôi `.quarantine` – không chạy được), **không xoá thẳng**. **Hoàn tác lần trước** trả lại như cũ.' + #10 +
+    'LI	tFolderAudit **không phải phần mềm diệt virus** – sau khi khôi phục, bấm **Mở Windows Security** để quét USB. Miễn phí.' + #10 +
     'H2	export	Xuất báo cáo' + #10 +
     'IMG	export	Xuất báo cáo' + #10 +
     'P	Nút **Xuất báo cáo** (Ctrl+E) – báo cáo đầy đủ theo **hồ sơ báo cáo** đang chọn: HTML, PDF (nhúng phông, không cần máy in ảo), CSV.' + #10 +
@@ -561,6 +635,7 @@ const
     'TR	Del / Shift+Del	Xoá vào Thùng rác / xoá vĩnh viễn' + #10 +
     'TR	Ctrl+C	Sao chép đường dẫn' + #10 +
     'TR	Ctrl+F · F3	Tìm trong cây · kết quả kế' + #10 +
+    'TR	Ctrl+Shift+F	Tìm nhanh theo tên trên cả ổ' + #10 +
     'TR	Alt+← / Alt+→ / Alt+↑	Lùi / tiến / thư mục cha' + #10 +
     'TR	Ctrl+E	Xuất báo cáo đầy đủ' + #10 +
     'TR	Ctrl+Shift+E	Xuất thẻ đang xem như đang hiển thị' + #10 +
@@ -651,6 +726,17 @@ const
     '<h3 id="denied">Inaccessible</h3>' + #10 +
     '<p>Folders / files that could not be read during the scan (access denied, broken path, locked) with the reason. Many <i>Access denied</i> rows → scan again with <b>Run as administrator</b>.</p>' + #10 +
     '<h2 id="findgrp">Find files</h2>' + #10 +
+    '<h3 id="quick">Quick search</h3>' + #10 +
+    '<figure><img src="{IMG}quick.png" alt="Quick search" onerror="this.parentNode.remove()"><figcaption>Quick search</figcaption></figure>' + #10 +
+    '<p>Search by <b>name</b> across whole drives with results as you type – <b>no scan needed</b> (&quot;Everything&quot;-style). Open it with <b>Ctrl+Shift+F</b>.</p>' + #10 +
+    '<ul><li>Windows + <b>NTFS</b> drive + running <b>as administrator</b>: reads the MFT directly via the USN change journal – seconds for a million files, then keeps itself up to date from the journal ' +
+    '(new / renamed / deleted files show up at once). Other drives (FAT, exFAT, network), no admin rights, Linux / NAS: walks the folders once and keeps the index in memory (click <b>Rebuild index</b> to r' +
+    'e-read).</li><li>Scope: <b>All hard drives</b> or one drive. Only names are indexed – size and modified time are read for the shown results only.</li><li>Syntax (the <b>?</b> button): <code class="s' +
+    '">contract</code> (all words, case-insensitive, accents optional) · <code class="s">&quot;monthly report&quot;</code> (exact phrase) · <code class="s">*.bak</code>, <code class="s">~$*</code> (name ' +
+    'patterns) · <code class="s">ext:pdf,docx</code> · <code class="s">path:Accounting</code> · <code class="s">folder:</code> / <code class="s">file:</code> · <code class="s">size:&gt;1gb</code>, <cod' +
+    'e class="s">size:&lt;10kb</code> · <code class="s">modified:&gt;2026-01-01</code> · <code class="s">!temp</code> (exclude).</li><li>Right-click a result: <b>Open</b>, <b>Open containing folder</b>, ' +
+    '<b>Copy path</b>, <b>Scan the size of this folder</b>.</li><li>Unlike <b>By conditions</b> next to it (which filters the <i>scan result</i> – folder sizes, attributes, file age…), Quick search fin' +
+    'ds names on whole drives without scanning first.</li></ul>' + #10 +
     '<h3 id="find">By conditions</h3>' + #10 +
     '<figure><img src="{IMG}findq.png" alt="Find files by conditions" onerror="this.parentNode.remove()"><figcaption>Find files by conditions</figcaption></figure>' + #10 +
     '<p>Searches the scan result (no extra disk reads): name / exclude name (<code class="s">* ?</code> patterns), extension, containing folder, size, modified date, attributes (hidden, system, read-only, ' +
@@ -746,8 +832,8 @@ const
     '\D$</code>; deleting over SMB does <b>not</b> use the Recycle Bin), age filter, <b>Schedule…</b> (an <i>Empty Recycle Bin</i> schedule: items older than N days, weekly), alerts when a drive&#x27;s R' +
     'ecycle Bin gets too large.</li></ul>' + #10 +
     '<h2 id="tools">Tools</h2>' + #10 +
-    '<p>Four tools – the first three <b>change data</b>: always click <b>Dry run</b> to see the plan first, <b>Run…</b> asks again with a summary, every operation is logged to CSV and can be reverted w' +
-    'ith <b>Undo…</b>.</p>' + #10 +
+    '<p>Six tools – the ones that <b>change data / permissions</b> always offer a <b>Dry run</b> to see the plan first, ask again with a summary before acting, log every operation and can be reverted wit' +
+    'h <b>Undo</b>.</p>' + #10 +
     '<h3 id="mk">Create folders</h3>' + #10 +
     '<figure><img src="{IMG}mkdir.png" alt="Create folders in bulk" onerror="this.parentNode.remove()"><figcaption>Create folders in bulk</figcaption></figure>' + #10 +
     '<p>Builds whole folder trees from a <b>template</b> + a <b>list</b> (pasted from Excel, opened from CSV or taken from data groups).</p>' + #10 +
@@ -773,6 +859,29 @@ const
     '<p>Compares <b>A ↔ B</b> (read-only) by name + size + modified date; by byte content or NTFS permissions (PRO); or verifies against a previously exported <b>SHA-256 manifest</b> (match / modified / ' +
     'missing / new).</p>' + #10 +
     '<ul><li>Filter by status, sort by column, export HTML / CSV.</li><li><b>Copy missing…</b> opens <i>Copy &amp; move</i> with exactly the items found only in A.</li></ul>' + #10 +
+    '<h3 id="permfix">Back up &amp; repair permissions</h3>' + #10 +
+    '<figure><img src="{IMG}permfix.png" alt="Back up &amp; repair permissions" onerror="this.parentNode.remove()"><figcaption>Back up &amp; repair permissions</figcaption></figure>' + #10 +
+    '<p>Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on &quot;Access denied&quot;.</p>' + #10 +
+    '<ul><li><b>Permission backup</b>: saves owner + permission list (ACL) of the whole folder tree (optionally files too, plus SACL – needs admin rights) into 2 files: <code class="s">.tfaacl</code> (tF' +
+    'olderAudit reads, compares, restores it) and <code class="s">.icacls</code> – restorable with the built-in Windows command on a machine without tFolderAudit: <code>icacls &quot;&lt;parent of the roo' +
+    't&gt;&quot; /restore &quot;&lt;file&gt;.icacls&quot;</code>. Linux: POSIX ACLs via <code class="s">getfacl</code> (restore with <code class="s">setfacl --restore</code>). The <b>recent backups</b> lis' +
+    't – double-click to restore. <b>Schedule…</b> (PRO): a daily <i>Permission backup</i> job that keeps several copies.</li><li><b>Restore permissions</b>: choose a backup, <b>Compare with current</b' +
+    '> (which items differ: current ↔ in the backup), then <b>Restore permissions…</b> – only differing items are written, parents before children. <i>Restore into</i> another folder after moving the' +
+    ' data to another drive / machine; optionally restore the owner too.</li><li><b>Repair permissions</b> (Windows / NTFS): <b>Enable inheritance</b> (folder blocking inheritance) · <b>Reset permissions ' +
+    'of all children to the parent</b> (like <code class="s">icacls /reset /t</code> – PRO) · <b>Remove unknown accounts</b> (permissions of deleted accounts, shown as <code class="s">S-1-5-21-…</code' +
+    '>) · <b>Take ownership</b> (owner → Administrators + Full control for Administrators, like <code class="s">takeown</code> + <code class="s">icacls /grant</code>). <b>Dry run</b> lists what would ch' +
+    'ange; <b>Repair permissions…</b> always <b>backs up</b> the current permissions first (<code class="s">perm-backups</code> in the config folder) – <b>Undo last repair</b> restores that backup. Eve' +
+    'ry change is logged to <code class="s">perm-fix-log.csv</code>. Whole-tree changes are refused on system folders (Windows, Program Files, ProgramData) and drive roots.</li><li>Free: backup, restore, r' +
+    'epairing a single folder. PRO: <b>Include subfolders</b>, reset, scheduled permission backups, MCP <code class="s">perm_fix</code>.</li></ul>' + #10 +
+    '<h3 id="usbfix">Recover hidden files (USB)</h3>' + #10 +
+    '<figure><img src="{IMG}usbfix.png" alt="Recover hidden files (USB)" onerror="this.parentNode.remove()"><figcaption>Recover hidden files (USB)</figcaption></figure>' + #10 +
+    '<p>USB stick / memory card hit by the <b>&quot;shortcut virus&quot;</b>: folders and files vanish, only shortcuts with the same names remain (clicking them runs the virus).</p>' + #10 +
+    '<ul><li>Choose the USB drive (removable drives are listed) or any folder → <b>Check</b> (read-only): folders / files set <i>Hidden + System</i> (real system folders are skipped), <b>fake shortcuts</' +
+    'b> (named like a hidden folder, or running <code class="s">cmd</code>, <code class="s">wscript</code>, <code class="s">rundll32</code>, <code class="s">powershell</code>, <code class="s">.vbs</code>, ' +
+    '<code class="s">.js</code>…), <code class="s">autorun.inf</code>, scripts at the drive root. Items to quarantine are pre-ticked.</li><li><b>Unhide hidden files</b>: removes the Hidden / System / Rea' +
+    'd-only attributes (like <code class="s">attrib -h -s -r /s /d</code>). <b>Quarantine selected…</b>: moves fake shortcuts / <code class="s">autorun.inf</code> / scripts into a quarantine folder (<cod' +
+    'e class="s">usb-fix</code> in the config folder, renamed <code class="s">.quarantine</code> – cannot run), <b>never deleted</b>. <b>Undo last fix</b> puts everything back.</li><li>tFolderAudit is <b' +
+    '>not an antivirus</b> – after recovering, click <b>Open Windows Security</b> to scan the USB. Free.</li></ul>' + #10 +
     '<h2 id="export">Export report</h2>' + #10 +
     '<figure><img src="{IMG}export.png" alt="Export report" onerror="this.parentNode.remove()"><figcaption>Export report</figcaption></figure>' + #10 +
     '<p>The <b>Export report</b> button (Ctrl+E) – a full report following the selected <b>report profile</b>: HTML, PDF (fonts embedded, no PDF printer needed), CSV.</p>' + #10 +
@@ -836,7 +945,8 @@ const
     '<table><tr><th>Key</th><th>Action</th></tr><tr><td>F1</td><td>User guide – section for the current tab</td></tr><tr><td>F5 / Shift+F5</td><td>Rescan the whole root / rescan only the selected branch<' +
     '/td></tr><tr><td>Esc</td><td>Stop scanning</td></tr><tr><td>Enter</td><td>Open</td></tr><tr><td>Del / Shift+Del</td><td>Delete to Recycle Bin / delete permanently</td></tr><tr><td>Ctrl+C</td><td>Copy ' +
     'path</td></tr><tr><td>Ctrl+F · F3</td><td>Find in tree · next match</td></tr><tr><td>Alt+← / Alt+→ / Alt+↑</td><td>Back / forward / parent folder</td></tr><tr><td>Ctrl+E</td><td>Export full re' +
-    'port</td></tr><tr><td>Ctrl+Shift+E</td><td>Export the current tab as shown</td></tr><tr><td>Ctrl+,</td><td>Settings</td></tr><tr><td>Menu / Shift+F10</td><td>Context menu</td></tr></table>' + #10 +
+    'port</td></tr><tr><td>Ctrl+Shift+F</td><td>Quick search by name across drives</td></tr><tr><td>Ctrl+Shift+E</td><td>Export the current tab as shown</td></tr><tr><td>Ctrl+,</td><td>Settings</td></tr><t' +
+    'r><td>Menu / Shift+F10</td><td>Context menu</td></tr></table>' + #10 +
     '<h2 id="data">Data &amp; privacy</h2>' + #10 +
     '<ul><li>The portable edition keeps settings, profiles, scan history and logs <b>next to the exe</b> (works from a USB drive); if the exe folder is not writable they go to <code class="s">%APPDATA%\tin' +
     'software\tFolderAudit</code>. The location is shown in <b>ⓘ</b>.</li><li>Scanning happens entirely on this computer – no file names, paths or reports are sent anywhere. Only the update check and o' +
@@ -897,6 +1007,16 @@ const
     'H3	denied	Inaccessible' + #10 +
     'P	Folders / files that could not be read during the scan (access denied, broken path, locked) with the reason. Many *Access denied* rows → scan again with **Run as administrator**.' + #10 +
     'H2	findgrp	Find files' + #10 +
+    'H3	quick	Quick search' + #10 +
+    'IMG	quick	Quick search' + #10 +
+    'P	Search by **name** across whole drives with results as you type – **no scan needed** ("Everything"-style). Open it with **Ctrl+Shift+F**.' + #10 +
+    'LI	Windows + **NTFS** drive + running **as administrator**: reads the MFT directly via the USN change journal – seconds for a million files, then keeps itself up to date from the journal (new / rena' +
+    'med / deleted files show up at once). Other drives (FAT, exFAT, network), no admin rights, Linux / NAS: walks the folders once and keeps the index in memory (click **Rebuild index** to re-read).' + #10 +
+    'LI	Scope: **All hard drives** or one drive. Only names are indexed – size and modified time are read for the shown results only.' + #10 +
+    'LI	Syntax (the **?** button): `contract` (all words, case-insensitive, accents optional) · `"monthly report"` (exact phrase) · `*.bak`, `~$*` (name patterns) · `ext:pdf,docx` · `path:Accounting` ' +
+    '· `folder:` / `file:` · `size:>1gb`, `size:<10kb` · `modified:>2026-01-01` · `!temp` (exclude).' + #10 +
+    'LI	Right-click a result: **Open**, **Open containing folder**, **Copy path**, **Scan the size of this folder**.' + #10 +
+    'LI	Unlike **By conditions** next to it (which filters the *scan result* – folder sizes, attributes, file age…), Quick search finds names on whole drives without scanning first.' + #10 +
     'H3	find	By conditions' + #10 +
     'IMG	findq	Find files by conditions' + #10 +
     'P	Searches the scan result (no extra disk reads): name / exclude name (`* ?` patterns), extension, containing folder, size, modified date, attributes (hidden, system, read-only, online-only…) – al' +
@@ -999,8 +1119,8 @@ const
     'eds an extra confirmation), **server / NAS** (path box – `\\fs01\Data` reads the server''s local Recycle Bin via `\\fs01\D$`; deleting over SMB does **not** use the Recycle Bin), age filter, **Schedu' +
     'le…** (an *Empty Recycle Bin* schedule: items older than N days, weekly), alerts when a drive''s Recycle Bin gets too large.' + #10 +
     'H2	tools	Tools' + #10 +
-    'P	Four tools – the first three **change data**: always click **Dry run** to see the plan first, **Run…** asks again with a summary, every operation is logged to CSV and can be reverted with **Undo' +
-    '…**.' + #10 +
+    'P	Six tools – the ones that **change data / permissions** always offer a **Dry run** to see the plan first, ask again with a summary before acting, log every operation and can be reverted with **Und' +
+    'o**.' + #10 +
     'H3	mk	Create folders' + #10 +
     'IMG	mkdir	Create folders in bulk' + #10 +
     'P	Builds whole folder trees from a **template** + a **list** (pasted from Excel, opened from CSV or taken from data groups).' + #10 +
@@ -1026,6 +1146,27 @@ const
     ' / new).' + #10 +
     'LI	Filter by status, sort by column, export HTML / CSV.' + #10 +
     'LI	**Copy missing…** opens *Copy & move* with exactly the items found only in A.' + #10 +
+    'H3	permfix	Back up & repair permissions' + #10 +
+    'IMG	permfix	Back up & repair permissions' + #10 +
+    'P	Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on "Access denied".' + #10 +
+    'LI	**Permission backup**: saves owner + permission list (ACL) of the whole folder tree (optionally files too, plus SACL – needs admin rights) into 2 files: `.tfaacl` (tFolderAudit reads, compares, r' +
+    'estores it) and `.icacls` – restorable with the built-in Windows command on a machine without tFolderAudit: `icacls "<parent of the root>" /restore "<file>.icacls"`. Linux: POSIX ACLs via `getfacl` ' +
+    '(restore with `setfacl --restore`). The **recent backups** list – double-click to restore. **Schedule…** (PRO): a daily *Permission backup* job that keeps several copies.' + #10 +
+    'LI	**Restore permissions**: choose a backup, **Compare with current** (which items differ: current ↔ in the backup), then **Restore permissions…** – only differing items are written, parents bef' +
+    'ore children. *Restore into* another folder after moving the data to another drive / machine; optionally restore the owner too.' + #10 +
+    'LI	**Repair permissions** (Windows / NTFS): **Enable inheritance** (folder blocking inheritance) · **Reset permissions of all children to the parent** (like `icacls /reset /t` – PRO) · **Remove un' +
+    'known accounts** (permissions of deleted accounts, shown as `S-1-5-21-…`) · **Take ownership** (owner → Administrators + Full control for Administrators, like `takeown` + `icacls /grant`). **Dry ' +
+    'run** lists what would change; **Repair permissions…** always **backs up** the current permissions first (`perm-backups` in the config folder) – **Undo last repair** restores that backup. Every ch' +
+    'ange is logged to `perm-fix-log.csv`. Whole-tree changes are refused on system folders (Windows, Program Files, ProgramData) and drive roots.' + #10 +
+    'LI	Free: backup, restore, repairing a single folder. PRO: **Include subfolders**, reset, scheduled permission backups, MCP `perm_fix`.' + #10 +
+    'H3	usbfix	Recover hidden files (USB)' + #10 +
+    'IMG	usbfix	Recover hidden files (USB)' + #10 +
+    'P	USB stick / memory card hit by the **"shortcut virus"**: folders and files vanish, only shortcuts with the same names remain (clicking them runs the virus).' + #10 +
+    'LI	Choose the USB drive (removable drives are listed) or any folder → **Check** (read-only): folders / files set *Hidden + System* (real system folders are skipped), **fake shortcuts** (named like a' +
+    ' hidden folder, or running `cmd`, `wscript`, `rundll32`, `powershell`, `.vbs`, `.js`…), `autorun.inf`, scripts at the drive root. Items to quarantine are pre-ticked.' + #10 +
+    'LI	**Unhide hidden files**: removes the Hidden / System / Read-only attributes (like `attrib -h -s -r /s /d`). **Quarantine selected…**: moves fake shortcuts / `autorun.inf` / scripts into a quarant' +
+    'ine folder (`usb-fix` in the config folder, renamed `.quarantine` – cannot run), **never deleted**. **Undo last fix** puts everything back.' + #10 +
+    'LI	tFolderAudit is **not an antivirus** – after recovering, click **Open Windows Security** to scan the USB. Free.' + #10 +
     'H2	export	Export report' + #10 +
     'IMG	export	Export report' + #10 +
     'P	The **Export report** button (Ctrl+E) – a full report following the selected **report profile**: HTML, PDF (fonts embedded, no PDF printer needed), CSV.' + #10 +
@@ -1101,6 +1242,7 @@ const
     'TR	Ctrl+F · F3	Find in tree · next match' + #10 +
     'TR	Alt+← / Alt+→ / Alt+↑	Back / forward / parent folder' + #10 +
     'TR	Ctrl+E	Export full report' + #10 +
+    'TR	Ctrl+Shift+F	Quick search by name across drives' + #10 +
     'TR	Ctrl+Shift+E	Export the current tab as shown' + #10 +
     'TR	Ctrl+,	Settings' + #10 +
     'TR	Menu / Shift+F10	Context menu' + #10 +

@@ -23,7 +23,7 @@ const
   JOB_LOG_KEEP = 200;     // số dòng nhật ký giữ cho mỗi lịch
 
 type
-  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkDisk, jkRecycle);
+  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkDisk, jkRecycle, jkPermBackup);
 
   TJobDef = record
     Id, Name: string;
@@ -122,7 +122,7 @@ uses
   IniFiles, DateUtils, StrUtils, Math, Process, tfa_profiles, tfa_i18n, tfa_sys, tfa_copy, tfa_mail;
 
 const
-  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk', 'recycle');
+  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk', 'recycle', 'permbackup');
 
 function JobsFile: string;
 begin
@@ -155,6 +155,7 @@ begin
     jkBackup: Result := _('Kiểm tra chuỗi sao lưu');
     jkDisk: Result := _('Sức khoẻ ổ cứng');
     jkRecycle: Result := _('Làm trống Thùng rác');
+    jkPermBackup: Result := _('Sao lưu quyền');
   else
     Result := _('Sắp xếp theo quy tắc');
   end;
@@ -204,8 +205,16 @@ begin
   end;
   if AKind = jkBackup then
     Result.Profile := 'keep:7';
+  if AKind = jkPermBackup then
+  begin
+    Result.Schedule := 'daily 21:00';
+    Result.Mail := 0;
+  end;
   Result.Keep := 12;
-  Result.Mail := 2;
+  if AKind <> jkPermBackup then
+    Result.Mail := 2
+  else
+    Result.Keep := 30;
   Result.Created := Now;
 end;
 
@@ -681,6 +690,14 @@ begin
           1: A2('--mail', 'always');
           2: A2('--mail', 'alert');
         end;
+      end;
+    jkPermBackup:
+      begin
+        // sao lưu quyền (ACL) cả cây vào thư mục lần chạy; Profile 'files' = cả file
+        A2('--perm-backup', J.Target);
+        A2('--out', base + '.tfaacl');
+        if Pos('files', J.Profile) > 0 then
+          A('--files');
       end;
     jkCopy:
       A2('--copy-job', J.Target);

@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel, tfa_recyclepanel;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel, tfa_recyclepanel, tfa_usbfixpanel, tfa_permfixpanel, tfa_quickpanel;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -88,7 +88,7 @@ type
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
     LblSetPro: TLabel;
-    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk, TsRecycle: TPanel;
+    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk, TsRecycle, TsUsbFix, TsPermFix, TsQuick: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
@@ -103,6 +103,9 @@ type
     VolPanel: TVolPanel;
     DiskPanel: TDiskPanel;
     RecyclePanel: TRecyclePanel;
+    UsbFixPanel: TUsbFixPanel;
+    PermFixPanel: TPermFixPanel;
+    QuickPanel: TQuickPanel;
     FScanSet: string;       // quét nhiều nguồn: tên bộ nguồn ('' = một nguồn)
     FScanSetPending: string; // tên bộ nguồn chọn từ menu / hộp thoại cho lần quét sắp chạy
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
@@ -165,6 +168,8 @@ type
     procedure SetLinkClick(Sender: TObject);
     procedure DiskSchedule(Sender: TObject);
     procedure RecycleSchedule(Sender: TObject);
+    procedure PermBackupSchedule(Sender: TObject);
+    procedure QuickScan(const P: string);
     procedure McpCliClick(Sender: TObject);
     procedure McpCliRefresh;
     procedure SourceSetItemClick(Sender: TObject);
@@ -1014,6 +1019,8 @@ begin
   TsGrpFind.ImageIndex := 11;
   NavFind := TTfaSubNav.CreateNav(Self, TsGrpFind, False);
   NavFind.OnChange := @PagesChange;
+  TsQuick := NavFind.AddPage(_('Tìm nhanh'), 'zap');
+  NavFind.SetHint(TsQuick, _('Tìm theo tên trên cả ổ, gõ tới đâu ra tới đó – không cần quét (NTFS: đọc MFT). Ctrl+Shift+F'));
   TsFind := NavFind.AddPage(_('Theo điều kiện'), 'file-search');
   TsType := NavFind.AddPage(_('Theo loại'), 'shapes');
   NavFind.SetHint(TsType, _('Video, ảnh, nhạc, tài liệu… – theo đuôi; nhận diện loại thật (PRO) tìm cả file đã đổi đuôi, giả dạng'));
@@ -1046,6 +1053,10 @@ begin
   TsCopy := NavTools.AddPage(_('Sao chép & di chuyển'), 'folder-sync');
   TsOrg := NavTools.AddPage(_('Sắp xếp theo quy tắc'), 'workflow');
   TsCmp := NavTools.AddPage(_('So sánh thư mục'), 'git-compare');
+  TsPermFix := NavTools.AddPage(_('Sao lưu & sửa quyền'), 'shield-check');
+  NavTools.SetHint(TsPermFix, _('Sao lưu / khôi phục quyền NTFS (ACL), bật kế thừa, đặt lại quyền, xoá tài khoản không xác định, nhận quyền sở hữu'));
+  TsUsbFix := NavTools.AddPage(_('Khôi phục file ẩn (USB)'), 'usb');
+  NavTools.SetHint(TsUsbFix, _('USB / thẻ nhớ bị virus shortcut: hiện lại file bị ẩn, cách ly shortcut giả, autorun.inf'));
   // Cài đặt (cuối) – thẻ con dọc theo nhóm; nút bánh răng / Ctrl+, mở thẻ này
   TsSet := Pages.AddTabSheet;
   TsSet.Caption := _('Cài đặt');
@@ -1326,6 +1337,11 @@ begin
   DiskPanel.OnSchedule := @DiskSchedule;
   RecyclePanel := TRecyclePanel.CreatePanel(Self, TsRecycle, FSettings);
   RecyclePanel.OnSchedule := @RecycleSchedule;
+  UsbFixPanel := TUsbFixPanel.CreatePanel(Self, TsUsbFix, FSettings);
+  PermFixPanel := TPermFixPanel.CreatePanel(Self, TsPermFix, FSettings);
+  PermFixPanel.OnSchedule := @PermBackupSchedule;
+  QuickPanel := TQuickPanel.CreatePanel(Self, TsQuick, FSettings);
+  QuickPanel.OnScan := @QuickScan;
 
   ShowPage(TsTree);
 
@@ -1647,6 +1663,12 @@ begin
     if BtnExport.Enabled then
       BtnExportClick(nil);
   end
+  else if (Key = VK_F) and (Shift = [ssCtrl, ssShift]) then
+  begin
+    Key := 0;
+    ShowPage(TsQuick);
+    QuickPanel.Activated;
+  end
   else if (Key = VK_E) and (Shift = [ssCtrl, ssShift]) then
   begin
     Key := 0;
@@ -1719,6 +1741,12 @@ begin
     DiskPanel.StopAndWait;
   if RecyclePanel <> nil then
     RecyclePanel.StopAndWait;
+  if UsbFixPanel <> nil then
+    UsbFixPanel.StopAndWait;
+  if PermFixPanel <> nil then
+    PermFixPanel.StopAndWait;
+  if QuickPanel <> nil then
+    QuickPanel.StopAndWait;
   if PermPanel <> nil then
     PermPanel.StopAndWait;
   if CmpPanel <> nil then
@@ -2211,6 +2239,24 @@ begin
     ShowPage(TsRecycle);
     RecyclePanel.Activated;
   end
+  else if d = 'usbfix' then
+  begin
+    ShowPage(TsUsbFix);
+    UsbFixPanel.Activated;
+    UsbFixPanel.SetPath('E:\');
+    UsbFixPanel.CheckNow;
+  end
+  else if d = 'permfix' then
+  begin
+    ShowPage(TsPermFix);
+    PermFixPanel.Activated;
+  end
+  else if d = 'quick' then
+  begin
+    ShowPage(TsQuick);
+    QuickPanel.SetQuery(GetEnvironmentVariable('TFA_FIND'));
+    QuickPanel.Activated;
+  end
   else if (d = 'volume') or (d = 'volopen') then
   begin
     ShowPage(TsVolMain);
@@ -2507,6 +2553,12 @@ begin
     Result := 'disk'
   else if p = TsRecycle then
     Result := 'recycle'
+  else if p = TsUsbFix then
+    Result := 'usbfix'
+  else if p = TsPermFix then
+    Result := 'permfix'
+  else if p = TsQuick then
+    Result := 'quick'
   else if p = TsMk then
     Result := 'mk'
   else if p = TsCopy then
@@ -2540,6 +2592,12 @@ begin
     DiskPanel.Activated;
   if (RecyclePanel <> nil) and IsShown(TsRecycle) then
     RecyclePanel.Activated;
+  if (UsbFixPanel <> nil) and IsShown(TsUsbFix) then
+    UsbFixPanel.Activated;
+  if (PermFixPanel <> nil) and IsShown(TsPermFix) then
+    PermFixPanel.Activated;
+  if (QuickPanel <> nil) and IsShown(TsQuick) then
+    QuickPanel.Activated;
   if (TsSet <> nil) and (Pages.ActivePage = TsSet) then
     SettingsActivated;
 end;
@@ -6876,7 +6934,32 @@ begin
   begin
     ShowPage(TsRecycle);
     RecyclePanel.Activated;
+  end
+  else if pg = 'usbfix' then
+  begin
+    ShowPage(TsUsbFix);
+    UsbFixPanel.Activated;
+  end
+  else if pg = 'permfix' then
+  begin
+    ShowPage(TsPermFix);
+    PermFixPanel.Activated;
+  end
+  else if pg = 'quick' then
+  begin
+    ShowPage(TsQuick);
+    QuickPanel.Activated;
   end;
+end;
+
+procedure TMainForm.QuickScan(const P: string);
+begin
+  StartScan(P);
+end;
+
+procedure TMainForm.PermBackupSchedule(Sender: TObject);
+begin
+  OpenJobFor(jkPermBackup, FSettings.VStr('permfix.root', ''));
 end;
 
 procedure TMainForm.RecycleSchedule(Sender: TObject);

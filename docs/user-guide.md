@@ -83,6 +83,23 @@ Folders / files that could not be read during the scan (access denied, broken pa
 
 ## Find files {#findgrp}
 
+### Quick search {#quick}
+
+![Quick search](quick)
+
+Search by **name** across whole drives with results as you type – **no scan needed** ("Everything"-style). Open it with **Ctrl+Shift+F**.
+
+- Windows + **NTFS** drive + running **as administrator**: reads the MFT directly via the USN change journal – seconds for a million
+  files, then keeps itself up to date from the journal (new / renamed / deleted files show up at once). Other drives (FAT, exFAT,
+  network), no admin rights, Linux / NAS: walks the folders once and keeps the index in memory (click **Rebuild index** to re-read).
+- Scope: **All hard drives** or one drive. Only names are indexed – size and modified time are read for the shown results only.
+- Syntax (the **?** button): `contract` (all words, case-insensitive, accents optional) · `"monthly report"` (exact phrase) ·
+  `*.bak`, `~$*` (name patterns) · `ext:pdf,docx` · `path:Accounting` · `folder:` / `file:` · `size:>1gb`, `size:<10kb` ·
+  `modified:>2026-01-01` · `!temp` (exclude).
+- Right-click a result: **Open**, **Open containing folder**, **Copy path**, **Scan the size of this folder**.
+- Unlike **By conditions** next to it (which filters the *scan result* – folder sizes, attributes, file age…), Quick search finds names
+  on whole drives without scanning first.
+
 ### By conditions {#find}
 
 ![Find files by conditions](findq)
@@ -231,8 +248,8 @@ in the folder tree `$Recycle.Bin` / `#recycle` appear as "Recycle Bin (…)".
 
 ## Tools {#tools}
 
-Four tools – the first three **change data**: always click **Dry run** to see the plan first, **Run…** asks again with a summary,
-every operation is logged to CSV and can be reverted with **Undo…**.
+Six tools – the ones that **change data / permissions** always offer a **Dry run** to see the plan first, ask again with a summary
+before acting, log every operation and can be reverted with **Undo**.
 
 ### Create folders {#mk}
 
@@ -275,6 +292,43 @@ or verifies against a previously exported **SHA-256 manifest** (match / modified
 
 - Filter by status, sort by column, export HTML / CSV.
 - **Copy missing…** opens *Copy & move* with exactly the items found only in A.
+
+### Back up & repair permissions {#permfix}
+
+![Back up & repair permissions](permfix)
+
+Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on "Access denied".
+
+- **Permission backup**: saves owner + permission list (ACL) of the whole folder tree (optionally files too, plus SACL – needs admin
+  rights) into 2 files: `.tfaacl` (tFolderAudit reads, compares, restores it) and `.icacls` – restorable with the built-in Windows command
+  on a machine without tFolderAudit: `icacls "<parent of the root>" /restore "<file>.icacls"`. Linux: POSIX ACLs via `getfacl`
+  (restore with `setfacl --restore`). The **recent backups** list – double-click to restore. **Schedule…** (PRO): a daily *Permission
+  backup* job that keeps several copies.
+- **Restore permissions**: choose a backup, **Compare with current** (which items differ: current ↔ in the backup), then **Restore
+  permissions…** – only differing items are written, parents before children. *Restore into* another folder after moving the data to
+  another drive / machine; optionally restore the owner too.
+- **Repair permissions** (Windows / NTFS): **Enable inheritance** (folder blocking inheritance) · **Reset permissions of all children to
+  the parent** (like `icacls /reset /t` – PRO) · **Remove unknown accounts** (permissions of deleted accounts, shown as `S-1-5-21-…`) ·
+  **Take ownership** (owner → Administrators + Full control for Administrators, like `takeown` + `icacls /grant`). **Dry run** lists what
+  would change; **Repair permissions…** always **backs up** the current permissions first (`perm-backups` in the config folder) – **Undo
+  last repair** restores that backup. Every change is logged to `perm-fix-log.csv`. Whole-tree changes are refused on system folders
+  (Windows, Program Files, ProgramData) and drive roots.
+- Free: backup, restore, repairing a single folder. PRO: **Include subfolders**, reset, scheduled permission backups, MCP `perm_fix`.
+
+### Recover hidden files (USB) {#usbfix}
+
+![Recover hidden files (USB)](usbfix)
+
+USB stick / memory card hit by the **"shortcut virus"**: folders and files vanish, only shortcuts with the same names remain (clicking
+them runs the virus).
+
+- Choose the USB drive (removable drives are listed) or any folder → **Check** (read-only): folders / files set *Hidden + System*
+  (real system folders are skipped), **fake shortcuts** (named like a hidden folder, or running `cmd`, `wscript`, `rundll32`, `powershell`,
+  `.vbs`, `.js`…), `autorun.inf`, scripts at the drive root. Items to quarantine are pre-ticked.
+- **Unhide hidden files**: removes the Hidden / System / Read-only attributes (like `attrib -h -s -r /s /d`). **Quarantine selected…**:
+  moves fake shortcuts / `autorun.inf` / scripts into a quarantine folder (`usb-fix` in the config folder, renamed `.quarantine` – cannot
+  run), **never deleted**. **Undo last fix** puts everything back.
+- tFolderAudit is **not an antivirus** – after recovering, click **Open Windows Security** to scan the USB. Free.
 
 ## Export report {#export}
 
@@ -389,6 +443,7 @@ selected row** checks the address.
 | Ctrl+F · F3 | Find in tree · next match |
 | Alt+← / Alt+→ / Alt+↑ | Back / forward / parent folder |
 | Ctrl+E | Export full report |
+| Ctrl+Shift+F | Quick search by name across drives |
 | Ctrl+Shift+E | Export the current tab as shown |
 | Ctrl+, | Settings |
 | Menu / Shift+F10 | Context menu |

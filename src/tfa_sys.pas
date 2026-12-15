@@ -24,6 +24,8 @@ function IsElevated: Boolean;
 function EnableBackupPrivilege: Boolean;
 { SeSecurityPrivilege – đọc SACL (Auditing); chỉ bật được khi chạy quyền quản trị }
 function EnableSecurityPrivilege: Boolean;
+{ bật một quyền của tiến trình theo tên (VD SeTakeOwnershipPrivilege, SeRestorePrivilege) – chỉ Windows }
+function EnablePrivilegeNamed(const Name: string): Boolean;
 function RelaunchAsAdmin(const Params: string): Boolean;
 function RelaunchSelf: Boolean;
 function ListDrives: TDriveInfoArray;
@@ -293,6 +295,11 @@ end;
 function EnableSecurityPrivilege: Boolean;
 begin
   Result := EnablePriv('SeSecurityPrivilege');
+end;
+
+function EnablePrivilegeNamed(const Name: string): Boolean;
+begin
+  Result := EnablePriv(UnicodeString(Name));
 end;
 
 function EnableBackupPrivilege: Boolean;
@@ -578,6 +585,11 @@ begin
 end;
 
 function EnableSecurityPrivilege: Boolean;
+begin
+  Result := False;
+end;
+
+function EnablePrivilegeNamed(const Name: string): Boolean;
 begin
   Result := False;
 end;

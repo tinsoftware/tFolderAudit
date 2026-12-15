@@ -214,6 +214,51 @@ trị), `--others` (liệt kê tên mục của người khác), `--path` (máy 
 NAS `#recycle` / `@Recycle` / `.recycle`), `--older-than <ngày>`, `--alerts` (mã thoát 3 khi Thùng rác một ổ ≥ `--max-gb` hoặc
 ≥ `--max-pct` % dung lượng ổ), `--mail`. Mọi lần làm trống ghi `recycle-log.csv`. Chạy định kỳ: **Lịch & tác vụ › Làm trống Thùng rác**.
 
+### Tìm nhanh theo tên
+
+```bat
+tFolderAudit-cli.exe --quick-find "hop dong ext:pdf"
+tFolderAudit-cli.exe --quick-find "*.bak size:>1gb" --drive D: --limit 500 --json
+tFolderAudit-cli.exe --quick-find "path:KeToan folder: 2026"
+```
+
+Tìm file / thư mục theo tên trên cả ổ, không cần quét. Windows + NTFS + chạy bằng quyền quản trị: đọc MFT qua nhật ký USN (vài giây cho
+cả triệu file); khác: duyệt thư mục. Mặc định mọi ổ cố định; `--drive` một ổ / thư mục. Cú pháp: các từ (phải có đủ, không phân biệt hoa
+thường, gõ không dấu được) · `"cả cụm"` · `*.bak` · `ext:pdf,docx` · `path:<chữ>` · `folder:` / `file:` · `size:>1gb` / `size:<10kb` ·
+`modified:>2026-01-01` · `!từ` (loại trừ). Mã thoát `0` có kết quả · `1` không có.
+
+### Khôi phục file bị ẩn (USB bị virus shortcut)
+
+```bat
+tFolderAudit-cli.exe --usb-check E:\
+tFolderAudit-cli.exe --usb-fix E:\ --quarantine
+tFolderAudit-cli.exe --usb-fix E:\ --quarantine --yes
+tFolderAudit-cli.exe --usb-undo "%APPDATA%\tFolderAudit\usb-fix\unhide-20261215-101500.csv"
+```
+
+`--usb-check` (chỉ đọc, `--json`): thư mục / file bị bật Ẩn + Hệ thống, shortcut giả (trùng tên thư mục bị ẩn hoặc chạy cmd / wscript /
+rundll32 / powershell / script), `autorun.inf`, script ở gốc ổ – mã thoát `3` khi có. `--usb-fix` bỏ thuộc tính Ẩn / Hệ thống / Chỉ đọc,
+`--quarantine` cách ly thêm shortcut giả / autorun / script (không xoá thẳng); thiếu `--yes` chỉ chạy thử. Mỗi lần sửa in tệp nhật ký –
+`--usb-undo <nhật ký>` hoàn tác. Không phải phần mềm diệt virus: quét lại USB bằng Windows Security.
+
+### Sao lưu, khôi phục & sửa quyền
+
+```bat
+tFolderAudit-cli.exe --perm-backup "D:\Data" --out "E:\Backup\data-acl.tfaacl"
+tFolderAudit-cli.exe --perm-restore "E:\Backup\data-acl.tfaacl"
+tFolderAudit-cli.exe --perm-restore "E:\Backup\data-acl.tfaacl" --root "F:\Data" --owner --yes
+tFolderAudit-cli.exe --perm-fix "D:\Data\KeToan" --op inherit
+tFolderAudit-cli.exe --perm-fix "D:\Data\KeToan" --op orphans --tree --yes
+```
+
+`--perm-backup` lưu chủ sở hữu + quyền (ACL) cả cây (`--files` cả file, `--sacl` nhật ký kiểm soát – quyền quản trị) vào `.tfaacl` kèm
+tệp `.icacls` – khôi phục được bằng lệnh có sẵn `icacls "<thư mục cha>" /restore <tệp>.icacls` không cần tFolderAudit (Linux: ACL POSIX
+qua `getfacl` / `setfacl`). `--perm-restore` liệt kê mục khác bản sao lưu (mã thoát `3`); `--yes` khôi phục đúng các mục đó (`--root`
+sang thư mục khác, `--owner` cả chủ sở hữu). `--perm-fix --op inherit | reset | orphans | takeown` (Windows): bật kế thừa · đặt lại mục
+con chỉ nhận quyền kế thừa (như `icacls /reset /t`) · xoá tài khoản không xác định · nhận quyền sở hữu cho Administrators; thiếu `--yes`
+chỉ chạy thử; có `--yes` thì **tự sao lưu** quyền hiện tại trước (in lệnh hoàn tác). PRO: `--tree`, `--op reset`. Chạy định kỳ:
+**Lịch & tác vụ › Sao lưu quyền** (PRO). Mọi thay đổi ghi `perm-fix-log.csv`.
+
 ## 6. Ma trận phân quyền (chỉ đọc)
 
 ```bat
@@ -584,6 +629,9 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `permissions` · `permission_risks` | ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị |
 | `security_scan` | dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi… |
 | `recycle_bin` · `empty_recycle_bin` | Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác) |
+| `quick_find` | Tìm nhanh theo tên trên cả ổ (NTFS: chỉ mục MFT / USN giữ trong bộ nhớ, tự cập nhật) |
+| `usb_check` · `usb_fix` | USB bị virus shortcut: tìm file bị ẩn / shortcut giả · hiện lại + cách ly (công cụ ghi – 2 bước, hoàn tác được) |
+| `perm_backup` · `perm_fix` | Sao lưu quyền thư mục (ACL) · sửa quyền (công cụ ghi – 2 bước, tự sao lưu trước, PRO) |
 | `disk_health` | sức khoẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng & dự báo |
 | `compare_previous` · `growth_trend` | so với lần quét trước · tốc độ tăng, dự báo đầy ổ |
 | `export_report` | xuất báo cáo HTML / PDF / CSV chuẩn (thư mục `mcp-reports` trong thư mục cấu hình) |

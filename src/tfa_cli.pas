@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -612,6 +612,20 @@ begin
   Say(_('  --empty-recycle-bin [--drive D:] [--yes]   làm trống – XOÁ VĨNH VIỄN; thiếu --yes chỉ chạy thử'));
   Say(_('    PRO: --all-users (mọi người dùng, cần quyền quản trị) · --others (liệt kê mục của người khác) ·'));
   Say(_('         --path "\\fs01\Data;/volume1/share" (máy chủ / NAS) · --older-than <ngày> · --alerts [--max-gb 50] [--max-pct 10] · --mail'));
+  Say('');
+  Say(_('Tìm nhanh theo tên trên cả ổ (Windows NTFS + quyền quản trị: đọc MFT – vài giây; khác: duyệt thư mục):'));
+  Say(_('  --quick-find "<câu tìm>" [--drive C:] [--limit 100] [--json]   VD: "hop dong ext:pdf", "*.bak size:>1gb", "path:KeToan folder:"'));
+  Say('');
+  Say(_('Khôi phục file bị ẩn (USB / thẻ nhớ bị virus shortcut – không phải diệt virus):'));
+  Say(_('  --usb-check <ổ|thư mục> [--json]   chỉ đọc: thư mục / file bị ẩn, shortcut giả, autorun.inf, script ở gốc ổ (mã thoát 3 = có dấu hiệu)'));
+  Say(_('  --usb-fix <ổ|thư mục> [--quarantine] [--yes]   hiện lại file bị ẩn (+ cách ly shortcut giả / autorun / script); thiếu --yes chỉ chạy thử'));
+  Say(_('  --usb-undo <nhật ký>  hoàn tác lần sửa (nhật ký in ra sau --usb-fix)'));
+  Say('');
+  Say(_('Sao lưu & sửa quyền (NTFS; Linux: ACL POSIX qua getfacl / setfacl):'));
+  Say(_('  --perm-backup <thư mục> --out <tệp.tfaacl> [--files] [--sacl]   sao lưu chủ sở hữu + quyền cả cây (kèm tệp .icacls)'));
+  Say(_('  --perm-restore <tệp.tfaacl> [--root <thư mục khác>] [--owner] [--yes]   liệt kê mục khác bản sao lưu; --yes = khôi phục'));
+  Say(_('  --perm-fix <thư mục> --op inherit|reset|orphans|takeown [--tree] [--yes]   sửa quyền (tự sao lưu trước); thiếu --yes chỉ chạy thử'));
+  Say(_('    PRO: --tree (cả thư mục con), --op reset'));
   Say('');
   Say(_('Liên kết app tinsoftware (tKit Link):'));
   Say(_('  --capabilities      in JSON: phiên bản & các tham số tFolderAudit nhận khi app khác (tNetKit…) gọi sang'));
@@ -1371,6 +1385,207 @@ begin
     if A[i] = V then
       Exit(i);
   Result := -1;
+end;
+
+{ Tìm nhanh: --quick-find "<câu tìm>" [--drive C:|/path] [--limit N] [--json]. Mã thoát: 0 có kết quả · 1 không có }
+function RunQuickFindCli: Integer;
+var
+  q, d, v: string;
+  roots: TStringArray;
+  idx: array of TQuickIndex;
+  h: TQfHitArray;
+  i, total, lim: Integer;
+begin
+  ArgValue('--quick-find', q);
+  lim := 100;
+  if ArgValue('--limit', v) then
+    lim := Max(1, StrToIntDef(v, 100));
+  if ArgValue('--drive', d) and (d <> '') then
+  begin
+    if (Length(d) = 2) and (d[2] = ':') then
+      d := d + '\';
+    SetLength(roots, 1);
+    roots[0] := d;
+  end
+  else
+    roots := QfDrives;
+  SetLength(idx, Length(roots));
+  try
+    for i := 0 to High(roots) do
+    begin
+      idx[i] := TQuickIndex.Create(roots[i]);
+      idx[i].Build;
+      if not HasFlag('--json') then
+        Say(Format(_('Chỉ mục %s: %s mục (%s, %s)'), [idx[i].Root, FmtInt(idx[i].Count), idx[i].Source,
+          FmtDuration(Round(idx[i].Seconds * 1000))]) + IfThen(idx[i].Note <> '', ' – ' + idx[i].Note, ''));
+    end;
+    h := QfSearch(idx, q, lim, '', total);
+    if HasFlag('--json') then
+      Say(QfJson(h, total, q))
+    else
+    begin
+      for i := 0 to High(h) do
+        Say(h[i].Path + IfThen(h[i].IsDir, PathDelim, '') + IfThen(h[i].Size >= 0, #9 + FmtSize(h[i].Size), '') +
+          IfThen(h[i].Modified > 0, #9 + FmtDate(h[i].Modified), ''));
+      Say(Format(_('%s kết quả'), [FmtInt(total)]) + IfThen(total > Length(h), Format(_(' (hiện %d – thêm --limit)'), [Length(h)]), ''));
+    end;
+    Result := IfThen(total > 0, 0, 1);
+  finally
+    for i := 0 to High(idx) do
+      idx[i].Free;
+  end;
+end;
+
+{ Khôi phục file bị ẩn (USB): --usb-check (chỉ đọc) · --usb-fix [--quarantine] [--yes] · --usb-undo <nhật ký>.
+  Mã thoát: 0 · 3 có dấu hiệu virus shortcut (--usb-check) · 1 lỗi }
+function RunUsbCli: Integer;
+var
+  v, log, err: string;
+  r: TUsbResult;
+  n: Integer;
+begin
+  Result := 0;
+  if ArgValue('--usb-undo', v) then
+  begin
+    n := UsbUndo(v, err);
+    Say(Format(_('Đã hoàn tác %d mục.'), [n]) + IfThen(err <> '', ' ' + err, ''));
+    Exit(IfThen(err <> '', 1, 0));
+  end;
+  if not ArgValue('--usb-check', v) then
+    ArgValue('--usb-fix', v);
+  if not DirectoryExists(v) then
+  begin
+    Say(Format(_('Không thấy thư mục %s'), [v]));
+    Exit(1);
+  end;
+  r := UsbCheck(v);
+  if HasFlag('--usb-check') then
+  begin
+    if HasFlag('--json') then
+      Say(UsbJson(r))
+    else
+      Say(TrimRight(UsbText(r)));
+    if r.Infected or (r.Fake > 0) then
+      Result := 3;
+    Exit;
+  end;
+  // --usb-fix
+  Say(TrimRight(UsbText(r)));
+  if not HasFlag('--yes') then
+  begin
+    Say('');
+    Say(Format(_('Chạy thử: sẽ hiện lại %d mục bị ẩn%s. Thêm --yes để thực hiện.'), [r.Hidden,
+      IfThen(HasFlag('--quarantine'), Format(_(', cách ly %d mục'), [r.Fake]), '')]));
+    Exit;
+  end;
+  if r.Hidden > 0 then
+  begin
+    n := UsbUnhide(r, log, err);
+    Say(Format(_('Đã hiện lại %d mục.'), [n]) + IfThen(err <> '', ' ' + err, ''));
+    Say(_('Nhật ký (hoàn tác bằng --usb-undo): ') + log);
+  end;
+  if HasFlag('--quarantine') and (r.Fake > 0) then
+  begin
+    n := UsbQuarantine(r, log, err);
+    Say(Format(_('Đã cách ly %d mục.'), [n]) + IfThen(err <> '', ' ' + err, ''));
+    Say(_('Nhật ký (hoàn tác bằng --usb-undo): ') + log);
+  end;
+  if err <> '' then
+    Result := 1;
+end;
+
+{ Sao lưu & sửa quyền: --perm-backup · --perm-restore [--yes] · --perm-fix --op … [--tree] [--yes].
+  Mã thoát: 0 · 3 có mục khác bản sao lưu / cần sửa (chạy thử) · 1 lỗi · 2 thiếu PRO / tham số }
+function RunPermFixCli: Integer;
+var
+  v, f, root, err, bak: string;
+  n: Integer;
+  ch: TPermChangeArray;
+  x: tfa_permfix.TPermChange;
+  op: TPermFixOp;
+  tree, yes: Boolean;
+begin
+  Result := 0;
+  yes := HasFlag('--yes');
+  if ArgValue('--perm-backup', v) then
+  begin
+    if not ArgValue('--out', f) or (f = '') then
+      f := PermBackupDir + FormatDateTime('yyyymmdd-hhnnss', Now) + '_' +
+        SafeFileName(ExtractFileName(ExcludeTrailingPathDelimiter(v))) + '.tfaacl';
+    if PermBackup(ExcludeTrailingPathDelimiter(v), f, HasFlag('--files'), HasFlag('--sacl'), n, err) then
+    begin
+      Say(Format(_('Đã sao lưu quyền của %d mục vào %s'), [n, f]));
+      if err <> '' then
+        Say(_('Bỏ qua: ') + err);
+    end
+    else
+    begin
+      Say(err);
+      Result := 1;
+    end;
+    Exit;
+  end;
+  if ArgValue('--perm-restore', f) then
+  begin
+    root := '';
+    ArgValue('--root', root);
+    if not yes then
+    begin
+      if not PermDiff(f, root, HasFlag('--owner'), ch, err) then
+      begin
+        Say(err);
+        Exit(1);
+      end;
+      for x in ch do
+        Say('  ' + x.Path + IfThen(x.Before <> '', ': ' + x.Before + '  →  ' + x.After, '') + IfThen(x.Note <> '', '  (' + x.Note + ')', ''));
+      Say(Format(_('%d mục khác bản sao lưu. Thêm --yes để khôi phục.'), [Length(ch)]));
+      if Length(ch) > 0 then
+        Result := 3;
+      Exit;
+    end;
+    if PermRestore(f, root, HasFlag('--owner'), n, err) then
+      Say(Format(_('Đã khôi phục quyền %d mục.'), [n]) + IfThen(err <> '', ' ' + err, ''))
+    else
+    begin
+      Say(err);
+      Result := 1;
+    end;
+    Exit;
+  end;
+  // --perm-fix
+  ArgValue('--perm-fix', root);
+  root := ExcludeTrailingPathDelimiter(root);
+  if not ArgValue('--op', v) or not PermFixOpFromText(v, op) then
+  begin
+    Say(_('Cần --op inherit|reset|orphans|takeown'));
+    Exit(2);
+  end;
+  tree := HasFlag('--tree');
+  if (tree or (op = pfoReset)) and not ProAllowed(pfPermFix) then
+  begin
+    Say(ProLockedMsg(pfPermFix));
+    Exit(2);
+  end;
+  if not PermFix(root, op, tree, not yes, ch, bak, err) then
+  begin
+    Say(err);
+    Exit(1);
+  end;
+  for x in ch do
+    Say('  ' + x.Path + IfThen(x.Before <> '', ': ' + x.Before, '') + IfThen(x.After <> '', '  →  ' + x.After, '') +
+      IfThen(x.Note <> '', '  (' + x.Note + ')', ''));
+  if not yes then
+  begin
+    Say(Format(_('Chạy thử – %s: %d mục sẽ thay đổi. Thêm --yes để sửa (tự sao lưu quyền trước).'), [PermFixOpName(op), Length(ch)]));
+    if Length(ch) > 0 then
+      Result := 3;
+  end
+  else
+  begin
+    Say(Format(_('Đã sửa %d mục.'), [Length(ch)]));
+    if bak <> '' then
+      Say(Format(_('Bản sao lưu trước khi sửa (hoàn tác: --perm-restore "%s" --owner --yes)'), [bak]));
+  end;
 end;
 
 { Thùng rác: --recycle-bin (xem) · --empty-recycle-bin (làm trống – thiếu --yes thì chỉ chạy thử).
@@ -2723,6 +2938,12 @@ begin
       Exit(RunRecycleCli);
     if HasFlag('--disk-health') and not HasFlag('--help') then
       Exit(RunDiskHealthCli);
+    if HasFlag('--quick-find') and not HasFlag('--help') then
+      Exit(RunQuickFindCli);
+    if (HasFlag('--usb-check') or HasFlag('--usb-fix') or HasFlag('--usb-undo')) and not HasFlag('--help') then
+      Exit(RunUsbCli);
+    if (HasFlag('--perm-backup') or HasFlag('--perm-restore') or HasFlag('--perm-fix')) and not HasFlag('--help') then
+      Exit(RunPermFixCli);
     if HasFlag('--capabilities') then
     begin
       Say(KitCapabilitiesJson('tfa', AppVersion, TFA_CAPS));

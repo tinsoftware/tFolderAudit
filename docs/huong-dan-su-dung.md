@@ -81,6 +81,23 @@ chạy lại bằng **Chạy quyền quản trị**.
 
 ## Tìm file {#findgrp}
 
+### Tìm nhanh {#quick}
+
+![Tìm nhanh](quick)
+
+Tìm theo **tên** trên cả ổ, gõ tới đâu ra tới đó – **không cần quét** (kiểu "Everything"). Mở bằng **Ctrl+Shift+F**.
+
+- Windows + ổ **NTFS** + chạy bằng **Quyền quản trị**: đọc thẳng bảng MFT qua nhật ký thay đổi USN – vài giây cho cả triệu file, sau đó
+  tự cập nhật theo nhật ký (file mới tạo / đổi tên / xoá hiện ngay). Ổ khác (FAT, exFAT, mạng), không có quyền quản trị, Linux / NAS:
+  duyệt thư mục một lần rồi giữ chỉ mục trong bộ nhớ (bấm **Lập lại chỉ mục** để đọc lại).
+- Chọn phạm vi: **Mọi ổ cứng** hoặc một ổ. Chỉ đọc tên – dung lượng, ngày sửa chỉ lấy cho kết quả hiện ra.
+- Cú pháp (nút **?**): `hop dong` (đủ các từ, không phân biệt hoa thường, gõ không dấu cũng được) · `"bao cao thang"` (cả cụm) ·
+  `*.bak`, `~$*` (mẫu tên) · `ext:pdf,docx` · `path:KeToan` · `folder:` / `file:` · `size:>1gb`, `size:<10kb` ·
+  `modified:>2026-01-01` · `!tam` (loại trừ).
+- Chuột phải kết quả: **Mở**, **Mở thư mục chứa**, **Sao chép đường dẫn**, **Quét dung lượng thư mục này**.
+- Khác **Theo điều kiện** bên cạnh: thẻ đó lọc trong *kết quả quét* (có dung lượng thư mục, thuộc tính, tuổi file…); Tìm nhanh tìm tên
+  trên cả ổ, không cần quét trước.
+
 ### Theo điều kiện {#find}
 
 ![Tìm file theo điều kiện](findq)
@@ -227,8 +244,8 @@ Linux (Trash), Thùng rác của thư mục chia sẻ NAS (`#recycle`, `@Recycle
 
 ## Công cụ {#tools}
 
-Bốn công cụ – ba công cụ đầu **thay đổi dữ liệu**: luôn bấm **Chạy thử** để xem kế hoạch trước, **Chạy…** hỏi lại kèm tóm tắt,
-mọi thao tác ghi nhật ký CSV và **Hoàn tác…** được.
+Sáu công cụ – các công cụ **thay đổi dữ liệu / quyền** luôn có **Chạy thử** để xem kế hoạch trước, hỏi lại kèm tóm tắt trước khi làm,
+mọi thao tác ghi nhật ký và **Hoàn tác** được.
 
 ### Tạo thư mục {#mk}
 
@@ -270,6 +287,41 @@ hoặc kiểm tra theo **danh mục SHA-256** đã xuất trước đó (khớp 
 
 - Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.
 - **Chép phần thiếu…** mở *Sao chép & di chuyển* với đúng các mục chỉ có ở A.
+
+### Sao lưu & sửa quyền {#permfix}
+
+![Sao lưu & sửa quyền](permfix)
+
+Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp "Access denied".
+
+- **Sao lưu quyền**: lưu chủ sở hữu + danh sách quyền (ACL) của cả cây thư mục (tuỳ chọn cả file, kèm SACL – cần Quyền quản trị) thành
+  2 tệp: `.tfaacl` (tFolderAudit đọc, so sánh, khôi phục) và `.icacls` – khôi phục được bằng lệnh có sẵn của Windows trên máy không có
+  tFolderAudit: `icacls "<thư mục cha của gốc>" /restore "<tệp>.icacls"`. Linux: ACL POSIX qua `getfacl` (khôi phục `setfacl --restore`).
+  Danh sách **bản sao lưu gần đây** – bấm đúp để khôi phục. **Đặt lịch…** (PRO): lịch *Sao lưu quyền* hằng ngày, giữ nhiều bản.
+- **Khôi phục quyền**: chọn bản sao lưu, **So sánh với hiện tại** (mục nào đã khác: hiện tại ↔ trong bản sao lưu) rồi **Khôi phục quyền…** –
+  chỉ ghi lại các mục khác, cha trước con. *Khôi phục vào* thư mục khác khi đã chuyển dữ liệu sang ổ / máy khác; tuỳ chọn khôi phục cả
+  chủ sở hữu.
+- **Sửa quyền** (Windows / NTFS): **Bật kế thừa** (thư mục đang chặn kế thừa) · **Đặt lại quyền mọi mục con theo thư mục cha** (như
+  `icacls /reset /t` – PRO) · **Xoá tài khoản không xác định** (quyền cấp cho tài khoản đã bị xoá, hiện dạng `S-1-5-21-…`) ·
+  **Nhận quyền sở hữu** (chủ sở hữu → Administrators + Toàn quyền cho Administrators, như `takeown` + `icacls /grant`). **Chạy thử** liệt
+  kê mục sẽ thay đổi; **Sửa quyền…** luôn **tự sao lưu** quyền hiện tại trước (thư mục `perm-backups` trong cấu hình) – **Hoàn tác lần sửa
+  trước** = khôi phục bản đó. Mỗi thay đổi ghi `perm-fix-log.csv`. Không cho sửa cả cây ở thư mục hệ thống (Windows, Program Files,
+  ProgramData) và gốc ổ.
+- Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: **Cả thư mục con**, đặt lại quyền, lịch sao lưu quyền, MCP `perm_fix`.
+
+### Khôi phục file ẩn (USB) {#usbfix}
+
+![Khôi phục file ẩn (USB)](usbfix)
+
+USB / thẻ nhớ bị **"virus shortcut"**: thư mục, file biến mất, chỉ còn các shortcut cùng tên (bấm vào là chạy virus).
+
+- Chọn ổ USB (tự liệt kê ổ rời) hoặc thư mục bất kỳ → **Kiểm tra** (chỉ đọc): thư mục / file bị bật thuộc tính *Ẩn + Hệ thống* (bỏ qua
+  thư mục hệ thống thật), **shortcut giả** (trùng tên thư mục bị ẩn, hoặc chạy `cmd`, `wscript`, `rundll32`, `powershell`, `.vbs`, `.js`…),
+  `autorun.inf`, script ở gốc ổ. Mục nên cách ly được tích sẵn.
+- **Khôi phục file bị ẩn**: bỏ thuộc tính Ẩn / Hệ thống / Chỉ đọc (như `attrib -h -s -r /s /d`). **Cách ly mục đã chọn…**: chuyển
+  shortcut giả / `autorun.inf` / script vào thư mục cách ly (`usb-fix` trong cấu hình, đổi đuôi `.quarantine` – không chạy được),
+  **không xoá thẳng**. **Hoàn tác lần trước** trả lại như cũ.
+- tFolderAudit **không phải phần mềm diệt virus** – sau khi khôi phục, bấm **Mở Windows Security** để quét USB. Miễn phí.
 
 ## Xuất báo cáo {#export}
 
@@ -378,6 +430,7 @@ Tính năng **PRO** dùng thử 30 ngày; hết hạn thì cần mã – phần 
 | Del / Shift+Del | Xoá vào Thùng rác / xoá vĩnh viễn |
 | Ctrl+C | Sao chép đường dẫn |
 | Ctrl+F · F3 | Tìm trong cây · kết quả kế |
+| Ctrl+Shift+F | Tìm nhanh theo tên trên cả ổ |
 | Alt+← / Alt+→ / Alt+↑ | Lùi / tiến / thư mục cha |
 | Ctrl+E | Xuất báo cáo đầy đủ |
 | Ctrl+Shift+E | Xuất thẻ đang xem như đang hiển thị |

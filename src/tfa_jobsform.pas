@@ -410,6 +410,16 @@ begin
         CbProf.ItemIndex := i;
     Exit;
   end;
+  if k = jkPermBackup then
+  begin
+    LblProf.Caption := _('Sao lưu quyền của');
+    CbProf.Items.Add('dirs – ' + _('thư mục (khuyên dùng)'));
+    CbProf.Items.Add('files – ' + _('thư mục và file (chậm hơn)'));
+    CbProf.ItemIndex := 0;
+    if Pos('files', keep) > 0 then
+      CbProf.ItemIndex := 1;
+    Exit;
+  end;
   if k = jkBackup then
   begin
     LblProf.Caption := _('Chính sách giữ lại mỗi chuỗi');
@@ -462,6 +472,7 @@ begin
     jkScan, jkScanPerm, jkPerm: LblTarget.Caption := _('Thư mục / ổ / chia sẻ mạng');
     jkBackup: LblTarget.Caption := _('Thư mục chứa bản sao lưu (VD D:\Backup)');
     jkDisk: LblTarget.Caption := _('Mọi ổ cứng của máy này (không cần chọn)');
+    jkPermBackup: LblTarget.Caption := _('Thư mục cần sao lưu quyền (ACL)');
     jkRecycle: LblTarget.Caption := _('Thêm Thùng rác của máy chủ / NAS (tuỳ chọn, VD \\fs01\Data) – để trống = các ổ của máy này');
     jkVerify: LblTarget.Caption := _('File danh mục SHA-256 (.sha256 / .csv) cần kiểm tra');
     jkCopy: LblTarget.Caption := _('Tác vụ sao chép đã lưu (Công cụ › Sao chép & di chuyển)');
@@ -479,25 +490,25 @@ begin
       l.Free;
     end;
   end;
-  BtnTarget.Visible := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkCopy, jkOrganize, jkBackup];
+  BtnTarget.Visible := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkPermBackup];
   EdTarget.Visible := k <> jkDisk;
   BtnTarget.Visible := BtnTarget.Visible and (k <> jkRecycle);
   CbSet.Enabled := isScan;
-  CbSet.Visible := not (k in [jkVerify, jkBackup, jkDisk, jkRecycle]);
+  CbSet.Visible := not (k in [jkVerify, jkBackup, jkDisk, jkRecycle, jkPermBackup]);
   LblSet.Visible := CbSet.Visible or (k = jkVerify);
   EdRoot.Visible := k = jkVerify;
   if k = jkVerify then
     LblSet.Caption := _('Thư mục cần kiểm tra')
   else
     LblSet.Caption := _('Hoặc bộ nguồn quét (quét nhiều nguồn)');
-  CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkBackup, jkRecycle];
+  CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkBackup, jkRecycle, jkPermBackup];
   ChkPdf.Enabled := isScan;
   ChkHtml.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup, jkDisk];
   ChkCsv.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup, jkDisk];
   ChkXlsx.Enabled := k = jkPerm;
   ChkSec.Enabled := isScan;
   ChkUnits.Enabled := isScan;
-  CbMail.Enabled := not (k in [jkCopy, jkOrganize]);
+  CbMail.Enabled := not (k in [jkCopy, jkOrganize, jkPermBackup]);
   CbAttach.Enabled := CbMail.Enabled;
   EdMailTo.Enabled := CbMail.Enabled;
   if Sender <> nil then
@@ -737,6 +748,11 @@ begin
   if (j.Kind = jkRecycle) and not ProAllowed(pfRecycle) then
   begin
     LblMsg.Caption := ProLockedMsg(pfRecycle);
+    Exit;
+  end;
+  if (j.Kind = jkPermBackup) and not ProAllowed(pfPermFix) then
+  begin
+    LblMsg.Caption := ProLockedMsg(pfPermFix);
     Exit;
   end;
   if (j.Kind = jkDisk) and not ProAllowed(pfDiskHealth) then
