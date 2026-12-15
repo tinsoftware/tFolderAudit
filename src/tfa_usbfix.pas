@@ -88,6 +88,23 @@ begin
   Result := (Pos('tFolderAudit-', N) = 1);
 end;
 
+{ có từ T trong S mà ký tự ngay sau không phải chữ / số (".js" không khớp ".json", ".jsx") }
+function HasToken(const S, T: string): Boolean;
+var
+  i, k: Integer;
+begin
+  Result := False;
+  k := 1;
+  repeat
+    i := PosEx(T, S, k);
+    if i = 0 then
+      Exit;
+    if (i + Length(T) > Length(S)) or not (S[i + Length(T)] in ['a'..'z', '0'..'9', '_']) then
+      Exit(True);
+    k := i + 1;
+  until False;
+end;
+
 function Min64(A, B: Int64): Int64;
 begin
   if A < B then Result := A else Result := B;
@@ -183,8 +200,10 @@ var
         begin
           t := LnkStrings(p);
           base := '';
+          // shortcut chạy script (.vbs .js .bat…) ở đâu cũng đáng ngờ; chạy cmd / powershell / wscript… chỉ đáng ngờ ở gốc ổ
+          // (shortcut hợp lệ của người dùng hay nằm trong thư mục con)
           for s in BAD_TARGETS do
-            if Pos(s, t) > 0 then
+            if HasToken(t, s) and ((s[1] = '.') or (Depth = 0)) then
             begin
               base := s;
               Break;
@@ -325,8 +344,12 @@ begin
           LogLine(l, 'move', it.Path, it.Attr, dst);
           Inc(Result);
         end
-        else if Err = '' then
-          Err := Format(_('không cách ly được %s (đang mở / chỉ đọc)'), [it.Path]);
+        else
+        begin
+          FileSetAttr(it.Path, it.Attr);   // trả lại thuộc tính cũ
+          if Err = '' then
+            Err := Format(_('không cách ly được %s (đang mở / chỉ đọc)'), [it.Path]);
+        end;
       end;
     l.SaveToFile(LogFile);
   finally
@@ -365,6 +388,13 @@ begin
       end
       else if (p[0] = 'move') and FileExists(p[3]) then
       begin
+        if FileExists(p[1]) then
+        begin
+          // chỗ cũ đã có file khác – không ghi đè
+          if Err = '' then
+            Err := Format(_('đã có file ở %s – giữ bản cách ly'), [p[1]]);
+          Continue;
+        end;
         if not SysUtils.RenameFile(p[3], p[1]) then
         try
           a := TFileStream.Create(p[3], fmOpenRead);

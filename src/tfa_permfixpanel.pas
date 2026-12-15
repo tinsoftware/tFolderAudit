@@ -587,7 +587,7 @@ var
 begin
   if FThread <> nil then
     Exit;
-  root := ExcludeTrailingPathDelimiter(Trim(EdBRoot.Text));
+  root := NormDir(Trim(EdBRoot.Text));
   if not DirectoryExists(root) then
   begin
     MessageDlg(AppName, _('Chọn thư mục cần sao lưu quyền.'), mtInformation, [mbOK], 0);
@@ -615,7 +615,7 @@ begin
     ProLockedDlg(pfPermFix);
     Exit;
   end;
-  FSettings.SetV('permfix.root', ExcludeTrailingPathDelimiter(Trim(EdBRoot.Text)));
+  FSettings.SetV('permfix.root', NormDir(Trim(EdBRoot.Text)));
   if Assigned(FOnSchedule) then
     FOnSchedule(Self);
 end;
@@ -744,7 +744,7 @@ var
 begin
   if FThread <> nil then
     Exit;
-  root := ExcludeTrailingPathDelimiter(Trim(EdFRoot.Text));
+  root := NormDir(Trim(EdFRoot.Text));
   if not DirectoryExists(root) then
   begin
     MessageDlg(AppName, _('Chọn thư mục cần sửa quyền.'), mtInformation, [mbOK], 0);
@@ -777,7 +777,7 @@ procedure TPermFixPanel.FixClick(Sender: TObject);
 var
   root: string;
 begin
-  root := ExcludeTrailingPathDelimiter(Trim(EdFRoot.Text));
+  root := NormDir(Trim(EdFRoot.Text));
   if not DirectoryExists(root) then
   begin
     MessageDlg(AppName, _('Chọn thư mục cần sửa quyền.'), mtInformation, [mbOK], 0);

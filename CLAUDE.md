@@ -290,11 +290,7 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
   `cd web && npx wrangler dev`. Kiểm thử: `cd web && node --test test/*.test.js` (cấu hình quản trị giả qua `env.TFA_BASIC`); CI chạy ở job Linux.
 - Link ngắn `f.` → bản web (đã chuyển 12/12/2026).
 
-## Việc chờ – làm ở lần build sau
-
-- **Ô chọn tài khoản / nhóm dùng chung** (`TAccountPicker`, ô gõ + nút ▾ / "Chọn…"): vẫn gõ tay được; danh sách gợi ý gồm tài khoản
-  vừa dùng, tài khoản / nhóm có trong quyền của thư mục đang nhập (`ReadAcl`), nhóm cục bộ & người dùng của máy / máy chủ trong UNC
-  (`NetLocalGroupEnum`, `NetUserEnum`), tìm trong AD khi gõ ≥ 2 ký tự (LDAP `anr=` – họ tên, tên đăng nhập, phòng ban), nhóm có sẵn
-  (Everyone, Authenticated Users, Domain Users…); hiện biểu tượng người / nhóm + họ tên; Linux: `getent passwd` / `getent group`.
-  Dùng ở: Phân quyền › Kiểm tra truy cập, Quyền tạm thời, (sau này) Sửa quyền / mọi chỗ nhập tài khoản.
-- Kiểm tra truy cập: cột "Kế thừa từ" hiện "E:" khi gốc là ổ → hiện "E:\" (`OriginOf`).
+- **Ô chọn tài khoản / nhóm** – `tfa_accountpick` (`MakeAccountCombo` + `TAccountPicker`: gõ hoặc ▾; vừa dùng `acct.recent`, ACL của thư
+  mục, nhóm có sẵn, `LocalAccountList` (NetUserEnum / NetLocalGroupEnum; Linux /etc/passwd, /etc/group), AD `LdapSearchAccounts` (anr=,
+  luồng nền, gõ ≥ 2 chữ); `AccountOfLine` bỏ phần mô tả). Dùng ở Kiểm tra truy cập, Quyền tạm thời, Tài khoản chạy của lịch.
+- **Đường dẫn gốc ổ**: luôn chuẩn hoá bằng `NormDir` (tfa_fmt) – "E:\" giữ dấu \ ("E:" = thư mục hiện hành của ổ E!).

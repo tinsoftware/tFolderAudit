@@ -4218,11 +4218,8 @@ procedure TMainForm.CostSaveClick(Sender: TObject);
 var
   c: TCostCfg;
 begin
-  c.PerTB := StrToFloatDef(StringReplace(StringReplace(Trim(EdCostPer.Text), '.', '', [rfReplaceAll]), ',', '.', []), 0,
-    DefaultFormatSettings);
-  if Pos(',', EdCostPer.Text) = 0 then
-    c.PerTB := StrToFloatDef(StringReplace(Trim(EdCostPer.Text), '.', '', [rfReplaceAll]), 0);
-  c.Copies := Max(1, StrToFloatDef(StringReplace(Trim(EdCostCopies.Text), ',', '.', []), 2, DefaultFormatSettings));
+  c.PerTB := ParseNum(EdCostPer.Text, 0);
+  c.Copies := Max(1, ParseNum(EdCostCopies.Text, 2));
   c.Currency := Trim(CbCostCur.Text);
   if c.Currency = '' then
     c.Currency := '₫';

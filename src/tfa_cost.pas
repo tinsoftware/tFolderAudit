@@ -21,6 +21,9 @@ function CostYear(Bytes: Int64): Double;
 { "≈ 18,2 triệu ₫/năm" – '' nếu tắt; Short = bỏ "/năm" }
 function CostText(Bytes: Int64; Short: Boolean = False): string;
 function MoneyText(V: Double; const Currency: string): string;
+{ đọc số người dùng gõ, không phụ thuộc cài đặt vùng của Windows: "250.000" / "250,000" = 250000 · "23.5" / "23,5" = 23.5 ·
+  "1.250.000,5" = 1250000.5 }
+function ParseNum(const S: string; Def: Double): Double;
 
 implementation
 
@@ -36,6 +39,48 @@ begin
   Result := IncludeTrailingPathDelimiter(ConfigDir) + 'cost.ini';
 end;
 
+function ParseNum(const S: string; Def: Double): Double;
+var
+  t, last: string;
+  fs: TFormatSettings;
+  hasDot, hasComma: Boolean;
+  parts: TStringArray;
+  i: Integer;
+  thousands: Boolean;
+begin
+  fs := DefaultFormatSettings;
+  fs.DecimalSeparator := '.';
+  fs.ThousandSeparator := #0;
+  t := StringReplace(Trim(S), ' ', '', [rfReplaceAll]);
+  hasDot := Pos('.', t) > 0;
+  hasComma := Pos(',', t) > 0;
+  if hasDot and hasComma then
+  begin
+    // dấu xuất hiện sau cùng là dấu thập phân
+    if LastDelimiter('.', t) > LastDelimiter(',', t) then
+      t := StringReplace(t, ',', '', [rfReplaceAll])
+    else
+      t := StringReplace(StringReplace(t, '.', '', [rfReplaceAll]), ',', '.', []);
+  end
+  else if hasDot or hasComma then
+  begin
+    if hasComma then
+      t := StringReplace(t, ',', '.', [rfReplaceAll]);
+    parts := t.Split(['.']);
+    // mọi nhóm sau dấu đều 3 chữ số và có ≥ 2 nhóm sau, hoặc 1 nhóm 3 chữ số sau phần nguyên ≥ 1 chữ số và không phải số nhỏ → hàng nghìn
+    thousands := Length(parts) > 2;
+    if Length(parts) = 2 then
+      thousands := (Length(parts[1]) = 3) and (parts[0] <> '0');
+    for i := 1 to High(parts) do
+      if Length(parts[i]) <> 3 then
+        thousands := False;
+    if thousands then
+      t := StringReplace(t, '.', '', [rfReplaceAll]);
+  end;
+  last := t;
+  Result := StrToFloatDef(last, Def, fs);
+end;
+
 function LoadCostCfg: TCostCfg;
 var
   ini: TIniFile;
@@ -47,8 +92,8 @@ begin
   begin
     ini := TIniFile.Create(CostFile);
     try
-      Result.PerTB := StrToFloatDef(ini.ReadString('cost', 'pertb', '0'), 0, DefaultFormatSettings);
-      Result.Copies := StrToFloatDef(ini.ReadString('cost', 'copies', '2'), 2, DefaultFormatSettings);
+      Result.PerTB := ParseNum(ini.ReadString('cost', 'pertb', '0'), 0);
+      Result.Copies := ParseNum(ini.ReadString('cost', 'copies', '2'), 2);
       Result.Currency := ini.ReadString('cost', 'currency', '₫');
     finally
       ini.Free;

@@ -362,13 +362,13 @@ begin
     ProLockedDlg(pfMigrate);
     Exit;
   end;
-  if (Trim(EdSrc.Text) <> FM.Src) or (Trim(EdDst.Text) <> FM.Dst) then
+  if not SameText(NormDir(EdSrc.Text), FM.Src) or not SameText(NormDir(EdDst.Text), FM.Dst) then
   begin
     FM.Diffs.Free;
     FM := Default(TMigState);
   end;
-  FM.Src := ExcludeTrailingPathDelimiter(Trim(EdSrc.Text));
-  FM.Dst := ExcludeTrailingPathDelimiter(Trim(EdDst.Text));
+  FM.Src := NormDir(Trim(EdSrc.Text));
+  FM.Dst := NormDir(Trim(EdDst.Text));
   if (FM.Src = '') or (FM.Dst = '') then
   begin
     MessageDlg(AppName, _('Chọn thư mục nguồn và thư mục đích.'), mtInformation, [mbOK], 0);

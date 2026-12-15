@@ -68,7 +68,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, DateUtils, Dialogs, LCLIntf, tfa_ui, tfa_i18n, tfa_brand, tfa_pro, tfa_profiles, tfa_sources,
+  Math, StrUtils, DateUtils, Dialogs, LCLIntf, tfa_accountpick, tfa_ui, tfa_i18n, tfa_brand, tfa_pro, tfa_profiles, tfa_sources,
   tfa_permprof, tfa_copy, tfa_organize, tfa_sys, tfa_guideform;
 
 { ---------------- hộp thoại sửa lịch ---------------- }
@@ -79,7 +79,8 @@ type
     FJob: TJobDef;
     Body: TScrollBox;
     Foot: TPanel;
-    EdName, EdTarget, EdTime, EdEvery, EdOut, EdKeep, EdMailTo, EdUser, EdPass, EdRoot: TEdit;
+    EdName, EdTarget, EdTime, EdEvery, EdOut, EdKeep, EdMailTo, EdPass, EdRoot: TEdit;
+    EdUser: TComboBox;
     CbKind, CbSet, CbProf, CbFreq, CbMonthDay, CbMail, CbAttach, CbRunAs: TComboBox;
     ChkDay: array[1..7] of TCheckBox;
     ChkPdf, ChkHtml, ChkCsv, ChkXlsx, ChkSec, ChkUnits, ChkEnabled: TCheckBox;
@@ -328,8 +329,10 @@ begin
   Inc(y, S(34));
   LblUser := Lbl(_('Tài khoản (VD CONGTY\svc-audit)'), x0, y, S(330));
   LblPass := Lbl(_('Mật khẩu (chỉ đưa cho Windows, không lưu)'), x0 + S(350), y, S(330));
-  EdUser := Ed(x0, y + S(20), S(330), IfThen(J.RunAs <> '', J.RunAs, GetEnvironmentVariable('USERDOMAIN') + '\' +
-    GetEnvironmentVariable('USERNAME')));
+  EdUser := MakeAccountCombo(Self, Body, x0, y + S(20), S(330), _('VD CONGTY\svc-audit'));
+  EdUser.Text := IfThen(J.RunAs <> '', J.RunAs, GetEnvironmentVariable('USERDOMAIN') + '\' + GetEnvironmentVariable('USERNAME'));
+  EdUser.OnChange := @Changed;
+  TAccountPicker.CreatePicker(Self, EdUser, nil, nil);
   EdPass := Ed(x0 + S(350), y + S(20), S(330), '');
   EdPass.PasswordChar := '*';
   Inc(y, S(56));
@@ -792,7 +795,7 @@ begin
   {$IFDEF WINDOWS}
   if CbRunAs.ItemIndex = 1 then
   begin
-    user := Trim(EdUser.Text);
+    user := AccountOfLine(EdUser.Text);
     pass := EdPass.Text;
     if (user = '') or (pass = '') then
     begin

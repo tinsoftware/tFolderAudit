@@ -10,7 +10,7 @@ interface
 
 uses
   Classes, SysUtils, Controls, ExtCtrls, StdCtrls, ComCtrls, Graphics, Dialogs, Forms,
-  tfa_profiles, tfa_ui, tfa_access, tfa_permfix, tfa_tempaccess;
+  tfa_profiles, tfa_ui, tfa_access, tfa_permfix, tfa_tempaccess, tfa_accountpick;
 
 type
   TAccessThread = class(TThread)
@@ -30,7 +30,9 @@ type
     FThread, FOld: TAccessThread;
     FTemp: TTempPanel;
     FOnTemp: TNotifyEvent;
-    EdUser, EdPath: TEdit;
+    EdUser: TComboBox;
+    EdPath: TEdit;
+    FPick: TAccountPicker;
     BtnBrowse, BtnCheck, BtnRead, BtnModify, BtnTemp: TTfaButton;
     LblVerdict, LblLayers, LblAdvice, LblGroups: TLabel;
     Lv: TListView;
@@ -43,6 +45,7 @@ type
     procedure TempClick(Sender: TObject);
     procedure KeyDownEd(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure ShowResult;
+    function PathText: string;
   public
     constructor CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings);
     destructor Destroy; override;
@@ -58,7 +61,9 @@ type
     FSettings: TAppSettings;
     FList: TTempGrantArray;
     FRows: array of Integer;
-    EdPath, EdUser, EdReason: TEdit;
+    EdPath, EdReason: TEdit;
+    EdUser: TComboBox;
+    FPick: TAccountPicker;
     CbLevel, CbDays: TComboBox;
     BtnBrowse, BtnGrant, BtnRevoke, BtnExtend: TTfaButton;
     ChkAll: TCheckBox;
@@ -72,6 +77,7 @@ type
     procedure AllClick(Sender: TObject);
     procedure Reload;
     function SelId: string;
+    function PathText: string;
   public
     constructor CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings);
     procedure Activated;
@@ -205,7 +211,7 @@ begin
   pTop.BevelOuter := bvNone;
   pTop.Color := clWhite;
   MkLbl(pTop, _('Tài khoản'), S(14), S(17), S(140));
-  EdUser := MkEd(pTop, S(160), S(12), S(360), _('VD CONGTY\lan.nguyen · lan.nguyen · tên nhóm'));
+  EdUser := MakeAccountCombo(pTop, pTop, S(160), S(12), S(360), _('VD CONGTY\lan.nguyen · lan.nguyen · tên nhóm'));
   EdUser.OnKeyDown := @KeyDownEd;
   MkLbl(pTop, _('Thư mục'), S(14), S(53), S(140));
   EdPath := MkEd(pTop, S(160), S(48), S(560), _('VD \\fs01\Data\Ke toan hoặc D:\Data\Ke toan'));
@@ -262,6 +268,12 @@ begin
   AddCol(Lv, _('Tài khoản / nhóm'), S(280));
   AddCol(Lv, _('Kế thừa từ'), S(380));
   EdUser.Text := FSettings.VStr('access.user', '');
+  FPick := TAccountPicker.CreatePicker(Self, EdUser, FSettings, @PathText);
+end;
+
+function TAccessPanel.PathText: string;
+begin
+  Result := Trim(EdPath.Text);
 end;
 
 procedure TAccessPanel.Activated;
@@ -305,12 +317,13 @@ procedure TAccessPanel.CheckClick(Sender: TObject);
 begin
   if FThread <> nil then
     Exit;
-  if (Trim(EdUser.Text) = '') or (Trim(EdPath.Text) = '') then
+  if (FPick.Account = '') or (Trim(EdPath.Text) = '') then
   begin
     MessageDlg(AppName, _('Nhập tài khoản và thư mục cần kiểm tra.'), mtInformation, [mbOK], 0);
     Exit;
   end;
-  FSettings.SetV('access.user', Trim(EdUser.Text));
+  EdUser.Text := FPick.Account;
+  FSettings.SetV('access.user', FPick.Account);
   if FOld <> nil then
   begin
     FOld.WaitFor;
@@ -318,7 +331,7 @@ begin
   end;
   FThread := TAccessThread.Create(True);
   FThread.FreeOnTerminate := False;
-  FThread.Account := Trim(EdUser.Text);
+  FThread.Account := FPick.Account;
   FThread.Path := Trim(EdPath.Text);
   FThread.OnTerminate := @ThreadDone;
   BtnCheck.Enabled := False;
@@ -336,6 +349,8 @@ begin
   FOld := FThread;
   FThread := nil;
   Screen.Cursor := crDefault;
+  if FR.Ok then
+    FPick.Remember(FR.Account);
   BtnCheck.Enabled := True;
   ShowResult;
 end;
@@ -466,7 +481,7 @@ begin
   BtnBrowse := MkBtn(pTop, bkLight, '', 'folder-open', @BrowseClick);
   BtnBrowse.SetBounds(S(726), S(11), S(34), S(30));
   MkLbl(pTop, _('Tài khoản'), S(14), S(53), S(140));
-  EdUser := MkEd(pTop, S(160), S(48), S(300), _('người hoặc nhóm'));
+  EdUser := MakeAccountCombo(pTop, pTop, S(160), S(48), S(300), _('người hoặc nhóm'));
   MkLbl(pTop, _('Quyền'), S(476), S(53), S(100));
   CbLevel := TComboBox.Create(pTop);
   CbLevel.Parent := pTop;
@@ -523,6 +538,12 @@ begin
   AddCol(Lv, _('Trạng thái'), S(150));
   AddCol(Lv, _('Người cấp'), S(160));
   AddCol(Lv, _('Lý do'), S(260));
+  FPick := TAccountPicker.CreatePicker(Self, EdUser, FSettings, @PathText);
+end;
+
+function TTempPanel.PathText: string;
+begin
+  Result := Trim(EdPath.Text);
 end;
 
 procedure TTempPanel.Prefill(const Path, Account: string);
@@ -575,7 +596,7 @@ begin
       begin
         tLeft := g.Expires - Now;
         if tLeft >= 1 then
-          it.SubItems.Add(Format(_('còn %d ngày'), [Trunc(left)]))
+          it.SubItems.Add(Format(_('còn %d ngày'), [Trunc(tLeft)]))
         else
           it.SubItems.Add(Format(_('còn %d giờ'), [Max(0, Round(tLeft * 24))]));
       end
@@ -625,7 +646,7 @@ begin
     ProLockedDlg(pfTempAccess);
     Exit;
   end;
-  if not DirectoryExists(Trim(EdPath.Text)) or (Trim(EdUser.Text) = '') then
+  if not DirectoryExists(Trim(EdPath.Text)) or (FPick.Account = '') then
   begin
     MessageDlg(AppName, _('Chọn thư mục và nhập tài khoản cần cấp quyền.'), mtInformation, [mbOK], 0);
     Exit;
@@ -633,11 +654,11 @@ begin
   if CbLevel.ItemIndex = 1 then lvl := glModify else lvl := glRead;
   d := DAYS[Max(0, CbDays.ItemIndex)];
   if MessageDlg(_('Quyền tạm thời'), Format(_('Cấp quyền %s cho %s ở %s trong %d ngày (đến %s)?'), [GrantLevelName(lvl),
-    Trim(EdUser.Text), Trim(EdPath.Text), d, FmtDate(Now + d)]), mtConfirmation, [mbYes, mbCancel], 0, mbYes) <> mrYes then
+    FPick.Account, Trim(EdPath.Text), d, FmtDate(Now + d)]), mtConfirmation, [mbYes, mbCancel], 0, mbYes) <> mrYes then
     Exit;
   Screen.Cursor := crHourGlass;
   try
-    if not TempGrant(ExcludeTrailingPathDelimiter(Trim(EdPath.Text)), Trim(EdUser.Text), lvl, Now + d, Trim(EdReason.Text), g, err) then
+    if not TempGrant(NormDir(Trim(EdPath.Text)), FPick.Account, lvl, Now + d, Trim(EdReason.Text), g, err) then
     begin
       Screen.Cursor := crDefault;
       MessageDlg(AppName, err, mtError, [mbOK], 0);
@@ -646,6 +667,7 @@ begin
   finally
     Screen.Cursor := crDefault;
   end;
+  FPick.Remember(g.Account);
   if err <> '' then
     MessageDlg(AppName, err, mtWarning, [mbOK], 0);
   EdReason.Text := '';

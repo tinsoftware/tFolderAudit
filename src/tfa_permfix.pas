@@ -429,7 +429,7 @@ end;
 function FullOf(const Root, Rel: string): string;
 begin
   if Rel = '' then
-    Result := ExcludeTrailingPathDelimiter(Root)
+    Result := NormDir(Root)
   else
     Result := IncludeTrailingPathDelimiter(Root) + Rel;
 end;
@@ -609,7 +609,7 @@ begin
   if not Result then
     Exit;
   if TargetRoot <> '' then
-    root := ExcludeTrailingPathDelimiter(TargetRoot);
+    root := NormDir(TargetRoot);
   {$IFDEF WINDOWS}
   EnableBackupPrivilege;
   for i := 0 to High(ent) do
@@ -660,6 +660,11 @@ begin
   if not Result then
     Exit;
   {$IFNDEF WINDOWS}
+  if (TargetRoot <> '') and not SameText(NormDir(TargetRoot), NormDir(root)) then
+  begin
+    Err := _('Linux: chỉ khôi phục được vào đúng thư mục trong bản sao lưu (setfacl --restore).');
+    Exit(False);
+  end;
   if Tool('setfacl') = '' then
   begin
     Err := _('Cần setfacl (gói acl) để khôi phục quyền trên Linux');
@@ -674,7 +679,7 @@ begin
     Done := 1;
   {$ELSE}
   if TargetRoot <> '' then
-    root := ExcludeTrailingPathDelimiter(TargetRoot);
+    root := NormDir(TargetRoot);
   EnableBackupPrivilege;
   EnablePrivilegeNamed('SeRestorePrivilege');
   EnablePrivilegeNamed('SeTakeOwnershipPrivilege');
@@ -950,14 +955,19 @@ begin
             for sid in aces do
             begin
               if not AceIsInherited(sid) and (Pos('S-1-5-21-', AceSid(sid)) = 1) then
-              begin
-                info := ResolveSid(AceSid(sid), '');
-                if not info.Resolved then
-                begin
-                  a := a + AceSid(sid) + ' ';
-                  Continue;
+                case SidOrphanState(AceSid(sid), ServerOfPath(p)) of
+                  1:
+                    begin
+                      a := a + AceSid(sid) + ' ';
+                      Continue;
+                    end;
+                  -1:
+                    begin
+                      // không xác định được (mất kết nối domain…) – dừng, không xoá nhầm quyền đang dùng
+                      Err := Format(_('Không xác định được tài khoản %s (máy chủ domain / máy chủ file không trả lời) – đã dừng, không xoá gì.'), [AceSid(sid)]);
+                      Exit;
+                    end;
                 end;
-              end;
               if not AceIsInherited(sid) then
                 nw := nw + sid;
             end;

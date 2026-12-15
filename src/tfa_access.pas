@@ -61,7 +61,7 @@ implementation
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
-  StrUtils, Process, fpjson, tfa_i18n, tfa_perm;
+  StrUtils, Process, fpjson, tfa_i18n, tfa_perm, tfa_fmt;
 
 const
   FS_NAME = {$IFDEF WINDOWS}'NTFS'{$ELSE}'ACL'{$ENDIF};   {noi18n}
@@ -169,6 +169,23 @@ begin
 end;
 
 { thư mục cha gần nhất đặt quyền (ACE không kế thừa) cho Sid – để chỉ "kế thừa từ …" }
+{ thư mục cha (gốc ổ giữ dấu \ – "E:" là thư mục hiện hành của ổ E, không phải gốc) }
+function ParentDir(const P: string): string;
+var
+  x: string;
+begin
+  x := ExcludeTrailingPathDelimiter(P);
+  // \\máy\chia sẻ là gốc – không đi lên "\\máy" / "\"
+  if (Copy(x, 1, 2) = '\\') and (Length(x.Split(['\'], TStringSplitOptions.ExcludeEmpty)) <= 2) then
+    Exit('');
+  Result := ExtractFileDir(x);
+  if (Length(Result) = 2) and (Result[2] = ':') then
+    Result := Result + PathDelim;
+  if (Result = '\') or (Result = '\\') then
+    Result := '';
+end;
+
+{ thư mục cha gần nhất đặt quyền (ACE không kế thừa) cho Sid – để chỉ "kế thừa từ …" }
 function OriginOf(const Path, Sid: string; Allow: Boolean): string;
 var
   p, prev, own: string;
@@ -179,7 +196,7 @@ var
   n: Integer;
 begin
   Result := '';
-  p := ExcludeTrailingPathDelimiter(ExtractFileDir(ExcludeTrailingPathDelimiter(Path)));
+  p := ParentDir(Path);
   prev := '';
   n := 0;
   while (p <> '') and (p <> prev) and (n < 64) do
@@ -194,7 +211,7 @@ begin
         Exit(p);
     end;
     prev := p;
-    p := ExcludeTrailingPathDelimiter(ExtractFileDir(p));
+    p := ParentDir(p);
   end;
 end;
 
@@ -255,6 +272,22 @@ function XNetShareGetInfo(Server, Net: PWideChar; Level: DWORD; var Buf: Pointer
 function XNetShareEnum(Server: PWideChar; Level: DWORD; var Buf: Pointer; PrefMax: DWORD; var Read, Total: DWORD;
   Resume: PDWORD): DWORD; stdcall; external 'netapi32' name 'NetShareEnum';
 function XNetApiBufferFree(Buf: Pointer): DWORD; stdcall; external 'netapi32' name 'NetApiBufferFree';
+
+function XWNetGetConnectionW(Local, Remote: PWideChar; var Len: DWORD): DWORD; stdcall;
+  external 'mpr' name 'WNetGetConnectionW';
+
+function MappedToUnc(const P: string): string;
+var
+  buf: array[0..1023] of WideChar;
+  n: DWORD;
+begin
+  Result := P;
+  if (Length(P) < 2) or (P[2] <> ':') then
+    Exit;
+  n := Length(buf);
+  if XWNetGetConnectionW(PWideChar(UnicodeString(Copy(P, 1, 2))), @buf[0], n) = 0 then
+    Result := NormDir(UTF8Encode(UnicodeString(PWideChar(@buf[0]))) + Copy(P, 3, MaxInt));
+end;
 
 function NameToSid(const Account, Server: string; out Sid: string): Boolean;
 var
@@ -487,7 +520,11 @@ begin
   srv := '';
   share := '';
   {$IFDEF WINDOWS}
+  // ổ mạng ánh xạ (Z:) → \\máy\chia sẻ để tính cả quyền chia sẻ
+  Result.Path := MappedToUnc(Result.Path);
   SplitUnc(Result.Path, srv, share);
+  if srv <> '' then
+    Note(Result, _('Thư mục trên máy chủ khác: nhóm của tài khoản được đọc từ máy này (domain) – nhóm cục bộ của máy chủ có thể chưa tính đủ.'));
   if not NameToSid(Result.Account, srv, Result.UserSid) then
   begin
     Result.Err := Format(_('Không tìm thấy tài khoản "%s" (thử dạng MIEN\tên, tên@mien hoặc tên nhóm).'), [Result.Account]);
@@ -630,8 +667,10 @@ begin
     Result.Effective := Result.NtfsMask;
   Result.Level := AccessLevelOf(Result.Effective);
   // mục Từ chối đang chặn
+  // mục Từ chối chỉ tính là "đang chặn" khi các quyền nó chặn thật sự thiếu trong kết quả
   for i := 0 to High(Result.Causes) do
-    if not Result.Causes[i].Allow and (Result.Causes[i].Mask and (FILE_READ_DATA_ or FILE_WRITE_DATA_ or DELETE_) <> 0) then
+    if not Result.Causes[i].Allow and (Result.Level < lvFull) and
+      ((Result.Causes[i].Mask and (FILE_READ_DATA_ or FILE_WRITE_DATA_ or DELETE_) and not Result.Effective) <> 0) then
     begin
       Result.DenyCause := i;
       Break;

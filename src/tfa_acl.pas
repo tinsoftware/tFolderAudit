@@ -111,6 +111,14 @@ function IsAdminLikeSid(const Sid: string): Boolean;
 function IsImplicitAllUsersSid(const Sid: string): Boolean;
 function ServerOfPath(const Path: string): string;
 function LdapAvailable: Boolean;
+{ tìm người dùng / nhóm trong Active Directory theo tên (anr = họ tên, tên đăng nhập, email…) – chỉ đọc.
+  Mỗi dòng: "MIỀN\tên<TAB>họ tên<TAB>u|g<TAB>phòng ban" }
+function LdapSearchAccounts(const Text: string; MaxCount: Integer): TStringArray;
+{ SID có phải tài khoản đã xoá (mồ côi) không: 1 chắc chắn mồ côi (ERROR_NONE_MAPPED / SidTypeDeletedAccount / Unknown),
+  0 còn tồn tại, -1 không xác định được (mất kết nối domain, RPC…) – KHÔNG được coi là mồ côi }
+function SidOrphanState(const Sid, Server: string): Integer;
+{ người dùng & nhóm cục bộ của máy (Server = '' máy này) – cùng định dạng dòng; Linux: getent passwd / group }
+function LocalAccountList(const Server: string): TStringArray;
 
 var
   { False = không tra Active Directory (chỉ LookupAccountSid + nhóm cục bộ) – tuỳ chọn "Không tra AD" / --no-ldap }
@@ -124,10 +132,10 @@ implementation
 
 {$IFDEF WINDOWS}
 uses
-  Windows, tfa_sys;
+  Windows, StrUtils, tfa_sys;
 {$ELSE}
 uses
-  BaseUnix, Process, tfa_sys;
+  BaseUnix, Process, StrUtils, tfa_sys;
 {$ENDIF}
 
 function MapGeneric(Mask: LongWord): LongWord;
@@ -916,6 +924,157 @@ begin
   end;
 end;
 
+function LdapSearchAccounts(const Text: string; MaxCount: Integer): TStringArray;
+var
+  res, e: PLDAPMessage;
+  f, t: UnicodeString;
+  attrs: array[0..5] of PWideChar;
+  dom, sam, oc: string;
+  i: Integer;
+begin
+  Result := nil;
+  if (Length(Trim(Text)) < 2) or not LdapConnect then
+    Exit;
+  t := '';
+  for i := 1 to Length(UTF8Decode(Trim(Text))) do
+    case UTF8Decode(Trim(Text))[i] of
+      '*', '(', ')', '\', #0: ;
+    else
+      t := t + UTF8Decode(Trim(Text))[i];
+    end;
+  if t = '' then
+    Exit;
+  f := '(&(|(objectCategory=person)(objectCategory=group))(anr=' + t + '))';
+  attrs[0] := 'sAMAccountName';
+  attrs[1] := 'displayName';
+  attrs[2] := 'department';
+  attrs[3] := 'objectClass';
+  attrs[4] := 'userAccountControl';
+  attrs[5] := nil;
+  res := nil;
+  dom := SysUtils.GetEnvironmentVariable('USERDOMAIN');
+  Inc(AclLdapQueries);
+  if ldap_search_sW(GLd, PWideChar(GBaseDN), LDAP_SCOPE_SUBTREE, PWideChar(f), @attrs[0], 0, res) in [0, LDAP_SIZELIMIT_EXCEEDED] then
+  begin
+    e := ldap_first_entry(GLd, res);
+    while (e <> nil) and (Length(Result) < MaxCount) do
+    begin
+      sam := LdapFirstValue(GLd, e, 'sAMAccountName');
+      if sam <> '' then
+      begin
+        oc := 'u';
+        if LdapFirstValue(GLd, e, 'userAccountControl') = '' then
+          oc := 'g';
+        SetLength(Result, Length(Result) + 1);
+        Result[High(Result)] := IfThen(dom <> '', dom + '\', '') + sam + #9 + LdapFirstValue(GLd, e, 'displayName') + #9 + oc + #9 +
+          LdapFirstValue(GLd, e, 'department');
+      end;
+      e := ldap_next_entry(GLd, e);
+    end;
+  end;
+  if res <> nil then
+    ldap_msgfree(res);
+end;
+
+function SidOrphanState(const Sid, Server: string): Integer;
+var
+  bin: Pointer;
+  nm, dm: array[0..511] of WideChar;
+  cn, cd, use, e: DWORD;
+  srv: UnicodeString;
+  ps: PWideChar;
+begin
+  Result := -1;
+  bin := nil;
+  if not XConvertStringSidToSidW(PWideChar(UTF8Decode(Sid)), bin) then
+    Exit;
+  try
+    srv := UTF8Decode(Server);
+    if srv = '' then ps := nil else ps := PWideChar(srv);
+    cn := Length(nm);
+    cd := Length(dm);
+    use := 0;
+    if XLookupAccountSidW(ps, bin, @nm[0], cn, @dm[0], cd, use) then
+    begin
+      if use in [6 {SidTypeDeletedAccount}, 8 {SidTypeUnknown}] then
+        Result := 1
+      else
+        Result := 0;
+    end
+    else
+    begin
+      e := GetLastError;
+      if e = 1332 {ERROR_NONE_MAPPED} then
+        Result := 1;
+    end;
+  finally
+    LocalFree(HLOCAL(bin));
+  end;
+end;
+
+function XNetUserEnum(servername: PWideChar; level, filter: DWORD; var bufptr: Pointer; prefmaxlen: DWORD;
+  var entriesread, totalentries: DWORD; resume_handle: PDWORD): DWORD; stdcall; external 'netapi32' name 'NetUserEnum';
+function XNetLocalGroupEnum(servername: PWideChar; level: DWORD; var bufptr: Pointer; prefmaxlen: DWORD;
+  var entriesread, totalentries: DWORD; resume_handle: PDWORD): DWORD; stdcall; external 'netapi32' name 'NetLocalGroupEnum';
+
+function LocalAccountList(const Server: string): TStringArray;
+type
+  TUserInfo20 = record
+    name, full_name, comment: PWideChar;
+    flags, user_id: DWORD;
+  end;
+  PUserInfo20 = ^TUserInfo20;
+  TLgInfo1 = record
+    name, comment: PWideChar;
+  end;
+  PLgInfo1 = ^TLgInfo1;
+var
+  buf: Pointer;
+  rd, tot: DWORD;
+  i: Integer;
+  u: PUserInfo20;
+  g: PLgInfo1;
+  ws: UnicodeString;
+  ps: PWideChar;
+  host: string;
+begin
+  Result := nil;
+  ws := UnicodeString(Server);
+  ps := nil;
+  if ws <> '' then
+    ps := PWideChar(ws);
+  host := IfThen(Server <> '', Server, SysUtils.GetEnvironmentVariable('COMPUTERNAME'));
+  buf := nil;
+  if XNetUserEnum(ps, 20, 2 {FILTER_NORMAL_ACCOUNT}, buf, DWORD(-1), rd, tot, nil) = 0 then
+  begin
+    u := buf;
+    for i := 0 to Integer(rd) - 1 do
+    begin
+      if (u^.flags and 2) = 0 then   // bỏ tài khoản đã tắt
+      begin
+        SetLength(Result, Length(Result) + 1);
+        Result[High(Result)] := host + '\' + UTF8Encode(UnicodeString(u^.name)) + #9 + UTF8Encode(UnicodeString(u^.full_name)) + #9'u'#9;
+      end;
+      Inc(u);
+    end;
+  end;
+  if buf <> nil then
+    XNetApiBufferFree(buf);
+  buf := nil;
+  if XNetLocalGroupEnum(ps, 1, buf, DWORD(-1), rd, tot, nil) = 0 then
+  begin
+    g := buf;
+    for i := 0 to Integer(rd) - 1 do
+    begin
+      SetLength(Result, Length(Result) + 1);
+      Result[High(Result)] := 'BUILTIN\' + UTF8Encode(UnicodeString(g^.name)) + #9 + UTF8Encode(UnicodeString(g^.comment)) + #9'g'#9;
+      Inc(g);
+    end;
+  end;
+  if buf <> nil then
+    XNetApiBufferFree(buf);
+end;
+
 {$ELSE}
 
 function ReadSacl(const Path: string; out Entries: TAuditEntryArray; out Err: LongWord): Boolean;
@@ -1435,6 +1594,56 @@ begin
       Result[n].Info := ResolveSid(Result[n].Sid, Server);
       Inc(n);
     end;
+end;
+
+function SidOrphanState(const Sid, Server: string): Integer;
+begin
+  Result := -1;
+end;
+
+function LdapSearchAccounts(const Text: string; MaxCount: Integer): TStringArray;
+begin
+  Result := nil;
+end;
+
+function LocalAccountList(const Server: string): TStringArray;
+var
+  sl: TStringList;
+  i: Integer;
+  f: TStringArray;
+begin
+  Result := nil;
+  sl := TStringList.Create;
+  try
+    if FileExists('/etc/passwd') then
+    begin
+      sl.LoadFromFile('/etc/passwd');
+      for i := 0 to sl.Count - 1 do
+      begin
+        f := sl[i].Split([':']);
+        if (Length(f) >= 7) and ((StrToIntDef(f[2], 0) >= 1000) or (f[2] = '0')) and (Pos('nologin', f[6]) = 0) then
+        begin
+          SetLength(Result, Length(Result) + 1);
+          Result[High(Result)] := f[0] + #9 + Copy(f[4], 1, Pos(',', f[4] + ',') - 1) + #9'u'#9;
+        end;
+      end;
+    end;
+    if FileExists('/etc/group') then
+    begin
+      sl.LoadFromFile('/etc/group');
+      for i := 0 to sl.Count - 1 do
+      begin
+        f := sl[i].Split([':']);
+        if (Length(f) >= 3) and ((StrToIntDef(f[2], 0) >= 100) or (f[0] = 'root')) then
+        begin
+          SetLength(Result, Length(Result) + 1);
+          Result[High(Result)] := '@' + f[0] + #9#9'g'#9;
+        end;
+      end;
+    end;
+  finally
+    sl.Free;
+  end;
 end;
 
 function LdapAvailable: Boolean;

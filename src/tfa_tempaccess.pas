@@ -82,6 +82,30 @@ begin
       StrToIntDef(Copy(S, 12, 2), 0), StrToIntDef(Copy(S, 15, 2), 0), StrToIntDef(Copy(S, 18, 2), 0), 0, Result);
 end;
 
+var
+  TempBroken: Boolean = False;   // tệp hỏng → không ghi đè (tránh xoá mất các quyền đang chờ thu hồi)
+  TempLockF: TFileStream = nil;
+
+{ khoá tệp: giao diện và lịch mỗi giờ không đọc – sửa – ghi chồng lên nhau }
+procedure Lock;
+var
+  i: Integer;
+begin
+  ForceDirectories(ExtractFileDir(TempFile));
+  for i := 1 to 100 do
+  try
+    TempLockF := TFileStream.Create(TempFile + '.lock', fmCreate or fmShareExclusive);
+    Exit;
+  except
+    Sleep(100);
+  end;
+end;
+
+procedure Unlock;
+begin
+  FreeAndNil(TempLockF);
+end;
+
 function TempLoad: TTempGrantArray;
 var
   d: TJSONData;
@@ -92,6 +116,7 @@ var
   g: TTempGrant;
 begin
   Result := nil;
+  TempBroken := False;
   if not FileExists(TempFile) then
     Exit;
   sl := TStringList.Create;
@@ -100,6 +125,7 @@ begin
     try
       d := GetJSON(sl.Text);
     except
+      TempBroken := True;
       Exit;
     end;
   finally
@@ -142,6 +168,8 @@ var
   g: TTempGrant;
   sl: TStringList;
 begin
+  if TempBroken then
+    Exit;   // không ghi đè tệp hỏng
   arr := TJSONArray.Create;
   try
     for g in A do
@@ -166,7 +194,13 @@ begin
     sl := TStringList.Create;
     try
       sl.Text := arr.FormatJSON;
-      sl.SaveToFile(TempFile);
+      // ghi tệp tạm rồi đổi tên (không để tệp dở dang khi mất điện / chạy chồng)
+      sl.SaveToFile(TempFile + '.tmp');
+      SysUtils.DeleteFile(TempFile + '.bak');
+      if FileExists(TempFile) then
+        SysUtils.RenameFile(TempFile, TempFile + '.bak');
+      if SysUtils.RenameFile(TempFile + '.tmp', TempFile) then
+        SysUtils.DeleteFile(TempFile + '.bak');
     finally
       sl.Free;
     end;
@@ -198,6 +232,8 @@ begin
   j := NewJob(jkTempAccess);
   j.Name := _('Thu hồi quyền tạm thời');
   Result := RegisterJobTask(j, '', '', Err);
+  if not Result then
+    Exit;   // chưa đăng ký được lịch → không lưu (lần cấp sau thử lại & cảnh báo tiếp)
   SetLength(jobs, Length(jobs) + 1);
   jobs[High(jobs)] := j;
   SaveJobs(jobs);
@@ -208,6 +244,7 @@ function TempGrant(const Path, Account: string; Level: TGrantLevel; Expires: TDa
 var
   a: TTempGrantArray;
   e: string;
+  i: Integer;
 begin
   G := Default(TTempGrant);
   Err := '';
@@ -216,6 +253,32 @@ begin
   begin
     Err := _('Ngày hết hạn phải sau thời điểm hiện tại.');
     Exit;
+  end;
+  Lock;
+  try
+    a := TempLoad;
+    if TempBroken then
+    begin
+      Err := Format(_('Tệp %s bị hỏng – sửa hoặc xoá tệp này rồi thử lại (tFolderAudit không ghi đè để khỏi mất các quyền đang chờ thu hồi).'), [TempFile]);
+      Exit;
+    end;
+    // đã có quyền tạm thời đang hiệu lực cùng thư mục + tài khoản + mức → gia hạn thay vì thêm mục trùng
+    for i := 0 to High(a) do
+      if (a[i].State = tsActive) and SameText(NormDir(a[i].Path), NormDir(Path)) and SameText(a[i].Account, Account) and
+        (a[i].Level = Level) then
+      begin
+        if Expires > a[i].Expires then
+          a[i].Expires := Expires;
+        a[i].Reminded := False;
+        if Reason <> '' then
+          a[i].Reason := Trim(a[i].Reason + ' · ' + Reason);
+        TempSave(a);
+        G := a[i];
+        Err := Format(_('Đã có quyền tạm thời này – gia hạn đến %s.'), [FmtDate(G.Expires)]);
+        Exit(True);
+      end;
+  finally
+    Unlock;
   end;
   if not PermGrant(Path, Account, Level, G.Ace, Err) then
     Exit;
@@ -230,10 +293,15 @@ begin
   G.State := tsActive;
   if G.Ace = '' then
     G.Note := _('tài khoản đã có đúng quyền này từ trước – khi hết hạn không gỡ gì');
-  a := TempLoad;
-  SetLength(a, Length(a) + 1);
-  a[High(a)] := G;
-  TempSave(a);
+  Lock;
+  try
+    a := TempLoad;
+    SetLength(a, Length(a) + 1);
+    a[High(a)] := G;
+    TempSave(a);
+  finally
+    Unlock;
+  end;
   if not TempEnsureJob(e) and (e <> '') then
     Err := _('Đã cấp quyền, nhưng chưa tạo được lịch tự thu hồi: ') + e;
   Result := True;
@@ -265,16 +333,21 @@ var
   a: TTempGrantArray;
   i: Integer;
 begin
-  Result := False;
-  Err := _('Không thấy mục quyền tạm thời này');
-  a := TempLoad;
-  for i := 0 to High(a) do
-    if (a[i].Id = Id) and (a[i].State <> tsRevoked) then
-    begin
-      Result := RevokeOne(a[i], Err);
-      TempSave(a);
-      Exit;
-    end;
+  Lock;
+  try
+    Result := False;
+    Err := _('Không thấy mục quyền tạm thời này');
+    a := TempLoad;
+    for i := 0 to High(a) do
+      if (a[i].Id = Id) and (a[i].State <> tsRevoked) then
+      begin
+        Result := RevokeOne(a[i], Err);
+        TempSave(a);
+        Exit;
+      end;
+  finally
+    Unlock;
+  end;
 end;
 
 function TempExtend(const Id: string; Days: Integer): Boolean;
@@ -282,16 +355,21 @@ var
   a: TTempGrantArray;
   i: Integer;
 begin
-  Result := False;
-  a := TempLoad;
-  for i := 0 to High(a) do
-    if (a[i].Id = Id) and (a[i].State = tsActive) then
-    begin
-      a[i].Expires := Max(a[i].Expires, Now) + Days;
-      a[i].Reminded := False;
-      TempSave(a);
-      Exit(True);
-    end;
+  Lock;
+  try
+    Result := False;
+    a := TempLoad;
+    for i := 0 to High(a) do
+      if (a[i].Id = Id) and (a[i].State = tsActive) then
+      begin
+        a[i].Expires := Max(a[i].Expires, Now) + Days;
+        a[i].Reminded := False;
+        TempSave(a);
+        Exit(True);
+      end;
+  finally
+    Unlock;
+  end;
 end;
 
 function TempRevokeDue(Log: TStrings; out Soon: TTempGrantArray): Integer;
@@ -301,37 +379,42 @@ var
   e: string;
   changed: Boolean;
 begin
-  Result := 0;
-  Soon := nil;
-  changed := False;
-  a := TempLoad;
-  for i := 0 to High(a) do
-  begin
-    if a[i].State <> tsActive then
-      Continue;
-    if a[i].Expires <= Now then
+  Lock;
+  try
+    Result := 0;
+    Soon := nil;
+    changed := False;
+    a := TempLoad;
+    for i := 0 to High(a) do
     begin
-      if RevokeOne(a[i], e) then
+      if a[i].State <> tsActive then
+        Continue;
+      if a[i].Expires <= Now then
       begin
-        Inc(Result);
-        if Log <> nil then
-          Log.Add(Format(_('Đã thu hồi quyền %s của %s ở %s (hết hạn %s)'), [GrantLevelName(a[i].Level), a[i].Account,
-            a[i].Path, FmtDate(a[i].Expires)]));
+        if RevokeOne(a[i], e) then
+        begin
+          Inc(Result);
+          if Log <> nil then
+            Log.Add(Format(_('Đã thu hồi quyền %s của %s ở %s (hết hạn %s)'), [GrantLevelName(a[i].Level), a[i].Account,
+              a[i].Path, FmtDate(a[i].Expires)]));
+        end
+        else if Log <> nil then
+          Log.Add(Format(_('LỖI thu hồi quyền của %s ở %s: %s'), [a[i].Account, a[i].Path, e]));
+        changed := True;
       end
-      else if Log <> nil then
-        Log.Add(Format(_('LỖI thu hồi quyền của %s ở %s: %s'), [a[i].Account, a[i].Path, e]));
-      changed := True;
-    end
-    else if (a[i].Expires - Now <= 1) and not a[i].Reminded then
-    begin
-      a[i].Reminded := True;
-      SetLength(Soon, Length(Soon) + 1);
-      Soon[High(Soon)] := a[i];
-      changed := True;
+      else if (a[i].Expires - Now <= 1) and not a[i].Reminded then
+      begin
+        a[i].Reminded := True;
+        SetLength(Soon, Length(Soon) + 1);
+        Soon[High(Soon)] := a[i];
+        changed := True;
+      end;
     end;
+    if changed then
+      TempSave(a);
+  finally
+    Unlock;
   end;
-  if changed then
-    TempSave(a);
 end;
 
 function TempText(const A: TTempGrantArray; All: Boolean): string;

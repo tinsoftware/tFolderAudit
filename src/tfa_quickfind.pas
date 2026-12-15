@@ -516,6 +516,7 @@ function ParseSize(S: string): Int64;
 var
   m: Int64;
   d: Double;
+  fs: TFormatSettings;
 begin
   S := LowerCase(Trim(S));
   m := 1;
@@ -526,7 +527,9 @@ begin
   while (S <> '') and not (S[Length(S)] in ['0'..'9']) do
     Delete(S, Length(S), 1);
   S := StringReplace(S, ',', '.', []);
-  d := StrToFloatDef(S, -1, DefaultFormatSettings);
+  fs := DefaultFormatSettings;
+  fs.DecimalSeparator := '.';
+  d := StrToFloatDef(S, -1, fs);
   if d < 0 then
     Exit(-1);
   Result := Round(d * m);

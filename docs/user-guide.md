@@ -187,7 +187,7 @@ The **Permissions** tab has 4 sub-tabs: **Permission matrix** (above) · **Acces
 
 ![Access check](access)
 
-"Why can't this person open the folder?" – enter the **account** (user or group: `COMPANY\lan.nguyen`, `lan.nguyen`, a group name) and
+"Why can't this person open the folder?" – type or **pick the account** (▾ button: recently used, already has access to the folder, built-in groups, this computer's accounts; type 2+ letters to search Active Directory) – user or group: `COMPANY\lan.nguyen`, `lan.nguyen`, a group name – and
 the **folder**, click **Why is access denied?**. Right-click a folder in the tree › *Access check…* opens this tab too.
 
 - tFolderAudit computes **effective access** like Windows' *Effective Access* tab: all of the user's groups (including nested AD groups,

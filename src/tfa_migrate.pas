@@ -163,7 +163,7 @@ var
         b := UpperCase(ChangeFileExt(sr.Name, ''));
         if AnsiMatchStr(b, BAD_NAMES) or (RightStr(sr.Name, 1) = ' ') or (RightStr(sr.Name, 1) = '.') then
           Inc(badn);
-        if (sr.Attr and faSymLink) <> 0 then
+        if ((sr.Attr and faSymLink) <> 0) and ((sr.Attr and faDirectory) <> 0) then
         begin
           Inc(links);
           Continue;
@@ -184,8 +184,8 @@ var
 begin
   M.Checks := nil;
   files := 0; bytes := 0; longp := 0; badn := 0; denied := 0; links := 0;
-  M.Src := ExcludeTrailingPathDelimiter(M.Src);
-  M.Dst := ExcludeTrailingPathDelimiter(M.Dst);
+  M.Src := NormDir(M.Src);
+  M.Dst := NormDir(M.Dst);
   if not DirectoryExists(M.Src) then
   begin
     AddCheck(M, 2, Format(_('Không thấy thư mục nguồn %s'), [M.Src]));
@@ -388,15 +388,15 @@ var
       Exit;
     try
       repeat
-        if (sr.Name = '.') or (sr.Name = '..') or ((sr.Attr and faSymLink) <> 0) then
-          Continue;
+        if (sr.Name = '.') or (sr.Name = '..') or (((sr.Attr and faSymLink) <> 0) and ((sr.Attr and faDirectory) <> 0)) then
+          Continue;   // chỉ bỏ junction / symlink thư mục; file có reparse (Dedup, OneDrive) vẫn đếm
         if (sr.Attr and faDirectory) <> 0 then
           Walk(D + sr.Name + PathDelim, Depth + 1)
         else
         begin
           Inc(Files);
           Inc(Bytes, sr.Size);
-          L.Add(LowerCase(Copy(D + sr.Name, rl + 1, MaxInt)) + '=' + IntToStr(sr.Size));
+          L.AddObject(LowerCase(Copy(D + sr.Name, rl + 1, MaxInt)), TObject(PtrInt(sr.Size)));
         end;
       until SysUtils.FindNext(sr) <> 0;
     finally
@@ -433,24 +433,24 @@ begin
     b.Duplicates := dupIgnore;
     ListTree(M.Src, a, M.SrcFiles, M.SrcBytes, Cancel);
     ListTree(M.Dst, b, M.DstFiles, M.DstBytes, Cancel);
+    // hai danh sách đã sắp xếp → tra nhị phân (Find), không dò tuần tự
     for i := 0 to a.Count - 1 do
     begin
-      j := b.IndexOfName(a.Names[i]);
-      if j < 0 then
+      if not b.Find(a[i], j) then
       begin
         Inc(M.Missing);
         if M.Diffs.Count < 2000 then
-          M.Diffs.Add(_('THIẾU ở đích: ') + a.Names[i]);
+          M.Diffs.Add(_('THIẾU ở đích: ') + a[i]);
       end
-      else if b.ValueFromIndex[j] <> a.ValueFromIndex[i] then
+      else if b.Objects[j] <> a.Objects[i] then
       begin
         Inc(M.SizeDiff);
         if M.Diffs.Count < 2000 then
-          M.Diffs.Add(_('KHÁC dung lượng: ') + a.Names[i]);
+          M.Diffs.Add(_('KHÁC dung lượng: ') + a[i]);
       end;
     end;
     for i := 0 to b.Count - 1 do
-      if a.IndexOfName(b.Names[i]) < 0 then
+      if not a.Find(b[i], j) then
         Inc(M.Extra);
   finally
     a.Free;
@@ -488,7 +488,8 @@ begin
         for sh in v.Shares do
           if not sh.Special and AnsiStartsText(IncludeTrailingPathDelimiter(M.Src), IncludeTrailingPathDelimiter(sh.Path)) then
           begin
-            np := M.Dst + Copy(ExcludeTrailingPathDelimiter(sh.Path), Length(M.Src) + 1, MaxInt);
+            np := IncludeTrailingPathDelimiter(M.Dst) + Copy(ExcludeTrailingPathDelimiter(sh.Path), Length(IncludeTrailingPathDelimiter(M.Src)) + 1, MaxInt);
+            np := NormDir(np);
             sb.Add(Format('New-SmbShare -Name "%s" -Path "%s" -FullAccess "Everyone" -FolderEnumerationMode AccessBased', [sh.Name, np]));
           end;
       finally

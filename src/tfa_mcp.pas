@@ -227,7 +227,7 @@ var
 begin
   if Trim(Raw) = '' then
     raise Bad('path is required');
-  Result := ExcludeTrailingPathDelimiter(NormalizeScanPath(Trim(Raw)));
+  Result := NormDir(NormalizeScanPath(Trim(Raw)));
   if Result = '' then
     Result := NormalizeScanPath(Trim(Raw));
   if McpOpt.Roots = '' then
@@ -1273,57 +1273,114 @@ begin
   end;
 end;
 
-{ Tìm nhanh theo tên trên cả ổ – chỉ mục giữ trong bộ nhớ của phiên MCP (NTFS: tự cập nhật theo nhật ký USN) }
+{ Tìm nhanh theo tên trên cả ổ – chỉ mục giữ trong bộ nhớ của phiên MCP, khoá theo gốc chỉ mục (Windows: ổ cục bộ → cả ổ qua
+  MFT / USN; UNC, Linux: chính thư mục). Có --mcp-roots thì chỉ tìm trong các gốc đó. }
 var
   McpQf: array of TQuickIndex;
+  McpQfKeys: TStringList = nil;
+
+function QfIndexRoot(const P: string): string;
+begin
+  {$IFDEF WINDOWS}
+  if (Length(P) >= 2) and (P[2] = ':') then
+    Exit(Copy(P, 1, 2) + '\');
+  {$ENDIF}
+  Result := P;
+end;
+
+function QfGetIndex(const Root: string): TQuickIndex;
+var
+  i: Integer;
+begin
+  if McpQfKeys = nil then
+    McpQfKeys := TStringList.Create;
+  i := McpQfKeys.IndexOf(LowerCase(Root));
+  if i >= 0 then
+  begin
+    Result := McpQf[i];
+    if Result.Source = 'usn' then
+    begin
+      if Result.Refresh < 0 then
+        Result.Build;    // nhật ký USN đã quay vòng / bị xoá → đọc lại
+    end
+    else if Now - Result.Built > 10 / 1440 then
+      Result.Build;      // duyệt thư mục: làm mới sau 10 phút
+    Exit;
+  end;
+  Result := TQuickIndex.Create(Root);
+  Result.Build;
+  SetLength(McpQf, Length(McpQf) + 1);
+  McpQf[High(McpQf)] := Result;
+  McpQfKeys.Add(LowerCase(Root));
+end;
 
 function ToolQuickFind(Args: TJSONObject): TJSONObject;
 var
-  roots: TStringArray;
-  d, q: string;
-  i, total: Integer;
-  h: TQfHitArray;
-  found: Boolean;
+  q, d, u, r: string;
+  targets, unders: TStringList;
+  i, total, t, lim: Integer;
+  h, all: TQfHitArray;
   x: TQuickIndex;
+  roots: TStringArray;
 begin
   q := JStr(Args, 'query');
   if Trim(q) = '' then
     raise Bad('query is required');
-  d := JStr(Args, 'drive');
-  if d <> '' then
-  begin
-    if (Length(d) = 2) and (d[2] = ':') then
-      d := d + '\';
-    SetLength(roots, 1);
-    roots[0] := CheckPath(d);
-  end
-  else
-    roots := QfDrives;
-  for d in roots do
-  begin
-    found := False;
-    for x in McpQf do
-      if SameText(IncludeTrailingPathDelimiter(x.Root), IncludeTrailingPathDelimiter(d)) then
-      begin
-        found := True;
-        if x.Refresh < 0 then
-          if x.Source = 'walk' then
-            if Now - x.Built > 10 / 1440 then
-              x.Build;   // duyệt thư mục: làm mới sau 10 phút
-      end;
-    if not found then
+  lim := Max(1, Min(1000, JInt(Args, 'limit', 100)));
+  targets := TStringList.Create;
+  unders := TStringList.Create;
+  try
+    d := JStr(Args, 'drive');
+    u := JStr(Args, 'under');
+    if u <> '' then
+      u := CheckPath(u);
+    if d <> '' then
     begin
-      x := TQuickIndex.Create(d);
-      x.Build;
-      SetLength(McpQf, Length(McpQf) + 1);
-      McpQf[High(McpQf)] := x;
+      d := CheckPath(d);
+      targets.Add(QfIndexRoot(d));
+      unders.Add(IfThen(u <> '', u, IfThen(SameText(QfIndexRoot(d), d), '', d)));
+    end
+    else if McpOpt.Roots <> '' then
+    begin
+      roots := McpOpt.Roots.Split([';', #10, #13], TStringSplitOptions.ExcludeEmpty);
+      for r in roots do
+        if Trim(r) <> '' then
+        begin
+          targets.Add(QfIndexRoot(NormDir(Trim(r))));
+          unders.Add(IfThen(u <> '', u, NormDir(Trim(r))));
+        end;
+    end
+    else
+      for r in QfDrives do
+      begin
+        targets.Add(r);
+        unders.Add(u);
+      end;
+    all := nil;
+    total := 0;
+    for i := 0 to targets.Count - 1 do
+    begin
+      x := QfGetIndex(targets[i]);
+      h := QfSearch([x], q, lim, unders[i], t);
+      Inc(total, t);
+      for t := 0 to High(h) do
+        if Length(all) < lim then
+        begin
+          SetLength(all, Length(all) + 1);
+          all[High(all)] := h[t];
+        end;
     end;
+    Result := TJSONObject(GetJSON(QfJson(all, total, q)));
+    for i := 0 to targets.Count - 1 do
+    begin
+      x := QfGetIndex(targets[i]);
+      Result.Add('index_' + IntToStr(i), x.Root + ' · ' + IntToStr(x.Count) + ' entries · ' + x.Source +
+        IfThen(x.Note <> '', ' · ' + x.Note, ''));
+    end;
+  finally
+    targets.Free;
+    unders.Free;
   end;
-  h := QfSearch(McpQf, q, Max(1, Min(1000, JInt(Args, 'limit', 100))), JStr(Args, 'under'), total);
-  Result := TJSONObject(GetJSON(QfJson(h, total, q)));
-  for i := 0 to High(McpQf) do
-    Result.Add('index_' + IntToStr(i), McpQf[i].Root + ' · ' + IntToStr(McpQf[i].Count) + ' entries · ' + McpQf[i].Source +
-      IfThen(McpQf[i].Note <> '', ' · ' + McpQf[i].Note, ''));
 end;
 
 { USB / thẻ nhớ bị virus shortcut: kiểm tra (chỉ đọc) }

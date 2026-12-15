@@ -185,7 +185,7 @@ Thẻ **Phân quyền** có 4 thẻ con: **Ma trận quyền** (ở trên) · **
 
 ![Kiểm tra truy cập](access)
 
-"Vì sao người này không vào được thư mục?" – nhập **tài khoản** (người hoặc nhóm: `CONGTY\lan.nguyen`, `lan.nguyen`, tên nhóm) và
+"Vì sao người này không vào được thư mục?" – nhập hoặc **chọn tài khoản** (nút ▾: vừa dùng, đang có quyền ở thư mục, nhóm có sẵn, tài khoản của máy; gõ từ 2 chữ để tìm trong Active Directory) – người hoặc nhóm: `CONGTY\lan.nguyen`, `lan.nguyen`, tên nhóm – và
 **thư mục**, bấm **Vì sao bị từ chối?**. Chuột phải thư mục trong cây › *Kiểm tra truy cập…* cũng mở thẻ này.
 
 - tFolderAudit tính **quyền thực tế** như tab *Effective Access* của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone,

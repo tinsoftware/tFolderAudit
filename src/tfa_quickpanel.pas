@@ -21,7 +21,7 @@ type
   public
     Roots: TStringArray;
     Idx: array of TQuickIndex;
-    Current: string;
+    CurIdx: Integer;   // ổ đang lập chỉ mục (số nguyên – đọc từ luồng giao diện an toàn)
   end;
 
   TQuickPanel = class(TPanel)
@@ -86,7 +86,7 @@ begin
   begin
     if Terminated then
       Break;
-    Current := Roots[i];
+    CurIdx := i;
     Idx[i] := TQuickIndex.Create(Roots[i]);
     try
       Idx[i].Build;
@@ -334,7 +334,7 @@ begin
   for i := 0 to High(FThread.Idx) do
     if FThread.Idx[i] <> nil then
       Inc(n, FThread.Idx[i].Count);
-  LblInfo.Caption := Format(_('Đang lập chỉ mục %s… %s mục'), [FThread.Current, FmtInt(n)]);
+  LblInfo.Caption := Format(_('Đang lập chỉ mục %s… %s mục'), [FThread.Roots[Max(0, Min(High(FThread.Roots), FThread.CurIdx))], FmtInt(n)]);
 end;
 
 function TQuickPanel.IdxInfo: string;
@@ -408,8 +408,8 @@ begin
   if GetTickCount64 - FLastRefresh > 3000 then
   begin
     for x in FIdx do
-      if x.Source = 'usn' then
-        x.Refresh;
+      if (x.Source = 'usn') and (x.Refresh < 0) then
+        x.Build;   // nhật ký USN đã quay vòng / bị xoá → đọc lại
     FLastRefresh := GetTickCount64;
   end;
   t0 := GetTickCount64;

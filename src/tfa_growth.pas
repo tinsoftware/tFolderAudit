@@ -309,8 +309,11 @@ var
   bhi: BY_HANDLE_FILE_INFORMATION;
   f: TGrowthFile;
   s, sid, rootN: string;
+  v2, cut: Boolean;
 begin
   Result := False;
+  v2 := False;
+  cut := False;
   drv := ExtractFileDrive(ExpandFileName(R.Root));
   if (Length(drv) <> 2) or (drv[2] <> ':') then
     Exit;
@@ -351,6 +354,8 @@ begin
         rec := PUsnRec(p);
         if rec^.RecordLength = 0 then
           Break;
+        if rec^.MajorVersion = 2 then
+          v2 := True;
         if (rec^.MajorVersion = 2) and (rec^.TimeStamp >= sinceFt) and
           ((rec^.FileAttributes and FILE_ATTRIBUTE_DIRECTORY) = 0) and
           ((rec^.Reason and (R_DATA_OVERWRITE or R_DATA_EXTEND or R_FILE_CREATE or R_RENAME_NEW)) <> 0) then
@@ -367,8 +372,14 @@ begin
       end;
       rd.StartUsn := PInt64(@buf[0])^;
       if Length(ids) >= MAX_FILES then
+      begin
+        cut := True;
         Break;
+      end;
     end;
+    // ReFS (bản ghi USN v3, mã file 128 bit) – chưa đọc được → duyệt thư mục
+    if not v2 and (Length(ids) = 0) then
+      Exit;
     // mã file → đường dẫn, cỡ, ngày tạo, chủ sở hữu
     rootN := LowerCase(IncludeTrailingPathDelimiter(ExpandFileName(R.Root)));
     for i := 0 to High(ids) do
@@ -410,7 +421,10 @@ begin
       AddFile(R, f);
     end;
     R.Source := 'usn';
-    if jd.FirstUsn > 0 then
+    if cut then
+      R.Note := Format(_('Cả ổ có hơn %s file thay đổi trong khoảng này – chỉ đọc %s file đầu tiên; chọn khoảng thời gian ngắn hơn.'),
+        [FmtInt(MAX_FILES), FmtInt(MAX_FILES)])
+    else if jd.FirstUsn > 0 then
       R.Note := _('Nhật ký USN chỉ giữ thay đổi gần đây (theo dung lượng nhật ký) – khoảng thời gian dài có thể thiếu phần cũ nhất.');
     Result := True;
   finally

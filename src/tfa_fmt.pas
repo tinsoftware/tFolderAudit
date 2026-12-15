@@ -33,6 +33,8 @@ function FmtDuration(Ms: Int64): string;
 function HtmlEsc(const S: string): string;
 function CsvField(const S: string; Sep: Char): string;
 function SafeFileName(const S: string): string;
+{ bỏ dấu \ / cuối nhưng GIỮ gốc ổ "E:\" ("E:" là thư mục hiện hành của ổ E) và "/" }
+function NormDir(const P: string): string;
 
 implementation
 
@@ -182,6 +184,15 @@ begin
     Result := '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"'
   else
     Result := S;
+end;
+
+function NormDir(const P: string): string;
+begin
+  Result := ExcludeTrailingPathDelimiter(Trim(P));
+  if (Length(Result) = 2) and (Result[2] = ':') then
+    Result := Result + PathDelim
+  else if (Result = '') and (Trim(P) <> '') then
+    Result := PathDelim;
 end;
 
 function SafeFileName(const S: string): string;

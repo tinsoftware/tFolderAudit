@@ -159,8 +159,9 @@ const
     '<p>Thẻ <b>Phân quyền</b> có 4 thẻ con: <b>Ma trận quyền</b> (ở trên) · <b>Kiểm tra truy cập</b> · <b>Quyền tạm thời</b> · <b>Sao lưu &amp; sửa quyền</b>.</p>' + #10 +
     '<h3 id="access">Kiểm tra truy cập</h3>' + #10 +
     '<figure><img src="{IMG}access.png" alt="Kiểm tra truy cập" onerror="this.parentNode.remove()"><figcaption>Kiểm tra truy cập</figcaption></figure>' + #10 +
-    '<p>&quot;Vì sao người này không vào được thư mục?&quot; – nhập <b>tài khoản</b> (người hoặc nhóm: <code class="s">CONGTY\lan.nguyen</code>, <code class="s">lan.nguyen</code>' +
-    ', tên nhóm) và <b>thư mục</b>, bấm <b>Vì sao bị từ chối?</b>. Chuột phải thư mục trong cây › <i>Kiểm tra truy cập…</i> cũng mở thẻ này.</p>' + #10 +
+    '<p>&quot;Vì sao người này không vào được thư mục?&quot; – nhập hoặc <b>chọn tài khoản</b> (nút ▾: vừa dùng, đang có quyền ở thư mục, nhóm có sẵn, tài kho' +
+    'ản của máy; gõ từ 2 chữ để tìm trong Active Directory) – người hoặc nhóm: <code class="s">CONGTY\lan.nguyen</code>, <code class="s">lan.nguyen</code>, tên nhóm – và <b>thư ' +
+    'mục</b>, bấm <b>Vì sao bị từ chối?</b>. Chuột phải thư mục trong cây › <i>Kiểm tra truy cập…</i> cũng mở thẻ này.</p>' + #10 +
     '<ul><li>tFolderAudit tính <b>quyền thực tế</b> như tab <i>Effective Access</i> của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone, Authenticated Users), q' +
     'uyền <b>chia sẻ</b> (khi vào qua <code class="s">\\máy\chia sẻ</code> – hoặc chia sẻ cục bộ chứa thư mục) và quyền <b>NTFS</b>, lấy phần chung.</li><li>Kết luận: <i>T' +
     'oàn quyền / Sửa / Chỉ đọc / Không vào được</i> + <b>chỗ đang chặn</b>: quyền chia sẻ thấp hơn NTFS · mục <b>Từ chối (Deny)</b> của nhóm nào (kế thừa từ th' +
@@ -515,8 +516,9 @@ const
     'P	Thẻ **Phân quyền** có 4 thẻ con: **Ma trận quyền** (ở trên) · **Kiểm tra truy cập** · **Quyền tạm thời** · **Sao lưu & sửa quyền**.' + #10 +
     'H3	access	Kiểm tra truy cập' + #10 +
     'IMG	access	Kiểm tra truy cập' + #10 +
-    'P	"Vì sao người này không vào được thư mục?" – nhập **tài khoản** (người hoặc nhóm: `CONGTY\lan.nguyen`, `lan.nguyen`, tên nhóm) và **thư mục**, bấm **Vì sao bị t' +
-    'ừ chối?**. Chuột phải thư mục trong cây › *Kiểm tra truy cập…* cũng mở thẻ này.' + #10 +
+    'P	"Vì sao người này không vào được thư mục?" – nhập hoặc **chọn tài khoản** (nút ▾: vừa dùng, đang có quyền ở thư mục, nhóm có sẵn, tài khoản của máy;' +
+    ' gõ từ 2 chữ để tìm trong Active Directory) – người hoặc nhóm: `CONGTY\lan.nguyen`, `lan.nguyen`, tên nhóm – và **thư mục**, bấm **Vì sao bị từ chối?**. Chuột phả' +
+    'i thư mục trong cây › *Kiểm tra truy cập…* cũng mở thẻ này.' + #10 +
     'LI	tFolderAudit tính **quyền thực tế** như tab *Effective Access* của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone, Authenticated Users), quyền **chia' +
     ' sẻ** (khi vào qua `\\máy\chia sẻ` – hoặc chia sẻ cục bộ chứa thư mục) và quyền **NTFS**, lấy phần chung.' + #10 +
     'LI	Kết luận: *Toàn quyền / Sửa / Chỉ đọc / Không vào được* + **chỗ đang chặn**: quyền chia sẻ thấp hơn NTFS · mục **Từ chối (Deny)** của nhóm nào (kế thừ' +
@@ -900,8 +902,9 @@ const
     '<p>The <b>Permissions</b> tab has 4 sub-tabs: <b>Permission matrix</b> (above) · <b>Access check</b> · <b>Temporary access</b> · <b>Back up &amp; repair permissions</b>.</p>' + #10 +
     '<h3 id="access">Access check</h3>' + #10 +
     '<figure><img src="{IMG}access.png" alt="Access check" onerror="this.parentNode.remove()"><figcaption>Access check</figcaption></figure>' + #10 +
-    '<p>&quot;Why can&#x27;t this person open the folder?&quot; – enter the <b>account</b> (user or group: <code class="s">COMPANY\lan.nguyen</code>, <code class="s">lan.nguyen</code>, a group name) and ' +
-    'the <b>folder</b>, click <b>Why is access denied?</b>. Right-click a folder in the tree › <i>Access check…</i> opens this tab too.</p>' + #10 +
+    '<p>&quot;Why can&#x27;t this person open the folder?&quot; – type or <b>pick the account</b> (▾ button: recently used, already has access to the folder, built-in groups, this computer&#x27;s accou' +
+    'nts; type 2+ letters to search Active Directory) – user or group: <code class="s">COMPANY\lan.nguyen</code>, <code class="s">lan.nguyen</code>, a group name – and the <b>folder</b>, click <b>Why i' +
+    's access denied?</b>. Right-click a folder in the tree › <i>Access check…</i> opens this tab too.</p>' + #10 +
     '<ul><li>tFolderAudit computes <b>effective access</b> like Windows&#x27; <i>Effective Access</i> tab: all of the user&#x27;s groups (including nested AD groups, Everyone, Authenticated Users), <b>shar' +
     'e</b> permissions (when accessed through <code class="s">\\server\share</code> – or a local share containing the folder) and <b>NTFS</b> permissions, taking the overlap.</li><li>Verdict: <i>Full con' +
     'trol / Modify / Read only / No access</i> + <b>what blocks it</b>: share permissions lower than NTFS · a <b>Deny</b> entry of which group (inherited from which folder) · no permission entry at all ' +
@@ -1227,8 +1230,9 @@ const
     'P	The **Permissions** tab has 4 sub-tabs: **Permission matrix** (above) · **Access check** · **Temporary access** · **Back up & repair permissions**.' + #10 +
     'H3	access	Access check' + #10 +
     'IMG	access	Access check' + #10 +
-    'P	"Why can''t this person open the folder?" – enter the **account** (user or group: `COMPANY\lan.nguyen`, `lan.nguyen`, a group name) and the **folder**, click **Why is access denied?**. Right-click ' +
-    'a folder in the tree › *Access check…* opens this tab too.' + #10 +
+    'P	"Why can''t this person open the folder?" – type or **pick the account** (▾ button: recently used, already has access to the folder, built-in groups, this computer''s accounts; type 2+ letters to ' +
+    'search Active Directory) – user or group: `COMPANY\lan.nguyen`, `lan.nguyen`, a group name – and the **folder**, click **Why is access denied?**. Right-click a folder in the tree › *Access check' +
+    '…* opens this tab too.' + #10 +
     'LI	tFolderAudit computes **effective access** like Windows'' *Effective Access* tab: all of the user''s groups (including nested AD groups, Everyone, Authenticated Users), **share** permissions (when ac' +
     'cessed through `\\server\share` – or a local share containing the folder) and **NTFS** permissions, taking the overlap.' + #10 +
     'LI	Verdict: *Full control / Modify / Read only / No access* + **what blocks it**: share permissions lower than NTFS · a **Deny** entry of which group (inherited from which folder) · no permission en' +
