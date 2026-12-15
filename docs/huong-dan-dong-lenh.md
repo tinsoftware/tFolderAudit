@@ -259,6 +259,42 @@ con chỉ nhận quyền kế thừa (như `icacls /reset /t`) · xoá tài kho�
 chỉ chạy thử; có `--yes` thì **tự sao lưu** quyền hiện tại trước (in lệnh hoàn tác). PRO: `--tree`, `--op reset`. Chạy định kỳ:
 **Lịch & tác vụ › Sao lưu quyền** (PRO). Mọi thay đổi ghi `perm-fix-log.csv`.
 
+### Kiểm tra truy cập & quyền tạm thời
+
+```bat
+tFolderAudit-cli.exe --access-check "\\fs01\Data\Ke toan" --user CONGTY\lan.nguyen
+tFolderAudit-cli.exe --grant "\\fs01\Data\Kiem toan 2026" --user CONGTY\kiemtoan --level read --days 7 --reason "Kiểm toán 2026" --yes
+tFolderAudit-cli.exe --temp-access-list
+tFolderAudit-cli.exe --temp-access-revoke 261215101530123
+```
+
+`--access-check` in quyền thực tế (chia sẻ + NTFS + mọi nhóm + Từ chối + kế thừa), chỗ đang chặn và các mục quyền khớp (`--json`; mã thoát
+`3` = không vào được). `--grant … --level read|modify` thêm một mục quyền (ghi nhật ký); thiếu `--yes` chỉ chạy thử; có `--days N` là
+**quyền tạm thời** (PRO) – lịch *Thu hồi quyền tạm thời* (`--temp-access-due`, mỗi giờ) tự thu hồi, email nhắc trước 1 ngày.
+
+### Tăng trưởng gần đây (ai vừa làm đầy ổ?)
+
+```bat
+tFolderAudit-cli.exe --recent-growth D:\ --hours 24
+tFolderAudit-cli.exe --recent-growth "\\fs01\Data" --hours 168 --alert-gb 100 --html tang-truong.html --mail alert
+```
+
+File mới / to lên trong N giờ qua theo chủ sở hữu và thư mục + file lớn nhất. Windows NTFS + quyền quản trị: nhật ký USN (vài giây); khác:
+duyệt theo ngày sửa. `--alert-gb N`: mã thoát `3` khi một người thêm ≥ N GB. PRO: `--html`, `--mail`, lịch *Tăng trưởng gần đây*.
+
+### Hồ sơ hệ thống file, chuyển máy chủ, chi phí lưu trữ
+
+```bat
+tFolderAudit-cli.exe --handover D:\Data --html ho-so.html
+tFolderAudit-cli.exe --migrate-check --src D:\Data --dst "\\fs-moi\E$\Data"
+tFolderAudit-cli.exe --migrate-verify --src D:\Data --dst "\\fs-moi\E$\Data"
+tFolderAudit-cli.exe --cost-set 250000 --copies 3 --currency ₫
+```
+
+`--handover` tạo hồ sơ hệ thống file (ổ, chia sẻ & quyền chia sẻ, hạn mức, thư mục chính, lịch, quyền tạm thời, ghi chú bàn giao).
+`--migrate-check` / `--migrate-verify` chạy bước kiểm tra trước / xác minh của trợ lý chuyển máy chủ (mã thoát `3` = có chặn / khác biệt).
+`--cost-set` lưu đơn giá / TB / tháng để tính chi phí ước tính trong báo cáo (0 = tắt).
+
 ## 6. Ma trận phân quyền (chỉ đọc)
 
 ```bat
@@ -629,6 +665,9 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `permissions` · `permission_risks` | ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị |
 | `security_scan` | dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi… |
 | `recycle_bin` · `empty_recycle_bin` | Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác) |
+| `access_check` · `grant_access` | Quyền thực tế của một tài khoản ở thư mục và chỗ đang chặn · cấp quyền đọc / sửa (công cụ ghi – 2 bước; days > 0 = tạm thời, PRO) |
+| `temp_access_list` | Danh sách quyền tạm thời (thư mục, tài khoản, hết hạn, trạng thái) |
+| `recent_growth` | File mới / to lên trong N giờ qua theo chủ sở hữu & thư mục (ai vừa làm đầy ổ) |
 | `quick_find` | Tìm nhanh theo tên trên cả ổ (NTFS: chỉ mục MFT / USN giữ trong bộ nhớ, tự cập nhật) |
 | `usb_check` · `usb_fix` | USB bị virus shortcut: tìm file bị ẩn / shortcut giả · hiện lại + cách ly (công cụ ghi – 2 bước, hoàn tác được) |
 | `perm_backup` · `perm_fix` | Sao lưu quyền thư mục (ACL) · sửa quyền (công cụ ghi – 2 bước, tự sao lưu trước, PRO) |

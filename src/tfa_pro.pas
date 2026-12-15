@@ -26,7 +26,10 @@ type
     pfCleanReport,    // báo cáo sạch (white-label): bỏ tên, logo, chân trang tFolderAudit – giữ logo & tên đơn vị (quy tắc chung tKit – tGKIT)
     pfRecycle,        // Thùng rác nâng cao: mọi người dùng, máy chủ / NAS, xoá theo tuổi, lịch, cảnh báo, MCP
     pfDiskHealth,     // sức khoẻ ổ cứng: xu hướng & dự báo, cảnh báo / email, lịch, báo cáo (đọc S.M.A.R.T. thì miễn phí)
-    pfPermFix         // sửa quyền cả cây thư mục (đặt lại, kế thừa, SID mồ côi, nhận sở hữu), lịch sao lưu quyền, MCP sửa quyền
+    pfPermFix,        // sửa quyền cả cây thư mục (đặt lại, kế thừa, SID mồ côi, nhận sở hữu), lịch sao lưu quyền, MCP sửa quyền
+    pfTempAccess,     // quyền tạm thời (tự thu hồi khi hết hạn)
+    pfGrowth,         // tăng trưởng gần đây: cảnh báo / email / lịch / báo cáo (xem thì miễn phí)
+    pfMigrate         // chuyển máy chủ file (trợ lý từng bước, biên bản)
   );
 
 { Được dùng tính năng F không (đã kích hoạt, hoặc còn dùng thử). }
@@ -102,6 +105,9 @@ begin
     pfRecycle: Result := _('Thùng rác nâng cao: mọi người dùng, máy chủ / NAS, xoá theo tuổi, lịch, cảnh báo');
     pfDiskHealth: Result := _('Theo dõi sức khoẻ ổ cứng: xu hướng, dự báo, cảnh báo, báo cáo');
     pfPermFix: Result := _('Sửa quyền cả cây thư mục, sao lưu quyền theo lịch');
+    pfTempAccess: Result := _('Quyền tạm thời – tự thu hồi khi hết hạn');
+    pfGrowth: Result := _('Cảnh báo & báo cáo tăng trưởng gần đây');
+    pfMigrate: Result := _('Trợ lý chuyển máy chủ file');
   else
     Result := '';
   end;

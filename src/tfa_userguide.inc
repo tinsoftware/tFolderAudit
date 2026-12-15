@@ -156,6 +156,42 @@ const
     'Excel (.xlsx) có màu, HTML, CSV – <i>như đang hiển thị</i> hoặc <i>đầy đủ</i>, chọn cột / tài khoản / thư mục, có xem trước. <b>Thông tin báo cáo…</b> để đặt' +
     ' tiêu đề, số hiệu, kính gửi, mức độ mật; <b>Báo cáo sạch</b> (PRO) bỏ thương hiệu tFolderAudit.</li><li>Đã quét dung lượng cùng thư mục gốc thì tiêu đề th' +
     'ư mục ghi thêm dung lượng cả nhánh.</li></ul>' + #10 +
+    '<p>Thẻ <b>Phân quyền</b> có 4 thẻ con: <b>Ma trận quyền</b> (ở trên) · <b>Kiểm tra truy cập</b> · <b>Quyền tạm thời</b> · <b>Sao lưu &amp; sửa quyền</b>.</p>' + #10 +
+    '<h3 id="access">Kiểm tra truy cập</h3>' + #10 +
+    '<figure><img src="{IMG}access.png" alt="Kiểm tra truy cập" onerror="this.parentNode.remove()"><figcaption>Kiểm tra truy cập</figcaption></figure>' + #10 +
+    '<p>&quot;Vì sao người này không vào được thư mục?&quot; – nhập <b>tài khoản</b> (người hoặc nhóm: <code class="s">CONGTY\lan.nguyen</code>, <code class="s">lan.nguyen</code>' +
+    ', tên nhóm) và <b>thư mục</b>, bấm <b>Vì sao bị từ chối?</b>. Chuột phải thư mục trong cây › <i>Kiểm tra truy cập…</i> cũng mở thẻ này.</p>' + #10 +
+    '<ul><li>tFolderAudit tính <b>quyền thực tế</b> như tab <i>Effective Access</i> của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone, Authenticated Users), q' +
+    'uyền <b>chia sẻ</b> (khi vào qua <code class="s">\\máy\chia sẻ</code> – hoặc chia sẻ cục bộ chứa thư mục) và quyền <b>NTFS</b>, lấy phần chung.</li><li>Kết luận: <i>T' +
+    'oàn quyền / Sửa / Chỉ đọc / Không vào được</i> + <b>chỗ đang chặn</b>: quyền chia sẻ thấp hơn NTFS · mục <b>Từ chối (Deny)</b> của nhóm nào (kế thừa từ th' +
+    'ư mục nào) · không có mục quyền nào · thư mục <b>chặn kế thừa</b>. Bảng dưới liệt kê từng mục quyền khớp với người đó (lớp, cho phép / từ chối, quy' +
+    'ền, tài khoản / nhóm, kế thừa từ đâu) và danh sách nhóm của người đó.</li><li>Sửa nhanh: <b>Cấp quyền Đọc… / Cấp quyền Sửa…</b> (thêm đúng một mục quy' +
+    'ền, ghi <code class="s">perm-fix-log.csv</code>) hoặc <b>Cấp tạm thời…</b> (PRO). Nên cấp cho <b>nhóm</b> phòng ban thay vì từng người.</li><li>Linux / NAS: tính theo uid + cá' +
+    'c nhóm (lệnh <code class="s">id</code>) với ACL POSIX / quyền chủ – nhóm – người khác. Miễn phí.</li></ul>' + #10 +
+    '<h3 id="tempaccess">Quyền tạm thời</h3>' + #10 +
+    '<figure><img src="{IMG}tempaccess.png" alt="Quyền tạm thời" onerror="this.parentNode.remove()"><figcaption>Quyền tạm thời</figcaption></figure>' + #10 +
+    '<p>Cấp quyền <b>có ngày hết hạn</b> (VD kiểm toán 7 ngày, người làm thay 2 tuần): thư mục, tài khoản, <b>Đọc / Sửa</b>, thời hạn (1 – 90 ngày), lý do → <b>Cấ' +
+    'p quyền tạm thời</b>.</p>' + #10 +
+    '<ul><li>Hết hạn thì tFolderAudit <b>tự thu hồi đúng mục quyền đã cấp</b> (không đụng quyền khác): lịch <i>Thu hồi quyền tạm thời</i> chạy mỗi giờ (tự tạo ' +
+    'ở Cài đặt › Lịch &amp; tác vụ); mở thẻ cũng tự thu hồi mục quá hạn. Email nhắc trước 1 ngày (nếu đã cài email).</li><li>Danh sách: thư mục, tài khoản, quy' +
+    'ền, từ – hết hạn, còn lại, trạng thái, người cấp, lý do; <b>Thu hồi ngay…</b>, <b>Gia hạn 7 ngày</b>, <i>Hiện cả mục đã thu hồi</i>. Mọi lần cấp / thu hồ' +
+    'i ghi nhật ký. PRO.</li></ul>' + #10 +
+    '<h3 id="permfix">Sao lưu &amp; sửa quyền</h3>' + #10 +
+    '<figure><img src="{IMG}permfix.png" alt="Sao lưu &amp; sửa quyền" onerror="this.parentNode.remove()"><figcaption>Sao lưu &amp; sửa quyền</figcaption></figure>' + #10 +
+    '<p>Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp &quot;Access denied&quot;.</p>' + #10 +
+    '<ul><li><b>Sao lưu quyền</b>: lưu chủ sở hữu + danh sách quyền (ACL) của cả cây thư mục (tuỳ chọn cả file, kèm SACL – cần Quyền quản trị) thành 2 tệp: <code cl' +
+    'ass="s">.tfaacl</code> (tFolderAudit đọc, so sánh, khôi phục) và <code class="s">.icacls</code> – khôi phục được bằng lệnh có sẵn của Windows trên máy không có tFolderAud' +
+    'it: <code>icacls &quot;&lt;thư mục cha của gốc&gt;&quot; /restore &quot;&lt;tệp&gt;.icacls&quot;</code>. Linux: ACL POSIX qua <code class="s">getfacl</code> (khôi phục <code class="s">setf' +
+    'acl --restore</code>). Danh sách <b>bản sao lưu gần đây</b> – bấm đúp để khôi phục. <b>Đặt lịch…</b> (PRO): lịch <i>Sao lưu quyền</i> hằng ngày, giữ nhiều bản.' +
+    '</li><li><b>Khôi phục quyền</b>: chọn bản sao lưu, <b>So sánh với hiện tại</b> (mục nào đã khác: hiện tại ↔ trong bản sao lưu) rồi <b>Khôi phục quyền…</b> – ' +
+    'chỉ ghi lại các mục khác, cha trước con. <i>Khôi phục vào</i> thư mục khác khi đã chuyển dữ liệu sang ổ / máy khác; tuỳ chọn khôi phục cả chủ sở hữu.</li>' +
+    '<li><b>Sửa quyền</b> (Windows / NTFS): <b>Bật kế thừa</b> (thư mục đang chặn kế thừa) · <b>Đặt lại quyền mọi mục con theo thư mục cha</b> (như <code class="s">icacl' +
+    's /reset /t</code> – PRO) · <b>Xoá tài khoản không xác định</b> (quyền cấp cho tài khoản đã bị xoá, hiện dạng <code class="s">S-1-5-21-…</code>) · <b>Nhận quyền sở' +
+    ' hữu</b> (chủ sở hữu → Administrators + Toàn quyền cho Administrators, như <code class="s">takeown</code> + <code class="s">icacls /grant</code>). <b>Chạy thử</b> liệt kê mục s' +
+    'ẽ thay đổi; <b>Sửa quyền…</b> luôn <b>tự sao lưu</b> quyền hiện tại trước (thư mục <code class="s">perm-backups</code> trong cấu hình) – <b>Hoàn tác lần sửa trư' +
+    'ớc</b> = khôi phục bản đó. Mỗi thay đổi ghi <code class="s">perm-fix-log.csv</code>. Không cho sửa cả cây ở thư mục hệ thống (Windows, Program Files, ProgramData) và gố' +
+    'c ổ.</li><li>Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: <b>Cả thư mục con</b>, đặt lại quyền, lịch sao lưu quyền, MCP <code class="s">perm_fix</code>.<' +
+    '/li></ul>' + #10 +
     '<h2 id="sec">Bảo mật</h2>' + #10 +
     '<figure><img src="{IMG}security.png" alt="Thẻ Bảo mật" onerror="this.parentNode.remove()"><figcaption>Thẻ Bảo mật</figcaption></figure>' + #10 +
     '<p>Kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); <b>Kiểm tra sâu</b> đọc thêm (chạy nền, có việc cần quyền quản trị). Chọn một nhóm / dòn' +
@@ -174,6 +210,13 @@ const
     'a sẻ &amp; quyền hiệu lực</b> · <b>File đang mở</b> · <b>Phiên SMB</b> · <b>Ứng dụng giữ file</b> – kéo thanh chia để đổi chiều cao.</li><li><b>Chia sẻ &amp; quyền ' +
     'hiệu lực</b>: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.</li><li><b>File đang mở</b> (chỉ liệt kê): file đang mở' +
     ' qua mạng, ai mở, chế độ; <b>Phiên SMB</b>; <b>Ứng dụng giữ file</b> trên chính máy này.</li></ul>' + #10 +
+    '<h3 id="growth">Tăng trưởng gần đây</h3>' + #10 +
+    '<figure><img src="{IMG}growth.png" alt="Tăng trưởng gần đây" onerror="this.parentNode.remove()"><figcaption>Tăng trưởng gần đây</figcaption></figure>' + #10 +
+    '<p>&quot;Ai vừa làm đầy ổ?&quot; – chọn ổ / thư mục / <code class="s">\\máy\chia sẻ</code> và khoảng thời gian (<b>1 giờ / 24 giờ / 7 ngày qua</b>) → <b>Xem</b>: file <' +
+    'b>mới hoặc to lên</b> gom theo <b>chủ sở hữu</b> (thường là người tạo) và theo <b>thư mục</b>, cùng danh sách file lớn nhất – không cần quét lại cả ổ.</p>' + #10 +
+    '<ul><li>Windows + ổ NTFS + Quyền quản trị: đọc <b>nhật ký thay đổi USN</b> – vài giây. Chia sẻ mạng, không quyền quản trị, Linux / NAS: duyệt thư mục theo ngày s' +
+    'ửa (chậm hơn). Nhật ký USN chỉ giữ thay đổi gần đây (theo dung lượng nhật ký).</li><li>Chuột phải thư mục trong cây › <i>Tăng trưởng gần đây…</i>. Bấm đ' +
+    'úp file = hiện trong Explorer.</li><li>PRO: <b>Cảnh báo theo lịch…</b> (mỗi ngày, email khi một người thêm quá N GB), <b>Xuất HTML…</b>. Xem thì miễn phí.</li></ul>' + #10 +
     '<h3 id="disk">Sức khoẻ ổ cứng</h3>' + #10 +
     '<figure><img src="{IMG}disk.png" alt="Sức khoẻ ổ cứng" onerror="this.parentNode.remove()"><figcaption>Sức khoẻ ổ cứng</figcaption></figure>' + #10 +
     '<p>Thẻ con <b>Sức khoẻ ổ cứng</b> đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – <b>chỉ đọc</b>, không chạy self-tes' +
@@ -231,22 +274,18 @@ const
     'ước đó (khớp / đã sửa / thiếu / mới).</p>' + #10 +
     '<ul><li>Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.</li><li><b>Chép phần thiếu…</b> mở <i>Sao chép &amp; di chuyển</i> với đúng các mục chỉ có ở A.</li' +
     '></ul>' + #10 +
-    '<h3 id="permfix">Sao lưu &amp; sửa quyền</h3>' + #10 +
-    '<figure><img src="{IMG}permfix.png" alt="Sao lưu &amp; sửa quyền" onerror="this.parentNode.remove()"><figcaption>Sao lưu &amp; sửa quyền</figcaption></figure>' + #10 +
-    '<p>Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp &quot;Access denied&quot;.</p>' + #10 +
-    '<ul><li><b>Sao lưu quyền</b>: lưu chủ sở hữu + danh sách quyền (ACL) của cả cây thư mục (tuỳ chọn cả file, kèm SACL – cần Quyền quản trị) thành 2 tệp: <code cl' +
-    'ass="s">.tfaacl</code> (tFolderAudit đọc, so sánh, khôi phục) và <code class="s">.icacls</code> – khôi phục được bằng lệnh có sẵn của Windows trên máy không có tFolderAud' +
-    'it: <code>icacls &quot;&lt;thư mục cha của gốc&gt;&quot; /restore &quot;&lt;tệp&gt;.icacls&quot;</code>. Linux: ACL POSIX qua <code class="s">getfacl</code> (khôi phục <code class="s">setf' +
-    'acl --restore</code>). Danh sách <b>bản sao lưu gần đây</b> – bấm đúp để khôi phục. <b>Đặt lịch…</b> (PRO): lịch <i>Sao lưu quyền</i> hằng ngày, giữ nhiều bản.' +
-    '</li><li><b>Khôi phục quyền</b>: chọn bản sao lưu, <b>So sánh với hiện tại</b> (mục nào đã khác: hiện tại ↔ trong bản sao lưu) rồi <b>Khôi phục quyền…</b> – ' +
-    'chỉ ghi lại các mục khác, cha trước con. <i>Khôi phục vào</i> thư mục khác khi đã chuyển dữ liệu sang ổ / máy khác; tuỳ chọn khôi phục cả chủ sở hữu.</li>' +
-    '<li><b>Sửa quyền</b> (Windows / NTFS): <b>Bật kế thừa</b> (thư mục đang chặn kế thừa) · <b>Đặt lại quyền mọi mục con theo thư mục cha</b> (như <code class="s">icacl' +
-    's /reset /t</code> – PRO) · <b>Xoá tài khoản không xác định</b> (quyền cấp cho tài khoản đã bị xoá, hiện dạng <code class="s">S-1-5-21-…</code>) · <b>Nhận quyền sở' +
-    ' hữu</b> (chủ sở hữu → Administrators + Toàn quyền cho Administrators, như <code class="s">takeown</code> + <code class="s">icacls /grant</code>). <b>Chạy thử</b> liệt kê mục s' +
-    'ẽ thay đổi; <b>Sửa quyền…</b> luôn <b>tự sao lưu</b> quyền hiện tại trước (thư mục <code class="s">perm-backups</code> trong cấu hình) – <b>Hoàn tác lần sửa trư' +
-    'ớc</b> = khôi phục bản đó. Mỗi thay đổi ghi <code class="s">perm-fix-log.csv</code>. Không cho sửa cả cây ở thư mục hệ thống (Windows, Program Files, ProgramData) và gố' +
-    'c ổ.</li><li>Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: <b>Cả thư mục con</b>, đặt lại quyền, lịch sao lưu quyền, MCP <code class="s">perm_fix</code>.<' +
-    '/li></ul>' + #10 +
+    '<h3 id="migrate">Chuyển máy chủ file</h3>' + #10 +
+    '<figure><img src="{IMG}migrate.png" alt="Chuyển máy chủ file" onerror="this.parentNode.remove()"><figcaption>Chuyển máy chủ file</figcaption></figure>' + #10 +
+    '<p>Chuyển dữ liệu sang máy chủ / NAS mới theo <b>7 bước</b> – chọn bước rồi bấm <b>Chạy bước đã chọn</b> (hoặc bấm đúp); trạng thái được lưu, làm tiế' +
+    'p hôm sau được:</p>' + #10 +
+    '<ol><li><b>Kiểm tra trước</b> (chỉ đọc, miễn phí): số file, dung lượng, chỗ trống ở đích, đường dẫn quá 255 ký tự, tên không hợp lệ, liên kết (junction), t' +
+    'hư mục không đọc được, chia sẻ đang trỏ vào nguồn, file đang mở qua mạng.</li><li><b>Sao lưu quyền</b> (bản <code class="s">.tfaacl</code> – khôi phục / so sánh quy' +
+    'ền ở đích).</li><li><b>Chép</b>: Windows <code>robocopy /E /COPY:DATSO /DCOPY:DAT /MT:16</code> (quyền quản trị: thêm <code class="s">/COPY:DATSOU /B</code>; giữ quyền, chủ sở h' +
+    'ữu, thời gian); Linux <code class="s">rsync -aAXH</code>. Nhật ký riêng.</li><li><b>Chép bù</b>: chạy lại ngay trước khi chuyển (ngoài giờ làm việc) – chỉ chép phần tha' +
+    'y đổi.</li><li><b>Xác minh</b>: số file, dung lượng, file thiếu / khác cỡ / thừa ở đích; quyền ở đích so với bản sao lưu.</li><li><b>Chuyển chia sẻ</b>: lệnh Power' +
+    'Shell <code class="s">New-SmbShare</code> tạo lại các chia sẻ ở đích (đã sao chép) + lưu ý tắt chia sẻ cũ, cập nhật DFS / ánh xạ ổ.</li><li><b>Biên bản</b>: HTML in đ' +
+    'ược (các bước, kết quả, khác biệt, chỗ ký xác nhận).</li></ol>' + #10 +
+    '<p>Bước 2 – 7 là PRO.</p>' + #10 +
     '<h3 id="usbfix">Khôi phục file ẩn (USB)</h3>' + #10 +
     '<figure><img src="{IMG}usbfix.png" alt="Khôi phục file ẩn (USB)" onerror="this.parentNode.remove()"><figcaption>Khôi phục file ẩn (USB)</figcaption></figure>' + #10 +
     '<p>USB / thẻ nhớ bị <b>&quot;virus shortcut&quot;</b>: thư mục, file biến mất, chỉ còn các shortcut cùng tên (bấm vào là chạy virus).</p>' + #10 +
@@ -263,7 +302,10 @@ const
     '<ul><li><b>Xem trước</b> bên phải, đổi hồ sơ / tuỳ chọn là cập nhật ngay; <i>Mở trên trình duyệt</i> = bản HTML.</li><li><b>Tách theo nhóm dữ liệu</b>: mỗi nhóm (' +
     'hoặc mỗi khối) một báo cáo riêng + báo cáo tổng hợp, hoặc một file nhiều phần.</li><li>Ô <b>Kèm phân quyền</b>, <b>Kèm dung lượng theo chủ sở hữu</b>, <b>Kèm d' +
     'anh mục SHA-256</b> (PRO) – các phần chậm, chỉ đọc khi xuất.</li><li>Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, <b>Lịch qu' +
-    'ét &amp; gửi báo cáo qua email…</b> (PRO – mở Cài đặt › Lịch &amp; tác vụ, lịch mới điền sẵn thư mục đang xem).</li></ul>' + #10 +
+    'ét &amp; gửi báo cáo qua email…</b> (PRO – mở Cài đặt › Lịch &amp; tác vụ, lịch mới điền sẵn thư mục đang xem).</li><li><b>Hồ sơ hệ thống file (bàn giao)…<' +
+    '/b> (mũi tên ▸): một trang HTML in được cho người tiếp nhận – ổ đĩa (dung lượng, BitLocker, Shadow Copy, hạn mức), chia sẻ &amp; quyền chia sẻ, hạn mức FSRM, c' +
+    'ác thư mục chính (dung lượng, chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa, cột <i>Người phụ trách</i> để điền), lịch &amp; tác vụ của tFolderAudit, quy' +
+    'ền tạm thời đang hiệu lực, chi phí ước tính và phần ghi chú bàn giao.</li></ul>' + #10 +
     '<h2 id="profiles">Hồ sơ báo cáo</h2>' + #10 +
     '<figure><img src="{IMG}profiles.png" alt="Hồ sơ báo cáo" onerror="this.parentNode.remove()"><figcaption>Hồ sơ báo cáo</figcaption></figure>' + #10 +
     '<p>Bộ thiết lập báo cáo có tên: <i>Chi tiết cho IT</i>, <i>Tóm tắt cho lãnh đạo</i>, <i>Dọn dẹp &amp; lưu trữ</i>, <i>Theo phòng ban</i> + tự tạo.</p>' + #10 +
@@ -288,6 +330,10 @@ const
     'ệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng bằng tNetKit…</i> mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; c' +
     'ập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản <code class="s">.tar.gz</cod' +
     'e> tự thay file ở nền; bản <code class="s">.deb</code> hỏi mật khẩu quản trị rồi cài bằng apt.</li></ul>' + #10 +
+    '<h3 id="cost">Chi phí lưu trữ</h3>' + #10 +
+    '<p>Nhập <b>đơn giá mỗi TB mỗi tháng</b> (₫, USD…) và <b>số bản lưu</b> (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra <b>tiền mỗi năm (ước tí' +
+    'nh)</b>: ở thanh tổng, cột <i>Chi phí/năm</i> của Nhóm dữ liệu, Trùng lặp (<i>tốn ≈ …</i>), Tăng trưởng gần đây và Hồ sơ hệ thống file – dùng để báo cáo' +
+    ' lãnh đạo. Để trống = không hiện tiền. Dòng lệnh: <code>--cost-set &lt;đơn giá&gt; [--copies N] [--currency ₫]</code>.</p>' + #10 +
     '<h3 id="mail">Email &amp; cảnh báo</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; cảnh báo" onerror="this.parentNode.remove()"><figcaption>Email &amp; cảnh báo</figcaption></figure>' + #10 +
     '<ul><li>Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc <b>Microsoft 365 – gửi qua Microsoft Graph</b> (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở ' +
@@ -466,6 +512,42 @@ const
     'LI	**Xuất…**: Excel (.xlsx) có màu, HTML, CSV – *như đang hiển thị* hoặc *đầy đủ*, chọn cột / tài khoản / thư mục, có xem trước. **Thông tin báo cáo…** để ' +
     'đặt tiêu đề, số hiệu, kính gửi, mức độ mật; **Báo cáo sạch** (PRO) bỏ thương hiệu tFolderAudit.' + #10 +
     'LI	Đã quét dung lượng cùng thư mục gốc thì tiêu đề thư mục ghi thêm dung lượng cả nhánh.' + #10 +
+    'P	Thẻ **Phân quyền** có 4 thẻ con: **Ma trận quyền** (ở trên) · **Kiểm tra truy cập** · **Quyền tạm thời** · **Sao lưu & sửa quyền**.' + #10 +
+    'H3	access	Kiểm tra truy cập' + #10 +
+    'IMG	access	Kiểm tra truy cập' + #10 +
+    'P	"Vì sao người này không vào được thư mục?" – nhập **tài khoản** (người hoặc nhóm: `CONGTY\lan.nguyen`, `lan.nguyen`, tên nhóm) và **thư mục**, bấm **Vì sao bị t' +
+    'ừ chối?**. Chuột phải thư mục trong cây › *Kiểm tra truy cập…* cũng mở thẻ này.' + #10 +
+    'LI	tFolderAudit tính **quyền thực tế** như tab *Effective Access* của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone, Authenticated Users), quyền **chia' +
+    ' sẻ** (khi vào qua `\\máy\chia sẻ` – hoặc chia sẻ cục bộ chứa thư mục) và quyền **NTFS**, lấy phần chung.' + #10 +
+    'LI	Kết luận: *Toàn quyền / Sửa / Chỉ đọc / Không vào được* + **chỗ đang chặn**: quyền chia sẻ thấp hơn NTFS · mục **Từ chối (Deny)** của nhóm nào (kế thừ' +
+    'a từ thư mục nào) · không có mục quyền nào · thư mục **chặn kế thừa**. Bảng dưới liệt kê từng mục quyền khớp với người đó (lớp, cho phép / từ chối' +
+    ', quyền, tài khoản / nhóm, kế thừa từ đâu) và danh sách nhóm của người đó.' + #10 +
+    'LI	Sửa nhanh: **Cấp quyền Đọc… / Cấp quyền Sửa…** (thêm đúng một mục quyền, ghi `perm-fix-log.csv`) hoặc **Cấp tạm thời…** (PRO). Nên cấp cho **nhóm** phòng ' +
+    'ban thay vì từng người.' + #10 +
+    'LI	Linux / NAS: tính theo uid + các nhóm (lệnh `id`) với ACL POSIX / quyền chủ – nhóm – người khác. Miễn phí.' + #10 +
+    'H3	tempaccess	Quyền tạm thời' + #10 +
+    'IMG	tempaccess	Quyền tạm thời' + #10 +
+    'P	Cấp quyền **có ngày hết hạn** (VD kiểm toán 7 ngày, người làm thay 2 tuần): thư mục, tài khoản, **Đọc / Sửa**, thời hạn (1 – 90 ngày), lý do → **Cấp quyề' +
+    'n tạm thời**.' + #10 +
+    'LI	Hết hạn thì tFolderAudit **tự thu hồi đúng mục quyền đã cấp** (không đụng quyền khác): lịch *Thu hồi quyền tạm thời* chạy mỗi giờ (tự tạo ở Cài đ' +
+    'ặt › Lịch & tác vụ); mở thẻ cũng tự thu hồi mục quá hạn. Email nhắc trước 1 ngày (nếu đã cài email).' + #10 +
+    'LI	Danh sách: thư mục, tài khoản, quyền, từ – hết hạn, còn lại, trạng thái, người cấp, lý do; **Thu hồi ngay…**, **Gia hạn 7 ngày**, *Hiện cả mục đã thu h' +
+    'ồi*. Mọi lần cấp / thu hồi ghi nhật ký. PRO.' + #10 +
+    'H3	permfix	Sao lưu & sửa quyền' + #10 +
+    'IMG	permfix	Sao lưu & sửa quyền' + #10 +
+    'P	Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp "Access denied".' + #10 +
+    'LI	**Sao lưu quyền**: lưu chủ sở hữu + danh sách quyền (ACL) của cả cây thư mục (tuỳ chọn cả file, kèm SACL – cần Quyền quản trị) thành 2 tệp: `.tfaacl` (tFold' +
+    'erAudit đọc, so sánh, khôi phục) và `.icacls` – khôi phục được bằng lệnh có sẵn của Windows trên máy không có tFolderAudit: `icacls "<thư mục cha của gốc>" /restor' +
+    'e "<tệp>.icacls"`. Linux: ACL POSIX qua `getfacl` (khôi phục `setfacl --restore`). Danh sách **bản sao lưu gần đây** – bấm đúp để khôi phục. **Đặt lịch…** (PRO): lịch' +
+    ' *Sao lưu quyền* hằng ngày, giữ nhiều bản.' + #10 +
+    'LI	**Khôi phục quyền**: chọn bản sao lưu, **So sánh với hiện tại** (mục nào đã khác: hiện tại ↔ trong bản sao lưu) rồi **Khôi phục quyền…** – chỉ ghi lại' +
+    ' các mục khác, cha trước con. *Khôi phục vào* thư mục khác khi đã chuyển dữ liệu sang ổ / máy khác; tuỳ chọn khôi phục cả chủ sở hữu.' + #10 +
+    'LI	**Sửa quyền** (Windows / NTFS): **Bật kế thừa** (thư mục đang chặn kế thừa) · **Đặt lại quyền mọi mục con theo thư mục cha** (như `icacls /reset /t` – PRO) · ' +
+    '**Xoá tài khoản không xác định** (quyền cấp cho tài khoản đã bị xoá, hiện dạng `S-1-5-21-…`) · **Nhận quyền sở hữu** (chủ sở hữu → Administrators + Toàn qu' +
+    'yền cho Administrators, như `takeown` + `icacls /grant`). **Chạy thử** liệt kê mục sẽ thay đổi; **Sửa quyền…** luôn **tự sao lưu** quyền hiện tại trước (thư mục ' +
+    '`perm-backups` trong cấu hình) – **Hoàn tác lần sửa trước** = khôi phục bản đó. Mỗi thay đổi ghi `perm-fix-log.csv`. Không cho sửa cả cây ở thư mục hệ thống (W' +
+    'indows, Program Files, ProgramData) và gốc ổ.' + #10 +
+    'LI	Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: **Cả thư mục con**, đặt lại quyền, lịch sao lưu quyền, MCP `perm_fix`.' + #10 +
     'H2	sec	Bảo mật' + #10 +
     'IMG	security	Thẻ Bảo mật' + #10 +
     'P	Kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); **Kiểm tra sâu** đọc thêm (chạy nền, có việc cần quyền quản trị). Chọn một nhóm / dòng đ' +
@@ -485,6 +567,14 @@ const
     'Ứng dụng giữ file** – kéo thanh chia để đổi chiều cao.' + #10 +
     'LI	**Chia sẻ & quyền hiệu lực**: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.' + #10 +
     'LI	**File đang mở** (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; **Phiên SMB**; **Ứng dụng giữ file** trên chính máy này.' + #10 +
+    'H3	growth	Tăng trưởng gần đây' + #10 +
+    'IMG	growth	Tăng trưởng gần đây' + #10 +
+    'P	"Ai vừa làm đầy ổ?" – chọn ổ / thư mục / `\\máy\chia sẻ` và khoảng thời gian (**1 giờ / 24 giờ / 7 ngày qua**) → **Xem**: file **mới hoặc to lên** gom theo **ch' +
+    'ủ sở hữu** (thường là người tạo) và theo **thư mục**, cùng danh sách file lớn nhất – không cần quét lại cả ổ.' + #10 +
+    'LI	Windows + ổ NTFS + Quyền quản trị: đọc **nhật ký thay đổi USN** – vài giây. Chia sẻ mạng, không quyền quản trị, Linux / NAS: duyệt thư mục theo ngày sửa (ch' +
+    'ậm hơn). Nhật ký USN chỉ giữ thay đổi gần đây (theo dung lượng nhật ký).' + #10 +
+    'LI	Chuột phải thư mục trong cây › *Tăng trưởng gần đây…*. Bấm đúp file = hiện trong Explorer.' + #10 +
+    'LI	PRO: **Cảnh báo theo lịch…** (mỗi ngày, email khi một người thêm quá N GB), **Xuất HTML…**. Xem thì miễn phí.' + #10 +
     'H3	disk	Sức khoẻ ổ cứng' + #10 +
     'IMG	disk	Sức khoẻ ổ cứng' + #10 +
     'P	Thẻ con **Sức khoẻ ổ cứng** đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – **chỉ đọc**, không chạy self-test, khô' +
@@ -542,21 +632,20 @@ const
     'đó (khớp / đã sửa / thiếu / mới).' + #10 +
     'LI	Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.' + #10 +
     'LI	**Chép phần thiếu…** mở *Sao chép & di chuyển* với đúng các mục chỉ có ở A.' + #10 +
-    'H3	permfix	Sao lưu & sửa quyền' + #10 +
-    'IMG	permfix	Sao lưu & sửa quyền' + #10 +
-    'P	Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp "Access denied".' + #10 +
-    'LI	**Sao lưu quyền**: lưu chủ sở hữu + danh sách quyền (ACL) của cả cây thư mục (tuỳ chọn cả file, kèm SACL – cần Quyền quản trị) thành 2 tệp: `.tfaacl` (tFold' +
-    'erAudit đọc, so sánh, khôi phục) và `.icacls` – khôi phục được bằng lệnh có sẵn của Windows trên máy không có tFolderAudit: `icacls "<thư mục cha của gốc>" /restor' +
-    'e "<tệp>.icacls"`. Linux: ACL POSIX qua `getfacl` (khôi phục `setfacl --restore`). Danh sách **bản sao lưu gần đây** – bấm đúp để khôi phục. **Đặt lịch…** (PRO): lịch' +
-    ' *Sao lưu quyền* hằng ngày, giữ nhiều bản.' + #10 +
-    'LI	**Khôi phục quyền**: chọn bản sao lưu, **So sánh với hiện tại** (mục nào đã khác: hiện tại ↔ trong bản sao lưu) rồi **Khôi phục quyền…** – chỉ ghi lại' +
-    ' các mục khác, cha trước con. *Khôi phục vào* thư mục khác khi đã chuyển dữ liệu sang ổ / máy khác; tuỳ chọn khôi phục cả chủ sở hữu.' + #10 +
-    'LI	**Sửa quyền** (Windows / NTFS): **Bật kế thừa** (thư mục đang chặn kế thừa) · **Đặt lại quyền mọi mục con theo thư mục cha** (như `icacls /reset /t` – PRO) · ' +
-    '**Xoá tài khoản không xác định** (quyền cấp cho tài khoản đã bị xoá, hiện dạng `S-1-5-21-…`) · **Nhận quyền sở hữu** (chủ sở hữu → Administrators + Toàn qu' +
-    'yền cho Administrators, như `takeown` + `icacls /grant`). **Chạy thử** liệt kê mục sẽ thay đổi; **Sửa quyền…** luôn **tự sao lưu** quyền hiện tại trước (thư mục ' +
-    '`perm-backups` trong cấu hình) – **Hoàn tác lần sửa trước** = khôi phục bản đó. Mỗi thay đổi ghi `perm-fix-log.csv`. Không cho sửa cả cây ở thư mục hệ thống (W' +
-    'indows, Program Files, ProgramData) và gốc ổ.' + #10 +
-    'LI	Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: **Cả thư mục con**, đặt lại quyền, lịch sao lưu quyền, MCP `perm_fix`.' + #10 +
+    'H3	migrate	Chuyển máy chủ file' + #10 +
+    'IMG	migrate	Chuyển máy chủ file' + #10 +
+    'P	Chuyển dữ liệu sang máy chủ / NAS mới theo **7 bước** – chọn bước rồi bấm **Chạy bước đã chọn** (hoặc bấm đúp); trạng thái được lưu, làm tiếp hôm ' +
+    'sau được:' + #10 +
+    'OL	1.	**Kiểm tra trước** (chỉ đọc, miễn phí): số file, dung lượng, chỗ trống ở đích, đường dẫn quá 255 ký tự, tên không hợp lệ, liên kết (junction), thư m' +
+    'ục không đọc được, chia sẻ đang trỏ vào nguồn, file đang mở qua mạng.' + #10 +
+    'OL	2.	**Sao lưu quyền** (bản `.tfaacl` – khôi phục / so sánh quyền ở đích).' + #10 +
+    'OL	3.	**Chép**: Windows `robocopy /E /COPY:DATSO /DCOPY:DAT /MT:16` (quyền quản trị: thêm `/COPY:DATSOU /B`; giữ quyền, chủ sở hữu, thời gian); Linux `rsync -aAXH`. Nhật ký riê' +
+    'ng.' + #10 +
+    'OL	4.	**Chép bù**: chạy lại ngay trước khi chuyển (ngoài giờ làm việc) – chỉ chép phần thay đổi.' + #10 +
+    'OL	5.	**Xác minh**: số file, dung lượng, file thiếu / khác cỡ / thừa ở đích; quyền ở đích so với bản sao lưu.' + #10 +
+    'OL	6.	**Chuyển chia sẻ**: lệnh PowerShell `New-SmbShare` tạo lại các chia sẻ ở đích (đã sao chép) + lưu ý tắt chia sẻ cũ, cập nhật DFS / ánh xạ ổ.' + #10 +
+    'OL	7.	**Biên bản**: HTML in được (các bước, kết quả, khác biệt, chỗ ký xác nhận).' + #10 +
+    'P	Bước 2 – 7 là PRO.' + #10 +
     'H3	usbfix	Khôi phục file ẩn (USB)' + #10 +
     'IMG	usbfix	Khôi phục file ẩn (USB)' + #10 +
     'P	USB / thẻ nhớ bị **"virus shortcut"**: thư mục, file biến mất, chỉ còn các shortcut cùng tên (bấm vào là chạy virus).' + #10 +
@@ -574,6 +663,9 @@ const
     'LI	Ô **Kèm phân quyền**, **Kèm dung lượng theo chủ sở hữu**, **Kèm danh mục SHA-256** (PRO) – các phần chậm, chỉ đọc khi xuất.' + #10 +
     'LI	Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, **Lịch quét & gửi báo cáo qua email…** (PRO – mở Cài đặt › Lịch & tác v' +
     'ụ, lịch mới điền sẵn thư mục đang xem).' + #10 +
+    'LI	**Hồ sơ hệ thống file (bàn giao)…** (mũi tên ▸): một trang HTML in được cho người tiếp nhận – ổ đĩa (dung lượng, BitLocker, Shadow Copy, hạn mức), chia sẻ ' +
+    '& quyền chia sẻ, hạn mức FSRM, các thư mục chính (dung lượng, chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa, cột *Người phụ trách* để điền), lịch & t' +
+    'ác vụ của tFolderAudit, quyền tạm thời đang hiệu lực, chi phí ước tính và phần ghi chú bàn giao.' + #10 +
     'H2	profiles	Hồ sơ báo cáo' + #10 +
     'IMG	profiles	Hồ sơ báo cáo' + #10 +
     'P	Bộ thiết lập báo cáo có tên: *Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo.' + #10 +
@@ -599,6 +691,10 @@ const
     'u**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.' + #10 +
     'LI	**Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản `.tar.gz' +
     '` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt.' + #10 +
+    'H3	cost	Chi phí lưu trữ' + #10 +
+    'P	Nhập **đơn giá mỗi TB mỗi tháng** (₫, USD…) và **số bản lưu** (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra **tiền mỗi năm (ước tính)**: ' +
+    'ở thanh tổng, cột *Chi phí/năm* của Nhóm dữ liệu, Trùng lặp (*tốn ≈ …*), Tăng trưởng gần đây và Hồ sơ hệ thống file – dùng để báo cáo lãnh đạo. Đ' +
+    'ể trống = không hiện tiền. Dòng lệnh: `--cost-set <đơn giá> [--copies N] [--currency ₫]`.' + #10 +
     'H3	mail	Email & cảnh báo' + #10 +
     'IMG	mail	Email & cảnh báo' + #10 +
     'LI	Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở trang đ' +
@@ -801,6 +897,37 @@ const
     'rofiles</b> (<i>Profile</i> box, ⋯ button) remember depth, per-branch depth, names, scope, colours and view settings.</li><li><b>Export…</b>: colour Excel (.xlsx), HTML, CSV – <i>as shown</i> or' +
     ' <i>full</i>, choose columns / accounts / folders, with preview. <b>Report details…</b> sets title, document number, recipient, classification; <b>Unbranded report</b> (PRO) removes tFolderAudit bra' +
     'nding.</li><li>If the same root has been scanned for size, folder headers also show the size of each branch.</li></ul>' + #10 +
+    '<p>The <b>Permissions</b> tab has 4 sub-tabs: <b>Permission matrix</b> (above) · <b>Access check</b> · <b>Temporary access</b> · <b>Back up &amp; repair permissions</b>.</p>' + #10 +
+    '<h3 id="access">Access check</h3>' + #10 +
+    '<figure><img src="{IMG}access.png" alt="Access check" onerror="this.parentNode.remove()"><figcaption>Access check</figcaption></figure>' + #10 +
+    '<p>&quot;Why can&#x27;t this person open the folder?&quot; – enter the <b>account</b> (user or group: <code class="s">COMPANY\lan.nguyen</code>, <code class="s">lan.nguyen</code>, a group name) and ' +
+    'the <b>folder</b>, click <b>Why is access denied?</b>. Right-click a folder in the tree › <i>Access check…</i> opens this tab too.</p>' + #10 +
+    '<ul><li>tFolderAudit computes <b>effective access</b> like Windows&#x27; <i>Effective Access</i> tab: all of the user&#x27;s groups (including nested AD groups, Everyone, Authenticated Users), <b>shar' +
+    'e</b> permissions (when accessed through <code class="s">\\server\share</code> – or a local share containing the folder) and <b>NTFS</b> permissions, taking the overlap.</li><li>Verdict: <i>Full con' +
+    'trol / Modify / Read only / No access</i> + <b>what blocks it</b>: share permissions lower than NTFS · a <b>Deny</b> entry of which group (inherited from which folder) · no permission entry at all ' +
+    '· the folder <b>blocks inheritance</b>. The table lists every entry that applies to the user (layer, allow / deny, rights, account / group, inherited from) and the user&#x27;s groups.</li><li>Quick f' +
+    'ix: <b>Grant Read… / Grant Modify…</b> (adds exactly one entry, logged in <code class="s">perm-fix-log.csv</code>) or <b>Grant temporarily…</b> (PRO). Prefer granting a department <b>group</b> i' +
+    'nstead of individuals.</li><li>Linux / NAS: uses the uid + groups (<code class="s">id</code> command) against POSIX ACLs / owner – group – others. Free.</li></ul>' + #10 +
+    '<h3 id="tempaccess">Temporary access</h3>' + #10 +
+    '<figure><img src="{IMG}tempaccess.png" alt="Temporary access" onerror="this.parentNode.remove()"><figcaption>Temporary access</figcaption></figure>' + #10 +
+    '<p>Grant access <b>with an expiry date</b> (e.g. a 7-day audit, a 2-week stand-in): folder, account, <b>Read / Modify</b>, duration (1 – 90 days), reason → <b>Grant temporary access</b>.</p>' + #10 +
+    '<ul><li>When it expires tFolderAudit <b>revokes exactly the entry it added</b> (other permissions untouched): the <i>Revoke temporary access</i> schedule runs every hour (created automatically in Sett' +
+    'ings › Schedules &amp; tasks); opening the tab also revokes overdue entries. Email reminder 1 day before (if email is set up).</li><li>List: folder, account, access, from – expires, time left, sta' +
+    'te, granted by, reason; <b>Revoke now…</b>, <b>Extend 7 days</b>, <i>Show revoked entries too</i>. Every grant / revoke is logged. PRO.</li></ul>' + #10 +
+    '<h3 id="permfix">Back up &amp; repair permissions</h3>' + #10 +
+    '<figure><img src="{IMG}permfix.png" alt="Back up &amp; repair permissions" onerror="this.parentNode.remove()"><figcaption>Back up &amp; repair permissions</figcaption></figure>' + #10 +
+    '<p>Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on &quot;Access denied&quot;.</p>' + #10 +
+    '<ul><li><b>Permission backup</b>: saves owner + permission list (ACL) of the whole folder tree (optionally files too, plus SACL – needs admin rights) into 2 files: <code class="s">.tfaacl</code> (tF' +
+    'olderAudit reads, compares, restores it) and <code class="s">.icacls</code> – restorable with the built-in Windows command on a machine without tFolderAudit: <code>icacls &quot;&lt;parent of the roo' +
+    't&gt;&quot; /restore &quot;&lt;file&gt;.icacls&quot;</code>. Linux: POSIX ACLs via <code class="s">getfacl</code> (restore with <code class="s">setfacl --restore</code>). The <b>recent backups</b> lis' +
+    't – double-click to restore. <b>Schedule…</b> (PRO): a daily <i>Permission backup</i> job that keeps several copies.</li><li><b>Restore permissions</b>: choose a backup, <b>Compare with current</b' +
+    '> (which items differ: current ↔ in the backup), then <b>Restore permissions…</b> – only differing items are written, parents before children. <i>Restore into</i> another folder after moving the' +
+    ' data to another drive / machine; optionally restore the owner too.</li><li><b>Repair permissions</b> (Windows / NTFS): <b>Enable inheritance</b> (folder blocking inheritance) · <b>Reset permissions ' +
+    'of all children to the parent</b> (like <code class="s">icacls /reset /t</code> – PRO) · <b>Remove unknown accounts</b> (permissions of deleted accounts, shown as <code class="s">S-1-5-21-…</code' +
+    '>) · <b>Take ownership</b> (owner → Administrators + Full control for Administrators, like <code class="s">takeown</code> + <code class="s">icacls /grant</code>). <b>Dry run</b> lists what would ch' +
+    'ange; <b>Repair permissions…</b> always <b>backs up</b> the current permissions first (<code class="s">perm-backups</code> in the config folder) – <b>Undo last repair</b> restores that backup. Eve' +
+    'ry change is logged to <code class="s">perm-fix-log.csv</code>. Whole-tree changes are refused on system folders (Windows, Program Files, ProgramData) and drive roots.</li><li>Free: backup, restore, r' +
+    'epairing a single folder. PRO: <b>Include subfolders</b>, reset, scheduled permission backups, MCP <code class="s">perm_fix</code>.</li></ul>' + #10 +
     '<h2 id="sec">Security</h2>' + #10 +
     '<figure><img src="{IMG}security.png" alt="Security tab" onerror="this.parentNode.remove()"><figcaption>Security tab</figcaption></figure>' + #10 +
     '<p>A quick check runs from the scan result (no extra disk reads); <b>Deep check</b> reads more (in the background, some items need administrator rights). Select a group / row for its meaning and recom' +
@@ -816,6 +943,13 @@ const
     ' and FSRM <b>quotas</b>.</li><li>Top: <b>Needs attention</b> (severity, area, finding, recommendation). Below, tabs: <b>Volumes</b> · <b>Shares &amp; effective access</b> · <b>Open files</b> · <b>S' +
     'MB sessions</b> · <b>Apps holding files</b> – drag the splitter to resize.</li><li><b>Shares &amp; effective access</b>: SMB shares; network access = the stricter of share and NTFS permissions at t' +
     'he share root.</li><li><b>Open files</b> (listing only): files open over the network, who opened them, mode; <b>SMB sessions</b>; <b>Apps holding files</b> on this computer.</li></ul>' + #10 +
+    '<h3 id="growth">Recent growth</h3>' + #10 +
+    '<figure><img src="{IMG}growth.png" alt="Recent growth" onerror="this.parentNode.remove()"><figcaption>Recent growth</figcaption></figure>' + #10 +
+    '<p>&quot;Who just filled the drive?&quot; – choose a drive / folder / <code class="s">\\server\share</code> and a period (<b>last hour / 24 hours / 7 days</b>) → <b>Show</b>: <b>new or grown</b> f' +
+    'iles grouped by <b>owner</b> (usually the creator) and by <b>folder</b>, plus the largest files – no full rescan.</p>' + #10 +
+    '<ul><li>Windows + NTFS drive + administrator: reads the <b>USN change journal</b> – seconds. Network shares, no admin rights, Linux / NAS: walks folders by modified time (slower). The USN journal on' +
+    'ly keeps recent changes (limited by its size).</li><li>Right-click a folder in the tree › <i>Recent growth…</i>. Double-click a file = show in Explorer.</li><li>PRO: <b>Scheduled alert…</b> (dai' +
+    'ly, email when one person adds more than N GB), <b>Export HTML…</b>. Viewing is free.</li></ul>' + #10 +
     '<h3 id="disk">Disk health</h3>' + #10 +
     '<figure><img src="{IMG}disk.png" alt="Disk health" onerror="this.parentNode.remove()"><figcaption>Disk health</figcaption></figure>' + #10 +
     '<p>The <b>Disk health</b> sub-tab reads S.M.A.R.T. of every physical disk (HDD, SATA SSD, NVMe, USB disks if the enclosure supports it) – <b>read-only</b>, no self-test, nothing is written to the di' +
@@ -870,20 +1004,16 @@ const
     '<p>Compares <b>A ↔ B</b> (read-only) by name + size + modified date; by byte content or NTFS permissions (PRO); or verifies against a previously exported <b>SHA-256 manifest</b> (match / modified / ' +
     'missing / new).</p>' + #10 +
     '<ul><li>Filter by status, sort by column, export HTML / CSV.</li><li><b>Copy missing…</b> opens <i>Copy &amp; move</i> with exactly the items found only in A.</li></ul>' + #10 +
-    '<h3 id="permfix">Back up &amp; repair permissions</h3>' + #10 +
-    '<figure><img src="{IMG}permfix.png" alt="Back up &amp; repair permissions" onerror="this.parentNode.remove()"><figcaption>Back up &amp; repair permissions</figcaption></figure>' + #10 +
-    '<p>Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on &quot;Access denied&quot;.</p>' + #10 +
-    '<ul><li><b>Permission backup</b>: saves owner + permission list (ACL) of the whole folder tree (optionally files too, plus SACL – needs admin rights) into 2 files: <code class="s">.tfaacl</code> (tF' +
-    'olderAudit reads, compares, restores it) and <code class="s">.icacls</code> – restorable with the built-in Windows command on a machine without tFolderAudit: <code>icacls &quot;&lt;parent of the roo' +
-    't&gt;&quot; /restore &quot;&lt;file&gt;.icacls&quot;</code>. Linux: POSIX ACLs via <code class="s">getfacl</code> (restore with <code class="s">setfacl --restore</code>). The <b>recent backups</b> lis' +
-    't – double-click to restore. <b>Schedule…</b> (PRO): a daily <i>Permission backup</i> job that keeps several copies.</li><li><b>Restore permissions</b>: choose a backup, <b>Compare with current</b' +
-    '> (which items differ: current ↔ in the backup), then <b>Restore permissions…</b> – only differing items are written, parents before children. <i>Restore into</i> another folder after moving the' +
-    ' data to another drive / machine; optionally restore the owner too.</li><li><b>Repair permissions</b> (Windows / NTFS): <b>Enable inheritance</b> (folder blocking inheritance) · <b>Reset permissions ' +
-    'of all children to the parent</b> (like <code class="s">icacls /reset /t</code> – PRO) · <b>Remove unknown accounts</b> (permissions of deleted accounts, shown as <code class="s">S-1-5-21-…</code' +
-    '>) · <b>Take ownership</b> (owner → Administrators + Full control for Administrators, like <code class="s">takeown</code> + <code class="s">icacls /grant</code>). <b>Dry run</b> lists what would ch' +
-    'ange; <b>Repair permissions…</b> always <b>backs up</b> the current permissions first (<code class="s">perm-backups</code> in the config folder) – <b>Undo last repair</b> restores that backup. Eve' +
-    'ry change is logged to <code class="s">perm-fix-log.csv</code>. Whole-tree changes are refused on system folders (Windows, Program Files, ProgramData) and drive roots.</li><li>Free: backup, restore, r' +
-    'epairing a single folder. PRO: <b>Include subfolders</b>, reset, scheduled permission backups, MCP <code class="s">perm_fix</code>.</li></ul>' + #10 +
+    '<h3 id="migrate">File server migration</h3>' + #10 +
+    '<figure><img src="{IMG}migrate.png" alt="File server migration" onerror="this.parentNode.remove()"><figcaption>File server migration</figcaption></figure>' + #10 +
+    '<p>Move data to a new server / NAS in <b>7 steps</b> – select a step and click <b>Run selected step</b> (or double-click); progress is saved, so you can continue the next day:</p>' + #10 +
+    '<ol><li><b>Pre-check</b> (read-only, free): file count, size, free space on the target, paths over 255 characters, invalid names, links (junctions), unreadable folders, shares pointing into the source' +
+    ', files open over the network.</li><li><b>Back up permissions</b> (a <code class="s">.tfaacl</code> backup – to restore / compare permissions on the target).</li><li><b>Copy</b>: Windows <code>roboc' +
+    'opy /E /COPY:DATSO /DCOPY:DAT /MT:16</code> (as administrator also <code class="s">/COPY:DATSOU /B</code>; keeps permissions, owner, timestamps); Linux <code class="s">rsync -aAXH</code>. Own log.</li' +
+    '><li><b>Delta sync</b>: run again right before cutover (outside working hours) – copies changes only.</li><li><b>Verify</b>: file count, size, files missing / different size / extra on the target; t' +
+    'arget permissions vs. the backup.</li><li><b>Cutover shares</b>: PowerShell <code class="s">New-SmbShare</code> commands to recreate the shares on the target (copied) + notes on turning off old shares' +
+    ', updating DFS / drive mappings.</li><li><b>Record</b>: printable HTML (steps, results, differences, signature boxes).</li></ol>' + #10 +
+    '<p>Steps 2 – 7 are PRO.</p>' + #10 +
     '<h3 id="usbfix">Recover hidden files (USB)</h3>' + #10 +
     '<figure><img src="{IMG}usbfix.png" alt="Recover hidden files (USB)" onerror="this.parentNode.remove()"><figcaption>Recover hidden files (USB)</figcaption></figure>' + #10 +
     '<p>USB stick / memory card hit by the <b>&quot;shortcut virus&quot;</b>: folders and files vanish, only shortcuts with the same names remain (clicking them runs the virus).</p>' + #10 +
@@ -899,7 +1029,9 @@ const
     '<ul><li>Live <b>preview</b> on the right, updated as you change profile / options; <i>Open in browser</i> = the HTML version.</li><li><b>Split by data group</b>: one report per group (or per group of ' +
     'groups) plus a summary, or a single file with several parts.</li><li><b>Include permissions</b>, <b>Include size by owner</b>, <b>Include SHA-256 manifest</b> (PRO) – slow parts, read only when expo' +
     'rting.</li><li>The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, <b>Scan schedule &amp; email reports…</b> (PRO – opens Settings › Schedules &amp; tasks wit' +
-    'h a new schedule for the folder being viewed).</li></ul>' + #10 +
+    'h a new schedule for the folder being viewed).</li><li><b>File server documentation (handover)…</b> (arrow ▸): one printable HTML page for whoever takes over – drives (size, BitLocker, Shadow Co' +
+    'py, quotas), shares &amp; share permissions, FSRM quotas, main folders (size, owner, explicit permissions, blocked inheritance, a <i>Responsible person</i> column to fill in), tFolderAudit schedules &' +
+    'amp; tasks, active temporary access, estimated cost and handover notes.</li></ul>' + #10 +
     '<h2 id="profiles">Report profile</h2>' + #10 +
     '<figure><img src="{IMG}profiles.png" alt="Report profiles" onerror="this.parentNode.remove()"><figcaption>Report profiles</figcaption></figure>' + #10 +
     '<p>Named report settings: <i>Detailed for IT</i>, <i>Executive summary</i>, <i>Cleanup &amp; archiving</i>, <i>By department</i> + your own.</p>' + #10 +
@@ -923,6 +1055,10 @@ const
     'to pick shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates w' +
     'ork on Windows and Linux: the <code class="s">.tar.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition asks for the administrator password and installs with' +
     ' apt.</li></ul>' + #10 +
+    '<h3 id="cost">Storage cost</h3>' + #10 +
+    '<p>Enter the <b>price per TB per month</b> (₫, USD…) and <b>copies kept</b> (1 primary + number of backups) → tFolderAudit turns storage into <b>money per year (estimate)</b>: in the summary bar' +
+    ', the <i>Cost/year</i> column of Data groups, Duplicates (<i>costs ≈ …</i>), Recent growth and the File server documentation – for management reports. Empty = no money shown. CLI: <code>--cost-s' +
+    'et &lt;price&gt; [--copies N] [--currency ₫]</code>.</p>' + #10 +
     '<h3 id="mail">Email &amp; alerts</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; alerts" onerror="this.parentNode.remove()"><figcaption>Email &amp; alerts</figcaption></figure>' + #10 +
     '<ul><li>Mail server: pick a preset (Gmail, Microsoft 365, …) or <b>Microsoft 365 – send via Microsoft Graph</b> (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, e' +
@@ -1088,6 +1224,37 @@ const
     'LI	**Export…**: colour Excel (.xlsx), HTML, CSV – *as shown* or *full*, choose columns / accounts / folders, with preview. **Report details…** sets title, document number, recipient, classificat' +
     'ion; **Unbranded report** (PRO) removes tFolderAudit branding.' + #10 +
     'LI	If the same root has been scanned for size, folder headers also show the size of each branch.' + #10 +
+    'P	The **Permissions** tab has 4 sub-tabs: **Permission matrix** (above) · **Access check** · **Temporary access** · **Back up & repair permissions**.' + #10 +
+    'H3	access	Access check' + #10 +
+    'IMG	access	Access check' + #10 +
+    'P	"Why can''t this person open the folder?" – enter the **account** (user or group: `COMPANY\lan.nguyen`, `lan.nguyen`, a group name) and the **folder**, click **Why is access denied?**. Right-click ' +
+    'a folder in the tree › *Access check…* opens this tab too.' + #10 +
+    'LI	tFolderAudit computes **effective access** like Windows'' *Effective Access* tab: all of the user''s groups (including nested AD groups, Everyone, Authenticated Users), **share** permissions (when ac' +
+    'cessed through `\\server\share` – or a local share containing the folder) and **NTFS** permissions, taking the overlap.' + #10 +
+    'LI	Verdict: *Full control / Modify / Read only / No access* + **what blocks it**: share permissions lower than NTFS · a **Deny** entry of which group (inherited from which folder) · no permission en' +
+    'try at all · the folder **blocks inheritance**. The table lists every entry that applies to the user (layer, allow / deny, rights, account / group, inherited from) and the user''s groups.' + #10 +
+    'LI	Quick fix: **Grant Read… / Grant Modify…** (adds exactly one entry, logged in `perm-fix-log.csv`) or **Grant temporarily…** (PRO). Prefer granting a department **group** instead of individual' +
+    's.' + #10 +
+    'LI	Linux / NAS: uses the uid + groups (`id` command) against POSIX ACLs / owner – group – others. Free.' + #10 +
+    'H3	tempaccess	Temporary access' + #10 +
+    'IMG	tempaccess	Temporary access' + #10 +
+    'P	Grant access **with an expiry date** (e.g. a 7-day audit, a 2-week stand-in): folder, account, **Read / Modify**, duration (1 – 90 days), reason → **Grant temporary access**.' + #10 +
+    'LI	When it expires tFolderAudit **revokes exactly the entry it added** (other permissions untouched): the *Revoke temporary access* schedule runs every hour (created automatically in Settings › Sche' +
+    'dules & tasks); opening the tab also revokes overdue entries. Email reminder 1 day before (if email is set up).' + #10 +
+    'LI	List: folder, account, access, from – expires, time left, state, granted by, reason; **Revoke now…**, **Extend 7 days**, *Show revoked entries too*. Every grant / revoke is logged. PRO.' + #10 +
+    'H3	permfix	Back up & repair permissions' + #10 +
+    'IMG	permfix	Back up & repair permissions' + #10 +
+    'P	Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on "Access denied".' + #10 +
+    'LI	**Permission backup**: saves owner + permission list (ACL) of the whole folder tree (optionally files too, plus SACL – needs admin rights) into 2 files: `.tfaacl` (tFolderAudit reads, compares, r' +
+    'estores it) and `.icacls` – restorable with the built-in Windows command on a machine without tFolderAudit: `icacls "<parent of the root>" /restore "<file>.icacls"`. Linux: POSIX ACLs via `getfacl` ' +
+    '(restore with `setfacl --restore`). The **recent backups** list – double-click to restore. **Schedule…** (PRO): a daily *Permission backup* job that keeps several copies.' + #10 +
+    'LI	**Restore permissions**: choose a backup, **Compare with current** (which items differ: current ↔ in the backup), then **Restore permissions…** – only differing items are written, parents bef' +
+    'ore children. *Restore into* another folder after moving the data to another drive / machine; optionally restore the owner too.' + #10 +
+    'LI	**Repair permissions** (Windows / NTFS): **Enable inheritance** (folder blocking inheritance) · **Reset permissions of all children to the parent** (like `icacls /reset /t` – PRO) · **Remove un' +
+    'known accounts** (permissions of deleted accounts, shown as `S-1-5-21-…`) · **Take ownership** (owner → Administrators + Full control for Administrators, like `takeown` + `icacls /grant`). **Dry ' +
+    'run** lists what would change; **Repair permissions…** always **backs up** the current permissions first (`perm-backups` in the config folder) – **Undo last repair** restores that backup. Every ch' +
+    'ange is logged to `perm-fix-log.csv`. Whole-tree changes are refused on system folders (Windows, Program Files, ProgramData) and drive roots.' + #10 +
+    'LI	Free: backup, restore, repairing a single folder. PRO: **Include subfolders**, reset, scheduled permission backups, MCP `perm_fix`.' + #10 +
     'H2	sec	Security' + #10 +
     'IMG	security	Security tab' + #10 +
     'P	A quick check runs from the scan result (no extra disk reads); **Deep check** reads more (in the background, some items need administrator rights). Select a group / row for its meaning and recommend' +
@@ -1106,6 +1273,14 @@ const
     'g the splitter to resize.' + #10 +
     'LI	**Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.' + #10 +
     'LI	**Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.' + #10 +
+    'H3	growth	Recent growth' + #10 +
+    'IMG	growth	Recent growth' + #10 +
+    'P	"Who just filled the drive?" – choose a drive / folder / `\\server\share` and a period (**last hour / 24 hours / 7 days**) → **Show**: **new or grown** files grouped by **owner** (usually the cr' +
+    'eator) and by **folder**, plus the largest files – no full rescan.' + #10 +
+    'LI	Windows + NTFS drive + administrator: reads the **USN change journal** – seconds. Network shares, no admin rights, Linux / NAS: walks folders by modified time (slower). The USN journal only keeps' +
+    ' recent changes (limited by its size).' + #10 +
+    'LI	Right-click a folder in the tree › *Recent growth…*. Double-click a file = show in Explorer.' + #10 +
+    'LI	PRO: **Scheduled alert…** (daily, email when one person adds more than N GB), **Export HTML…**. Viewing is free.' + #10 +
     'H3	disk	Disk health' + #10 +
     'IMG	disk	Disk health' + #10 +
     'P	The **Disk health** sub-tab reads S.M.A.R.T. of every physical disk (HDD, SATA SSD, NVMe, USB disks if the enclosure supports it) – **read-only**, no self-test, nothing is written to the disk. Win' +
@@ -1161,19 +1336,18 @@ const
     ' / new).' + #10 +
     'LI	Filter by status, sort by column, export HTML / CSV.' + #10 +
     'LI	**Copy missing…** opens *Copy & move* with exactly the items found only in A.' + #10 +
-    'H3	permfix	Back up & repair permissions' + #10 +
-    'IMG	permfix	Back up & repair permissions' + #10 +
-    'P	Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on "Access denied".' + #10 +
-    'LI	**Permission backup**: saves owner + permission list (ACL) of the whole folder tree (optionally files too, plus SACL – needs admin rights) into 2 files: `.tfaacl` (tFolderAudit reads, compares, r' +
-    'estores it) and `.icacls` – restorable with the built-in Windows command on a machine without tFolderAudit: `icacls "<parent of the root>" /restore "<file>.icacls"`. Linux: POSIX ACLs via `getfacl` ' +
-    '(restore with `setfacl --restore`). The **recent backups** list – double-click to restore. **Schedule…** (PRO): a daily *Permission backup* job that keeps several copies.' + #10 +
-    'LI	**Restore permissions**: choose a backup, **Compare with current** (which items differ: current ↔ in the backup), then **Restore permissions…** – only differing items are written, parents bef' +
-    'ore children. *Restore into* another folder after moving the data to another drive / machine; optionally restore the owner too.' + #10 +
-    'LI	**Repair permissions** (Windows / NTFS): **Enable inheritance** (folder blocking inheritance) · **Reset permissions of all children to the parent** (like `icacls /reset /t` – PRO) · **Remove un' +
-    'known accounts** (permissions of deleted accounts, shown as `S-1-5-21-…`) · **Take ownership** (owner → Administrators + Full control for Administrators, like `takeown` + `icacls /grant`). **Dry ' +
-    'run** lists what would change; **Repair permissions…** always **backs up** the current permissions first (`perm-backups` in the config folder) – **Undo last repair** restores that backup. Every ch' +
-    'ange is logged to `perm-fix-log.csv`. Whole-tree changes are refused on system folders (Windows, Program Files, ProgramData) and drive roots.' + #10 +
-    'LI	Free: backup, restore, repairing a single folder. PRO: **Include subfolders**, reset, scheduled permission backups, MCP `perm_fix`.' + #10 +
+    'H3	migrate	File server migration' + #10 +
+    'IMG	migrate	File server migration' + #10 +
+    'P	Move data to a new server / NAS in **7 steps** – select a step and click **Run selected step** (or double-click); progress is saved, so you can continue the next day:' + #10 +
+    'OL	1.	**Pre-check** (read-only, free): file count, size, free space on the target, paths over 255 characters, invalid names, links (junctions), unreadable folders, shares pointing into the source, fil' +
+    'es open over the network.' + #10 +
+    'OL	2.	**Back up permissions** (a `.tfaacl` backup – to restore / compare permissions on the target).' + #10 +
+    'OL	3.	**Copy**: Windows `robocopy /E /COPY:DATSO /DCOPY:DAT /MT:16` (as administrator also `/COPY:DATSOU /B`; keeps permissions, owner, timestamps); Linux `rsync -aAXH`. Own log.' + #10 +
+    'OL	4.	**Delta sync**: run again right before cutover (outside working hours) – copies changes only.' + #10 +
+    'OL	5.	**Verify**: file count, size, files missing / different size / extra on the target; target permissions vs. the backup.' + #10 +
+    'OL	6.	**Cutover shares**: PowerShell `New-SmbShare` commands to recreate the shares on the target (copied) + notes on turning off old shares, updating DFS / drive mappings.' + #10 +
+    'OL	7.	**Record**: printable HTML (steps, results, differences, signature boxes).' + #10 +
+    'P	Steps 2 – 7 are PRO.' + #10 +
     'H3	usbfix	Recover hidden files (USB)' + #10 +
     'IMG	usbfix	Recover hidden files (USB)' + #10 +
     'P	USB stick / memory card hit by the **"shortcut virus"**: folders and files vanish, only shortcuts with the same names remain (clicking them runs the virus).' + #10 +
@@ -1190,6 +1364,9 @@ const
     'LI	**Include permissions**, **Include size by owner**, **Include SHA-256 manifest** (PRO) – slow parts, read only when exporting.' + #10 +
     'LI	The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO – opens Settings › Schedules & tasks with a new schedule for th' +
     'e folder being viewed).' + #10 +
+    'LI	**File server documentation (handover)…** (arrow ▸): one printable HTML page for whoever takes over – drives (size, BitLocker, Shadow Copy, quotas), shares & share permissions, FSRM quotas, m' +
+    'ain folders (size, owner, explicit permissions, blocked inheritance, a *Responsible person* column to fill in), tFolderAudit schedules & tasks, active temporary access, estimated cost and handover not' +
+    'es.' + #10 +
     'H2	profiles	Report profile' + #10 +
     'IMG	profiles	Report profiles' + #10 +
     'P	Named report settings: *Detailed for IT*, *Executive summary*, *Cleanup & archiving*, *By department* + your own.' + #10 +
@@ -1214,6 +1391,10 @@ const
     'ens tNetKit to pick shares and send them back to tFolderAudit for scanning.' + #10 +
     'LI	**License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on Windows and Linux: the `.tar.gz` edition replaces its files in the ba' +
     'ckground; the `.deb` edition asks for the administrator password and installs with apt.' + #10 +
+    'H3	cost	Storage cost' + #10 +
+    'P	Enter the **price per TB per month** (₫, USD…) and **copies kept** (1 primary + number of backups) → tFolderAudit turns storage into **money per year (estimate)**: in the summary bar, the *Cos' +
+    't/year* column of Data groups, Duplicates (*costs ≈ …*), Recent growth and the File server documentation – for management reports. Empty = no money shown. CLI: `--cost-set <price> [--copies N] [' +
+    '--currency ₫]`.' + #10 +
     'H3	mail	Email & alerts' + #10 +
     'IMG	mail	Email & alerts' + #10 +
     'LI	Mail server: pick a preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, enter the' +

@@ -12,7 +12,7 @@ uses
 
 const
   // khả năng tFA nhận khi được app khác gọi (ghi danh + --capabilities) – thêm tham số mới thì thêm ở đây & skill tkit-link
-  TFA_CAPS = 'page,source-file,source-set,import-sources,list-sources,mcp,capabilities';
+  TFA_CAPS = 'page,access-check,recent-growth,source-file,source-set,import-sources,list-sources,mcp,capabilities';
 
 { gọi sớm lúc khởi động (giao diện & dòng lệnh) }
 procedure KitLinkInit;

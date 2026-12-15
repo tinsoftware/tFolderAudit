@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_handover, tfa_migrate, tfa_cost, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -89,7 +89,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or ArgValue('--access-check', v) or ArgValue('--grant', v) or HasFlag('--temp-access-list') or ArgValue('--temp-access-revoke', v) or HasFlag('--temp-access-due') or ArgValue('--recent-growth', v) or ArgValue('--handover', v) or HasFlag('--migrate-check') or HasFlag('--migrate-verify') or HasFlag('--cost-set') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -612,6 +612,19 @@ begin
   Say(_('  --empty-recycle-bin [--drive D:] [--yes]   làm trống – XOÁ VĨNH VIỄN; thiếu --yes chỉ chạy thử'));
   Say(_('    PRO: --all-users (mọi người dùng, cần quyền quản trị) · --others (liệt kê mục của người khác) ·'));
   Say(_('         --path "\\fs01\Data;/volume1/share" (máy chủ / NAS) · --older-than <ngày> · --alerts [--max-gb 50] [--max-pct 10] · --mail'));
+  Say('');
+  Say(_('Kiểm tra truy cập & quyền tạm thời:'));
+  Say(_('  --access-check <thư mục> --user <tài khoản> [--json]   quyền thực tế (chia sẻ + NTFS + nhóm + Từ chối), chỗ đang chặn (mã thoát 3 = không vào được)'));
+  Say(_('  --grant <thư mục> --user <tài khoản> --level read|modify [--days N --reason "…"] [--yes]   cấp quyền; có --days = quyền tạm thời, tự thu hồi (PRO)'));
+  Say(_('  --temp-access-list [--all] [--json] · --temp-access-revoke <mã> · --temp-access-due (thu hồi mục hết hạn – lịch mỗi giờ gọi)'));
+  Say('');
+  Say(_('Tăng trưởng gần đây (ai vừa làm đầy ổ):'));
+  Say(_('  --recent-growth <ổ|thư mục> [--hours 24] [--alert-gb 50] [--json] [--html <file>] [--mail always|alert]   mã thoát 3 = có người vượt ngưỡng'));
+  Say('');
+  Say(_('Hồ sơ, chuyển máy chủ, chi phí:'));
+  Say(_('  --handover <thư mục gốc> --html <file>   hồ sơ hệ thống file (bàn giao): ổ, chia sẻ, hạn mức, thư mục chính, lịch, quyền tạm thời'));
+  Say(_('  --migrate-check --src <nguồn> --dst <đích> · --migrate-verify --src … --dst …   kiểm tra trước / xác minh khi chuyển máy chủ file'));
+  Say(_('  --cost-set <đơn giá / TB / tháng> [--copies 2] [--currency ₫]   chi phí lưu trữ ước tính hiện trong báo cáo (0 = tắt)'));
   Say('');
   Say(_('Tìm nhanh theo tên trên cả ổ (Windows NTFS + quyền quản trị: đọc MFT – vài giây; khác: duyệt thư mục):'));
   Say(_('  --quick-find "<câu tìm>" [--drive C:] [--limit 100] [--json]   VD: "hop dong ext:pdf", "*.bak size:>1gb", "path:KeToan folder:"'));
@@ -1385,6 +1398,246 @@ begin
     if A[i] = V then
       Exit(i);
   Result := -1;
+end;
+
+{ Kiểm tra truy cập, quyền tạm thời, tăng trưởng gần đây, hồ sơ, chuyển máy chủ, chi phí }
+function RunAccessCli: Integer;
+var
+  v, u, f, err, ace, reason: string;
+  r: TAccessResult;
+  lvl: TGrantLevel;
+  g: TTempGrant;
+  a, soon: TTempGrantArray;
+  days, n: Integer;
+  log: TStringList;
+  gr: TGrowthResult;
+  over: TGrowthGroupArray;
+  og: TGrowthGroup;
+  hours: Integer;
+  agb: Double;
+  mode: TMailMode;
+  mc: TMailCfg;
+  m: TMigState;
+  i: Integer;
+  c: TCostCfg;
+begin
+  Result := 0;
+  if ArgValue('--access-check', v) then
+  begin
+    if not ArgValue('--user', u) then
+    begin
+      Say(_('Cần --user <tài khoản>'));
+      Exit(2);
+    end;
+    r := AccessCheck(u, v);
+    if HasFlag('--json') then
+      Say(AccessJson(r))
+    else
+      Say(TrimRight(AccessText(r)));
+    if not r.Ok then
+      Exit(1);
+    if r.Level = lvNone then
+      Result := 3;
+    Exit;
+  end;
+  if ArgValue('--grant', v) then
+  begin
+    if not ArgValue('--user', u) or not ArgValue('--level', f) or not GrantLevelFromText(f, lvl) then
+    begin
+      Say(_('Cần --user <tài khoản> --level read|modify'));
+      Exit(2);
+    end;
+    days := 0;
+    if ArgValue('--days', f) then
+      days := StrToIntDef(f, 0);
+    reason := '';
+    ArgValue('--reason', reason);
+    if (days > 0) and not ProAllowed(pfTempAccess) then
+    begin
+      Say(ProLockedMsg(pfTempAccess));
+      Exit(2);
+    end;
+    if not HasFlag('--yes') then
+    begin
+      Say(Format(_('Chạy thử: sẽ cấp quyền %s cho %s ở %s%s. Thêm --yes để thực hiện.'), [GrantLevelName(lvl), u, v,
+        IfThen(days > 0, ' ' + Format(_('trong %d ngày (tự thu hồi)'), [days]), '')]));
+      Exit;
+    end;
+    if days > 0 then
+    begin
+      if not TempGrant(ExcludeTrailingPathDelimiter(v), u, lvl, Now + days, reason, g, err) then
+      begin
+        Say(err);
+        Exit(1);
+      end;
+      Say(Format(_('Đã cấp quyền %s cho %s đến %s (mã %s).'), [GrantLevelName(lvl), u, FmtDate(g.Expires), g.Id]));
+      if err <> '' then
+        Say(err);
+    end
+    else if PermGrant(ExcludeTrailingPathDelimiter(v), u, lvl, ace, err) then
+      Say(Format(_('Đã cấp quyền %s cho %s ở %s.'), [GrantLevelName(lvl), u, v]))
+    else
+    begin
+      Say(err);
+      Exit(1);
+    end;
+    Exit;
+  end;
+  if HasFlag('--temp-access-list') then
+  begin
+    a := TempLoad;
+    if HasFlag('--json') then
+      Say(TempJson(a))
+    else
+      Say(TrimRight(TempText(a, HasFlag('--all'))));
+    Exit;
+  end;
+  if ArgValue('--temp-access-revoke', v) then
+  begin
+    if TempRevoke(v, err) then
+      Say(_('Đã thu hồi.') + IfThen(err <> '', ' ' + err, ''))
+    else
+    begin
+      Say(err);
+      Exit(1);
+    end;
+    Exit;
+  end;
+  if HasFlag('--temp-access-due') then
+  begin
+    log := TStringList.Create;
+    try
+      n := TempRevokeDue(log, soon);
+      for i := 0 to log.Count - 1 do
+        Say(log[i]);
+      Say(Format(_('Đã thu hồi %d quyền tạm thời hết hạn.'), [n]));
+      if (Length(soon) > 0) or (n > 0) then
+      begin
+        mc := LoadMailCfg;
+        if ProAllowed(pfEmail) and (MailCfgProblem(mc) = '') then
+        begin
+          f := log.Text;
+          for g in soon do
+            f := f + Format(_('Sắp hết hạn: quyền %s của %s ở %s – hết hạn %s'), [GrantLevelName(g.Level), g.Account, g.Path,
+              FmtDate(g.Expires)]) + LineEnding;
+          SendMail(mc, AppName + ': ' + _('Quyền tạm thời'), f, '', [], err);
+        end;
+      end;
+    finally
+      log.Free;
+    end;
+    Exit;
+  end;
+  if ArgValue('--recent-growth', v) then
+  begin
+    hours := 24;
+    if ArgValue('--hours', f) then
+      hours := Max(1, StrToIntDef(f, 24));
+    agb := 0;
+    if ArgValue('--alert-gb', f) then
+      agb := StrToFloatDef(StringReplace(f, ',', '.', []), 0, DefaultFormatSettings);
+    gr := GrowthScan(v, hours);
+    if gr.Err <> '' then
+    begin
+      Say(gr.Err);
+      Exit(1);
+    end;
+    if HasFlag('--json') then
+      Say(GrowthJson(gr))
+    else
+      Say(TrimRight(GrowthText(gr)));
+    if ArgValue('--html', f) then
+    begin
+      if not ProAllowed(pfGrowth) then
+        Say(ProLockedMsg(pfGrowth))
+      else
+        GrowthHtml(gr, f, agb);
+    end;
+    over := GrowthOver(gr, agb);
+    for og in over do
+      Say('! ' + Format(_('%s đã thêm %s (ngưỡng %s GB)'), [og.Name, FmtSize(og.Bytes), FloatToStr(agb)]));
+    if Length(over) > 0 then
+      Result := 3;
+    if HasFlag('--mail') then
+    begin
+      f := '';
+      ArgValue('--mail', f);
+      if not MailModeFromText(f, mode) then
+        mode := mmAlert;
+      if ((mode = mmAlways) or (Length(over) > 0)) and ProAllowed(pfGrowth) and ProAllowed(pfEmail) then
+      begin
+        mc := LoadMailCfg;
+        ArgSet('--mail-to', mc.ToList);
+        if MailCfgProblem(mc) = '' then
+        begin
+          if SendMail(mc, AppName + ': ' + _('Tăng trưởng gần đây') + ' ' + gr.Root, GrowthText(gr), '', [], err) then
+            Say(_('Đã gửi email tới ') + mc.ToList)
+          else
+            Say(_('Không gửi được email: ') + err);
+        end;
+      end;
+    end;
+    Exit;
+  end;
+  if ArgValue('--handover', v) then
+  begin
+    if not ArgValue('--html', f) then
+      f := 'ho-so-he-thong-file.html';
+    if HandoverHtml(ExcludeTrailingPathDelimiter(v), nil, f, err) then
+      Say(_('Đã tạo ') + ExpandFileName(f))
+    else
+    begin
+      Say(err);
+      Exit(1);
+    end;
+    Exit;
+  end;
+  if HasFlag('--migrate-check') or HasFlag('--migrate-verify') then
+  begin
+    m := Default(TMigState);
+    if not ArgValue('--src', m.Src) or not ArgValue('--dst', m.Dst) then
+    begin
+      Say(_('Cần --src <nguồn> --dst <đích>'));
+      Exit(2);
+    end;
+    if HasFlag('--migrate-check') then
+    begin
+      if not MigPrecheck(m, nil) then
+        Result := 3;
+      for i := 0 to High(m.Checks) do
+        Say(IfThen(m.Checks[i].Level = 2, '[X] ', IfThen(m.Checks[i].Level = 1, '[!] ', '[ok] ')) + m.Checks[i].Text);
+    end
+    else
+    begin
+      if not MigVerify(m, nil) then
+        Result := 3;
+      Say(m.Result[msVerify]);
+      if m.Diffs <> nil then
+      begin
+        for i := 0 to Min(m.Diffs.Count - 1, 100) do
+          Say('  ' + m.Diffs[i]);
+        m.Diffs.Free;
+      end;
+    end;
+    Exit;
+  end;
+  if HasFlag('--cost-set') then
+  begin
+    c := LoadCostCfg;
+    ArgValue('--cost-set', f);
+    c.PerTB := StrToFloatDef(StringReplace(StringReplace(f, '.', '', [rfReplaceAll]), ',', '.', []), 0, DefaultFormatSettings);
+    if ArgValue('--copies', f) then
+      c.Copies := Max(1, StrToFloatDef(StringReplace(f, ',', '.', []), 2, DefaultFormatSettings));
+    if ArgValue('--currency', f) and (f <> '') then
+      c.Currency := f;
+    SaveCostCfg(c);
+    if c.PerTB > 0 then
+      Say(Format(_('Đã lưu. 1 TB ≈ %s/năm.'), [MoneyText(CostYear(Int64(1) shl 40), c.Currency)]))
+    else
+      Say(_('Đã tắt hiện chi phí.'));
+    Exit;
+  end;
+  Result := 2;
 end;
 
 { Tìm nhanh: --quick-find "<câu tìm>" [--drive C:|/path] [--limit N] [--json]. Mã thoát: 0 có kết quả · 1 không có }
@@ -2938,6 +3191,10 @@ begin
       Exit(RunRecycleCli);
     if HasFlag('--disk-health') and not HasFlag('--help') then
       Exit(RunDiskHealthCli);
+    if (HasFlag('--access-check') or HasFlag('--grant') or HasFlag('--temp-access-list') or HasFlag('--temp-access-revoke') or
+      HasFlag('--temp-access-due') or HasFlag('--recent-growth') or HasFlag('--handover') or HasFlag('--migrate-check') or
+      HasFlag('--migrate-verify') or HasFlag('--cost-set')) and not HasFlag('--help') then
+      Exit(RunAccessCli);
     if HasFlag('--quick-find') and not HasFlag('--help') then
       Exit(RunQuickFindCli);
     if (HasFlag('--usb-check') or HasFlag('--usb-fix') or HasFlag('--usb-undo')) and not HasFlag('--help') then

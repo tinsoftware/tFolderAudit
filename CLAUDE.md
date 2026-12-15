@@ -139,6 +139,25 @@
   thông tin ổ hiện "Thùng rác X" (`RecycleSizeOfVolume`); cây thư mục hiện "Thùng rác (…)" (`IsRecycleDirName`). Dòng lệnh `--recycle-bin`,
   `--empty-recycle-bin` (thiếu `--yes` = chạy thử), lịch `jkRecycle` ('recycle', Profile = "<ngày>[ all]"), cảnh báo `akRecycle`, MCP
   `recycle_bin` + `empty_recycle_bin` (ghi, 2 bước). PRO `pfRecycle`: mọi người dùng, máy chủ / NAS, theo tuổi, lịch, cảnh báo.
+- **Phân quyền** có 4 thẻ con (`NavPerm`): Ma trận quyền `TsPermMx` (PermPanel) · Kiểm tra truy cập `TsAccess` · Quyền tạm thời `TsTemp` ·
+  Sao lưu & sửa quyền `TsPermFix` (chuyển từ Công cụ). **Kiểm tra truy cập** – lõi `tfa_access` (không LCL): `AccountToSid`
+  (LookupAccountName, cả máy chủ trong UNC) → Authz (`AuthzInitializeContextFromSid` – nhóm lồng nhau; `AuthzAccessCheck` MAXIMUM_ALLOWED
+  trên SD NTFS và SD chia sẻ `NetShareGetInfo` 502 / chia sẻ cục bộ chứa thư mục); không Authz → tự tính `EvalAcl` (Deny trước Allow);
+  Linux `id -u/-G` + `EvalPosix`. Kết quả: mức (`TAccessLevel`), `BlockedBy` share / deny / ntfs, `Causes` (mục khớp, kế thừa từ – `OriginOf`),
+  lời khuyên. Sửa nhanh `PermGrant` / `PermRevoke` (`tfa_permfix`: thêm đúng một ACE `(A;OICI;mask;;;SID)`, so SDDL trước / sau lấy chuỗi
+  ACE đã thêm; Linux `setfacl -R -m u:x:rX,d:…`). **Quyền tạm thời** – `tfa_tempaccess`: `temp-access.json`, `TempGrant` (tạo lịch
+  `jkTempAccess` 'tempaccess' mỗi giờ → `--temp-access-due`), `TempRevokeDue` (thu hồi + nhắc trước 1 ngày), PRO `pfTempAccess`.
+- **Tăng trưởng gần đây** – `tfa_growth` (không LCL): Windows NTFS + quản trị: `FSCTL_READ_USN_JOURNAL` từ FirstUsn, lọc TimeStamp ≥ mốc &
+  lý do tạo / ghi → `OpenFileById` + `GetFinalPathNameByHandleW`; khác: duyệt theo mtime; gom theo chủ sở hữu (`ReadOwner`) & thư mục 2 cấp.
+  Thẻ `TsGrowth` (Ổ đĩa & chia sẻ), demo `GrowthDemo`, lịch `jkGrowth` ('growth', Profile "<giờ> <GB>"), PRO `pfGrowth` (lịch, email, HTML).
+- **Chi phí lưu trữ (ước tính)** – `tfa_cost`: `cost.ini` (đơn giá / TB / tháng, số bản, tiền tệ), `CostText`; hiện ở thanh tổng, cột
+  Nhóm dữ liệu (cột 9), Trùng lặp, Tăng trưởng, Hồ sơ; Cài đặt › Chi phí lưu trữ (`PgSetCost`), `--cost-set`.
+- **Hồ sơ hệ thống file** – `tfa_handover.HandoverHtml` (ổ / BitLocker / VSS / hạn mức từ `CheckVolumes`, chia sẻ, FSRM, thư mục cấp 1,
+  lịch, quyền tạm thời, ghi chú bàn giao) – Xuất báo cáo ▸ (tag 11) và `--handover`.
+- **Chuyển máy chủ file** – `tfa_migrate` (7 bước, trạng thái `migration.ini`, robocopy `/E /COPY:DATSOU /DCOPY:DAT /MT:16 /XJ /B` – mã < 8
+  là thành công; Linux rsync -aAXH) + thẻ `TsMigrate` (Công cụ; nhật ký `TSafeLines` có khoá), PRO `pfMigrate` từ bước 2; `--migrate-check`,
+  `--migrate-verify`. tKit Link: `--page access|growth|tempaccess|migrate` mở thẳng thẻ không quét (`--user` cho access), caps
+  `access-check`, `recent-growth`.
 - **Liên kết tCleanKit** (`tck`, kho phát hành `tinsoftware/tCleanKit-releases`): `CleanKitPageFor` / `OpenCleanKit` (`tfa_kitlink`) – Thùng rác › Dọn rác khác…
   (`--page clean`), menu chuột phải thư mục rác / cache trong cây (`cmCleanKit`: `clean` / `ai` / `apps`); ô giới thiệu `SISTER_APPS`
   (logo `assets/brand/apps/tcleankit.svg`). tFA chỉ chỉ chỗ, không tự xoá thay tCleanKit.

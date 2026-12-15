@@ -181,6 +181,60 @@ An **account × folder** matrix of NTFS permissions (read-only). Choose a depth 
   **Report details…** sets title, document number, recipient, classification; **Unbranded report** (PRO) removes tFolderAudit branding.
 - If the same root has been scanned for size, folder headers also show the size of each branch.
 
+The **Permissions** tab has 4 sub-tabs: **Permission matrix** (above) · **Access check** · **Temporary access** · **Back up & repair permissions**.
+
+### Access check {#access}
+
+![Access check](access)
+
+"Why can't this person open the folder?" – enter the **account** (user or group: `COMPANY\lan.nguyen`, `lan.nguyen`, a group name) and
+the **folder**, click **Why is access denied?**. Right-click a folder in the tree › *Access check…* opens this tab too.
+
+- tFolderAudit computes **effective access** like Windows' *Effective Access* tab: all of the user's groups (including nested AD groups,
+  Everyone, Authenticated Users), **share** permissions (when accessed through `\\server\share` – or a local share containing the folder)
+  and **NTFS** permissions, taking the overlap.
+- Verdict: *Full control / Modify / Read only / No access* + **what blocks it**: share permissions lower than NTFS · a **Deny** entry of
+  which group (inherited from which folder) · no permission entry at all · the folder **blocks inheritance**. The table lists every entry
+  that applies to the user (layer, allow / deny, rights, account / group, inherited from) and the user's groups.
+- Quick fix: **Grant Read… / Grant Modify…** (adds exactly one entry, logged in `perm-fix-log.csv`) or **Grant temporarily…** (PRO).
+  Prefer granting a department **group** instead of individuals.
+- Linux / NAS: uses the uid + groups (`id` command) against POSIX ACLs / owner – group – others. Free.
+
+### Temporary access {#tempaccess}
+
+![Temporary access](tempaccess)
+
+Grant access **with an expiry date** (e.g. a 7-day audit, a 2-week stand-in): folder, account, **Read / Modify**, duration (1 – 90 days),
+reason → **Grant temporary access**.
+
+- When it expires tFolderAudit **revokes exactly the entry it added** (other permissions untouched): the *Revoke temporary access* schedule
+  runs every hour (created automatically in Settings › Schedules & tasks); opening the tab also revokes overdue entries. Email reminder
+  1 day before (if email is set up).
+- List: folder, account, access, from – expires, time left, state, granted by, reason; **Revoke now…**, **Extend 7 days**,
+  *Show revoked entries too*. Every grant / revoke is logged. PRO.
+
+### Back up & repair permissions {#permfix}
+
+![Back up & repair permissions](permfix)
+
+Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on "Access denied".
+
+- **Permission backup**: saves owner + permission list (ACL) of the whole folder tree (optionally files too, plus SACL – needs admin
+  rights) into 2 files: `.tfaacl` (tFolderAudit reads, compares, restores it) and `.icacls` – restorable with the built-in Windows command
+  on a machine without tFolderAudit: `icacls "<parent of the root>" /restore "<file>.icacls"`. Linux: POSIX ACLs via `getfacl`
+  (restore with `setfacl --restore`). The **recent backups** list – double-click to restore. **Schedule…** (PRO): a daily *Permission
+  backup* job that keeps several copies.
+- **Restore permissions**: choose a backup, **Compare with current** (which items differ: current ↔ in the backup), then **Restore
+  permissions…** – only differing items are written, parents before children. *Restore into* another folder after moving the data to
+  another drive / machine; optionally restore the owner too.
+- **Repair permissions** (Windows / NTFS): **Enable inheritance** (folder blocking inheritance) · **Reset permissions of all children to
+  the parent** (like `icacls /reset /t` – PRO) · **Remove unknown accounts** (permissions of deleted accounts, shown as `S-1-5-21-…`) ·
+  **Take ownership** (owner → Administrators + Full control for Administrators, like `takeown` + `icacls /grant`). **Dry run** lists what
+  would change; **Repair permissions…** always **backs up** the current permissions first (`perm-backups` in the config folder) – **Undo
+  last repair** restores that backup. Every change is logged to `perm-fix-log.csv`. Whole-tree changes are refused on system folders
+  (Windows, Program Files, ProgramData) and drive roots.
+- Free: backup, restore, repairing a single folder. PRO: **Include subfolders**, reset, scheduled permission backups, MCP `perm_fix`.
+
 ## Security {#sec}
 
 ![Security tab](security)
@@ -208,6 +262,18 @@ Information about the drive / server holding the selected folder (for `\\server\
   **Open files** · **SMB sessions** · **Apps holding files** – drag the splitter to resize.
 - **Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.
 - **Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.
+
+### Recent growth {#growth}
+
+![Recent growth](growth)
+
+"Who just filled the drive?" – choose a drive / folder / `\\server\share` and a period (**last hour / 24 hours / 7 days**) → **Show**:
+**new or grown** files grouped by **owner** (usually the creator) and by **folder**, plus the largest files – no full rescan.
+
+- Windows + NTFS drive + administrator: reads the **USN change journal** – seconds. Network shares, no admin rights, Linux / NAS: walks
+  folders by modified time (slower). The USN journal only keeps recent changes (limited by its size).
+- Right-click a folder in the tree › *Recent growth…*. Double-click a file = show in Explorer.
+- PRO: **Scheduled alert…** (daily, email when one person adds more than N GB), **Export HTML…**. Viewing is free.
 
 ### Disk health {#disk}
 
@@ -298,27 +364,24 @@ or verifies against a previously exported **SHA-256 manifest** (match / modified
 - Filter by status, sort by column, export HTML / CSV.
 - **Copy missing…** opens *Copy & move* with exactly the items found only in A.
 
-### Back up & repair permissions {#permfix}
+### File server migration {#migrate}
 
-![Back up & repair permissions](permfix)
+![File server migration](migrate)
 
-Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on "Access denied".
+Move data to a new server / NAS in **7 steps** – select a step and click **Run selected step** (or double-click); progress is saved, so
+you can continue the next day:
 
-- **Permission backup**: saves owner + permission list (ACL) of the whole folder tree (optionally files too, plus SACL – needs admin
-  rights) into 2 files: `.tfaacl` (tFolderAudit reads, compares, restores it) and `.icacls` – restorable with the built-in Windows command
-  on a machine without tFolderAudit: `icacls "<parent of the root>" /restore "<file>.icacls"`. Linux: POSIX ACLs via `getfacl`
-  (restore with `setfacl --restore`). The **recent backups** list – double-click to restore. **Schedule…** (PRO): a daily *Permission
-  backup* job that keeps several copies.
-- **Restore permissions**: choose a backup, **Compare with current** (which items differ: current ↔ in the backup), then **Restore
-  permissions…** – only differing items are written, parents before children. *Restore into* another folder after moving the data to
-  another drive / machine; optionally restore the owner too.
-- **Repair permissions** (Windows / NTFS): **Enable inheritance** (folder blocking inheritance) · **Reset permissions of all children to
-  the parent** (like `icacls /reset /t` – PRO) · **Remove unknown accounts** (permissions of deleted accounts, shown as `S-1-5-21-…`) ·
-  **Take ownership** (owner → Administrators + Full control for Administrators, like `takeown` + `icacls /grant`). **Dry run** lists what
-  would change; **Repair permissions…** always **backs up** the current permissions first (`perm-backups` in the config folder) – **Undo
-  last repair** restores that backup. Every change is logged to `perm-fix-log.csv`. Whole-tree changes are refused on system folders
-  (Windows, Program Files, ProgramData) and drive roots.
-- Free: backup, restore, repairing a single folder. PRO: **Include subfolders**, reset, scheduled permission backups, MCP `perm_fix`.
+1. **Pre-check** (read-only, free): file count, size, free space on the target, paths over 255 characters, invalid names, links
+   (junctions), unreadable folders, shares pointing into the source, files open over the network.
+2. **Back up permissions** (a `.tfaacl` backup – to restore / compare permissions on the target).
+3. **Copy**: Windows `robocopy /E /COPY:DATSO /DCOPY:DAT /MT:16` (as administrator also `/COPY:DATSOU /B`; keeps permissions, owner, timestamps); Linux `rsync -aAXH`. Own log.
+4. **Delta sync**: run again right before cutover (outside working hours) – copies changes only.
+5. **Verify**: file count, size, files missing / different size / extra on the target; target permissions vs. the backup.
+6. **Cutover shares**: PowerShell `New-SmbShare` commands to recreate the shares on the target (copied) + notes on turning off old shares,
+   updating DFS / drive mappings.
+7. **Record**: printable HTML (steps, results, differences, signature boxes).
+
+Steps 2 – 7 are PRO.
 
 ### Recover hidden files (USB) {#usbfix}
 
@@ -346,6 +409,9 @@ The **Export report** button (Ctrl+E) – a full report following the selected *
 - **Include permissions**, **Include size by owner**, **Include SHA-256 manifest** (PRO) – slow parts, read only when exporting.
 - The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO – opens
   Settings › Schedules & tasks with a new schedule for the folder being viewed).
+- **File server documentation (handover)…** (arrow ▸): one printable HTML page for whoever takes over – drives (size, BitLocker, Shadow
+  Copy, quotas), shares & share permissions, FSRM quotas, main folders (size, owner, explicit permissions, blocked inheritance, a
+  *Responsible person* column to fill in), tFolderAudit schedules & tasks, active temporary access, estimated cost and handover notes.
 
 ## Report profile {#profiles}
 
@@ -382,6 +448,12 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
 - **License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on
   Windows and Linux: the `.tar.gz` edition replaces its files in the background; the `.deb` edition asks for the administrator password
   and installs with apt.
+
+### Storage cost {#cost}
+
+Enter the **price per TB per month** (₫, USD…) and **copies kept** (1 primary + number of backups) → tFolderAudit turns storage into
+**money per year (estimate)**: in the summary bar, the *Cost/year* column of Data groups, Duplicates (*costs ≈ …*), Recent growth and the
+File server documentation – for management reports. Empty = no money shown. CLI: `--cost-set <price> [--copies N] [--currency ₫]`.
 
 ### Email & alerts {#mail}
 

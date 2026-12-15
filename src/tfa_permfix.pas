@@ -45,6 +45,13 @@ function PermRestore(const F, TargetRoot: string; Owner: Boolean; out Done: Inte
 { sửa quyền: Plan = chỉ liệt kê; Tree = cả cây con; trả danh sách thay đổi; BackupFile = bản tự sao lưu trước khi sửa }
 function PermFix(const Root: string; Op: TPermFixOp; Tree, Plan: Boolean; out Changes: TPermChangeArray;
   out BackupFile, Err: string): Boolean;
+{ cấp quyền cho người / nhóm ở thư mục (áp dụng xuống thư mục con & file). Ace = mục quyền đã thêm – giữ lại để thu hồi đúng mục đó }
+type
+  TGrantLevel = (glRead, glModify, glFull);
+function PermGrant(const Path, Account: string; Level: TGrantLevel; out Ace, Err: string): Boolean;
+function PermRevoke(const Path, Ace: string; out Err: string): Boolean;
+function GrantLevelName(L: TGrantLevel): string;
+function GrantLevelFromText(const S: string; out L: TGrantLevel): Boolean;
 function PermFixOpName(Op: TPermFixOp): string;
 function PermFixOpFromText(const S: string; out Op: TPermFixOp): Boolean;
 { thư mục hệ thống / gốc ổ – không cho sửa cả cây }
@@ -60,7 +67,7 @@ implementation
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
-  StrUtils, Process, tfa_i18n, tfa_fmt, tfa_profiles, tfa_sys, tfa_acl;
+  StrUtils, Process, tfa_i18n, tfa_fmt, tfa_profiles, tfa_sys, tfa_acl, tfa_access;
 
 function PermBackupDir: string;
 begin
@@ -693,6 +700,164 @@ begin
   finally
     want.Free;
   end;
+  {$ENDIF}
+end;
+
+function GrantLevelName(L: TGrantLevel): string;
+begin
+  case L of
+    glRead: Result := _('Đọc');
+    glModify: Result := _('Sửa');
+  else
+    Result := _('Toàn quyền');
+  end;
+end;
+
+function GrantLevelFromText(const S: string; out L: TGrantLevel): Boolean;
+begin
+  Result := True;
+  case LowerCase(Trim(S)) of
+    'read', 'r', 'doc', 'đọc': L := glRead;   {noi18n}
+    'modify', 'm', 'change', 'sua', 'sửa': L := glModify;   {noi18n}
+    'full', 'f', 'fullcontrol': L := glFull;
+  else
+    Result := False;
+  end;
+end;
+
+function PermGrant(const Path, Account: string; Level: TGrantLevel; out Ace, Err: string): Boolean;
+{$IFDEF WINDOWS}
+const
+  MASKS: array[TGrantLevel] of string = ('0x1200a9', '0x1301bf', 'FA');
+var
+  sid, before, after, e, a, srv, rest: string;
+  old: TStringArray;
+  i: Integer;
+{$ELSE}
+const
+  PERMS: array[TGrantLevel] of string = ('rX', 'rwX', 'rwX');
+var
+  who, outs: string;
+  code: Integer;
+{$ENDIF}
+begin
+  Result := False;
+  Ace := '';
+  Err := '';
+  {$IFDEF WINDOWS}
+  srv := '';
+  if Copy(Path, 1, 2) = '\\' then
+  begin
+    rest := Copy(Path, 3, MaxInt);
+    if Pos('\', rest) > 0 then
+      srv := Copy(rest, 1, Pos('\', rest) - 1);
+  end;
+  if not AccountToSid(Account, srv, sid) then
+  begin
+    Err := Format(_('Không tìm thấy tài khoản "%s"'), [Account]);
+    Exit;
+  end;
+  if not GetSddl(Path, DACL_SECURITY_INFORMATION, before, e) then
+  begin
+    Err := e;
+    Exit;
+  end;
+  old := AceList(SddlRemoveInherited(SddlPart(before, 'D')));
+  if not SetSddl(Path, SddlRemoveInherited(SddlPart(before, 'D')) + '(A;OICI;' + MASKS[Level] + ';;;' + sid + ')', False, e) then
+  begin
+    Err := e;
+    Exit;
+  end;
+  GetSddl(Path, DACL_SECURITY_INFORMATION, after, e);
+  for a in AceList(SddlRemoveInherited(SddlPart(after, 'D'))) do
+  begin
+    Ace := a;
+    for i := 0 to High(old) do
+      if SameText(old[i], a) then
+      begin
+        Ace := '';
+        Break;
+      end;
+    if Ace <> '' then
+      Break;
+  end;
+  LogFix('grant', Path, SddlPart(before, 'D'), Account + ' ' + GrantLevelName(Level) + ' ' + Ace);
+  Result := True;
+  {$ELSE}
+  who := Account;
+  if Pos('\', who) > 0 then
+    who := Copy(who, Pos('\', who) + 1, MaxInt);
+  if Copy(who, 1, 1) = '@' then
+    who := 'g:' + Copy(who, 2, MaxInt)
+  else if Copy(who, 1, 2) <> 'g:' then
+    who := 'u:' + who;
+  if Tool('setfacl') = '' then
+  begin
+    Err := _('Cần setfacl (gói acl) để khôi phục quyền trên Linux');
+    Exit;
+  end;
+  code := -1;
+  RunCommandInDir('', Tool('setfacl'), ['-R', '-m', who + ':' + PERMS[Level] + ',d:' + who + ':' + PERMS[Level], Path],
+    outs, code, [poNoConsole, poStderrToOutPut]);
+  if code <> 0 then
+  begin
+    Err := Trim(outs);
+    Exit;
+  end;
+  Ace := 'posix:' + who;
+  LogFix('grant', Path, '', Account + ' ' + GrantLevelName(Level));
+  Result := True;
+  {$ENDIF}
+end;
+
+function PermRevoke(const Path, Ace: string; out Err: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  cur, e, d, a: string;
+  found: Boolean;
+{$ELSE}
+var
+  who, outs: string;
+  code: Integer;
+{$ENDIF}
+begin
+  Result := False;
+  Err := '';
+  {$IFDEF WINDOWS}
+  if not GetSddl(Path, DACL_SECURITY_INFORMATION, cur, e) then
+  begin
+    Err := e;
+    Exit;
+  end;
+  d := 'D:' + DaclFlags(SddlPart(cur, 'D'));
+  found := False;
+  for a in AceList(SddlRemoveInherited(SddlPart(cur, 'D'))) do
+    if not found and SameText(a, Ace) then
+      found := True
+    else
+      d := d + a;
+  if not found then
+  begin
+    Result := True;   // đã bị gỡ tay – coi như xong
+    Err := _('mục quyền đã cấp không còn (đã gỡ tay?)');
+    Exit;
+  end;
+  if not SetSddl(Path, d, False, e) then
+  begin
+    Err := e;
+    Exit;
+  end;
+  LogFix('revoke', Path, SddlPart(cur, 'D'), Ace);
+  Result := True;
+  {$ELSE}
+  who := Copy(Ace, 7, MaxInt);   // posix:u:tên
+  code := -1;
+  RunCommandInDir('', Tool('setfacl'), ['-R', '-x', who + ',d:' + who, Path], outs, code, [poNoConsole, poStderrToOutPut]);
+  Result := code = 0;
+  if not Result then
+    Err := Trim(outs)
+  else
+    LogFix('revoke', Path, '', Ace);
   {$ENDIF}
 end;
 

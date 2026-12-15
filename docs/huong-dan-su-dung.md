@@ -179,6 +179,57 @@ Ma trận **tài khoản × thư mục** theo quyền NTFS (chỉ đọc). Chọ
   **Thông tin báo cáo…** để đặt tiêu đề, số hiệu, kính gửi, mức độ mật; **Báo cáo sạch** (PRO) bỏ thương hiệu tFolderAudit.
 - Đã quét dung lượng cùng thư mục gốc thì tiêu đề thư mục ghi thêm dung lượng cả nhánh.
 
+Thẻ **Phân quyền** có 4 thẻ con: **Ma trận quyền** (ở trên) · **Kiểm tra truy cập** · **Quyền tạm thời** · **Sao lưu & sửa quyền**.
+
+### Kiểm tra truy cập {#access}
+
+![Kiểm tra truy cập](access)
+
+"Vì sao người này không vào được thư mục?" – nhập **tài khoản** (người hoặc nhóm: `CONGTY\lan.nguyen`, `lan.nguyen`, tên nhóm) và
+**thư mục**, bấm **Vì sao bị từ chối?**. Chuột phải thư mục trong cây › *Kiểm tra truy cập…* cũng mở thẻ này.
+
+- tFolderAudit tính **quyền thực tế** như tab *Effective Access* của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone,
+  Authenticated Users), quyền **chia sẻ** (khi vào qua `\\máy\chia sẻ` – hoặc chia sẻ cục bộ chứa thư mục) và quyền **NTFS**, lấy phần chung.
+- Kết luận: *Toàn quyền / Sửa / Chỉ đọc / Không vào được* + **chỗ đang chặn**: quyền chia sẻ thấp hơn NTFS · mục **Từ chối (Deny)** của
+  nhóm nào (kế thừa từ thư mục nào) · không có mục quyền nào · thư mục **chặn kế thừa**. Bảng dưới liệt kê từng mục quyền khớp với người
+  đó (lớp, cho phép / từ chối, quyền, tài khoản / nhóm, kế thừa từ đâu) và danh sách nhóm của người đó.
+- Sửa nhanh: **Cấp quyền Đọc… / Cấp quyền Sửa…** (thêm đúng một mục quyền, ghi `perm-fix-log.csv`) hoặc **Cấp tạm thời…** (PRO). Nên cấp
+  cho **nhóm** phòng ban thay vì từng người.
+- Linux / NAS: tính theo uid + các nhóm (lệnh `id`) với ACL POSIX / quyền chủ – nhóm – người khác. Miễn phí.
+
+### Quyền tạm thời {#tempaccess}
+
+![Quyền tạm thời](tempaccess)
+
+Cấp quyền **có ngày hết hạn** (VD kiểm toán 7 ngày, người làm thay 2 tuần): thư mục, tài khoản, **Đọc / Sửa**, thời hạn (1 – 90 ngày),
+lý do → **Cấp quyền tạm thời**.
+
+- Hết hạn thì tFolderAudit **tự thu hồi đúng mục quyền đã cấp** (không đụng quyền khác): lịch *Thu hồi quyền tạm thời* chạy mỗi giờ
+  (tự tạo ở Cài đặt › Lịch & tác vụ); mở thẻ cũng tự thu hồi mục quá hạn. Email nhắc trước 1 ngày (nếu đã cài email).
+- Danh sách: thư mục, tài khoản, quyền, từ – hết hạn, còn lại, trạng thái, người cấp, lý do; **Thu hồi ngay…**, **Gia hạn 7 ngày**,
+  *Hiện cả mục đã thu hồi*. Mọi lần cấp / thu hồi ghi nhật ký. PRO.
+
+### Sao lưu & sửa quyền {#permfix}
+
+![Sao lưu & sửa quyền](permfix)
+
+Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp "Access denied".
+
+- **Sao lưu quyền**: lưu chủ sở hữu + danh sách quyền (ACL) của cả cây thư mục (tuỳ chọn cả file, kèm SACL – cần Quyền quản trị) thành
+  2 tệp: `.tfaacl` (tFolderAudit đọc, so sánh, khôi phục) và `.icacls` – khôi phục được bằng lệnh có sẵn của Windows trên máy không có
+  tFolderAudit: `icacls "<thư mục cha của gốc>" /restore "<tệp>.icacls"`. Linux: ACL POSIX qua `getfacl` (khôi phục `setfacl --restore`).
+  Danh sách **bản sao lưu gần đây** – bấm đúp để khôi phục. **Đặt lịch…** (PRO): lịch *Sao lưu quyền* hằng ngày, giữ nhiều bản.
+- **Khôi phục quyền**: chọn bản sao lưu, **So sánh với hiện tại** (mục nào đã khác: hiện tại ↔ trong bản sao lưu) rồi **Khôi phục quyền…** –
+  chỉ ghi lại các mục khác, cha trước con. *Khôi phục vào* thư mục khác khi đã chuyển dữ liệu sang ổ / máy khác; tuỳ chọn khôi phục cả
+  chủ sở hữu.
+- **Sửa quyền** (Windows / NTFS): **Bật kế thừa** (thư mục đang chặn kế thừa) · **Đặt lại quyền mọi mục con theo thư mục cha** (như
+  `icacls /reset /t` – PRO) · **Xoá tài khoản không xác định** (quyền cấp cho tài khoản đã bị xoá, hiện dạng `S-1-5-21-…`) ·
+  **Nhận quyền sở hữu** (chủ sở hữu → Administrators + Toàn quyền cho Administrators, như `takeown` + `icacls /grant`). **Chạy thử** liệt
+  kê mục sẽ thay đổi; **Sửa quyền…** luôn **tự sao lưu** quyền hiện tại trước (thư mục `perm-backups` trong cấu hình) – **Hoàn tác lần sửa
+  trước** = khôi phục bản đó. Mỗi thay đổi ghi `perm-fix-log.csv`. Không cho sửa cả cây ở thư mục hệ thống (Windows, Program Files,
+  ProgramData) và gốc ổ.
+- Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: **Cả thư mục con**, đặt lại quyền, lịch sao lưu quyền, MCP `perm_fix`.
+
 ## Bảo mật {#sec}
 
 ![Thẻ Bảo mật](security)
@@ -206,6 +257,18 @@ Thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục `\\máy\c
   **File đang mở** · **Phiên SMB** · **Ứng dụng giữ file** – kéo thanh chia để đổi chiều cao.
 - **Chia sẻ & quyền hiệu lực**: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.
 - **File đang mở** (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; **Phiên SMB**; **Ứng dụng giữ file** trên chính máy này.
+
+### Tăng trưởng gần đây {#growth}
+
+![Tăng trưởng gần đây](growth)
+
+"Ai vừa làm đầy ổ?" – chọn ổ / thư mục / `\\máy\chia sẻ` và khoảng thời gian (**1 giờ / 24 giờ / 7 ngày qua**) → **Xem**: file **mới
+hoặc to lên** gom theo **chủ sở hữu** (thường là người tạo) và theo **thư mục**, cùng danh sách file lớn nhất – không cần quét lại cả ổ.
+
+- Windows + ổ NTFS + Quyền quản trị: đọc **nhật ký thay đổi USN** – vài giây. Chia sẻ mạng, không quyền quản trị, Linux / NAS: duyệt thư
+  mục theo ngày sửa (chậm hơn). Nhật ký USN chỉ giữ thay đổi gần đây (theo dung lượng nhật ký).
+- Chuột phải thư mục trong cây › *Tăng trưởng gần đây…*. Bấm đúp file = hiện trong Explorer.
+- PRO: **Cảnh báo theo lịch…** (mỗi ngày, email khi một người thêm quá N GB), **Xuất HTML…**. Xem thì miễn phí.
 
 ### Sức khoẻ ổ cứng {#disk}
 
@@ -292,26 +355,24 @@ hoặc kiểm tra theo **danh mục SHA-256** đã xuất trước đó (khớp 
 - Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.
 - **Chép phần thiếu…** mở *Sao chép & di chuyển* với đúng các mục chỉ có ở A.
 
-### Sao lưu & sửa quyền {#permfix}
+### Chuyển máy chủ file {#migrate}
 
-![Sao lưu & sửa quyền](permfix)
+![Chuyển máy chủ file](migrate)
 
-Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp "Access denied".
+Chuyển dữ liệu sang máy chủ / NAS mới theo **7 bước** – chọn bước rồi bấm **Chạy bước đã chọn** (hoặc bấm đúp); trạng thái được lưu, làm
+tiếp hôm sau được:
 
-- **Sao lưu quyền**: lưu chủ sở hữu + danh sách quyền (ACL) của cả cây thư mục (tuỳ chọn cả file, kèm SACL – cần Quyền quản trị) thành
-  2 tệp: `.tfaacl` (tFolderAudit đọc, so sánh, khôi phục) và `.icacls` – khôi phục được bằng lệnh có sẵn của Windows trên máy không có
-  tFolderAudit: `icacls "<thư mục cha của gốc>" /restore "<tệp>.icacls"`. Linux: ACL POSIX qua `getfacl` (khôi phục `setfacl --restore`).
-  Danh sách **bản sao lưu gần đây** – bấm đúp để khôi phục. **Đặt lịch…** (PRO): lịch *Sao lưu quyền* hằng ngày, giữ nhiều bản.
-- **Khôi phục quyền**: chọn bản sao lưu, **So sánh với hiện tại** (mục nào đã khác: hiện tại ↔ trong bản sao lưu) rồi **Khôi phục quyền…** –
-  chỉ ghi lại các mục khác, cha trước con. *Khôi phục vào* thư mục khác khi đã chuyển dữ liệu sang ổ / máy khác; tuỳ chọn khôi phục cả
-  chủ sở hữu.
-- **Sửa quyền** (Windows / NTFS): **Bật kế thừa** (thư mục đang chặn kế thừa) · **Đặt lại quyền mọi mục con theo thư mục cha** (như
-  `icacls /reset /t` – PRO) · **Xoá tài khoản không xác định** (quyền cấp cho tài khoản đã bị xoá, hiện dạng `S-1-5-21-…`) ·
-  **Nhận quyền sở hữu** (chủ sở hữu → Administrators + Toàn quyền cho Administrators, như `takeown` + `icacls /grant`). **Chạy thử** liệt
-  kê mục sẽ thay đổi; **Sửa quyền…** luôn **tự sao lưu** quyền hiện tại trước (thư mục `perm-backups` trong cấu hình) – **Hoàn tác lần sửa
-  trước** = khôi phục bản đó. Mỗi thay đổi ghi `perm-fix-log.csv`. Không cho sửa cả cây ở thư mục hệ thống (Windows, Program Files,
-  ProgramData) và gốc ổ.
-- Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: **Cả thư mục con**, đặt lại quyền, lịch sao lưu quyền, MCP `perm_fix`.
+1. **Kiểm tra trước** (chỉ đọc, miễn phí): số file, dung lượng, chỗ trống ở đích, đường dẫn quá 255 ký tự, tên không hợp lệ, liên kết
+   (junction), thư mục không đọc được, chia sẻ đang trỏ vào nguồn, file đang mở qua mạng.
+2. **Sao lưu quyền** (bản `.tfaacl` – khôi phục / so sánh quyền ở đích).
+3. **Chép**: Windows `robocopy /E /COPY:DATSO /DCOPY:DAT /MT:16` (quyền quản trị: thêm `/COPY:DATSOU /B`; giữ quyền, chủ sở hữu, thời gian); Linux `rsync -aAXH`. Nhật ký riêng.
+4. **Chép bù**: chạy lại ngay trước khi chuyển (ngoài giờ làm việc) – chỉ chép phần thay đổi.
+5. **Xác minh**: số file, dung lượng, file thiếu / khác cỡ / thừa ở đích; quyền ở đích so với bản sao lưu.
+6. **Chuyển chia sẻ**: lệnh PowerShell `New-SmbShare` tạo lại các chia sẻ ở đích (đã sao chép) + lưu ý tắt chia sẻ cũ, cập nhật DFS /
+   ánh xạ ổ.
+7. **Biên bản**: HTML in được (các bước, kết quả, khác biệt, chỗ ký xác nhận).
+
+Bước 2 – 7 là PRO.
 
 ### Khôi phục file ẩn (USB) {#usbfix}
 
@@ -338,6 +399,9 @@ Nút **Xuất báo cáo** (Ctrl+E) – báo cáo đầy đủ theo **hồ sơ b�
 - Ô **Kèm phân quyền**, **Kèm dung lượng theo chủ sở hữu**, **Kèm danh mục SHA-256** (PRO) – các phần chậm, chỉ đọc khi xuất.
 - Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, **Lịch quét & gửi báo cáo qua email…** (PRO –
   mở Cài đặt › Lịch & tác vụ, lịch mới điền sẵn thư mục đang xem).
+- **Hồ sơ hệ thống file (bàn giao)…** (mũi tên ▸): một trang HTML in được cho người tiếp nhận – ổ đĩa (dung lượng, BitLocker, Shadow Copy,
+  hạn mức), chia sẻ & quyền chia sẻ, hạn mức FSRM, các thư mục chính (dung lượng, chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa, cột
+  *Người phụ trách* để điền), lịch & tác vụ của tFolderAudit, quyền tạm thời đang hiệu lực, chi phí ước tính và phần ghi chú bàn giao.
 
 ## Hồ sơ báo cáo {#profiles}
 
@@ -372,6 +436,12 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
   để chọn chia sẻ rồi gửi về tFolderAudit quét.
 - **Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows
   và Linux: bản `.tar.gz` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt.
+
+### Chi phí lưu trữ {#cost}
+
+Nhập **đơn giá mỗi TB mỗi tháng** (₫, USD…) và **số bản lưu** (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra **tiền mỗi
+năm (ước tính)**: ở thanh tổng, cột *Chi phí/năm* của Nhóm dữ liệu, Trùng lặp (*tốn ≈ …*), Tăng trưởng gần đây và Hồ sơ hệ thống file –
+dùng để báo cáo lãnh đạo. Để trống = không hiện tiền. Dòng lệnh: `--cost-set <đơn giá> [--copies N] [--currency ₫]`.
 
 ### Email & cảnh báo {#mail}
 

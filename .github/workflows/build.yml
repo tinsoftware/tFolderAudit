@@ -174,6 +174,31 @@ jobs:
           if ($o -notmatch '(?i)out\\tfa-quickfind-ci-7391\.txt') { Write-Host $o; throw '--quick-find không thấy file vừa tạo' }
           if ($o -notmatch 'usn') { Write-Host "::warning::--quick-find không đọc được MFT: $o" }
           $global:LASTEXITCODE = 0
+          # Kiểm tra truy cập: Deny của Guests → không vào được, chặn bởi deny; cấp quyền đọc → icacls thấy Guests
+          New-Item -ItemType Directory -Force out/ac/deny, out/ac/grant | Out-Null
+          icacls out\ac\deny /deny 'Guests:(OI)(CI)R' | Out-Null
+          $o = ./bin/tFolderAudit-cli.exe --access-check out\ac\deny --user Guests --json 2>&1 | Out-String; $rc = $LASTEXITCODE
+          $aj = $o | ConvertFrom-Json
+          if ($rc -ne 3 -or $aj.blocked_by -ne 'deny') { Write-Host $o; throw "--access-check phải báo bị chặn bởi Deny (mã $rc)" }
+          ./bin/tFolderAudit-cli.exe --grant out\ac\grant --user Guests --level read --yes
+          if ((icacls out\ac\grant | Out-String) -notmatch 'Guests') { throw '--grant không thêm quyền Guests' }
+          $o = ./bin/tFolderAudit-cli.exe --access-check out\ac\grant --user Guests --json 2>&1 | Out-String
+          if (($o | ConvertFrom-Json).ntfs -match 'Không vào được|No access') { Write-Host $o; throw '--access-check sau --grant vẫn không vào được' }
+          # Tăng trưởng gần đây: file vừa tạo phải có trong kết quả (nhật ký USN của ổ làm việc)
+          [IO.File]::WriteAllBytes("$PWD/out/growth-ci.bin", (New-Object byte[] 3000000))
+          $o = ./bin/tFolderAudit-cli.exe --recent-growth ((Get-Location).Drive.Name + ':\') --hours 1 --json 2>&1 | Out-String
+          if ($o -notmatch 'growth-ci\.bin') { Write-Host $o.Substring(0, [Math]::Min(3000, $o.Length)); throw '--recent-growth không thấy file vừa tạo' }
+          if ($o -notmatch '"source" : "usn"') { Write-Host "::warning::--recent-growth không đọc được nhật ký USN" }
+          # Chuyển máy chủ: kiểm tra trước, robocopy, xác minh khớp; hồ sơ hệ thống file
+          New-Item -ItemType Directory -Force out/migsrc/a/b | Out-Null
+          Set-Content out/migsrc/a/b/f.txt 'du lieu'; Set-Content out/migsrc/g.txt 'x'
+          ./bin/tFolderAudit-cli.exe --migrate-check --src out\migsrc --dst out\mig; if ($LASTEXITCODE -ne 0) { throw '--migrate-check báo chặn' }
+          robocopy out\migsrc out\mig /E /COPY:DATSOU /DCOPY:DAT /R:1 /W:1 | Out-Null
+          $o = ./bin/tFolderAudit-cli.exe --migrate-verify --src out\migsrc --dst out\mig 2>&1 | Out-String
+          if ($LASTEXITCODE -ne 0) { Write-Host $o; throw '--migrate-verify báo khác biệt sau robocopy' }
+          ./bin/tFolderAudit-cli.exe --handover out --html out\handover.html
+          if (-not (Select-String -Path out\handover.html -Pattern 'Hồ sơ hệ thống file|File server documentation' -Quiet)) { throw '--handover thiếu nội dung' }
+          $global:LASTEXITCODE = 0
           # hỏi GitHub bản mới (WinINet): 0 = mới nhất / chưa có bản phát hành, 10 = có bản mới, 1 = lỗi mạng
           # 403 = GitHub giới hạn lượt gọi ẩn danh của máy CI dùng chung → chỉ cảnh báo
           $o = ./bin/tFolderAudit-cli.exe --check-update 2>&1 | Out-String; $rc = $LASTEXITCODE; $o
@@ -666,13 +691,14 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           # tên ảnh = tên trong "![…](tên)" của docs/huong-dan-su-dung.md / docs/user-guide.md
-          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'disk', 'recycle', 'quick', 'mkdir', 'copy', 'organize', 'cmp', 'permfix', 'usbfix', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
+          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'disk', 'recycle', 'growth', 'quick', 'mkdir', 'copy', 'organize', 'cmp', 'migrate', 'permfix', 'usbfix', 'access', 'tempaccess', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
           foreach ($lang in 'vi', 'en') {
             New-Item -ItemType Directory -Force "guide/$lang" | Out-Null
             foreach ($d in $shots) {
               $env:TFA_DEMO = $d
               $env:TFA_LANG = $lang
               $env:TFA_FIND = if ($d -eq 'quick') { 'kernel ext:dll' } else { 'ext=dll; size>=1MB' }
+              $env:TFA_ACCESS_USER = 'Users'; $env:TFA_ACCESS_PATH = 'C:\Windows\System32'
               $env:TFA_CMP_A = ''; $env:TFA_CMP_B = ''
               if ($d -eq 'cmp') { $env:TFA_CMP_A = (Resolve-Path out/ftp/Chung).Path; $env:TFA_CMP_B = (Resolve-Path 'out/ftp/Kế toán').Path }
               $root = switch ($d) { 'perm' { (Resolve-Path out/PQ).Path } 'dup' { 'C:\Windows\Web' } default { 'C:\Windows\System32' } }
@@ -1035,6 +1061,23 @@ jobs:
           # Tìm nhanh (duyệt thư mục trên Linux)
           ./bin/tfacli --quick-find "quickfind ext:pas" --drive $PWD/src | grep -q 'tfa_quickfind.pas' || { echo '--quick-find sai'; exit 1; }
           ./bin/tfacli --quick-find 'path:src "usbfix" !panel' --drive $PWD --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['total']==1 and d['results'][0]['path'].endswith('tfa_usbfix.pas'), d" || { echo '--quick-find cú pháp sai'; exit 1; }
+          # Kiểm tra truy cập / cấp quyền / quyền tạm thời (ACL POSIX), tăng trưởng gần đây, chuyển máy chủ, hồ sơ, chi phí
+          if command -v setfacl > /dev/null; then
+            A=$T/ac; mkdir -p $A/x; chmod 750 $A/x
+            set +e; TFA_CONFIG=$T/acfg ./bin/tfacli --access-check $A/x --user nobody > /dev/null; rc=$?; set -e
+            test $rc = 3 || { echo "--access-check phải trả mã 3, được $rc"; exit 1; }
+            TFA_CONFIG=$T/acfg ./bin/tfacli --grant $A/x --user nobody --level read --yes > /dev/null
+            TFA_CONFIG=$T/acfg ./bin/tfacli --access-check $A/x --user nobody --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['ok'] and d['blocked_by'] in ('', 'ntfs'), d" || { echo '--grant / --access-check sai'; exit 1; }
+            TFA_CONFIG=$T/acfg TFA_PRO_TRIAL=1 ./bin/tfacli --grant $A/x --user daemon --level modify --days 3 --yes > /dev/null || true
+          fi
+          ./bin/tfacli --recent-growth $PWD/src --hours 24 --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert d['files']>=0 and d['source']=='walk', d" || { echo '--recent-growth sai'; exit 1; }
+          mkdir -p $T/migsrc/a; echo x > $T/migsrc/a/f.txt; cp -a $T/migsrc $T/migdst
+          TFA_CONFIG=$T/mcfg ./bin/tfacli --migrate-verify --src $T/migsrc --dst $T/migdst > /dev/null || { echo '--migrate-verify báo khác biệt'; exit 1; }
+          echo y > $T/migsrc/a/g.txt
+          set +e; TFA_CONFIG=$T/mcfg ./bin/tfacli --migrate-verify --src $T/migsrc --dst $T/migdst > /dev/null; rc=$?; set -e
+          test $rc = 3 || { echo "--migrate-verify thiếu file phải trả mã 3, được $rc"; exit 1; }
+          TFA_CONFIG=$T/mcfg ./bin/tfacli --handover $PWD --html $T/ho.html > /dev/null && grep -q 'Ghi chú bàn giao\|Handover notes' $T/ho.html || { echo '--handover sai'; exit 1; }
+          TFA_CONFIG=$T/mcfg ./bin/tfacli --cost-set 300000 --copies 3 | grep -q '1 TB' || { echo '--cost-set sai'; exit 1; }
           # tự thêm tfolderaudit vào cấu hình trợ lý AI (HOME giả): sửa tệp có hai khối { } + mcpServers đặt nhầm trong preferences
           H=$T/mcphome; mkdir -p $H/.config/Claude $H/.cursor $H/.codex
           printf '{"preferences":{"z":1.25,"mcpServers":{"tfolderaudit":{}}}}\n{"mcpServers":{"x":{"command":"y"}}}\n' > $H/.config/Claude/claude_desktop_config.json

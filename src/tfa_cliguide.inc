@@ -205,6 +205,29 @@ const
     's">icacls /reset /t</code>) · xoá tài khoản không xác định · nhận quyền sở hữu cho Administrators; thiếu <code class="s">--yes</code> chỉ chạy thử; có <code class="s">--yes' +
     '</code> thì <b>tự sao lưu</b> quyền hiện tại trước (in lệnh hoàn tác). PRO: <code class="s">--tree</code>, <code class="s">--op reset</code>. Chạy định kỳ: <b>Lịch &amp; tác' +
     ' vụ › Sao lưu quyền</b> (PRO). Mọi thay đổi ghi <code class="s">perm-fix-log.csv</code>.</p>' + #10 +
+    '<h3>Kiểm tra truy cập &amp; quyền tạm thời</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --access-check &quot;\\fs01\Data\Ke toan&quot; --user CONGTY\lan.nguyen' + #10 +
+    'tFolderAudit-cli.exe --grant &quot;\\fs01\Data\Kiem toan 2026&quot; --user CONGTY\kiemtoan --level read --days 7 --reason &quot;Kiểm toán 2026&quot; --yes' + #10 +
+    'tFolderAudit-cli.exe --temp-access-list' + #10 +
+    'tFolderAudit-cli.exe --temp-access-revoke 261215101530123</code></pre>' + #10 +
+    '<p><code class="s">--access-check</code> in quyền thực tế (chia sẻ + NTFS + mọi nhóm + Từ chối + kế thừa), chỗ đang chặn và các mục quyền khớp (<code class="s">--json</' +
+    'code>; mã thoát <code class="s">3</code> = không vào được). <code class="s">--grant … --level read|modify</code> thêm một mục quyền (ghi nhật ký); thiếu <code class="s">--yes</co' +
+    'de> chỉ chạy thử; có <code class="s">--days N</code> là <b>quyền tạm thời</b> (PRO) – lịch <i>Thu hồi quyền tạm thời</i> (<code class="s">--temp-access-due</code>, mỗi gi' +
+    'ờ) tự thu hồi, email nhắc trước 1 ngày.</p>' + #10 +
+    '<h3>Tăng trưởng gần đây (ai vừa làm đầy ổ?)</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --recent-growth D:\ --hours 24' + #10 +
+    'tFolderAudit-cli.exe --recent-growth &quot;\\fs01\Data&quot; --hours 168 --alert-gb 100 --html tang-truong.html --mail alert</code></pre>' + #10 +
+    '<p>File mới / to lên trong N giờ qua theo chủ sở hữu và thư mục + file lớn nhất. Windows NTFS + quyền quản trị: nhật ký USN (vài giây); khác: duyệt theo ngày sửa. <' +
+    'code class="s">--alert-gb N</code>: mã thoát <code class="s">3</code> khi một người thêm ≥ N GB. PRO: <code class="s">--html</code>, <code class="s">--mail</code>, lịch <i>Tăng trưởng ' +
+    'gần đây</i>.</p>' + #10 +
+    '<h3>Hồ sơ hệ thống file, chuyển máy chủ, chi phí lưu trữ</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --handover D:\Data --html ho-so.html' + #10 +
+    'tFolderAudit-cli.exe --migrate-check --src D:\Data --dst &quot;\\fs-moi\E$\Data&quot;' + #10 +
+    'tFolderAudit-cli.exe --migrate-verify --src D:\Data --dst &quot;\\fs-moi\E$\Data&quot;' + #10 +
+    'tFolderAudit-cli.exe --cost-set 250000 --copies 3 --currency ₫</code></pre>' + #10 +
+    '<p><code class="s">--handover</code> tạo hồ sơ hệ thống file (ổ, chia sẻ &amp; quyền chia sẻ, hạn mức, thư mục chính, lịch, quyền tạm thời, ghi chú bàn giao). <code ' +
+    'class="s">--migrate-check</code> / <code class="s">--migrate-verify</code> chạy bước kiểm tra trước / xác minh của trợ lý chuyển máy chủ (mã thoát <code class="s">3</code> = có' +
+    ' chặn / khác biệt). <code class="s">--cost-set</code> lưu đơn giá / TB / tháng để tính chi phí ước tính trong báo cáo (0 = tắt).</p>' + #10 +
     '<h2 id="m6">6. Ma trận phân quyền (chỉ đọc)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx' + #10 +
     'tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --perm-profile &quot;Kiểm tra quý&quot; --html &quot;D:\BaoCao\quyen_{date}.html&quot;</code></pre>' + #10 +
@@ -431,13 +454,16 @@ const
     ', không khớp)</td></tr><tr><td><code class="s">duplicates</code></td><td>trùng nội dung / tên / tên gần giống / chuỗi sao lưu (chính sách giữ, sức khoẻ)</td></tr><tr><td><code c' +
     'lass="s">permissions</code> · <code class="s">permission_risks</code></td><td>ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ &amp; rủi ro kèm khuyến nghị</td></tr><tr><td><code cla' +
     'ss="s">security_scan</code></td><td>dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…</td></tr><tr><td><code class="s">recycle_bin</code> · <code class="s">empty_recycle' +
-    '_bin</code></td><td>Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác)</td></tr><tr><td><code class="s">quick_find</code></td><td>Tìm nhanh theo' +
-    ' tên trên cả ổ (NTFS: chỉ mục MFT / USN giữ trong bộ nhớ, tự cập nhật)</td></tr><tr><td><code class="s">usb_check</code> · <code class="s">usb_fix</code></td><td>USB bị virus ' +
-    'shortcut: tìm file bị ẩn / shortcut giả · hiện lại + cách ly (công cụ ghi – 2 bước, hoàn tác được)</td></tr><tr><td><code class="s">perm_backup</code> · <code class="s">per' +
-    'm_fix</code></td><td>Sao lưu quyền thư mục (ACL) · sửa quyền (công cụ ghi – 2 bước, tự sao lưu trước, PRO)</td></tr><tr><td><code class="s">disk_health</code></td><td>sức kh' +
-    'oẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng &amp; dự báo</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_' +
-    'trend</code></td><td>so với lần quét trước · tốc độ tăng, dự báo đầy ổ</td></tr><tr><td><code class="s">export_report</code></td><td>xuất báo cáo HTML / PDF / CSV chuẩn (t' +
-    'hư mục <code class="s">mcp-reports</code> trong thư mục cấu hình)</td></tr></table>' + #10 +
+    '_bin</code></td><td>Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác)</td></tr><tr><td><code class="s">access_check</code> · <code class="s">gr' +
+    'ant_access</code></td><td>Quyền thực tế của một tài khoản ở thư mục và chỗ đang chặn · cấp quyền đọc / sửa (công cụ ghi – 2 bước; days &gt; 0 = tạm thời, ' +
+    'PRO)</td></tr><tr><td><code class="s">temp_access_list</code></td><td>Danh sách quyền tạm thời (thư mục, tài khoản, hết hạn, trạng thái)</td></tr><tr><td><code class="s">recent_gro' +
+    'wth</code></td><td>File mới / to lên trong N giờ qua theo chủ sở hữu &amp; thư mục (ai vừa làm đầy ổ)</td></tr><tr><td><code class="s">quick_find</code></td><td>Tìm nhanh theo t' +
+    'ên trên cả ổ (NTFS: chỉ mục MFT / USN giữ trong bộ nhớ, tự cập nhật)</td></tr><tr><td><code class="s">usb_check</code> · <code class="s">usb_fix</code></td><td>USB bị virus sh' +
+    'ortcut: tìm file bị ẩn / shortcut giả · hiện lại + cách ly (công cụ ghi – 2 bước, hoàn tác được)</td></tr><tr><td><code class="s">perm_backup</code> · <code class="s">perm_' +
+    'fix</code></td><td>Sao lưu quyền thư mục (ACL) · sửa quyền (công cụ ghi – 2 bước, tự sao lưu trước, PRO)</td></tr><tr><td><code class="s">disk_health</code></td><td>sức kho' +
+    'ẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng &amp; dự báo</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_t' +
+    'rend</code></td><td>so với lần quét trước · tốc độ tăng, dự báo đầy ổ</td></tr><tr><td><code class="s">export_report</code></td><td>xuất báo cáo HTML / PDF / CSV chuẩn (th' +
+    'ư mục <code class="s">mcp-reports</code> trong thư mục cấu hình)</td></tr></table>' + #10 +
     '<p>Kèm <b>tài nguyên</b> (<code class="s">tfa://session</code>, hướng dẫn dòng lệnh, cú pháp tìm) và <b>mẫu lệnh</b>: <code class="s">storage_audit</code>, <code class="s">permissio' +
     'n_review</code>, <code class="s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
     '<p><b>Công cụ ghi</b> (chỉ khi <code class="s">--mcp-allow-write</code> / tích ở trang Cài đặt của máy chủ): <code class="s">quarantine_duplicates</code> (dời bản thừa vào thư' +
@@ -668,6 +694,30 @@ const
     'ndows): bật kế thừa · đặt lại mục con chỉ nhận quyền kế thừa (như `icacls /reset /t`) · xoá tài khoản không xác định · nhận quyền sở hữu cho Administrators;' +
     ' thiếu `--yes` chỉ chạy thử; có `--yes` thì **tự sao lưu** quyền hiện tại trước (in lệnh hoàn tác). PRO: `--tree`, `--op reset`. Chạy định kỳ: **Lịch & tác vụ ›' +
     ' Sao lưu quyền** (PRO). Mọi thay đổi ghi `perm-fix-log.csv`.' + #10 +
+    'H3		Kiểm tra truy cập & quyền tạm thời' + #10 +
+    'C	tFolderAudit-cli.exe --access-check "\\fs01\Data\Ke toan" --user CONGTY\lan.nguyen' + #10 +
+    'C	tFolderAudit-cli.exe --grant "\\fs01\Data\Kiem toan 2026" --user CONGTY\kiemtoan --level read --days 7 --reason "Kiểm toán 2026" --yes' + #10 +
+    'C	tFolderAudit-cli.exe --temp-access-list' + #10 +
+    'C	tFolderAudit-cli.exe --temp-access-revoke 261215101530123' + #10 +
+    '/C' + #10 +
+    'P	`--access-check` in quyền thực tế (chia sẻ + NTFS + mọi nhóm + Từ chối + kế thừa), chỗ đang chặn và các mục quyền khớp (`--json`; mã thoát `3` = không vào đượ' +
+    'c). `--grant … --level read|modify` thêm một mục quyền (ghi nhật ký); thiếu `--yes` chỉ chạy thử; có `--days N` là **quyền tạm thời** (PRO) – lịch *Thu hồi quyền t' +
+    'ạm thời* (`--temp-access-due`, mỗi giờ) tự thu hồi, email nhắc trước 1 ngày.' + #10 +
+    'H3		Tăng trưởng gần đây (ai vừa làm đầy ổ?)' + #10 +
+    'C	tFolderAudit-cli.exe --recent-growth D:\ --hours 24' + #10 +
+    'C	tFolderAudit-cli.exe --recent-growth "\\fs01\Data" --hours 168 --alert-gb 100 --html tang-truong.html --mail alert' + #10 +
+    '/C' + #10 +
+    'P	File mới / to lên trong N giờ qua theo chủ sở hữu và thư mục + file lớn nhất. Windows NTFS + quyền quản trị: nhật ký USN (vài giây); khác: duyệt theo ngày sửa. `-' +
+    '-alert-gb N`: mã thoát `3` khi một người thêm ≥ N GB. PRO: `--html`, `--mail`, lịch *Tăng trưởng gần đây*.' + #10 +
+    'H3		Hồ sơ hệ thống file, chuyển máy chủ, chi phí lưu trữ' + #10 +
+    'C	tFolderAudit-cli.exe --handover D:\Data --html ho-so.html' + #10 +
+    'C	tFolderAudit-cli.exe --migrate-check --src D:\Data --dst "\\fs-moi\E$\Data"' + #10 +
+    'C	tFolderAudit-cli.exe --migrate-verify --src D:\Data --dst "\\fs-moi\E$\Data"' + #10 +
+    'C	tFolderAudit-cli.exe --cost-set 250000 --copies 3 --currency ₫' + #10 +
+    '/C' + #10 +
+    'P	`--handover` tạo hồ sơ hệ thống file (ổ, chia sẻ & quyền chia sẻ, hạn mức, thư mục chính, lịch, quyền tạm thời, ghi chú bàn giao). `--migrate-check` / `--migrate-v' +
+    'erify` chạy bước kiểm tra trước / xác minh của trợ lý chuyển máy chủ (mã thoát `3` = có chặn / khác biệt). `--cost-set` lưu đơn giá / TB / tháng để tính chi phí ' +
+    'ước tính trong báo cáo (0 = tắt).' + #10 +
     'H2	m6	6. Ma trận phân quyền (chỉ đọc)' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\BaoCao\quyen.html --xlsx D:\BaoCao\quyen.xlsx' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Kiểm tra quý" --html "D:\BaoCao\quyen_{date}.html"' + #10 +
@@ -908,6 +958,10 @@ const
     'TR	`permissions` · `permission_risks`	ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị' + #10 +
     'TR	`security_scan`	dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi…' + #10 +
     'TR	`recycle_bin` · `empty_recycle_bin`	Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác)' + #10 +
+    'TR	`access_check` · `grant_access`	Quyền thực tế của một tài khoản ở thư mục và chỗ đang chặn · cấp quyền đọc / sửa (công cụ ghi – 2 bước; days > 0 = tạm t' +
+    'hời, PRO)' + #10 +
+    'TR	`temp_access_list`	Danh sách quyền tạm thời (thư mục, tài khoản, hết hạn, trạng thái)' + #10 +
+    'TR	`recent_growth`	File mới / to lên trong N giờ qua theo chủ sở hữu & thư mục (ai vừa làm đầy ổ)' + #10 +
     'TR	`quick_find`	Tìm nhanh theo tên trên cả ổ (NTFS: chỉ mục MFT / USN giữ trong bộ nhớ, tự cập nhật)' + #10 +
     'TR	`usb_check` · `usb_fix`	USB bị virus shortcut: tìm file bị ẩn / shortcut giả · hiện lại + cách ly (công cụ ghi – 2 bước, hoàn tác được)' + #10 +
     'TR	`perm_backup` · `perm_fix`	Sao lưu quyền thư mục (ACL) · sửa quyền (công cụ ghi – 2 bước, tự sao lưu trước, PRO)' + #10 +
@@ -1162,6 +1216,28 @@ const
     ' | takeown</code> (Windows): re-enable inheritance · reset children to inherit only (like <code class="s">icacls /reset /t</code>) · remove unknown accounts · take ownership for Administrators; wit' +
     'hout <code class="s">--yes</code> it is a dry run; with <code class="s">--yes</code> the current permissions are <b>backed up first</b> (undo command printed). PRO: <code class="s">--tree</code>, <cod' +
     'e class="s">--op reset</code>. Scheduled: <b>Schedules › Permission backup</b> (PRO). Every change is logged in <code class="s">perm-fix-log.csv</code>.</p>' + #10 +
+    '<h3>Access check &amp; temporary access</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --access-check &quot;\\fs01\Data\Accounting&quot; --user CONGTY\lan.nguyen' + #10 +
+    'tFolderAudit-cli.exe --grant &quot;\\fs01\Data\Audit 2026&quot; --user CONGTY\auditor --level read --days 7 --reason &quot;2026 audit&quot; --yes' + #10 +
+    'tFolderAudit-cli.exe --temp-access-list' + #10 +
+    'tFolderAudit-cli.exe --temp-access-revoke 261215101530123</code></pre>' + #10 +
+    '<p><code class="s">--access-check</code> prints the effective access (share + NTFS + all groups + Deny + inheritance), what blocks it and the matching entries (<code class="s">--json</code>; exit code' +
+    ' <code class="s">3</code> = no access). <code class="s">--grant … --level read|modify</code> adds one permission entry (logged); without <code class="s">--yes</code> it is a dry run; with <code clas' +
+    's="s">--days N</code> it becomes <b>temporary access</b> (PRO) – revoked automatically by the <i>Revoke temporary access</i> schedule (<code class="s">--temp-access-due</code>, every hour), email re' +
+    'minder one day before.</p>' + #10 +
+    '<h3>Recent growth (who filled the drive?)</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --recent-growth D:\ --hours 24' + #10 +
+    'tFolderAudit-cli.exe --recent-growth &quot;\\fs01\Data&quot; --hours 168 --alert-gb 100 --html growth.html --mail alert</code></pre>' + #10 +
+    '<p>New / grown files in the last N hours grouped by owner and folder + largest files. Windows NTFS + admin: USN journal (seconds); otherwise walks by modified time. <code class="s">--alert-gb N</code>' +
+    ': exit code <code class="s">3</code> when one owner added ≥ N GB. PRO: <code class="s">--html</code>, <code class="s">--mail</code>, scheduled job <i>Recent growth</i>.</p>' + #10 +
+    '<h3>File server documentation, migration, storage cost</h3>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --handover D:\Data --html handover.html' + #10 +
+    'tFolderAudit-cli.exe --migrate-check --src D:\Data --dst &quot;\\new-fs\E$\Data&quot;' + #10 +
+    'tFolderAudit-cli.exe --migrate-verify --src D:\Data --dst &quot;\\new-fs\E$\Data&quot;' + #10 +
+    'tFolderAudit-cli.exe --cost-set 250000 --copies 3 --currency ₫</code></pre>' + #10 +
+    '<p><code class="s">--handover</code> writes the file server documentation (drives, shares &amp; share permissions, quotas, main folders, schedules, temporary access, handover notes). <code class="s">-' +
+    '-migrate-check</code> / <code class="s">--migrate-verify</code> run the pre-check / verify steps of the migration assistant (exit code <code class="s">3</code> = blockers / differences). <code class="' +
+    's">--cost-set</code> stores the price per TB per month used for the estimated cost in reports (0 = off).</p>' + #10 +
     '<h2 id="m6">6. Permission matrix (read-only)</h2>' + #10 +
     '<pre><code>tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx' + #10 +
     'tFolderAudit-cli.exe --perm &quot;\\fs01\Data&quot; --perm-profile &quot;Quarterly review&quot; --html &quot;D:\Reports\permissions_{date}.html&quot;</code></pre>' + #10 +
@@ -1379,12 +1455,15 @@ const
     'e></td><td>by file-type group; <code class="s">real_type</code> = real-type detection (renamed, disguised, mismatched)</td></tr><tr><td><code class="s">duplicates</code></td><td>same content / name / ' +
     'similar names / backup series (retention policy, health)</td></tr><tr><td><code class="s">permissions</code> · <code class="s">permission_risks</code></td><td>permission matrix (NTFS / POSIX, AD) · ' +
     'exceptions &amp; risks with advice</td></tr><tr><td><code class="s">security_scan</code></td><td>ransomware indicators, EFS, long paths, invalid names…</td></tr><tr><td><code class="s">recycle_bin</' +
-    'code> · <code class="s">empty_recycle_bin</code></td><td>Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone)</td></tr><tr><td><code class="s">quick_find</code></td><td' +
-    '>Quick search by name on whole drives (NTFS: MFT / USN index kept in memory, updates itself)</td></tr><tr><td><code class="s">usb_check</code> · <code class="s">usb_fix</code></td><td>USB shortcut vi' +
-    'rus: find hidden files / fake shortcuts · unhide + quarantine (write tool – 2 steps, reversible)</td></tr><tr><td><code class="s">perm_backup</code> · <code class="s">perm_fix</code></td><td>Back ' +
-    'up folder permissions (ACL) · repair permissions (write tool – 2 steps, backs up first, PRO)</td></tr><tr><td><code class="s">disk_health</code></td><td>disk health (S.M.A.R.T.) of the machine: sta' +
-    'tus, verdict, life left, TBW, trend &amp; forecast</td></tr><tr><td><code class="s">compare_previous</code> · <code class="s">growth_trend</code></td><td>change since the last scan · growth rate, di' +
-    'sk-full forecast</td></tr><tr><td><code class="s">export_report</code></td><td>standard HTML / PDF / CSV report (<code class="s">mcp-reports</code> in the config folder)</td></tr></table>' + #10 +
+    'code> · <code class="s">empty_recycle_bin</code></td><td>Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone)</td></tr><tr><td><code class="s">access_check</code> · <c' +
+    'ode class="s">grant_access</code></td><td>Effective access of an account on a folder and what blocks it · grant read / modify (write tool – 2 steps; days &gt; 0 = temporary, PRO)</td></tr><tr><td><' +
+    'code class="s">temp_access_list</code></td><td>Temporary access entries (folder, account, expiry, state)</td></tr><tr><td><code class="s">recent_growth</code></td><td>New / grown files in the last N h' +
+    'ours by owner &amp; folder (who filled the drive)</td></tr><tr><td><code class="s">quick_find</code></td><td>Quick search by name on whole drives (NTFS: MFT / USN index kept in memory, updates itself)' +
+    '</td></tr><tr><td><code class="s">usb_check</code> · <code class="s">usb_fix</code></td><td>USB shortcut virus: find hidden files / fake shortcuts · unhide + quarantine (write tool – 2 steps, reve' +
+    'rsible)</td></tr><tr><td><code class="s">perm_backup</code> · <code class="s">perm_fix</code></td><td>Back up folder permissions (ACL) · repair permissions (write tool – 2 steps, backs up first, P' +
+    'RO)</td></tr><tr><td><code class="s">disk_health</code></td><td>disk health (S.M.A.R.T.) of the machine: status, verdict, life left, TBW, trend &amp; forecast</td></tr><tr><td><code class="s">compare_' +
+    'previous</code> · <code class="s">growth_trend</code></td><td>change since the last scan · growth rate, disk-full forecast</td></tr><tr><td><code class="s">export_report</code></td><td>standard HTML' +
+    ' / PDF / CSV report (<code class="s">mcp-reports</code> in the config folder)</td></tr></table>' + #10 +
     '<p>Plus <b>resources</b> (<code class="s">tfa://session</code>, CLI guide, find syntax) and <b>prompts</b>: <code class="s">storage_audit</code>, <code class="s">permission_review</code>, <code class=' +
     '"s">cleanup_plan</code>, <code class="s">backup_health</code>, <code class="s">security_check</code>.</p>' + #10 +
     '<p><b>Write tools</b> (only with <code class="s">--mcp-allow-write</code> / the server setting): <code class="s">quarantine_duplicates</code> (move extra copies to a quarantine folder), <code class="s' +
@@ -1607,6 +1686,29 @@ const
     'se (`--root` into another folder, `--owner` owners too). `--perm-fix --op inherit | reset | orphans | takeown` (Windows): re-enable inheritance · reset children to inherit only (like `icacls /reset /' +
     't`) · remove unknown accounts · take ownership for Administrators; without `--yes` it is a dry run; with `--yes` the current permissions are **backed up first** (undo command printed). PRO: `--tree`' +
     ', `--op reset`. Scheduled: **Schedules › Permission backup** (PRO). Every change is logged in `perm-fix-log.csv`.' + #10 +
+    'H3		Access check & temporary access' + #10 +
+    'C	tFolderAudit-cli.exe --access-check "\\fs01\Data\Accounting" --user CONGTY\lan.nguyen' + #10 +
+    'C	tFolderAudit-cli.exe --grant "\\fs01\Data\Audit 2026" --user CONGTY\auditor --level read --days 7 --reason "2026 audit" --yes' + #10 +
+    'C	tFolderAudit-cli.exe --temp-access-list' + #10 +
+    'C	tFolderAudit-cli.exe --temp-access-revoke 261215101530123' + #10 +
+    '/C' + #10 +
+    'P	`--access-check` prints the effective access (share + NTFS + all groups + Deny + inheritance), what blocks it and the matching entries (`--json`; exit code `3` = no access). `--grant … --level rea' +
+    'd|modify` adds one permission entry (logged); without `--yes` it is a dry run; with `--days N` it becomes **temporary access** (PRO) – revoked automatically by the *Revoke temporary access* schedule' +
+    ' (`--temp-access-due`, every hour), email reminder one day before.' + #10 +
+    'H3		Recent growth (who filled the drive?)' + #10 +
+    'C	tFolderAudit-cli.exe --recent-growth D:\ --hours 24' + #10 +
+    'C	tFolderAudit-cli.exe --recent-growth "\\fs01\Data" --hours 168 --alert-gb 100 --html growth.html --mail alert' + #10 +
+    '/C' + #10 +
+    'P	New / grown files in the last N hours grouped by owner and folder + largest files. Windows NTFS + admin: USN journal (seconds); otherwise walks by modified time. `--alert-gb N`: exit code `3` when o' +
+    'ne owner added ≥ N GB. PRO: `--html`, `--mail`, scheduled job *Recent growth*.' + #10 +
+    'H3		File server documentation, migration, storage cost' + #10 +
+    'C	tFolderAudit-cli.exe --handover D:\Data --html handover.html' + #10 +
+    'C	tFolderAudit-cli.exe --migrate-check --src D:\Data --dst "\\new-fs\E$\Data"' + #10 +
+    'C	tFolderAudit-cli.exe --migrate-verify --src D:\Data --dst "\\new-fs\E$\Data"' + #10 +
+    'C	tFolderAudit-cli.exe --cost-set 250000 --copies 3 --currency ₫' + #10 +
+    '/C' + #10 +
+    'P	`--handover` writes the file server documentation (drives, shares & share permissions, quotas, main folders, schedules, temporary access, handover notes). `--migrate-check` / `--migrate-verify` run ' +
+    'the pre-check / verify steps of the migration assistant (exit code `3` = blockers / differences). `--cost-set` stores the price per TB per month used for the estimated cost in reports (0 = off).' + #10 +
     'H2	m6	6. Permission matrix (read-only)' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --depth 3 --html D:\Reports\permissions.html --xlsx D:\Reports\permissions.xlsx' + #10 +
     'C	tFolderAudit-cli.exe --perm "\\fs01\Data" --perm-profile "Quarterly review" --html "D:\Reports\permissions_{date}.html"' + #10 +
@@ -1840,6 +1942,9 @@ const
     'TR	`permissions` · `permission_risks`	permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice' + #10 +
     'TR	`security_scan`	ransomware indicators, EFS, long paths, invalid names…' + #10 +
     'TR	`recycle_bin` · `empty_recycle_bin`	Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone)' + #10 +
+    'TR	`access_check` · `grant_access`	Effective access of an account on a folder and what blocks it · grant read / modify (write tool – 2 steps; days > 0 = temporary, PRO)' + #10 +
+    'TR	`temp_access_list`	Temporary access entries (folder, account, expiry, state)' + #10 +
+    'TR	`recent_growth`	New / grown files in the last N hours by owner & folder (who filled the drive)' + #10 +
     'TR	`quick_find`	Quick search by name on whole drives (NTFS: MFT / USN index kept in memory, updates itself)' + #10 +
     'TR	`usb_check` · `usb_fix`	USB shortcut virus: find hidden files / fake shortcuts · unhide + quarantine (write tool – 2 steps, reversible)' + #10 +
     'TR	`perm_backup` · `perm_fix`	Back up folder permissions (ACL) · repair permissions (write tool – 2 steps, backs up first, PRO)' + #10 +

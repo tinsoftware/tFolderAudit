@@ -49,7 +49,7 @@ uses
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   Math, StrUtils, DateUtils, SyncObjs, fpjson, jsonparser,
-  tkit_smart, tfa_diskhealth, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
+  tkit_smart, tfa_diskhealth, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
   tfa_dup, tfa_dupname, tfa_dupact, tfa_perm, tfa_permrisk, tfa_sec, tfa_snapshot, tfa_trend, tfa_split, tfa_sys;
 
 const
@@ -1197,6 +1197,82 @@ begin
   Result.Add('log_file', RecycleLogFile);
 end;
 
+{ Kiểm tra truy cập: quyền thực tế của một tài khoản ở thư mục + chỗ đang chặn (chỉ đọc) }
+function ToolAccessCheck(Args: TJSONObject): TJSONObject;
+var
+  r: TAccessResult;
+begin
+  r := AccessCheck(JStr(Args, 'account'), CheckPath(JStr(Args, 'path')));
+  if not r.Ok then
+    raise Bad(r.Err);
+  Result := TJSONObject(GetJSON(AccessJson(r)));
+end;
+
+function ToolRecentGrowth(Args: TJSONObject): TJSONObject;
+var
+  r: TGrowthResult;
+begin
+  r := GrowthScan(CheckPath(JStr(Args, 'path')), Max(1, JInt(Args, 'hours', 24)));
+  if r.Err <> '' then
+    raise Bad(r.Err);
+  Result := TJSONObject(GetJSON(GrowthJson(r, Max(1, Min(500, JInt(Args, 'limit', 50))))));
+end;
+
+function ToolTempAccessList(Args: TJSONObject): TJSONObject;
+var
+  a: TTempGrantArray;
+begin
+  a := TempLoad;
+  Result := TJSONObject.Create;
+  Result.Add('grants', GetJSON(TempJson(a)));
+end;
+
+{ cấp quyền (days > 0 = quyền tạm thời, tự thu hồi – PRO) – 2 bước có mã xác nhận }
+function ToolGrantAccess(Args: TJSONObject): TJSONObject;
+var
+  p, acc, code, ace, err: string;
+  lvl: TGrantLevel;
+  days: Integer;
+  g: TTempGrant;
+begin
+  NeedWrite('grant_access');
+  p := ExcludeTrailingPathDelimiter(CheckPath(JStr(Args, 'path')));
+  acc := JStr(Args, 'account');
+  if acc = '' then
+    raise Bad('account is required');
+  if not GrantLevelFromText(JStr(Args, 'access'), lvl) or (lvl = glFull) then
+    raise Bad('access must be read or modify');
+  days := JInt(Args, 'days', 0);
+  if (days > 0) and not ProAllowed(pfTempAccess) then
+    raise Bad(ProLockedMsg(pfTempAccess));
+  Result := TJSONObject.Create;
+  if not Confirmed(Args, 'grant_access', p + '|' + acc + '|' + IntToStr(Ord(lvl)) + '|' + IntToStr(days), code) then
+  begin
+    Result.Add('plan', Format('Grant %s access to %s on %s (applies to all subfolders and files)%s. Logged; %s',
+      [IfThen(lvl = glRead, 'READ', 'MODIFY'), acc, p, IfThen(days > 0, Format(', automatically revoked after %d days', [days]), ''),
+      IfThen(days > 0, 'revoked automatically.', 'remove it later with Repair permissions or icacls.')]));
+    Result.Add('confirm_code', code);
+    Result.Add('next_step', 'Show this plan to the user. Only if the user explicitly agrees, call grant_access again with the same arguments and confirm="' + code + '".');
+    Exit;
+  end;
+  if days > 0 then
+  begin
+    if not TempGrant(p, acc, lvl, Now + days, JStr(Args, 'reason'), g, err) then
+      raise Bad(err);
+    Result.Add('granted', True);
+    Result.Add('temporary_id', g.Id);
+    Result.Add('expires', FormatDateTime('yyyy-mm-dd hh:nn', g.Expires));
+    if err <> '' then
+      Result.Add('warning', err);
+  end
+  else
+  begin
+    if not PermGrant(p, acc, lvl, ace, err) then
+      raise Bad(err);
+    Result.Add('granted', True);
+  end;
+end;
+
 { Tìm nhanh theo tên trên cả ổ – chỉ mục giữ trong bộ nhớ của phiên MCP (NTFS: tự cập nhật theo nhật ký USN) }
 var
   McpQf: array of TQuickIndex;
@@ -1702,6 +1778,23 @@ begin
     Schema([Prop('integer', 'Only items deleted more than N days ago (0 = all, PRO for > 0)'), Prop('string', 'Only this drive, e.g. D:'),
       Prop('boolean', 'All users (administrator, PRO)'), Prop('string', 'Server / NAS share paths, separated by ;'),
       Prop('string', 'Confirm code from the first call')], ['older_than_days', 'drive', 'all_users', 'path', 'confirm'], []), False, True));
+  Result.Add(Tool('access_check', 'Access check (why is access denied?)',
+    'Effective access of an account (user or group) on a folder: share permissions + NTFS + all nested AD groups + Deny entries + ' +
+    'inheritance, which layer blocks it, which entries cause it (and where they are inherited from), and advice. Read-only.',
+    Schema([PathP, Prop('string', 'Account: DOMAIN\user, user@domain, user or group name')], ['path', 'account'], ['path', 'account']), True, False));
+  Result.Add(Tool('recent_growth', 'Recent growth (who filled the drive?)',
+    'Files created / grown in the last N hours on a drive or folder, grouped by owner and folder, plus the largest files. Windows NTFS + ' +
+    'administrator reads the USN change journal (seconds, no rescan); otherwise walks folders by modified time.',
+    Schema([PathP, Prop('integer', 'Hours back (default 24; 168 = 7 days)'), LimitP], ['path', 'hours', 'limit'], ['path']), True, False));
+  Result.Add(Tool('temp_access_list', 'Temporary access list',
+    'Time-limited permissions granted with tFolderAudit: folder, account, access, expiry, state, who granted it and why.',
+    Schema([], [], []), True, False));
+  Result.Add(Tool('grant_access', 'Grant folder access',
+    'Grant READ or MODIFY permission on a folder to an account (user or group). days > 0 = temporary access, revoked automatically when ' +
+    'it expires (PRO). 2 steps: the first call returns a plan + confirm code – ask the user. Needs --mcp-allow-write.',
+    Schema([PathP, Prop('string', 'Account (user or group)'), Prop('string', 'read · modify'), Prop('integer', 'Days until automatic revoke (0 = permanent)'),
+      Prop('string', 'Reason (logged)'), Prop('string', 'Confirm code from the first call')],
+      ['path', 'account', 'access', 'days', 'reason', 'confirm'], ['path', 'account', 'access']), False, True));
   Result.Add(Tool('quick_find', 'Quick file search by name',
     'Find files / folders by name on whole drives in milliseconds, without a scan (Windows NTFS + administrator: reads the MFT / USN ' +
     'journal; otherwise walks folders once and keeps an in-memory index). Query syntax: words (all must match, case- and accent-' +
@@ -1774,6 +1867,10 @@ begin
     'recycle_bin': Result := ToolRecycleBin(Args);
     'empty_recycle_bin': Result := ToolEmptyRecycleBin(Args);
     'quick_find': Result := ToolQuickFind(Args);
+    'access_check': Result := ToolAccessCheck(Args);
+    'recent_growth': Result := ToolRecentGrowth(Args);
+    'temp_access_list': Result := ToolTempAccessList(Args);
+    'grant_access': Result := ToolGrantAccess(Args);
     'usb_check': Result := ToolUsbCheck(Args);
     'usb_fix': Result := ToolUsbFix(Args);
     'perm_backup': Result := ToolPermBackup(Args);

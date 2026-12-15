@@ -261,6 +261,43 @@ inheritance · reset children to inherit only (like `icacls /reset /t`) · remov
 without `--yes` it is a dry run; with `--yes` the current permissions are **backed up first** (undo command printed). PRO: `--tree`,
 `--op reset`. Scheduled: **Schedules › Permission backup** (PRO). Every change is logged in `perm-fix-log.csv`.
 
+### Access check & temporary access
+
+```bat
+tFolderAudit-cli.exe --access-check "\\fs01\Data\Accounting" --user CONGTY\lan.nguyen
+tFolderAudit-cli.exe --grant "\\fs01\Data\Audit 2026" --user CONGTY\auditor --level read --days 7 --reason "2026 audit" --yes
+tFolderAudit-cli.exe --temp-access-list
+tFolderAudit-cli.exe --temp-access-revoke 261215101530123
+```
+
+`--access-check` prints the effective access (share + NTFS + all groups + Deny + inheritance), what blocks it and the matching entries
+(`--json`; exit code `3` = no access). `--grant … --level read|modify` adds one permission entry (logged); without `--yes` it is a dry run;
+with `--days N` it becomes **temporary access** (PRO) – revoked automatically by the *Revoke temporary access* schedule
+(`--temp-access-due`, every hour), email reminder one day before.
+
+### Recent growth (who filled the drive?)
+
+```bat
+tFolderAudit-cli.exe --recent-growth D:\ --hours 24
+tFolderAudit-cli.exe --recent-growth "\\fs01\Data" --hours 168 --alert-gb 100 --html growth.html --mail alert
+```
+
+New / grown files in the last N hours grouped by owner and folder + largest files. Windows NTFS + admin: USN journal (seconds); otherwise
+walks by modified time. `--alert-gb N`: exit code `3` when one owner added ≥ N GB. PRO: `--html`, `--mail`, scheduled job *Recent growth*.
+
+### File server documentation, migration, storage cost
+
+```bat
+tFolderAudit-cli.exe --handover D:\Data --html handover.html
+tFolderAudit-cli.exe --migrate-check --src D:\Data --dst "\\new-fs\E$\Data"
+tFolderAudit-cli.exe --migrate-verify --src D:\Data --dst "\\new-fs\E$\Data"
+tFolderAudit-cli.exe --cost-set 250000 --copies 3 --currency ₫
+```
+
+`--handover` writes the file server documentation (drives, shares & share permissions, quotas, main folders, schedules, temporary access,
+handover notes). `--migrate-check` / `--migrate-verify` run the pre-check / verify steps of the migration assistant (exit code `3` =
+blockers / differences). `--cost-set` stores the price per TB per month used for the estimated cost in reports (0 = off).
+
 ## 6. Permission matrix (read-only)
 
 ```bat
@@ -638,6 +675,9 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `permissions` · `permission_risks` | permission matrix (NTFS / POSIX, AD) · exceptions & risks with advice |
 | `security_scan` | ransomware indicators, EFS, long paths, invalid names… |
 | `recycle_bin` · `empty_recycle_bin` | Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone) |
+| `access_check` · `grant_access` | Effective access of an account on a folder and what blocks it · grant read / modify (write tool – 2 steps; days > 0 = temporary, PRO) |
+| `temp_access_list` | Temporary access entries (folder, account, expiry, state) |
+| `recent_growth` | New / grown files in the last N hours by owner & folder (who filled the drive) |
 | `quick_find` | Quick search by name on whole drives (NTFS: MFT / USN index kept in memory, updates itself) |
 | `usb_check` · `usb_fix` | USB shortcut virus: find hidden files / fake shortcuts · unhide + quarantine (write tool – 2 steps, reversible) |
 | `perm_backup` · `perm_fix` | Back up folder permissions (ACL) · repair permissions (write tool – 2 steps, backs up first, PRO) |

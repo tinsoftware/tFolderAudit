@@ -23,7 +23,7 @@ const
   JOB_LOG_KEEP = 200;     // số dòng nhật ký giữ cho mỗi lịch
 
 type
-  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkDisk, jkRecycle, jkPermBackup);
+  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkDisk, jkRecycle, jkPermBackup, jkTempAccess, jkGrowth);
 
   TJobDef = record
     Id, Name: string;
@@ -122,7 +122,7 @@ uses
   IniFiles, DateUtils, StrUtils, Math, Process, tfa_profiles, tfa_i18n, tfa_sys, tfa_copy, tfa_mail;
 
 const
-  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk', 'recycle', 'permbackup');
+  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk', 'recycle', 'permbackup', 'tempaccess', 'growth');
 
 function JobsFile: string;
 begin
@@ -156,6 +156,8 @@ begin
     jkDisk: Result := _('Sức khoẻ ổ cứng');
     jkRecycle: Result := _('Làm trống Thùng rác');
     jkPermBackup: Result := _('Sao lưu quyền');
+    jkTempAccess: Result := _('Thu hồi quyền tạm thời');
+    jkGrowth: Result := _('Tăng trưởng gần đây');
   else
     Result := _('Sắp xếp theo quy tắc');
   end;
@@ -210,8 +212,15 @@ begin
     Result.Schedule := 'daily 21:00';
     Result.Mail := 0;
   end;
+  if AKind = jkTempAccess then
+    Result.Schedule := 'hourly 1 00:05';
+  if AKind = jkGrowth then
+  begin
+    Result.Schedule := 'daily 07:30';
+    Result.Profile := '24 50';   // giờ · ngưỡng GB mỗi người
+  end;
   Result.Keep := 12;
-  if AKind <> jkPermBackup then
+  if not (AKind in [jkPermBackup, jkTempAccess]) then
     Result.Mail := 2
   else
     Result.Keep := 30;
@@ -574,6 +583,7 @@ end;
 
 procedure BuildJobArgs(const J: TJobDef; const RunDir, InfoFile: string; Args: TStrings);
 var
+  gp: TStringArray;
   base: string;
   extra: TStringList;
   i: Integer;
@@ -686,6 +696,22 @@ begin
         if Trim(J.Target) <> '' then
           A2('--path', J.Target);
         A('--yes');
+        case J.Mail of
+          1: A2('--mail', 'always');
+          2: A2('--mail', 'alert');
+        end;
+      end;
+    jkTempAccess:
+      // thu hồi quyền tạm thời đã hết hạn + email nhắc trước 1 ngày
+      A('--temp-access-due');
+    jkGrowth:
+      begin
+        // Profile = "<giờ> <ngưỡng GB mỗi người>"; Target = ổ / thư mục
+        A2('--recent-growth', J.Target);
+        gp := (Trim(J.Profile) + ' 24 50').Split([' '], TStringSplitOptions.ExcludeEmpty);
+        A2('--hours', IntToStr(StrToIntDef(gp[0], 24)));
+        A2('--alert-gb', IntToStr(StrToIntDef(gp[1], 50)));
+        A2('--html', base + '.html');
         case J.Mail of
           1: A2('--mail', 'always');
           2: A2('--mail', 'alert');

@@ -128,7 +128,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_dupreport, tfa_dupact, tfa_dupwarn, tfa_brand, tfa_pro, tfa_proform;
+  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_dupreport, tfa_dupact, tfa_dupwarn, tfa_brand, tfa_pro, tfa_proform, tfa_cost;
 
 const
   MIN_SIZES: array[0..6] of string = ('0 B', '100 KB', '500 KB', '1 MB', '10 MB', '100 MB', '1 GB');
@@ -1047,7 +1047,7 @@ begin
     s := Format(_('%s nhóm · %s bản thừa · lãng phí %s (%s thư mục) · đã xét %s file ≥ %s'),
       [FmtInt(Length(FR.Groups)), FmtInt(FR.ExtraFiles), FmtSize(FR.Wasted),
       FmtPct(IfThen(FR.RootSize > 0, FR.Wasted * 100.0 / Max(1, FR.RootSize), 0)), FmtInt(FR.Considered),
-      FmtSize(FR.Opt.MinSize)]);
+      FmtSize(FR.Opt.MinSize)]) + IfThen(CostEnabled, ' · ' + _('tốn ') + CostText(FR.Wasted), '');
   s := s + ' · ' + FmtDuration(FR.ElapsedMs);
   if FR.Ignored > 0 then
     s := s + ' · ' + Format(_('ẩn %s nhóm "Không phải trùng"'), [FmtInt(FR.Ignored)]);
