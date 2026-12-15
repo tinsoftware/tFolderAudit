@@ -2918,7 +2918,7 @@ begin
     // tKit Link: app khác hỏi tFA nhận được tham số nào (JSON một dòng)
     if ArgValue('--find-app', v) then
     begin
-      // chẩn đoán: tìm app tinsoftware khác trên máy (tfa · tnk · tva)
+      // chẩn đoán: tìm app tinsoftware khác trên máy (tfa · tnk · tva · tck)
       kf := KitFind(v);
       if KitApp(v) < 0 then
       begin

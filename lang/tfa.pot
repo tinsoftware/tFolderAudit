@@ -15485,7 +15485,7 @@ msgid "Tải video / playlist theo quy tắc, quản lý thư viện video và x
 msgstr ""
 
 #: src/tkit_link.pas:541
-msgid "Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác."
+msgid "Dọn rác máy tính an toàn: tệp tạm, bộ nhớ đệm trình duyệt, Zalo, kho model AI & cache lập trình – xem trước, cách ly, hoàn tác."
 msgstr ""
 
 #: src/tkit_link.pas:553

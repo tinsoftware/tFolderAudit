@@ -15487,8 +15487,8 @@ msgid "Tải video / playlist theo quy tắc, quản lý thư viện video và x
 msgstr "Downloads videos / playlists by rules, manages a video library and batch-processes videos (trim, reframe, speed…)."
 
 #: src/tkit_link.pas:541
-msgid "Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác."
-msgstr "Safely cleans system, browser, Zalo, AI & developer caches – preview, quarantine, undo."
+msgid "Dọn rác máy tính an toàn: tệp tạm, bộ nhớ đệm trình duyệt, Zalo, kho model AI & cache lập trình – xem trước, cách ly, hoàn tác."
+msgstr "Safely cleans PC junk: temporary files, browser caches, Zalo, AI model stores & developer caches – preview, quarantine, undo."
 
 #: src/tkit_link.pas:553
 msgid "Chưa có trên máy này."
@@ -16086,6 +16086,9 @@ msgstr "Run as root (sudo) so smartctl can read S.M.A.R.T."
 
 #~ msgid "Dòng lệnh: tFolderAudit-cli.exe --help"
 #~ msgstr "Command line: tFolderAudit-cli.exe --help"
+
+#~ msgid "Dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn – xem trước, cách ly, hoàn tác."
+#~ msgstr "Safely cleans system, browser, Zalo, AI & developer caches – preview, quarantine, undo."
 
 #~ msgid "Email & cảnh báo…"
 #~ msgstr "Email & alerts…"
