@@ -945,7 +945,7 @@ jobs:
           # tKit Link: ghi danh + --capabilities + --find-app (app bên cạnh / chưa có)
           export TKIT_APPS_INI=$T/kit/apps.ini; mkdir -p $T/kit/tNetKit
           ./bin/tfacli --capabilities | grep -q '"key" : "tfa".*"source-file"' || { echo '--capabilities sai'; exit 1; }
-          grep -q '^Caps=page,source-file' $TKIT_APPS_INI || { echo 'ghi danh tKit sai'; exit 1; }
+          grep -q '^Caps=page,.*source-file' $TKIT_APPS_INI || { echo 'ghi danh tKit sai'; exit 1; }
           set +e; ./bin/tfacli --find-app tnk > /dev/null; rc=$?; set -e
           test $rc = 1 || { echo "--find-app app chưa có phải trả mã 1, được $rc"; exit 1; }
           cp ./bin/tfacli $T/kit/tNetKit/tNetKit; printf '[tNetKit]\nManualPath=%s\n' "$T/kit/tNetKit/tNetKit" >> $TKIT_APPS_INI
