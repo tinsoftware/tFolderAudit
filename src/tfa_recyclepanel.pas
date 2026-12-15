@@ -28,7 +28,7 @@ type
     FThread, FOld: TRecycleThread;
     FDone: Boolean;
     Bar1, Bar2: TPanel;
-    BtnRun, BtnEmpty, BtnRestore, BtnDelete, BtnSched: TTfaButton;
+    BtnRun, BtnEmpty, BtnRestore, BtnDelete, BtnSched, BtnCk: TTfaButton;
     ChkAll: TCheckBox;
     EdExtra: TEdit;
     CbAge: TComboBox;
@@ -43,6 +43,7 @@ type
     procedure RestoreClick(Sender: TObject);
     procedure DeleteClick(Sender: TObject);
     procedure SchedClick(Sender: TObject);
+    procedure CkClick(Sender: TObject);
     procedure AllClick(Sender: TObject);
     procedure FilterChange(Sender: TObject);
     procedure BinSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
@@ -61,7 +62,7 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_brand;
+  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_brand, tfa_kitlink;
 
 procedure TRecycleThread.Execute;
 begin
@@ -167,6 +168,8 @@ begin
   BtnSched := MkBtn(Bar1, bkLight, _('Đặt lịch…'), 'calendar-clock', @SchedClick);
   BtnSched.Hint := _('Lịch "Làm trống Thùng rác": tự xoá mục đã nằm trong Thùng rác lâu hơn N ngày (PRO)');
   BtnEmpty := MkBtn(Bar1, bkPrimary, _('Làm trống Thùng rác…'), 'trash-2', @EmptyClick);
+  BtnCk := MkBtn(Bar1, bkLight, _('Dọn rác khác…'), 'eraser', @CkClick);
+  BtnCk.Hint := _('Mở tCleanKit: dọn file tạm, cache trình duyệt, Windows Update, Zalo, cache AI & lập trình – xem trước, cách ly, hoàn tác');
   LblInfo := TLabel.Create(Self);
   LblInfo.Parent := Self;
   LblInfo.Align := alTop;
@@ -253,7 +256,8 @@ begin
   x := x + S(206);
   BtnEmpty.SetBounds(Bar1.Width - S(10) - BtnEmpty.Width, y, BtnEmpty.Width, S(30));
   BtnSched.SetBounds(BtnEmpty.Left - S(8) - BtnSched.Width, y, BtnSched.Width, S(30));
-  EdExtra.SetBounds(x, y + S(1), Max(S(120), BtnSched.Left - x - S(12)), S(28));
+  BtnCk.SetBounds(BtnSched.Left - S(8) - BtnCk.Width, y, BtnCk.Width, S(30));
+  EdExtra.SetBounds(x, y + S(1), Max(S(120), BtnCk.Left - x - S(12)), S(28));
 end;
 
 procedure TRecyclePanel.Activated;
@@ -568,6 +572,11 @@ begin
   MessageDlg(AppName, Format(_('Đã làm trống Thùng rác: xoá vĩnh viễn %s mục, giải phóng %s.'), [FmtInt(n), FmtSize(freed)]) +
     IfThen(err <> '', LineEnding + _('Bỏ qua: ') + err, ''), mtInformation, [mbOK], 0);
   RunClick(nil);
+end;
+
+procedure TRecyclePanel.CkClick(Sender: TObject);
+begin
+  OpenCleanKit('clean');
 end;
 
 procedure TRecyclePanel.SchedClick(Sender: TObject);

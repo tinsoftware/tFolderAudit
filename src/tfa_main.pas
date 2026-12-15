@@ -449,6 +449,7 @@ const
   cmExpand3 = 19;
   cmCollapse = 20;
   cmTreeTxt = 21;
+  cmCleanKit = 22;
 
 { TMainForm }
 
@@ -5706,6 +5707,9 @@ begin
     AddSpec(spec, cmScanHere, _('Quét thư mục này (làm gốc)'), 'scan-search');
     AddSpec(spec, cmReport, _('Xuất báo cáo thư mục này…'), 'file-down');
     AddSpec(spec, cmTreeTxt, _('Xuất sơ đồ cây thư mục…'), 'list-tree');
+    // thư mục rác / cache (Temp, node_modules, .ollama, Zalo…) → dọn an toàn bằng tCleanKit (tKit Link)
+    if CleanKitPageFor(items[0].Path) <> '' then
+      AddSpec(spec, cmCleanKit, _('Dọn bằng tCleanKit…'), 'eraser');
     if (items[0].Dir.Parent <> nil) and (Src = Tree) then
     begin
       AddSpec(spec, cmUnitAdd, _('Đặt làm nhóm dữ liệu'), 'building-2');
@@ -5798,6 +5802,7 @@ begin
     cmRescan: RescanBranch(Items[0].Dir);
     cmReport: ReportFor(Items[0].Dir);
     cmTreeTxt: ShowTreeTextDialog(Self, Items[0].Dir, FInfo.ScanEnd);
+    cmCleanKit: OpenCleanKit(CleanKitPageFor(Items[0].Path));
     cmCmd: OpenConsoleAt(Items[0].Path, False);
     cmPowerShell: OpenConsoleAt(Items[0].Path, True);
     cmRecycle: DeleteItems(Items, False);

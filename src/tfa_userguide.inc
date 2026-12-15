@@ -89,12 +89,13 @@ const
     '<ul><li>Windows + ổ <b>NTFS</b> + chạy bằng <b>Quyền quản trị</b>: đọc thẳng bảng MFT qua nhật ký thay đổi USN – vài giây cho cả triệu file, sau đó tự cập nhật' +
     ' theo nhật ký (file mới tạo / đổi tên / xoá hiện ngay). Ổ khác (FAT, exFAT, mạng), không có quyền quản trị, Linux / NAS: duyệt thư mục một lần rồi giữ chỉ m' +
     'ục trong bộ nhớ (bấm <b>Lập lại chỉ mục</b> để đọc lại).</li><li>Chọn phạm vi: <b>Mọi ổ cứng</b> hoặc một ổ. Chỉ đọc tên – dung lượng, ngày sửa ch' +
-    'ỉ lấy cho kết quả hiện ra.</li><li>Cú pháp (nút <b>?</b>): <code class="s">hop dong</code> (đủ các từ, không phân biệt hoa thường, gõ không dấu cũng được) · <code c' +
-    'lass="s">&quot;bao cao thang&quot;</code> (cả cụm) · <code class="s">*.bak</code>, <code class="s">~$*</code> (mẫu tên) · <code class="s">ext:pdf,docx</code> · <code class="s">path:KeToan</c' +
-    'ode> · <code class="s">folder:</code> / <code class="s">file:</code> · <code class="s">size:&gt;1gb</code>, <code class="s">size:&lt;10kb</code> · <code class="s">modified:&gt;2026-01-01</code> · ' +
-    '<code class="s">!tam</code> (loại trừ).</li><li>Chuột phải kết quả: <b>Mở</b>, <b>Mở thư mục chứa</b>, <b>Sao chép đường dẫn</b>, <b>Quét dung lượng thư mục này</b>' +
-    '.</li><li>Khác <b>Theo điều kiện</b> bên cạnh: thẻ đó lọc trong <i>kết quả quét</i> (có dung lượng thư mục, thuộc tính, tuổi file…); Tìm nhanh tìm tên trên cả ' +
-    'ổ, không cần quét trước.</li></ul>' + #10 +
+    'ỉ lấy cho kết quả hiện ra. File có nhiều tên (liên kết cứng – hard link, VD file hệ thống trong <code class="s">System32</code> cũng nằm ở <code class="s">WinSxS</code>) ' +
+    'chỉ hiện một đường dẫn khi đọc qua MFT.</li><li>Cú pháp (nút <b>?</b>): <code class="s">hop dong</code> (đủ các từ, không phân biệt hoa thường, gõ không dấu cũng đ' +
+    'ược) · <code class="s">&quot;bao cao thang&quot;</code> (cả cụm) · <code class="s">*.bak</code>, <code class="s">~$*</code> (mẫu tên) · <code class="s">ext:pdf,docx</code> · <code class=' +
+    '"s">path:KeToan</code> · <code class="s">folder:</code> / <code class="s">file:</code> · <code class="s">size:&gt;1gb</code>, <code class="s">size:&lt;10kb</code> · <code class="s">modified:&gt;202' +
+    '6-01-01</code> · <code class="s">!tam</code> (loại trừ).</li><li>Chuột phải kết quả: <b>Mở</b>, <b>Mở thư mục chứa</b>, <b>Sao chép đường dẫn</b>, <b>Quét dung lượng t' +
+    'hư mục này</b>.</li><li>Khác <b>Theo điều kiện</b> bên cạnh: thẻ đó lọc trong <i>kết quả quét</i> (có dung lượng thư mục, thuộc tính, tuổi file…); Tìm nhanh tìm' +
+    ' tên trên cả ổ, không cần quét trước.</li></ul>' + #10 +
     '<h3 id="find">Theo điều kiện</h3>' + #10 +
     '<figure><img src="{IMG}findq.png" alt="Tìm file theo điều kiện" onerror="this.parentNode.remove()"><figcaption>Tìm file theo điều kiện</figcaption></figure>' + #10 +
     '<p>Tìm trong kết quả quét (không đọc lại đĩa): tên / trừ tên (mẫu <code class="s">* ?</code>), đuôi, thư mục chứa, dung lượng, ngày sửa, thuộc tính (ẩn, hệ th' +
@@ -197,7 +198,10 @@ const
     'm trống / khôi phục ghi <code class="s">recycle-log.csv</code> (thư mục cấu hình).</li><li>PRO: <b>Mọi người dùng</b> (Thùng rác của mọi tài khoản trên máy – cần Quyề' +
     'n quản trị; mặc định không liệt kê tên mục của người khác vì riêng tư, chỉ số mục &amp; dung lượng; làm trống của người khác phải xác nhận thêm), <b>m' +
     'áy chủ / NAS</b> (ô đường dẫn – <code class="s">\\fs01\Data</code> đọc Thùng rác cục bộ của máy chủ qua <code class="s">\\fs01\D$</code>; xoá qua mạng SMB <b>không</b> v' +
-    'ào Thùng rác), lọc tuổi, <b>Đặt lịch…</b> (lịch <i>Làm trống Thùng rác</i>: mục cũ hơn N ngày, mỗi tuần), cảnh báo khi Thùng rác một ổ quá lớn.</li></ul>' + #10 +
+    'ào Thùng rác), lọc tuổi, <b>Đặt lịch…</b> (lịch <i>Làm trống Thùng rác</i>: mục cũ hơn N ngày, mỗi tuần), cảnh báo khi Thùng rác một ổ quá lớn.</li><li><b>D' +
+    'ọn rác khác…</b> mở <b>tCleanKit</b> (app dọn rác của tinsoftware – file tạm, cache trình duyệt, Windows Update, Zalo, cache AI &amp; lập trình; xem trước, cách ly, hoàn t' +
+    'ác). Trong cây thư mục, chuột phải thư mục rác / cache (Temp, Cache, <code class="s">node_modules</code>, <code class="s">.ollama</code>, Zalo…) › <b>Dọn bằng tCleanKit…</b> m' +
+    'ở đúng thẻ của tCleanKit. Chưa có tCleanKit thì tFolderAudit đề nghị tải &amp; cài tự động.</li></ul>' + #10 +
     '<h2 id="tools">Công cụ</h2>' + #10 +
     '<p>Sáu công cụ – các công cụ <b>thay đổi dữ liệu / quyền</b> luôn có <b>Chạy thử</b> để xem kế hoạch trước, hỏi lại kèm tóm tắt trước khi làm, mọi thao' +
     ' tác ghi nhật ký và <b>Hoàn tác</b> được.</p>' + #10 +
@@ -393,7 +397,8 @@ const
     'LI	Windows + ổ **NTFS** + chạy bằng **Quyền quản trị**: đọc thẳng bảng MFT qua nhật ký thay đổi USN – vài giây cho cả triệu file, sau đó tự cập nhật theo nhậ' +
     't ký (file mới tạo / đổi tên / xoá hiện ngay). Ổ khác (FAT, exFAT, mạng), không có quyền quản trị, Linux / NAS: duyệt thư mục một lần rồi giữ chỉ mục trong b' +
     'ộ nhớ (bấm **Lập lại chỉ mục** để đọc lại).' + #10 +
-    'LI	Chọn phạm vi: **Mọi ổ cứng** hoặc một ổ. Chỉ đọc tên – dung lượng, ngày sửa chỉ lấy cho kết quả hiện ra.' + #10 +
+    'LI	Chọn phạm vi: **Mọi ổ cứng** hoặc một ổ. Chỉ đọc tên – dung lượng, ngày sửa chỉ lấy cho kết quả hiện ra. File có nhiều tên (liên kết cứng – hard l' +
+    'ink, VD file hệ thống trong `System32` cũng nằm ở `WinSxS`) chỉ hiện một đường dẫn khi đọc qua MFT.' + #10 +
     'LI	Cú pháp (nút **?**): `hop dong` (đủ các từ, không phân biệt hoa thường, gõ không dấu cũng được) · `"bao cao thang"` (cả cụm) · `*.bak`, `~$*` (mẫu tên) · `ext:pdf' +
     ',docx` · `path:KeToan` · `folder:` / `file:` · `size:>1gb`, `size:<10kb` · `modified:>2026-01-01` · `!tam` (loại trừ).' + #10 +
     'LI	Chuột phải kết quả: **Mở**, **Mở thư mục chứa**, **Sao chép đường dẫn**, **Quét dung lượng thư mục này**.' + #10 +
@@ -506,6 +511,9 @@ const
     'số mục & dung lượng; làm trống của người khác phải xác nhận thêm), **máy chủ / NAS** (ô đường dẫn – `\\fs01\Data` đọc Thùng rác cục bộ của máy chủ qua `' +
     '\\fs01\D$`; xoá qua mạng SMB **không** vào Thùng rác), lọc tuổi, **Đặt lịch…** (lịch *Làm trống Thùng rác*: mục cũ hơn N ngày, mỗi tuần), cảnh báo khi Thùng rác ' +
     'một ổ quá lớn.' + #10 +
+    'LI	**Dọn rác khác…** mở **tCleanKit** (app dọn rác của tinsoftware – file tạm, cache trình duyệt, Windows Update, Zalo, cache AI & lập trình; xem trước, cách ly, hoàn tác)' +
+    '. Trong cây thư mục, chuột phải thư mục rác / cache (Temp, Cache, `node_modules`, `.ollama`, Zalo…) › **Dọn bằng tCleanKit…** mở đúng thẻ của tCleanKit. Chưa có tCleanK' +
+    'it thì tFolderAudit đề nghị tải & cài tự động.' + #10 +
     'H2	tools	Công cụ' + #10 +
     'P	Sáu công cụ – các công cụ **thay đổi dữ liệu / quyền** luôn có **Chạy thử** để xem kế hoạch trước, hỏi lại kèm tóm tắt trước khi làm, mọi thao tác g' +
     'hi nhật ký và **Hoàn tác** được.' + #10 +
@@ -731,12 +739,13 @@ const
     '<p>Search by <b>name</b> across whole drives with results as you type – <b>no scan needed</b> (&quot;Everything&quot;-style). Open it with <b>Ctrl+Shift+F</b>.</p>' + #10 +
     '<ul><li>Windows + <b>NTFS</b> drive + running <b>as administrator</b>: reads the MFT directly via the USN change journal – seconds for a million files, then keeps itself up to date from the journal ' +
     '(new / renamed / deleted files show up at once). Other drives (FAT, exFAT, network), no admin rights, Linux / NAS: walks the folders once and keeps the index in memory (click <b>Rebuild index</b> to r' +
-    'e-read).</li><li>Scope: <b>All hard drives</b> or one drive. Only names are indexed – size and modified time are read for the shown results only.</li><li>Syntax (the <b>?</b> button): <code class="s' +
-    '">contract</code> (all words, case-insensitive, accents optional) · <code class="s">&quot;monthly report&quot;</code> (exact phrase) · <code class="s">*.bak</code>, <code class="s">~$*</code> (name ' +
-    'patterns) · <code class="s">ext:pdf,docx</code> · <code class="s">path:Accounting</code> · <code class="s">folder:</code> / <code class="s">file:</code> · <code class="s">size:&gt;1gb</code>, <cod' +
-    'e class="s">size:&lt;10kb</code> · <code class="s">modified:&gt;2026-01-01</code> · <code class="s">!temp</code> (exclude).</li><li>Right-click a result: <b>Open</b>, <b>Open containing folder</b>, ' +
-    '<b>Copy path</b>, <b>Scan the size of this folder</b>.</li><li>Unlike <b>By conditions</b> next to it (which filters the <i>scan result</i> – folder sizes, attributes, file age…), Quick search fin' +
-    'ds names on whole drives without scanning first.</li></ul>' + #10 +
+    'e-read).</li><li>Scope: <b>All hard drives</b> or one drive. Only names are indexed – size and modified time are read for the shown results only. Files with several names (hard links, e.g. system fi' +
+    'les in <code class="s">System32</code> that also live in <code class="s">WinSxS</code>) show one path when read via the MFT.</li><li>Syntax (the <b>?</b> button): <code class="s">contract</code> (all ' +
+    'words, case-insensitive, accents optional) · <code class="s">&quot;monthly report&quot;</code> (exact phrase) · <code class="s">*.bak</code>, <code class="s">~$*</code> (name patterns) · <code clas' +
+    's="s">ext:pdf,docx</code> · <code class="s">path:Accounting</code> · <code class="s">folder:</code> / <code class="s">file:</code> · <code class="s">size:&gt;1gb</code>, <code class="s">size:&lt;10' +
+    'kb</code> · <code class="s">modified:&gt;2026-01-01</code> · <code class="s">!temp</code> (exclude).</li><li>Right-click a result: <b>Open</b>, <b>Open containing folder</b>, <b>Copy path</b>, <b>Sc' +
+    'an the size of this folder</b>.</li><li>Unlike <b>By conditions</b> next to it (which filters the <i>scan result</i> – folder sizes, attributes, file age…), Quick search finds names on whole drive' +
+    's without scanning first.</li></ul>' + #10 +
     '<h3 id="find">By conditions</h3>' + #10 +
     '<figure><img src="{IMG}findq.png" alt="Find files by conditions" onerror="this.parentNode.remove()"><figcaption>Find files by conditions</figcaption></figure>' + #10 +
     '<p>Searches the scan result (no extra disk reads): name / exclude name (<code class="s">* ?</code> patterns), extension, containing folder, size, modified date, attributes (hidden, system, read-only, ' +
@@ -830,7 +839,9 @@ const
     'fig folder).</li><li>PRO: <b>Every user</b> (every account on the computer – needs administrator rights; other users&#x27; item names are not listed by default for privacy, only counts &amp; sizes; ' +
     'emptying someone else&#x27;s bin needs an extra confirmation), <b>server / NAS</b> (path box – <code class="s">\\fs01\Data</code> reads the server&#x27;s local Recycle Bin via <code class="s">\\fs01' +
     '\D$</code>; deleting over SMB does <b>not</b> use the Recycle Bin), age filter, <b>Schedule…</b> (an <i>Empty Recycle Bin</i> schedule: items older than N days, weekly), alerts when a drive&#x27;s R' +
-    'ecycle Bin gets too large.</li></ul>' + #10 +
+    'ecycle Bin gets too large.</li><li><b>Clean other junk…</b> opens <b>tCleanKit</b> (tinsoftware&#x27;s cleanup app – temp files, browser caches, Windows Update, Zalo, AI &amp; developer caches; pr' +
+    'eview, quarantine, undo). In the folder tree, right-click a junk / cache folder (Temp, Cache, <code class="s">node_modules</code>, <code class="s">.ollama</code>, Zalo…) › <b>Clean with tCleanKit' +
+    '…</b> opens the matching tCleanKit tab. If tCleanKit is missing, tFolderAudit offers to download &amp; install it.</li></ul>' + #10 +
     '<h2 id="tools">Tools</h2>' + #10 +
     '<p>Six tools – the ones that <b>change data / permissions</b> always offer a <b>Dry run</b> to see the plan first, ask again with a summary before acting, log every operation and can be reverted wit' +
     'h <b>Undo</b>.</p>' + #10 +
@@ -1012,7 +1023,8 @@ const
     'P	Search by **name** across whole drives with results as you type – **no scan needed** ("Everything"-style). Open it with **Ctrl+Shift+F**.' + #10 +
     'LI	Windows + **NTFS** drive + running **as administrator**: reads the MFT directly via the USN change journal – seconds for a million files, then keeps itself up to date from the journal (new / rena' +
     'med / deleted files show up at once). Other drives (FAT, exFAT, network), no admin rights, Linux / NAS: walks the folders once and keeps the index in memory (click **Rebuild index** to re-read).' + #10 +
-    'LI	Scope: **All hard drives** or one drive. Only names are indexed – size and modified time are read for the shown results only.' + #10 +
+    'LI	Scope: **All hard drives** or one drive. Only names are indexed – size and modified time are read for the shown results only. Files with several names (hard links, e.g. system files in `System32`' +
+    ' that also live in `WinSxS`) show one path when read via the MFT.' + #10 +
     'LI	Syntax (the **?** button): `contract` (all words, case-insensitive, accents optional) · `"monthly report"` (exact phrase) · `*.bak`, `~$*` (name patterns) · `ext:pdf,docx` · `path:Accounting` ' +
     '· `folder:` / `file:` · `size:>1gb`, `size:<10kb` · `modified:>2026-01-01` · `!temp` (exclude).' + #10 +
     'LI	Right-click a result: **Open**, **Open containing folder**, **Copy path**, **Scan the size of this folder**.' + #10 +
@@ -1118,6 +1130,9 @@ const
     'LI	PRO: **Every user** (every account on the computer – needs administrator rights; other users'' item names are not listed by default for privacy, only counts & sizes; emptying someone else''s bin ne' +
     'eds an extra confirmation), **server / NAS** (path box – `\\fs01\Data` reads the server''s local Recycle Bin via `\\fs01\D$`; deleting over SMB does **not** use the Recycle Bin), age filter, **Schedu' +
     'le…** (an *Empty Recycle Bin* schedule: items older than N days, weekly), alerts when a drive''s Recycle Bin gets too large.' + #10 +
+    'LI	**Clean other junk…** opens **tCleanKit** (tinsoftware''s cleanup app – temp files, browser caches, Windows Update, Zalo, AI & developer caches; preview, quarantine, undo). In the folder tree, r' +
+    'ight-click a junk / cache folder (Temp, Cache, `node_modules`, `.ollama`, Zalo…) › **Clean with tCleanKit…** opens the matching tCleanKit tab. If tCleanKit is missing, tFolderAudit offers to dow' +
+    'nload & install it.' + #10 +
     'H2	tools	Tools' + #10 +
     'P	Six tools – the ones that **change data / permissions** always offer a **Dry run** to see the plan first, ask again with a summary before acting, log every operation and can be reverted with **Und' +
     'o**.' + #10 +

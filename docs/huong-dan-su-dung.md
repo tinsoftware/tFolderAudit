@@ -90,7 +90,8 @@ Tìm theo **tên** trên cả ổ, gõ tới đâu ra tới đó – **không c�
 - Windows + ổ **NTFS** + chạy bằng **Quyền quản trị**: đọc thẳng bảng MFT qua nhật ký thay đổi USN – vài giây cho cả triệu file, sau đó
   tự cập nhật theo nhật ký (file mới tạo / đổi tên / xoá hiện ngay). Ổ khác (FAT, exFAT, mạng), không có quyền quản trị, Linux / NAS:
   duyệt thư mục một lần rồi giữ chỉ mục trong bộ nhớ (bấm **Lập lại chỉ mục** để đọc lại).
-- Chọn phạm vi: **Mọi ổ cứng** hoặc một ổ. Chỉ đọc tên – dung lượng, ngày sửa chỉ lấy cho kết quả hiện ra.
+- Chọn phạm vi: **Mọi ổ cứng** hoặc một ổ. Chỉ đọc tên – dung lượng, ngày sửa chỉ lấy cho kết quả hiện ra. File có nhiều tên
+  (liên kết cứng – hard link, VD file hệ thống trong `System32` cũng nằm ở `WinSxS`) chỉ hiện một đường dẫn khi đọc qua MFT.
 - Cú pháp (nút **?**): `hop dong` (đủ các từ, không phân biệt hoa thường, gõ không dấu cũng được) · `"bao cao thang"` (cả cụm) ·
   `*.bak`, `~$*` (mẫu tên) · `ext:pdf,docx` · `path:KeToan` · `folder:` / `file:` · `size:>1gb`, `size:<10kb` ·
   `modified:>2026-01-01` · `!tam` (loại trừ).
@@ -241,6 +242,9 @@ Linux (Trash), Thùng rác của thư mục chia sẻ NAS (`#recycle`, `@Recycle
   vì riêng tư, chỉ số mục & dung lượng; làm trống của người khác phải xác nhận thêm), **máy chủ / NAS** (ô đường dẫn – `\\fs01\Data`
   đọc Thùng rác cục bộ của máy chủ qua `\\fs01\D$`; xoá qua mạng SMB **không** vào Thùng rác), lọc tuổi, **Đặt lịch…** (lịch *Làm trống
   Thùng rác*: mục cũ hơn N ngày, mỗi tuần), cảnh báo khi Thùng rác một ổ quá lớn.
+- **Dọn rác khác…** mở **tCleanKit** (app dọn rác của tinsoftware – file tạm, cache trình duyệt, Windows Update, Zalo, cache AI &
+  lập trình; xem trước, cách ly, hoàn tác). Trong cây thư mục, chuột phải thư mục rác / cache (Temp, Cache, `node_modules`, `.ollama`,
+  Zalo…) › **Dọn bằng tCleanKit…** mở đúng thẻ của tCleanKit. Chưa có tCleanKit thì tFolderAudit đề nghị tải & cài tự động.
 
 ## Công cụ {#tools}
 

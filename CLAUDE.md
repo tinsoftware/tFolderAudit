@@ -139,6 +139,9 @@
   thông tin ổ hiện "Thùng rác X" (`RecycleSizeOfVolume`); cây thư mục hiện "Thùng rác (…)" (`IsRecycleDirName`). Dòng lệnh `--recycle-bin`,
   `--empty-recycle-bin` (thiếu `--yes` = chạy thử), lịch `jkRecycle` ('recycle', Profile = "<ngày>[ all]"), cảnh báo `akRecycle`, MCP
   `recycle_bin` + `empty_recycle_bin` (ghi, 2 bước). PRO `pfRecycle`: mọi người dùng, máy chủ / NAS, theo tuổi, lịch, cảnh báo.
+- **Liên kết tCleanKit** (`tck`, kho `tinsoftware/tCleanKit`): `CleanKitPageFor` / `OpenCleanKit` (`tfa_kitlink`) – Thùng rác › Dọn rác khác…
+  (`--page clean`), menu chuột phải thư mục rác / cache trong cây (`cmCleanKit`: `clean` / `ai` / `apps`); ô giới thiệu `SISTER_APPS`
+  (logo `assets/brand/apps/tcleankit.svg`). tFA chỉ chỉ chỗ, không tự xoá thay tCleanKit.
 - **Tìm nhanh** (kiểu Everything) – lõi `tfa_quickfind` (không LCL): Windows NTFS + quyền quản trị → `\\.\X:` + `FSCTL_ENUM_USN_DATA`
   (USN_RECORD_V2: FRN / FRN cha 48 bit, tên) → bảng FRN sắp xếp + tìm nhị phân; gốc = FRN của `X:\` (`GetFileInformationByHandle`);
   cập nhật `Refresh` = `FSCTL_READ_USN_JOURNAL` (tạo / đổi tên / xoá); khác → duyệt thư mục (`BuildWalk`). Mỗi mục giữ `Key` = tên viết

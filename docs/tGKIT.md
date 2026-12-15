@@ -154,7 +154,7 @@ Không dùng màu logo làm màu chữ hay màu nút, vì không đủ tương p
   - chặn ở **lúc ghi file** (mọi bộ ghi đọc `ProClean(…Clean)` – cấu hình cũ / dòng lệnh / lịch không lách được), ở ô đánh dấu
     (nhãn có ` · PRO`, người dùng bấm khi chưa Pro → hộp thoại Pro, bỏ đánh dấu) và ở dòng lệnh `--clean` (báo `ProLockedMsg`, bỏ qua);
   - nạp cấu hình cũ có Clean = True khi chưa Pro: không hỏi, chỉ không áp dụng.
-- **Trợ lý AI (MCP):** app có `--mcp` thì Cài đặt › Trợ lý AI (MCP) có nút **Thêm vào mọi trợ lý AI có trên máy** (tự ghi đúng tệp cấu hình, sao lưu, tự sửa tệp lỗi) + `--mcp-clients` / `--mcp-install` / `--mcp-uninstall` – quy ước & kế hoạch áp dụng cho tVideoAuto, tNetKit, tCK: skill **tkit-link** mục 7a, 7b.
+- **Trợ lý AI (MCP):** app có `--mcp` thì Cài đặt › Trợ lý AI (MCP) có nút **Thêm vào mọi trợ lý AI có trên máy** (tự ghi đúng tệp cấu hình, sao lưu, tự sửa tệp lỗi) + `--mcp-clients` / `--mcp-install` / `--mcp-uninstall` – quy ước & kế hoạch áp dụng cho tVideoAuto, tNetKit, tCleanKit: skill **tkit-link** mục 7a, 7b.
 - **Quyền riêng tư:** ghi rõ ở Giới thiệu là dữ liệu ở trên máy. Chỉ gửi ra ngoài khi người dùng bật (email, đồng bộ…), và ghi rõ gửi tới đâu.
 
 ## 12. Kiểm tra trước khi commit

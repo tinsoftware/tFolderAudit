@@ -167,9 +167,11 @@ jobs:
           if ((icacls out\pf\A\B | Out-String) -notmatch '\(I\)') { icacls out\pf\A\B; throw '--perm-fix inherit không bật lại kế thừa' }
           # tệp .icacls khôi phục được bằng lệnh icacls có sẵn (tên trong tệp tương đối so với thư mục cha của gốc = out\pf)
           icacls out\pf /restore out\pfacl.icacls; if ($LASTEXITCODE -ne 0) { throw 'icacls /restore không đọc được tệp .icacls' }
-          # Tìm nhanh: đọc MFT ổ C: (CI chạy quyền quản trị)
-          $o = ./bin/tFolderAudit-cli.exe --quick-find "kernel32 ext:dll" --drive C: 2>&1 | Out-String
-          if ($o -notmatch '(?i)System32\\kernel32\.dll') { Write-Host $o; throw '--quick-find không thấy kernel32.dll' }
+          # Tìm nhanh: đọc MFT ổ đang làm việc (CI chạy quyền quản trị) – tìm một file vừa tạo (file liên kết cứng như System32\kernel32.dll chỉ có một tên trong MFT)
+          Set-Content -Path out/tfa-quickfind-ci-7391.txt -Value 'x'
+          $drv = (Get-Location).Drive.Name + ':'   # thư mục làm việc của CI nằm ở D:
+          $o = ./bin/tFolderAudit-cli.exe --quick-find "quickfind-ci-7391 ext:txt" --drive $drv 2>&1 | Out-String
+          if ($o -notmatch '(?i)out\\tfa-quickfind-ci-7391\.txt') { Write-Host $o; throw '--quick-find không thấy file vừa tạo' }
           if ($o -notmatch 'usn') { Write-Host "::warning::--quick-find không đọc được MFT: $o" }
           $global:LASTEXITCODE = 0
           # hỏi GitHub bản mới (WinINet): 0 = mới nhất / chưa có bản phát hành, 10 = có bản mới, 1 = lỗi mạng

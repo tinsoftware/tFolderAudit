@@ -92,7 +92,8 @@ Search by **name** across whole drives with results as you type – **no scan ne
 - Windows + **NTFS** drive + running **as administrator**: reads the MFT directly via the USN change journal – seconds for a million
   files, then keeps itself up to date from the journal (new / renamed / deleted files show up at once). Other drives (FAT, exFAT,
   network), no admin rights, Linux / NAS: walks the folders once and keeps the index in memory (click **Rebuild index** to re-read).
-- Scope: **All hard drives** or one drive. Only names are indexed – size and modified time are read for the shown results only.
+- Scope: **All hard drives** or one drive. Only names are indexed – size and modified time are read for the shown results only. Files
+  with several names (hard links, e.g. system files in `System32` that also live in `WinSxS`) show one path when read via the MFT.
 - Syntax (the **?** button): `contract` (all words, case-insensitive, accents optional) · `"monthly report"` (exact phrase) ·
   `*.bak`, `~$*` (name patterns) · `ext:pdf,docx` · `path:Accounting` · `folder:` / `file:` · `size:>1gb`, `size:<10kb` ·
   `modified:>2026-01-01` · `!temp` (exclude).
@@ -245,6 +246,10 @@ in the folder tree `$Recycle.Bin` / `#recycle` appear as "Recycle Bin (…)".
   for privacy, only counts & sizes; emptying someone else's bin needs an extra confirmation), **server / NAS** (path box – `\\fs01\Data`
   reads the server's local Recycle Bin via `\\fs01\D$`; deleting over SMB does **not** use the Recycle Bin), age filter, **Schedule…**
   (an *Empty Recycle Bin* schedule: items older than N days, weekly), alerts when a drive's Recycle Bin gets too large.
+- **Clean other junk…** opens **tCleanKit** (tinsoftware's cleanup app – temp files, browser caches, Windows Update, Zalo, AI &
+  developer caches; preview, quarantine, undo). In the folder tree, right-click a junk / cache folder (Temp, Cache, `node_modules`,
+  `.ollama`, Zalo…) › **Clean with tCleanKit…** opens the matching tCleanKit tab. If tCleanKit is missing, tFolderAudit offers to
+  download & install it.
 
 ## Tools {#tools}
 

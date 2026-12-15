@@ -21,6 +21,10 @@ function KitOpenApp(const Key: string; const Args: array of string; const Purpos
 { hộp thoại cài / chọn đường dẫn (không chạy app) – True nếu sau đó đã có app }
 function KitInstallDialog(const Key, Purpose: string; out F: TKitFound): Boolean;
 function KitChooseExe(const Key: string; out F: TKitFound): Boolean;
+{ thư mục rác / cache mà tCleanKit dọn được → trang tCleanKit nên mở ('ai' · 'apps' · 'clean'); '' = không liên quan }
+function CleanKitPageFor(const Path: string): string;
+{ mở tCleanKit ở trang Page (clean · details · ai · apps · software · history · settings) }
+function OpenCleanKit(const Page: string): Boolean;
 
 implementation
 
@@ -49,6 +53,41 @@ begin
   KitSha256File := @Sha;
   KitTranslate := @Tr;
   KitRegisterSelf('tfa', AppVersion, TFA_CAPS);
+end;
+
+function CleanKitPageFor(const Path: string): string;
+const
+  AI_DEV: array[0..17] of string = ('.ollama', 'huggingface', '.lmstudio', 'node_modules', '.npm', 'npm-cache', 'pip', '.gradle',
+    '.nuget', '.m2', '.cargo', 'go-build', '__pycache__', '.cache', 'yarn', 'pnpm-store', 'docker', 'conda');   {noi18n}
+  JUNK: array[0..11] of string = ('temp', 'tmp', 'cache', 'caches', 'cache2', 'code cache', 'gpucache', 'crashdumps', 'logs',
+    'softwaredistribution', 'inetcache', 'thumbnails');   {noi18n}
+var
+  n, low: string;
+begin
+  Result := '';
+  low := LowerCase(ExcludeTrailingPathDelimiter(Path));
+  n := ExtractFileName(low);
+  if (n = 'zalo') or (n = 'zalopc') or (n = 'zalo received files') or (Pos(PathDelim + 'zalopc' + PathDelim, low + PathDelim) > 0) then
+    Exit('apps');
+  if AnsiMatchText(n, AI_DEV) then
+    Exit('ai');
+  if AnsiMatchText(n, JUNK) then
+    Exit('clean');
+end;
+
+function OpenCleanKit(const Page: string): Boolean;
+var
+  args: array of string;
+begin
+  args := nil;
+  if Page <> '' then
+  begin
+    SetLength(args, 2);
+    args[0] := '--page';   {noi18n}
+    args[1] := Page;
+  end;
+  Result := KitOpenApp('tck', args,
+    _('tCleanKit dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn: xem trước từng mục, mục chưa chắc chắn vào cách ly, hoàn tác được.'));
 end;
 
 {$IFDEF TFA_CONSOLE}

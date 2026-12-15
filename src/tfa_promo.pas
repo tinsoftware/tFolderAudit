@@ -20,7 +20,7 @@ type
   end;
 
 const
-  SISTER_APPS: array[0..1] of TSisterApp = (
+  SISTER_APPS: array[0..2] of TSisterApp = (
     (Key: 'TVIDEOAUTO'; Name: 'tVideoAuto';
      TagVi: 'Tải video HD & tự ghi livestream';
      TagEn: 'HD video downloader & auto livestream recorder';
@@ -28,7 +28,11 @@ const
     (Key: 'TNETKIT'; Name: 'tNetKit';
      TagVi: 'Quét mạng & kiểm kê thiết bị cho IT';
      TagEn: 'Network scanner & device inventory for IT';
-     Url: 'https://tinsoftware.net/app/tnetkit')
+     Url: 'https://tinsoftware.net/app/tnetkit'),
+    (Key: 'TCLEANKIT'; Name: 'tCleanKit';
+     TagVi: 'Dọn rác máy tính, rác AI & ứng dụng an toàn';
+     TagEn: 'Safe cleanup of PC, AI & app junk';
+     Url: 'https://tinsoftware.net/app/tcleankit')
   );
 
 type

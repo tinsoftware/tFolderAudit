@@ -629,7 +629,7 @@ begin
   Say('');
   Say(_('Liên kết app tinsoftware (tKit Link):'));
   Say(_('  --capabilities      in JSON: phiên bản & các tham số tFolderAudit nhận khi app khác (tNetKit…) gọi sang'));
-  Say(_('  --find-app <tfa|tnk|tva>  tìm app tinsoftware khác trên máy (đường dẫn, phiên bản, nguồn tìm thấy)'));
+  Say(_('  --find-app <tfa|tnk|tva|tck>  tìm app tinsoftware khác trên máy (đường dẫn, phiên bản, nguồn tìm thấy)'));
   Say(_('  (biến môi trường: TFA_PORT, TFA_REPORTS, TFA_DATA, TFA_CONFIG, TFA_PASSWORD – mật khẩu quản trị ban đầu)'));
   Say('');
   Say(_('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):'));
@@ -2922,7 +2922,7 @@ begin
       kf := KitFind(v);
       if KitApp(v) < 0 then
       begin
-        Say(_('Lỗi: --find-app cần tfa, tnk hoặc tva'));
+        Say(_('Lỗi: --find-app cần tfa, tnk, tva hoặc tck'));
         Exit(2);
       end;
       if not kf.Ok then
