@@ -1568,6 +1568,9 @@ begin
       ShowPage(TsMigrate);
     FAutoPage := '';
   end
+  // --page recycle|disk|volume|usbfix không kèm đường dẫn: mở thẳng thẻ, không quét (VD tCleanKit › Thùng rác, ô ổ đĩa)
+  else if (FAutoScanPath = '') and (FAutoSet = '') and AnsiMatchStr(FAutoPage, ['recycle', 'disk', 'volume', 'usbfix']) then
+    OpenAutoPage
   else if FAutoSet <> '' then
     StartSourceSet(FAutoSet)
   else if FAutoScanPath <> '' then

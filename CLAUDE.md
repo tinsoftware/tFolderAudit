@@ -156,7 +156,7 @@
   lịch, quyền tạm thời, ghi chú bàn giao) – Xuất báo cáo ▸ (tag 11) và `--handover`.
 - **Chuyển máy chủ file** – `tfa_migrate` (7 bước, trạng thái `migration.ini`, robocopy `/E /COPY:DATSOU /DCOPY:DAT /MT:16 /XJ /B` – mã < 8
   là thành công; Linux rsync -aAXH) + thẻ `TsMigrate` (Công cụ; nhật ký `TSafeLines` có khoá), PRO `pfMigrate` từ bước 2; `--migrate-check`,
-  `--migrate-verify`. tKit Link: `--page access|growth|tempaccess|migrate` mở thẳng thẻ không quét (`--user` cho access), caps
+  `--migrate-verify`. tKit Link: `--page access|growth|tempaccess|migrate|recycle|disk|volume|usbfix` mở thẳng thẻ không quét (`--user` cho access), caps
   `access-check`, `recent-growth`.
 - **Liên kết tCleanKit** (`tck`, kho phát hành `tinsoftware/tCleanKit-releases`): `CleanKitPageFor` / `OpenCleanKit` (`tfa_kitlink`) – Thùng rác › Dọn rác khác…
   (`--page clean`), menu chuột phải thư mục rác / cache trong cây (`cmCleanKit`: `clean` / `ai` / `apps`); ô giới thiệu `SISTER_APPS`

@@ -66,6 +66,7 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tFolderAudit | `access-check` | `"<thư mục>" --page access --user <tài khoản>` | mở **Phân quyền › Kiểm tra truy cập**, chạy luôn (không quét) – quyền thực tế + chỗ đang chặn; thiếu `--user` thì chỉ điền sẵn thư mục |
 | tFolderAudit | `recent-growth` | `"<ổ / \\máy\C$ / thư mục>" --page growth` | mở **Ổ đĩa & chia sẻ › Tăng trưởng gần đây** và đọc luôn (không quét): ai vừa thêm bao nhiêu, vào thư mục nào |
 | tFolderAudit | `page` | `--page tempaccess` · `--page migrate` | mở **Phân quyền › Quyền tạm thời** · **Công cụ › Chuyển máy chủ file** |
+| tFolderAudit | `page` | `--page recycle\|disk\|volume\|usbfix` (không kèm đường dẫn) | mở thẳng **Thùng rác** · **Sức khoẻ ổ cứng** · **Ổ đĩa & chia sẻ** · **Khôi phục file ẩn (USB)**, không quét (bản cũ: mở thường) |
 | tFolderAudit | `source-file` | `--source-file <csv> [--name <tên>]` | lưu danh sách nguồn (mỗi dòng / cột đầu CSV một đường dẫn) thành bộ nguồn rồi quét |
 | tFolderAudit | `source-set` | `--source-set <tên>` | quét bộ nguồn đã lưu |
 | tFolderAudit | `import-sources`, `list-sources` | (dòng lệnh) `--import-sources <tệp> [--name]`, `--list-sources` | nhập / liệt kê bộ nguồn |
@@ -79,10 +80,11 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tVideoAuto | `find-videos` | (dòng lệnh) `--find-videos ["<thư mục>"] [--csv <tệp>]` | liệt kê video trên máy (Thư viện) |
 | tVideoAuto | `process` | (dòng lệnh) `--process <chuỗi \| mẫu> <file…> [--out <thư mục>]` | xử lý video (cắt, đổi khung, tốc độ…) |
 | tVideoAuto | `mcp` | (dòng lệnh) `--mcp` | máy chủ MCP cho trợ lý AI |
-| tCleanKit | `page` | `--page clean\|details\|ai\|apps\|software\|history\|settings` | mở thẳng thẻ: `clean` Dọn dẹp (màn hình lớn) · `ai` AI & Lập trình (model Ollama / Hugging Face / LM Studio, cache pip / npm / Docker) · `apps` Ứng dụng (Zalo…) |
+| tCleanKit | `page` | `--page clean\|details\|storage\|ai\|apps\|software\|history\|settings` | mở thẳng thẻ: `clean` Dọn dẹp (màn hình lớn) · `details` Dọn tuỳ chọn · `storage` Dung lượng · `ai` AI & Lập trình (model Ollama / Hugging Face / LM Studio, cache pip / npm / Docker) · `apps` Dữ liệu ứng dụng (Zalo…) · `software` Phần mềm (`system` cũ → Phần mềm › Ứng dụng cài sẵn) |
 | tCleanKit | `scan`, `clean-plan`, `mcp` | (dòng lệnh) quét chỉ đọc · kế hoạch dọn có mã xác nhận · `--mcp` | xem `docs/huong-dan-dong-lenh.md` của tCleanKit |
 | tNetKit → tFolderAudit | `access-check` · `recent-growth` | **Máy này › Chia sẻ** (chuột phải) › *Kiểm tra truy cập bằng tFolderAudit* → `"\\máy\chia sẻ" --page access` · cảnh báo **ổ sắp đầy** của máy trạm › *Xem ai vừa làm đầy ổ* → `"\\máy\C$" --page growth` · tFA bản cũ (không có cap) → mở thường. **Làm ở lần build sau của tNetKit** | |
 | tFolderAudit → tCleanKit | `page` | Ổ đĩa & chia sẻ › Thùng rác › **Dọn rác khác…** → `--page clean` · chuột phải thư mục rác / cache trong cây (`CleanKitPageFor`: Temp, Cache, Logs… → `clean`; `.ollama`, `huggingface`, `node_modules`, `.npm`, `pip`, `.gradle`, `.nuget`, `.cache`… → `ai`; `Zalo`, `ZaloPC` → `apps`) › **Dọn bằng tCleanKit…** · không có cap → mở thường | tFA chỉ chỉ chỗ – không tự xoá thay tCleanKit |
+| tCleanKit → tFolderAudit | `page` | khung chi tiết mục **Thùng rác** › *Xem từng mục / khôi phục bằng tFolderAudit* → `--page recycle` · ô ổ đĩa (chuột phải) › *Sức khoẻ ổ cứng (tFolderAudit)* → `--page disk` · AI & Lập trình › *Tìm tệp trùng khác bằng tFolderAudit* → `"<thư mục người dùng>" --page dup` · Dữ liệu ứng dụng › *Xem trong tFolderAudit* → `"<thư mục của ứng dụng>" --page tree` | tCK làm sâu việc dọn rác; xem / xử lý tệp trùng, Thùng rác từng mục, sức khoẻ ổ là của tFA – không chép tính năng |
 | tVideoAuto → tFolderAudit | – | Thư viện › *Tìm nâng cao*: `--source-file <csv> --name tVideoAuto` (các thư mục quét) · không có cap → `"<thư mục>" --page types` · không có cả hai → mở thường | |
 
 ## 6. Khi app kia chưa có trên máy
