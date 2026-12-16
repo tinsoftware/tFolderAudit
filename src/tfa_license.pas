@@ -81,7 +81,7 @@ uses
   {$IFDEF WINDOWS}Registry,{$ENDIF}
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
   Classes, SysUtils, DateUtils, IniFiles, base64, fpjson, jsonparser,
-  tfa_ed25519, tfa_sha256, tfa_profiles, tfa_mail, tfa_brand, tfa_i18n;
+  tkit_ed25519, tkit_sha256, tfa_profiles, tfa_mail, tfa_brand, tfa_i18n;
 
 const
   { khoá công khai Ed25519 của tinsoftware (hex). Thêm khoá mới vào cuối khi đổi khoá – mã cũ vẫn hợp lệ. }

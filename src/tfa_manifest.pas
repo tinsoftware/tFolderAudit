@@ -66,7 +66,7 @@ function NormRel(const S: string): string;
 implementation
 
 uses
-  Math, StrUtils, DateUtils, tfa_sha256, tfa_dup, tfa_fmt, tfa_i18n;
+  Math, StrUtils, DateUtils, tkit_sha256, tfa_dup, tfa_fmt, tfa_i18n;
 
 const
   CHUNK = 1024 * 1024;

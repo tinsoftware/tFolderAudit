@@ -30,7 +30,7 @@ implementation
 
 uses
   {$IFNDEF TFA_CONSOLE}Forms, Controls, Dialogs, LCLIntf,{$ENDIF}
-  StrUtils, tfa_i18n, tfa_brand, tfa_update, tfa_sha256;
+  StrUtils, tfa_i18n, tfa_brand, tfa_update, tkit_sha256;
 
 function Tr(const S: string): string;
 begin

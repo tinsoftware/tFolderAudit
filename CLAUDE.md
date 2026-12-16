@@ -181,7 +181,10 @@
   / `setfacl --restore` (sửa chỉ Windows). Giao diện `tfa_permfixpanel` = **Công cụ › Sao lưu & sửa quyền** (3 thẻ con). Dòng lệnh
   `--perm-backup`, `--perm-restore [--yes]`, `--perm-fix --op … [--tree] [--yes]`; lịch `jkPermBackup` ('permbackup', Profile `dirs`
   / `files`); MCP `perm_backup`, `perm_fix` (ghi, 2 bước). PRO `pfPermFix`: cả cây, reset, lịch, MCP sửa.
-- **Sức khoẻ ổ cứng (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; sau này tNetKit dùng lại – chép nguyên văn): Windows
+- **Lõi chung `tkit_*`** (không LCL, bản gốc ở đây – sửa ở đây rồi chép **y nguyên** sang app khác, không đổi tên unit): `tkit_smart`,
+  `tkit_link`, `tkit_sha256` (SHA-256), `tkit_ed25519` (xác minh Ed25519 + SHA-512, mã kích hoạt Pro). Đang dùng ở tNetKit; bước sau:
+  gom dần `license` / `update` / `mcpclients` (còn phần riêng từng app) theo cùng cách.
+- **Sức khoẻ ổ cứng (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; tNetKit dùng cho agent kiểm kê – chép nguyên văn): Windows
   `\\.\PhysicalDriveN` (IOCTL_STORAGE_QUERY_PROPERTY tên / serial / bus / SSD-HDD; SATA `SMART_RCV_DRIVE_DATA` → dự phòng
   `IOCTL_ATA_PASS_THROUGH`; USB lệnh SAT qua `IOCTL_SCSI_PASS_THROUGH` ATA16/12; NVMe log 02h qua StorageDeviceProtocolSpecificProperty;
   ổ logic `IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS`) – cần quyền quản trị; Linux / macOS / NAS `smartctl --scan -j` + `-a -j`
@@ -259,7 +262,7 @@
   1. `tinsoftware/tFolderAudit-releases` (public – chỉ bản phát hành, CI đẩy bằng secret `TFA_GH_TOKEN`) ·
   2. `tinsoftware/tFolderAudit` (repo mã nguồn – có thể private) · 3. `https://tinsoftware.net/tFolderAudit-update.json`
   (Worker repo `tinsoftware/tinsoftware.net` lấy từ 1 → 2, giữ bản tốt cuối cùng). Mục tiêu: ẩn mã nguồn mà app vẫn luôn cập nhật được
-  (`[view] upd.auto / upd.last / upd.skip`), tải `tFolderAudit-win64.zip` + `.sha256`, so SHA-256 (`tfa_sha256`), đổi exe cũ thành `*.old`
+  (`[view] upd.auto / upd.last / upd.skip`), tải `tFolderAudit-win64.zip` + `.sha256`, so SHA-256 (`tkit_sha256`), đổi exe cũ thành `*.old`
   (lần mở sau tự xoá), chép file mới. Tự kiểm tra: tải ở nền (`TInstallThread`), chờ hết quét (`UpdTimerTick`),
   đếm ngược 10 giây (`ShowRestartCountdown`) rồi `RestartApp`. `TFA_NO_UPDATE=1` hoặc `TFA_DEMO` tắt tự kiểm tra.
 - **Giai đoạn 7 (mở rộng, Pro thử nghiệm)**: quyết định & thứ tự làm ở `docs/gd7-mo-rong.md`. Pro: `src/tfa_pro.pas` (`ProAllowed`, nhãn *PRO · thử nghiệm*). Thẻ con: `src/tfa_subnav.pas` (Phân loại file, Tìm file, Công cụ – dọc); mở thẻ bằng `ShowPage`, kiểm tra bằng `IsShown`, thẻ đang xem `CurPage` / `CurPageCaption` (tfa_main).

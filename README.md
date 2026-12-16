@@ -536,13 +536,13 @@ fpc -O2 -dTFA_CONSOLE -Fusrc -FUlib/cli -FEbin tfacli.lpr   # bản dòng lệnh
 | `src/tfa_trend.pas`, `tfa_trendview.pas` | Xu hướng dung lượng từ lịch sử quét (hồi quy, dự báo đầy ổ) – lõi dùng chung; khung biểu đồ ở thẻ Nhóm dữ liệu |
 | `src/tfa_find.pas`, `tfa_findbar.pas` | Tìm file theo điều kiện (cú pháp `--find`, chạy trên kết quả quét) – lõi dùng chung; khung điều kiện ở thẻ Tìm file |
 | `src/tfa_owners.pas` | Dung lượng theo chủ sở hữu file (đọc chủ sở hữu từng file, có lưu tạm theo lần quét) |
-| `src/tfa_sha256.pas`, `tfa_manifest.pas` | SHA-256 (thuần Pascal) · danh mục file kèm mã băm: dựng, ghi CSV / `.sha256`, đọc lại (CSV của tFolderAudit hoặc `sha256sum`) |
+| `src/tkit_sha256.pas`, `tfa_manifest.pas` | SHA-256 (thuần Pascal) · danh mục file kèm mã băm: dựng, ghi CSV / `.sha256`, đọc lại (CSV của tFolderAudit hoặc `sha256sum`) |
 | `src/tfa_copy.pas`, `tfa_copypanel.pas` | Sao chép / di chuyển / đồng bộ một chiều: kế hoạch, bộ chép tích hợp + robocopy, nhật ký & hoàn tác, tác vụ đã lưu, lịch Task Scheduler – lõi dùng chung (GUI + `--copy`); thẻ Công cụ › Sao chép & di chuyển |
 | `src/tfa_organize.pas`, `tfa_orgpanel.pas` | Sắp xếp file theo quy tắc: điều kiện / hành động, kế hoạch, chạy + nhật ký & hoàn tác, bộ quy tắc `organize.ini`, mẫu dựng sẵn, theo dõi thư mục (luồng nền) – lõi dùng chung (GUI + `--organize`); thẻ Công cụ › Sắp xếp theo quy tắc, khay hệ thống |
 | `src/tfa_cmpdir.pas`, `tfa_cmppanel.pas` | So sánh thư mục A ↔ B / theo danh mục (tên, dung lượng, ngày, nội dung, quyền NTFS) · báo cáo HTML / CSV – lõi dùng chung; thẻ Công cụ › So sánh thư mục |
 | `src/tfa_sources.pas` | Bộ nguồn quét (`sources.ini`), tên ngắn từng nguồn, nhóm dữ liệu theo nguồn – quét nhiều nguồn thành một cây |
 | `src/tfa_mail.pas`, `tfa_alerts.pas`, `tfa_mailform.pas` | Gửi email SMTP (curl / PowerShell, MIME, mật khẩu DPAPI) hoặc Microsoft Graph (thử nghiệm) · ngưỡng cảnh báo & soạn thư sau khi quét (`mail.ini`) · hộp thoại Email & cảnh báo, Bộ nguồn quét, Lịch quét & gửi báo cáo |
-| `src/tfa_license.pas`, `tfa_ed25519.pas`, `tfa_proform.pas` | Kích hoạt Pro: mã ký số Ed25519 (xác minh offline), kích hoạt online, dùng thử 30 ngày · hộp thoại Kích hoạt Pro |
+| `src/tfa_license.pas`, `tkit_ed25519.pas`, `tfa_proform.pas` | Kích hoạt Pro: mã ký số Ed25519 (xác minh offline), kích hoạt online, dùng thử 30 ngày · hộp thoại Kích hoạt Pro |
 | `scripts/license/tkit_license.py` | Công cụ cấp mã offline – bản quyền chung tKit (chỉ chạy ở máy tinsoftware – cần khoá bí mật) |
 | `curl\` (trong gói portable) | curl bản chính thức curl.se (win64, libssh2) – chỉ dùng cho nguồn quét SFTP; kèm giấy phép |
 | `scripts/test_ftpd.py`, `test_sftpd.py`, `test_m365.py` | Máy chủ thử cho CI: FTP, SFTP (paramiko), Microsoft 365 giả lập (đăng nhập mã thiết bị + gửi thư Graph) |

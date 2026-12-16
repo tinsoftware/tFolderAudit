@@ -37,7 +37,7 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
 - **7b** (xong): xu hướng dung lượng + dự báo đầy ổ (`src/tfa_trend.pas`, khung `tfa_trendview.pas`, mục báo cáo, `--no-trend`) ·
   Tìm file › Theo điều kiện (`src/tfa_find.pas`, `tfa_findbar.pas`, `--find`, `--find-csv`; bộ điều kiện lưu ở `[view] find.q.N`) ·
   dung lượng theo chủ sở hữu (`src/tfa_owners.pas`, ô ở hộp thoại Xuất báo cáo / hồ sơ `SecOwners`, `--owners`; xem trước bỏ qua).
-- **7c** (xong): danh mục SHA-256 (`src/tfa_manifest.pas`, `tfa_sha256.pas`; ô ở Xuất báo cáo / hồ sơ `SecManifest`, `--manifest`;
+- **7c** (xong): danh mục SHA-256 (`src/tfa_manifest.pas`, `tkit_sha256.pas`; ô ở Xuất báo cáo / hồ sơ `SecManifest`, `--manifest`;
   không chạy khi xem trước / quét dở) · Công cụ › So sánh thư mục (`src/tfa_cmpdir.pas`, `tfa_cmppanel.pas`; `--compare-dirs`,
   `--verify`); *Chép phần thiếu* chuyển sang Sao chép & di chuyển (7d).
 - **7d** (xong): Công cụ › Sao chép & di chuyển (`src/tfa_copy.pas` lõi dùng chung, `tfa_copypanel.pas`): sao chép / di chuyển /
@@ -76,7 +76,7 @@ Các thẻ kiểm kê **chỉ đọc**; chỉ thẻ Công cụ thay đổi dữ 
 - **7h1 – Kích hoạt Pro** (người dùng chốt 08/12/2026: kiểm tra *cả online lẫn offline*, gắn *tên tổ chức + số máy*, gói
   *vĩnh viễn và theo năm*, *đóng – dùng thử 30 ngày*):
   - Mã dài `TFA1-<base64url JSON>.<chữ ký Ed25519>` – app chỉ giữ khoá công khai (`PUB_KEYS` trong `src/tfa_license.pas`,
-    thêm khoá mới vào cuối khi đổi khoá), xác minh thuần Pascal (`src/tfa_ed25519.pas` – Ed25519 + SHA-512, khớp RFC 8032).
+    thêm khoá mới vào cuối khi đổi khoá), xác minh thuần Pascal (`src/tkit_ed25519.pas` – Ed25519 + SHA-512, khớp RFC 8032).
     Nội dung: số mã, tên tổ chức, số máy, gói, ngày cấp, `exp` (theo năm – hết thì khoá Pro), `upd` (vĩnh viễn – bản phát hành
     sau ngày này khoá Pro, bản cũ dùng mãi), `mid` (mã máy, chỉ có khi kích hoạt online).
   - **Bản quyền chung tKit** – tBox quản lý & phân phối bản quyền cho mọi app tinsoftware (web: coupon; app máy tính: mã ký số).

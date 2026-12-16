@@ -24,7 +24,7 @@ implementation
 uses
   Classes, SysUtils, IniFiles, DateUtils, StrUtils, Math, SyncObjs, Process, fphttpserver, httpdefs, sha1, hmac,
   tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro, tfa_license, tfa_remote,
-  tfa_jobs, tfa_mcp, tfa_sha256;
+  tfa_jobs, tfa_mcp, tkit_sha256;
 
 type
   TJob = record
