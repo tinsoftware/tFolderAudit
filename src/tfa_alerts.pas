@@ -222,7 +222,7 @@ begin
     akPerm: Result := _('Phân quyền');
     akVerify: Result := _('Kiểm tra SHA-256');
     akBackup: Result := _('Sức khoẻ sao lưu');
-    akDiskHealth: Result := _('Sức khoẻ ổ cứng');
+    akDiskHealth: Result := _('Sức khoẻ ổ đĩa');
     akRecycle: Result := _('Thùng rác');
     akJob: Result := _('Lịch & tác vụ');
   else

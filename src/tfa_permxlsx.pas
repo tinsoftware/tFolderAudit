@@ -48,7 +48,7 @@ begin
   case K of
     rkImplicit: Result := _('nhóm chung');
     rkGroup: Result := _('nhóm');
-    rkOrphan: Result := _('SID mồ côi');
+    rkOrphan: Result := _('không xác định');
   else
     Result := _('người dùng');
   end;

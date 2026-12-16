@@ -23,7 +23,7 @@ const
   JOB_LOG_KEEP = 200;     // số dòng nhật ký giữ cho mỗi lịch
 
 type
-  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkDisk, jkRecycle, jkPermBackup, jkTempAccess, jkGrowth);
+  TJobKind = (jkScan, jkPerm, jkScanPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkDisk, jkRecycle, jkPermBackup, jkTempAccess, jkGrowth, jkReview, jkCanary);
 
   TJobDef = record
     Id, Name: string;
@@ -122,7 +122,7 @@ uses
   IniFiles, DateUtils, StrUtils, Math, Process, tfa_profiles, tfa_i18n, tfa_sys, tfa_copy, tfa_mail;
 
 const
-  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk', 'recycle', 'permbackup', 'tempaccess', 'growth');
+  KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk', 'recycle', 'permbackup', 'tempaccess', 'growth', 'review', 'canary');
 
 function JobsFile: string;
 begin
@@ -153,11 +153,13 @@ begin
     jkVerify: Result := _('Kiểm tra SHA-256');
     jkCopy: Result := _('Sao chép & di chuyển');
     jkBackup: Result := _('Kiểm tra chuỗi sao lưu');
-    jkDisk: Result := _('Sức khoẻ ổ cứng');
+    jkDisk: Result := _('Sức khoẻ ổ đĩa');
     jkRecycle: Result := _('Làm trống Thùng rác');
     jkPermBackup: Result := _('Sao lưu quyền');
     jkTempAccess: Result := _('Thu hồi quyền tạm thời');
     jkGrowth: Result := _('Tăng trưởng gần đây');
+    jkReview: Result := _('Rà soát quyền định kỳ');
+    jkCanary: Result := _('Bẫy mã độc tống tiền');
   else
     Result := _('Sắp xếp theo quy tắc');
   end;
@@ -219,8 +221,20 @@ begin
     Result.Schedule := 'daily 07:30';
     Result.Profile := '24 50';   // giờ · ngưỡng GB mỗi người
   end;
+  if AKind = jkReview then
+  begin
+    Result.Schedule := 'monthly 1 08:00';
+    Result.Profile := '3 send';   // số tháng giữa hai đợt · send = gửi người phụ trách
+  end;
+  if AKind = jkCanary then
+    Result.Schedule := 'hourly 1 00:00';   // mỗi lần chạy canh 59 phút (kiểm tra mỗi 30 giây) → theo dõi liên tục
   Result.Keep := 12;
-  if not (AKind in [jkPermBackup, jkTempAccess]) then
+  if AKind in [jkReview, jkCanary] then
+  begin
+    Result.Mail := 0;   // tự gửi thư riêng (người phụ trách / email khẩn)
+    Result.Keep := 30;
+  end
+  else if not (AKind in [jkPermBackup, jkTempAccess]) then
     Result.Mail := 2
   else
     Result.Keep := 30;
@@ -704,6 +718,17 @@ begin
     jkTempAccess:
       // thu hồi quyền tạm thời đã hết hạn + email nhắc trước 1 ngày
       A('--temp-access-due');
+    jkReview:
+      begin
+        // Profile = "<số tháng>[ send]": lập đợt mới khi đợt gần nhất đã cũ hơn N tháng, gửi người phụ trách
+        A2('--access-review', J.Target);
+        A2('--if-due', IntToStr(StrToIntDef(Trim(Copy(J.Profile + ' ', 1, Pos(' ', J.Profile + ' ') - 1)), 3)));
+        if (Pos('send', J.Profile) > 0) or (J.Profile = '') then
+          A('--send');
+      end;
+    jkCanary:
+      // canh file mồi 59 phút (lịch mỗi giờ → liên tục), báo động email / ngắt phiên theo cấu hình
+      A2('--canary-watch', '59');
     jkGrowth:
       begin
         // Profile = "<giờ> <ngưỡng GB mỗi người>"; Target = ổ / thư mục

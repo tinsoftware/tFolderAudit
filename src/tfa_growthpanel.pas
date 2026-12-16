@@ -1,4 +1,4 @@
-{ tFolderAudit – thẻ Ổ đĩa & chia sẻ › Tăng trưởng gần đây: file mới / to lên trong 1 giờ / 24 giờ / 7 ngày qua,
+{ tFolderAudit – thẻ Ổ đĩa › Tăng trưởng gần đây: file mới / to lên trong 1 giờ / 24 giờ / 7 ngày qua,
   gom theo chủ sở hữu và thư mục + file lớn nhất. Xem miễn phí; lịch cảnh báo, xuất báo cáo = PRO (pfGrowth). Lõi: tfa_growth. }
 unit tfa_growthpanel;
 

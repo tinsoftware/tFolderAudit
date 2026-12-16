@@ -62,10 +62,12 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 
 | App nhận | Cap | Tham số | Ý nghĩa |
 |---|---|---|---|
-| tFolderAudit | `page` | `"<đường dẫn>" --page perm\|files\|tree\|types\|ages\|units\|dup\|security\|volume\|disk` | quét rồi mở thẳng thẻ (`disk` = Sức khoẻ ổ cứng) |
-| tFolderAudit | `access-check` | `"<thư mục>" --page access --user <tài khoản>` | mở **Phân quyền › Kiểm tra truy cập**, chạy luôn (không quét) – quyền thực tế + chỗ đang chặn; thiếu `--user` thì chỉ điền sẵn thư mục |
-| tFolderAudit | `recent-growth` | `"<ổ / \\máy\C$ / thư mục>" --page growth` | mở **Ổ đĩa & chia sẻ › Tăng trưởng gần đây** và đọc luôn (không quét): ai vừa thêm bao nhiêu, vào thư mục nào |
+| tFolderAudit | `page` | `"<đường dẫn>" --page perm\|files\|tree\|types\|ages\|units\|dup\|security\|volume\|disk` | quét rồi mở thẳng thẻ (`disk` = Sức khoẻ ổ đĩa) |
+| tFolderAudit | `access-check` | `"<thư mục>" --page access --user <tài khoản>` | mở **Phân quyền › Kiểm tra truy cập**, chạy luôn (không quét) – quyền hiệu lực + chỗ đang chặn; thiếu `--user` thì chỉ điền sẵn thư mục |
+| tFolderAudit | `recent-growth` | `"<ổ / \\máy\C$ / thư mục>" --page growth` | mở **Ổ đĩa › Tăng trưởng gần đây** và đọc luôn (không quét): ai vừa thêm bao nhiêu, vào thư mục nào |
 | tFolderAudit | `page` | `--page tempaccess` · `--page migrate` | mở **Phân quyền › Quyền tạm thời** · **Công cụ › Chuyển máy chủ file** |
+| tFolderAudit | `page` | `--page shares\|openfiles\|review\|owners\|recycle` · `"<thư mục>" --page canary` | mở **Thư mục chia sẻ** (chia sẻ, phiên SMB, file đang mở) · **Phân quyền › Rà soát quyền định kỳ** · **Phân loại file › Theo chủ sở hữu** · **Ổ đĩa › Thùng rác** · **Bảo mật › Bẫy mã độc tống tiền** (điền sẵn thư mục) – từ 1.0.21 |
+| tFolderAudit | `canary` | `--canary-list --json` · `--canary-check` (mã 3 = file mồi bị tác động) | trạng thái bẫy mã độc tống tiền – tNetKit có thể đọc để hiện cảnh báo chung (tFA tự báo động; tNK không đặt / sửa file mồi) |
 | tFolderAudit | `source-file` | `--source-file <csv> [--name <tên>]` | lưu danh sách nguồn (mỗi dòng / cột đầu CSV một đường dẫn) thành bộ nguồn rồi quét |
 | tFolderAudit | `source-set` | `--source-set <tên>` | quét bộ nguồn đã lưu |
 | tFolderAudit | `import-sources`, `list-sources` | (dòng lệnh) `--import-sources <tệp> [--name]`, `--list-sources` | nhập / liệt kê bộ nguồn |
@@ -82,7 +84,8 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tCleanKit | `page` | `--page clean\|details\|ai\|apps\|software\|history\|settings` | mở thẳng thẻ: `clean` Dọn dẹp (màn hình lớn) · `ai` AI & Lập trình (model Ollama / Hugging Face / LM Studio, cache pip / npm / Docker) · `apps` Ứng dụng (Zalo…) |
 | tCleanKit | `scan`, `clean-plan`, `mcp` | (dòng lệnh) quét chỉ đọc · kế hoạch dọn có mã xác nhận · `--mcp` | xem `docs/huong-dan-dong-lenh.md` của tCleanKit |
 | tNetKit → tFolderAudit | `access-check` · `recent-growth` | **Máy này › Chia sẻ** (chuột phải) › *Kiểm tra truy cập bằng tFolderAudit* → `"\\máy\chia sẻ" --page access` · cảnh báo **ổ sắp đầy** của máy trạm › *Xem ai vừa làm đầy ổ* → `"\\máy\C$" --page growth` · tFA bản cũ (không có cap) → mở thường. **Làm ở lần build sau của tNetKit** | |
-| tFolderAudit → tCleanKit | `page` | Ổ đĩa & chia sẻ › Thùng rác › **Dọn rác khác…** → `--page clean` · chuột phải thư mục rác / cache trong cây (`CleanKitPageFor`: Temp, Cache, Logs… → `clean`; `.ollama`, `huggingface`, `node_modules`, `.npm`, `pip`, `.gradle`, `.nuget`, `.cache`… → `ai`; `Zalo`, `ZaloPC` → `apps`) › **Dọn bằng tCleanKit…** · không có cap → mở thường | tFA chỉ chỉ chỗ – không tự xoá thay tCleanKit |
+| tFolderAudit → tCleanKit | `page` | Ổ đĩa › Thùng rác › **Dọn rác khác…** → `--page clean` · Bảo mật › Dấu hiệu bất thường › *Nén NTFS* → gợi ý **tCleanKit › Dung lượng › Nén** (`--page storage`) · chuột phải thư mục rác / cache trong cây (`CleanKitPageFor`: Temp, Cache, Logs… → `clean`; `.ollama`, `huggingface`, `node_modules`, `.npm`, `pip`, `.gradle`, `.nuget`, `.cache`… → `ai`; `Zalo`, `ZaloPC` → `apps`) › **Dọn bằng tCleanKit…** · không có cap → mở thường | tFA chỉ chỉ chỗ – không tự xoá thay tCleanKit |
+| tCleanKit → tFolderAudit | `page` | **Ranh giới:** tCK = DỌN rác máy cá nhân (gồm làm trống Thùng rác của mình); tFA = KIỂM KÊ / khôi phục Thùng rác mọi người dùng, máy chủ, NAS. tCK › Dọn dẹp (dòng Thùng rác) › *Xem Thùng rác mọi người dùng / máy chủ* → tFA `--page recycle`; tCK › Dung lượng (thư mục lớn không phải rác) › *Phân tích dung lượng bằng tFolderAudit* → `"<thư mục>" --page tree`. **Làm ở lần build sau của tCleanKit** | |
 | tVideoAuto → tFolderAudit | – | Thư viện › *Tìm nâng cao*: `--source-file <csv> --name tVideoAuto` (các thư mục quét) · không có cap → `"<thư mục>" --page types` · không có cả hai → mở thường | |
 
 ## 6. Khi app kia chưa có trên máy
@@ -241,8 +244,8 @@ gốc, giữ số thực; Cursor / Codex được thêm; `--mcp-clients` báo *�
 |---|---|---|
 | tFolderAudit (`tfa`) | Bản gốc – nút Thêm vào mọi trợ lý AI, `--mcp-clients/--mcp-install/--mcp-uninstall`, CI | ✔ từ 1.0.15 |
 | tVideoAuto (`tva`) | Có / thêm máy chủ MCP `--mcp` → chép lõi mục 7a (`tva_mcpclients.pas`, tên `tvideoauto`), trang Cài đặt › Trợ lý AI (MCP) đúng bố cục, 4 tham số dòng lệnh, test CI HOME giả, i18n EN, hướng dẫn vi + en | ✔ từ 1.0.19 (`tva_mcpclients.pas`, e2e mục 7) |
-| tNetKit (`tnk`) | Đã có `--mcp` → chép lõi mục 7a (`tnk_mcpclients.pas`, tên `tnetkit`), trang Cài đặt › Trợ lý AI (MCP), 4 tham số dòng lệnh, test CI, i18n, hướng dẫn. Thêm 2 điểm nối sang tFA (mục 5: Kiểm tra truy cập từ Máy này › Chia sẻ, Tăng trưởng gần đây từ cảnh báo ổ sắp đầy) | ☐ lần build sau |
-| tCleanKit (`tck`) | Đã có `--mcp` → chép lõi mục 7a (`tck_mcpclients.pas`, tên `tcleankit`), trang Cài đặt › Trợ lý AI (MCP), 4 tham số dòng lệnh, test CI, i18n, hướng dẫn. Đồng bộ `tkit_link.pas` từ bản gốc | ☐ lần build sau |
+| tNetKit (`tnk`) | MCP mục 7a ✔ (`tnk_mcpclients.pas`). Còn: 2 điểm nối sang tFA (mục 5: Kiểm tra truy cập từ Máy này › Chia sẻ, Tăng trưởng gần đây từ cảnh báo ổ sắp đầy); sức khoẻ ổ đĩa cho cả dàn máy (nếu làm) dùng chung `tkit_smart.pas`, xem chi tiết mở tFA `--page disk` | ◐ MCP xong · điểm nối lần build sau |
+| tCleanKit (`tck`) | MCP mục 7a ✔ (`tck_mcpclients.pas`). Còn: 2 điểm nối sang tFA (mục 5 – Thùng rác mọi người dùng / máy chủ, Phân tích dung lượng); đồng bộ `tkit_link.pas` từ bản gốc | ◐ MCP xong · điểm nối lần build sau |
 
 Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bản gốc** (tFolderAudit) rồi chép skill sang các app.
 

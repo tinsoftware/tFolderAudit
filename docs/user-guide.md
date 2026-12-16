@@ -5,7 +5,7 @@ The guide window has the contents on the left (click to jump), a search box (Ctr
 language picker, a **Copy** button on every command block and **Open in browser** for printing.
 The command line (Task Scheduler, Server Core, NAS) has its own guide: **ⓘ › Command-line guide**.
 
-The **audit** tabs (Folder tree → Volumes & shares) are **read-only**: they never rename, delete, change permissions or
+The **audit** tabs (Folder tree → Shared folders) are **read-only**: they never rename, delete, change permissions or
 Active Directory, close files or disconnect sessions. Only the **Tools** tab changes data – always with a dry run,
 a confirmation, a log and undo where possible.
 
@@ -62,7 +62,7 @@ Data groups are the folders a report is keyed on (departments, projects…), at 
 
 ## File breakdown {#class}
 
-Three sub-tabs, each with a storage map and export as shown.
+Three sub-tabs: **By file type**, **By file age** (with a storage map, export as shown) and **By owner**.
 
 ### By file type {#types}
 
@@ -76,10 +76,11 @@ Open a category to see its extensions; right-click to filter the tree by that ty
 Size by last-modified date (under 30 days, 1–6 months, 6–12 months, 1–2 years, 2–5 years, over 5 years) – for archiving plans
 or cleaning up old data. The "old file" threshold is set in the report profile.
 
-### Inaccessible {#denied}
+### By owner {#owners}
 
-Folders / files that could not be read during the scan (access denied, broken path, locked) with the reason. Many
-*Access denied* rows → scan again with **Run as administrator**.
+Who uses how much space: click **Read owners** – reads the owner of every file in the scan (in the background; slow on large
+folders / network drives). Table: owner, size, %, files, cost / year (when Storage cost is on). **Unknown accounts (orphaned SIDs)**
+are shown in orange – **Fix unknown accounts…** opens Permissions › Back up & repair permissions. Export CSV.
 
 ## Find files {#findgrp}
 
@@ -112,7 +113,7 @@ attributes (hidden, system, read-only, online-only…) – all conditions must m
 - Type the short syntax directly, e.g. `ext=pst,ost; size>=1GB; age>=365` (same as the `--find` command-line option).
 - Right-click a result: open, show in Explorer, copy path, delete… Export PDF / HTML / CSV.
 
-### By type {#ftype}
+### By format {#ftype}
 
 Lists files by **group**: Video, Images, Music & audio, Documents, Spreadsheets, Presentations, PDF, E-books, Archives, Disk images & ISO,
 Backups, Email, Databases, Programs & installers, Scripts & shortcuts, Source code, Fonts, Design & CAD.
@@ -213,6 +214,31 @@ reason → **Grant temporary access**.
 - List: folder, account, access, from – expires, time left, state, granted by, reason; **Revoke now…**, **Extend 7 days**,
   *Show revoked entries too*. Every grant / revoke is logged. PRO.
 
+### Denied during scan {#denied}
+
+Folders / files whose access was denied (*Access denied*) or that failed during the scan (broken path, locked) with the reason.
+Many *Access denied* rows → scan again with **Run as administrator**, or use **Access check** to see where the account is blocked.
+
+### Access review {#review}
+
+![Access review](review)
+
+Periodic user access review (ISO/IEC 27001 A.5.18): the owner of each data group confirms who keeps access and who must be
+revoked – best done every quarter.
+
+1. **New review campaign**: reads the folder permissions of every **data group** (no groups → pick the shared data folder, each
+   subfolder is a group) – one row per account / group: highest access, granted directly or inherited, Deny. **Unknown** or
+   **disabled** accounts are pre-marked REVOKE.
+2. **Send to owners…** (PRO): each group goes to the group's recipients (Settings › Email & alerts › Recipients by data group)
+   with a CSV file – the owner fills the *Decision* column with **KEEP** (GIỮ) or **REVOKE** (THU HỒI) and sends it back.
+3. **Import filled files…** (several at once) – or right-click rows › KEEP / REVOKE inside the app.
+4. **Revoke the REVOKE rows…** (PRO): **backs up the folder permissions** first, then removes the account's explicit entries.
+   **Inherited** access is not removed here – it is flagged to be revoked on the parent folder (where it was granted).
+5. **Minutes…**: HTML minutes (print / save PDF) – per group, decision, who decided, when, result, signature lines.
+
+**Review schedule…** (PRO): starts a new campaign and mails the owners every 3 / 6 / 12 months. Command line: `--access-review`,
+`--access-review-import`, `--access-review-apply`, `--access-review-minutes`.
+
 ### Back up & repair permissions {#permfix}
 
 ![Back up & repair permissions](permfix)
@@ -237,9 +263,11 @@ Three sub-tabs – for when folder permissions were changed by mistake, before m
 
 ## Security {#sec}
 
+Two sub-tabs: **Security findings** (read-only) and **Ransomware canaries**.
+
 ![Security tab](security)
 
-A quick check runs from the scan result (no extra disk reads); **Deep check** reads more (in the background, some items need
+**Security findings** – a quick check runs from the scan result (no extra disk reads); **Deep check** reads more (in the background, some items need
 administrator rights). Select a group / row for its meaning and recommendation. Findings are hints to investigate – false positives are possible.
 
 - **Ransomware** signs: extensions of known families, ransom-note files, many documents with the same odd extension added,
@@ -250,18 +278,47 @@ administrator rights). Select a group / row for its meaning and recommendation. 
   *Audit File System* policy.
 - Export HTML / CSV.
 
-## Volumes & shares {#vol}
+### Ransomware canaries {#canary}
 
-![Volumes & shares tab](volume)
+![Ransomware canaries](canary)
 
-Information about the drive / server holding the selected folder (for `\\server\share` the server is queried – needs administrator rights). Click **Check**.
+Detect ransomware **as soon as it starts encrypting**, before it reaches all data: place **canary files** (honeyfiles) in important
+shared folders – 2 files per folder, named to sort **first** and **last** (ransomware usually encrypts in name order). Real users never
+need them; a canary that is **modified, deleted or renamed** (odd extension added) raises the alarm.
+
+- **Place canaries** / **Remove** / **Re-arm** (after the incident is handled) / **Check now**. While the app is open it checks every
+  15 seconds and shows an alarm window + log (even on other tabs) – free.
+- **Urgent email** (PRO): to the normal recipients + the *urgent alert* recipients (Settings › Email & alerts).
+- **Disconnect the suspect's SMB sessions** (PRO, Windows, administrator on the server): the user holding the canary / most files
+  open for writing on the server loses all share connections – stopping the encryption from spreading. **Disconnect suspect** does it by hand.
+- **Watch continuously (app closed)…** (PRO): a background schedule every hour, each run watches for 59 minutes (checks every 30 seconds).
+- When the alarm fires: unplug the suspect computer, pause the shares, check **Shadow Copies** / backups (Drives › Overview).
+- Command line: `--canary-place`, `--canary-check` (exit code 3 = tripped), `--canary-watch <minutes>`, `--canary-list`,
+  `--canary-rearm`, `--canary-remove`. AI assistant tool: `ransomware_canaries`.
+
+## Drives {#vol}
+
+Four sub-tabs: **Drive overview** · **Recent growth** · **Disk health** · **Recycle Bin**.
+
+![Drives tab](volume)
+
+**Drive overview** (Windows): the drive / server holding the selected folder (for `\\server\share` the server is queried – needs
+administrator rights). Click **Check**.
 
 - **BitLocker**: status, algorithm, protectors – warns about unencrypted data drives or missing recovery passwords.
 - **Shadow Copy / VSS**: number of copies, oldest / newest. NTFS and FSRM **quotas**.
-- Top: **Needs attention** (severity, area, finding, recommendation). Below, tabs: **Volumes** · **Shares & effective access** ·
-  **Open files** · **SMB sessions** · **Apps holding files** – drag the splitter to resize.
+- Top: **Needs attention** (severity, area, finding, recommendation – shares included); below: the drive table.
+
+## Shared folders {#shares}
+
+![Shared folders](shares)
+
+Like Windows *Computer Management › Shared Folders*, sharing the same **Check** as Drives › Overview:
+
 - **Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.
-- **Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.
+- **SMB sessions**: computer, user, open files, connected / idle time.
+- **Open files** (listing only): files open over the network by folder, who opened them, mode, locks.
+- **File locks**: apps / services holding files on this computer.
 
 ### Recent growth {#growth}
 
@@ -409,7 +466,7 @@ The **Export report** button (Ctrl+E) – a full report following the selected *
 - **Include permissions**, **Include size by owner**, **Include SHA-256 manifest** (PRO) – slow parts, read only when exporting.
 - The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO – opens
   Settings › Schedules & tasks with a new schedule for the folder being viewed).
-- **File server documentation (handover)…** (arrow ▸): one printable HTML page for whoever takes over – drives (size, BitLocker, Shadow
+- **File server handover document…** (arrow ▸): one printable HTML page for whoever takes over – drives (size, BitLocker, Shadow
   Copy, quotas), shares & share permissions, FSRM quotas, main folders (size, owner, explicit permissions, blocked inheritance, a
   *Responsible person* column to fill in), tFolderAudit schedules & tasks, active temporary access, estimated cost and handover notes.
 
@@ -453,7 +510,7 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
 
 Enter the **price per TB per month** (₫, USD…) and **copies kept** (1 primary + number of backups) → tFolderAudit turns storage into
 **money per year (estimate)**: in the summary bar, the *Cost/year* column of Data groups, Duplicates (*costs ≈ …*), Recent growth and the
-File server documentation – for management reports. Empty = no money shown. CLI: `--cost-set <price> [--copies N] [--currency ₫]`.
+File server handover document – for management reports. Empty = no money shown. CLI: `--cost-set <price> [--copies N] [--currency ₫]`.
 
 ### Email & alerts {#mail}
 
@@ -469,9 +526,9 @@ File server documentation – for management reports. Empty = no money shown. CL
   alerts are listed as "resolved" in the next email. **URGENT** alerts also go to a separate list. Get notified when a schedule
   fails or does not run on time.
 
-### Schedules & tasks {#jobs}
+### Scheduled jobs {#jobs}
 
-![Schedules & tasks](jobs)
+![Scheduled jobs](jobs)
 
 Every schedule in one place: **Storage scan**, **Permission audit**, **Storage + permissions**, **SHA-256 verification**,
 **Copy & move**, **Organize by rules**.
@@ -487,11 +544,11 @@ Every schedule in one place: **Storage scan**, **Permission audit**, **Storage +
   is shown when saving, or use the server edition (`--serve`).
 - Command line: `--list-jobs`, `--job <ID | name>` (exactly what Task Scheduler / cron calls).
 
-### Report recipients {#unitmail}
+### Recipients by data group {#unitmail}
 
-![Report recipients](unitmail)
+![Recipients by data group](unitmail)
 
-One recipient list per **data group** (department…). When a scan schedule has *Send each data group its own report* on, each
+The second tab in **Email & alerts**. One recipient list per **data group** (department…). When a scan schedule has *Send each data group its own report* on, each
 manager receives only their group's report (with the group's quota alerts); IT still gets the summary. **Send a test email to the
 selected row** checks the address.
 

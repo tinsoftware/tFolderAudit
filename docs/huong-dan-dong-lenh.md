@@ -182,7 +182,7 @@ Shadow Copy, hạn mức) và chia sẻ SMB. `--sec-deep` đọc thêm luồng d
 chủ sở hữu – chậm hơn. `--no-volume` bỏ phần ổ đĩa & chia sẻ. `--open-csv` liệt kê file đang mở (ai mở, đọc / ghi) –
 **không** đóng file.
 
-### Sức khoẻ ổ cứng (S.M.A.R.T.)
+### Sức khoẻ ổ đĩa (S.M.A.R.T.)
 
 ```bat
 tFolderAudit-cli.exe --disk-health
@@ -196,7 +196,7 @@ In trạng thái **Tốt / Cần chú ý / Nguy hiểm**, tuổi thọ, nhiệt 
 `--json` cho script / giám sát. Mã thoát: `0` mọi ổ tốt · `3` có ổ cần chú ý / nguy hiểm · `1` không đọc được ổ nào.
 PRO: `--html` / `--csv` báo cáo, xu hướng & dự báo (lịch sử ở `<thư mục cấu hình>/disk-health/`), `--alerts` / `--mail [always|alert]`
 cảnh báo (ổ nguy hiểm = KHẨN, cần chú ý, lỗi mới phát sinh, đã ghi ≥ 90 % mức bảo hành hoặc dự báo chạm trong 90 ngày).
-Mức ghi bảo hành tự nhập: `disk-health.ini`, mục `[tbw]`, `serial=TB`. Chạy định kỳ: **Lịch & tác vụ › Lịch mới › Sức khoẻ ổ cứng**.
+Mức ghi bảo hành tự nhập: `disk-health.ini`, mục `[tbw]`, `serial=TB`. Chạy định kỳ: **Lịch & tác vụ › Lịch mới › Sức khoẻ ổ đĩa**.
 
 ### Thùng rác
 
@@ -268,9 +268,38 @@ tFolderAudit-cli.exe --temp-access-list
 tFolderAudit-cli.exe --temp-access-revoke 261215101530123
 ```
 
-`--access-check` in quyền thực tế (chia sẻ + NTFS + mọi nhóm + Từ chối + kế thừa), chỗ đang chặn và các mục quyền khớp (`--json`; mã thoát
+`--access-check` in quyền hiệu lực (chia sẻ + NTFS + mọi nhóm + Từ chối + kế thừa), chỗ đang chặn và các mục quyền khớp (`--json`; mã thoát
 `3` = không vào được). `--grant … --level read|modify` thêm một mục quyền (ghi nhật ký); thiếu `--yes` chỉ chạy thử; có `--days N` là
 **quyền tạm thời** (PRO) – lịch *Thu hồi quyền tạm thời* (`--temp-access-due`, mỗi giờ) tự thu hồi, email nhắc trước 1 ngày.
+
+### Rà soát quyền định kỳ (Access review)
+
+```bat
+tFolderAudit-cli.exe --access-review "\\fs01\Data" --days 14 --send
+tFolderAudit-cli.exe --access-review-list
+tFolderAudit-cli.exe --access-review-import RaSoatQuyen_KeToan.csv
+tFolderAudit-cli.exe --access-review-apply --yes
+tFolderAudit-cli.exe --access-review-minutes --out bien-ban.html
+```
+
+`--access-review <thư mục>` lập một đợt: mỗi thư mục con (hoặc `--units "A;B\*"`) là một nhóm, liệt kê tài khoản / nhóm có quyền.
+`--send` (PRO) gửi mỗi nhóm cho người nhận của nhóm kèm CSV để điền **GIỮ / THU HỒI**; `--if-due 3` chỉ lập đợt mới khi đợt gần nhất đã
+quá 3 tháng (lịch *Rà soát quyền định kỳ* dùng). `--access-review-apply` (PRO) thu hồi các mục THU HỒI – tự sao lưu quyền trước; thiếu
+`--yes` chỉ chạy thử (mã thoát 2). `--access-review-minutes` ghi biên bản HTML. Không ghi mã đợt = đợt gần nhất.
+
+### Bẫy mã độc tống tiền (file mồi)
+
+```bat
+tFolderAudit-cli.exe --canary-place "\\fs01\Data\Ke toan"
+tFolderAudit-cli.exe --canary-check
+tFolderAudit-cli.exe --canary-watch 59
+tFolderAudit-cli.exe --canary-list --json
+tFolderAudit-cli.exe --canary-rearm
+```
+
+`--canary-place` đặt 2 file mồi (tên đứng đầu / cuối danh sách); `--canary-check` kiểm tra một lần – mã thoát `3` = file mồi bị sửa / xoá /
+đổi tên (ghi nhật ký `canary-log.csv`); `--canary-watch <phút>` (PRO) canh liên tục, kiểm tra mỗi 30 giây, gửi email khẩn và (nếu bật)
+ngắt phiên SMB người nghi ngờ – lịch *Bẫy mã độc tống tiền* chạy mỗi giờ. `--canary-rearm` đặt lại sau sự cố; `--canary-remove <thư mục|all>`.
 
 ### Tăng trưởng gần đây (ai vừa làm đầy ổ?)
 
@@ -282,7 +311,7 @@ tFolderAudit-cli.exe --recent-growth "\\fs01\Data" --hours 168 --alert-gb 100 --
 File mới / to lên trong N giờ qua theo chủ sở hữu và thư mục + file lớn nhất. Windows NTFS + quyền quản trị: nhật ký USN (vài giây); khác:
 duyệt theo ngày sửa. `--alert-gb N`: mã thoát `3` khi một người thêm ≥ N GB. PRO: `--html`, `--mail`, lịch *Tăng trưởng gần đây*.
 
-### Hồ sơ hệ thống file, chuyển máy chủ, chi phí lưu trữ
+### Tài liệu bàn giao máy chủ file, chuyển máy chủ, chi phí lưu trữ
 
 ```bat
 tFolderAudit-cli.exe --handover D:\Data --html ho-so.html
@@ -291,7 +320,7 @@ tFolderAudit-cli.exe --migrate-verify --src D:\Data --dst "\\fs-moi\E$\Data"
 tFolderAudit-cli.exe --cost-set 250000 --copies 3 --currency ₫
 ```
 
-`--handover` tạo hồ sơ hệ thống file (ổ, chia sẻ & quyền chia sẻ, hạn mức, thư mục chính, lịch, quyền tạm thời, ghi chú bàn giao).
+`--handover` tạo tài liệu bàn giao máy chủ file (ổ, chia sẻ & quyền chia sẻ, hạn mức, thư mục chính, lịch, quyền tạm thời, ghi chú bàn giao).
 `--migrate-check` / `--migrate-verify` chạy bước kiểm tra trước / xác minh của trợ lý chuyển máy chủ (mã thoát `3` = có chặn / khác biệt).
 `--cost-set` lưu đơn giá / TB / tháng để tính chi phí ước tính trong báo cáo (0 = tắt).
 
@@ -643,7 +672,7 @@ các câu sau dùng lại kết quả trong phiên. Ví dụ:
 - *"Video, file nén cũ hơn 1 năm trong D:\Data – liệt kê 20 file lớn nhất."*
 - *"Ai ghi / xoá được thư mục D:\Data\KeToan? Có rủi ro phân quyền nào không?"*
 - *"Ổ D tăng nhanh thế nào, bao giờ đầy?"* · *"Kiểm tra bảo mật D:\Data (dấu hiệu mã độc tống tiền)."*
-- *"Sức khoẻ ổ cứng máy này thế nào, ổ nào sắp phải thay?"* (công cụ `disk_health` – cần chạy Claude bằng quyền quản trị)
+- *"Sức khoẻ ổ đĩa máy này thế nào, ổ nào sắp phải thay?"* (công cụ `disk_health` – cần chạy Claude bằng quyền quản trị)
 - *"Xuất báo cáo dung lượng D:\Data ra HTML."* · Mẫu lệnh sẵn: trong khung chat bấm **+** › chọn mẫu của tfolderaudit
   (`storage_audit`, `cleanup_plan`, `permission_review`, `backup_health`, `security_check`).
 
@@ -665,13 +694,15 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `permissions` · `permission_risks` | ma trận phân quyền (NTFS / POSIX, AD) · ngoại lệ & rủi ro kèm khuyến nghị |
 | `security_scan` | dấu hiệu mã độc tống tiền, EFS, đường dẫn dài, tên lỗi… |
 | `recycle_bin` · `empty_recycle_bin` | Thùng rác từng ổ / người dùng · làm trống (công cụ ghi – 2 bước, không hoàn tác) |
-| `access_check` · `grant_access` | Quyền thực tế của một tài khoản ở thư mục và chỗ đang chặn · cấp quyền đọc / sửa (công cụ ghi – 2 bước; days > 0 = tạm thời, PRO) |
+| `access_check` · `grant_access` | Quyền hiệu lực của một tài khoản ở thư mục và chỗ đang chặn · cấp quyền đọc / sửa (công cụ ghi – 2 bước; days > 0 = tạm thời, PRO) |
 | `temp_access_list` | Danh sách quyền tạm thời (thư mục, tài khoản, hết hạn, trạng thái) |
+| `access_review` | Các đợt rà soát quyền định kỳ: ai có quyền ở từng nhóm, quyết định GIỮ / THU HỒI, đã thu hồi chưa |
+| `ransomware_canaries` | Bẫy mã độc tống tiền: trạng thái file mồi, kiểm tra ngay (chỉ đọc) |
 | `recent_growth` | File mới / to lên trong N giờ qua theo chủ sở hữu & thư mục (ai vừa làm đầy ổ) |
 | `quick_find` | Tìm nhanh theo tên trên cả ổ (NTFS: chỉ mục MFT / USN giữ trong bộ nhớ, tự cập nhật) |
 | `usb_check` · `usb_fix` | USB bị virus shortcut: tìm file bị ẩn / shortcut giả · hiện lại + cách ly (công cụ ghi – 2 bước, hoàn tác được) |
 | `perm_backup` · `perm_fix` | Sao lưu quyền thư mục (ACL) · sửa quyền (công cụ ghi – 2 bước, tự sao lưu trước, PRO) |
-| `disk_health` | sức khoẻ ổ cứng (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng & dự báo |
+| `disk_health` | sức khoẻ ổ đĩa (S.M.A.R.T.) của máy: trạng thái, kết luận, tuổi thọ, TBW, xu hướng & dự báo |
 | `compare_previous` · `growth_trend` | so với lần quét trước · tốc độ tăng, dự báo đầy ổ |
 | `export_report` | xuất báo cáo HTML / PDF / CSV chuẩn (thư mục `mcp-reports` trong thư mục cấu hình) |
 

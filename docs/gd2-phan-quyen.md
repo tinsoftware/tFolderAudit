@@ -29,7 +29,7 @@ theo cấp cấp quyền, ngoại lệ và so sánh giữa các lần kiểm tra
 | Quyền hiệu lực | Effective access | Quyền cuối cùng sau khi cộng mọi nhóm, trừ Từ chối, giao với quyền Share |
 | Đường cấp quyền | Access path | VD: Người dùng → nhóm A → nhóm B → thư mục |
 | Chủ sở hữu | Owner | |
-| SID mồ côi | Orphaned / Unresolved SID | Tài khoản đã xoá, còn sót trong ACL (bảng tay đang ghi `?…`) |
+| không xác định | Orphaned / Unresolved SID | Tài khoản đã xoá, còn sót trong ACL (bảng tay đang ghi `?…`) |
 | Mã quyền | Permission code | Mã chuẩn icacls (F, M, RX, R, W) + nhóm mã tự đặt tuỳ chọn |
 | Quyền NTFS chuẩn | Full control · Modify · Read & execute · List folder contents · Read · Write · Special | Tên đúng như tab Security của Windows |
 
@@ -45,7 +45,7 @@ theo cấp cấp quyền, ngoại lệ và so sánh giữa các lần kiểm tra
 - **Nguồn tự động:** Active Directory (`displayName`, `department`, `title`, `mail`, `whenCreated`, khoá/tắt tài khoản),
   tài khoản cục bộ (máy không vào domain).
 - **Bổ sung tay / nhập CSV – Excel** (ghi đè hiển thị, thêm ghi chú như "vào làm 04/11/2023", "giống quyền người X").
-- Báo cáo hiện **họ tên**, kèm mã tài khoản nhỏ bên cạnh; tài khoản không giải được tên → *SID mồ côi* (đỏ).
+- Báo cáo hiện **họ tên**, kèm mã tài khoản nhỏ bên cạnh; tài khoản không giải được tên → *không xác định* (đỏ).
 
 ### 3.2 Mã quyền (chuẩn icacls) & nhóm mã tự đặt
 
@@ -102,7 +102,7 @@ hoặc **Nhóm tự đặt**; chú giải ghi rõ nhóm gồm mã icacls nào, C
 - *Everyone*, *Authenticated Users*, *Domain Users* có quyền ghi.
 - Gán quyền **trực tiếp cho người dùng** thay vì nhóm (khuyến nghị chuẩn Microsoft **AGDLP**: tài khoản → nhóm toàn cục →
   nhóm cục bộ miền → quyền).
-- Thư mục **tắt kế thừa**; quyền **Từ chối (Deny)**; **SID mồ côi**; **tài khoản bị vô hiệu hoá / nghỉ việc** vẫn còn quyền;
+- Thư mục **tắt kế thừa**; quyền **Từ chối (Deny)**; **không xác định**; **tài khoản bị vô hiệu hoá / nghỉ việc** vẫn còn quyền;
   quá nhiều người có *Toàn quyền*; chủ sở hữu là tài khoản cá nhân.
 - Quyền Share rộng hơn / hẹp hơn NTFS (quyền hiệu lực qua mạng = phần giao).
 

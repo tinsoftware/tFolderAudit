@@ -101,8 +101,12 @@ type
 
   { TVolPanel }
 
+  TVolPart = (vpVolumes, vpShares);
+
   TVolPanel = class(TPanel)
   private
+    FPart: TVolPart;
+    FMaster, FSlave: TVolPanel;   // vpShares dùng chung kết quả / luồng của panel Ổ đĩa (FMaster)
     FSettings: TAppSettings;
     FGetPath: TGetPathFunc;
     FR: TVolResult;
@@ -137,8 +141,11 @@ type
     procedure NotesDraw(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState;
       var DefaultDraw: Boolean);
     procedure ShowResult;
+    function Res: TVolResult;
+    function Busy: Boolean;
   public
-    constructor CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings; AGetPath: TGetPathFunc);
+    constructor CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings; AGetPath: TGetPathFunc;
+      APart: TVolPart = vpVolumes; AMaster: TVolPanel = nil);
     destructor Destroy; override;
     procedure Reset;
     procedure StopAndWait;
@@ -721,7 +728,7 @@ begin
       for c := 0 to Min(High(FR.Owners), 499) do
       begin
         it := LvOwn.Items.Add;
-        it.Caption := FR.Owners[c].Account + IfThen(FR.Owners[c].Orphan, _(' – SID mồ côi'));
+        it.Caption := FR.Owners[c].Account + IfThen(FR.Owners[c].Orphan, _(' – tài khoản không xác định'));
         it.SubItems.Add(FmtSize(FR.Owners[c].Size));
       end;
     end;
@@ -951,9 +958,14 @@ end;
 
 { ================= TVolPanel ================= }
 
-constructor TVolPanel.CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings; AGetPath: TGetPathFunc);
+constructor TVolPanel.CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings; AGetPath: TGetPathFunc;
+  APart: TVolPart; AMaster: TVolPanel);
 begin
   inherited Create(AOwner);
+  FPart := APart;
+  FMaster := AMaster;
+  if FMaster <> nil then
+    FMaster.FSlave := Self;
   Parent := AParent;
   Align := alClient;
   FSettings := ASettings;
@@ -965,6 +977,8 @@ end;
 
 destructor TVolPanel.Destroy;
 begin
+  if (FMaster <> nil) and (FMaster.FSlave = Self) then
+    FMaster.FSlave := nil;
   StopAndWait;
   FreeAndNil(FR);
   inherited Destroy;
@@ -988,10 +1002,33 @@ end;
 
 procedure TVolPanel.Reset;
 begin
+  if FMaster <> nil then
+  begin
+    FMaster.Reset;
+    Exit;
+  end;
   StopAndWait;
   FreeAndNil(FR);
   FDone := False;
   ShowResult;
+  if FSlave <> nil then
+    FSlave.ShowResult;
+end;
+
+function TVolPanel.Res: TVolResult;
+begin
+  if FMaster <> nil then
+    Result := FMaster.FR
+  else
+    Result := FR;
+end;
+
+function TVolPanel.Busy: Boolean;
+begin
+  if FMaster <> nil then
+    Result := FMaster.FThread <> nil
+  else
+    Result := FThread <> nil;
 end;
 
 procedure TVolPanel.BuildUI;
@@ -1030,7 +1067,7 @@ begin
   NewMi(PopExport, _('Báo cáo HTML (in / lưu PDF từ trình duyệt)…'), 'file-text', @ExportHtmlClick);
   NewMi(PopExport, _('Danh sách CSV (Excel)…'), 'sheet', @ExportCsvClick);
 
-  // dưới: thẻ Ổ đĩa | Chia sẻ & quyền hiệu lực | File đang mở | Phiên SMB | Ứng dụng giữ file
+  // dưới: thẻ Ổ đĩa | Chia sẻ & quyền hiệu lực | File đang mở | Phiên SMB | Tiến trình khoá file
   BotPages := TPageControl.Create(Self);
   BotPages.Parent := Self;
   BotPages.Align := alBottom;
@@ -1055,12 +1092,12 @@ begin
   TsVols.Caption := _('Ổ đĩa: BitLocker · Shadow Copy · hạn mức');
   TsShares := BotPages.AddTabSheet;
   TsShares.Caption := _('Chia sẻ && quyền hiệu lực');
-  TsOpen := BotPages.AddTabSheet;
-  TsOpen.Caption := _('File đang mở');
   TsSess := BotPages.AddTabSheet;
   TsSess.Caption := _('Phiên SMB');
+  TsOpen := BotPages.AddTabSheet;
+  TsOpen.Caption := _('File đang mở');
   TsProcs := BotPages.AddTabSheet;
-  TsProcs.Caption := _('Ứng dụng giữ file');
+  TsProcs.Caption := _('Tiến trình khoá file');
   BotPanel := TPanel.Create(Self);
   BotPanel.Parent := TsShares;
   BotPanel.Align := alClient;
@@ -1154,6 +1191,23 @@ begin
   Timer.Interval := 250;
   Timer.Enabled := False;
   Timer.OnTimer := @TimerTick;
+  if FPart = vpShares then
+  begin
+    // thẻ Thư mục chia sẻ: chỉ Chia sẻ · Phiên SMB · File đang mở · Tiến trình khoá file (như Computer Management › Shared Folders)
+    TopArea.Visible := False;
+    BotSplit.Visible := False;
+    BotPages.Align := alClient;
+    TsVols.TabVisible := False;
+    BotPages.ActivePage := TsShares;
+    BtnRun.Hint := _('Đọc chia sẻ SMB, quyền hiệu lực, phiên và file đang mở của máy chủ chứa thư mục đang chọn (chỉ đọc, cần quyền quản trị)');
+  end
+  else
+  begin
+    TsShares.TabVisible := False;
+    TsOpen.TabVisible := False;
+    TsSess.TabVisible := False;
+    TsProcs.TabVisible := False;
+  end;
   ShowResult;
 end;
 
@@ -1175,6 +1229,8 @@ procedure TVolPanel.AreaResize(Sender: TObject);
 var
   avail: Integer;
 begin
+  if FPart = vpShares then
+    Exit;
   avail := ClientHeight - Bar1.Height - BotSplit.Height;
   if avail <= 0 then
     Exit;
@@ -1190,6 +1246,12 @@ end;
 
 procedure TVolPanel.Activated;
 begin
+  if FMaster <> nil then
+  begin
+    FMaster.Activated;
+    ShowResult;
+    Exit;
+  end;
   if not FDone and (FThread = nil) then
     RunClick(nil);
 end;
@@ -1203,6 +1265,11 @@ procedure TVolPanel.RunClick(Sender: TObject);
 var
   p: string;
 begin
+  if FMaster <> nil then
+  begin
+    FMaster.RunClick(Sender);
+    Exit;
+  end;
   if FThread <> nil then
     Exit;
   p := '';
@@ -1232,6 +1299,11 @@ begin
   BtnRun.Enabled := False;
   BtnExport.Enabled := False;
   LblInfo.Caption := _('Đang kiểm tra…');
+  if FSlave <> nil then
+  begin
+    FSlave.ShowResult;
+    FSlave.LblInfo.Caption := LblInfo.Caption;
+  end;
   Timer.Enabled := True;
   FThread.Start;
 end;
@@ -1239,7 +1311,11 @@ end;
 procedure TVolPanel.TimerTick(Sender: TObject);
 begin
   if (FThread <> nil) and (FThread.Stage <> '') then
+  begin
     LblInfo.Caption := FThread.Stage;
+    if FSlave <> nil then
+      FSlave.LblInfo.Caption := FThread.Stage;
+  end;
 end;
 
 procedure TVolPanel.ThreadDone(Sender: TObject);
@@ -1249,16 +1325,18 @@ begin
   FOld := FThread;     // không giải phóng luồng trong OnTerminate của chính nó
   FThread := nil;
   ShowResult;
+  if FSlave <> nil then
+    FSlave.ShowResult;
 end;
 
 procedure TVolPanel.NotesDraw(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState;
   var DefaultDraw: Boolean);
 begin
   DefaultDraw := True;
-  if (FR = nil) or (Item = nil) or (Item.Index > High(FR.Notes)) then
+  if (Res = nil) or (Item = nil) or (Item.Index > High(Res.Notes)) then
     Exit;
   if SubItem = 0 then
-    Sender.Canvas.Font.Color := HexToColor(SecLevelColor(FR.Notes[Item.Index].Level))
+    Sender.Canvas.Font.Color := HexToColor(SecLevelColor(Res.Notes[Item.Index].Level))
   else
     Sender.Canvas.Font.Color := ClrText;
 end;
@@ -1269,8 +1347,8 @@ var
   it: TListItem;
   s: string;
 begin
-  BtnRun.Enabled := FThread = nil;
-  BtnExport.Enabled := FR <> nil;
+  BtnRun.Enabled := not Busy;
+  BtnExport.Enabled := Res <> nil;
   LvNotes.Items.BeginUpdate;
   LvVols.Items.BeginUpdate;
   LvShares.Items.BeginUpdate;
@@ -1286,40 +1364,42 @@ begin
     FOpenDirs := nil;
     TsOpen.Caption := _('File đang mở');
     TsSess.Caption := _('Phiên SMB');
-    TsProcs.Caption := _('Ứng dụng giữ file');
-    if FR = nil then
+    TsProcs.Caption := _('Tiến trình khoá file');
+    if Res = nil then
     begin
-      if FThread = nil then
-        LblInfo.Caption := _('Bấm Kiểm tra để đọc BitLocker, Shadow Copy, hạn mức và chia sẻ của ổ chứa thư mục đang chọn.');
+      if not Busy then
+        LblInfo.Caption := IfThen(FPart = vpShares,
+          _('Bấm Kiểm tra để đọc chia sẻ, phiên SMB và file đang mở của máy chủ chứa thư mục đang chọn.'),
+          _('Bấm Kiểm tra để đọc BitLocker, Shadow Copy, hạn mức và chia sẻ của ổ chứa thư mục đang chọn.'));
       Exit;
     end;
-    s := FR.Root + IfThen(FR.Server <> '', _(' · máy chủ ') + FR.Server) +
-      IfThen(FR.LocalPath <> '', ' (' + FR.LocalPath + ')') + ' · ' + Format(_('%d mục cần chú ý'), [Length(FR.Notes)]);
-    if FR.Demo then
+    s := Res.Root + IfThen(Res.Server <> '', _(' · máy chủ ') + Res.Server) +
+      IfThen(Res.LocalPath <> '', ' (' + Res.LocalPath + ')') + ' · ' + Format(_('%d mục cần chú ý'), [Length(Res.Notes)]);
+    if Res.Demo then
       s := s + _(' · DỮ LIỆU MẪU');
-    for i := 0 to High(FR.Msgs) do
-      s := s + ' · ' + FR.Msgs[i];
+    for i := 0 to High(Res.Msgs) do
+      s := s + ' · ' + Res.Msgs[i];
     LblInfo.Caption := s;
     LblInfo.Hint := s;
     LblInfo.ShowHint := True;
-    for i := 0 to High(FR.Notes) do
+    for i := 0 to High(Res.Notes) do
     begin
       it := LvNotes.Items.Add;
-      it.Caption := SecLevelName(FR.Notes[i].Level);
-      it.SubItems.Add(FR.Notes[i].Area);
-      it.SubItems.Add(FR.Notes[i].Title);
-      it.SubItems.Add(Trim(FR.Notes[i].Detail + IfThen((FR.Notes[i].Detail <> '') and (FR.Notes[i].Advice <> ''), ' – ') +
-        FR.Notes[i].Advice));
+      it.Caption := SecLevelName(Res.Notes[i].Level);
+      it.SubItems.Add(Res.Notes[i].Area);
+      it.SubItems.Add(Res.Notes[i].Title);
+      it.SubItems.Add(Trim(Res.Notes[i].Detail + IfThen((Res.Notes[i].Detail <> '') and (Res.Notes[i].Advice <> ''), ' – ') +
+        Res.Notes[i].Advice));
     end;
-    if Length(FR.Notes) = 0 then
+    if Length(Res.Notes) = 0 then
     begin
       it := LvNotes.Items.Add;
       it.Caption := '';
       it.SubItems.Add('');
       it.SubItems.Add(_('Không có mục cần chú ý'));
     end;
-    for i := 0 to High(FR.Vols) do
-      with FR.Vols[i] do
+    for i := 0 to High(Res.Vols) do
+      with Res.Vols[i] do
       begin
         it := LvVols.Items.Add;
         it.Caption := Name + ' ' + VolLabel + IfThen(Relevant, ' ★');
@@ -1330,7 +1410,7 @@ begin
             IfThen(BlProtectors <> '', ' · ' + BlProtectors))
         else
           it.SubItems.Add(_('không rõ'));
-        if not FR.VssOk then
+        if not Res.VssOk then
           it.SubItems.Add(_('không rõ'))
         else if VssCount = 0 then
           it.SubItems.Add(_('không có'))
@@ -1342,8 +1422,8 @@ begin
           s := s + Format(_(' · %d người dùng chạm / vượt'), [QuotaOver]);
         it.SubItems.Add(s);
       end;
-    for i := 0 to High(FR.Fsrm) do
-      with FR.Fsrm[i] do
+    for i := 0 to High(Res.Fsrm) do
+      with Res.Fsrm[i] do
       begin
         it := LvVols.Items.Add;
         it.Caption := 'FSRM: ' + Path;
@@ -1354,8 +1434,8 @@ begin
         it.SubItems.Add(IfThen(Disabled, _('tắt'), IfThen(Soft, _('mềm (chỉ cảnh báo)'), _('cứng (chặn)'))) + ' · ' +
           FmtPct(IfThen(Size > 0, Usage * 100.0 / Size, 0)));
       end;
-    for i := 0 to High(FR.Shares) do
-      with FR.Shares[i] do
+    for i := 0 to High(Res.Shares) do
+      with Res.Shares[i] do
       begin
         it := LvShares.Items.Add;
         it.Caption := Name + IfThen(Covers, ' ★');
@@ -1364,14 +1444,14 @@ begin
         it.Data := Pointer(PtrInt(i));
       end;
     // file đang mở
-    FOpenDirs := FR.OpenByFolder;
-    TsOpen.Caption := Format(_('File đang mở (%d)'), [Length(FR.OpenFiles)]);
+    FOpenDirs := Res.OpenByFolder;
+    TsOpen.Caption := Format(_('File đang mở (%d)'), [Length(Res.OpenFiles)]);
     it := LvOpenDirs.Items.Add;
     it.Caption := _('(tất cả)');
-    it.SubItems.Add(IntToStr(Length(FR.OpenFiles)));
+    it.SubItems.Add(IntToStr(Length(Res.OpenFiles)));
     it.SubItems.Add('');
-    it.SubItems.Add(IfThen(not FR.OpenOk, _('không đọc được – cần quyền quản trị trên máy chủ'),
-      IfThen(FR.OpenOther > 0, Format(_('+ %d file ngoài phạm vi'), [FR.OpenOther]))));
+    it.SubItems.Add(IfThen(not Res.OpenOk, _('không đọc được – cần quyền quản trị trên máy chủ'),
+      IfThen(Res.OpenOther > 0, Format(_('+ %d file ngoài phạm vi'), [Res.OpenOther]))));
     it.Data := Pointer(PtrInt(-1));
     for i := 0 to High(FOpenDirs) do
     begin
@@ -1382,9 +1462,9 @@ begin
       it.SubItems.Add(FOpenDirs[i].UserList);
       it.Data := Pointer(PtrInt(i));
     end;
-    TsSess.Caption := Format(_('Phiên SMB (%d)'), [Length(FR.Sessions)]);
-    for i := 0 to High(FR.Sessions) do
-      with FR.Sessions[i] do
+    TsSess.Caption := Format(_('Phiên SMB (%d)'), [Length(Res.Sessions)]);
+    for i := 0 to High(Res.Sessions) do
+      with Res.Sessions[i] do
       begin
         it := LvSess.Items.Add;
         it.Caption := Client;
@@ -1393,9 +1473,9 @@ begin
         it.SubItems.Add(DurText(Secs));
         it.SubItems.Add(DurText(IdleSecs));
       end;
-    TsProcs.Caption := Format(_('Ứng dụng giữ file (%d)'), [Length(FR.LockProcs)]);
-    for i := 0 to High(FR.LockProcs) do
-      with FR.LockProcs[i] do
+    TsProcs.Caption := Format(_('Tiến trình khoá file (%d)'), [Length(Res.LockProcs)]);
+    for i := 0 to High(Res.LockProcs) do
+      with Res.LockProcs[i] do
       begin
         it := LvProcs.Items.Add;
         it.Caption := App;
@@ -1403,7 +1483,7 @@ begin
         it.SubItems.Add(Service);
         it.SubItems.Add(LockAppTypeText(AppType));
       end;
-    if (FR.Server <> '') and (Length(FR.LockProcs) = 0) then
+    if (Res.Server <> '') and (Length(Res.LockProcs) = 0) then
     begin
       it := LvProcs.Items.Add;
       it.Caption := _('Chỉ kiểm tra được trên máy chứa thư mục (xem File đang mở để biết ai mở qua mạng)');
@@ -1414,7 +1494,7 @@ begin
     LvShares.Items.EndUpdate;
   end;
   for i := 0 to LvShares.Items.Count - 1 do
-    if FR.Shares[PtrInt(LvShares.Items[i].Data)].Covers then
+    if Res.Shares[PtrInt(LvShares.Items[i].Data)].Covers then
     begin
       LvShares.Items[i].Selected := True;
       ShareSelect(LvShares, LvShares.Items[i], True);
@@ -1432,12 +1512,12 @@ begin
   LvOpen.Items.BeginUpdate;
   try
     LvOpen.Items.Clear;
-    if FR = nil then
+    if Res = nil then
       Exit;
-    for i := 0 to High(FR.OpenFiles) do
-      with FR.OpenFiles[i] do
+    for i := 0 to High(Res.OpenFiles) do
+      with Res.OpenFiles[i] do
       begin
-        rel := FR.OpenRel(Path);
+        rel := Res.OpenRel(Path);
         if Folder <> '' then
         begin
           d := Copy(rel, 1, Max(0, LastDelimiter('\', rel) - 1));
@@ -1461,7 +1541,7 @@ procedure TVolPanel.OpenDirSelect(Sender: TObject; Item: TListItem; Selected: Bo
 var
   k: PtrInt;
 begin
-  if not Selected or (Item = nil) or (FR = nil) then
+  if not Selected or (Item = nil) or (Res = nil) then
     Exit;
   k := PtrInt(Item.Data);
   if (k >= 0) and (k <= High(FOpenDirs)) then
@@ -1476,9 +1556,9 @@ var
   i: Integer;
   it: TListItem;
 begin
-  if not Selected or (Item = nil) or (FR = nil) then
+  if not Selected or (Item = nil) or (Res = nil) then
     Exit;
-  e := FR.Effective(PtrInt(Item.Data));
+  e := Res.Effective(PtrInt(Item.Data));
   LvEff.Items.BeginUpdate;
   try
     LvEff.Items.Clear;
@@ -1507,10 +1587,10 @@ procedure TVolPanel.ExportHtmlClick(Sender: TObject);
 var
   fn: string;
 begin
-  if (FR = nil) or not AskSave(Self, FSettings, _('Xuất báo cáo ổ đĩa & chia sẻ'), _('Trang HTML|*.html'), 'html',
-    _('ODia') + '_' + RootTag(FR.Root) + '_' + FormatDateTime('yyyymmdd-hhnn', FR.When), fn) then
+  if (Res = nil) or not AskSave(Self, FSettings, _('Xuất báo cáo ổ đĩa & chia sẻ'), _('Trang HTML|*.html'), 'html',
+    _('ODia') + '_' + RootTag(Res.Root) + '_' + FormatDateTime('yyyymmdd-hhnn', Res.When), fn) then
     Exit;
-  WriteVolHtml(FR, fn);
+  WriteVolHtml(Res, fn);
   if FSettings.OpenAfter then
     ShellOpen(fn);
 end;
@@ -1519,10 +1599,10 @@ procedure TVolPanel.ExportCsvClick(Sender: TObject);
 var
   fn: string;
 begin
-  if (FR = nil) or not AskSave(Self, FSettings, _('Xuất ổ đĩa & chia sẻ'), _('CSV (Excel)|*.csv'), 'csv',
-    _('ODia') + '_' + RootTag(FR.Root) + '_' + FormatDateTime('yyyymmdd-hhnn', FR.When), fn) then
+  if (Res = nil) or not AskSave(Self, FSettings, _('Xuất ổ đĩa & chia sẻ'), _('CSV (Excel)|*.csv'), 'csv',
+    _('ODia') + '_' + RootTag(Res.Root) + '_' + FormatDateTime('yyyymmdd-hhnn', Res.When), fn) then
     Exit;
-  WriteVolCsv(FR, fn);
+  WriteVolCsv(Res, fn);
   if FSettings.OpenAfter then
     ShellOpen(fn);
 end;

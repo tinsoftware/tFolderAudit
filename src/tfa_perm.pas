@@ -797,7 +797,7 @@ begin
       if not info.Resolved then
       begin
         r := AddRow(sids[i], info, rkOrphan);
-        M.Rows[r].Note := _('SID mồ côi (tài khoản / nhóm đã xoá) – nên gỡ khỏi danh sách quyền');
+        M.Rows[r].Note := _('Tài khoản không xác định – SID mồ côi (tài khoản / nhóm đã xoá) – nên gỡ khỏi danh sách quyền');
         Continue;
       end;
       if info.Kind = pkGroup then
@@ -1264,7 +1264,7 @@ begin
         L.Add(Q(M.Folders[f].Path) + Sep + IntToStr(M.Folders[f].Level) + Sep + Q(M.Rows[r].Info.Account) + Sep +
           Q(M.RowName(M.Rows[r])) + Sep + Q(M.Rows[r].Info.Dept) + Sep +
           Q(IfThen(M.Rows[r].Kind = rkImplicit, _('nhóm chung'), IfThen(M.Rows[r].Kind = rkGroup, _('nhóm'),
-          IfThen(M.Rows[r].Kind = rkOrphan, _('SID mồ côi'), _('người dùng'))))) + Sep +
+          IfThen(M.Rows[r].Kind = rkOrphan, _('không xác định'), _('người dùng'))))) + Sep +
           IfThen(PermUsesAlias(M.Opt), Q(PermShowCode(M.Opt, c.Code)) + Sep) + Q(c.Code) + Sep + Q(c.Detail) + Sep + IfThen(c.Level >= 0, IntToStr(c.Level), '') + Sep +
           IfThen(c.Direct, _('có'), '') + Sep + Q(s) + Sep + Q(M.Rows[r].Note) +
           IfThen(M.ShowsSize, Sep + IfThen(M.Folders[f].Size >= 0, IntToStr(M.Folders[f].Size), '')));

@@ -1,8 +1,8 @@
-{ tFolderAudit – Sức khoẻ ổ cứng (S.M.A.R.T.): lớp của tFA trên lõi chung tkit_smart.
-  • GĐ1 (miễn phí): đọc + đánh giá + kết luận bằng lời (thẻ Ổ đĩa & chia sẻ › Sức khoẻ ổ cứng, tfacli --disk-health).
+{ tFolderAudit – Sức khoẻ ổ đĩa (S.M.A.R.T.): lớp của tFA trên lõi chung tkit_smart.
+  • GĐ1 (miễn phí): đọc + đánh giá + kết luận bằng lời (thẻ Ổ đĩa › Sức khoẻ ổ đĩa, tfacli --disk-health).
   • GĐ2 (PRO pfDiskHealth): lịch sử mỗi lần đọc (ConfigDir/disk-health/<serial>.csv – ghi cả khi chưa PRO để có sẵn dữ liệu),
     xu hướng (TB ghi / tháng, tuổi thọ giảm / năm), dự báo ngày chạm TBW / hết tuổi thọ, lỗi mới phát sinh, mức ghi bảo hành
-    tự nhập (disk-health.ini [tbw]), cảnh báo + email (akDiskHealth), báo cáo HTML / CSV, lịch "Sức khoẻ ổ cứng".
+    tự nhập (disk-health.ini [tbw]), cảnh báo + email (akDiskHealth), báo cáo HTML / CSV, lịch "Sức khoẻ ổ đĩa".
   Không LCL. }
 unit tfa_diskhealth;
 
@@ -366,7 +366,7 @@ begin
   if not T.Ok then
   begin
     if T.Points <= 1 then
-      Add(_('Xu hướng: cần thêm lần đọc (tFolderAudit ghi lại mỗi lần đọc – đặt lịch "Sức khoẻ ổ cứng" để theo dõi).'))
+      Add(_('Xu hướng: cần thêm lần đọc (tFolderAudit ghi lại mỗi lần đọc – đặt lịch "Sức khoẻ ổ đĩa" để theo dõi).'))
     else if T.SpanDays < 1 then
       Add(Format(_('Xu hướng: mới có %d lần đọc trong %s ngày – cần cách nhau ít nhất 1 ngày.'), [T.Points,
         Num(T.SpanDays, 1)]))
@@ -500,7 +500,7 @@ var
 begin
   sb := TStringList.Create;
   try
-    sb.Add(Format(_('Sức khoẻ ổ cứng – %s – %s'), [MachineName, FmtDate(Now)]));
+    sb.Add(Format(_('Sức khoẻ ổ đĩa – %s – %s'), [MachineName, FmtDate(Now)]));
     if Err <> '' then
       sb.Add('! ' + Err);
     for i := 0 to High(A) do
@@ -627,7 +627,7 @@ begin
     W('<!doctype html>');
     W('<html lang="' + CurLang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">');
     W('<meta name="generator" content="' + AppName + ' ' + AppVersion + ' – ' + Developer + '">');
-    W('<title>' + HtmlEsc(_('Báo cáo sức khoẻ ổ cứng') + ' – ' + MachineName) + '</title>');
+    W('<title>' + HtmlEsc(_('Báo cáo sức khoẻ ổ đĩa') + ' – ' + MachineName) + '</title>');
     W('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>');
     W('<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">');
     W('<style>' + ReportCss +
@@ -641,7 +641,7 @@ begin
       'td.fail{color:#DC2626;font-weight:700}.err{background:#FFFBEB;border:1px solid #FCD34D}</style></head><body><div class="page">');
     W('<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
       '</span></div><div class="tg">' + _(AppTagline) + '</div></div></header>');
-    W('<h1>' + _('Báo cáo sức khoẻ ổ cứng (S.M.A.R.T.)') + '</h1>');
+    W('<h1>' + _('Báo cáo sức khoẻ ổ đĩa (S.M.A.R.T.)') + '</h1>');
     W('<div class="meta"><span>' + _('Máy:') + ' <b>' + HtmlEsc(MachineName) + '</b></span><span>' + _('Thời điểm đọc:') + ' <b>' +
       FmtDate(Now) + '</b></span><span>' + _('Số ổ:') + ' <b>' + IntToStr(Length(A)) + '</b></span></div>');
     W('<div class="kpis">' + Kpi(IntToStr(Length(A) - nBad - nWarn), _('Ổ khoẻ / chưa rõ')) +

@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_handover, tfa_migrate, tfa_cost, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_handover, tfa_migrate, tfa_cost, tfa_review, tfa_canary, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -100,7 +100,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or ArgValue('--access-check', v) or ArgValue('--grant', v) or HasOpt('--temp-access-list') or ArgValue('--temp-access-revoke', v) or HasOpt('--temp-access-due') or ArgValue('--recent-growth', v) or ArgValue('--handover', v) or HasOpt('--migrate-check') or HasOpt('--migrate-verify') or HasOpt('--cost-set') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or ArgValue('--access-check', v) or ArgValue('--grant', v) or HasOpt('--temp-access-list') or ArgValue('--temp-access-revoke', v) or HasOpt('--temp-access-due') or ArgValue('--recent-growth', v) or ArgValue('--handover', v) or HasOpt('--migrate-check') or HasOpt('--migrate-verify') or HasOpt('--cost-set') or HasOpt('--access-review') or HasOpt('--access-review-list') or HasOpt('--access-review-import') or HasOpt('--access-review-apply') or HasOpt('--access-review-minutes') or HasOpt('--canary-place') or HasOpt('--canary-remove') or HasOpt('--canary-check') or HasOpt('--canary-watch') or HasOpt('--canary-list') or HasOpt('--canary-rearm') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -613,7 +613,7 @@ begin
   Say(_('  --mcp-install <tên|all> [--mcp-roots <ds>] [--mcp-allow-write]   tự thêm tfolderaudit vào cấu hình (sao lưu tệp cũ)'));
   Say(_('  --mcp-uninstall <tên|all>  gỡ tfolderaudit khỏi cấu hình'));
   Say('');
-  Say(_('Sức khoẻ ổ cứng (S.M.A.R.T., chỉ đọc – Windows cần quyền quản trị, Linux / NAS cần smartctl + root):'));
+  Say(_('Sức khoẻ ổ đĩa (S.M.A.R.T., chỉ đọc – Windows cần quyền quản trị, Linux / NAS cần smartctl + root):'));
   Say(_('  --disk-health       đọc mọi ổ: trạng thái, tuổi thọ, nhiệt độ, dữ liệu đã ghi, kết luận (mã thoát 3 = có ổ cần chú ý)'));
   Say(_('    --json            in JSON (cho script / giám sát)'));
   Say(_('    --html <file> · --csv <file> · --alerts · --mail [always|alert]   báo cáo, xu hướng & cảnh báo (PRO)'));
@@ -625,15 +625,23 @@ begin
   Say(_('         --path "\\fs01\Data;/volume1/share" (máy chủ / NAS) · --older-than <ngày> · --alerts [--max-gb 50] [--max-pct 10] · --mail'));
   Say('');
   Say(_('Kiểm tra truy cập & quyền tạm thời:'));
-  Say(_('  --access-check <thư mục> --user <tài khoản> [--json]   quyền thực tế (chia sẻ + NTFS + nhóm + Từ chối), chỗ đang chặn (mã thoát 3 = không vào được)'));
+  Say(_('  --access-check <thư mục> --user <tài khoản> [--json]   quyền hiệu lực (chia sẻ + NTFS + nhóm + Từ chối), chỗ đang chặn (mã thoát 3 = không vào được)'));
   Say(_('  --grant <thư mục> --user <tài khoản> --level read|modify [--days N --reason "…"] [--yes]   cấp quyền; có --days = quyền tạm thời, tự thu hồi (PRO)'));
   Say(_('  --temp-access-list [--all] [--json] · --temp-access-revoke <mã> · --temp-access-due (thu hồi mục hết hạn – lịch mỗi giờ gọi)'));
+  Say('');
+  Say(_('Rà soát quyền định kỳ (Access review – ISO 27001 A.5.18):'));
+  Say(_('  --access-review <thư mục dữ liệu> [--units "A;B\*"] [--days 14] [--csv <file>] [--send] [--if-due 3]   lập đợt (mỗi thư mục con = một nhóm), gửi người phụ trách (PRO)'));
+  Say(_('  --access-review-list · --access-review-import <file.csv> [--id <đợt>] · --access-review-apply [<đợt>] --yes (PRO) · --access-review-minutes [<đợt>] --out <file.html>'));
+  Say('');
+  Say(_('Bẫy mã độc tống tiền (file mồi):'));
+  Say(_('  --canary-place <thư mục> · --canary-remove <thư mục|all> · --canary-rearm · --canary-list [--json]'));
+  Say(_('  --canary-check (mã thoát 3 = file mồi bị tác động) · --canary-watch <phút> (canh liên tục, kiểm tra mỗi 30 giây – PRO)'));
   Say('');
   Say(_('Tăng trưởng gần đây (ai vừa làm đầy ổ):'));
   Say(_('  --recent-growth <ổ|thư mục> [--hours 24] [--alert-gb 50] [--json] [--html <file>] [--mail always|alert]   mã thoát 3 = có người vượt ngưỡng'));
   Say('');
   Say(_('Hồ sơ, chuyển máy chủ, chi phí:'));
-  Say(_('  --handover <thư mục gốc> --html <file>   hồ sơ hệ thống file (bàn giao): ổ, chia sẻ, hạn mức, thư mục chính, lịch, quyền tạm thời'));
+  Say(_('  --handover <thư mục gốc> --html <file>   tài liệu bàn giao máy chủ file: ổ, chia sẻ, hạn mức, thư mục chính, lịch, quyền tạm thời'));
   Say(_('  --migrate-check --src <nguồn> --dst <đích> · --migrate-verify --src … --dst …   kiểm tra trước / xác minh khi chuyển máy chủ file'));
   Say(_('  --cost-set <đơn giá / TB / tháng> [--copies 2] [--currency ₫]   chi phí lưu trữ ước tính hiện trong báo cáo (0 = tắt)'));
   Say('');
@@ -1220,7 +1228,7 @@ begin
   WriteRunInfo(Length(a), nNotify, sent, IfThen(n > 0, Format(_('%d file khác danh mục'), [n]), ''));
 end;
 
-{ Sức khoẻ ổ cứng: đọc S.M.A.R.T. mọi ổ → in kết quả / JSON; PRO: báo cáo HTML / CSV, xu hướng, cảnh báo + email.
+{ Sức khoẻ ổ đĩa: đọc S.M.A.R.T. mọi ổ → in kết quả / JSON; PRO: báo cáo HTML / CSV, xu hướng, cảnh báo + email.
   Mã thoát: 0 mọi ổ tốt · 3 có ổ cần chú ý / nguy hiểm · 1 không đọc được ổ nào · 2 thiếu PRO cho tuỳ chọn đã chọn }
 function RunDiskHealthCli: Integer;
 var
@@ -1297,7 +1305,7 @@ begin
       if MailCfgProblem(mc) = '' then
       begin
         subj := IfThen(HasCritical(al), _('KHẨN – '), '') + IfThen(nProb > 0,
-          Format(_('%d ổ cứng cần chú ý'), [nProb]), _('Sức khoẻ ổ cứng: tốt')) + ' – ' + MachineName + ' (' +
+          Format(_('%d ổ cứng cần chú ý'), [nProb]), _('Sức khoẻ ổ đĩa: tốt')) + ' – ' + MachineName + ' (' +
           FormatDateTime('dd"/"mm"/"yyyy hh:nn', Now) + ')';
         txt := '';
         if Length(al) > 0 then
@@ -1409,6 +1417,254 @@ begin
     if A[i] = V then
       Exit(i);
   Result := -1;
+end;
+
+{ giá trị tuỳ chọn có thể bỏ trống: "--x --yes" → '' (không lấy tham số khác làm giá trị) }
+function OptArg(const Name: string): string;
+begin
+  if not ArgValue(Name, Result) or (Copy(Result, 1, 2) = '--') then
+    Result := '';
+end;
+
+{ Rà soát quyền định kỳ & Bẫy mã độc tống tiền }
+function RunReviewCanaryCli: Integer;
+var
+  v, f, err, id, units: string;
+  c: TReviewCampaign;
+  l: TStringArray;
+  log: TStringList;
+  i, n, ok, fail, months: Integer;
+  hits: TCanaryHitArray;
+  t0: QWord;
+  mins: Integer;
+
+  function LoadCamp(const AId: string): Boolean;
+  var
+    x: string;
+  begin
+    x := AId;
+    if x = '' then
+    begin
+      l := ReviewList;
+      if Length(l) = 0 then
+      begin
+        Say(_('Chưa có đợt rà soát nào.'));
+        Exit(False);
+      end;
+      x := l[0];
+    end;
+    Result := ReviewLoad(x, c, err);
+    if not Result then
+      Say(err);
+  end;
+
+begin
+  Result := 0;
+  // ----- rà soát quyền -----
+  if HasOpt('--access-review-list') then
+  begin
+    l := ReviewList;
+    if Length(l) = 0 then
+      Say(_('Chưa có đợt rà soát nào.'));
+    for i := 0 to High(l) do
+      if ReviewLoad(l[i], c, err) then
+        Say(TrimRight(Copy(ReviewText(c), 1, Pos(LineEnding, ReviewText(c)) - 1)));
+    Exit;
+  end;
+  if ArgValue('--access-review-import', v) then
+  begin
+    ArgValue('--id', id);
+    if not LoadCamp(id) then
+      Exit(1);
+    if not ReviewImportCsv(c, v, ExtractFileName(v), n, err) then
+    begin
+      Say(err);
+      Exit(1);
+    end;
+    if err <> '' then
+      Say(err);
+    ReviewSave(c, err);
+    Say(Format(_('Đã nhập %d quyết định vào đợt %s.'), [n, c.Id]));
+    Exit;
+  end;
+  if HasOpt('--access-review-apply') then
+  begin
+    id := OptArg('--access-review-apply');
+    if not LoadCamp(id) then
+      Exit(1);
+    if not ProAllowed(pfAccessReview) then
+    begin
+      Say(ProLockedMsg(pfAccessReview));
+      Exit(4);
+    end;
+    if not HasFlag('--yes') then
+    begin
+      Say(TrimRight(ReviewText(c)));
+      Say(_('Chạy thử – thêm --yes để thu hồi các mục THU HỒI.'));
+      Exit(2);
+    end;
+    log := TStringList.Create;
+    try
+      ReviewApply(c, log, ok, fail);
+      ReviewSave(c, err);
+      for i := 0 to log.Count - 1 do
+        Say(log[i]);
+      Say(Format(_('Đã thu hồi %d · không làm được %d'), [ok, fail]));
+      if fail > 0 then
+        Result := 1;
+    finally
+      log.Free;
+    end;
+    Exit;
+  end;
+  if HasOpt('--access-review-minutes') then
+  begin
+    id := OptArg('--access-review-minutes');
+    if not LoadCamp(id) then
+      Exit(1);
+    if not ArgValue('--out', f) or (f = '') then
+      f := 'BienBan_RaSoatQuyen_' + c.Id + '.html';
+    ReviewWriteMinutes(c, f);
+    Say(_('Đã ghi ') + f);
+    Exit;
+  end;
+  if HasOpt('--access-review') then
+  begin
+    v := OptArg('--access-review');
+    if v = '' then
+    begin
+      // không có thư mục: in đợt gần nhất
+      if not LoadCamp('') then
+        Exit(1);
+      if HasFlag('--json') then
+        Say(ReviewText(c))
+      else
+        Say(TrimRight(ReviewText(c)));
+      Exit;
+    end;
+    if ArgValue('--if-due', f) then
+    begin
+      months := Max(1, StrToIntDef(f, 3));
+      if not ReviewDue(months) then
+      begin
+        Say(Format(_('Đợt rà soát gần nhất chưa quá %d tháng – không lập đợt mới.'), [months]));
+        Exit;
+      end;
+    end;
+    ArgValue('--units', units);
+    if not ArgValue('--days', f) then
+      f := '14';
+    if not ReviewBuild(NormDir(v), ReviewTargetsFromSpec(NormDir(v), units), StrToIntDef(f, 14), HasFlag('--admins'), c, err) then
+    begin
+      Say(err);
+      Exit(1);
+    end;
+    if not ReviewSave(c, err) then
+    begin
+      Say(err);
+      Exit(1);
+    end;
+    Say(TrimRight(ReviewText(c)));
+    if ArgValue('--csv', f) and (f <> '') then
+    begin
+      ReviewWriteCsv(c, '', f);
+      Say(_('Đã ghi ') + f);
+    end;
+    if HasFlag('--send') then
+    begin
+      if not ProAllowed(pfAccessReview) then
+      begin
+        Say(ProLockedMsg(pfAccessReview));
+        Exit(4);
+      end;
+      log := TStringList.Create;
+      try
+        n := ReviewSendMails(c, log, err);
+        ReviewSave(c, err);
+        for i := 0 to log.Count - 1 do
+          Say(log[i]);
+        if err <> '' then
+        begin
+          Say(err);
+          Result := 1;
+        end;
+      finally
+        log.Free;
+      end;
+    end;
+    Exit;
+  end;
+  // ----- bẫy mã độc tống tiền -----
+  if ArgValue('--canary-place', v) then
+  begin
+    n := CanaryPlace(v, err);
+    if err <> '' then
+      Say(err);
+    Say(Format(_('Đã đặt %d file mồi ở %s.'), [n, NormDir(v)]));
+    if n = 0 then
+      Result := 1;
+    Exit;
+  end;
+  if HasOpt('--canary-remove') then
+  begin
+    v := OptArg('--canary-remove');
+    if SameText(v, 'all') then
+      v := '';
+    Say(Format(_('Đã gỡ %d file mồi.'), [CanaryRemove(v)]));
+    Exit;
+  end;
+  if HasOpt('--canary-rearm') then
+  begin
+    v := OptArg('--canary-rearm');
+    Say(Format(_('Đã đặt lại %d file mồi.'), [CanaryRearm(v)]));
+    Exit;
+  end;
+  if HasOpt('--canary-list') then
+  begin
+    if HasFlag('--json') then
+      Say(CanaryJson(CanaryLoad))
+    else
+      Say(TrimRight(CanaryText(CanaryLoad)));
+    Exit;
+  end;
+  if HasOpt('--canary-check') or HasOpt('--canary-watch') then
+  begin
+    mins := 0;
+    if ArgValue('--canary-watch', v) then
+    begin
+      if not ProAllowed(pfCanary) then
+      begin
+        Say(ProLockedMsg(pfCanary));
+        Exit(4);
+      end;
+      mins := EnsureRange(StrToIntDef(v, 59), 1, 1440);
+    end;
+    if Length(CanaryLoad) = 0 then
+    begin
+      Say(_('Chưa đặt file mồi nào.'));
+      Exit;
+    end;
+    log := TStringList.Create;
+    try
+      t0 := GetTickCount64;
+      repeat
+        hits := CanaryCheck(ProAllowed(pfCanary), log);
+        for i := 0 to log.Count - 1 do
+          Say(log[i]);
+        log.Clear;
+        if Length(hits) > 0 then
+          Result := 3;
+        if mins = 0 then
+          Break;
+        Sleep(30000);
+      until GetTickCount64 - t0 >= QWord(mins) * 60000;
+      if Result = 0 then
+        Say(Format(_('File mồi nguyên vẹn (%d file).'), [Length(CanaryLoad)]));
+    finally
+      log.Free;
+    end;
+    Exit;
+  end;
 end;
 
 { Kiểm tra truy cập, quyền tạm thời, tăng trưởng gần đây, hồ sơ, chuyển máy chủ, chi phí }
@@ -2012,7 +2268,7 @@ begin
         if (byVol >= maxGb * 1073741824) or ((tot > 0) and (byVol * 100.0 / tot >= maxPct)) then
           AddAlert(al, akRecycle, alWarn, 'recycle:' + LowerCase(vols[k]), byVol / 1073741824,
             Format(_('Thùng rác ổ %s chiếm %s%s'), [vols[k], FmtSize(byVol), IfThen(tot > 0, ' (' + FmtPct(byVol * 100.0 / tot) + ')', '')]),
-            _('Làm trống ở tFolderAudit › Ổ đĩa & chia sẻ › Thùng rác, hoặc đặt lịch "Làm trống Thùng rác".'));
+            _('Làm trống ở tFolderAudit › Ổ đĩa › Thùng rác, hoặc đặt lịch "Làm trống Thùng rác".'));
       end;
     finally
       vols.Free;
@@ -3214,6 +3470,11 @@ begin
       HasOpt('--temp-access-due') or HasOpt('--recent-growth') or HasOpt('--handover') or HasOpt('--migrate-check') or
       HasOpt('--migrate-verify') or HasOpt('--cost-set')) and not HasFlag('--help') then
       Exit(RunAccessCli);
+    if (HasOpt('--access-review') or HasOpt('--access-review-list') or HasOpt('--access-review-import') or
+      HasOpt('--access-review-apply') or HasOpt('--access-review-minutes') or HasOpt('--canary-place') or
+      HasOpt('--canary-remove') or HasOpt('--canary-check') or HasOpt('--canary-watch') or HasOpt('--canary-list') or
+      HasOpt('--canary-rearm')) and not HasFlag('--help') then
+      Exit(RunReviewCanaryCli);
     if HasOpt('--quick-find') and not HasFlag('--help') then
       Exit(RunQuickFindCli);
     if (HasOpt('--usb-check') or HasOpt('--usb-fix') or HasOpt('--usb-undo')) and not HasFlag('--help') then

@@ -196,7 +196,7 @@ begin
       Add(M, Ord(rlMedium), 'full-control', _('Toàn quyền cho tài khoản / nhóm thường'), fl, full, 'Full control',
         _('Toàn quyền cho phép đổi quyền và chiếm quyền sở hữu. Người dùng thường chỉ cần Sửa (Modify).'));
     if orphan <> '' then
-      Add(M, Ord(rlMedium), 'orphan-sid', _('SID mồ côi trong danh sách quyền'), fl, orphan, _('tài khoản / nhóm đã bị xoá'),
+      Add(M, Ord(rlMedium), 'orphan-sid', _('Tài khoản không xác định (SID mồ côi) trong danh sách quyền'), fl, orphan, _('tài khoản / nhóm đã bị xoá'),
         _('Gỡ các SID này khỏi danh sách quyền (Security › Advanced) cho gọn và tránh nhầm khi khôi phục tài khoản.'));
     if deny <> '' then
       Add(M, Ord(rlLow), 'deny', _('Có quyền Từ chối (Deny)'), fl, deny, '',

@@ -154,7 +154,7 @@ begin
     SC_EFS: Result := _('Mã hoá EFS');
     SC_CLSID: Result := _('Thư mục ngụy trang (CLSID)');
     SC_ADS: Result := _('Luồng dữ liệu phụ (ADS)');
-    SC_OWNER: Result := _('Chủ sở hữu là SID mồ côi');
+    SC_OWNER: Result := _('Chủ sở hữu là tài khoản không xác định (SID mồ côi)');
     SC_HIDDEN: Result := _('File / thư mục ẩn');
     SC_LONG: Result := _('Đường dẫn quá dài');
     SC_NAME: Result := _('Tên file / thư mục lỗi');
@@ -179,7 +179,7 @@ begin
     SC_LONG: Result := _('Đường dẫn quá 260 ký tự: nhiều phần mềm sao lưu, Explorer cũ, Office không mở / sao chép được. Rút gọn tên thư mục hoặc chia lại cấu trúc.');
     SC_NAME: Result := _('Tên kết thúc bằng dấu chấm / khoảng trắng hoặc trùng tên thiết bị (CON, NUL…) – Explorer không xoá / đổi tên được, sao lưu dễ lỗi.');
     SC_LINK: Result := _('Liên kết trỏ sang nơi khác: dữ liệu thật nằm ngoài thư mục đang kiểm tra (không được quét), sao lưu có thể chép trùng hoặc bỏ sót.');
-    SC_COMPRESS: Result := _('Chỉ để biết: nén NTFS làm chậm truy cập file lớn; file thưa (sparse) thường là ổ đĩa ảo / cơ sở dữ liệu.');
+    SC_COMPRESS: Result := _('Chỉ để biết: nén NTFS làm chậm truy cập file lớn; file thưa (sparse) thường là ổ đĩa ảo / cơ sở dữ liệu. Nén để tiết kiệm chỗ an toàn hơn (WOF / Compact OS): tCleanKit › Dung lượng › Nén.');
     SC_CLOUD: Result := _('Chỉ để biết: file chưa tải về máy (OneDrive / SharePoint / lưu trữ phân cấp) – tFolderAudit không đọc để tránh kéo dữ liệu về.');
     SC_AUDIT: Result := _('Auditing (SACL) + chính sách "Audit File System" giúp truy được ai xoá / sửa / đổi quyền file (Event Viewer › Security, sự kiện 4663, 4660, 4670). Nên kiểm toán thao tác Xoá, Đổi quyền, Đổi chủ sở hữu cho Everyone ở thư mục dữ liệu quan trọng – tránh kiểm toán Đọc vì nhật ký phình rất nhanh.');
   else

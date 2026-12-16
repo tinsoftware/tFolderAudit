@@ -25,9 +25,9 @@ Người dịch ngôn ngữ khác: dùng đúng tên hiển thị của Windows 
 | bật lại kế thừa | inheritance re-enabled | |
 | chủ sở hữu | owner | |
 | quyền hiệu lực | effective access | Windows: "Effective Access" |
-| quyền hiệu lực qua mạng | effective network access | phần giao (mức chặt hơn) giữa quyền chia sẻ và quyền NTFS. Không dùng "quyền thực tế" |
+| quyền hiệu lực qua mạng | effective network access | phần giao (mức chặt hơn) giữa quyền chia sẻ và quyền NTFS. Không dùng "quyền hiệu lực" |
 | sai thứ tự chuẩn | non-canonical ACL order | Windows: "permissions are incorrectly ordered" |
-| SID mồ côi | orphaned SID | SID không phân giải được (tài khoản đã xoá) |
+| không xác định | orphaned SID | SID không phân giải được (tài khoản đã xoá) |
 | tài khoản bị vô hiệu hoá | disabled account | UF_ACCOUNTDISABLE. **Không** gọi "bị khoá" – *bị khoá (locked out)* là khoá tạm do nhập sai mật khẩu, khác hẳn |
 | (file) đang khoá | locked (file) | file đang bị chương trình khác mở / khoá |
 | nhóm chung | broad group | Everyone, Authenticated Users, Users, Domain Users |

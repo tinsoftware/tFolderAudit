@@ -24,7 +24,7 @@ implementation
 uses
   Classes, SysUtils, IniFiles, DateUtils, StrUtils, Math, SyncObjs, Process, fphttpserver, httpdefs, sha1, hmac,
   tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro, tfa_license, tfa_remote,
-  tfa_jobs, tfa_mcp, tfa_sha256;
+  tfa_jobs, tfa_mcp, tfa_sha256, tfa_recycle, tfa_growth, tfa_diskhealth, tfa_canary, tkit_smart;
 
 type
   TJob = record
@@ -861,7 +861,7 @@ begin
     '</span></div><div class="tg">' + H(_('Bản máy chủ · lịch quét & báo cáo qua web')) + '</div></div>';
   if Sid <> '' then
     Result := Result + '<nav>' + Nav('/', 'home', _('Tổng quan')) + Nav('/jobs', 'jobs', _('Công việc')) +
-      Nav('/reports', 'reports', _('Báo cáo')) + Nav('/settings', 'settings', _('Cài đặt')) +
+      Nav('/reports', 'reports', _('Báo cáo')) + Nav('/tools', 'tools', _('Công cụ')) + Nav('/settings', 'settings', _('Cài đặt')) +
       '<a href="/logout">' + H(_('Đăng xuất')) + '</a></nav>';
   Result := Result + '</header><main>' + Body + '</main><footer>' + AppName + ' ' + AppVersion +
     _(' · Nhà phát triển ') + '<a href="' + DeveloperUrl + '"><b>tin</b><span>software</span></a> · ' +
@@ -955,6 +955,13 @@ begin
     Result := 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   else
     Result := 'application/octet-stream';
+end;
+
+function RecycleOptFor(const Paths: string): TRecycleOpt;
+begin
+  Result := DefaultRecycleOpt;
+  Result.Extra := Paths;
+  Result.Others := True;
 end;
 
 procedure TWeb.Handle(Sender: TObject; var ARequest: TFPHTTPConnectionRequest; var AResponse: TFPHTTPConnectionResponse);
@@ -1546,7 +1553,8 @@ begin
     // ----- thao tác (POST) -----
     if (path = '/run') or (path = '/stop') or (path = '/job/delete') or (path = '/job/save') or (path = '/settings/save') or
       (path = '/settings/mail') or (path = '/settings/mailtest') or (path = '/settings/license') or
-      (path = '/settings/unlicense') or (path = '/settings/mcp') or (Copy(path, 1, 16) = '/settings/remote') then
+      (path = '/settings/unlicense') or (path = '/settings/mcp') or (Copy(path, 1, 16) = '/settings/remote') or
+      (path = '/tools/canary') then
     begin
       if not PostOk then
       begin
@@ -1557,6 +1565,25 @@ begin
       id := F('id');
       if id = '' then
         id := Q('id');
+      if path = '/tools/canary' then
+      begin
+        // đặt / gỡ / đặt lại file mồi (cần vùng dữ liệu gắn có quyền ghi – compose mặc định :ro)
+        msg := '';
+        s := Trim(F('path'));
+        if F('act') = 'place' then
+        begin
+          if not PathAllowed(s) then
+            msg := _('Thư mục phải nằm trong vùng dữ liệu.')
+          else if CanaryPlace(s, msg) = 0 then
+            msg := msg + ' ' + _('(vùng dữ liệu đang gắn chỉ đọc? bỏ :ro cho thư mục cần canh)');
+        end
+        else if F('act') = 'remove' then
+          CanaryRemove(s)
+        else if F('act') = 'rearm' then
+          CanaryRearm('');
+        Redirect(AResponse, '/tools?t=canary' + IfThen(msg <> '', '&err=' + UrlEnc(msg)));
+        Exit;
+      end;
       if path = '/run' then
       begin
         Lock.Acquire;
@@ -2109,6 +2136,65 @@ begin
         Lock.Release;
       end;
       SendHtml(AResponse, Page(_('Báo cáo'), 'reports', body, sid));
+      Exit;
+    end;
+    if path = '/tools' then
+    begin
+      // Công cụ của bản máy chủ / NAS: Thùng rác (#recycle), Tăng trưởng gần đây, Sức khoẻ ổ đĩa, Bẫy mã độc tống tiền – chạy khi bấm
+      id := Q('t');
+      body := '<h1>' + H(_('Công cụ')) + '</h1><div class="card"><p>' +
+        '<a class="btn' + IfThen(id = 'recycle', ' pr') + '" href="/tools?t=recycle">' + H(_('Thùng rác (#recycle)')) + '</a> ' +
+        '<a class="btn' + IfThen(id = 'growth', ' pr') + '" href="/tools?t=growth">' + H(_('Tăng trưởng gần đây')) + '</a> ' +
+        '<a class="btn' + IfThen(id = 'disk', ' pr') + '" href="/tools?t=disk">' + H(_('Sức khoẻ ổ đĩa')) + '</a> ' +
+        '<a class="btn' + IfThen(id = 'canary', ' pr') + '" href="/tools?t=canary">' + H(_('Bẫy mã độc tống tiền')) + '</a></p>' +
+        IfThen(Q('err') <> '', '<div class="err">' + H(Q('err')) + '</div>') + '</div>';
+      if id = 'recycle' then
+      begin
+        s := '';
+        for i := 0 to DataRoots.Count - 1 do
+          s := s + IfThen(s <> '', ';') + DataRoots[i];
+        body := body + '<div class="card"><h2>' + H(_('Thùng rác của các thư mục chia sẻ (#recycle, .Trash)')) + '</h2><pre>' +
+          H(RecycleText(RecycleScan(RecycleOptFor(s)))) + '</pre><p class="note">' +
+          H(_('Làm trống / khôi phục: tfacli --empty-recycle-bin --path … (PRO) hoặc lịch Làm trống Thùng rác.')) + '</p></div>';
+      end
+      else if id = 'growth' then
+      begin
+        s := Q('path');
+        if (s = '') and (DataRoots.Count > 0) then
+          s := DataRoots[0];
+        k := EnsureRange(StrToIntDef(Q('hours'), 24), 1, 24 * 31);
+        body := body + '<div class="card"><form method="get" action="/tools"><input type="hidden" name="t" value="growth">' +
+          '<label>' + H(_('Thư mục')) + '</label><input type="text" name="path" value="' + H(s) + '"><label>' + H(_('Số giờ qua')) +
+          '</label><input type="text" name="hours" value="' + IntToStr(k) + '"><p><button class="btn pr">' + H(_('Xem')) + '</button></p></form>';
+        if (Q('path') <> '') then
+        begin
+          if not PathAllowed(s) then
+            body := body + '<div class="err">' + H(_('Thư mục phải nằm trong vùng dữ liệu.')) + '</div>'
+          else
+            body := body + '<pre>' + H(GrowthText(GrowthScan(s, k), 30)) + '</pre>';
+        end;
+        body := body + '</div>';
+      end
+      else if id = 'disk' then
+      begin
+        a := nil;
+        body := body + '<div class="card"><h2>' + H(_('Sức khoẻ ổ đĩa (S.M.A.R.T.)')) + '</h2><pre>' +
+          H(DiskHealthText(ReadDiskHealth(msg, True), msg, True)) + '</pre><p class="note">' +
+          H(_('Trong Docker cần smartctl và quyền đọc ổ (--privileged hoặc --device /dev/sdX); trên Synology dùng gói SPK.')) + '</p></div>';
+      end
+      else if id = 'canary' then
+      begin
+        CanaryCheck(ProAllowed(pfCanary), nil);
+        body := body + '<div class="card"><h2>' + H(_('Bẫy mã độc tống tiền')) + '</h2><pre>' + H(CanaryText(CanaryLoad)) + '</pre>' +
+          '<form method="post" action="/tools/canary"><input type="hidden" name="csrf" value="' + csrf + '">' +
+          '<label>' + H(_('Thư mục chia sẻ cần canh')) + '</label><input type="text" name="path" placeholder="/data/share/KeToan">' +
+          '<p><button class="btn pr" name="act" value="place">' + H(_('Đặt file mồi')) + '</button> ' +
+          '<button class="btn" name="act" value="remove">' + H(_('Gỡ')) + '</button> ' +
+          '<button class="btn" name="act" value="rearm">' + H(_('Đặt lại')) + '</button></p></form><p class="note">' +
+          H(_('Theo dõi liên tục: đặt lịch chạy "tfacli --canary-watch 59" mỗi giờ (PRO). Cần gắn thư mục có quyền ghi để đặt file mồi.')) +
+          '</p></div>';
+      end;
+      SendHtml(AResponse, Page(_('Công cụ'), 'tools', body, sid));
       Exit;
     end;
     if path = '/settings' then

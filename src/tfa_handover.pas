@@ -1,4 +1,4 @@
-{ tFolderAudit – Hồ sơ hệ thống file (File server documentation / as-built, hồ sơ bàn giao IT): một trang HTML in được gồm
+{ tFolderAudit – Tài liệu bàn giao máy chủ file (File server documentation / as-built, hồ sơ bàn giao IT): một trang HTML in được gồm
   ổ đĩa (dung lượng, BitLocker, Shadow Copy, hạn mức), chia sẻ & quyền chia sẻ, hạn mức FSRM, các thư mục chính (dung lượng,
   chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa), lịch & tác vụ của tFolderAudit, quyền tạm thời đang hiệu lực, chi phí ước tính
   và phần ghi chú để người bàn giao điền tay. Không LCL – dùng chung giao diện (Xuất báo cáo) và dòng lệnh (--handover). }
@@ -120,12 +120,12 @@ begin
     except
       v := nil;
     end;
-    sb.Add('<!doctype html><html><head><meta charset="utf-8"><title>' + H(_('Hồ sơ hệ thống file')) + '</title>');
+    sb.Add('<!doctype html><html><head><meta charset="utf-8"><title>' + H(_('Tài liệu bàn giao máy chủ file')) + '</title>');
     sb.Add('<style>@page{size:A4;margin:14mm}body{font-family:"Exo 2",Segoe UI,Arial,sans-serif;color:#1e293b;margin:24px;font-size:13px}' +
       'h1,h2{font-family:"Chakra Petch",Segoe UI,sans-serif;color:#0f172a}h1{font-size:24px;margin-bottom:4px}h2{font-size:17px;margin-top:26px;border-bottom:2px solid #3d9bff;padding-bottom:4px}' +
       'table{border-collapse:collapse;width:100%;margin:6px 0 10px}td,th{border:1px solid #e2e8f0;padding:5px 7px;text-align:left;vertical-align:top}' +
       'th{background:#f1f5f9}.r{text-align:right}.m{color:#64748b}.fill{border-bottom:1px dotted #94a3b8;height:26px}</style></head><body>');
-    sb.Add('<h1>' + H(_('Hồ sơ hệ thống file')) + '</h1>');
+    sb.Add('<h1>' + H(_('Tài liệu bàn giao máy chủ file')) + '</h1>');
     sb.Add('<p class="m">' + H(Format(_('Máy: %s · Thư mục gốc: %s · Lập lúc %s'), [host, Root, FormatDateTime('dd/mm/yyyy hh:nn', Now)])) + '</p>');
 
     // ổ đĩa

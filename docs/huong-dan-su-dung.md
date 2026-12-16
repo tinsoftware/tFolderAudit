@@ -5,7 +5,7 @@ Cửa sổ hướng dẫn: mục lục bên trái (nhấp để nhảy tới m�
 nút **Sao chép** ở mỗi khối lệnh, **Mở trong trình duyệt** để in.
 Dòng lệnh (Task Scheduler, Server Core, NAS) có tài liệu riêng: **ⓘ › Hướng dẫn dòng lệnh**.
 
-Các thẻ **kiểm tra** (Cây thư mục → Ổ đĩa & chia sẻ) **chỉ đọc**: không đổi tên, không xoá, không sửa quyền / Active Directory,
+Các thẻ **kiểm tra** (Cây thư mục → Thư mục chia sẻ) **chỉ đọc**: không đổi tên, không xoá, không sửa quyền / Active Directory,
 không đóng file, không ngắt phiên. Chỉ thẻ **Công cụ** thay đổi dữ liệu – luôn có chạy thử, hỏi lại, nhật ký và hoàn tác khi làm được.
 
 ## Bắt đầu: quét một ổ đĩa / thư mục {#start}
@@ -60,7 +60,7 @@ Nhóm dữ liệu = các thư mục là "khoá" của báo cáo (phòng ban, d�
 
 ## Phân loại file {#class}
 
-Ba thẻ con, đều có bản đồ dung lượng và xuất như đang hiển thị.
+Ba thẻ con: **Theo loại file**, **Theo tuổi file** (có bản đồ dung lượng, xuất như đang hiển thị) và **Theo chủ sở hữu**.
 
 ### Theo loại file {#types}
 
@@ -74,10 +74,11 @@ Mở một nhóm để xem các đuôi bên trong; chuột phải để lọc c�
 Dung lượng theo ngày sửa cuối (dưới 30 ngày, 1–6 tháng, 6–12 tháng, 1–2 năm, 2–5 năm, trên 5 năm) – để lên kế hoạch lưu trữ
 hoặc dọn dữ liệu cũ. Ngưỡng "file cũ" đặt trong hồ sơ báo cáo.
 
-### Không đọc được {#denied}
+### Theo chủ sở hữu {#owners}
 
-Thư mục / file không đọc được khi quét (bị chặn quyền, đường dẫn hỏng, đang khoá) kèm lý do. Nhiều dòng *Access denied* →
-chạy lại bằng **Chạy quyền quản trị**.
+Ai đang chiếm bao nhiêu dung lượng: bấm **Đọc chủ sở hữu** – đọc chủ sở hữu (Owner) từng file của lần quét (chạy nền, chậm với
+thư mục lớn / ổ mạng). Bảng: chủ sở hữu, dung lượng, %, số file, chi phí / năm (nếu bật Chi phí lưu trữ). Dòng **tài khoản không
+xác định (SID mồ côi)** tô cam – **Sửa tài khoản không xác định…** mở Phân quyền › Sao lưu & sửa quyền. Xuất CSV.
 
 ## Tìm file {#findgrp}
 
@@ -110,7 +111,7 @@ Tìm trong kết quả quét (không đọc lại đĩa): tên / trừ tên (m�
 - Gõ thẳng cú pháp ngắn, VD `ext=pst,ost; size>=1GB; age>=365` (giống dòng lệnh `--find`).
 - Chuột phải kết quả: mở, hiện trong Explorer, sao chép đường dẫn, xoá… Xuất PDF / HTML / CSV.
 
-### Theo loại {#ftype}
+### Theo định dạng {#ftype}
 
 Liệt kê file theo **nhóm**: Video, Ảnh, Nhạc & âm thanh, Văn bản, Bảng tính, Trình chiếu, PDF, Sách điện tử, Nén, Đĩa ảo & ISO,
 Bản sao lưu, Email, Cơ sở dữ liệu, Chương trình & cài đặt, Script & lối tắt, Mã nguồn, Font, Thiết kế & CAD.
@@ -172,7 +173,7 @@ Ma trận **tài khoản × thư mục** theo quyền NTFS (chỉ đọc). Chọ
 - **Sắp xếp & ẩn**: đổi thứ tự tài khoản / thư mục (Alt+mũi tên), tạm ẩn, ẩn / hiện cột *Họ tên*, *Phòng ban*, *Ghi chú*.
 - **Ngoài phạm vi (N)**: thư mục / tài khoản không đưa vào kiểm tra (VD tài khoản sao lưu) – báo cáo luôn ghi rõ phạm vi.
 - Chế độ xem **Ngoại lệ & rủi ro**: nhóm chung có quyền ghi, cấp quyền trực tiếp cho người dùng, Toàn quyền cho tài khoản thường,
-  SID mồ côi, tài khoản bị vô hiệu hoá, Deny, tắt kế thừa… kèm khuyến nghị.
+  không xác định, tài khoản bị vô hiệu hoá, Deny, tắt kế thừa… kèm khuyến nghị.
 - Chế độ xem **Thay đổi**: so với lần kiểm tra trước (quyền mới cấp, bị thu hồi, tài khoản mới / không còn).
 - **Hồ sơ** phân quyền (ô *Hồ sơ*, nút ⋯) ghi nhớ độ sâu, nhánh riêng, họ tên, phạm vi, màu và cách hiển thị.
 - **Xuất…**: Excel (.xlsx) có màu, HTML, CSV – *như đang hiển thị* hoặc *đầy đủ*, chọn cột / tài khoản / thư mục, có xem trước.
@@ -188,7 +189,7 @@ Thẻ **Phân quyền** có 4 thẻ con: **Ma trận quyền** (ở trên) · **
 "Vì sao người này không vào được thư mục?" – nhập hoặc **chọn tài khoản** (nút ▾: vừa dùng, đang có quyền ở thư mục, nhóm có sẵn, tài khoản của máy; gõ từ 2 chữ để tìm trong Active Directory) – người hoặc nhóm: `CONGTY\lan.nguyen`, `lan.nguyen`, tên nhóm – và
 **thư mục**, bấm **Vì sao bị từ chối?**. Chuột phải thư mục trong cây › *Kiểm tra truy cập…* cũng mở thẻ này.
 
-- tFolderAudit tính **quyền thực tế** như tab *Effective Access* của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone,
+- tFolderAudit tính **quyền hiệu lực** như tab *Effective Access* của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone,
   Authenticated Users), quyền **chia sẻ** (khi vào qua `\\máy\chia sẻ` – hoặc chia sẻ cục bộ chứa thư mục) và quyền **NTFS**, lấy phần chung.
 - Kết luận: *Toàn quyền / Sửa / Chỉ đọc / Không vào được* + **chỗ đang chặn**: quyền chia sẻ thấp hơn NTFS · mục **Từ chối (Deny)** của
   nhóm nào (kế thừa từ thư mục nào) · không có mục quyền nào · thư mục **chặn kế thừa**. Bảng dưới liệt kê từng mục quyền khớp với người
@@ -208,6 +209,31 @@ lý do → **Cấp quyền tạm thời**.
   (tự tạo ở Cài đặt › Lịch & tác vụ); mở thẻ cũng tự thu hồi mục quá hạn. Email nhắc trước 1 ngày (nếu đã cài email).
 - Danh sách: thư mục, tài khoản, quyền, từ – hết hạn, còn lại, trạng thái, người cấp, lý do; **Thu hồi ngay…**, **Gia hạn 7 ngày**,
   *Hiện cả mục đã thu hồi*. Mọi lần cấp / thu hồi ghi nhật ký. PRO.
+
+### Bị từ chối khi quét {#denied}
+
+Thư mục / file bị từ chối truy cập (*Access denied*) hoặc lỗi khi quét (đường dẫn hỏng, đang khoá) kèm lý do. Nhiều dòng
+*Access denied* → quét lại bằng **Chạy quyền quản trị**, hoặc dùng **Kiểm tra truy cập** để xem tài khoản đang bị chặn ở đâu.
+
+### Rà soát quyền định kỳ {#review}
+
+![Rà soát quyền định kỳ](review)
+
+Rà soát quyền truy cập định kỳ (*Access review* – ISO/IEC 27001 A.5.18): người phụ trách từng nhóm dữ liệu xác nhận ai được
+giữ quyền, ai phải thu hồi – nên làm mỗi quý.
+
+1. **Lập đợt rà soát**: đọc quyền thư mục của từng **nhóm dữ liệu** (chưa có nhóm → chọn thư mục dữ liệu chung, mỗi thư mục con
+   là một nhóm) – mỗi tài khoản / nhóm một dòng: quyền cao nhất, cấp trực tiếp hay kế thừa, có Từ chối. Tài khoản **không xác
+   định** hoặc **đã vô hiệu hoá** được gợi ý sẵn THU HỒI.
+2. **Gửi người phụ trách…** (PRO): mỗi nhóm gửi cho người nhận của nhóm (Cài đặt › Email & cảnh báo › Người nhận theo nhóm dữ
+   liệu) kèm file CSV – người phụ trách điền cột *Quyết định* **GIỮ** hoặc **THU HỒI** rồi gửi lại.
+3. **Nhập file đã điền…** (chọn nhiều file một lần) – hoặc chuột phải các dòng › GIỮ / THU HỒI ngay trong app.
+4. **Thu hồi các mục THU HỒI…** (PRO): tự **sao lưu quyền** thư mục trước, rồi gỡ quyền ghi trực tiếp của tài khoản đó. Quyền
+   **kế thừa** không gỡ ở đây – ghi rõ để thu hồi ở thư mục cha (nơi cấp).
+5. **Biên bản…**: biên bản HTML (in / lưu PDF) – từng nhóm, quyết định, người quyết định, thời điểm, kết quả thực hiện, chỗ ký.
+
+**Lịch rà soát…** (PRO): tự lập đợt mới và gửi người phụ trách mỗi 3 / 6 / 12 tháng. Dòng lệnh: `--access-review`,
+`--access-review-import`, `--access-review-apply`, `--access-review-minutes`.
 
 ### Sao lưu & sửa quyền {#permfix}
 
@@ -232,9 +258,11 @@ Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi ch
 
 ## Bảo mật {#sec}
 
+Hai thẻ con: **Dấu hiệu bất thường** (chỉ đọc) và **Bẫy mã độc tống tiền**.
+
 ![Thẻ Bảo mật](security)
 
-Kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); **Kiểm tra sâu** đọc thêm (chạy nền, có việc cần quyền quản trị).
+**Dấu hiệu bất thường** – kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); **Kiểm tra sâu** đọc thêm (chạy nền, có việc cần quyền quản trị).
 Chọn một nhóm / dòng để xem ý nghĩa & khuyến nghị. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.
 
 - Dấu hiệu **mã độc tống tiền**: đuôi của họ mã độc đã biết, file "hướng dẫn chuộc dữ liệu", nhiều tài liệu cùng bị thêm một đuôi lạ,
@@ -245,18 +273,47 @@ Chọn một nhóm / dòng để xem ý nghĩa & khuyến nghị. Các dấu hi�
   *Audit File System* của máy.
 - Xuất HTML / CSV.
 
-## Ổ đĩa & chia sẻ {#vol}
+### Bẫy mã độc tống tiền {#canary}
 
-![Thẻ Ổ đĩa & chia sẻ](volume)
+![Bẫy mã độc tống tiền](canary)
 
-Thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó – cần quyền quản trị). Bấm **Kiểm tra**.
+Phát hiện mã độc tống tiền (*ransomware*) **ngay khi nó bắt đầu mã hoá**, trước khi lan hết dữ liệu: đặt **file mồi**
+(*canary / honeyfile*) vào các thư mục chia sẻ quan trọng – 2 file mỗi thư mục, tên đứng **đầu** và **cuối** danh sách (mã độc
+thường mã hoá theo thứ tự tên). Người dùng thật không cần mở; file mồi bị **sửa, xoá hoặc đổi tên** (thêm đuôi lạ) là báo động.
+
+- **Đặt file mồi** / **Gỡ** / **Đặt lại** (sau khi xử lý xong sự cố) / **Kiểm tra ngay**. Khi app đang mở: kiểm tra mỗi 15 giây,
+  báo động thì hiện cửa sổ cảnh báo + nhật ký (kể cả khi đang ở thẻ khác) – miễn phí.
+- **Gửi email khẩn** (PRO): tới người nhận chung + người nhận *cảnh báo khẩn* (Cài đặt › Email & cảnh báo).
+- **Tự ngắt phiên SMB của người nghi ngờ** (PRO, Windows, cần quyền quản trị máy chủ): người đang mở file mồi / nhiều file để ghi
+  nhất trên máy chủ bị ngắt mọi kết nối chia sẻ – chặn mã hoá lan tiếp. Nút **Ngắt phiên người nghi ngờ** làm tay.
+- **Theo dõi liên tục (khi app đóng)…** (PRO): lịch chạy nền mỗi giờ, mỗi lần canh 59 phút (kiểm tra mỗi 30 giây).
+- Việc cần làm khi báo động: ngắt mạng máy nghi nhiễm, tạm dừng chia sẻ, kiểm tra **Shadow Copy** / bản sao lưu (Ổ đĩa › Tổng quan).
+- Dòng lệnh: `--canary-place`, `--canary-check` (mã thoát 3 = bị tác động), `--canary-watch <phút>`, `--canary-list`,
+  `--canary-rearm`, `--canary-remove`. Trợ lý AI: công cụ `ransomware_canaries`.
+
+## Ổ đĩa {#vol}
+
+Bốn thẻ con: **Tổng quan ổ đĩa** · **Tăng trưởng gần đây** · **Sức khoẻ ổ đĩa** · **Thùng rác**.
+
+![Thẻ Ổ đĩa](volume)
+
+**Tổng quan ổ đĩa** (Windows): thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó – cần
+quyền quản trị). Bấm **Kiểm tra**.
 
 - **BitLocker**: trạng thái, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá, không có mật khẩu khôi phục.
 - **Shadow Copy / VSS**: số bản, cũ nhất / mới nhất. **Hạn mức** NTFS và FSRM.
-- Trên: **Cần chú ý** (mức, mục, phát hiện, khuyến nghị). Dưới là các thẻ: **Ổ đĩa** · **Chia sẻ & quyền hiệu lực** ·
-  **File đang mở** · **Phiên SMB** · **Ứng dụng giữ file** – kéo thanh chia để đổi chiều cao.
-- **Chia sẻ & quyền hiệu lực**: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.
-- **File đang mở** (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; **Phiên SMB**; **Ứng dụng giữ file** trên chính máy này.
+- Trên: **Cần chú ý** (mức, mục, phát hiện, khuyến nghị – gồm cả chia sẻ); dưới: bảng ổ đĩa.
+
+## Thư mục chia sẻ {#shares}
+
+![Thư mục chia sẻ](shares)
+
+Như *Computer Management › Shared Folders* của Windows, dùng chung lần **Kiểm tra** với Ổ đĩa › Tổng quan:
+
+- **Chia sẻ & quyền hiệu lực**: các chia sẻ SMB; quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.
+- **Phiên SMB**: máy, người dùng, số file mở, thời gian kết nối / không hoạt động.
+- **File đang mở** (chỉ liệt kê): file đang mở qua mạng theo thư mục, ai mở, chế độ, khoá.
+- **Tiến trình khoá file**: ứng dụng / dịch vụ đang giữ file trên chính máy này.
 
 ### Tăng trưởng gần đây {#growth}
 
@@ -270,11 +327,11 @@ hoặc to lên** gom theo **chủ sở hữu** (thường là người tạo) v�
 - Chuột phải thư mục trong cây › *Tăng trưởng gần đây…*. Bấm đúp file = hiện trong Explorer.
 - PRO: **Cảnh báo theo lịch…** (mỗi ngày, email khi một người thêm quá N GB), **Xuất HTML…**. Xem thì miễn phí.
 
-### Sức khoẻ ổ cứng {#disk}
+### Sức khoẻ ổ đĩa {#disk}
 
-![Sức khoẻ ổ cứng](disk)
+![Sức khoẻ ổ đĩa](disk)
 
-Thẻ con **Sức khoẻ ổ cứng** đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – **chỉ đọc**,
+Thẻ con **Sức khoẻ ổ đĩa** đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – **chỉ đọc**,
 không chạy self-test, không ghi gì lên ổ. Windows cần **Quyền quản trị**; Linux / NAS cần `smartctl` (gói smartmontools) và quyền root.
 
 - Bảng trên: **Sức khoẻ** (Tốt · Cần chú ý · Nguy hiểm), ổ logic (C: D:), model, loại, dung lượng, **tuổi thọ còn lại**, nhiệt độ,
@@ -399,7 +456,7 @@ Nút **Xuất báo cáo** (Ctrl+E) – báo cáo đầy đủ theo **hồ sơ b�
 - Ô **Kèm phân quyền**, **Kèm dung lượng theo chủ sở hữu**, **Kèm danh mục SHA-256** (PRO) – các phần chậm, chỉ đọc khi xuất.
 - Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, **Lịch quét & gửi báo cáo qua email…** (PRO –
   mở Cài đặt › Lịch & tác vụ, lịch mới điền sẵn thư mục đang xem).
-- **Hồ sơ hệ thống file (bàn giao)…** (mũi tên ▸): một trang HTML in được cho người tiếp nhận – ổ đĩa (dung lượng, BitLocker, Shadow Copy,
+- **Tài liệu bàn giao máy chủ file…** (mũi tên ▸): một trang HTML in được cho người tiếp nhận – ổ đĩa (dung lượng, BitLocker, Shadow Copy,
   hạn mức), chia sẻ & quyền chia sẻ, hạn mức FSRM, các thư mục chính (dung lượng, chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa, cột
   *Người phụ trách* để điền), lịch & tác vụ của tFolderAudit, quyền tạm thời đang hiệu lực, chi phí ước tính và phần ghi chú bàn giao.
 
@@ -440,7 +497,7 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
 ### Chi phí lưu trữ {#cost}
 
 Nhập **đơn giá mỗi TB mỗi tháng** (₫, USD…) và **số bản lưu** (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra **tiền mỗi
-năm (ước tính)**: ở thanh tổng, cột *Chi phí/năm* của Nhóm dữ liệu, Trùng lặp (*tốn ≈ …*), Tăng trưởng gần đây và Hồ sơ hệ thống file –
+năm (ước tính)**: ở thanh tổng, cột *Chi phí/năm* của Nhóm dữ liệu, Trùng lặp (*tốn ≈ …*), Tăng trưởng gần đây và Tài liệu bàn giao máy chủ file –
 dùng để báo cáo lãnh đạo. Để trống = không hiện tiền. Dòng lệnh: `--cost-set <đơn giá> [--copies N] [--currency ₫]`.
 
 ### Email & cảnh báo {#mail}
@@ -473,11 +530,11 @@ Mọi lịch của app ở một nơi: **Quét dung lượng**, **Kiểm tra quy
   không chạy chồng (các lịch chờ nhau). Linux / NAS: dòng crontab hiện khi lưu, hoặc dùng bản máy chủ (`--serve`).
 - Dòng lệnh: `--list-jobs`, `--job <mã | tên>` (Task Scheduler / cron gọi đúng lệnh này).
 
-### Người nhận báo cáo {#unitmail}
+### Người nhận theo nhóm dữ liệu {#unitmail}
 
-![Người nhận báo cáo](unitmail)
+![Người nhận theo nhóm dữ liệu](unitmail)
 
-Mỗi **nhóm dữ liệu** (phòng ban…) một danh sách người nhận. Lịch quét bật *Gửi riêng báo cáo từng nhóm dữ liệu* thì mỗi trưởng
+Thẻ thứ hai trong **Email & cảnh báo**. Mỗi **nhóm dữ liệu** (phòng ban…) một danh sách người nhận. Lịch quét bật *Gửi riêng báo cáo từng nhóm dữ liệu* thì mỗi trưởng
 phòng chỉ nhận báo cáo của phòng mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. **Gửi thư thử tới dòng
 đang chọn** để kiểm tra địa chỉ.
 

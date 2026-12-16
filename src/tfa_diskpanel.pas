@@ -1,4 +1,4 @@
-{ tFolderAudit – thẻ Ổ đĩa & chia sẻ › Sức khoẻ ổ cứng (S.M.A.R.T.): danh sách ổ vật lý (trạng thái, tuổi thọ, nhiệt độ,
+{ tFolderAudit – thẻ Ổ đĩa › Sức khoẻ ổ đĩa (S.M.A.R.T.): danh sách ổ vật lý (trạng thái, tuổi thọ, nhiệt độ,
   giờ chạy, dữ liệu đã ghi, kết luận), chi tiết ổ đang chọn (kết luận bằng lời, phát hiện, xu hướng & dự báo – PRO) và bảng
   thuộc tính. Chỉ đọc. Lõi: tkit_smart (chung) + tfa_diskhealth (lịch sử, cảnh báo, báo cáo). }
 unit tfa_diskpanel;
@@ -59,6 +59,8 @@ type
     procedure StopAndWait;
     property OnSchedule: TNotifyEvent read FOnSchedule write FOnSchedule;
   end;
+
+function AskSave(AOwner: TComponent; S: TAppSettings; const Title, Filter, Ext, Name: string; out FileName: string): Boolean;
 
 implementation
 
@@ -416,7 +418,7 @@ begin
     LvAttrs.Items.Clear;
     if (I < 0) or (I > High(FA)) then
     begin
-      LblTitle.Caption := _('Sức khoẻ ổ cứng (S.M.A.R.T.)');
+      LblTitle.Caption := _('Sức khoẻ ổ đĩa (S.M.A.R.T.)');
       LblState.Caption := '';
       if FDone then
         MmDetail.Text := ''
@@ -631,7 +633,7 @@ procedure TDiskPanel.ExportHtmlClick(Sender: TObject);
 var
   fn: string;
 begin
-  if not AskSave(Self, FSettings, _('Xuất báo cáo sức khoẻ ổ cứng'), _('Trang HTML|*.html'), 'html',
+  if not AskSave(Self, FSettings, _('Xuất báo cáo sức khoẻ ổ đĩa'), _('Trang HTML|*.html'), 'html',
     _('SucKhoeOCung') + '_' + MachineName + '_' + FormatDateTime('yyyymmdd-hhnn', Now), fn) then
     Exit;
   WriteDiskHealthHtml(FA, FErr, True, fn);
@@ -643,7 +645,7 @@ procedure TDiskPanel.ExportCsvClick(Sender: TObject);
 var
   fn: string;
 begin
-  if not AskSave(Self, FSettings, _('Xuất sức khoẻ ổ cứng'), _('CSV (Excel)|*.csv'), 'csv',
+  if not AskSave(Self, FSettings, _('Xuất sức khoẻ ổ đĩa'), _('CSV (Excel)|*.csv'), 'csv',
     _('SucKhoeOCung') + '_' + MachineName + '_' + FormatDateTime('yyyymmdd-hhnn', Now), fn) then
     Exit;
   WriteDiskHealthCsv(FA, fn);

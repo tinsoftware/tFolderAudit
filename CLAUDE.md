@@ -90,7 +90,7 @@
   `Attr`: ransomware – đuôi `RANSOM_EXTS`, tên ghi chú `IsRansomNote`, đuôi lạ hàng loạt sau đuôi tài liệu, giờ sửa dồn; EFS;
   tên `.{GUID}`; file chạy được bị ẩn; >260 ký tự UTF-16; tên lỗi; liên kết / nén / mây gộp theo thư mục cấp 1) → `SecCollect`
   (luồng giao diện) → `SecDeep` (luồng nền: ADS `FindFirstStreamW` + danh sách luồng vô hại, EFS user/DRA, desktop.ini CLSID,
-  `ReadOwner` → dung lượng theo chủ sở hữu, SID mồ côi). `tfa_vol`: WMI qua COM (BitLocker `MicrosoftVolumeEncryption`,
+  `ReadOwner` → dung lượng theo chủ sở hữu, không xác định). `tfa_vol`: WMI qua COM (BitLocker `MicrosoftVolumeEncryption`,
   `Win32_ShadowCopy/ShadowStorage`, `Win32_QuotaSetting/DiskQuota`, FSRM `MSFT_FSRMQuota`), `NetShareEnum` 502 → quyền chia sẻ
   (`AclFromSecurityDescriptor`, null DACL = Flags $FF) × NTFS gốc → `Effective` (theo SID ghi trực tiếp, không mở nhóm);
   `DemoVolumes` = dữ liệu mẫu (Linux / ảnh chụp). Thẻ `tfa_secpanel` (TSecPanel, TVolPanel) – luồng xong KHÔNG giải phóng trong
@@ -103,8 +103,17 @@
   2 tầng) + `docker-compose.yml` (dữ liệu `:ro`). GĐ6c: `tfa_acl` (Unix) ReadAcl = Synology ACL (`synoacltool`) → NFSv4
   (`system.nfs4_acl`, XDR) → POSIX ACL (`system.posix_acl_access`) → mode; chủ thể `uid:`/`gid:`/`un:`/`gn:`. `tfa_sec` ListStreams
   Unix = xattr `user.DosStream.*` (Samba). Gói SPK: `scripts/spk/build.sh` (x86_64, DSM 7 run-as package, cổng 8090). CI job `linux`.
-- **Thứ tự thẻ** (chuẩn): Dung lượng – Cây thư mục · Nhóm dữ liệu · Theo loại file · Theo tuổi file · File lớn nhất · Trùng lặp ·
-  Không đọc được → Bảo mật – Phân quyền · Bảo mật · Ổ đĩa & chia sẻ → Công cụ ghi dữ liệu – Tạo thư mục (luôn cuối).
+- **Thứ tự thẻ (chuẩn, từ 1.0.21)**: Cây thư mục · Nhóm dữ liệu · Phân loại file (Theo loại file · Theo tuổi file · **Theo chủ sở hữu**)
+  · Tìm file (Tìm nhanh · Theo điều kiện · **Theo định dạng** · File lớn nhất · Trùng lặp) · Phân quyền (Ma trận quyền · Kiểm tra truy cập ·
+  Quyền tạm thời · **Rà soát quyền định kỳ** · Sao lưu & sửa quyền · **Bị từ chối khi quét**) · Bảo mật (**Dấu hiệu bất thường** · **Bẫy mã
+  độc tống tiền**) · **Ổ đĩa** (Tổng quan ổ đĩa · Tăng trưởng gần đây · Sức khoẻ ổ đĩa · Thùng rác) · **Thư mục chia sẻ** (như Computer
+  Management › Shared Folders: Chia sẻ & quyền hiệu lực · Phiên SMB · File đang mở · Tiến trình khoá file – `TVolPanel` vpShares dùng chung
+  kết quả / luồng với panel Ổ đĩa qua `FMaster`) · Công cụ · Cài đặt (Email & cảnh báo có 2 thẻ: Máy chủ thư & cảnh báo · Người nhận theo
+  nhóm dữ liệu – `MailPages`). Trang chỉ có trên Windows: nhãn **Windows** ở thẻ con / tên thẻ trên Linux / macOS.
+- **Thuật ngữ chuẩn (đã chốt 1.0.21)**: *quyền hiệu lực* (Effective access – không dùng "quyền thực tế") · *tài khoản không xác định (SID
+  mồ côi)* (Orphaned SID) · *Bị từ chối khi quét* (Denied during scan) · *Tiến trình khoá file* (File locks) · *Tài liệu bàn giao máy chủ
+  file* (File server handover document – "Hồ sơ" chỉ dùng cho Hồ sơ báo cáo) · *Sức khoẻ ổ đĩa* (Disk health – cả SSD / NVMe) ·
+  *Lịch & tác vụ* (EN Scheduled jobs).
 - **Thẻ Cài đặt & Lịch & tác vụ** (thay hộp thoại Cài đặt cố định chiều cao – bị mất phần dưới khi phóng to chữ): thẻ cuối
   `TsSet` + `NavSet` (cột trái, mỗi trang `TScrollBox`): Hiển thị · Quét (thư mục bỏ qua, **lịch sử quét** `hist.keep` → `SnapKeep`) ·
   Email & cảnh báo (`CreateMailPane` – khung trong `tfa_mailform`, thêm **Chống làm phiền**) · **Lịch & tác vụ** (`tfa_jobsform`:
@@ -135,7 +144,7 @@
   `\\srv\share` → `NetShareGetInfo` → `\\srv\X$\$Recycle.Bin`), Linux freedesktop Trash (`~/.local/share/Trash` + `.Trash-<uid>`,
   `.Trash/<uid>` từng ổ), NAS `#recycle` / `@Recycle` / `.recycle` (giờ = mtime). Mặc định không liệt kê tên mục của người khác (riêng tư).
   `RecycleEmpty` (theo Thùng rác / tuổi), `RecycleDeleteItems`, `RecycleRestore` (trùng tên → "(khôi phục N)"), nhật ký `recycle-log.csv`.
-  Giao diện `tfa_recyclepanel` = thẻ con **Ổ đĩa & chia sẻ › Thùng rác** (`TsRecycle`, demo `TFA_DEMO=recycle`, `--page recycle`); thanh
+  Giao diện `tfa_recyclepanel` = thẻ con **Ổ đĩa › Thùng rác** (`TsRecycle`, demo `TFA_DEMO=recycle`, `--page recycle`); thanh
   thông tin ổ hiện "Thùng rác X" (`RecycleSizeOfVolume`); cây thư mục hiện "Thùng rác (…)" (`IsRecycleDirName`). Dòng lệnh `--recycle-bin`,
   `--empty-recycle-bin` (thiếu `--yes` = chạy thử), lịch `jkRecycle` ('recycle', Profile = "<ngày>[ all]"), cảnh báo `akRecycle`, MCP
   `recycle_bin` + `empty_recycle_bin` (ghi, 2 bước). PRO `pfRecycle`: mọi người dùng, máy chủ / NAS, theo tuổi, lịch, cảnh báo.
@@ -149,10 +158,10 @@
   `jkTempAccess` 'tempaccess' mỗi giờ → `--temp-access-due`), `TempRevokeDue` (thu hồi + nhắc trước 1 ngày), PRO `pfTempAccess`.
 - **Tăng trưởng gần đây** – `tfa_growth` (không LCL): Windows NTFS + quản trị: `FSCTL_READ_USN_JOURNAL` từ FirstUsn, lọc TimeStamp ≥ mốc &
   lý do tạo / ghi → `OpenFileById` + `GetFinalPathNameByHandleW`; khác: duyệt theo mtime; gom theo chủ sở hữu (`ReadOwner`) & thư mục 2 cấp.
-  Thẻ `TsGrowth` (Ổ đĩa & chia sẻ), demo `GrowthDemo`, lịch `jkGrowth` ('growth', Profile "<giờ> <GB>"), PRO `pfGrowth` (lịch, email, HTML).
+  Thẻ `TsGrowth` (Ổ đĩa), demo `GrowthDemo`, lịch `jkGrowth` ('growth', Profile "<giờ> <GB>"), PRO `pfGrowth` (lịch, email, HTML).
 - **Chi phí lưu trữ (ước tính)** – `tfa_cost`: `cost.ini` (đơn giá / TB / tháng, số bản, tiền tệ), `CostText`; hiện ở thanh tổng, cột
   Nhóm dữ liệu (cột 9), Trùng lặp, Tăng trưởng, Hồ sơ; Cài đặt › Chi phí lưu trữ (`PgSetCost`), `--cost-set`.
-- **Hồ sơ hệ thống file** – `tfa_handover.HandoverHtml` (ổ / BitLocker / VSS / hạn mức từ `CheckVolumes`, chia sẻ, FSRM, thư mục cấp 1,
+- **Tài liệu bàn giao máy chủ file** – `tfa_handover.HandoverHtml` (ổ / BitLocker / VSS / hạn mức từ `CheckVolumes`, chia sẻ, FSRM, thư mục cấp 1,
   lịch, quyền tạm thời, ghi chú bàn giao) – Xuất báo cáo ▸ (tag 11) và `--handover`.
 - **Chuyển máy chủ file** – `tfa_migrate` (7 bước, trạng thái `migration.ini`, robocopy `/E /COPY:DATSOU /DCOPY:DAT /MT:16 /XJ /B` – mã < 8
   là thành công; Linux rsync -aAXH) + thẻ `TsMigrate` (Công cụ; nhật ký `TSafeLines` có khoá), PRO `pfMigrate` từ bước 2; `--migrate-check`,
@@ -181,7 +190,7 @@
   / `setfacl --restore` (sửa chỉ Windows). Giao diện `tfa_permfixpanel` = **Công cụ › Sao lưu & sửa quyền** (3 thẻ con). Dòng lệnh
   `--perm-backup`, `--perm-restore [--yes]`, `--perm-fix --op … [--tree] [--yes]`; lịch `jkPermBackup` ('permbackup', Profile `dirs`
   / `files`); MCP `perm_backup`, `perm_fix` (ghi, 2 bước). PRO `pfPermFix`: cả cây, reset, lịch, MCP sửa.
-- **Sức khoẻ ổ cứng (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; sau này tNetKit dùng lại – chép nguyên văn): Windows
+- **Sức khoẻ ổ đĩa (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; sau này tNetKit dùng lại – chép nguyên văn): Windows
   `\\.\PhysicalDriveN` (IOCTL_STORAGE_QUERY_PROPERTY tên / serial / bus / SSD-HDD; SATA `SMART_RCV_DRIVE_DATA` → dự phòng
   `IOCTL_ATA_PASS_THROUGH`; USB lệnh SAT qua `IOCTL_SCSI_PASS_THROUGH` ATA16/12; NVMe log 02h qua StorageDeviceProtocolSpecificProperty;
   ổ logic `IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS`) – cần quyền quản trị; Linux / macOS / NAS `smartctl --scan -j` + `-a -j`
@@ -191,7 +200,7 @@
   Kiểm thử không cần ổ thật: `TKIT_SMART_DEMO=1` · `TKIT_SMARTCTL_JSON=<tệp;…>` (mẫu `tests/smart/*.json`); `TFA_DEMO` → `SmartDemo`.
   Lớp tFA `tfa_diskhealth`: lịch sử `<config>/disk-health/<serial>.csv` (ghi cả bản miễn phí, ≤ 1 dòng / 6 giờ nếu không đổi), xu hướng
   & dự báo (`DiskTrendOf`, `DiskTrendLines`), TBW tự nhập `disk-health.ini [tbw]`, cảnh báo `akDiskHealth` (`DiskHealthAlerts`, khoá
-  `smart:<serial>` / `smart-tbw:<serial>`), HTML / CSV. Giao diện `tfa_diskpanel` = thẻ con **Ổ đĩa & chia sẻ › Sức khoẻ ổ cứng**
+  `smart:<serial>` / `smart-tbw:<serial>`), HTML / CSV. Giao diện `tfa_diskpanel` = thẻ con **Ổ đĩa › Sức khoẻ ổ đĩa**
   (`NavVol`: `TsVolMain` · `TsDisk`; demo `TFA_DEMO=disk`; `--page disk`). Dòng lệnh `--disk-health [--json] [--html] [--csv] [--alerts]
   [--mail]` (mã thoát 3 = có ổ cần chú ý), lịch `jkDisk` ('disk'), MCP `disk_health`. PRO `pfDiskHealth`: xu hướng, dự báo, cảnh báo,
   email, lịch, xuất báo cáo; đọc + kết luận miễn phí. CHỈ ĐỌC – không self-test.
@@ -294,3 +303,20 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
   mục, nhóm có sẵn, `LocalAccountList` (NetUserEnum / NetLocalGroupEnum; Linux /etc/passwd, /etc/group), AD `LdapSearchAccounts` (anr=,
   luồng nền, gõ ≥ 2 chữ); `AccountOfLine` bỏ phần mô tả). Dùng ở Kiểm tra truy cập, Quyền tạm thời, Tài khoản chạy của lịch.
 - **Đường dẫn gốc ổ**: luôn chuẩn hoá bằng `NormDir` (tfa_fmt) – "E:\" giữ dấu \ ("E:" = thư mục hiện hành của ổ E!).
+- **Rà soát quyền định kỳ (Access review – ISO 27001 A.5.18)** – `tfa_review` (lõi: `ReviewBuild` đọc ACL thư mục từng nhóm dữ liệu,
+  `ReviewTargetsFromSpec` (A\*;B), lưu `<cấu hình>/access-review/<mã đợt>.json`, CSV cột Quyết định GIỮ / THU HỒI (nhận cả KEEP / REVOKE),
+  `ReviewImportCsv`, `ReviewApply` → `PermBackup` thư mục rồi `PermRevokeSid` (tfa_permfix – chỉ gỡ ACE ghi trực tiếp; kế thừa → "thu hồi ở
+  thư mục cha"), `ReviewWriteMinutes` biên bản HTML, `ReviewSendMails` theo Người nhận theo nhóm dữ liệu) + `tfa_reviewpanel`. Lịch
+  `jkReview` ('review', Profile "<tháng>[ send]" → `--access-review <gốc> --if-due N --send`). PRO `pfAccessReview` (gửi, thu hồi, lịch).
+  CLI `--access-review[-list|-import|-apply|-minutes]`, MCP `access_review`.
+- **Bẫy mã độc tống tiền (canary files)** – `tfa_canary` (2 file mồi / thư mục: `!!!_KiemSoat_AnNinh_KHONG_XOA.xlsx` đầu danh sách +
+  `zzz_…txt` cuối; lưu `canary.json` SHA-256 + cỡ + giờ sửa; `CanaryCheck`: sửa / xoá / đổi tên thêm đuôi → Tripped + `canary-log.csv`;
+  React = `CanaryOpenUsers` (NetFileEnum 3) + email khẩn (UrgentTo) + `CanaryKickUser` (NetSessionDel, tuỳ chọn AutoBlock); thư mục / ổ
+  mạng tạm mất thì KHÔNG báo) + `tfa_canarypanel` (đồng hồ 15 giây khi app mở – cả khi ở thẻ khác, `OnAlarm` → cửa sổ báo động). Lịch
+  `jkCanary` ('canary', mỗi giờ → `--canary-watch 59`: kiểm tra mỗi 30 giây). PRO `pfCanary` (email, ngắt phiên, theo dõi khi app đóng);
+  phát hiện + báo trên màn hình miễn phí. CLI `--canary-place|remove|rearm|list|check|watch` (check: mã 3 = bị tác động), MCP
+  `ransomware_canaries`, cap tKit `canary`.
+- **Theo chủ sở hữu** – `tfa_ownerpanel` (Phân loại file): `ComputeOwners` (tfa_owners, chạy nền, dùng chung đệm với báo cáo), nút sang
+  Sao lưu & sửa quyền cho tài khoản không xác định.
+- **Web quản trị bản máy chủ › Công cụ** (`/tools?t=recycle|growth|disk|canary`, POST `/tools/canary`): Thùng rác #recycle của vùng dữ
+  liệu, Tăng trưởng gần đây (thư mục trong vùng dữ liệu), Sức khoẻ ổ đĩa (smartctl), Bẫy mã độc (đặt cần gắn thư mục có quyền ghi).

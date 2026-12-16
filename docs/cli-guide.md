@@ -275,6 +275,37 @@ tFolderAudit-cli.exe --temp-access-revoke 261215101530123
 with `--days N` it becomes **temporary access** (PRO) – revoked automatically by the *Revoke temporary access* schedule
 (`--temp-access-due`, every hour), email reminder one day before.
 
+### Access review
+
+```bat
+tFolderAudit-cli.exe --access-review "\\fs01\Data" --days 14 --send
+tFolderAudit-cli.exe --access-review-list
+tFolderAudit-cli.exe --access-review-import RaSoatQuyen_KeToan.csv
+tFolderAudit-cli.exe --access-review-apply --yes
+tFolderAudit-cli.exe --access-review-minutes --out minutes.html
+```
+
+`--access-review <folder>` starts a campaign: each subfolder (or `--units "A;B\*"`) is a group; lists the accounts / groups with access.
+`--send` (PRO) mails each group to its recipients with a CSV to fill **KEEP (GIỮ) / REVOKE (THU HỒI)**; `--if-due 3` only starts a new
+campaign when the latest is older than 3 months (used by the *Access review* schedule). `--access-review-apply` (PRO) revokes the REVOKE
+rows – backing up permissions first; without `--yes` it is a dry run (exit code 2). `--access-review-minutes` writes HTML minutes. No
+campaign id = the latest one.
+
+### Ransomware canaries
+
+```bat
+tFolderAudit-cli.exe --canary-place "\\fs01\Data\Accounting"
+tFolderAudit-cli.exe --canary-check
+tFolderAudit-cli.exe --canary-watch 59
+tFolderAudit-cli.exe --canary-list --json
+tFolderAudit-cli.exe --canary-rearm
+```
+
+`--canary-place` places 2 canary files (sorting first / last); `--canary-check` checks once – exit code `3` = a canary was modified /
+deleted / renamed (logged to `canary-log.csv`); `--canary-watch <minutes>` (PRO) watches continuously, checks every 30 seconds, sends
+the urgent email and (if enabled) disconnects the suspect's SMB sessions – the *Ransomware canaries* schedule runs it hourly.
+`--canary-rearm` re-arms after an incident; `--canary-remove <folder|all>`.
+
 ### Recent growth (who filled the drive?)
 
 ```bat
@@ -285,7 +316,7 @@ tFolderAudit-cli.exe --recent-growth "\\fs01\Data" --hours 168 --alert-gb 100 --
 New / grown files in the last N hours grouped by owner and folder + largest files. Windows NTFS + admin: USN journal (seconds); otherwise
 walks by modified time. `--alert-gb N`: exit code `3` when one owner added ≥ N GB. PRO: `--html`, `--mail`, scheduled job *Recent growth*.
 
-### File server documentation, migration, storage cost
+### File server handover document, migration, storage cost
 
 ```bat
 tFolderAudit-cli.exe --handover D:\Data --html handover.html
@@ -294,7 +325,7 @@ tFolderAudit-cli.exe --migrate-verify --src D:\Data --dst "\\new-fs\E$\Data"
 tFolderAudit-cli.exe --cost-set 250000 --copies 3 --currency ₫
 ```
 
-`--handover` writes the file server documentation (drives, shares & share permissions, quotas, main folders, schedules, temporary access,
+`--handover` writes the file server handover document (drives, shares & share permissions, quotas, main folders, schedules, temporary access,
 handover notes). `--migrate-check` / `--migrate-verify` run the pre-check / verify steps of the migration assistant (exit code `3` =
 blockers / differences). `--cost-set` stores the price per TB per month used for the estimated cost in reports (0 = off).
 
@@ -677,6 +708,8 @@ claude mcp add --transport http tfolderaudit http://nas:8080/mcp --header "Autho
 | `recycle_bin` · `empty_recycle_bin` | Recycle Bin per drive / user · empty it (write tool – 2 steps, cannot be undone) |
 | `access_check` · `grant_access` | Effective access of an account on a folder and what blocks it · grant read / modify (write tool – 2 steps; days > 0 = temporary, PRO) |
 | `temp_access_list` | Temporary access entries (folder, account, expiry, state) |
+| `access_review` | Access review campaigns: who has access per data group, KEEP / REVOKE decisions, whether revoked |
+| `ransomware_canaries` | Ransomware canaries: state of the canary files, check now (read-only) |
 | `recent_growth` | New / grown files in the last N hours by owner & folder (who filled the drive) |
 | `quick_find` | Quick search by name on whole drives (NTFS: MFT / USN index kept in memory, updates itself) |
 | `usb_check` · `usb_fix` | USB shortcut virus: find hidden files / fake shortcuts · unhide + quarantine (write tool – 2 steps, reversible) |

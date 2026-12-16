@@ -219,7 +219,7 @@ begin
   BtnBrowse := MkBtn(pTop, bkLight, '', 'folder-open', @BrowseClick);
   BtnBrowse.SetBounds(S(726), S(47), S(34), S(30));
   BtnCheck := MkBtn(pTop, bkPrimary, _('Vì sao bị từ chối?'), 'user-search', @CheckClick);
-  BtnCheck.Hint := _('Tính quyền thực tế của tài khoản ở thư mục: quyền chia sẻ + NTFS + nhóm (cả nhóm lồng nhau) + Từ chối + kế thừa');
+  BtnCheck.Hint := _('Tính quyền hiệu lực của tài khoản ở thư mục: quyền chia sẻ + NTFS + nhóm (cả nhóm lồng nhau) + Từ chối + kế thừa');
   BtnCheck.SetBounds(S(530), S(11), BtnCheck.Width, S(30));
   y := S(90);
   LblVerdict := MkLbl(pTop, '', S(14), y, S(900));

@@ -49,7 +49,7 @@ uses
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
   {$IFDEF WINDOWS}Windows,{$ENDIF}
   Math, StrUtils, DateUtils, SyncObjs, fpjson, jsonparser,
-  tkit_smart, tfa_diskhealth, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
+  tkit_smart, tfa_diskhealth, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_review, tfa_canary, tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_fmt, tfa_brand, tfa_pro, tfa_i18n, tfa_find, tfa_ftype,
   tfa_dup, tfa_dupname, tfa_dupact, tfa_perm, tfa_permrisk, tfa_sec, tfa_snapshot, tfa_trend, tfa_split, tfa_sys;
 
 const
@@ -840,7 +840,7 @@ begin
   end;
 end;
 
-{ sức khoẻ ổ cứng (S.M.A.R.T.) của máy chạy tFolderAudit – không cần quét thư mục }
+{ sức khoẻ ổ đĩa (S.M.A.R.T.) của máy chạy tFolderAudit – không cần quét thư mục }
 function ToolDiskHealth(Args: TJSONObject): TJSONObject;
 var
   a: TDiskHealthArray;
@@ -1197,7 +1197,7 @@ begin
   Result.Add('log_file', RecycleLogFile);
 end;
 
-{ Kiểm tra truy cập: quyền thực tế của một tài khoản ở thư mục + chỗ đang chặn (chỉ đọc) }
+{ Kiểm tra truy cập: quyền hiệu lực của một tài khoản ở thư mục + chỗ đang chặn (chỉ đọc) }
 function ToolAccessCheck(Args: TJSONObject): TJSONObject;
 var
   r: TAccessResult;
@@ -1225,6 +1225,67 @@ begin
   a := TempLoad;
   Result := TJSONObject.Create;
   Result.Add('grants', GetJSON(TempJson(a)));
+end;
+
+{ rà soát quyền định kỳ: đợt gần nhất (hoặc theo mã) – chỉ đọc }
+function ToolAccessReview(Args: TJSONObject): TJSONObject;
+var
+  l: TStringArray;
+  c: TReviewCampaign;
+  id, err: string;
+  a: TJSONArray;
+  o: TJSONObject;
+  i, keep, rev, pend, appl: Integer;
+begin
+  Result := TJSONObject.Create;
+  l := ReviewList;
+  a := TJSONArray.Create;
+  for i := 0 to High(l) do
+    a.Add(l[i]);
+  Result.Add('campaigns', a);
+  id := JStr(Args, 'id');
+  if (id = '') and (Length(l) > 0) then
+    id := l[0];
+  if (id = '') or not ReviewLoad(id, c, err) then
+    Exit;
+  ReviewStats(c, keep, rev, pend, appl);
+  o := TJSONObject.Create;
+  o.Add('id', c.Id);
+  o.Add('root', c.Root);
+  o.Add('created', FormatDateTime('yyyy-mm-dd hh:nn', c.Created));
+  o.Add('deadline', FormatDateTime('yyyy-mm-dd', c.Deadline));
+  o.Add('items', Length(c.Items));
+  o.Add('keep', keep);
+  o.Add('revoke', rev);
+  o.Add('revoked', appl);
+  o.Add('pending', pend);
+  a := TJSONArray.Create;
+  for i := 0 to Min(High(c.Items), MCP_MAX - 1) do
+    with c.Items[i] do
+      a.Add(TJSONObject.Create(['id', Id, 'group', Group, 'path', Path, 'account', Account, 'name', Display,
+        'access', AccessLevelName(Level), 'explicit', Explicit, 'orphan', Orphan, 'disabled', Disabled,
+        'decision', IfThen(Decision = rdKeep, 'keep', IfThen(Decision = rdRevoke, 'revoke', '')), 'applied', Applied]));
+  o.Add('rows', a);
+  Result.Add('campaign', o);
+end;
+
+{ bẫy mã độc tống tiền: trạng thái file mồi (+ kiểm tra ngay nếu check=true) – chỉ đọc file mồi }
+function ToolCanary(Args: TJSONObject): TJSONObject;
+var
+  h: TCanaryHitArray;
+  a: TJSONArray;
+  i: Integer;
+begin
+  Result := TJSONObject.Create;
+  if JBool(Args, 'check', True) then
+  begin
+    h := CanaryCheck(False, nil);
+    a := TJSONArray.Create;
+    for i := 0 to High(h) do
+      a.Add(TJSONObject.Create(['path', h[i].Path, 'event', h[i].What]));
+    Result.Add('new_alarms', a);
+  end;
+  Result.Add('canaries', GetJSON(CanaryJson(CanaryLoad)));
 end;
 
 { cấp quyền (days > 0 = quyền tạm thời, tự thu hồi – PRO) – 2 bước có mã xác nhận }
@@ -1846,6 +1907,14 @@ begin
   Result.Add(Tool('temp_access_list', 'Temporary access list',
     'Time-limited permissions granted with tFolderAudit: folder, account, access, expiry, state, who granted it and why.',
     Schema([], [], []), True, False));
+  Result.Add(Tool('access_review', 'Access review campaigns',
+    'Periodic user access review (ISO 27001 A.5.18): who has access to each data group folder, the reviewer decision (keep / revoke) ' +
+    'and whether revocation was applied. Lists campaign ids; returns the latest campaign or the one given by id.',
+    Schema([Prop('string', 'Campaign id (default: latest)')], ['id'], []), True, False));
+  Result.Add(Tool('ransomware_canaries', 'Ransomware canary files',
+    'Decoy files placed in shared folders to detect ransomware early: state of each canary (armed / tripped, event, time). ' +
+    'check=true (default) verifies them now and reports newly tripped ones.',
+    Schema([Prop('boolean', 'Verify the canary files now (default true)')], ['check'], []), True, False));
   Result.Add(Tool('grant_access', 'Grant folder access',
     'Grant READ or MODIFY permission on a folder to an account (user or group). days > 0 = temporary access, revoked automatically when ' +
     'it expires (PRO). 2 steps: the first call returns a plan + confirm code – ask the user. Needs --mcp-allow-write.',
@@ -1927,6 +1996,8 @@ begin
     'access_check': Result := ToolAccessCheck(Args);
     'recent_growth': Result := ToolRecentGrowth(Args);
     'temp_access_list': Result := ToolTempAccessList(Args);
+    'access_review': Result := ToolAccessReview(Args);
+    'ransomware_canaries': Result := ToolCanary(Args);
     'grant_access': Result := ToolGrantAccess(Args);
     'usb_check': Result := ToolUsbCheck(Args);
     'usb_fix': Result := ToolUsbFix(Args);

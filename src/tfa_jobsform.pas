@@ -413,6 +413,19 @@ begin
         CbProf.ItemIndex := i;
     Exit;
   end;
+  if k = jkReview then
+  begin
+    LblProf.Caption := _('Lập đợt mới mỗi');
+    CbProf.Items.Add('3 send – ' + _('3 tháng (mỗi quý) · gửi người phụ trách'));
+    CbProf.Items.Add('6 send – ' + _('6 tháng · gửi người phụ trách'));
+    CbProf.Items.Add('12 send – ' + _('12 tháng · gửi người phụ trách'));
+    CbProf.Items.Add('3 – ' + _('3 tháng · chỉ lập đợt, không gửi'));
+    CbProf.ItemIndex := 0;
+    for i := 0 to CbProf.Items.Count - 1 do
+      if (keep <> '') and (Pos(Trim(keep) + ' –', CbProf.Items[i]) = 1) then
+        CbProf.ItemIndex := i;
+    Exit;
+  end;
   if k = jkGrowth then
   begin
     LblProf.Caption := _('Khoảng thời gian · cảnh báo khi một người thêm quá');
@@ -491,6 +504,8 @@ begin
     jkPermBackup: LblTarget.Caption := _('Thư mục cần sao lưu quyền (ACL)');
     jkTempAccess: LblTarget.Caption := _('Thu hồi mọi quyền tạm thời đã hết hạn (không cần chọn)');
     jkGrowth: LblTarget.Caption := _('Ổ / thư mục cần theo dõi (VD D:\ hoặc \\fs01\Data)');
+    jkReview: LblTarget.Caption := _('Thư mục dữ liệu chung – mỗi thư mục con là một nhóm cần rà soát (VD \\fs01\Data)');
+    jkCanary: LblTarget.Caption := _('Canh mọi file mồi đã đặt (Bảo mật › Bẫy mã độc tống tiền)');
     jkRecycle: LblTarget.Caption := _('Thêm Thùng rác của máy chủ / NAS (tuỳ chọn, VD \\fs01\Data) – để trống = các ổ của máy này');
     jkVerify: LblTarget.Caption := _('File danh mục SHA-256 (.sha256 / .csv) cần kiểm tra');
     jkCopy: LblTarget.Caption := _('Tác vụ sao chép đã lưu (Công cụ › Sao chép & di chuyển)');
@@ -508,25 +523,25 @@ begin
       l.Free;
     end;
   end;
-  BtnTarget.Visible := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkPermBackup, jkGrowth];
-  EdTarget.Visible := not (k in [jkDisk, jkTempAccess]);
+  BtnTarget.Visible := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkCopy, jkOrganize, jkBackup, jkPermBackup, jkGrowth, jkReview];
+  EdTarget.Visible := not (k in [jkDisk, jkTempAccess, jkCanary]);
   BtnTarget.Visible := BtnTarget.Visible and (k <> jkRecycle);
   CbSet.Enabled := isScan;
-  CbSet.Visible := not (k in [jkVerify, jkBackup, jkDisk, jkRecycle, jkPermBackup, jkTempAccess, jkGrowth]);
+  CbSet.Visible := not (k in [jkVerify, jkBackup, jkDisk, jkRecycle, jkPermBackup, jkTempAccess, jkGrowth, jkReview, jkCanary]);
   LblSet.Visible := CbSet.Visible or (k = jkVerify);
   EdRoot.Visible := k = jkVerify;
   if k = jkVerify then
     LblSet.Caption := _('Thư mục cần kiểm tra')
   else
     LblSet.Caption := _('Hoặc bộ nguồn quét (quét nhiều nguồn)');
-  CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkBackup, jkRecycle, jkPermBackup, jkGrowth];
+  CbProf.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkBackup, jkRecycle, jkPermBackup, jkGrowth, jkReview];
   ChkPdf.Enabled := isScan;
   ChkHtml.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup, jkDisk];
   ChkCsv.Enabled := k in [jkScan, jkScanPerm, jkPerm, jkVerify, jkBackup, jkDisk];
   ChkXlsx.Enabled := k = jkPerm;
   ChkSec.Enabled := isScan;
   ChkUnits.Enabled := isScan;
-  CbMail.Enabled := not (k in [jkCopy, jkOrganize, jkPermBackup, jkTempAccess]);
+  CbMail.Enabled := not (k in [jkCopy, jkOrganize, jkPermBackup, jkTempAccess, jkReview, jkCanary]);
   CbAttach.Enabled := CbMail.Enabled;
   EdMailTo.Enabled := CbMail.Enabled;
   if Sender <> nil then
@@ -747,7 +762,7 @@ begin
     EdName.SetFocus;
     Exit;
   end;
-  if (j.Target = '') and (j.SetName = '') and not (j.Kind in [jkDisk, jkRecycle, jkTempAccess]) then
+  if (j.Target = '') and (j.SetName = '') and not (j.Kind in [jkDisk, jkRecycle, jkTempAccess, jkCanary]) then
   begin
     LblMsg.Caption := _('Cần chọn thư mục / tác vụ cần chạy.');
     Exit;
@@ -771,6 +786,16 @@ begin
   if (j.Kind = jkTempAccess) and not ProAllowed(pfTempAccess) then
   begin
     LblMsg.Caption := ProLockedMsg(pfTempAccess);
+    Exit;
+  end;
+  if (j.Kind = jkReview) and not ProAllowed(pfAccessReview) then
+  begin
+    LblMsg.Caption := ProLockedMsg(pfAccessReview);
+    Exit;
+  end;
+  if (j.Kind = jkCanary) and not ProAllowed(pfCanary) then
+  begin
+    LblMsg.Caption := ProLockedMsg(pfCanary);
     Exit;
   end;
   if (j.Kind = jkGrowth) and not ProAllowed(pfGrowth) then

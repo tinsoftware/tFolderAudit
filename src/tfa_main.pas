@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel, tfa_recyclepanel, tfa_usbfixpanel, tfa_permfixpanel, tfa_quickpanel, tfa_cost, tfa_accesspanel, tfa_growthpanel, tfa_migratepanel, tfa_handover;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel, tfa_recyclepanel, tfa_usbfixpanel, tfa_permfixpanel, tfa_quickpanel, tfa_cost, tfa_accesspanel, tfa_growthpanel, tfa_migratepanel, tfa_handover, tfa_ownerpanel, tfa_reviewpanel, tfa_canarypanel, tfa_review, tfa_canary;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -75,10 +75,11 @@ type
     LblSum, LblSum2: TLabel;
     Usage: TTfaUsageBar;
     Pages: TPageControl;
-    TsTree, TsUnits, TsPerm, TsSec, TsVol: TTabSheet;
+    TsTree, TsUnits, TsPerm, TsSec, TsVol, TsShare: TTabSheet;
     // thẻ nhóm: Phân loại file · Tìm file · Công cụ (thẻ con là TPanel trong TTfaSubNav)
     TsGrpClass, TsGrpFind, TsTools: TTabSheet;
-    NavClass, NavFind, NavTools, NavSet, NavVol, NavPerm: TTfaSubNav;
+    NavClass, NavFind, NavTools, NavSet, NavVol, NavPerm, NavSec: TTfaSubNav;
+    MailPages: TPageControl;
     // thẻ Cài đặt (cuối) – cột trái theo nhóm
     TsSet: TTabSheet;
     PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetCost, PgSetMenu, PgSetAi, PgSetLink, PgSetLic: TPanel;
@@ -90,7 +91,7 @@ type
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
     LblSetPro: TLabel;
-    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk, TsRecycle, TsUsbFix, TsPermFix, TsQuick, TsPermMx, TsAccess, TsTemp, TsGrowth, TsMigrate: TPanel;
+    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk, TsRecycle, TsUsbFix, TsPermFix, TsQuick, TsPermMx, TsAccess, TsTemp, TsGrowth, TsMigrate, TsOwners, TsReview, TsSecMain, TsCanary: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
     DupPanel: TDupPanel;
@@ -111,6 +112,10 @@ type
     AccessPanel: TAccessPanel;
     TempPanel: TTempPanel;
     GrowthPanel: TGrowthPanel;
+    SharePanel: TVolPanel;
+    OwnerPanel: TOwnerPanel;
+    ReviewPanel: TReviewPanel;
+    CanaryPanel: TCanaryPanel;
     MigratePanel: TMigratePanel;
     FScanSet: string;       // quét nhiều nguồn: tên bộ nguồn ('' = một nguồn)
     FScanSetPending: string; // tên bộ nguồn chọn từ menu / hộp thoại cho lần quét sắp chạy
@@ -177,6 +182,12 @@ type
     procedure PermBackupSchedule(Sender: TObject);
     procedure QuickScan(const P: string);
     procedure GrowthSchedule(Sender: TObject);
+    procedure ReviewSchedule(Sender: TObject);
+    procedure CanarySchedule(Sender: TObject);
+    procedure CanaryAlarm(Sender: TObject);
+    procedure OwnersFixOrphans(Sender: TObject);
+    function ReviewRoot: string;
+    function ReviewTargets: TReviewTargetArray;
     procedure HandoverExport;
     function ArgAfter(const AName: string): string;
     procedure AccessToTemp(Sender: TObject);
@@ -759,6 +770,7 @@ begin
   AddIconToList(TabImages, 'file-search', 'D');    // 11 tìm file
   AddIconToList(TabImages, 'wrench', 'D');         // 12 công cụ
   AddIconToList(TabImages, 'settings-2', 'D');     // 13 cài đặt
+  AddIconToList(TabImages, 'share-2', 'D');        // 14 thư mục chia sẻ
 
   // ---------- thanh đầu ----------
   Header := TTfaHeader.Create(Self);
@@ -1025,8 +1037,8 @@ begin
   NavClass.OnChange := @PagesChange;
   TsTypes := NavClass.AddPage(_('Theo loại file'), 'chart-pie');
   TsAges := NavClass.AddPage(_('Theo tuổi file'), 'calendar-clock');
-  TsDenied := NavClass.AddPage(_('Không đọc được'), 'triangle-alert');
-  NavClass.SetHint(TsDenied, _('Thư mục / file không đọc được khi quét (thiếu quyền, lỗi)'));
+  TsOwners := NavClass.AddPage(_('Theo chủ sở hữu'), 'users');
+  NavClass.SetHint(TsOwners, _('Ai đang chiếm bao nhiêu dung lượng – theo chủ sở hữu (Owner) của file'));
   // Tìm file › File lớn nhất · Trùng lặp
   TsGrpFind := Pages.AddTabSheet;
   TsGrpFind.Caption := _('Tìm file');
@@ -1036,7 +1048,7 @@ begin
   TsQuick := NavFind.AddPage(_('Tìm nhanh'), 'zap');
   NavFind.SetHint(TsQuick, _('Tìm theo tên trên cả ổ, gõ tới đâu ra tới đó – không cần quét (NTFS: đọc MFT). Ctrl+Shift+F'));
   TsFind := NavFind.AddPage(_('Theo điều kiện'), 'file-search');
-  TsType := NavFind.AddPage(_('Theo loại'), 'shapes');
+  TsType := NavFind.AddPage(_('Theo định dạng'), 'shapes');
   NavFind.SetHint(TsType, _('Video, ảnh, nhạc, tài liệu… – theo đuôi; nhận diện loại thật (PRO) tìm cả file đã đổi đuôi, giả dạng'));
   TsFiles := NavFind.AddPage(_('File lớn nhất'), 'files');
   TsDup := NavFind.AddPage(_('Trùng lặp'), 'copy');
@@ -1048,27 +1060,43 @@ begin
   NavPerm.OnChange := @PagesChange;
   TsPermMx := NavPerm.AddPage(_('Ma trận quyền'), 'table-2');
   TsAccess := NavPerm.AddPage(_('Kiểm tra truy cập'), 'user-search');
-  NavPerm.SetHint(TsAccess, _('Vì sao một người không vào được thư mục? Quyền thực tế (chia sẻ + NTFS + nhóm + Từ chối) và chỗ đang chặn'));
+  NavPerm.SetHint(TsAccess, _('Vì sao một người không vào được thư mục? Quyền hiệu lực (chia sẻ + NTFS + nhóm + Từ chối) và chỗ đang chặn'));
   TsTemp := NavPerm.AddPage(_('Quyền tạm thời'), 'timer');
   NavPerm.SetHint(TsTemp, _('Cấp quyền có ngày hết hạn – tự thu hồi đúng hạn'));
+  TsReview := NavPerm.AddPage(_('Rà soát quyền định kỳ'), 'clipboard-check');
+  NavPerm.SetHint(TsReview, _('Access review: người phụ trách từng nhóm dữ liệu xác nhận ai được giữ quyền – thu hồi hàng loạt, biên bản (ISO 27001)'));
   TsPermFix := NavPerm.AddPage(_('Sao lưu & sửa quyền'), 'shield-check');
-  NavPerm.SetHint(TsPermFix, _('Sao lưu / khôi phục quyền NTFS (ACL), bật kế thừa, đặt lại quyền, xoá tài khoản không xác định, nhận quyền sở hữu'));
+  NavPerm.SetHint(TsPermFix, _('Sao lưu / khôi phục quyền NTFS (ACL), bật kế thừa, đặt lại quyền, xoá tài khoản không xác định (SID mồ côi), nhận quyền sở hữu'));
+  TsDenied := NavPerm.AddPage(_('Bị từ chối khi quét'), 'triangle-alert');
+  NavPerm.SetHint(TsDenied, _('Thư mục / file bị từ chối truy cập (Access denied) hoặc lỗi khi quét'));
   TsSec := Pages.AddTabSheet;
   TsSec.Caption := _('Bảo mật');
   TsSec.ImageIndex := 9;
+  // Bảo mật › Dấu hiệu bất thường · Bẫy mã độc tống tiền
+  NavSec := TTfaSubNav.CreateNav(Self, TsSec, False);
+  NavSec.OnChange := @PagesChange;
+  TsSecMain := NavSec.AddPage(_('Dấu hiệu bất thường'), 'shield-alert');
+  NavSec.SetHint(TsSecMain, _('Dấu hiệu mã độc tống tiền, EFS, ADS, file ẩn, tài khoản không xác định, Auditing… (chỉ đọc)'));
+  TsCanary := NavSec.AddPage(_('Bẫy mã độc tống tiền'), 'siren');
+  NavSec.SetHint(TsCanary, _('File mồi trong thư mục chia sẻ: bị mã hoá / sửa / xoá là báo động ngay, ngắt phiên SMB người nghi ngờ'));
   TsVol := Pages.AddTabSheet;
-  TsVol.Caption := _('Ổ đĩa && chia sẻ');
+  TsVol.Caption := _('Ổ đĩa');
   TsVol.ImageIndex := 10;
-  // Ổ đĩa & chia sẻ › Ổ, chia sẻ & file đang mở · Sức khoẻ ổ cứng (S.M.A.R.T.)
+  // Ổ đĩa › Tổng quan ổ đĩa · Sức khoẻ ổ đĩa (S.M.A.R.T.)
   NavVol := TTfaSubNav.CreateNav(Self, TsVol, False);
   NavVol.OnChange := @PagesChange;
-  TsVolMain := NavVol.AddPage(_('Ổ, chia sẻ & file đang mở'), 'hard-drive');
+  TsVolMain := NavVol.AddPage(_('Tổng quan ổ đĩa'), 'hard-drive');
+  NavVol.SetHint(TsVolMain, _('BitLocker, Shadow Copy (VSS), hạn mức (quota) của ổ chứa thư mục'));
   TsGrowth := NavVol.AddPage(_('Tăng trưởng gần đây'), 'trending-up');
   NavVol.SetHint(TsGrowth, _('Ai vừa làm đầy ổ? File mới / to lên trong 1 giờ / 24 giờ / 7 ngày qua, theo chủ sở hữu & thư mục'));
-  TsDisk := NavVol.AddPage(_('Sức khoẻ ổ cứng'), 'heart-pulse');
+  TsDisk := NavVol.AddPage(_('Sức khoẻ ổ đĩa'), 'heart-pulse');
   NavVol.SetHint(TsDisk, _('S.M.A.R.T.: tuổi thọ, nhiệt độ, dữ liệu đã ghi, lỗi – kết luận ổ còn tốt hay sắp hỏng'));
   TsRecycle := NavVol.AddPage(_('Thùng rác'), 'trash-2');
   NavVol.SetHint(TsRecycle, _('Thùng rác từng ổ: bao nhiêu dữ liệu, của ai, mục cũ nhất – khôi phục, làm trống'));
+  // Thư mục chia sẻ (như Computer Management › Shared Folders): Chia sẻ · Phiên SMB · File đang mở · Tiến trình khoá file
+  TsShare := Pages.AddTabSheet;
+  TsShare.Caption := _('Thư mục chia sẻ');
+  TsShare.ImageIndex := 14;
   // Công cụ (thao tác trên thư mục, không phải kiểm kê) – thẻ con dọc
   TsTools := Pages.AddTabSheet;
   TsTools.Caption := _('Công cụ');
@@ -1093,8 +1121,6 @@ begin
   PgSetScan := NavSet.AddPage(_('Quét'), 'scan-search');
   PgSetMail := NavSet.AddPage(_('Email & cảnh báo'), 'mail');
   PgSetJobs := NavSet.AddPage(_('Lịch & tác vụ'), 'calendar-clock');
-  PgSetUnits := NavSet.AddPage(_('Người nhận báo cáo'), 'users');
-  NavSet.SetHint(PgSetUnits, _('Người nhận theo nhóm dữ liệu – mỗi phòng ban nhận báo cáo của mình'));
   PgSetCost := NavSet.AddPage(_('Chi phí lưu trữ'), 'wallet');
   NavSet.SetHint(PgSetCost, _('Quy dung lượng ra tiền (ước tính) để báo cáo cho lãnh đạo'));
   PgSetMenu := NavSet.AddPage(_('Menu chuột phải'), 'mouse-pointer-click');
@@ -1103,8 +1129,14 @@ begin
   PgSetLic := NavSet.AddPage(_('Bản quyền & cập nhật'), 'badge-check');
   NavSet.SetBadge(PgSetMail, 'PRO', False);
   NavSet.SetBadge(PgSetJobs, 'PRO', False);
-  NavSet.SetBadge(PgSetUnits, 'PRO', False);
+  NavSet.SetHint(PgSetMail, _('Máy chủ thư, ngưỡng cảnh báo, người nhận theo nhóm dữ liệu (mỗi phòng ban nhận báo cáo của mình)'));
   NavSet.SetBadge(PgSetAi, 'PRO', False);
+  {$IFNDEF WINDOWS}
+  // nhãn thống nhất cho trang chỉ đọc được trên Windows (Linux / macOS hiện dữ liệu mẫu hoặc hướng dẫn thay thế)
+  NavVol.SetBadge(TsVolMain, 'Windows', False);
+  NavSet.SetBadge(PgSetMenu, 'Windows', False);
+  TsShare.Caption := _('Thư mục chia sẻ') + ' (Windows)';
+  {$ENDIF}
 
   // thẻ cây
   TreeBar := TPanel.Create(Self);
@@ -1360,8 +1392,11 @@ begin
   OrgPanel.OnWatchBatch := @OrgWatchBatch;
 
   // thẻ bảo mật, ổ đĩa & chia sẻ (giai đoạn 5) – unit riêng tfa_secpanel
-  SecPanel := TSecPanel.CreatePanel(Self, TsSec, FSettings, @DupRoot);
+  SecPanel := TSecPanel.CreatePanel(Self, TsSecMain, FSettings, @DupRoot);
   VolPanel := TVolPanel.CreatePanel(Self, TsVolMain, FSettings, @VolPath);
+  SharePanel := TVolPanel.CreatePanel(Self, TsShare, FSettings, @VolPath, vpShares, VolPanel);
+  OwnerPanel := TOwnerPanel.CreatePanel(Self, TsOwners, FSettings, @DupRoot);
+  OwnerPanel.OnFixOrphans := @OwnersFixOrphans;
   DiskPanel := TDiskPanel.CreatePanel(Self, TsDisk, FSettings);
   DiskPanel.OnSchedule := @DiskSchedule;
   RecyclePanel := TRecyclePanel.CreatePanel(Self, TsRecycle, FSettings);
@@ -1378,6 +1413,11 @@ begin
   GrowthPanel := TGrowthPanel.CreatePanel(Self, TsGrowth, FSettings);
   GrowthPanel.OnSchedule := @GrowthSchedule;
   MigratePanel := TMigratePanel.CreatePanel(Self, TsMigrate, FSettings);
+  ReviewPanel := TReviewPanel.CreatePanel(Self, TsReview, FSettings, @ReviewRoot, @ReviewTargets);
+  ReviewPanel.OnSchedule := @ReviewSchedule;
+  CanaryPanel := TCanaryPanel.CreatePanel(Self, TsCanary, FSettings);
+  CanaryPanel.OnSchedule := @CanarySchedule;
+  CanaryPanel.OnAlarm := @CanaryAlarm;
 
   ShowPage(TsTree);
 
@@ -1549,7 +1589,7 @@ begin
   LayoutInfo(nil);
   LayoutStatus(nil);
   // tKit Link: --page access|growth|tempaccess|migrate mở thẳng thẻ, không quét (VD tNetKit: "\\máy\chia sẻ" --page access --user X)
-  if AnsiMatchStr(FAutoPage, ['access', 'growth', 'tempaccess', 'migrate']) then
+  if AnsiMatchStr(FAutoPage, ['access', 'growth', 'tempaccess', 'migrate', 'canary', 'review']) then
   begin
     if FAutoPage = 'access' then
     begin
@@ -1564,6 +1604,14 @@ begin
     end
     else if FAutoPage = 'tempaccess' then
       ShowPage(TsTemp)
+    else if FAutoPage = 'canary' then
+    begin
+      ShowPage(TsCanary);
+      if FAutoScanPath <> '' then
+        CanaryPanel.SetPath(FAutoScanPath);
+    end
+    else if FAutoPage = 'review' then
+      ShowPage(TsReview)
     else
       ShowPage(TsMigrate);
     FAutoPage := '';
@@ -1791,8 +1839,14 @@ begin
     TypePanel.StopAndWait;
   if SecPanel <> nil then
     SecPanel.StopAndWait;
+  if SharePanel <> nil then
+    SharePanel.StopAndWait;
   if VolPanel <> nil then
     VolPanel.StopAndWait;
+  if OwnerPanel <> nil then
+    OwnerPanel.StopAndWait;
+  if ReviewPanel <> nil then
+    ReviewPanel.StopAndWait;
   if DiskPanel <> nil then
     DiskPanel.StopAndWait;
   if RecyclePanel <> nil then
@@ -1874,6 +1928,8 @@ begin
     SecPanel.Reset;
   if VolPanel <> nil then
     VolPanel.Reset;
+  if OwnerPanel <> nil then
+    OwnerPanel.Reset;
   ClearLists;
   Tree.Clear;
   FreeAndNil(FRoot);
@@ -2122,7 +2178,8 @@ begin
   end;
   if d = 'unitmail' then
   begin
-    ShowPage(PgSetUnits);
+    ShowPage(PgSetMail);
+    MailPages.ActivePageIndex := 1;
     Exit;
   end;
   if (d = 'jobs') or (d = 'jobedit') then
@@ -2284,9 +2341,26 @@ begin
     ShowPage(TsPermMx);
     PermPanel.Run;
   end
+  else if d = 'owners' then
+    ShowPage(TsOwners)
+  else if d = 'review' then
+  begin
+    ShowPage(TsReview);
+    ReviewPanel.Activated;
+  end
+  else if d = 'canary' then
+  begin
+    ShowPage(TsCanary);
+    CanaryPanel.Activated;
+  end
+  else if d = 'shares' then
+  begin
+    ShowPage(TsShare);
+    SharePanel.Activated;
+  end
   else if (d = 'security') or (d = 'securitydeep') then
   begin
-    ShowPage(TsSec);
+    ShowPage(TsSecMain);
     SecPanel.Activated;
     if d = 'securitydeep' then
       SecPanel.RunDeep;
@@ -2336,12 +2410,16 @@ begin
     QuickPanel.SetQuery(GetEnvironmentVariable('TFA_FIND'));
     QuickPanel.Activated;
   end
-  else if (d = 'volume') or (d = 'volopen') then
+  else if d = 'volume' then
   begin
     ShowPage(TsVolMain);
     VolPanel.Activated;
-    if d = 'volopen' then
-      VolPanel.ShowOpenTab;
+  end
+  else if d = 'volopen' then
+  begin
+    ShowPage(TsShare);
+    SharePanel.Activated;
+    SharePanel.ShowOpenTab;
   end
   else if d = 'mkdir' then
   begin
@@ -2470,7 +2548,7 @@ begin
   NavFind.SetBadge(TsFiles, FmtInt(Length(FTopRefs)), False);
   if FFindActive then
     FindRun(False);
-  NavClass.SetBadge(TsDenied, FmtInt(FDenied.Count), FDenied.Count > 0);
+  NavPerm.SetBadge(TsDenied, FmtInt(FDenied.Count), FDenied.Count > 0);
   // còn thư mục không đọc được → báo ngay trên thẻ nhóm để không bị bỏ sót
   if FDenied.Count > 0 then
     TsGrpClass.Caption := Format(_('Phân loại file (%s ⚠)'), [FmtInt(FDenied.Count)])
@@ -2542,7 +2620,9 @@ begin
   else if (NavVol <> nil) and NavVol.HasPage(P) then
     Result := NavVol
   else if (NavPerm <> nil) and NavPerm.HasPage(P) then
-    Result := NavPerm;
+    Result := NavPerm
+  else if (NavSec <> nil) and NavSec.HasPage(P) then
+    Result := NavSec;
 end;
 
 procedure TMainForm.ShowPage(P: TWinControl);
@@ -2616,6 +2696,14 @@ begin
     Result := 'ages'
   else if p = TsDenied then
     Result := 'denied'
+  else if p = TsOwners then
+    Result := 'owners'
+  else if p = TsReview then
+    Result := 'review'
+  else if p = TsCanary then
+    Result := 'canary'
+  else if p = TsShare then
+    Result := 'shares'
   else if p = TsFind then
     Result := 'find'
   else if p = TsType then
@@ -2626,7 +2714,7 @@ begin
     Result := 'dup'
   else if (p = TsPerm) or (p = TsPermMx) then
     Result := 'perm'
-  else if p = TsSec then
+  else if (p = TsSec) or (p = TsSecMain) then
     Result := 'sec'
   else if (p = TsVol) or (p = TsVolMain) then
     Result := 'vol'
@@ -2659,7 +2747,7 @@ begin
   else
     Result := '';
   // chưa quét: các thẻ cần kết quả quét → mục Bắt đầu (Phân quyền, Ổ đĩa, Công cụ dùng được khi chưa quét)
-  if (FRoot = nil) and AnsiMatchStr(Result, ['', 'tree', 'units', 'types', 'ages', 'denied', 'find', 'files', 'dup', 'sec']) then
+  if (FRoot = nil) and AnsiMatchStr(Result, ['', 'tree', 'units', 'types', 'ages', 'denied', 'owners', 'find', 'files', 'dup', 'sec']) then
     Result := 'start';
 end;
 
@@ -2673,7 +2761,15 @@ begin
     CopyPanel.Activated;
   if (OrgPanel <> nil) and IsShown(TsOrg) then
     OrgPanel.Activated;
-  if (SecPanel <> nil) and IsShown(TsSec) then
+  if (OwnerPanel <> nil) and IsShown(TsOwners) then
+    OwnerPanel.Activated;
+  if (ReviewPanel <> nil) and IsShown(TsReview) then
+    ReviewPanel.Activated;
+  if (CanaryPanel <> nil) and IsShown(TsCanary) then
+    CanaryPanel.Activated;
+  if (SharePanel <> nil) and IsShown(TsShare) then
+    SharePanel.Activated;
+  if (SecPanel <> nil) and IsShown(TsSecMain) then
     SecPanel.Activated;
   if (VolPanel <> nil) and IsShown(TsVolMain) then
     VolPanel.Activated;   // lập lại xem trước (ổ có thể vừa thay đổi)
@@ -2740,7 +2836,7 @@ begin
       if fs <> '' then
         extra := extra + ' · ' + fs;
     end;
-    // Thùng rác của người đang dùng trên ổ này (nhanh – SHQueryRecycleBin); chi tiết ở Ổ đĩa & chia sẻ › Thùng rác
+    // Thùng rác của người đang dùng trên ổ này (nhanh – SHQueryRecycleBin); chi tiết ở Ổ đĩa › Thùng rác
     rb := RecycleSizeOfVolume(p, rbn);
     if rb > 0 then
       extra := extra + ' · ' + Format(_('Thùng rác %s'), [FmtSize(rb)]);
@@ -3929,8 +4025,22 @@ begin
   Note(_('Bản thử nghiệm, chưa kiểm thử đầy đủ – chỉ đọc danh sách thư mục & file.'), 36);
   EndPage;
 
-  // ---- Email & cảnh báo / Người nhận theo nhóm dữ liệu ----
-  FMailPane := CreateMailPane(Self, PgSetMail);
+  // ---- Email & cảnh báo: thẻ Máy chủ thư & cảnh báo · Người nhận theo nhóm dữ liệu ----
+  MailPages := TPageControl.Create(Self);
+  MailPages.Parent := PgSetMail;
+  MailPages.Align := alClient;
+  with MailPages.AddTabSheet do
+  begin
+    Caption := _('Máy chủ thư && cảnh báo');
+    FMailPane := CreateMailPane(Self, MailPages.Pages[0]);
+  end;
+  with MailPages.AddTabSheet do
+    Caption := _('Người nhận theo nhóm dữ liệu');
+  PgSetUnits := TPanel.Create(Self);
+  PgSetUnits.Parent := MailPages.Pages[1];
+  PgSetUnits.Align := alClient;
+  PgSetUnits.BevelOuter := bvNone;
+  PgSetUnits.Color := clWhite;
   BuildUnitPane;
   // ---- Lịch & tác vụ ----
   JobsPane := TJobsPane.CreatePane(Self, PgSetJobs, @JobCtx);
@@ -4033,7 +4143,7 @@ begin
     _('Video, file nén cũ hơn 1 năm trong D:\Data – liệt kê 20 file lớn nhất.') + LineEnding +
     _('Ai ghi / xoá được thư mục D:\Data\KeToan? Có rủi ro phân quyền nào không?') + LineEnding +
     _('Ổ D tăng nhanh thế nào, bao giờ đầy?') + LineEnding +
-    _('Sức khoẻ ổ cứng máy này thế nào, ổ nào sắp phải thay?') + LineEnding +
+    _('Sức khoẻ ổ đĩa máy này thế nào, ổ nào sắp phải thay?') + LineEnding +
     _('Xuất báo cáo dung lượng D:\Data ra HTML.'), 150);
   Note(_('Máy chủ / NAS (tFolderAudit-cli --serve): bật ở trang web Cài đặt › Trợ lý AI (MCP) – địa chỉ http://<máy-chủ>:8080/mcp, xác thực bằng token.'), 40);
   Note(_('Dữ liệu trả cho trợ lý AI (tên thư mục, file, tài khoản, dung lượng) được gửi tới nhà cung cấp AI đó. Mỗi lần gọi ghi vào mcp-log.csv.'), 40);
@@ -7082,8 +7192,21 @@ begin
   end
   else if pg = 'security' then
   begin
-    ShowPage(TsSec);
+    ShowPage(TsSecMain);
     SecPanel.Activated;
+  end
+  else if pg = 'canary' then
+    ShowPage(TsCanary)
+  else if pg = 'review' then
+    ShowPage(TsReview)
+  else if pg = 'owners' then
+    ShowPage(TsOwners)
+  else if (pg = 'shares') or (pg = 'openfiles') then
+  begin
+    ShowPage(TsShare);
+    SharePanel.Activated;
+    if pg = 'openfiles' then
+      SharePanel.ShowOpenTab;
   end
   else if pg = 'volume' then
   begin
@@ -7139,6 +7262,64 @@ end;
 procedure TMainForm.GrowthSchedule(Sender: TObject);
 begin
   OpenJobFor(jkGrowth, FSettings.VStr('growth.path', ''));
+end;
+
+procedure TMainForm.ReviewSchedule(Sender: TObject);
+begin
+  OpenJobFor(jkReview, ReviewRoot);
+end;
+
+procedure TMainForm.CanarySchedule(Sender: TObject);
+begin
+  OpenJobFor(jkCanary, '');
+end;
+
+procedure TMainForm.CanaryAlarm(Sender: TObject);
+var
+  h: TCanaryHitArray;
+  i: Integer;
+  msg: string;
+begin
+  h := CanaryPanel.LastHits;
+  if Length(h) = 0 then
+    Exit;
+  if WindowState = wsMinimized then
+    WindowState := wsNormal;
+  Show;
+  BringToFront;
+  ShowPage(TsCanary);
+  msg := _('File mồi phát hiện mã độc tống tiền vừa bị tác động:') + LineEnding + LineEnding;
+  for i := 0 to High(h) do
+    msg := msg + '• ' + h[i].Path + LineEnding + '   ' + h[i].What +
+      IfThen(h[i].Suspects <> '', LineEnding + '   ' + _('nghi ngờ: ') + h[i].Suspects) +
+      IfThen(h[i].Blocked <> '', LineEnding + '   ' + _('đã ngắt phiên: ') + h[i].Blocked) + LineEnding;
+  msg := msg + LineEnding + _('Ngắt mạng máy nghi nhiễm, tạm dừng chia sẻ, kiểm tra Shadow Copy / bản sao lưu.');
+  MessageDlg(_('BÁO ĐỘNG mã độc tống tiền'), msg, mtWarning, [mbOK], 0);
+end;
+
+procedure TMainForm.OwnersFixOrphans(Sender: TObject);
+begin
+  ShowPage(TsPermFix);
+  PermFixPanel.Activated;
+end;
+
+function TMainForm.ReviewRoot: string;
+begin
+  Result := VolPath;
+end;
+
+function TMainForm.ReviewTargets: TReviewTargetArray;
+var
+  i: Integer;
+begin
+  Result := nil;
+  for i := 0 to High(FUnits) do
+    if not FUnits[i].IsRest and not FUnits[i].Missing and (FUnits[i].Path <> '') and DirectoryExists(FUnits[i].Path) then
+    begin
+      SetLength(Result, Length(Result) + 1);
+      Result[High(Result)].Title := UnitLabel(FUnits[i]);
+      Result[High(Result)].Path := FUnits[i].Path;
+    end;
 end;
 
 procedure TMainForm.AccessToTemp(Sender: TObject);
@@ -7322,7 +7503,7 @@ begin
   Add(Format(_('Thẻ "%s" như đang hiển thị – CSV (Excel)…'), [tab]), 3);
   Add('-', 0);
   Add(_('Sơ đồ cây thư mục (.txt, như lệnh tree)…'), 9);
-  Add(_('Hồ sơ hệ thống file (bàn giao)…'), 11);
+  Add(_('Tài liệu bàn giao máy chủ file…'), 11);
   Add('-', 0);
   Add(_('Lịch quét & gửi báo cáo qua email…') + ProSuffix, 10);
   p := BtnExport.ClientToScreen(Point(0, BtnExport.Height));
@@ -7343,7 +7524,7 @@ begin
     ExportView(nil, TMenuItem(Sender).Tag);
 end;
 
-{ Xuất báo cáo › Hồ sơ hệ thống file (bàn giao) – tfa_handover }
+{ Xuất báo cáo › Tài liệu bàn giao máy chủ file – tfa_handover }
 procedure TMainForm.HandoverExport;
 var
   d: TSaveDialog;

@@ -50,6 +50,9 @@ type
   TGrantLevel = (glRead, glModify, glFull);
 function PermGrant(const Path, Account: string; Level: TGrantLevel; out Ace, Err: string): Boolean;
 function PermRevoke(const Path, Ace: string; out Err: string): Boolean;
+{ thu hồi MỌI quyền ghi trực tiếp (không kế thừa) của một SID ở thư mục (Rà soát quyền định kỳ). Removed = số mục đã gỡ;
+  Linux: setfacl -x u:/g: (quyền cơ bản chủ sở hữu / nhóm / mọi người không gỡ được – Err) }
+function PermRevokeSid(const Path, Sid: string; out Removed: Integer; out Err: string): Boolean;
 function GrantLevelName(L: TGrantLevel): string;
 function GrantLevelFromText(const S: string; out L: TGrantLevel): Boolean;
 function PermFixOpName(Op: TPermFixOp): string;
@@ -863,6 +866,90 @@ begin
     Err := Trim(outs)
   else
     LogFix('revoke', Path, '', Ace);
+  {$ENDIF}
+end;
+
+function PermRevokeSid(const Path, Sid: string; out Removed: Integer; out Err: string): Boolean;
+{$IFDEF WINDOWS}
+var
+  cur, e, d, a, s1: string;
+
+  function Norm(const X: string): string;
+  var
+    p: Pointer;
+  begin
+    Result := X;
+    if (X = '') or (Copy(X, 1, 2) = 'S-') then
+      Exit;
+    p := nil;
+    if XStrToSid(PWideChar(UnicodeString(X)), p) then
+    begin
+      Result := SidPtrToStr(p);
+      LocalFree(HLOCAL(p));
+    end;
+  end;
+{$ELSE}
+var
+  who, outs: string;
+  code: Integer;
+{$ENDIF}
+begin
+  Result := False;
+  Removed := 0;
+  Err := '';
+  {$IFDEF WINDOWS}
+  if not GetSddl(Path, DACL_SECURITY_INFORMATION, cur, e) then
+  begin
+    Err := e;
+    Exit;
+  end;
+  s1 := Norm(Sid);
+  d := 'D:' + DaclFlags(SddlPart(cur, 'D'));
+  for a in AceList(SddlPart(cur, 'D')) do
+    if AceIsInherited(a) then
+      Continue   // phần kế thừa: SetNamedSecurityInfo tự dựng lại từ thư mục cha
+    else if SameText(Norm(AceSid(a)), s1) then
+      Inc(Removed)
+    else
+      d := d + a;
+  if Removed = 0 then
+  begin
+    Err := _('không có quyền ghi trực tiếp ở thư mục này – quyền đến từ thư mục cha (kế thừa)');
+    Exit;
+  end;
+  if not SetSddl(Path, d, False, e) then
+  begin
+    Err := e;
+    Removed := 0;
+    Exit;
+  end;
+  LogFix('review-revoke', Path, SddlPart(cur, 'D'), Sid);
+  Result := True;
+  {$ELSE}
+  if Copy(Sid, 1, 4) = 'uid:' then
+    who := 'u:' + Copy(Sid, 5, MaxInt)
+  else if Copy(Sid, 1, 4) = 'gid:' then
+    who := 'g:' + Copy(Sid, 5, MaxInt)
+  else
+  begin
+    Err := _('không gỡ được tài khoản này bằng setfacl');
+    Exit;
+  end;
+  if Tool('setfacl') = '' then
+  begin
+    Err := _('thiếu lệnh setfacl (gói acl)');
+    Exit;
+  end;
+  code := -1;
+  RunCommandInDir('', Tool('setfacl'), ['-R', '-x', who + ',d:' + who, Path], outs, code, [poNoConsole, poStderrToOutPut]);
+  Result := code = 0;
+  if not Result then
+    Err := Trim(outs) + ' ' + _('(quyền cơ bản chủ sở hữu / nhóm / mọi người đổi bằng chmod / chown)')
+  else
+  begin
+    Removed := 1;
+    LogFix('review-revoke', Path, '', who);
+  end;
   {$ENDIF}
 end;
 

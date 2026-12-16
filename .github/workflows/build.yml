@@ -189,6 +189,16 @@ jobs:
           $o = ./bin/tFolderAudit-cli.exe --recent-growth ((Get-Location).Drive.Name + ':\') --hours 1 --json 2>&1 | Out-String
           if ($o -notmatch 'growth-ci\.bin') { Write-Host $o.Substring(0, [Math]::Min(3000, $o.Length)); throw '--recent-growth không thấy file vừa tạo' }
           if ($o -notmatch '"source" : "usn"') { Write-Host "::warning::--recent-growth không đọc được nhật ký USN" }
+          # Bẫy mã độc tống tiền + rà soát quyền (NTFS)
+          New-Item -ItemType Directory -Force out/canary/KeToan, out/rv/A, out/rv/B | Out-Null
+          ./bin/tFolderAudit-cli.exe --canary-place out\canary\KeToan | Out-Null
+          ./bin/tFolderAudit-cli.exe --canary-check | Out-Null; if ($LASTEXITCODE -ne 0) { throw '--canary-check báo nhầm' }
+          Add-Content 'out/canary/KeToan/zzz_KiemSoat_AnNinh_KHONG_XOA.txt' 'encrypted'
+          ./bin/tFolderAudit-cli.exe --canary-check | Out-Null; if ($LASTEXITCODE -ne 3) { throw "--canary-check phải trả mã 3, được $LASTEXITCODE" }
+          ./bin/tFolderAudit-cli.exe --canary-remove all | Out-Null
+          $global:LASTEXITCODE = 0
+          ./bin/tFolderAudit-cli.exe --access-review out\rv --csv out\rv.csv | Out-Null; if ($LASTEXITCODE -ne 0) { throw '--access-review lỗi' }
+          if (-not (Select-String -Path out\rv.csv -Pattern 'Users|Administrators|Authenticated' -Quiet)) { Write-Host (Get-Content out\rv.csv -Raw); Write-Host "::warning::--access-review không thấy tài khoản quen thuộc" }
           # Chuyển máy chủ: kiểm tra trước, robocopy, xác minh khớp; hồ sơ hệ thống file
           New-Item -ItemType Directory -Force out/migsrc/a/b | Out-Null
           Set-Content out/migsrc/a/b/f.txt 'du lieu'; Set-Content out/migsrc/g.txt 'x'
@@ -691,7 +701,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           # tên ảnh = tên trong "![…](tên)" của docs/huong-dan-su-dung.md / docs/user-guide.md
-          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'security', 'volume', 'disk', 'recycle', 'growth', 'quick', 'mkdir', 'copy', 'organize', 'cmp', 'migrate', 'permfix', 'usbfix', 'access', 'tempaccess', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
+          $shots = 'tree', 'units', 'types', 'findq', 'dup', 'perm', 'review', 'security', 'canary', 'volume', 'shares', 'disk', 'recycle', 'growth', 'quick', 'mkdir', 'copy', 'organize', 'cmp', 'migrate', 'permfix', 'usbfix', 'access', 'tempaccess', 'export', 'profiles', 'settings', 'mail', 'jobs', 'unitmail', 'pro'
           foreach ($lang in 'vi', 'en') {
             New-Item -ItemType Directory -Force "guide/$lang" | Out-Null
             foreach ($d in $shots) {
@@ -1078,6 +1088,21 @@ jobs:
           test $rc = 3 || { echo "--migrate-verify thiếu file phải trả mã 3, được $rc"; exit 1; }
           TFA_CONFIG=$T/mcfg ./bin/tfacli --handover $PWD --html $T/ho.html > /dev/null && grep -q 'Ghi chú bàn giao\|Handover notes' $T/ho.html || { echo '--handover sai'; exit 1; }
           TFA_CONFIG=$T/mcfg ./bin/tfacli --cost-set 300000 --copies 3 | grep -q '1 TB' || { echo '--cost-set sai'; exit 1; }
+          # Bẫy mã độc tống tiền: đặt file mồi → nguyên vẹn (mã 0) → sửa file mồi → báo động (mã 3) → đặt lại
+          C=$T/canary; mkdir -p $C/KeToan
+          TFA_CONFIG=$T/ccfg ./bin/tfacli --canary-place $C/KeToan | grep -q '2' || { echo '--canary-place sai'; exit 1; }
+          TFA_CONFIG=$T/ccfg ./bin/tfacli --canary-check > /dev/null || { echo '--canary-check báo nhầm'; exit 1; }
+          echo encrypted >> "$C/KeToan/zzz_KiemSoat_AnNinh_KHONG_XOA.txt"
+          set +e; TFA_CONFIG=$T/ccfg ./bin/tfacli --canary-check > /dev/null; rc=$?; set -e
+          test $rc = 3 || { echo "--canary-check phải trả mã 3, được $rc"; exit 1; }
+          TFA_CONFIG=$T/ccfg ./bin/tfacli --canary-list --json | python3 -c "import json,sys; d=json.load(sys.stdin); assert any(x['state']=='tripped' for x in d), d" || { echo '--canary-list sai'; exit 1; }
+          TFA_CONFIG=$T/ccfg ./bin/tfacli --canary-rearm > /dev/null && TFA_CONFIG=$T/ccfg ./bin/tfacli --canary-check > /dev/null || { echo '--canary-rearm sai'; exit 1; }
+          # Rà soát quyền định kỳ: lập đợt → CSV → nhập quyết định → biên bản
+          mkdir -p $C/Data/A $C/Data/B
+          TFA_CONFIG=$T/ccfg ./bin/tfacli --access-review $C/Data --csv $T/rv.csv > /dev/null || { echo '--access-review lỗi'; exit 1; }
+          python3 -c "import sys; p=sys.argv[1]; L=open(p,encoding='utf-8-sig').read().splitlines(); f=L[1].split(';'); f[8]='REVOKE'; L[1]=';'.join(f); open(p,'w',encoding='utf-8').write(chr(10).join(L)+chr(10))" $T/rv.csv
+          TFA_CONFIG=$T/ccfg ./bin/tfacli --access-review-import $T/rv.csv | grep -q ' 1 ' || { echo '--access-review-import sai'; cat $T/rv.csv; exit 1; }
+          TFA_CONFIG=$T/ccfg ./bin/tfacli --access-review-minutes --out $T/bb.html > /dev/null && grep -q 'A.5.18' $T/bb.html || { echo '--access-review-minutes sai'; exit 1; }
           # tự thêm tfolderaudit vào cấu hình trợ lý AI (HOME giả): sửa tệp có hai khối { } + mcpServers đặt nhầm trong preferences
           H=$T/mcphome; mkdir -p $H/.config/Claude $H/.cursor $H/.codex
           printf '{"preferences":{"z":1.25,"mcpServers":{"tfolderaudit":{}}}}\n{"mcpServers":{"x":{"command":"y"}}}\n' > $H/.config/Claude/claude_desktop_config.json

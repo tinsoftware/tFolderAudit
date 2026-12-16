@@ -29,14 +29,14 @@ const
     'ol{padding-left:22px}' + #10 +
     '</style></head><body><header><b><span>t</span><em>FolderAudit</em></b><div>Hướng dẫn sử dụng · tinsoftware.net</div></header><nav><a href="#start">Bắt đầu: quét một ổ đĩa / thư ' +
     'mục</a> <a href="#tree">Cây thư mục</a> <a href="#units">Nhóm dữ liệu</a> <a href="#class">Phân loại file</a> <a href="#findgrp">Tìm file</a> <a href="#perm">Phân quyền</a> <a href="' +
-    '#sec">Bảo mật</a> <a href="#vol">Ổ đĩa &amp; chia sẻ</a> <a href="#tools">Công cụ</a> <a href="#export">Xuất báo cáo</a> <a href="#profiles">Hồ sơ báo cáo</a> <a href="#settings"' +
-    '>Cài đặt</a> <a href="#pro">Kích hoạt Pro</a> <a href="#keys">Phím tắt</a> <a href="#data">Dữ liệu &amp; quyền riêng tư</a></nav><main><h1>Hướng dẫn sử dụng tFolderAudit</h1' +
-    '>' + #10 +
+    '#sec">Bảo mật</a> <a href="#vol">Ổ đĩa</a> <a href="#shares">Thư mục chia sẻ</a> <a href="#tools">Công cụ</a> <a href="#export">Xuất báo cáo</a> <a href="#profiles">Hồ sơ báo c' +
+    'áo</a> <a href="#settings">Cài đặt</a> <a href="#pro">Kích hoạt Pro</a> <a href="#keys">Phím tắt</a> <a href="#data">Dữ liệu &amp; quyền riêng tư</a></nav><main><h1>Hướng dẫn s' +
+    'ử dụng tFolderAudit</h1>' + #10 +
     '<p>Hướng dẫn từng thẻ của giao diện. Trong app: bấm <b>F1</b> để mở đúng mục của thẻ đang xem, hoặc <b>ⓘ › Hướng dẫn sử dụng</b>. Cửa sổ hướng dẫn:' +
     ' mục lục bên trái (nhấp để nhảy tới mục), ô tìm (Ctrl+F, Enter / F3 kết quả kế), chọn ngôn ngữ hướng dẫn, nút <b>Sao chép</b> ở mỗi khối lệnh, <b>Mở tron' +
     'g trình duyệt</b> để in. Dòng lệnh (Task Scheduler, Server Core, NAS) có tài liệu riêng: <b>ⓘ › Hướng dẫn dòng lệnh</b>.</p>' + #10 +
-    '<p>Các thẻ <b>kiểm tra</b> (Cây thư mục → Ổ đĩa &amp; chia sẻ) <b>chỉ đọc</b>: không đổi tên, không xoá, không sửa quyền / Active Directory, không đóng file, khôn' +
-    'g ngắt phiên. Chỉ thẻ <b>Công cụ</b> thay đổi dữ liệu – luôn có chạy thử, hỏi lại, nhật ký và hoàn tác khi làm được.</p>' + #10 +
+    '<p>Các thẻ <b>kiểm tra</b> (Cây thư mục → Thư mục chia sẻ) <b>chỉ đọc</b>: không đổi tên, không xoá, không sửa quyền / Active Directory, không đóng file, không ng' +
+    'ắt phiên. Chỉ thẻ <b>Công cụ</b> thay đổi dữ liệu – luôn có chạy thử, hỏi lại, nhật ký và hoàn tác khi làm được.</p>' + #10 +
     '<h2 id="start">Bắt đầu: quét một ổ đĩa / thư mục</h2>' + #10 +
     '<figure><img src="{IMG}tree.png" alt="Màn hình chính sau khi quét" onerror="this.parentNode.remove()"><figcaption>Màn hình chính sau khi quét</figcaption></figure>' + #10 +
     '<ol><li>Chọn nguồn ở ô <b>Ổ đĩa / thư mục</b>: gõ đường dẫn (<code class="s">D:\Data</code>, <code class="s">\\maychu\share</code>), bấm <b>Nguồn quét ▾</b> để chọn ' +
@@ -71,7 +71,7 @@ const
     ' nhóm lớn nhất (tối đa 180 ngày), tốc độ tăng / tháng, ngày ổ dự kiến đầy.</li><li>Nhóm dữ liệu lưu trong <b>hồ sơ báo cáo</b> đang chọn (ô <i>Hồ sơ</i> tr' +
     'ên thẻ).</li></ul>' + #10 +
     '<h2 id="class">Phân loại file</h2>' + #10 +
-    '<p>Ba thẻ con, đều có bản đồ dung lượng và xuất như đang hiển thị.</p>' + #10 +
+    '<p>Ba thẻ con: <b>Theo loại file</b>, <b>Theo tuổi file</b> (có bản đồ dung lượng, xuất như đang hiển thị) và <b>Theo chủ sở hữu</b>.</p>' + #10 +
     '<h3 id="types">Theo loại file</h3>' + #10 +
     '<figure><img src="{IMG}types.png" alt="Theo loại file" onerror="this.parentNode.remove()"><figcaption>Theo loại file</figcaption></figure>' + #10 +
     '<p>Dung lượng &amp; số file theo nhóm loại (tài liệu, ảnh, video, âm thanh, nén &amp; sao lưu, mã nguồn…) và theo từng đuôi file. Mở một nhóm để xem các đuôi bên ' +
@@ -79,9 +79,10 @@ const
     '<h3 id="ages">Theo tuổi file</h3>' + #10 +
     '<p>Dung lượng theo ngày sửa cuối (dưới 30 ngày, 1–6 tháng, 6–12 tháng, 1–2 năm, 2–5 năm, trên 5 năm) – để lên kế hoạch lưu trữ hoặc dọn dữ liệu cũ. Ngư' +
     'ỡng &quot;file cũ&quot; đặt trong hồ sơ báo cáo.</p>' + #10 +
-    '<h3 id="denied">Không đọc được</h3>' + #10 +
-    '<p>Thư mục / file không đọc được khi quét (bị chặn quyền, đường dẫn hỏng, đang khoá) kèm lý do. Nhiều dòng <i>Access denied</i> → chạy lại bằng <b>Chạy quy' +
-    'ền quản trị</b>.</p>' + #10 +
+    '<h3 id="owners">Theo chủ sở hữu</h3>' + #10 +
+    '<p>Ai đang chiếm bao nhiêu dung lượng: bấm <b>Đọc chủ sở hữu</b> – đọc chủ sở hữu (Owner) từng file của lần quét (chạy nền, chậm với thư mục lớn / ổ ' +
+    'mạng). Bảng: chủ sở hữu, dung lượng, %, số file, chi phí / năm (nếu bật Chi phí lưu trữ). Dòng <b>tài khoản không xác định (SID mồ côi)</b> tô cam – <b>Sửa t' +
+    'ài khoản không xác định…</b> mở Phân quyền › Sao lưu &amp; sửa quyền. Xuất CSV.</p>' + #10 +
     '<h2 id="findgrp">Tìm file</h2>' + #10 +
     '<h3 id="quick">Tìm nhanh</h3>' + #10 +
     '<figure><img src="{IMG}quick.png" alt="Tìm nhanh" onerror="this.parentNode.remove()"><figcaption>Tìm nhanh</figcaption></figure>' + #10 +
@@ -103,7 +104,7 @@ const
     '<ul><li>10 bộ có sẵn (Outlook .pst, video lớn, file cũ hơn 1 năm…); <b>Lưu</b> bộ điều kiện riêng để dùng lại.</li><li>Gõ thẳng cú pháp ngắn, VD <code class="s">ext=p' +
     'st,ost; size&gt;=1GB; age&gt;=365</code> (giống dòng lệnh <code class="s">--find</code>).</li><li>Chuột phải kết quả: mở, hiện trong Explorer, sao chép đường dẫn, xoá… Xuấ' +
     't PDF / HTML / CSV.</li></ul>' + #10 +
-    '<h3 id="ftype">Theo loại</h3>' + #10 +
+    '<h3 id="ftype">Theo định dạng</h3>' + #10 +
     '<p>Liệt kê file theo <b>nhóm</b>: Video, Ảnh, Nhạc &amp; âm thanh, Văn bản, Bảng tính, Trình chiếu, PDF, Sách điện tử, Nén, Đĩa ảo &amp; ISO, Bản sao lưu, Email, Cơ s' +
     'ở dữ liệu, Chương trình &amp; cài đặt, Script &amp; lối tắt, Mã nguồn, Font, Thiết kế &amp; CAD.</p>' + #10 +
     '<ul><li><b>Cơ bản (miễn phí)</b>: theo đuôi file, lấy ngay từ kết quả quét – không đọc file. Lọc cỡ tối thiểu, lọc theo tên / thư mục, sắp theo cột, xuất CSV' +
@@ -150,21 +151,21 @@ const
     'hư mục con → nhấp đúp để xem sâu thêm; chuột phải tiêu đề để thu gọn nhánh, đưa thư mục ra ngoài phạm vi; nhấp đúp ô họ tên / phòng ban để sửa rồi <' +
     'b>Lưu họ tên</b> (file CSV ánh xạ).</li><li><b>Sắp xếp &amp; ẩn</b>: đổi thứ tự tài khoản / thư mục (Alt+mũi tên), tạm ẩn, ẩn / hiện cột <i>Họ tên</i>, <i>Phò' +
     'ng ban</i>, <i>Ghi chú</i>.</li><li><b>Ngoài phạm vi (N)</b>: thư mục / tài khoản không đưa vào kiểm tra (VD tài khoản sao lưu) – báo cáo luôn ghi rõ phạm vi.</li><li>Chế' +
-    ' độ xem <b>Ngoại lệ &amp; rủi ro</b>: nhóm chung có quyền ghi, cấp quyền trực tiếp cho người dùng, Toàn quyền cho tài khoản thường, SID mồ côi, tài khoản bị v' +
-    'ô hiệu hoá, Deny, tắt kế thừa… kèm khuyến nghị.</li><li>Chế độ xem <b>Thay đổi</b>: so với lần kiểm tra trước (quyền mới cấp, bị thu hồi, tài khoản mới' +
-    ' / không còn).</li><li><b>Hồ sơ</b> phân quyền (ô <i>Hồ sơ</i>, nút ⋯) ghi nhớ độ sâu, nhánh riêng, họ tên, phạm vi, màu và cách hiển thị.</li><li><b>Xuất…</b>: ' +
-    'Excel (.xlsx) có màu, HTML, CSV – <i>như đang hiển thị</i> hoặc <i>đầy đủ</i>, chọn cột / tài khoản / thư mục, có xem trước. <b>Thông tin báo cáo…</b> để đặt' +
-    ' tiêu đề, số hiệu, kính gửi, mức độ mật; <b>Báo cáo sạch</b> (PRO) bỏ thương hiệu tFolderAudit.</li><li>Đã quét dung lượng cùng thư mục gốc thì tiêu đề th' +
-    'ư mục ghi thêm dung lượng cả nhánh.</li></ul>' + #10 +
+    ' độ xem <b>Ngoại lệ &amp; rủi ro</b>: nhóm chung có quyền ghi, cấp quyền trực tiếp cho người dùng, Toàn quyền cho tài khoản thường, không xác định, tài khoản ' +
+    'bị vô hiệu hoá, Deny, tắt kế thừa… kèm khuyến nghị.</li><li>Chế độ xem <b>Thay đổi</b>: so với lần kiểm tra trước (quyền mới cấp, bị thu hồi, tài khoản' +
+    ' mới / không còn).</li><li><b>Hồ sơ</b> phân quyền (ô <i>Hồ sơ</i>, nút ⋯) ghi nhớ độ sâu, nhánh riêng, họ tên, phạm vi, màu và cách hiển thị.</li><li><b>Xuất…' +
+    '</b>: Excel (.xlsx) có màu, HTML, CSV – <i>như đang hiển thị</i> hoặc <i>đầy đủ</i>, chọn cột / tài khoản / thư mục, có xem trước. <b>Thông tin báo cáo…</b> để ' +
+    'đặt tiêu đề, số hiệu, kính gửi, mức độ mật; <b>Báo cáo sạch</b> (PRO) bỏ thương hiệu tFolderAudit.</li><li>Đã quét dung lượng cùng thư mục gốc thì tiêu đ' +
+    'ề thư mục ghi thêm dung lượng cả nhánh.</li></ul>' + #10 +
     '<p>Thẻ <b>Phân quyền</b> có 4 thẻ con: <b>Ma trận quyền</b> (ở trên) · <b>Kiểm tra truy cập</b> · <b>Quyền tạm thời</b> · <b>Sao lưu &amp; sửa quyền</b>.</p>' + #10 +
     '<h3 id="access">Kiểm tra truy cập</h3>' + #10 +
     '<figure><img src="{IMG}access.png" alt="Kiểm tra truy cập" onerror="this.parentNode.remove()"><figcaption>Kiểm tra truy cập</figcaption></figure>' + #10 +
     '<p>&quot;Vì sao người này không vào được thư mục?&quot; – nhập hoặc <b>chọn tài khoản</b> (nút ▾: vừa dùng, đang có quyền ở thư mục, nhóm có sẵn, tài kho' +
     'ản của máy; gõ từ 2 chữ để tìm trong Active Directory) – người hoặc nhóm: <code class="s">CONGTY\lan.nguyen</code>, <code class="s">lan.nguyen</code>, tên nhóm – và <b>thư ' +
     'mục</b>, bấm <b>Vì sao bị từ chối?</b>. Chuột phải thư mục trong cây › <i>Kiểm tra truy cập…</i> cũng mở thẻ này.</p>' + #10 +
-    '<ul><li>tFolderAudit tính <b>quyền thực tế</b> như tab <i>Effective Access</i> của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone, Authenticated Users), q' +
-    'uyền <b>chia sẻ</b> (khi vào qua <code class="s">\\máy\chia sẻ</code> – hoặc chia sẻ cục bộ chứa thư mục) và quyền <b>NTFS</b>, lấy phần chung.</li><li>Kết luận: <i>T' +
-    'oàn quyền / Sửa / Chỉ đọc / Không vào được</i> + <b>chỗ đang chặn</b>: quyền chia sẻ thấp hơn NTFS · mục <b>Từ chối (Deny)</b> của nhóm nào (kế thừa từ th' +
+    '<ul><li>tFolderAudit tính <b>quyền hiệu lực</b> như tab <i>Effective Access</i> của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone, Authenticated Users), ' +
+    'quyền <b>chia sẻ</b> (khi vào qua <code class="s">\\máy\chia sẻ</code> – hoặc chia sẻ cục bộ chứa thư mục) và quyền <b>NTFS</b>, lấy phần chung.</li><li>Kết luận: <i>' +
+    'Toàn quyền / Sửa / Chỉ đọc / Không vào được</i> + <b>chỗ đang chặn</b>: quyền chia sẻ thấp hơn NTFS · mục <b>Từ chối (Deny)</b> của nhóm nào (kế thừa từ th' +
     'ư mục nào) · không có mục quyền nào · thư mục <b>chặn kế thừa</b>. Bảng dưới liệt kê từng mục quyền khớp với người đó (lớp, cho phép / từ chối, quy' +
     'ền, tài khoản / nhóm, kế thừa từ đâu) và danh sách nhóm của người đó.</li><li>Sửa nhanh: <b>Cấp quyền Đọc… / Cấp quyền Sửa…</b> (thêm đúng một mục quy' +
     'ền, ghi <code class="s">perm-fix-log.csv</code>) hoặc <b>Cấp tạm thời…</b> (PRO). Nên cấp cho <b>nhóm</b> phòng ban thay vì từng người.</li><li>Linux / NAS: tính theo uid + cá' +
@@ -177,6 +178,22 @@ const
     'ở Cài đặt › Lịch &amp; tác vụ); mở thẻ cũng tự thu hồi mục quá hạn. Email nhắc trước 1 ngày (nếu đã cài email).</li><li>Danh sách: thư mục, tài khoản, quy' +
     'ền, từ – hết hạn, còn lại, trạng thái, người cấp, lý do; <b>Thu hồi ngay…</b>, <b>Gia hạn 7 ngày</b>, <i>Hiện cả mục đã thu hồi</i>. Mọi lần cấp / thu hồ' +
     'i ghi nhật ký. PRO.</li></ul>' + #10 +
+    '<h3 id="denied">Bị từ chối khi quét</h3>' + #10 +
+    '<p>Thư mục / file bị từ chối truy cập (<i>Access denied</i>) hoặc lỗi khi quét (đường dẫn hỏng, đang khoá) kèm lý do. Nhiều dòng <i>Access denied</i> → quét lại b' +
+    'ằng <b>Chạy quyền quản trị</b>, hoặc dùng <b>Kiểm tra truy cập</b> để xem tài khoản đang bị chặn ở đâu.</p>' + #10 +
+    '<h3 id="review">Rà soát quyền định kỳ</h3>' + #10 +
+    '<figure><img src="{IMG}review.png" alt="Rà soát quyền định kỳ" onerror="this.parentNode.remove()"><figcaption>Rà soát quyền định kỳ</figcaption></figure>' + #10 +
+    '<p>Rà soát quyền truy cập định kỳ (<i>Access review</i> – ISO/IEC 27001 A.5.18): người phụ trách từng nhóm dữ liệu xác nhận ai được giữ quyền, ai phải thu hồi ' +
+    '– nên làm mỗi quý.</p>' + #10 +
+    '<ol><li><b>Lập đợt rà soát</b>: đọc quyền thư mục của từng <b>nhóm dữ liệu</b> (chưa có nhóm → chọn thư mục dữ liệu chung, mỗi thư mục con là một nhóm) ' +
+    '– mỗi tài khoản / nhóm một dòng: quyền cao nhất, cấp trực tiếp hay kế thừa, có Từ chối. Tài khoản <b>không xác định</b> hoặc <b>đã vô hiệu hoá</b> đượ' +
+    'c gợi ý sẵn THU HỒI.</li><li><b>Gửi người phụ trách…</b> (PRO): mỗi nhóm gửi cho người nhận của nhóm (Cài đặt › Email &amp; cảnh báo › Người nhận theo nh' +
+    'óm dữ liệu) kèm file CSV – người phụ trách điền cột <i>Quyết định</i> <b>GIỮ</b> hoặc <b>THU HỒI</b> rồi gửi lại.</li><li><b>Nhập file đã điền…</b> (chọn' +
+    ' nhiều file một lần) – hoặc chuột phải các dòng › GIỮ / THU HỒI ngay trong app.</li><li><b>Thu hồi các mục THU HỒI…</b> (PRO): tự <b>sao lưu quyền</b> thư mục tr' +
+    'ước, rồi gỡ quyền ghi trực tiếp của tài khoản đó. Quyền <b>kế thừa</b> không gỡ ở đây – ghi rõ để thu hồi ở thư mục cha (nơi cấp).</li><li><b>Biên b' +
+    'ản…</b>: biên bản HTML (in / lưu PDF) – từng nhóm, quyết định, người quyết định, thời điểm, kết quả thực hiện, chỗ ký.</li></ol>' + #10 +
+    '<p><b>Lịch rà soát…</b> (PRO): tự lập đợt mới và gửi người phụ trách mỗi 3 / 6 / 12 tháng. Dòng lệnh: <code class="s">--access-review</code>, <code class="s">--access-rev' +
+    'iew-import</code>, <code class="s">--access-review-apply</code>, <code class="s">--access-review-minutes</code>.</p>' + #10 +
     '<h3 id="permfix">Sao lưu &amp; sửa quyền</h3>' + #10 +
     '<figure><img src="{IMG}permfix.png" alt="Sao lưu &amp; sửa quyền" onerror="this.parentNode.remove()"><figcaption>Sao lưu &amp; sửa quyền</figcaption></figure>' + #10 +
     '<p>Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp &quot;Access denied&quot;.</p>' + #10 +
@@ -194,23 +211,42 @@ const
     'c ổ.</li><li>Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: <b>Cả thư mục con</b>, đặt lại quyền, lịch sao lưu quyền, MCP <code class="s">perm_fix</code>.<' +
     '/li></ul>' + #10 +
     '<h2 id="sec">Bảo mật</h2>' + #10 +
+    '<p>Hai thẻ con: <b>Dấu hiệu bất thường</b> (chỉ đọc) và <b>Bẫy mã độc tống tiền</b>.</p>' + #10 +
     '<figure><img src="{IMG}security.png" alt="Thẻ Bảo mật" onerror="this.parentNode.remove()"><figcaption>Thẻ Bảo mật</figcaption></figure>' + #10 +
-    '<p>Kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); <b>Kiểm tra sâu</b> đọc thêm (chạy nền, có việc cần quyền quản trị). Chọn một nhóm / dòn' +
-    'g để xem ý nghĩa &amp; khuyến nghị. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.</p>' + #10 +
+    '<p><b>Dấu hiệu bất thường</b> – kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); <b>Kiểm tra sâu</b> đọc thêm (chạy nền, có việc cần quyền ' +
+    'quản trị). Chọn một nhóm / dòng để xem ý nghĩa &amp; khuyến nghị. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.</p>' + #10 +
     '<ul><li>Dấu hiệu <b>mã độc tống tiền</b>: đuôi của họ mã độc đã biết, file &quot;hướng dẫn chuộc dữ liệu&quot;, nhiều tài liệu cùng bị thêm một đuôi l' +
     'ạ, nhiều file bị sửa trong cùng một giờ.</li><li><b>Mã hoá EFS</b> (cao nếu không có tác nhân khôi phục), <b>thư mục ngụy trang CLSID</b>, <b>luồng dữ liệu phụ (AD' +
     'S)</b>, <b>chủ sở hữu</b> là tài khoản đã xoá, file / thư mục <b>ẩn</b>, đường dẫn quá dài, tên lỗi, liên kết, file nén / thưa / trên mây.</li><li><b>Kiểm toán t' +
     'ruy cập (Auditing – SACL)</b> (kiểm tra sâu, cần quyền quản trị): mục kiểm toán của thư mục, đối chiếu chính sách <i>Audit File System</i> của máy.</li><li>Xuất HT' +
     'ML / CSV.</li></ul>' + #10 +
-    '<h2 id="vol">Ổ đĩa &amp; chia sẻ</h2>' + #10 +
-    '<figure><img src="{IMG}volume.png" alt="Thẻ Ổ đĩa &amp; chia sẻ" onerror="this.parentNode.remove()"><figcaption>Thẻ Ổ đĩa &amp; chia sẻ</figcaption></figure>' + #10 +
-    '<p>Thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục <code class="s">\\máy\chia sẻ</code> thì hỏi máy chủ đó – cần quyền quản trị). Bấm <b>Kiểm tra</b>.</' +
-    'p>' + #10 +
+    '<h3 id="canary">Bẫy mã độc tống tiền</h3>' + #10 +
+    '<figure><img src="{IMG}canary.png" alt="Bẫy mã độc tống tiền" onerror="this.parentNode.remove()"><figcaption>Bẫy mã độc tống tiền</figcaption></figure>' + #10 +
+    '<p>Phát hiện mã độc tống tiền (<i>ransomware</i>) <b>ngay khi nó bắt đầu mã hoá</b>, trước khi lan hết dữ liệu: đặt <b>file mồi</b> (<i>canary / honeyfile</i>) vào c' +
+    'ác thư mục chia sẻ quan trọng – 2 file mỗi thư mục, tên đứng <b>đầu</b> và <b>cuối</b> danh sách (mã độc thường mã hoá theo thứ tự tên). Người dùng thật k' +
+    'hông cần mở; file mồi bị <b>sửa, xoá hoặc đổi tên</b> (thêm đuôi lạ) là báo động.</p>' + #10 +
+    '<ul><li><b>Đặt file mồi</b> / <b>Gỡ</b> / <b>Đặt lại</b> (sau khi xử lý xong sự cố) / <b>Kiểm tra ngay</b>. Khi app đang mở: kiểm tra mỗi 15 giây, báo động thì hiện' +
+    ' cửa sổ cảnh báo + nhật ký (kể cả khi đang ở thẻ khác) – miễn phí.</li><li><b>Gửi email khẩn</b> (PRO): tới người nhận chung + người nhận <i>cảnh báo khẩn' +
+    '</i> (Cài đặt › Email &amp; cảnh báo).</li><li><b>Tự ngắt phiên SMB của người nghi ngờ</b> (PRO, Windows, cần quyền quản trị máy chủ): người đang mở file mồi / ' +
+    'nhiều file để ghi nhất trên máy chủ bị ngắt mọi kết nối chia sẻ – chặn mã hoá lan tiếp. Nút <b>Ngắt phiên người nghi ngờ</b> làm tay.</li><li><b>Theo dõi liê' +
+    'n tục (khi app đóng)…</b> (PRO): lịch chạy nền mỗi giờ, mỗi lần canh 59 phút (kiểm tra mỗi 30 giây).</li><li>Việc cần làm khi báo động: ngắt mạng máy nghi nhi' +
+    'ễm, tạm dừng chia sẻ, kiểm tra <b>Shadow Copy</b> / bản sao lưu (Ổ đĩa › Tổng quan).</li><li>Dòng lệnh: <code class="s">--canary-place</code>, <code class="s">--canary-check</c' +
+    'ode> (mã thoát 3 = bị tác động), <code class="s">--canary-watch &lt;phút&gt;</code>, <code class="s">--canary-list</code>, <code class="s">--canary-rearm</code>, <code class="s">--canary-remo' +
+    've</code>. Trợ lý AI: công cụ <code class="s">ransomware_canaries</code>.</li></ul>' + #10 +
+    '<h2 id="vol">Ổ đĩa</h2>' + #10 +
+    '<p>Bốn thẻ con: <b>Tổng quan ổ đĩa</b> · <b>Tăng trưởng gần đây</b> · <b>Sức khoẻ ổ đĩa</b> · <b>Thùng rác</b>.</p>' + #10 +
+    '<figure><img src="{IMG}volume.png" alt="Thẻ Ổ đĩa" onerror="this.parentNode.remove()"><figcaption>Thẻ Ổ đĩa</figcaption></figure>' + #10 +
+    '<p><b>Tổng quan ổ đĩa</b> (Windows): thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục <code class="s">\\máy\chia sẻ</code> thì hỏi máy chủ đó – cần quyền q' +
+    'uản trị). Bấm <b>Kiểm tra</b>.</p>' + #10 +
     '<ul><li><b>BitLocker</b>: trạng thái, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá, không có mật khẩu khôi phục.</li><li><b>Shadow Copy / VSS</b>: số b' +
-    'ản, cũ nhất / mới nhất. <b>Hạn mức</b> NTFS và FSRM.</li><li>Trên: <b>Cần chú ý</b> (mức, mục, phát hiện, khuyến nghị). Dưới là các thẻ: <b>Ổ đĩa</b> · <b>Chi' +
-    'a sẻ &amp; quyền hiệu lực</b> · <b>File đang mở</b> · <b>Phiên SMB</b> · <b>Ứng dụng giữ file</b> – kéo thanh chia để đổi chiều cao.</li><li><b>Chia sẻ &amp; quyền ' +
-    'hiệu lực</b>: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.</li><li><b>File đang mở</b> (chỉ liệt kê): file đang mở' +
-    ' qua mạng, ai mở, chế độ; <b>Phiên SMB</b>; <b>Ứng dụng giữ file</b> trên chính máy này.</li></ul>' + #10 +
+    'ản, cũ nhất / mới nhất. <b>Hạn mức</b> NTFS và FSRM.</li><li>Trên: <b>Cần chú ý</b> (mức, mục, phát hiện, khuyến nghị – gồm cả chia sẻ); dưới: bảng ổ đĩa' +
+    '.</li></ul>' + #10 +
+    '<h2 id="shares">Thư mục chia sẻ</h2>' + #10 +
+    '<figure><img src="{IMG}shares.png" alt="Thư mục chia sẻ" onerror="this.parentNode.remove()"><figcaption>Thư mục chia sẻ</figcaption></figure>' + #10 +
+    '<p>Như <i>Computer Management › Shared Folders</i> của Windows, dùng chung lần <b>Kiểm tra</b> với Ổ đĩa › Tổng quan:</p>' + #10 +
+    '<ul><li><b>Chia sẻ &amp; quyền hiệu lực</b>: các chia sẻ SMB; quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.</li><li><b>Phiên SMB</b>: máy' +
+    ', người dùng, số file mở, thời gian kết nối / không hoạt động.</li><li><b>File đang mở</b> (chỉ liệt kê): file đang mở qua mạng theo thư mục, ai mở, chế độ, ' +
+    'khoá.</li><li><b>Tiến trình khoá file</b>: ứng dụng / dịch vụ đang giữ file trên chính máy này.</li></ul>' + #10 +
     '<h3 id="growth">Tăng trưởng gần đây</h3>' + #10 +
     '<figure><img src="{IMG}growth.png" alt="Tăng trưởng gần đây" onerror="this.parentNode.remove()"><figcaption>Tăng trưởng gần đây</figcaption></figure>' + #10 +
     '<p>&quot;Ai vừa làm đầy ổ?&quot; – chọn ổ / thư mục / <code class="s">\\máy\chia sẻ</code> và khoảng thời gian (<b>1 giờ / 24 giờ / 7 ngày qua</b>) → <b>Xem</b>: file <' +
@@ -218,10 +254,10 @@ const
     '<ul><li>Windows + ổ NTFS + Quyền quản trị: đọc <b>nhật ký thay đổi USN</b> – vài giây. Chia sẻ mạng, không quyền quản trị, Linux / NAS: duyệt thư mục theo ngày s' +
     'ửa (chậm hơn). Nhật ký USN chỉ giữ thay đổi gần đây (theo dung lượng nhật ký).</li><li>Chuột phải thư mục trong cây › <i>Tăng trưởng gần đây…</i>. Bấm đ' +
     'úp file = hiện trong Explorer.</li><li>PRO: <b>Cảnh báo theo lịch…</b> (mỗi ngày, email khi một người thêm quá N GB), <b>Xuất HTML…</b>. Xem thì miễn phí.</li></ul>' + #10 +
-    '<h3 id="disk">Sức khoẻ ổ cứng</h3>' + #10 +
-    '<figure><img src="{IMG}disk.png" alt="Sức khoẻ ổ cứng" onerror="this.parentNode.remove()"><figcaption>Sức khoẻ ổ cứng</figcaption></figure>' + #10 +
-    '<p>Thẻ con <b>Sức khoẻ ổ cứng</b> đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – <b>chỉ đọc</b>, không chạy self-tes' +
-    't, không ghi gì lên ổ. Windows cần <b>Quyền quản trị</b>; Linux / NAS cần <code class="s">smartctl</code> (gói smartmontools) và quyền root.</p>' + #10 +
+    '<h3 id="disk">Sức khoẻ ổ đĩa</h3>' + #10 +
+    '<figure><img src="{IMG}disk.png" alt="Sức khoẻ ổ đĩa" onerror="this.parentNode.remove()"><figcaption>Sức khoẻ ổ đĩa</figcaption></figure>' + #10 +
+    '<p>Thẻ con <b>Sức khoẻ ổ đĩa</b> đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – <b>chỉ đọc</b>, không chạy self-test' +
+    ', không ghi gì lên ổ. Windows cần <b>Quyền quản trị</b>; Linux / NAS cần <code class="s">smartctl</code> (gói smartmontools) và quyền root.</p>' + #10 +
     '<ul><li>Bảng trên: <b>Sức khoẻ</b> (Tốt · Cần chú ý · Nguy hiểm), ổ logic (C: D:), model, loại, dung lượng, <b>tuổi thọ còn lại</b>, nhiệt độ, thời gian đã ch' +
     'ạy, <b>dữ liệu đã ghi / mức ghi bảo hành (TBW)</b>, <b>kết luận bằng lời</b> (VD &quot;Ổ chưa có lỗi nhưng đã dùng nhiều – nên lên kế hoạch thay trong 6–12 t' +
     'háng tới&quot;).</li><li>Bên dưới: các phát hiện của ổ đang chọn (sector thay thế / chờ thay, lỗi không sửa được, NVMe báo nghiêm trọng, quá nóng, mất điện đ' +
@@ -303,9 +339,9 @@ const
     '<ul><li><b>Xem trước</b> bên phải, đổi hồ sơ / tuỳ chọn là cập nhật ngay; <i>Mở trên trình duyệt</i> = bản HTML.</li><li><b>Tách theo nhóm dữ liệu</b>: mỗi nhóm (' +
     'hoặc mỗi khối) một báo cáo riêng + báo cáo tổng hợp, hoặc một file nhiều phần.</li><li>Ô <b>Kèm phân quyền</b>, <b>Kèm dung lượng theo chủ sở hữu</b>, <b>Kèm d' +
     'anh mục SHA-256</b> (PRO) – các phần chậm, chỉ đọc khi xuất.</li><li>Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, <b>Lịch qu' +
-    'ét &amp; gửi báo cáo qua email…</b> (PRO – mở Cài đặt › Lịch &amp; tác vụ, lịch mới điền sẵn thư mục đang xem).</li><li><b>Hồ sơ hệ thống file (bàn giao)…<' +
-    '/b> (mũi tên ▸): một trang HTML in được cho người tiếp nhận – ổ đĩa (dung lượng, BitLocker, Shadow Copy, hạn mức), chia sẻ &amp; quyền chia sẻ, hạn mức FSRM, c' +
-    'ác thư mục chính (dung lượng, chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa, cột <i>Người phụ trách</i> để điền), lịch &amp; tác vụ của tFolderAudit, quy' +
+    'ét &amp; gửi báo cáo qua email…</b> (PRO – mở Cài đặt › Lịch &amp; tác vụ, lịch mới điền sẵn thư mục đang xem).</li><li><b>Tài liệu bàn giao máy chủ file…</' +
+    'b> (mũi tên ▸): một trang HTML in được cho người tiếp nhận – ổ đĩa (dung lượng, BitLocker, Shadow Copy, hạn mức), chia sẻ &amp; quyền chia sẻ, hạn mức FSRM, cá' +
+    'c thư mục chính (dung lượng, chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa, cột <i>Người phụ trách</i> để điền), lịch &amp; tác vụ của tFolderAudit, quy' +
     'ền tạm thời đang hiệu lực, chi phí ước tính và phần ghi chú bàn giao.</li></ul>' + #10 +
     '<h2 id="profiles">Hồ sơ báo cáo</h2>' + #10 +
     '<figure><img src="{IMG}profiles.png" alt="Hồ sơ báo cáo" onerror="this.parentNode.remove()"><figcaption>Hồ sơ báo cáo</figcaption></figure>' + #10 +
@@ -333,8 +369,8 @@ const
     'e> tự thay file ở nền; bản <code class="s">.deb</code> hỏi mật khẩu quản trị rồi cài bằng apt.</li></ul>' + #10 +
     '<h3 id="cost">Chi phí lưu trữ</h3>' + #10 +
     '<p>Nhập <b>đơn giá mỗi TB mỗi tháng</b> (₫, USD…) và <b>số bản lưu</b> (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra <b>tiền mỗi năm (ước tí' +
-    'nh)</b>: ở thanh tổng, cột <i>Chi phí/năm</i> của Nhóm dữ liệu, Trùng lặp (<i>tốn ≈ …</i>), Tăng trưởng gần đây và Hồ sơ hệ thống file – dùng để báo cáo' +
-    ' lãnh đạo. Để trống = không hiện tiền. Dòng lệnh: <code>--cost-set &lt;đơn giá&gt; [--copies N] [--currency ₫]</code>.</p>' + #10 +
+    'nh)</b>: ở thanh tổng, cột <i>Chi phí/năm</i> của Nhóm dữ liệu, Trùng lặp (<i>tốn ≈ …</i>), Tăng trưởng gần đây và Tài liệu bàn giao máy chủ file – dùng đ' +
+    'ể báo cáo lãnh đạo. Để trống = không hiện tiền. Dòng lệnh: <code>--cost-set &lt;đơn giá&gt; [--copies N] [--currency ₫]</code>.</p>' + #10 +
     '<h3 id="mail">Email &amp; cảnh báo</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; cảnh báo" onerror="this.parentNode.remove()"><figcaption>Email &amp; cảnh báo</figcaption></figure>' + #10 +
     '<ul><li>Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc <b>Microsoft 365 – gửi qua Microsoft Graph</b> (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở ' +
@@ -356,10 +392,11 @@ const
     'sk Scheduler (thư mục <i>tFolderAudit</i>) – không cần mở app; máy tắt đúng giờ thì <b>chạy bù</b> khi bật lại; không chạy chồng (các lịch chờ nhau). Linux / NAS: d' +
     'òng crontab hiện khi lưu, hoặc dùng bản máy chủ (<code class="s">--serve</code>).</li><li>Dòng lệnh: <code class="s">--list-jobs</code>, <code class="s">--job &lt;mã | tên&gt;</code> ' +
     '(Task Scheduler / cron gọi đúng lệnh này).</li></ul>' + #10 +
-    '<h3 id="unitmail">Người nhận báo cáo</h3>' + #10 +
-    '<figure><img src="{IMG}unitmail.png" alt="Người nhận báo cáo" onerror="this.parentNode.remove()"><figcaption>Người nhận báo cáo</figcaption></figure>' + #10 +
-    '<p>Mỗi <b>nhóm dữ liệu</b> (phòng ban…) một danh sách người nhận. Lịch quét bật <i>Gửi riêng báo cáo từng nhóm dữ liệu</i> thì mỗi trưởng phòng chỉ nhận b' +
-    'áo cáo của phòng mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. <b>Gửi thư thử tới dòng đang chọn</b> để kiểm tra địa chỉ.</p>' + #10 +
+    '<h3 id="unitmail">Người nhận theo nhóm dữ liệu</h3>' + #10 +
+    '<figure><img src="{IMG}unitmail.png" alt="Người nhận theo nhóm dữ liệu" onerror="this.parentNode.remove()"><figcaption>Người nhận theo nhóm dữ liệu</figcaption></figure>' + #10 +
+    '<p>Thẻ thứ hai trong <b>Email &amp; cảnh báo</b>. Mỗi <b>nhóm dữ liệu</b> (phòng ban…) một danh sách người nhận. Lịch quét bật <i>Gửi riêng báo cáo từng nhóm dữ' +
+    ' liệu</i> thì mỗi trưởng phòng chỉ nhận báo cáo của phòng mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. <b>Gửi thư thử tới dòn' +
+    'g đang chọn</b> để kiểm tra địa chỉ.</p>' + #10 +
     '<h2 id="pro">Kích hoạt Pro</h2>' + #10 +
     '<figure><img src="{IMG}pro.png" alt="Kích hoạt Pro" onerror="this.parentNode.remove()"><figcaption>Kích hoạt Pro</figcaption></figure>' + #10 +
     '<p>Tính năng <b>PRO</b> dùng thử 30 ngày; hết hạn thì cần mã – phần miễn phí vẫn dùng bình thường. Mở <b>ⓘ › Kích hoạt Pro</b>.</p>' + #10 +
@@ -384,8 +421,8 @@ const
     'P	Hướng dẫn từng thẻ của giao diện. Trong app: bấm **F1** để mở đúng mục của thẻ đang xem, hoặc **ⓘ › Hướng dẫn sử dụng**. Cửa sổ hướng dẫn: mục ' +
     'lục bên trái (nhấp để nhảy tới mục), ô tìm (Ctrl+F, Enter / F3 kết quả kế), chọn ngôn ngữ hướng dẫn, nút **Sao chép** ở mỗi khối lệnh, **Mở trong trình du' +
     'yệt** để in. Dòng lệnh (Task Scheduler, Server Core, NAS) có tài liệu riêng: **ⓘ › Hướng dẫn dòng lệnh**.' + #10 +
-    'P	Các thẻ **kiểm tra** (Cây thư mục → Ổ đĩa & chia sẻ) **chỉ đọc**: không đổi tên, không xoá, không sửa quyền / Active Directory, không đóng file, không ngắt ph' +
-    'iên. Chỉ thẻ **Công cụ** thay đổi dữ liệu – luôn có chạy thử, hỏi lại, nhật ký và hoàn tác khi làm được.' + #10 +
+    'P	Các thẻ **kiểm tra** (Cây thư mục → Thư mục chia sẻ) **chỉ đọc**: không đổi tên, không xoá, không sửa quyền / Active Directory, không đóng file, không ngắt phi' +
+    'ên. Chỉ thẻ **Công cụ** thay đổi dữ liệu – luôn có chạy thử, hỏi lại, nhật ký và hoàn tác khi làm được.' + #10 +
     'H2	start	Bắt đầu: quét một ổ đĩa / thư mục' + #10 +
     'IMG	tree	Màn hình chính sau khi quét' + #10 +
     'OL	1.	Chọn nguồn ở ô **Ổ đĩa / thư mục**: gõ đường dẫn (`D:\Data`, `\\maychu\share`), bấm **Nguồn quét ▾** để chọn ổ đĩa / chia sẻ, hoặc **Chọn thư mục…' +
@@ -426,7 +463,7 @@ const
     'LI	Cuối thẻ: **Xu hướng dung lượng** – biểu đồ tổng và các nhóm lớn nhất (tối đa 180 ngày), tốc độ tăng / tháng, ngày ổ dự kiến đầy.' + #10 +
     'LI	Nhóm dữ liệu lưu trong **hồ sơ báo cáo** đang chọn (ô *Hồ sơ* trên thẻ).' + #10 +
     'H2	class	Phân loại file' + #10 +
-    'P	Ba thẻ con, đều có bản đồ dung lượng và xuất như đang hiển thị.' + #10 +
+    'P	Ba thẻ con: **Theo loại file**, **Theo tuổi file** (có bản đồ dung lượng, xuất như đang hiển thị) và **Theo chủ sở hữu**.' + #10 +
     'H3	types	Theo loại file' + #10 +
     'IMG	types	Theo loại file' + #10 +
     'P	Dung lượng & số file theo nhóm loại (tài liệu, ảnh, video, âm thanh, nén & sao lưu, mã nguồn…) và theo từng đuôi file. Mở một nhóm để xem các đuôi bên trong; ch' +
@@ -434,9 +471,10 @@ const
     'H3	ages	Theo tuổi file' + #10 +
     'P	Dung lượng theo ngày sửa cuối (dưới 30 ngày, 1–6 tháng, 6–12 tháng, 1–2 năm, 2–5 năm, trên 5 năm) – để lên kế hoạch lưu trữ hoặc dọn dữ liệu cũ. Ngư' +
     'ỡng "file cũ" đặt trong hồ sơ báo cáo.' + #10 +
-    'H3	denied	Không đọc được' + #10 +
-    'P	Thư mục / file không đọc được khi quét (bị chặn quyền, đường dẫn hỏng, đang khoá) kèm lý do. Nhiều dòng *Access denied* → chạy lại bằng **Chạy quyền qu' +
-    'ản trị**.' + #10 +
+    'H3	owners	Theo chủ sở hữu' + #10 +
+    'P	Ai đang chiếm bao nhiêu dung lượng: bấm **Đọc chủ sở hữu** – đọc chủ sở hữu (Owner) từng file của lần quét (chạy nền, chậm với thư mục lớn / ổ mạ' +
+    'ng). Bảng: chủ sở hữu, dung lượng, %, số file, chi phí / năm (nếu bật Chi phí lưu trữ). Dòng **tài khoản không xác định (SID mồ côi)** tô cam – **Sửa tài kho' +
+    'ản không xác định…** mở Phân quyền › Sao lưu & sửa quyền. Xuất CSV.' + #10 +
     'H2	findgrp	Tìm file' + #10 +
     'H3	quick	Tìm nhanh' + #10 +
     'IMG	quick	Tìm nhanh' + #10 +
@@ -458,7 +496,7 @@ const
     'LI	10 bộ có sẵn (Outlook .pst, video lớn, file cũ hơn 1 năm…); **Lưu** bộ điều kiện riêng để dùng lại.' + #10 +
     'LI	Gõ thẳng cú pháp ngắn, VD `ext=pst,ost; size>=1GB; age>=365` (giống dòng lệnh `--find`).' + #10 +
     'LI	Chuột phải kết quả: mở, hiện trong Explorer, sao chép đường dẫn, xoá… Xuất PDF / HTML / CSV.' + #10 +
-    'H3	ftype	Theo loại' + #10 +
+    'H3	ftype	Theo định dạng' + #10 +
     'P	Liệt kê file theo **nhóm**: Video, Ảnh, Nhạc & âm thanh, Văn bản, Bảng tính, Trình chiếu, PDF, Sách điện tử, Nén, Đĩa ảo & ISO, Bản sao lưu, Email, Cơ sở dữ li' +
     'ệu, Chương trình & cài đặt, Script & lối tắt, Mã nguồn, Font, Thiết kế & CAD.' + #10 +
     'LI	**Cơ bản (miễn phí)**: theo đuôi file, lấy ngay từ kết quả quét – không đọc file. Lọc cỡ tối thiểu, lọc theo tên / thư mục, sắp theo cột, xuất CSV.' + #10 +
@@ -506,8 +544,8 @@ const
     'ạm vi; nhấp đúp ô họ tên / phòng ban để sửa rồi **Lưu họ tên** (file CSV ánh xạ).' + #10 +
     'LI	**Sắp xếp & ẩn**: đổi thứ tự tài khoản / thư mục (Alt+mũi tên), tạm ẩn, ẩn / hiện cột *Họ tên*, *Phòng ban*, *Ghi chú*.' + #10 +
     'LI	**Ngoài phạm vi (N)**: thư mục / tài khoản không đưa vào kiểm tra (VD tài khoản sao lưu) – báo cáo luôn ghi rõ phạm vi.' + #10 +
-    'LI	Chế độ xem **Ngoại lệ & rủi ro**: nhóm chung có quyền ghi, cấp quyền trực tiếp cho người dùng, Toàn quyền cho tài khoản thường, SID mồ côi, tài khoản bị ' +
-    'vô hiệu hoá, Deny, tắt kế thừa… kèm khuyến nghị.' + #10 +
+    'LI	Chế độ xem **Ngoại lệ & rủi ro**: nhóm chung có quyền ghi, cấp quyền trực tiếp cho người dùng, Toàn quyền cho tài khoản thường, không xác định, tài khoản' +
+    ' bị vô hiệu hoá, Deny, tắt kế thừa… kèm khuyến nghị.' + #10 +
     'LI	Chế độ xem **Thay đổi**: so với lần kiểm tra trước (quyền mới cấp, bị thu hồi, tài khoản mới / không còn).' + #10 +
     'LI	**Hồ sơ** phân quyền (ô *Hồ sơ*, nút ⋯) ghi nhớ độ sâu, nhánh riêng, họ tên, phạm vi, màu và cách hiển thị.' + #10 +
     'LI	**Xuất…**: Excel (.xlsx) có màu, HTML, CSV – *như đang hiển thị* hoặc *đầy đủ*, chọn cột / tài khoản / thư mục, có xem trước. **Thông tin báo cáo…** để ' +
@@ -519,8 +557,8 @@ const
     'P	"Vì sao người này không vào được thư mục?" – nhập hoặc **chọn tài khoản** (nút ▾: vừa dùng, đang có quyền ở thư mục, nhóm có sẵn, tài khoản của máy;' +
     ' gõ từ 2 chữ để tìm trong Active Directory) – người hoặc nhóm: `CONGTY\lan.nguyen`, `lan.nguyen`, tên nhóm – và **thư mục**, bấm **Vì sao bị từ chối?**. Chuột phả' +
     'i thư mục trong cây › *Kiểm tra truy cập…* cũng mở thẻ này.' + #10 +
-    'LI	tFolderAudit tính **quyền thực tế** như tab *Effective Access* của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone, Authenticated Users), quyền **chia' +
-    ' sẻ** (khi vào qua `\\máy\chia sẻ` – hoặc chia sẻ cục bộ chứa thư mục) và quyền **NTFS**, lấy phần chung.' + #10 +
+    'LI	tFolderAudit tính **quyền hiệu lực** như tab *Effective Access* của Windows: mọi nhóm của người đó (kể cả nhóm AD lồng nhau, Everyone, Authenticated Users), quyền **chi' +
+    'a sẻ** (khi vào qua `\\máy\chia sẻ` – hoặc chia sẻ cục bộ chứa thư mục) và quyền **NTFS**, lấy phần chung.' + #10 +
     'LI	Kết luận: *Toàn quyền / Sửa / Chỉ đọc / Không vào được* + **chỗ đang chặn**: quyền chia sẻ thấp hơn NTFS · mục **Từ chối (Deny)** của nhóm nào (kế thừ' +
     'a từ thư mục nào) · không có mục quyền nào · thư mục **chặn kế thừa**. Bảng dưới liệt kê từng mục quyền khớp với người đó (lớp, cho phép / từ chối' +
     ', quyền, tài khoản / nhóm, kế thừa từ đâu) và danh sách nhóm của người đó.' + #10 +
@@ -535,6 +573,24 @@ const
     'ặt › Lịch & tác vụ); mở thẻ cũng tự thu hồi mục quá hạn. Email nhắc trước 1 ngày (nếu đã cài email).' + #10 +
     'LI	Danh sách: thư mục, tài khoản, quyền, từ – hết hạn, còn lại, trạng thái, người cấp, lý do; **Thu hồi ngay…**, **Gia hạn 7 ngày**, *Hiện cả mục đã thu h' +
     'ồi*. Mọi lần cấp / thu hồi ghi nhật ký. PRO.' + #10 +
+    'H3	denied	Bị từ chối khi quét' + #10 +
+    'P	Thư mục / file bị từ chối truy cập (*Access denied*) hoặc lỗi khi quét (đường dẫn hỏng, đang khoá) kèm lý do. Nhiều dòng *Access denied* → quét lại bằng **Chạ' +
+    'y quyền quản trị**, hoặc dùng **Kiểm tra truy cập** để xem tài khoản đang bị chặn ở đâu.' + #10 +
+    'H3	review	Rà soát quyền định kỳ' + #10 +
+    'IMG	review	Rà soát quyền định kỳ' + #10 +
+    'P	Rà soát quyền truy cập định kỳ (*Access review* – ISO/IEC 27001 A.5.18): người phụ trách từng nhóm dữ liệu xác nhận ai được giữ quyền, ai phải thu hồi – n' +
+    'ên làm mỗi quý.' + #10 +
+    'OL	1.	**Lập đợt rà soát**: đọc quyền thư mục của từng **nhóm dữ liệu** (chưa có nhóm → chọn thư mục dữ liệu chung, mỗi thư mục con là một nhóm) – mỗi' +
+    ' tài khoản / nhóm một dòng: quyền cao nhất, cấp trực tiếp hay kế thừa, có Từ chối. Tài khoản **không xác định** hoặc **đã vô hiệu hoá** được gợi ý sẵ' +
+    'n THU HỒI.' + #10 +
+    'OL	2.	**Gửi người phụ trách…** (PRO): mỗi nhóm gửi cho người nhận của nhóm (Cài đặt › Email & cảnh báo › Người nhận theo nhóm dữ liệu) kèm file CSV – ng' +
+    'ười phụ trách điền cột *Quyết định* **GIỮ** hoặc **THU HỒI** rồi gửi lại.' + #10 +
+    'OL	3.	**Nhập file đã điền…** (chọn nhiều file một lần) – hoặc chuột phải các dòng › GIỮ / THU HỒI ngay trong app.' + #10 +
+    'OL	4.	**Thu hồi các mục THU HỒI…** (PRO): tự **sao lưu quyền** thư mục trước, rồi gỡ quyền ghi trực tiếp của tài khoản đó. Quyền **kế thừa** không gỡ ở ' +
+    'đây – ghi rõ để thu hồi ở thư mục cha (nơi cấp).' + #10 +
+    'OL	5.	**Biên bản…**: biên bản HTML (in / lưu PDF) – từng nhóm, quyết định, người quyết định, thời điểm, kết quả thực hiện, chỗ ký.' + #10 +
+    'P	**Lịch rà soát…** (PRO): tự lập đợt mới và gửi người phụ trách mỗi 3 / 6 / 12 tháng. Dòng lệnh: `--access-review`, `--access-review-import`, `--access-review-apply`, `-' +
+    '-access-review-minutes`.' + #10 +
     'H3	permfix	Sao lưu & sửa quyền' + #10 +
     'IMG	permfix	Sao lưu & sửa quyền' + #10 +
     'P	Ba thẻ con – dùng khi quyền thư mục bị sửa nhầm, trước khi chuyển dữ liệu sang máy chủ mới, hoặc khi gặp "Access denied".' + #10 +
@@ -551,24 +607,45 @@ const
     'indows, Program Files, ProgramData) và gốc ổ.' + #10 +
     'LI	Miễn phí: sao lưu, khôi phục, sửa riêng một thư mục. PRO: **Cả thư mục con**, đặt lại quyền, lịch sao lưu quyền, MCP `perm_fix`.' + #10 +
     'H2	sec	Bảo mật' + #10 +
+    'P	Hai thẻ con: **Dấu hiệu bất thường** (chỉ đọc) và **Bẫy mã độc tống tiền**.' + #10 +
     'IMG	security	Thẻ Bảo mật' + #10 +
-    'P	Kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); **Kiểm tra sâu** đọc thêm (chạy nền, có việc cần quyền quản trị). Chọn một nhóm / dòng đ' +
-    'ể xem ý nghĩa & khuyến nghị. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.' + #10 +
+    'P	**Dấu hiệu bất thường** – kiểm tra nhanh tự chạy từ kết quả quét (không đọc thêm đĩa); **Kiểm tra sâu** đọc thêm (chạy nền, có việc cần quyền quản ' +
+    'trị). Chọn một nhóm / dòng để xem ý nghĩa & khuyến nghị. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.' + #10 +
     'LI	Dấu hiệu **mã độc tống tiền**: đuôi của họ mã độc đã biết, file "hướng dẫn chuộc dữ liệu", nhiều tài liệu cùng bị thêm một đuôi lạ, nhiều file ' +
     'bị sửa trong cùng một giờ.' + #10 +
     'LI	**Mã hoá EFS** (cao nếu không có tác nhân khôi phục), **thư mục ngụy trang CLSID**, **luồng dữ liệu phụ (ADS)**, **chủ sở hữu** là tài khoản đã xoá, file / thư' +
     ' mục **ẩn**, đường dẫn quá dài, tên lỗi, liên kết, file nén / thưa / trên mây.' + #10 +
     'LI	**Kiểm toán truy cập (Auditing – SACL)** (kiểm tra sâu, cần quyền quản trị): mục kiểm toán của thư mục, đối chiếu chính sách *Audit File System* của máy.' + #10 +
     'LI	Xuất HTML / CSV.' + #10 +
-    'H2	vol	Ổ đĩa & chia sẻ' + #10 +
-    'IMG	volume	Thẻ Ổ đĩa & chia sẻ' + #10 +
-    'P	Thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó – cần quyền quản trị). Bấm **Kiểm tra**.' + #10 +
+    'H3	canary	Bẫy mã độc tống tiền' + #10 +
+    'IMG	canary	Bẫy mã độc tống tiền' + #10 +
+    'P	Phát hiện mã độc tống tiền (*ransomware*) **ngay khi nó bắt đầu mã hoá**, trước khi lan hết dữ liệu: đặt **file mồi** (*canary / honeyfile*) vào các thư mục chi' +
+    'a sẻ quan trọng – 2 file mỗi thư mục, tên đứng **đầu** và **cuối** danh sách (mã độc thường mã hoá theo thứ tự tên). Người dùng thật không cần mở; file m' +
+    'ồi bị **sửa, xoá hoặc đổi tên** (thêm đuôi lạ) là báo động.' + #10 +
+    'LI	**Đặt file mồi** / **Gỡ** / **Đặt lại** (sau khi xử lý xong sự cố) / **Kiểm tra ngay**. Khi app đang mở: kiểm tra mỗi 15 giây, báo động thì hiện cửa sổ cản' +
+    'h báo + nhật ký (kể cả khi đang ở thẻ khác) – miễn phí.' + #10 +
+    'LI	**Gửi email khẩn** (PRO): tới người nhận chung + người nhận *cảnh báo khẩn* (Cài đặt › Email & cảnh báo).' + #10 +
+    'LI	**Tự ngắt phiên SMB của người nghi ngờ** (PRO, Windows, cần quyền quản trị máy chủ): người đang mở file mồi / nhiều file để ghi nhất trên máy chủ bị ng' +
+    'ắt mọi kết nối chia sẻ – chặn mã hoá lan tiếp. Nút **Ngắt phiên người nghi ngờ** làm tay.' + #10 +
+    'LI	**Theo dõi liên tục (khi app đóng)…** (PRO): lịch chạy nền mỗi giờ, mỗi lần canh 59 phút (kiểm tra mỗi 30 giây).' + #10 +
+    'LI	Việc cần làm khi báo động: ngắt mạng máy nghi nhiễm, tạm dừng chia sẻ, kiểm tra **Shadow Copy** / bản sao lưu (Ổ đĩa › Tổng quan).' + #10 +
+    'LI	Dòng lệnh: `--canary-place`, `--canary-check` (mã thoát 3 = bị tác động), `--canary-watch <phút>`, `--canary-list`, `--canary-rearm`, `--canary-remove`. Trợ lý AI: công cụ `ransom' +
+    'ware_canaries`.' + #10 +
+    'H2	vol	Ổ đĩa' + #10 +
+    'P	Bốn thẻ con: **Tổng quan ổ đĩa** · **Tăng trưởng gần đây** · **Sức khoẻ ổ đĩa** · **Thùng rác**.' + #10 +
+    'IMG	volume	Thẻ Ổ đĩa' + #10 +
+    'P	**Tổng quan ổ đĩa** (Windows): thông tin ổ / máy chủ chứa thư mục đang chọn (thư mục `\\máy\chia sẻ` thì hỏi máy chủ đó – cần quyền quản trị). Bấm **Ki' +
+    'ểm tra**.' + #10 +
     'LI	**BitLocker**: trạng thái, thuật toán, khoá bảo vệ – cảnh báo ổ dữ liệu không mã hoá, không có mật khẩu khôi phục.' + #10 +
     'LI	**Shadow Copy / VSS**: số bản, cũ nhất / mới nhất. **Hạn mức** NTFS và FSRM.' + #10 +
-    'LI	Trên: **Cần chú ý** (mức, mục, phát hiện, khuyến nghị). Dưới là các thẻ: **Ổ đĩa** · **Chia sẻ & quyền hiệu lực** · **File đang mở** · **Phiên SMB** · **' +
-    'Ứng dụng giữ file** – kéo thanh chia để đổi chiều cao.' + #10 +
-    'LI	**Chia sẻ & quyền hiệu lực**: các chia sẻ SMB, quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.' + #10 +
-    'LI	**File đang mở** (chỉ liệt kê): file đang mở qua mạng, ai mở, chế độ; **Phiên SMB**; **Ứng dụng giữ file** trên chính máy này.' + #10 +
+    'LI	Trên: **Cần chú ý** (mức, mục, phát hiện, khuyến nghị – gồm cả chia sẻ); dưới: bảng ổ đĩa.' + #10 +
+    'H2	shares	Thư mục chia sẻ' + #10 +
+    'IMG	shares	Thư mục chia sẻ' + #10 +
+    'P	Như *Computer Management › Shared Folders* của Windows, dùng chung lần **Kiểm tra** với Ổ đĩa › Tổng quan:' + #10 +
+    'LI	**Chia sẻ & quyền hiệu lực**: các chia sẻ SMB; quyền qua mạng = chặt hơn giữa quyền chia sẻ và quyền NTFS ở gốc chia sẻ.' + #10 +
+    'LI	**Phiên SMB**: máy, người dùng, số file mở, thời gian kết nối / không hoạt động.' + #10 +
+    'LI	**File đang mở** (chỉ liệt kê): file đang mở qua mạng theo thư mục, ai mở, chế độ, khoá.' + #10 +
+    'LI	**Tiến trình khoá file**: ứng dụng / dịch vụ đang giữ file trên chính máy này.' + #10 +
     'H3	growth	Tăng trưởng gần đây' + #10 +
     'IMG	growth	Tăng trưởng gần đây' + #10 +
     'P	"Ai vừa làm đầy ổ?" – chọn ổ / thư mục / `\\máy\chia sẻ` và khoảng thời gian (**1 giờ / 24 giờ / 7 ngày qua**) → **Xem**: file **mới hoặc to lên** gom theo **ch' +
@@ -577,10 +654,10 @@ const
     'ậm hơn). Nhật ký USN chỉ giữ thay đổi gần đây (theo dung lượng nhật ký).' + #10 +
     'LI	Chuột phải thư mục trong cây › *Tăng trưởng gần đây…*. Bấm đúp file = hiện trong Explorer.' + #10 +
     'LI	PRO: **Cảnh báo theo lịch…** (mỗi ngày, email khi một người thêm quá N GB), **Xuất HTML…**. Xem thì miễn phí.' + #10 +
-    'H3	disk	Sức khoẻ ổ cứng' + #10 +
-    'IMG	disk	Sức khoẻ ổ cứng' + #10 +
-    'P	Thẻ con **Sức khoẻ ổ cứng** đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – **chỉ đọc**, không chạy self-test, khô' +
-    'ng ghi gì lên ổ. Windows cần **Quyền quản trị**; Linux / NAS cần `smartctl` (gói smartmontools) và quyền root.' + #10 +
+    'H3	disk	Sức khoẻ ổ đĩa' + #10 +
+    'IMG	disk	Sức khoẻ ổ đĩa' + #10 +
+    'P	Thẻ con **Sức khoẻ ổ đĩa** đọc S.M.A.R.T. của mọi ổ vật lý trên máy (HDD, SSD SATA, NVMe, ổ USB nếu hộp hỗ trợ) – **chỉ đọc**, không chạy self-test, khôn' +
+    'g ghi gì lên ổ. Windows cần **Quyền quản trị**; Linux / NAS cần `smartctl` (gói smartmontools) và quyền root.' + #10 +
     'LI	Bảng trên: **Sức khoẻ** (Tốt · Cần chú ý · Nguy hiểm), ổ logic (C: D:), model, loại, dung lượng, **tuổi thọ còn lại**, nhiệt độ, thời gian đã chạy, **dữ ' +
     'liệu đã ghi / mức ghi bảo hành (TBW)**, **kết luận bằng lời** (VD "Ổ chưa có lỗi nhưng đã dùng nhiều – nên lên kế hoạch thay trong 6–12 tháng tới").' + #10 +
     'LI	Bên dưới: các phát hiện của ổ đang chọn (sector thay thế / chờ thay, lỗi không sửa được, NVMe báo nghiêm trọng, quá nóng, mất điện đột ngột, lỗi cáp S' +
@@ -665,9 +742,9 @@ const
     'LI	Ô **Kèm phân quyền**, **Kèm dung lượng theo chủ sở hữu**, **Kèm danh mục SHA-256** (PRO) – các phần chậm, chỉ đọc khi xuất.' + #10 +
     'LI	Mũi tên ▸ cạnh nút: xuất thẻ đang xem như đang hiển thị, sơ đồ cây thư mục, **Lịch quét & gửi báo cáo qua email…** (PRO – mở Cài đặt › Lịch & tác v' +
     'ụ, lịch mới điền sẵn thư mục đang xem).' + #10 +
-    'LI	**Hồ sơ hệ thống file (bàn giao)…** (mũi tên ▸): một trang HTML in được cho người tiếp nhận – ổ đĩa (dung lượng, BitLocker, Shadow Copy, hạn mức), chia sẻ ' +
-    '& quyền chia sẻ, hạn mức FSRM, các thư mục chính (dung lượng, chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa, cột *Người phụ trách* để điền), lịch & t' +
-    'ác vụ của tFolderAudit, quyền tạm thời đang hiệu lực, chi phí ước tính và phần ghi chú bàn giao.' + #10 +
+    'LI	**Tài liệu bàn giao máy chủ file…** (mũi tên ▸): một trang HTML in được cho người tiếp nhận – ổ đĩa (dung lượng, BitLocker, Shadow Copy, hạn mức), chia sẻ &' +
+    ' quyền chia sẻ, hạn mức FSRM, các thư mục chính (dung lượng, chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa, cột *Người phụ trách* để điền), lịch & tá' +
+    'c vụ của tFolderAudit, quyền tạm thời đang hiệu lực, chi phí ước tính và phần ghi chú bàn giao.' + #10 +
     'H2	profiles	Hồ sơ báo cáo' + #10 +
     'IMG	profiles	Hồ sơ báo cáo' + #10 +
     'P	Bộ thiết lập báo cáo có tên: *Chi tiết cho IT*, *Tóm tắt cho lãnh đạo*, *Dọn dẹp & lưu trữ*, *Theo phòng ban* + tự tạo.' + #10 +
@@ -695,8 +772,8 @@ const
     '` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt.' + #10 +
     'H3	cost	Chi phí lưu trữ' + #10 +
     'P	Nhập **đơn giá mỗi TB mỗi tháng** (₫, USD…) và **số bản lưu** (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra **tiền mỗi năm (ước tính)**: ' +
-    'ở thanh tổng, cột *Chi phí/năm* của Nhóm dữ liệu, Trùng lặp (*tốn ≈ …*), Tăng trưởng gần đây và Hồ sơ hệ thống file – dùng để báo cáo lãnh đạo. Đ' +
-    'ể trống = không hiện tiền. Dòng lệnh: `--cost-set <đơn giá> [--copies N] [--currency ₫]`.' + #10 +
+    'ở thanh tổng, cột *Chi phí/năm* của Nhóm dữ liệu, Trùng lặp (*tốn ≈ …*), Tăng trưởng gần đây và Tài liệu bàn giao máy chủ file – dùng để báo cáo lãnh ' +
+    'đạo. Để trống = không hiện tiền. Dòng lệnh: `--cost-set <đơn giá> [--copies N] [--currency ₫]`.' + #10 +
     'H3	mail	Email & cảnh báo' + #10 +
     'IMG	mail	Email & cảnh báo' + #10 +
     'LI	Máy chủ gửi thư: chọn mẫu (Gmail, Microsoft 365, …) hoặc **Microsoft 365 – gửi qua Microsoft Graph** (thử nghiệm): không cần mật khẩu SMTP, bấm Lưu → mở trang đ' +
@@ -720,10 +797,11 @@ const
     'LI	Windows: chạy bằng Task Scheduler (thư mục *tFolderAudit*) – không cần mở app; máy tắt đúng giờ thì **chạy bù** khi bật lại; không chạy chồng (các lịch chờ nh' +
     'au). Linux / NAS: dòng crontab hiện khi lưu, hoặc dùng bản máy chủ (`--serve`).' + #10 +
     'LI	Dòng lệnh: `--list-jobs`, `--job <mã | tên>` (Task Scheduler / cron gọi đúng lệnh này).' + #10 +
-    'H3	unitmail	Người nhận báo cáo' + #10 +
-    'IMG	unitmail	Người nhận báo cáo' + #10 +
-    'P	Mỗi **nhóm dữ liệu** (phòng ban…) một danh sách người nhận. Lịch quét bật *Gửi riêng báo cáo từng nhóm dữ liệu* thì mỗi trưởng phòng chỉ nhận báo cáo ' +
-    'của phòng mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. **Gửi thư thử tới dòng đang chọn** để kiểm tra địa chỉ.' + #10 +
+    'H3	unitmail	Người nhận theo nhóm dữ liệu' + #10 +
+    'IMG	unitmail	Người nhận theo nhóm dữ liệu' + #10 +
+    'P	Thẻ thứ hai trong **Email & cảnh báo**. Mỗi **nhóm dữ liệu** (phòng ban…) một danh sách người nhận. Lịch quét bật *Gửi riêng báo cáo từng nhóm dữ liệu* thì' +
+    ' mỗi trưởng phòng chỉ nhận báo cáo của phòng mình (kèm cảnh báo vượt hạn mức của nhóm); IT vẫn nhận bản tổng hợp. **Gửi thư thử tới dòng đang chọn** ' +
+    'để kiểm tra địa chỉ.' + #10 +
     'H2	pro	Kích hoạt Pro' + #10 +
     'IMG	pro	Kích hoạt Pro' + #10 +
     'P	Tính năng **PRO** dùng thử 30 ngày; hết hạn thì cần mã – phần miễn phí vẫn dùng bình thường. Mở **ⓘ › Kích hoạt Pro**.' + #10 +
@@ -783,14 +861,14 @@ const
     'figcaption{color:var(--muted);font-size:13px;margin-top:4px}' + #10 +
     'ol{padding-left:22px}' + #10 +
     '</style></head><body><header><b><span>t</span><em>FolderAudit</em></b><div>User guide · tinsoftware.net</div></header><nav><a href="#start">Getting started: scan a drive / folder</a> <a href="#tree">' +
-    'Folder tree</a> <a href="#units">Data groups</a> <a href="#class">File breakdown</a> <a href="#findgrp">Find files</a> <a href="#perm">Permissions</a> <a href="#sec">Security</a> <a href="#vol">Volume' +
-    's &amp; shares</a> <a href="#tools">Tools</a> <a href="#export">Export report</a> <a href="#profiles">Report profile</a> <a href="#settings">Settings</a> <a href="#pro">Activate Pro</a> <a href="#keys' +
-    '">Keyboard shortcuts</a> <a href="#data">Data &amp; privacy</a></nav><main><h1>tFolderAudit user guide</h1>' + #10 +
+    'Folder tree</a> <a href="#units">Data groups</a> <a href="#class">File breakdown</a> <a href="#findgrp">Find files</a> <a href="#perm">Permissions</a> <a href="#sec">Security</a> <a href="#vol">Drives' +
+    '</a> <a href="#shares">Shared folders</a> <a href="#tools">Tools</a> <a href="#export">Export report</a> <a href="#profiles">Report profile</a> <a href="#settings">Settings</a> <a href="#pro">Activate' +
+    ' Pro</a> <a href="#keys">Keyboard shortcuts</a> <a href="#data">Data &amp; privacy</a></nav><main><h1>tFolderAudit user guide</h1>' + #10 +
     '<p>A tab-by-tab guide to the interface. In the app, press <b>F1</b> to open the section for the current tab, or use <b>ⓘ › User guide</b>. The guide window has the contents on the left (click to j' +
     'ump), a search box (Ctrl+F, Enter / F3 for the next match), a guide language picker, a <b>Copy</b> button on every command block and <b>Open in browser</b> for printing. The command line (Task Schedul' +
     'er, Server Core, NAS) has its own guide: <b>ⓘ › Command-line guide</b>.</p>' + #10 +
-    '<p>The <b>audit</b> tabs (Folder tree → Volumes &amp; shares) are <b>read-only</b>: they never rename, delete, change permissions or Active Directory, close files or disconnect sessions. Only the <b' +
-    '>Tools</b> tab changes data – always with a dry run, a confirmation, a log and undo where possible.</p>' + #10 +
+    '<p>The <b>audit</b> tabs (Folder tree → Shared folders) are <b>read-only</b>: they never rename, delete, change permissions or Active Directory, close files or disconnect sessions. Only the <b>Tools' +
+    '</b> tab changes data – always with a dry run, a confirmation, a log and undo where possible.</p>' + #10 +
     '<h2 id="start">Getting started: scan a drive / folder</h2>' + #10 +
     '<figure><img src="{IMG}tree.png" alt="Main window after a scan" onerror="this.parentNode.remove()"><figcaption>Main window after a scan</figcaption></figure>' + #10 +
     '<ol><li>Pick a source in the <b>Drive / folder</b> box: type a path (<code class="s">D:\Data</code>, <code class="s">\\server\share</code>), click <b>Sources ▾</b> to choose a drive / share, or <b>B' +
@@ -821,7 +899,7 @@ const
     'i>At the bottom: <b>Storage trend</b> – total and largest groups (up to 180 days), growth per month, predicted date the drive fills up.</li><li>Data groups are stored in the selected <b>report profi' +
     'le</b> (the <i>Profile</i> box on the tab).</li></ul>' + #10 +
     '<h2 id="class">File breakdown</h2>' + #10 +
-    '<p>Three sub-tabs, each with a storage map and export as shown.</p>' + #10 +
+    '<p>Three sub-tabs: <b>By file type</b>, <b>By file age</b> (with a storage map, export as shown) and <b>By owner</b>.</p>' + #10 +
     '<h3 id="types">By file type</h3>' + #10 +
     '<figure><img src="{IMG}types.png" alt="By file type" onerror="this.parentNode.remove()"><figcaption>By file type</figcaption></figure>' + #10 +
     '<p>Size and file count by category (documents, images, video, audio, archives &amp; backups, source code…) and by extension. Open a category to see its extensions; right-click to filter the tree by ' +
@@ -829,8 +907,9 @@ const
     '<h3 id="ages">By file age</h3>' + #10 +
     '<p>Size by last-modified date (under 30 days, 1–6 months, 6–12 months, 1–2 years, 2–5 years, over 5 years) – for archiving plans or cleaning up old data. The &quot;old file&quot; threshold i' +
     's set in the report profile.</p>' + #10 +
-    '<h3 id="denied">Inaccessible</h3>' + #10 +
-    '<p>Folders / files that could not be read during the scan (access denied, broken path, locked) with the reason. Many <i>Access denied</i> rows → scan again with <b>Run as administrator</b>.</p>' + #10 +
+    '<h3 id="owners">By owner</h3>' + #10 +
+    '<p>Who uses how much space: click <b>Read owners</b> – reads the owner of every file in the scan (in the background; slow on large folders / network drives). Table: owner, size, %, files, cost / yea' +
+    'r (when Storage cost is on). <b>Unknown accounts (orphaned SIDs)</b> are shown in orange – <b>Fix unknown accounts…</b> opens Permissions › Back up &amp; repair permissions. Export CSV.</p>' + #10 +
     '<h2 id="findgrp">Find files</h2>' + #10 +
     '<h3 id="quick">Quick search</h3>' + #10 +
     '<figure><img src="{IMG}quick.png" alt="Quick search" onerror="this.parentNode.remove()"><figcaption>Quick search</figcaption></figure>' + #10 +
@@ -850,7 +929,7 @@ const
     'online-only…) – all conditions must match.</p>' + #10 +
     '<ul><li>10 built-in sets (Outlook .pst, large videos, files older than 1 year…); <b>Save</b> your own sets.</li><li>Type the short syntax directly, e.g. <code class="s">ext=pst,ost; size&gt;=1GB; ag' +
     'e&gt;=365</code> (same as the <code class="s">--find</code> command-line option).</li><li>Right-click a result: open, show in Explorer, copy path, delete… Export PDF / HTML / CSV.</li></ul>' + #10 +
-    '<h3 id="ftype">By type</h3>' + #10 +
+    '<h3 id="ftype">By format</h3>' + #10 +
     '<p>Lists files by <b>group</b>: Video, Images, Music &amp; audio, Documents, Spreadsheets, Presentations, PDF, E-books, Archives, Disk images &amp; ISO, Backups, Email, Databases, Programs &amp; insta' +
     'llers, Scripts &amp; shortcuts, Source code, Fonts, Design &amp; CAD.</p>' + #10 +
     '<ul><li><b>Basic (free)</b>: by file extension, straight from the scan – no file is read. Minimum size, filter by name / folder, sort by column, CSV export.</li><li><b>Detect real type (PRO)</b>: re' +
@@ -917,6 +996,20 @@ const
     '<ul><li>When it expires tFolderAudit <b>revokes exactly the entry it added</b> (other permissions untouched): the <i>Revoke temporary access</i> schedule runs every hour (created automatically in Sett' +
     'ings › Schedules &amp; tasks); opening the tab also revokes overdue entries. Email reminder 1 day before (if email is set up).</li><li>List: folder, account, access, from – expires, time left, sta' +
     'te, granted by, reason; <b>Revoke now…</b>, <b>Extend 7 days</b>, <i>Show revoked entries too</i>. Every grant / revoke is logged. PRO.</li></ul>' + #10 +
+    '<h3 id="denied">Denied during scan</h3>' + #10 +
+    '<p>Folders / files whose access was denied (<i>Access denied</i>) or that failed during the scan (broken path, locked) with the reason. Many <i>Access denied</i> rows → scan again with <b>Run as adm' +
+    'inistrator</b>, or use <b>Access check</b> to see where the account is blocked.</p>' + #10 +
+    '<h3 id="review">Access review</h3>' + #10 +
+    '<figure><img src="{IMG}review.png" alt="Access review" onerror="this.parentNode.remove()"><figcaption>Access review</figcaption></figure>' + #10 +
+    '<p>Periodic user access review (ISO/IEC 27001 A.5.18): the owner of each data group confirms who keeps access and who must be revoked – best done every quarter.</p>' + #10 +
+    '<ol><li><b>New review campaign</b>: reads the folder permissions of every <b>data group</b> (no groups → pick the shared data folder, each subfolder is a group) – one row per account / group: high' +
+    'est access, granted directly or inherited, Deny. <b>Unknown</b> or <b>disabled</b> accounts are pre-marked REVOKE.</li><li><b>Send to owners…</b> (PRO): each group goes to the group&#x27;s recipient' +
+    's (Settings › Email &amp; alerts › Recipients by data group) with a CSV file – the owner fills the <i>Decision</i> column with <b>KEEP</b> (GIỮ) or <b>REVOKE</b> (THU HỒI) and sends it back.' +
+    '</li><li><b>Import filled files…</b> (several at once) – or right-click rows › KEEP / REVOKE inside the app.</li><li><b>Revoke the REVOKE rows…</b> (PRO): <b>backs up the folder permissions</b' +
+    '> first, then removes the account&#x27;s explicit entries. <b>Inherited</b> access is not removed here – it is flagged to be revoked on the parent folder (where it was granted).</li><li><b>Minutes' +
+    '…</b>: HTML minutes (print / save PDF) – per group, decision, who decided, when, result, signature lines.</li></ol>' + #10 +
+    '<p><b>Review schedule…</b> (PRO): starts a new campaign and mails the owners every 3 / 6 / 12 months. Command line: <code class="s">--access-review</code>, <code class="s">--access-review-import</co' +
+    'de>, <code class="s">--access-review-apply</code>, <code class="s">--access-review-minutes</code>.</p>' + #10 +
     '<h3 id="permfix">Back up &amp; repair permissions</h3>' + #10 +
     '<figure><img src="{IMG}permfix.png" alt="Back up &amp; repair permissions" onerror="this.parentNode.remove()"><figcaption>Back up &amp; repair permissions</figcaption></figure>' + #10 +
     '<p>Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on &quot;Access denied&quot;.</p>' + #10 +
@@ -932,20 +1025,38 @@ const
     'ry change is logged to <code class="s">perm-fix-log.csv</code>. Whole-tree changes are refused on system folders (Windows, Program Files, ProgramData) and drive roots.</li><li>Free: backup, restore, r' +
     'epairing a single folder. PRO: <b>Include subfolders</b>, reset, scheduled permission backups, MCP <code class="s">perm_fix</code>.</li></ul>' + #10 +
     '<h2 id="sec">Security</h2>' + #10 +
+    '<p>Two sub-tabs: <b>Security findings</b> (read-only) and <b>Ransomware canaries</b>.</p>' + #10 +
     '<figure><img src="{IMG}security.png" alt="Security tab" onerror="this.parentNode.remove()"><figcaption>Security tab</figcaption></figure>' + #10 +
-    '<p>A quick check runs from the scan result (no extra disk reads); <b>Deep check</b> reads more (in the background, some items need administrator rights). Select a group / row for its meaning and recom' +
-    'mendation. Findings are hints to investigate – false positives are possible.</p>' + #10 +
+    '<p><b>Security findings</b> – a quick check runs from the scan result (no extra disk reads); <b>Deep check</b> reads more (in the background, some items need administrator rights). Select a group / ' +
+    'row for its meaning and recommendation. Findings are hints to investigate – false positives are possible.</p>' + #10 +
     '<ul><li><b>Ransomware</b> signs: extensions of known families, ransom-note files, many documents with the same odd extension added, many files modified within one hour.</li><li><b>EFS encryption</b> (' +
     'high if there is no recovery agent), <b>CLSID-disguised folders</b>, <b>alternate data streams (ADS)</b>, <b>owners</b> that are deleted accounts, <b>hidden</b> files / folders, over-long paths, inval' +
     'id names, links, compressed / sparse / cloud files.</li><li><b>Access auditing (SACL)</b> (deep check, needs administrator): audit entries of the folders, compared with the computer&#x27;s <i>Audit Fi' +
     'le System</i> policy.</li><li>Export HTML / CSV.</li></ul>' + #10 +
-    '<h2 id="vol">Volumes &amp; shares</h2>' + #10 +
-    '<figure><img src="{IMG}volume.png" alt="Volumes &amp; shares tab" onerror="this.parentNode.remove()"><figcaption>Volumes &amp; shares tab</figcaption></figure>' + #10 +
-    '<p>Information about the drive / server holding the selected folder (for <code class="s">\\server\share</code> the server is queried – needs administrator rights). Click <b>Check</b>.</p>' + #10 +
+    '<h3 id="canary">Ransomware canaries</h3>' + #10 +
+    '<figure><img src="{IMG}canary.png" alt="Ransomware canaries" onerror="this.parentNode.remove()"><figcaption>Ransomware canaries</figcaption></figure>' + #10 +
+    '<p>Detect ransomware <b>as soon as it starts encrypting</b>, before it reaches all data: place <b>canary files</b> (honeyfiles) in important shared folders – 2 files per folder, named to sort <b>fir' +
+    'st</b> and <b>last</b> (ransomware usually encrypts in name order). Real users never need them; a canary that is <b>modified, deleted or renamed</b> (odd extension added) raises the alarm.</p>' + #10 +
+    '<ul><li><b>Place canaries</b> / <b>Remove</b> / <b>Re-arm</b> (after the incident is handled) / <b>Check now</b>. While the app is open it checks every 15 seconds and shows an alarm window + log (even' +
+    ' on other tabs) – free.</li><li><b>Urgent email</b> (PRO): to the normal recipients + the <i>urgent alert</i> recipients (Settings › Email &amp; alerts).</li><li><b>Disconnect the suspect&#x27;s S' +
+    'MB sessions</b> (PRO, Windows, administrator on the server): the user holding the canary / most files open for writing on the server loses all share connections – stopping the encryption from spread' +
+    'ing. <b>Disconnect suspect</b> does it by hand.</li><li><b>Watch continuously (app closed)…</b> (PRO): a background schedule every hour, each run watches for 59 minutes (checks every 30 seconds).</l' +
+    'i><li>When the alarm fires: unplug the suspect computer, pause the shares, check <b>Shadow Copies</b> / backups (Drives › Overview).</li><li>Command line: <code class="s">--canary-place</code>, <cod' +
+    'e class="s">--canary-check</code> (exit code 3 = tripped), <code class="s">--canary-watch &lt;minutes&gt;</code>, <code class="s">--canary-list</code>, <code class="s">--canary-rearm</code>, <code cla' +
+    'ss="s">--canary-remove</code>. AI assistant tool: <code class="s">ransomware_canaries</code>.</li></ul>' + #10 +
+    '<h2 id="vol">Drives</h2>' + #10 +
+    '<p>Four sub-tabs: <b>Drive overview</b> · <b>Recent growth</b> · <b>Disk health</b> · <b>Recycle Bin</b>.</p>' + #10 +
+    '<figure><img src="{IMG}volume.png" alt="Drives tab" onerror="this.parentNode.remove()"><figcaption>Drives tab</figcaption></figure>' + #10 +
+    '<p><b>Drive overview</b> (Windows): the drive / server holding the selected folder (for <code class="s">\\server\share</code> the server is queried – needs administrator rights). Click <b>Check</b>.' +
+    '</p>' + #10 +
     '<ul><li><b>BitLocker</b>: status, algorithm, protectors – warns about unencrypted data drives or missing recovery passwords.</li><li><b>Shadow Copy / VSS</b>: number of copies, oldest / newest. NTFS' +
-    ' and FSRM <b>quotas</b>.</li><li>Top: <b>Needs attention</b> (severity, area, finding, recommendation). Below, tabs: <b>Volumes</b> · <b>Shares &amp; effective access</b> · <b>Open files</b> · <b>S' +
-    'MB sessions</b> · <b>Apps holding files</b> – drag the splitter to resize.</li><li><b>Shares &amp; effective access</b>: SMB shares; network access = the stricter of share and NTFS permissions at t' +
-    'he share root.</li><li><b>Open files</b> (listing only): files open over the network, who opened them, mode; <b>SMB sessions</b>; <b>Apps holding files</b> on this computer.</li></ul>' + #10 +
+    ' and FSRM <b>quotas</b>.</li><li>Top: <b>Needs attention</b> (severity, area, finding, recommendation – shares included); below: the drive table.</li></ul>' + #10 +
+    '<h2 id="shares">Shared folders</h2>' + #10 +
+    '<figure><img src="{IMG}shares.png" alt="Shared folders" onerror="this.parentNode.remove()"><figcaption>Shared folders</figcaption></figure>' + #10 +
+    '<p>Like Windows <i>Computer Management › Shared Folders</i>, sharing the same <b>Check</b> as Drives › Overview:</p>' + #10 +
+    '<ul><li><b>Shares &amp; effective access</b>: SMB shares; network access = the stricter of share and NTFS permissions at the share root.</li><li><b>SMB sessions</b>: computer, user, open files, connec' +
+    'ted / idle time.</li><li><b>Open files</b> (listing only): files open over the network by folder, who opened them, mode, locks.</li><li><b>File locks</b>: apps / services holding files on this compute' +
+    'r.</li></ul>' + #10 +
     '<h3 id="growth">Recent growth</h3>' + #10 +
     '<figure><img src="{IMG}growth.png" alt="Recent growth" onerror="this.parentNode.remove()"><figcaption>Recent growth</figcaption></figure>' + #10 +
     '<p>&quot;Who just filled the drive?&quot; – choose a drive / folder / <code class="s">\\server\share</code> and a period (<b>last hour / 24 hours / 7 days</b>) → <b>Show</b>: <b>new or grown</b> f' +
@@ -1032,9 +1143,9 @@ const
     '<ul><li>Live <b>preview</b> on the right, updated as you change profile / options; <i>Open in browser</i> = the HTML version.</li><li><b>Split by data group</b>: one report per group (or per group of ' +
     'groups) plus a summary, or a single file with several parts.</li><li><b>Include permissions</b>, <b>Include size by owner</b>, <b>Include SHA-256 manifest</b> (PRO) – slow parts, read only when expo' +
     'rting.</li><li>The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, <b>Scan schedule &amp; email reports…</b> (PRO – opens Settings › Schedules &amp; tasks wit' +
-    'h a new schedule for the folder being viewed).</li><li><b>File server documentation (handover)…</b> (arrow ▸): one printable HTML page for whoever takes over – drives (size, BitLocker, Shadow Co' +
-    'py, quotas), shares &amp; share permissions, FSRM quotas, main folders (size, owner, explicit permissions, blocked inheritance, a <i>Responsible person</i> column to fill in), tFolderAudit schedules &' +
-    'amp; tasks, active temporary access, estimated cost and handover notes.</li></ul>' + #10 +
+    'h a new schedule for the folder being viewed).</li><li><b>File server handover document…</b> (arrow ▸): one printable HTML page for whoever takes over – drives (size, BitLocker, Shadow Copy, quo' +
+    'tas), shares &amp; share permissions, FSRM quotas, main folders (size, owner, explicit permissions, blocked inheritance, a <i>Responsible person</i> column to fill in), tFolderAudit schedules &amp; ta' +
+    'sks, active temporary access, estimated cost and handover notes.</li></ul>' + #10 +
     '<h2 id="profiles">Report profile</h2>' + #10 +
     '<figure><img src="{IMG}profiles.png" alt="Report profiles" onerror="this.parentNode.remove()"><figcaption>Report profiles</figcaption></figure>' + #10 +
     '<p>Named report settings: <i>Detailed for IT</i>, <i>Executive summary</i>, <i>Cleanup &amp; archiving</i>, <i>By department</i> + your own.</p>' + #10 +
@@ -1060,8 +1171,8 @@ const
     ' apt.</li></ul>' + #10 +
     '<h3 id="cost">Storage cost</h3>' + #10 +
     '<p>Enter the <b>price per TB per month</b> (₫, USD…) and <b>copies kept</b> (1 primary + number of backups) → tFolderAudit turns storage into <b>money per year (estimate)</b>: in the summary bar' +
-    ', the <i>Cost/year</i> column of Data groups, Duplicates (<i>costs ≈ …</i>), Recent growth and the File server documentation – for management reports. Empty = no money shown. CLI: <code>--cost-s' +
-    'et &lt;price&gt; [--copies N] [--currency ₫]</code>.</p>' + #10 +
+    ', the <i>Cost/year</i> column of Data groups, Duplicates (<i>costs ≈ …</i>), Recent growth and the File server handover document – for management reports. Empty = no money shown. CLI: <code>--co' +
+    'st-set &lt;price&gt; [--copies N] [--currency ₫]</code>.</p>' + #10 +
     '<h3 id="mail">Email &amp; alerts</h3>' + #10 +
     '<figure><img src="{IMG}mail.png" alt="Email &amp; alerts" onerror="this.parentNode.remove()"><figcaption>Email &amp; alerts</figcaption></figure>' + #10 +
     '<ul><li>Mail server: pick a preset (Gmail, Microsoft 365, …) or <b>Microsoft 365 – send via Microsoft Graph</b> (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, e' +
@@ -1070,8 +1181,8 @@ const
     'ssword box changes with the selected service.</li><li>Thresholds: drive almost full (% or forecast), sudden growth, data group / folder over quota, ransomware indicators.</li><li><b>Noise control</b>:' +
     ' the same alert is sent only when it is <b>new</b>, gets <b>worse</b> or is due for a <b>reminder</b> (N days); cleared alerts are listed as &quot;resolved&quot; in the next email. <b>URGENT</b> alert' +
     's also go to a separate list. Get notified when a schedule fails or does not run on time.</li></ul>' + #10 +
-    '<h3 id="jobs">Schedules &amp; tasks</h3>' + #10 +
-    '<figure><img src="{IMG}jobs.png" alt="Schedules &amp; tasks" onerror="this.parentNode.remove()"><figcaption>Schedules &amp; tasks</figcaption></figure>' + #10 +
+    '<h3 id="jobs">Scheduled jobs</h3>' + #10 +
+    '<figure><img src="{IMG}jobs.png" alt="Scheduled jobs" onerror="this.parentNode.remove()"><figcaption>Scheduled jobs</figcaption></figure>' + #10 +
     '<p>Every schedule in one place: <b>Storage scan</b>, <b>Permission audit</b>, <b>Storage + permissions</b>, <b>SHA-256 verification</b>, <b>Copy &amp; move</b>, <b>Organize by rules</b>.</p>' + #10 +
     '<ul><li><b>New schedule ▾</b> → choose the type; the dialog: source / task, profile, <b>repeat</b> (every few hours · daily · days of the week · day N or last day of month), output folder (one ' +
     'date-time subfolder per run, <b>keep N</b> most recent), email (never / always / only on new alerts), attach or list paths only, own recipients, <b>send each data group its own report</b>, <b>run as</' +
@@ -1080,10 +1191,10 @@ const
     ' Task Scheduler (<i>tFolderAudit</i> folder) – the app does not need to be open; a run missed because the computer was off starts when it is back on; no overlapping runs (schedules wait for each oth' +
     'er). Linux / NAS: the crontab line is shown when saving, or use the server edition (<code class="s">--serve</code>).</li><li>Command line: <code class="s">--list-jobs</code>, <code class="s">--job &lt' +
     ';ID | name&gt;</code> (exactly what Task Scheduler / cron calls).</li></ul>' + #10 +
-    '<h3 id="unitmail">Report recipients</h3>' + #10 +
-    '<figure><img src="{IMG}unitmail.png" alt="Report recipients" onerror="this.parentNode.remove()"><figcaption>Report recipients</figcaption></figure>' + #10 +
-    '<p>One recipient list per <b>data group</b> (department…). When a scan schedule has <i>Send each data group its own report</i> on, each manager receives only their group&#x27;s report (with the grou' +
-    'p&#x27;s quota alerts); IT still gets the summary. <b>Send a test email to the selected row</b> checks the address.</p>' + #10 +
+    '<h3 id="unitmail">Recipients by data group</h3>' + #10 +
+    '<figure><img src="{IMG}unitmail.png" alt="Recipients by data group" onerror="this.parentNode.remove()"><figcaption>Recipients by data group</figcaption></figure>' + #10 +
+    '<p>The second tab in <b>Email &amp; alerts</b>. One recipient list per <b>data group</b> (department…). When a scan schedule has <i>Send each data group its own report</i> on, each manager receives ' +
+    'only their group&#x27;s report (with the group&#x27;s quota alerts); IT still gets the summary. <b>Send a test email to the selected row</b> checks the address.</p>' + #10 +
     '<h2 id="pro">Activate Pro</h2>' + #10 +
     '<figure><img src="{IMG}pro.png" alt="Activate Pro" onerror="this.parentNode.remove()"><figcaption>Activate Pro</figcaption></figure>' + #10 +
     '<p><b>PRO</b> features have a 30-day trial; after that a key is needed – the free features keep working. Open <b>ⓘ › Activate Pro</b>.</p>' + #10 +
@@ -1108,8 +1219,8 @@ const
     'P	A tab-by-tab guide to the interface. In the app, press **F1** to open the section for the current tab, or use **ⓘ › User guide**. The guide window has the contents on the left (click to jump), a' +
     ' search box (Ctrl+F, Enter / F3 for the next match), a guide language picker, a **Copy** button on every command block and **Open in browser** for printing. The command line (Task Scheduler, Server Co' +
     're, NAS) has its own guide: **ⓘ › Command-line guide**.' + #10 +
-    'P	The **audit** tabs (Folder tree → Volumes & shares) are **read-only**: they never rename, delete, change permissions or Active Directory, close files or disconnect sessions. Only the **Tools** tab' +
-    ' changes data – always with a dry run, a confirmation, a log and undo where possible.' + #10 +
+    'P	The **audit** tabs (Folder tree → Shared folders) are **read-only**: they never rename, delete, change permissions or Active Directory, close files or disconnect sessions. Only the **Tools** tab c' +
+    'hanges data – always with a dry run, a confirmation, a log and undo where possible.' + #10 +
     'H2	start	Getting started: scan a drive / folder' + #10 +
     'IMG	tree	Main window after a scan' + #10 +
     'OL	1.	Pick a source in the **Drive / folder** box: type a path (`D:\Data`, `\\server\share`), click **Sources ▾** to choose a drive / share, or **Browse folder…** – quickest: **drag & drop** a f' +
@@ -1146,7 +1257,7 @@ const
     'LI	At the bottom: **Storage trend** – total and largest groups (up to 180 days), growth per month, predicted date the drive fills up.' + #10 +
     'LI	Data groups are stored in the selected **report profile** (the *Profile* box on the tab).' + #10 +
     'H2	class	File breakdown' + #10 +
-    'P	Three sub-tabs, each with a storage map and export as shown.' + #10 +
+    'P	Three sub-tabs: **By file type**, **By file age** (with a storage map, export as shown) and **By owner**.' + #10 +
     'H3	types	By file type' + #10 +
     'IMG	types	By file type' + #10 +
     'P	Size and file count by category (documents, images, video, audio, archives & backups, source code…) and by extension. Open a category to see its extensions; right-click to filter the tree by that ' +
@@ -1154,8 +1265,9 @@ const
     'H3	ages	By file age' + #10 +
     'P	Size by last-modified date (under 30 days, 1–6 months, 6–12 months, 1–2 years, 2–5 years, over 5 years) – for archiving plans or cleaning up old data. The "old file" threshold is set in th' +
     'e report profile.' + #10 +
-    'H3	denied	Inaccessible' + #10 +
-    'P	Folders / files that could not be read during the scan (access denied, broken path, locked) with the reason. Many *Access denied* rows → scan again with **Run as administrator**.' + #10 +
+    'H3	owners	By owner' + #10 +
+    'P	Who uses how much space: click **Read owners** – reads the owner of every file in the scan (in the background; slow on large folders / network drives). Table: owner, size, %, files, cost / year (w' +
+    'hen Storage cost is on). **Unknown accounts (orphaned SIDs)** are shown in orange – **Fix unknown accounts…** opens Permissions › Back up & repair permissions. Export CSV.' + #10 +
     'H2	findgrp	Find files' + #10 +
     'H3	quick	Quick search' + #10 +
     'IMG	quick	Quick search' + #10 +
@@ -1175,7 +1287,7 @@ const
     'LI	10 built-in sets (Outlook .pst, large videos, files older than 1 year…); **Save** your own sets.' + #10 +
     'LI	Type the short syntax directly, e.g. `ext=pst,ost; size>=1GB; age>=365` (same as the `--find` command-line option).' + #10 +
     'LI	Right-click a result: open, show in Explorer, copy path, delete… Export PDF / HTML / CSV.' + #10 +
-    'H3	ftype	By type' + #10 +
+    'H3	ftype	By format' + #10 +
     'P	Lists files by **group**: Video, Images, Music & audio, Documents, Spreadsheets, Presentations, PDF, E-books, Archives, Disk images & ISO, Backups, Email, Databases, Programs & installers, Scripts &' +
     ' shortcuts, Source code, Fonts, Design & CAD.' + #10 +
     'LI	**Basic (free)**: by file extension, straight from the scan – no file is read. Minimum size, filter by name / folder, sort by column, CSV export.' + #10 +
@@ -1246,6 +1358,22 @@ const
     'LI	When it expires tFolderAudit **revokes exactly the entry it added** (other permissions untouched): the *Revoke temporary access* schedule runs every hour (created automatically in Settings › Sche' +
     'dules & tasks); opening the tab also revokes overdue entries. Email reminder 1 day before (if email is set up).' + #10 +
     'LI	List: folder, account, access, from – expires, time left, state, granted by, reason; **Revoke now…**, **Extend 7 days**, *Show revoked entries too*. Every grant / revoke is logged. PRO.' + #10 +
+    'H3	denied	Denied during scan' + #10 +
+    'P	Folders / files whose access was denied (*Access denied*) or that failed during the scan (broken path, locked) with the reason. Many *Access denied* rows → scan again with **Run as administrator**' +
+    ', or use **Access check** to see where the account is blocked.' + #10 +
+    'H3	review	Access review' + #10 +
+    'IMG	review	Access review' + #10 +
+    'P	Periodic user access review (ISO/IEC 27001 A.5.18): the owner of each data group confirms who keeps access and who must be revoked – best done every quarter.' + #10 +
+    'OL	1.	**New review campaign**: reads the folder permissions of every **data group** (no groups → pick the shared data folder, each subfolder is a group) – one row per account / group: highest acce' +
+    'ss, granted directly or inherited, Deny. **Unknown** or **disabled** accounts are pre-marked REVOKE.' + #10 +
+    'OL	2.	**Send to owners…** (PRO): each group goes to the group''s recipients (Settings › Email & alerts › Recipients by data group) with a CSV file – the owner fills the *Decision* column with *' +
+    '*KEEP** (GIỮ) or **REVOKE** (THU HỒI) and sends it back.' + #10 +
+    'OL	3.	**Import filled files…** (several at once) – or right-click rows › KEEP / REVOKE inside the app.' + #10 +
+    'OL	4.	**Revoke the REVOKE rows…** (PRO): **backs up the folder permissions** first, then removes the account''s explicit entries. **Inherited** access is not removed here – it is flagged to be revo' +
+    'ked on the parent folder (where it was granted).' + #10 +
+    'OL	5.	**Minutes…**: HTML minutes (print / save PDF) – per group, decision, who decided, when, result, signature lines.' + #10 +
+    'P	**Review schedule…** (PRO): starts a new campaign and mails the owners every 3 / 6 / 12 months. Command line: `--access-review`, `--access-review-import`, `--access-review-apply`, `--access-review' +
+    '-minutes`.' + #10 +
     'H3	permfix	Back up & repair permissions' + #10 +
     'IMG	permfix	Back up & repair permissions' + #10 +
     'P	Three sub-tabs – for when folder permissions were changed by mistake, before moving data to a new server, or on "Access denied".' + #10 +
@@ -1260,23 +1388,41 @@ const
     'ange is logged to `perm-fix-log.csv`. Whole-tree changes are refused on system folders (Windows, Program Files, ProgramData) and drive roots.' + #10 +
     'LI	Free: backup, restore, repairing a single folder. PRO: **Include subfolders**, reset, scheduled permission backups, MCP `perm_fix`.' + #10 +
     'H2	sec	Security' + #10 +
+    'P	Two sub-tabs: **Security findings** (read-only) and **Ransomware canaries**.' + #10 +
     'IMG	security	Security tab' + #10 +
-    'P	A quick check runs from the scan result (no extra disk reads); **Deep check** reads more (in the background, some items need administrator rights). Select a group / row for its meaning and recommend' +
-    'ation. Findings are hints to investigate – false positives are possible.' + #10 +
+    'P	**Security findings** – a quick check runs from the scan result (no extra disk reads); **Deep check** reads more (in the background, some items need administrator rights). Select a group / row for' +
+    ' its meaning and recommendation. Findings are hints to investigate – false positives are possible.' + #10 +
     'LI	**Ransomware** signs: extensions of known families, ransom-note files, many documents with the same odd extension added, many files modified within one hour.' + #10 +
     'LI	**EFS encryption** (high if there is no recovery agent), **CLSID-disguised folders**, **alternate data streams (ADS)**, **owners** that are deleted accounts, **hidden** files / folders, over-long p' +
     'aths, invalid names, links, compressed / sparse / cloud files.' + #10 +
     'LI	**Access auditing (SACL)** (deep check, needs administrator): audit entries of the folders, compared with the computer''s *Audit File System* policy.' + #10 +
     'LI	Export HTML / CSV.' + #10 +
-    'H2	vol	Volumes & shares' + #10 +
-    'IMG	volume	Volumes & shares tab' + #10 +
-    'P	Information about the drive / server holding the selected folder (for `\\server\share` the server is queried – needs administrator rights). Click **Check**.' + #10 +
+    'H3	canary	Ransomware canaries' + #10 +
+    'IMG	canary	Ransomware canaries' + #10 +
+    'P	Detect ransomware **as soon as it starts encrypting**, before it reaches all data: place **canary files** (honeyfiles) in important shared folders – 2 files per folder, named to sort **first** and' +
+    ' **last** (ransomware usually encrypts in name order). Real users never need them; a canary that is **modified, deleted or renamed** (odd extension added) raises the alarm.' + #10 +
+    'LI	**Place canaries** / **Remove** / **Re-arm** (after the incident is handled) / **Check now**. While the app is open it checks every 15 seconds and shows an alarm window + log (even on other tabs) ' +
+    '– free.' + #10 +
+    'LI	**Urgent email** (PRO): to the normal recipients + the *urgent alert* recipients (Settings › Email & alerts).' + #10 +
+    'LI	**Disconnect the suspect''s SMB sessions** (PRO, Windows, administrator on the server): the user holding the canary / most files open for writing on the server loses all share connections – stoppi' +
+    'ng the encryption from spreading. **Disconnect suspect** does it by hand.' + #10 +
+    'LI	**Watch continuously (app closed)…** (PRO): a background schedule every hour, each run watches for 59 minutes (checks every 30 seconds).' + #10 +
+    'LI	When the alarm fires: unplug the suspect computer, pause the shares, check **Shadow Copies** / backups (Drives › Overview).' + #10 +
+    'LI	Command line: `--canary-place`, `--canary-check` (exit code 3 = tripped), `--canary-watch <minutes>`, `--canary-list`, `--canary-rearm`, `--canary-remove`. AI assistant tool: `ransomware_canaries`.' + #10 +
+    'H2	vol	Drives' + #10 +
+    'P	Four sub-tabs: **Drive overview** · **Recent growth** · **Disk health** · **Recycle Bin**.' + #10 +
+    'IMG	volume	Drives tab' + #10 +
+    'P	**Drive overview** (Windows): the drive / server holding the selected folder (for `\\server\share` the server is queried – needs administrator rights). Click **Check**.' + #10 +
     'LI	**BitLocker**: status, algorithm, protectors – warns about unencrypted data drives or missing recovery passwords.' + #10 +
     'LI	**Shadow Copy / VSS**: number of copies, oldest / newest. NTFS and FSRM **quotas**.' + #10 +
-    'LI	Top: **Needs attention** (severity, area, finding, recommendation). Below, tabs: **Volumes** · **Shares & effective access** · **Open files** · **SMB sessions** · **Apps holding files** – dra' +
-    'g the splitter to resize.' + #10 +
+    'LI	Top: **Needs attention** (severity, area, finding, recommendation – shares included); below: the drive table.' + #10 +
+    'H2	shares	Shared folders' + #10 +
+    'IMG	shares	Shared folders' + #10 +
+    'P	Like Windows *Computer Management › Shared Folders*, sharing the same **Check** as Drives › Overview:' + #10 +
     'LI	**Shares & effective access**: SMB shares; network access = the stricter of share and NTFS permissions at the share root.' + #10 +
-    'LI	**Open files** (listing only): files open over the network, who opened them, mode; **SMB sessions**; **Apps holding files** on this computer.' + #10 +
+    'LI	**SMB sessions**: computer, user, open files, connected / idle time.' + #10 +
+    'LI	**Open files** (listing only): files open over the network by folder, who opened them, mode, locks.' + #10 +
+    'LI	**File locks**: apps / services holding files on this computer.' + #10 +
     'H3	growth	Recent growth' + #10 +
     'IMG	growth	Recent growth' + #10 +
     'P	"Who just filled the drive?" – choose a drive / folder / `\\server\share` and a period (**last hour / 24 hours / 7 days**) → **Show**: **new or grown** files grouped by **owner** (usually the cr' +
@@ -1368,9 +1514,8 @@ const
     'LI	**Include permissions**, **Include size by owner**, **Include SHA-256 manifest** (PRO) – slow parts, read only when exporting.' + #10 +
     'LI	The ▸ arrow next to the button: export the current tab as shown, folder tree diagram, **Scan schedule & email reports…** (PRO – opens Settings › Schedules & tasks with a new schedule for th' +
     'e folder being viewed).' + #10 +
-    'LI	**File server documentation (handover)…** (arrow ▸): one printable HTML page for whoever takes over – drives (size, BitLocker, Shadow Copy, quotas), shares & share permissions, FSRM quotas, m' +
-    'ain folders (size, owner, explicit permissions, blocked inheritance, a *Responsible person* column to fill in), tFolderAudit schedules & tasks, active temporary access, estimated cost and handover not' +
-    'es.' + #10 +
+    'LI	**File server handover document…** (arrow ▸): one printable HTML page for whoever takes over – drives (size, BitLocker, Shadow Copy, quotas), shares & share permissions, FSRM quotas, main fol' +
+    'ders (size, owner, explicit permissions, blocked inheritance, a *Responsible person* column to fill in), tFolderAudit schedules & tasks, active temporary access, estimated cost and handover notes.' + #10 +
     'H2	profiles	Report profile' + #10 +
     'IMG	profiles	Report profiles' + #10 +
     'P	Named report settings: *Detailed for IT*, *Executive summary*, *Cleanup & archiving*, *By department* + your own.' + #10 +
@@ -1397,8 +1542,8 @@ const
     'ckground; the `.deb` edition asks for the administrator password and installs with apt.' + #10 +
     'H3	cost	Storage cost' + #10 +
     'P	Enter the **price per TB per month** (₫, USD…) and **copies kept** (1 primary + number of backups) → tFolderAudit turns storage into **money per year (estimate)**: in the summary bar, the *Cos' +
-    't/year* column of Data groups, Duplicates (*costs ≈ …*), Recent growth and the File server documentation – for management reports. Empty = no money shown. CLI: `--cost-set <price> [--copies N] [' +
-    '--currency ₫]`.' + #10 +
+    't/year* column of Data groups, Duplicates (*costs ≈ …*), Recent growth and the File server handover document – for management reports. Empty = no money shown. CLI: `--cost-set <price> [--copies ' +
+    'N] [--currency ₫]`.' + #10 +
     'H3	mail	Email & alerts' + #10 +
     'IMG	mail	Email & alerts' + #10 +
     'LI	Mail server: pick a preset (Gmail, Microsoft 365, …) or **Microsoft 365 – send via Microsoft Graph** (experimental): no SMTP password; click Save → the Microsoft sign-in page opens, enter the' +
@@ -1408,8 +1553,8 @@ const
     'LI	Thresholds: drive almost full (% or forecast), sudden growth, data group / folder over quota, ransomware indicators.' + #10 +
     'LI	**Noise control**: the same alert is sent only when it is **new**, gets **worse** or is due for a **reminder** (N days); cleared alerts are listed as "resolved" in the next email. **URGENT** alerts' +
     ' also go to a separate list. Get notified when a schedule fails or does not run on time.' + #10 +
-    'H3	jobs	Schedules & tasks' + #10 +
-    'IMG	jobs	Schedules & tasks' + #10 +
+    'H3	jobs	Scheduled jobs' + #10 +
+    'IMG	jobs	Scheduled jobs' + #10 +
     'P	Every schedule in one place: **Storage scan**, **Permission audit**, **Storage + permissions**, **SHA-256 verification**, **Copy & move**, **Organize by rules**.' + #10 +
     'LI	**New schedule ▾** → choose the type; the dialog: source / task, profile, **repeat** (every few hours · daily · days of the week · day N or last day of month), output folder (one date-time s' +
     'ubfolder per run, **keep N** most recent), email (never / always / only on new alerts), attach or list paths only, own recipients, **send each data group its own report**, **run as** (Windows: run whe' +
@@ -1419,10 +1564,10 @@ const
     'LI	Windows: runs through Task Scheduler (*tFolderAudit* folder) – the app does not need to be open; a run missed because the computer was off starts when it is back on; no overlapping runs (schedule' +
     's wait for each other). Linux / NAS: the crontab line is shown when saving, or use the server edition (`--serve`).' + #10 +
     'LI	Command line: `--list-jobs`, `--job <ID | name>` (exactly what Task Scheduler / cron calls).' + #10 +
-    'H3	unitmail	Report recipients' + #10 +
-    'IMG	unitmail	Report recipients' + #10 +
-    'P	One recipient list per **data group** (department…). When a scan schedule has *Send each data group its own report* on, each manager receives only their group''s report (with the group''s quota aler' +
-    'ts); IT still gets the summary. **Send a test email to the selected row** checks the address.' + #10 +
+    'H3	unitmail	Recipients by data group' + #10 +
+    'IMG	unitmail	Recipients by data group' + #10 +
+    'P	The second tab in **Email & alerts**. One recipient list per **data group** (department…). When a scan schedule has *Send each data group its own report* on, each manager receives only their group' +
+    '''s report (with the group''s quota alerts); IT still gets the summary. **Send a test email to the selected row** checks the address.' + #10 +
     'H2	pro	Activate Pro' + #10 +
     'IMG	pro	Activate Pro' + #10 +
     'P	**PRO** features have a 30-day trial; after that a key is needed – the free features keep working. Open **ⓘ › Activate Pro**.' + #10 +

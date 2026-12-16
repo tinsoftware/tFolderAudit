@@ -314,7 +314,7 @@ begin
     else if info.Resolved then
       Result := info.Name
     else
-      Result := Sid + _(' (SID mồ côi)');
+      Result := Sid + _(' (tài khoản không xác định)');
   end;
   FNames.Add(Sid + '=' + Result);
 end;
@@ -1923,7 +1923,7 @@ begin
       h.Add(_('<section class="card"><h2>Dung lượng theo chủ sở hữu</h2><div class="tw"><table><thead><tr><th>Chủ sở hữu</th><th class="n">File</th><th class="n">Thư mục</th><th class="n">Dung lượng</th><th class="n">%</th></tr></thead><tbody>'));
       for i := 0 to Min(High(R.Owners), 199) do
         with R.Owners[i] do
-          h.Add('<tr><td>' + IfThen(Orphan, '<span class="bad">') + HtmlEsc(Account) + IfThen(Orphan, _(' – SID mồ côi</span>')) +
+          h.Add('<tr><td>' + IfThen(Orphan, '<span class="bad">') + HtmlEsc(Account) + IfThen(Orphan, _(' – tài khoản không xác định</span>')) +
             '</td><td class="n">' + FmtInt(Files) + '</td><td class="n">' + FmtInt(Dirs) + '</td><td class="n">' + FmtSize(Size) +
             '</td><td class="n">' + Pct(Size, OwnersTotal(R)) + '</td></tr>');
       h.Add('</tbody></table></div></section>');

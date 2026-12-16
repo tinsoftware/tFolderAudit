@@ -1,7 +1,7 @@
 { tFolderAudit – Kiểm tra truy cập (Access check): "Vì sao người X không vào được thư mục Y?". Không LCL.
   • Windows: tài khoản → SID (LookupAccountName, cả tài khoản cục bộ của máy chủ trong \\máy\…) → nhóm (Authz – gồm nhóm AD lồng nhau,
     Everyone, Authenticated Users…, cùng cách tab Effective Access của Windows) → quyền NTFS hiệu lực (AuthzAccessCheck MAXIMUM_ALLOWED)
-    + quyền chia sẻ SMB (NetShareGetInfo 502 – đường dẫn \\máy\chia sẻ, hoặc chia sẻ cục bộ chứa thư mục) → quyền thực tế = phần chung.
+    + quyền chia sẻ SMB (NetShareGetInfo 502 – đường dẫn \\máy\chia sẻ, hoặc chia sẻ cục bộ chứa thư mục) → quyền hiệu lực = phần chung.
     Không dùng được Authz (máy không vào domain…) → tự tính theo thứ tự ACE (Deny trước, Allow sau) với SID của người + nhóm đọc được.
   • Giải thích: từng mục quyền khớp (cho phép / từ chối, của ai, kế thừa từ thư mục nào), cấp nào chặn (chia sẻ hay NTFS), thư mục cha
     chặn kế thừa, đề xuất sửa an toàn (cấp quyền Đọc / Sửa – tfa_permfix.PermGrant, tự sao lưu trước).

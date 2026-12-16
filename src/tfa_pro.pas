@@ -25,11 +25,13 @@ type
     pfMcp,            // máy chủ MCP cho trợ lý AI (--mcp, /mcp của bản máy chủ)
     pfCleanReport,    // báo cáo sạch (white-label): bỏ tên, logo, chân trang tFolderAudit – giữ logo & tên đơn vị (quy tắc chung tKit – tGKIT)
     pfRecycle,        // Thùng rác nâng cao: mọi người dùng, máy chủ / NAS, xoá theo tuổi, lịch, cảnh báo, MCP
-    pfDiskHealth,     // sức khoẻ ổ cứng: xu hướng & dự báo, cảnh báo / email, lịch, báo cáo (đọc S.M.A.R.T. thì miễn phí)
+    pfDiskHealth,     // sức khoẻ ổ đĩa: xu hướng & dự báo, cảnh báo / email, lịch, báo cáo (đọc S.M.A.R.T. thì miễn phí)
     pfPermFix,        // sửa quyền cả cây thư mục (đặt lại, kế thừa, SID mồ côi, nhận sở hữu), lịch sao lưu quyền, MCP sửa quyền
     pfTempAccess,     // quyền tạm thời (tự thu hồi khi hết hạn)
     pfGrowth,         // tăng trưởng gần đây: cảnh báo / email / lịch / báo cáo (xem thì miễn phí)
-    pfMigrate         // chuyển máy chủ file (trợ lý từng bước, biên bản)
+    pfMigrate,        // chuyển máy chủ file (trợ lý từng bước, biên bản)
+    pfAccessReview,   // rà soát quyền định kỳ: gửi người phụ trách, thu hồi hàng loạt, lịch
+    pfCanary          // bẫy mã độc tống tiền: theo dõi liên tục / lịch, email, ngắt phiên SMB
   );
 
 { Được dùng tính năng F không (đã kích hoạt, hoặc còn dùng thử). }
@@ -103,11 +105,13 @@ begin
     pfMcp: Result := _('Kết nối trợ lý AI (MCP)');
     pfCleanReport: Result := _('Báo cáo sạch (không ghi tên, logo, chân trang tFolderAudit)');
     pfRecycle: Result := _('Thùng rác nâng cao: mọi người dùng, máy chủ / NAS, xoá theo tuổi, lịch, cảnh báo');
-    pfDiskHealth: Result := _('Theo dõi sức khoẻ ổ cứng: xu hướng, dự báo, cảnh báo, báo cáo');
+    pfDiskHealth: Result := _('Theo dõi sức khoẻ ổ đĩa: xu hướng, dự báo, cảnh báo, báo cáo');
     pfPermFix: Result := _('Sửa quyền cả cây thư mục, sao lưu quyền theo lịch');
     pfTempAccess: Result := _('Quyền tạm thời – tự thu hồi khi hết hạn');
     pfGrowth: Result := _('Cảnh báo & báo cáo tăng trưởng gần đây');
     pfMigrate: Result := _('Trợ lý chuyển máy chủ file');
+    pfAccessReview: Result := _('Rà soát quyền định kỳ: gửi người phụ trách, thu hồi hàng loạt, lịch');
+    pfCanary: Result := _('Bẫy mã độc tống tiền: theo dõi, cảnh báo email, ngắt phiên SMB');
   else
     Result := '';
   end;

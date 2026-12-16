@@ -1,4 +1,4 @@
-{ tFolderAudit – thẻ Ổ đĩa & chia sẻ › Thùng rác: dung lượng theo ổ & người dùng, danh sách mục (tên, chỗ cũ, ngày xoá, cỡ),
+{ tFolderAudit – thẻ Ổ đĩa › Thùng rác: dung lượng theo ổ & người dùng, danh sách mục (tên, chỗ cũ, ngày xoá, cỡ),
   lọc theo tuổi, Khôi phục, Xoá vĩnh viễn, Làm trống Thùng rác… (hỏi xác nhận: ổ, của ai, bao nhiêu mục / GB – không hoàn tác).
   PRO: mọi người dùng, máy chủ / NAS, chỉ xoá mục cũ hơn N ngày, lịch. Lõi: tfa_recycle. }
 unit tfa_recyclepanel;
