@@ -44,7 +44,7 @@ type
   TKitTranslate = function(const S: string): string;
 
 const
-  KIT_APPS: array[0..3] of TKitAppDef = (
+  KIT_APPS: array[0..4] of TKitAppDef = (
     (Key: 'tfa'; Name: 'tFolderAudit'; Exe: 'tFolderAudit'; Cli: 'tFolderAudit-cli'; CliUnix: 'tfolderaudit-cli';
      Repo: 'tinsoftware/tFolderAudit-releases'; Page: 'https://tinsoftware.net/app/tfolderaudit'),
     (Key: 'tnk'; Name: 'tNetKit'; Exe: 'tNetKit'; Cli: 'tNetKit-cli'; CliUnix: 'tnkcli';
@@ -52,7 +52,9 @@ const
     (Key: 'tva'; Name: 'tVideoAuto'; Exe: 'tVideoAuto'; Cli: 'tVideoAuto-cli'; CliUnix: 'tVideoAuto-cli';
      Repo: 'tinsoftware/tVideoAuto-releases'; Page: 'https://tinsoftware.net/app/tvideoauto'),
     (Key: 'tck'; Name: 'tCleanKit'; Exe: 'tCleanKit'; Cli: 'tCleanKit-cli'; CliUnix: 'tcleankit-cli';
-     Repo: 'tinsoftware/tCleanKit-releases'; Page: 'https://tinsoftware.net/app/tcleankit'));
+     Repo: 'tinsoftware/tCleanKit-releases'; Page: 'https://tinsoftware.net/app/tcleankit'),
+    (Key: 'tmk'; Name: 'tMediaKit'; Exe: 'tMediaKit'; Cli: 'tMediaKit-cli'; CliUnix: 'tMediaKit-cli';
+     Repo: 'tinsoftware/tMediaKit-releases'; Page: 'https://tinsoftware.net/app/tmediakit'));
 
 var
   KitHttpGet: TKitHttpGet = nil;      // app nối hàm tải HTTPS của mình (bắt buộc cho KitInstall)

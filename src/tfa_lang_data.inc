@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9009] of string = (
+  EMB_EN: array[0..9011] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -3092,6 +3092,8 @@ const
     'Disk full forecast',
     'Dự án',
     'Projects',
+    'Dựng video, karaoke, audio & ảnh',
+    'Video editing, karaoke, audio & photo',
     'EFS gắn với chứng chỉ của người mã hoá: người đó nghỉ việc / mất hồ sơ thì mất file. Trên máy chủ dữ liệu nên dùng BitLocker + phân quyền NTFS; nếu buộc dùng EFS phải có tác nhân khôi phục (DRA) và sa''o lưu chứng chỉ.',
     'EFS is tied to the encrypting user''s certificate: if that user leaves or loses the profile, the files are lost. On file servers use BitLocker + NTFS permissions; if EFS is required, configure a Data R' +
     'ecovery Agent (DRA) and back up certificates.',
@@ -7544,8 +7546,8 @@ const
     'default = account',
     'mềm (chỉ cảnh báo)',
     'soft (warning only)',
-    'mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto…), cả app ra sau',
-    'every tKit app (tFolderAudit, tNetKit, tCleanKit, tVideoAuto…), including future apps',
+    'mọi app tKit (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), cả app ra sau',
+    'every tKit app (tFolderAudit, tNetKit, tCleanKit, tVideoAuto, tMediaKit…), including future apps',
     'mọi file',
     'all files',
     'mọi mục',
