@@ -13,7 +13,7 @@ TKIT_LICENSE_PRIVATE_KEY (64 ký tự hex; tên cũ TFA_LICENSE_PRIVATE_KEY vẫ
   python3 scripts/license/tkit_license.py verify abc.lic
   # tạo mã ngắn ngẫu nhiên
   python3 scripts/license/tkit_license.py shortkey --app tfa
-  # tạo cặp khoá mới (đổi khoá: thêm khoá công khai mới vào PUB_KEYS của MỌI app tKit – VD src/tfa_license.pas)
+  # tạo cặp khoá mới (đổi khoá: thêm khoá công khai mới vào PUB_KEYS của MỌI app tKit – VD src/tkit_license.pas)
   python3 scripts/license/tkit_license.py genkey
 
 Gói vĩnh viễn: mặc định được cập nhật 1 năm (--upd), hết hạn cập nhật vẫn dùng mãi các bản phát hành trước đó.
@@ -27,12 +27,12 @@ from cryptography.exceptions import InvalidSignature
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # app tKit: mã app → tiền tố (khớp KIT_APPS trong src/core/kitlic.ts bên tinsoftware/tVietCalendar)
-APPS = {'tfa': 'TFA', 'tva': 'TVA'}
+APPS = {'tfa': 'TFA', 'tva': 'TVA', 'tnk': 'TNK', 'tck': 'TCK', 'tks': 'TKS'}   # tks = tKit Suite (trọn bộ, v:2, chỉ theo năm)
 
 
 def pub_keys():
     # khoá công khai chung tKit – lấy từ app trong repo này
-    src = open(os.path.join(ROOT, 'src', 'tfa_license.pas'), encoding='utf-8').read()
+    src = open(os.path.join(ROOT, 'src', 'tkit_license.pas'), encoding='utf-8').read()
     m = re.search(r'PUB_KEYS:[^=]*=\s*\((.*?)\);', src, re.S)
     return re.findall(r"'([0-9a-f]{64})'", m.group(1))
 
@@ -98,8 +98,11 @@ def cmd_issue(a):
     k = private_key(a)
     today = datetime.date.today()
     iss = datetime.date.fromisoformat(a.iss) if a.iss else today
-    p = {'app': a.app, 'v': 1, 'id': a.id or ('L-' + iss.strftime('%y%m%d') + '-' + secrets.token_hex(3).upper()),
-         'org': a.org, 'seats': a.seats, 'plan': a.plan, 'iss': iss.isoformat()}
+    if a.app == 'tks':
+        a.plan = 'annual'   # trọn bộ chỉ theo năm
+    p = {'app': a.app, 'v': 2, 'apps': ['*']} if a.app == 'tks' else {'app': a.app, 'v': 1}
+    p.update({'id': a.id or ('L-' + iss.strftime('%y%m%d') + '-' + secrets.token_hex(3).upper()),
+         'org': a.org, 'seats': a.seats, 'plan': a.plan, 'iss': iss.isoformat()})
     if a.plan == 'annual':
         exp = datetime.date.fromisoformat(a.exp) if a.exp else add_year(iss)
         p['exp'] = exp.isoformat()
@@ -136,7 +139,7 @@ def cmd_genkey(a):
     pub = k.public_key().public_bytes(ser.Encoding.Raw, ser.PublicFormat.Raw)
     print('TKIT_LICENSE_PRIVATE_KEY=' + raw.hex())
     print('Worker secret TKIT_LICENSE_KEY (PKCS8 base64): ' + base64.b64encode(pk8).decode())
-    print('Khoá công khai (thêm vào PUB_KEYS của mọi app tKit – VD src/tfa_license.pas): ' + pub.hex())
+    print('Khoá công khai (thêm vào PUB_KEYS của mọi app tKit – VD src/tkit_license.pas): ' + pub.hex())
 
 
 def main():

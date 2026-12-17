@@ -4091,7 +4091,7 @@ var
 begin
   SyncSettings;
   if LblSetPro <> nil then
-    LblSetPro.Caption := ProStatusText;
+    LblSetPro.Caption := ProSettingsText;
   for i := 0 to High(LblLink) do
     if LblLink[i] <> nil then
       LblLink[i].Caption := KitStatusText(KIT_APPS[i].Key);
@@ -4160,7 +4160,7 @@ procedure TMainForm.SetProClick(Sender: TObject);
 begin
   ShowProActivate(Self);
   if LblSetPro <> nil then
-    LblSetPro.Caption := ProStatusText;
+    LblSetPro.Caption := ProSettingsText;
 end;
 
 procedure TMainForm.SetBuyClick(Sender: TObject);

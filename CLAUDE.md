@@ -182,7 +182,7 @@
   `--perm-backup`, `--perm-restore [--yes]`, `--perm-fix --op … [--tree] [--yes]`; lịch `jkPermBackup` ('permbackup', Profile `dirs`
   / `files`); MCP `perm_backup`, `perm_fix` (ghi, 2 bước). PRO `pfPermFix`: cả cây, reset, lịch, MCP sửa.
 - **Lõi chung `tkit_*`** (không LCL, bản gốc ở đây – sửa ở đây rồi chép **y nguyên** sang app khác, không đổi tên unit): `tkit_smart`,
-  `tkit_link`, `tkit_sha256` (SHA-256), `tkit_ed25519` (xác minh Ed25519 + SHA-512, mã kích hoạt Pro). Đang dùng ở tNetKit; bước sau:
+  `tkit_link`, `tkit_sha256` (SHA-256), `tkit_ed25519` (xác minh Ed25519 + SHA-512, mã kích hoạt Pro), `tkit_license` (bản quyền chung: khoá công khai, xác minh mã lẻ `v:1` / **mã trọn bộ `TKS` `v:2`**, mã máy chung, kho chung `tkit.lic` – chi tiết tGKIT mục 11; `tfa_license` giữ phần riêng: dùng thử, tình trạng, gọi máy chủ; thử: `TKIT_SUITE_LIC=<tệp>`). Đang dùng ở tNetKit; bước sau:
   gom dần `license` / `update` / `mcpclients` (còn phần riêng từng app) theo cùng cách.
 - **Sức khoẻ ổ cứng (S.M.A.R.T.)** – lõi CHUNG `src/tkit_smart.pas` (không LCL; tNetKit dùng cho agent kiểm kê – chép nguyên văn): Windows
   `\\.\PhysicalDriveN` (IOCTL_STORAGE_QUERY_PROPERTY tên / serial / bus / SSD-HDD; SATA `SMART_RCV_DRIVE_DATA` → dự phòng
