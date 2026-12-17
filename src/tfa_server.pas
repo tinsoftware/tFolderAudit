@@ -24,7 +24,7 @@ implementation
 uses
   Classes, SysUtils, IniFiles, DateUtils, StrUtils, Math, SyncObjs, Process, fphttpserver, httpdefs, sha1, hmac,
   tfa_brand, tfa_fmt, tfa_i18n, tfa_profiles, tfa_sources, tfa_mail, tfa_alerts, tfa_pro, tfa_license, tfa_remote,
-  tfa_jobs, tfa_mcp, tfa_sha256, tfa_recycle, tfa_growth, tfa_diskhealth, tfa_canary, tkit_smart;
+  tfa_jobs, tfa_mcp, tkit_sha256, tfa_recycle, tfa_growth, tfa_diskhealth, tfa_canary, tkit_smart;
 
 type
   TJob = record
@@ -1102,7 +1102,7 @@ var
         FormatDateTime('dd"/"mm"/"yyyy', L.Issued), PlanName(L.Plan)])) + '</p>';
     Result := Result + '<p class="note">' + H(_('Mã máy này:') + ' ' + MachineId + ' (' + MachineName + ')') + '</p>' +
       '<form method="post" action="/settings/license"><input type="hidden" name="csrf" value="' + csrf + '">' +
-      '<label>' + H(_('Mã ngắn TFA-XXXX-XXXX-XXXX-XXXX (online) hoặc mã dài TFA1-… (offline)')) + '</label>' +
+      '<label>' + H(_('Mã ngắn TFA- / TKS-XXXX-XXXX-XXXX-XXXX (online) hoặc mã dài TFA1- / TKS1-… (offline) – TKS = tKit Trọn bộ, mở Pro mọi app tKit')) + '</label>' +
       '<textarea name="lic" rows="3" style="width:100%;font-family:monospace"></textarea>' +
       '<p><button class="btn pr">' + H(_('Kích hoạt')) + '</button></p></form>';
     if CurrentLicense(L) and (Trim(GetEnvironmentVariable('TFA_LICENSE')) = '') then

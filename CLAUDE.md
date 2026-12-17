@@ -268,7 +268,7 @@
   1. `tinsoftware/tFolderAudit-releases` (public – chỉ bản phát hành, CI đẩy bằng secret `TFA_GH_TOKEN`) ·
   2. `tinsoftware/tFolderAudit` (repo mã nguồn – có thể private) · 3. `https://tinsoftware.net/tFolderAudit-update.json`
   (Worker repo `tinsoftware/tinsoftware.net` lấy từ 1 → 2, giữ bản tốt cuối cùng). Mục tiêu: ẩn mã nguồn mà app vẫn luôn cập nhật được
-  (`[view] upd.auto / upd.last / upd.skip`), tải `tFolderAudit-win64.zip` + `.sha256`, so SHA-256 (`tfa_sha256`), đổi exe cũ thành `*.old`
+  (`[view] upd.auto / upd.last / upd.skip`), tải `tFolderAudit-win64.zip` + `.sha256`, so SHA-256 (`tkit_sha256`), đổi exe cũ thành `*.old`
   (lần mở sau tự xoá), chép file mới. Tự kiểm tra: tải ở nền (`TInstallThread`), chờ hết quét (`UpdTimerTick`),
   đếm ngược 10 giây (`ShowRestartCountdown`) rồi `RestartApp`. `TFA_NO_UPDATE=1` hoặc `TFA_DEMO` tắt tự kiểm tra.
 - **Giai đoạn 7 (mở rộng, Pro thử nghiệm)**: quyết định & thứ tự làm ở `docs/gd7-mo-rong.md`. Pro: `src/tfa_pro.pas` (`ProAllowed`, nhãn *PRO · thử nghiệm*). Thẻ con: `src/tfa_subnav.pas` (Phân loại file, Tìm file, Công cụ – dọc); mở thẻ bằng `ShowPage`, kiểm tra bằng `IsShown`, thẻ đang xem `CurPage` / `CurPageCaption` (tfa_main).
@@ -320,3 +320,11 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
   Sao lưu & sửa quyền cho tài khoản không xác định.
 - **Web quản trị bản máy chủ › Công cụ** (`/tools?t=recycle|growth|disk|canary`, POST `/tools/canary`): Thùng rác #recycle của vùng dữ
   liệu, Tăng trưởng gần đây (thư mục trong vùng dữ liệu), Sức khoẻ ổ đĩa (smartctl), Bẫy mã độc (đặt cần gắn thư mục có quyền ghi).
+- **Mã tKit Trọn bộ TKS (lõi chung `tkit_license.pas` – BẢN GỐC ở đây, chép y nguyên sang mọi app tKit cùng `tkit_sha256.pas`,
+  `tkit_ed25519.pas`)**: `KitLicInit(app, tiền tố, tên, mã máy riêng)`; `KitParseLicense` nhận `<TT>1-` (v:1, `app` = app mình) và `TKS1-`
+  (v:2, `apps` chứa app mình / `*`); mã máy chung `KitSuiteMachineId` (SHA-256 "tKit|mid|" + MachineGuid / machine-id – giống nhau mọi
+  app) dùng cho mã TKS, mã lẻ vẫn gắn mã máy riêng app (`KitMidForKey`); kho chung `KitSuiteFile` = `%APPDATA%\tinsoftware\tkit.lic` /
+  `~/.config/tinsoftware/tkit.lic` (thử nghiệm: biến `TKIT_SUITE_FILE`) – kích hoạt TKS ghi cả `license.lic` lẫn kho chung; app không có
+  mã riêng tự đọc kho chung ("Đã có tKit Pro trên máy này"); gỡ mã TKS xoá cả kho chung. `KitLicTranslate` nối hàm dịch. tfa_license
+  chỉ còn phần riêng tFA (dùng thử, trạng thái, online). Mã thử: `tests/license/suite-expired.lic`, `suite-tnk.lic`.
+

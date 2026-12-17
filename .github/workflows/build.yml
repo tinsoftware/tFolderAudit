@@ -657,7 +657,7 @@ jobs:
           $env:TFA_CONFIG = (Resolve-Path out/lic).Path
           $o = ./bin/tFolderAudit-cli.exe --lang vi --license
           if ($LASTEXITCODE -ne 0 -or (($o -join "`n") -notmatch 'Dùng thử Pro')) { throw "dùng thử Pro sai`n$o" }
-          foreach ($t in @(@('tests/license/expired.lic', 'hết hạn'), @('tests/license/other-machine.lic', 'máy khác'))) {
+          foreach ($t in @(@('tests/license/expired.lic', 'hết hạn'), @('tests/license/other-machine.lic', 'máy khác'), @('tests/license/suite-expired.lic', 'hết hạn'), @('tests/license/suite-tnk.lic', 'không dành cho tFolderAudit'))) {
             $o = ./bin/tFolderAudit-cli.exe --lang vi --activate $t[0]
             if ($LASTEXITCODE -ne 1 -or (($o -join "`n") -notmatch $t[1])) { throw "--activate $($t[0]) sai`n$o" }
           }
@@ -1132,6 +1132,8 @@ jobs:
           lic_fail() { set +e; o=$($L ./bin/tfacli --activate "$1" 2>&1); rc=$?; set -e; test $rc = 1 && echo "$o" | grep -q "$2" || { echo "--activate $1: mong '$2', được ($rc) $o"; exit 1; }; }
           lic_fail tests/license/expired.lic 'hết hạn'
           lic_fail tests/license/other-machine.lic 'máy khác'
+          lic_fail tests/license/suite-expired.lic 'hết hạn'
+          lic_fail tests/license/suite-tnk.lic 'không dành cho tFolderAudit'
           sed 's/\(TFA1-....\)./\1Z/' tests/license/expired.lic > $T/lic/bad.lic; lic_fail $T/lic/bad.lic 'chữ ký không khớp'
           lic_fail 'TFA1-abc' 'không đầy đủ'
           python3 -c "import http.server as h,json

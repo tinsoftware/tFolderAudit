@@ -16,7 +16,7 @@ procedure ProLockedDlg(F: TProFeat);
 implementation
 
 uses
-  Dialogs, Clipbrd, LCLIntf, tfa_ui, tfa_i18n, tfa_license, tfa_brand;
+  Dialogs, Clipbrd, LCLIntf, tfa_ui, tfa_i18n, tfa_license, tkit_license, tfa_brand;
 
 type
   TProForm = class(TForm)
@@ -94,7 +94,7 @@ begin
   LblMid := Lbl('', y, S(22));
   Btn(_('Chép mã máy'), 'copy', x0 + w - S(150), y - S(5), @CopyMidClick).Left := x0 + w - S(150);
   Inc(y, S(34));
-  l := Lbl(_('Nhập mã ngắn TFA-XXXX-XXXX-XXXX-XXXX để kích hoạt online (máy chủ đếm số máy), hoặc dán mã dài TFA1-… / mở file .lic để kích hoạt không cần mạng.'),
+  l := Lbl(_('Nhập mã ngắn TFA-… hoặc mã tKit Trọn bộ TKS-… (mở Pro mọi app tKit) để kích hoạt online, hoặc dán mã dài TFA1- / TKS1-… / mở file .lic để kích hoạt không cần mạng.'),
     y, S(40));
   l.Font.Color := ClrInk;
   Inc(y, S(44));
@@ -161,7 +161,7 @@ begin
   else
     LblInfo.Caption := Format(_('Chưa có mã kích hoạt. Dùng thử Pro %d ngày tính từ lần chạy đầu; sau đó các tính năng PRO khoá lại, phần miễn phí vẫn dùng bình thường.'),
       [TRIAL_DAYS]);
-  LblMid.Caption := _('Mã máy này:') + ' ' + MachineId + '   (' + MachineName + ')';
+  LblMid.Caption := _('Mã máy này:') + ' ' + MachineId + '   (' + MachineName + ')   · ' + _('với mã TKS:') + ' ' + KitSuiteMachineId;
 end;
 
 procedure TProForm.ActivateClick(Sender: TObject);
@@ -187,7 +187,7 @@ begin
     else
     begin
       ok := False;
-      err := _('Mã không đúng dạng: mã ngắn TFA-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TFA1-.');
+      err := _('Mã không đúng dạng: mã ngắn TFA- / TKS-XXXX-XXXX-XXXX-XXXX hoặc mã dài bắt đầu bằng TFA1- / TKS1-.');
     end;
   finally
     Screen.Cursor := crDefault;

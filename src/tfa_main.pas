@@ -90,7 +90,7 @@ type
     FMcpMemo: array[0..3] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
-    LblSetPro: TLabel;
+    LblSetPro, LblSetApplies: TLabel;
     TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk, TsRecycle, TsUsbFix, TsPermFix, TsQuick, TsPermMx, TsAccess, TsTemp, TsGrowth, TsMigrate, TsOwners, TsReview, TsSecMain, TsCanary: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
@@ -4180,10 +4180,12 @@ begin
   box := Page(PgSetLic, _('Bản quyền & cập nhật'));
   Sec(_('Bản quyền Pro'));
   LblSetPro := Note('', 40);
+  LblSetApplies := Note('', 24);
   b := Btn(_('Kích hoạt Pro…'), 'key', x0 + S(4), @SetProClick, bkPrimary);
   b := Btn(_('Mua bản quyền'), 'shopping-cart', b.Left + b.Width + S(10), @SetBuyClick);
   Inc(cy, S(44));
   Note(_('Máy không có Internet: Kích hoạt Pro hiện "Mã máy này" – lấy mã cho máy đó ở tbox.tinsoftware.net/activate bằng điện thoại hoặc máy khác.'), 40);
+  Note(_('Mã tKit Trọn bộ (TKS-…) mở Pro mọi app tKit trên máy (tFolderAudit, tNetKit, tCleanKit, tVideoAuto…): kích hoạt ở một app, app khác tự nhận.'), 40);
   Sec(_('Cập nhật'));
   Chk(_('Tự cập nhật: tự tải bản mới và khởi động lại'), 50);
   FSetChk[High(FSetChk)].ShowHint := True;
@@ -4202,6 +4204,8 @@ begin
   SyncSettings;
   if LblSetPro <> nil then
     LblSetPro.Caption := ProStatusText;
+  if LblSetApplies <> nil then
+    LblSetApplies.Caption := _('Áp dụng cho:') + ' ' + LicenseAppliesText;
   for i := 0 to High(LblLink) do
     if LblLink[i] <> nil then
       LblLink[i].Caption := KitStatusText(KIT_APPS[i].Key);
@@ -4271,6 +4275,8 @@ begin
   ShowProActivate(Self);
   if LblSetPro <> nil then
     LblSetPro.Caption := ProStatusText;
+  if LblSetApplies <> nil then
+    LblSetApplies.Caption := _('Áp dụng cho:') + ' ' + LicenseAppliesText;
 end;
 
 procedure TMainForm.SetBuyClick(Sender: TObject);

@@ -403,7 +403,11 @@ const
     '<ul><li><b>Mã ngắn</b> <code class="s">TFA-XXXX-XXXX-XXXX-XXXX</code>: dán vào ô rồi bấm <b>Kích hoạt</b> (cần Internet – máy chủ tinsoftware đếm số máy).</li><li>Máy không' +
     ' ra Internet: <b>Chép mã máy</b>, rồi dùng điện thoại / máy khác mở <b>tbox.tinsoftware.net/activate/tfolderaudit</b>, nhập mã ngắn + mã máy → nhận <b>mã dài</b> <code clas' +
     's="s">TFA1-…</code> (hoặc file <b>.lic</b>) chỉ dùng cho đúng máy đó (tính 1 chỗ như kích hoạt online). Dán vào ô hoặc <b>Mở file .lic…</b>. <b>Gỡ mã khỏi máy này</b' +
-    '> để trả lại chỗ trước khi chuyển sang máy khác.</li><li>Gói vĩnh viễn (dùng mãi, được cập nhật tới hạn cập nhật) hoặc theo năm.</li></ul>' + #10 +
+    '> để trả lại chỗ trước khi chuyển sang máy khác.</li><li>Gói vĩnh viễn (dùng mãi, được cập nhật tới hạn cập nhật) hoặc theo năm.</li><li><b>Mã tKit Trọn b' +
+    'ộ</b> <code class="s">TKS-XXXX-XXXX-XXXX-XXXX</code> (mã dài <code class="s">TKS1-…</code>): một mã mở Pro <b>mọi app tKit</b> (tFolderAudit, tNetKit, tCleanKit, tVideoAuto… cả app ra' +
+    ' sau), bán theo năm, đếm <b>theo máy</b> – một máy dùng nhiều app vẫn tính 1 chỗ. Kích hoạt ở một app thì các app tKit khác trên máy tự nhận (<i>Đã có tKit Pro tr' +
+    'ên máy này</i>). Máy không có Internet: lấy mã dài bằng <b>mã máy &quot;với mã TKS&quot;</b> hiện trong hộp Kích hoạt Pro. Cài đặt › Bản quyền &amp; cập nhật ghi ' +
+    '<b>Áp dụng cho: …</b>.</li></ul>' + #10 +
     '<h2 id="keys">Phím tắt</h2>' + #10 +
     '<table><tr><th>Phím</th><th>Tác dụng</th></tr><tr><td>F1</td><td>Hướng dẫn sử dụng – mục của thẻ đang xem</td></tr><tr><td>F5 / Shift+F5</td><td>Quét lại cả thư mục gốc' +
     ' / chỉ quét lại nhánh đang chọn</td></tr><tr><td>Esc</td><td>Dừng quét</td></tr><tr><td>Enter</td><td>Mở</td></tr><tr><td>Del / Shift+Del</td><td>Xoá vào Thùng rác / xoá vĩnh viễ' +
@@ -810,6 +814,9 @@ const
     '-…` (hoặc file **.lic**) chỉ dùng cho đúng máy đó (tính 1 chỗ như kích hoạt online). Dán vào ô hoặc **Mở file .lic…**. **Gỡ mã khỏi máy này** để trả lại chỗ' +
     ' trước khi chuyển sang máy khác.' + #10 +
     'LI	Gói vĩnh viễn (dùng mãi, được cập nhật tới hạn cập nhật) hoặc theo năm.' + #10 +
+    'LI	**Mã tKit Trọn bộ** `TKS-XXXX-XXXX-XXXX-XXXX` (mã dài `TKS1-…`): một mã mở Pro **mọi app tKit** (tFolderAudit, tNetKit, tCleanKit, tVideoAuto… cả app ra sau), bán theo năm, đ' +
+    'ếm **theo máy** – một máy dùng nhiều app vẫn tính 1 chỗ. Kích hoạt ở một app thì các app tKit khác trên máy tự nhận (*Đã có tKit Pro trên máy này*). Máy không c' +
+    'ó Internet: lấy mã dài bằng **mã máy "với mã TKS"** hiện trong hộp Kích hoạt Pro. Cài đặt › Bản quyền & cập nhật ghi **Áp dụng cho: …**.' + #10 +
     'H2	keys	Phím tắt' + #10 +
     'TR	Phím	Tác dụng' + #10 +
     'TR	F1	Hướng dẫn sử dụng – mục của thẻ đang xem' + #10 +
@@ -1201,7 +1208,10 @@ const
     '<ul><li><b>Short key</b> <code class="s">TFA-XXXX-XXXX-XXXX-XXXX</code>: paste it and click <b>Activate</b> (needs Internet – the tinsoftware server counts computers).</li><li>Computers without Inte' +
     'rnet: <b>Copy machine ID</b>, then on a phone or another computer open <b>tbox.tinsoftware.net/en/activate/tfolderaudit</b>, enter the short key + machine ID → get a <b>long key</b> <code class="s">' +
     'TFA1-…</code> (or a <b>.lic</b> file) for that computer only (uses one seat, like online activation). Paste it or <b>Open .lic file…</b>. <b>Remove key from this computer</b> frees its seat before' +
-    ' moving to another computer.</li><li>Perpetual (use forever, updates until the update date) or annual plans.</li></ul>' + #10 +
+    ' moving to another computer.</li><li>Perpetual (use forever, updates until the update date) or annual plans.</li><li><b>tKit Suite key</b> <code class="s">TKS-XXXX-XXXX-XXXX-XXXX</code> (long key <cod' +
+    'e class="s">TKS1-…</code>): one key unlocks Pro in <b>every tKit app</b> (tFolderAudit, tNetKit, tCleanKit, tVideoAuto… and future apps), annual, counted <b>per computer</b> – one computer using' +
+    ' several apps is still one seat. Activate it in one app and the other tKit apps on the computer pick it up (<i>tKit Pro already on this computer</i>). Offline: get the long key with the <b>&quot;for T' +
+    'KS keys&quot; machine ID</b> shown in Activate Pro. Settings › License &amp; updates shows <b>Applies to: …</b>.</li></ul>' + #10 +
     '<h2 id="keys">Keyboard shortcuts</h2>' + #10 +
     '<table><tr><th>Key</th><th>Action</th></tr><tr><td>F1</td><td>User guide – section for the current tab</td></tr><tr><td>F5 / Shift+F5</td><td>Rescan the whole root / rescan only the selected branch<' +
     '/td></tr><tr><td>Esc</td><td>Stop scanning</td></tr><tr><td>Enter</td><td>Open</td></tr><tr><td>Del / Shift+Del</td><td>Delete to Recycle Bin / delete permanently</td></tr><tr><td>Ctrl+C</td><td>Copy ' +
@@ -1576,6 +1586,9 @@ const
     '`TFA1-…` (or a **.lic** file) for that computer only (uses one seat, like online activation). Paste it or **Open .lic file…**. **Remove key from this computer** frees its seat before moving to ano' +
     'ther computer.' + #10 +
     'LI	Perpetual (use forever, updates until the update date) or annual plans.' + #10 +
+    'LI	**tKit Suite key** `TKS-XXXX-XXXX-XXXX-XXXX` (long key `TKS1-…`): one key unlocks Pro in **every tKit app** (tFolderAudit, tNetKit, tCleanKit, tVideoAuto… and future apps), annual, counted **pe' +
+    'r computer** – one computer using several apps is still one seat. Activate it in one app and the other tKit apps on the computer pick it up (*tKit Pro already on this computer*). Offline: get the lo' +
+    'ng key with the **"for TKS keys" machine ID** shown in Activate Pro. Settings › License & updates shows **Applies to: …**.' + #10 +
     'H2	keys	Keyboard shortcuts' + #10 +
     'TR	Key	Action' + #10 +
     'TR	F1	User guide – section for the current tab' + #10 +

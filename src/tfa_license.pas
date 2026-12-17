@@ -36,6 +36,9 @@ type
     Updates: TDateTime;   // được dùng các bản phát hành tới ngày này; 0 = không giới hạn
     Mid: string;          // mã máy (kích hoạt online); '' = không gắn máy
     Raw: string;          // nguyên văn mã dài
+    Suite: Boolean;       // mã trọn bộ tKit (TKS – mở mọi app tKit)
+    Apps: string;         // trọn bộ: "*" hoặc mã app ngăn cách ","
+    Shared: Boolean;      // lấy từ kho chung tkit.lic của máy (kích hoạt ở app tKit khác)
   end;
 
   TProState = (
@@ -74,19 +77,18 @@ function ProStatusText: string;
 function ProUnlockHint: string;
 function PlanName(P: TLicPlan): string;
 function LicenseApi: string;
+{ "tFolderAudit" / "tKit Trọn bộ – mọi app tKit…" (dòng Áp dụng cho) }
+function LicenseAppliesText: string;
 
 implementation
 
 uses
   {$IFDEF WINDOWS}Registry,{$ENDIF}
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
-  Classes, SysUtils, DateUtils, IniFiles, base64, fpjson, jsonparser,
-  tfa_ed25519, tfa_sha256, tfa_profiles, tfa_mail, tfa_brand, tfa_i18n;
+  Classes, SysUtils, DateUtils, IniFiles, StrUtils, fpjson, jsonparser,
+  tkit_sha256, tkit_license, tfa_profiles, tfa_mail, tfa_brand, tfa_i18n;
 
 const
-  { khoá công khai Ed25519 của tinsoftware (hex). Thêm khoá mới vào cuối khi đổi khoá – mã cũ vẫn hợp lệ. }
-  PUB_KEYS: array[0..0] of string = (
-    'd75814c9c598559de4ac8a774168132bb63bf55f3bbbe8642f220f740d91d981');
   TRIAL_SALT = 'tFolderAudit|trial|v1|';   {noi18n}
 
 var
@@ -98,20 +100,6 @@ var
   GMid: string = '';
 
 { ---------------- tiện ích ---------------- }
-
-function B64UrlDecode(const S: string): RawByteString;
-var
-  t: string;
-begin
-  t := StringReplace(StringReplace(S, '-', '+', [rfReplaceAll]), '_', '/', [rfReplaceAll]);
-  while (Length(t) mod 4) <> 0 do
-    t := t + '=';
-  try
-    Result := DecodeStringBase64(t);
-  except
-    Result := '';
-  end;
-end;
 
 function StripSpaces(const S: string): string;
 var
@@ -177,22 +165,22 @@ begin
   end;
 end;
 
+procedure EnsureKit;
+begin
+  if KitAppKey = '' then
+    KitLicInit(KIT_APP, 'TFA', AppName, MachineId);   {noi18n}
+end;
+
 function IsLongLicense(const S: string): Boolean;
 begin
-  Result := Pos('TFA1-', StripSpaces(S)) = 1;
+  EnsureKit;
+  Result := KitIsLongLicense(S);
 end;
 
 function IsShortKey(const S: string): Boolean;
-var
-  t: string;
-  i: Integer;
 begin
-  t := UpperCase(StripSpaces(S));
-  Result := (Length(t) = 23) and (Copy(t, 1, 4) = 'TFA-');
-  if Result then
-    for i := 5 to Length(t) do
-      if not (t[i] in ['0'..'9', 'A'..'Z', '-']) then
-        Exit(False);
+  EnsureKit;
+  Result := KitIsShortKey(S);
 end;
 
 function PlanName(P: TLicPlan): string;
@@ -269,112 +257,30 @@ end;
 
 { ---------------- xác minh mã ---------------- }
 
-function HexToBytes(const H: string; var Buf; N: Integer): Boolean;
-var
-  i, v: Integer;
-  p: PByte;
-begin
-  Result := Length(H) = N * 2;
-  if not Result then
-    Exit;
-  p := @Buf;
-  for i := 0 to N - 1 do
-  begin
-    v := StrToIntDef('$' + Copy(H, i * 2 + 1, 2), -1);
-    if v < 0 then
-      Exit(False);
-    p[i] := v;
-  end;
-end;
-
 function ParseLicense(const Text: string; out L: TLicense; out Err: string): Boolean;
 var
-  t, payload, sigs: string;
-  sig: RawByteString;
-  sg: TBytes64;
-  pk: TBytes32;
-  i, dot: Integer;
-  ok: Boolean;
-  js: TJSONData;
-  o: TJSONObject;
+  k: TKitLic;
 begin
-  Result := False;
-  Err := '';
+  EnsureKit;
   L := Default(TLicense);
-  t := StripSpaces(Text);
-  if Pos('TFA1-', t) <> 1 then
-  begin
-    Err := _('Không phải mã kích hoạt tFolderAudit (phải bắt đầu bằng TFA1-).');
+  Result := KitParseLicense(Text, k, Err);
+  if not Result then
     Exit;
-  end;
-  Delete(t, 1, 5);
-  dot := Pos('.', t);
-  if dot = 0 then
-  begin
-    Err := _('Mã kích hoạt không đầy đủ – hãy dán lại toàn bộ mã.');
-    Exit;
-  end;
-  payload := B64UrlDecode(Copy(t, 1, dot - 1));
-  sig := B64UrlDecode(Copy(t, dot + 1, MaxInt));
-  if (payload = '') or (Length(sig) <> 64) then
-  begin
-    Err := _('Mã kích hoạt không đầy đủ – hãy dán lại toàn bộ mã.');
-    Exit;
-  end;
-  Move(sig[1], sg[0], 64);
-  ok := False;
-  for i := 0 to High(PUB_KEYS) do
-    if HexToBytes(PUB_KEYS[i], pk, 32) and Ed25519Verify(payload, sg, pk) then
-    begin
-      ok := True;
-      Break;
-    end;
-  if not ok then
-  begin
-    Err := _('Mã kích hoạt không hợp lệ (chữ ký không khớp) – mã bị sửa hoặc không phải do tinsoftware cấp.');
-    Exit;
-  end;
-  js := nil;
-  try
-    try
-      js := GetJSON(payload);
-    except
-      js := nil;
-    end;
-    if not (js is TJSONObject) then
-    begin
-      Err := _('Mã kích hoạt không đọc được.');
-      Exit;
-    end;
-    o := TJSONObject(js);
-    if (o.Get('app', '') <> KIT_APP) or (o.Get('v', 0) <> 1) then
-    begin
-      Err := _('Mã kích hoạt không dành cho phiên bản tFolderAudit này.');
-      Exit;
-    end;
-    L.Id := o.Get('id', '');
-    L.Key := o.Get('key', '');
-    L.Org := o.Get('org', '');
-    L.Seats := o.Get('seats', 1);
-    if o.Get('plan', '') = 'annual' then
-      L.Plan := lpAnnual
-    else
-      L.Plan := lpPerpetual;
-    L.Issued := ParseIsoDate(o.Get('iss', ''));
-    L.Expires := ParseIsoDate(o.Get('exp', ''));
-    L.Updates := ParseIsoDate(o.Get('upd', ''));
-    L.Mid := o.Get('mid', '');
-    L.Raw := 'TFA1-' + t;
-  finally
-    js.Free;
-  end;
-  if (L.Mid <> '') and not SameText(L.Mid, MachineId) then
-  begin
-    Err := Format(_('Mã này đã kích hoạt cho máy khác (mã máy %s). Máy này: %s – hãy kích hoạt lại bằng mã ngắn.'),
-      [L.Mid, MachineId]);
-    Exit;
-  end;
-  Result := True;
+  L.Id := k.Id;
+  L.Key := k.Key;
+  L.Org := k.Org;
+  L.Seats := k.Seats;
+  if k.Plan = klpAnnual then
+    L.Plan := lpAnnual
+  else
+    L.Plan := lpPerpetual;
+  L.Issued := k.Issued;
+  L.Expires := k.Expires;
+  L.Updates := k.Updates;
+  L.Mid := k.Mid;
+  L.Raw := k.Raw;
+  L.Suite := k.Suite;
+  L.Apps := k.Apps;
 end;
 
 function LicenseFile: string;
@@ -407,11 +313,16 @@ begin
 end;
 
 procedure SaveLicense(const L: TLicense);
+var
+  e: string;
 begin
   WriteTextFile(LicenseFile, L.Raw);
   {$IFDEF UNIX}
   FpChmod(LicenseFile, &600);
   {$ENDIF}
+  // mã trọn bộ: ghi thêm vào kho chung của máy – các app tKit khác tự nhận
+  if L.Suite then
+    KitSuiteSave(L.Raw, e);
   ResetProState;
 end;
 
@@ -522,10 +433,10 @@ begin
   end;
   if not IsShortKey(k) then
   begin
-    Err := _('Mã ngắn có dạng TFA-XXXX-XXXX-XXXX-XXXX.');
+    Err := _('Mã ngắn có dạng TFA-XXXX-XXXX-XXXX-XXXX (mã trọn bộ tKit: TKS-XXXX-XXXX-XXXX-XXXX).');
     Exit;
   end;
-  body := '{"app":"' + KIT_APP + '","key":' + JsonEsc(k) + ',"mid":' + JsonEsc(MachineId) + ',"host":' + JsonEsc(MachineName) +
+  body := '{"app":"' + KIT_APP + '","key":' + JsonEsc(k) + ',"mid":' + JsonEsc(KitMidForKey(k)) + ',"host":' + JsonEsc(MachineName) +
     ',"ver":' + JsonEsc(AppVersion) + '}';
   if not PostJson('/activate', body, r, Err) then
     Exit;
@@ -546,10 +457,13 @@ begin
   Result := True;
   if CurrentLicense(L) and (L.Mid <> '') and (L.Key <> '') then
   begin
-    if PostJson('/deactivate', '{"app":"' + KIT_APP + '","key":' + JsonEsc(L.Key) + ',"mid":' + JsonEsc(MachineId) + '}', r, e) then
+    if PostJson('/deactivate', '{"app":"' + KIT_APP + '","key":' + JsonEsc(L.Key) + ',"mid":' + JsonEsc(KitMidForKey(L.Raw)) + '}', r, e) then
     begin
       r.Free;
-      Msg := _('Đã trả lại 1 chỗ máy cho mã này – có thể kích hoạt trên máy khác.');
+      if L.Suite then
+        Msg := _('Đã gỡ tFolderAudit khỏi mã trọn bộ trên máy này (máy chỉ trả chỗ khi không còn app tKit nào dùng mã).')
+      else
+        Msg := _('Đã trả lại 1 chỗ máy cho mã này – có thể kích hoạt trên máy khác.');
     end
     else
       Msg := Format(_('Chưa báo được máy chủ (%s) – chỗ máy này vẫn tính cho tới khi tinsoftware gỡ giúp.'), [e]);
@@ -558,6 +472,12 @@ begin
   begin
     Msg := _('Không xoá được file mã kích hoạt.');
     Result := False;
+  end;
+  // mã trọn bộ: gỡ cả kho chung của máy (không thì tFolderAudit tự nhận lại); app tKit khác cần kích hoạt lại
+  if L.Suite and FileExists(KitSuiteFile) then
+  begin
+    KitSuiteRemove;
+    Msg := Trim(Msg + ' ' + _('Đã gỡ mã tKit Trọn bộ khỏi máy này – các app tKit khác cần kích hoạt lại.'));
   end;
   ResetProState;
 end;
@@ -703,6 +623,21 @@ end;
 
 { ---------------- tình trạng ---------------- }
 
+{ chưa có mã riêng: dùng mã trọn bộ tKit đã kích hoạt ở app tKit khác trên máy này (kho chung tkit.lic) }
+function SharedSuite(out L: TLicense): Boolean;
+var
+  k: TKitLic;
+  e: string;
+begin
+  EnsureKit;
+  L := Default(TLicense);
+  Result := (SysUtils.GetEnvironmentVariable('TFA_LICENSE') = '') and KitSuiteLoad(k);
+  if not Result then
+    Exit;
+  Result := ParseLicense(k.Raw, L, e);
+  L.Shared := Result;
+end;
+
 procedure ResetProState;
 begin
   GStateDone := False;
@@ -718,7 +653,7 @@ begin
     GLic := Default(TLicense);
     GTrialStart := 0;
     t := LoadLicenseText;
-    if (t <> '') and ParseLicense(t, GLic, e) then
+    if ((t <> '') and ParseLicense(t, GLic, e)) or SharedSuite(GLic) then
     begin
       GHasLic := True;
       if (GLic.Plan = lpAnnual) and (GLic.Expires > 0) and (Date > GLic.Expires) then
@@ -752,13 +687,15 @@ begin
       Result := _('Đã hết 30 ngày dùng thử Pro – nhập mã kích hoạt để dùng tiếp các tính năng PRO');
     psLicensed:
       begin
-        s := 'Pro – ' + GLic.Org;
+        s := 'Pro – ' + IfThen(GLic.Suite, _(KIT_SUITE_NAME_VI) + ' · ', '') + GLic.Org;
         if GLic.Seats > 0 then
           s := s + ' · ' + Format(_('%d máy'), [GLic.Seats]);
         if (GLic.Plan = lpAnnual) and (GLic.Expires > 0) then
           s := s + ' · ' + Format(_('hạn %s'), [FormatDateTime('dd"/"mm"/"yyyy', GLic.Expires)])
         else
           s := s + ' · ' + PlanName(lpPerpetual);
+        if GLic.Shared then
+          s := s + ' · ' + _('Đã có tKit Pro trên máy này');
         Result := s;
       end;
     psLicExpired:
@@ -770,6 +707,18 @@ begin
   end;
 end;
 
+function LicenseAppliesText: string;
+var
+  k: TKitLic;
+begin
+  ProState;
+  EnsureKit;
+  k := Default(TKitLic);
+  k.Suite := GHasLic and GLic.Suite;
+  k.Apps := GLic.Apps;
+  Result := KitAppliesText(k);
+end;
+
 function ProUnlockHint: string;
 begin
   Result := ProStatusText;
@@ -778,4 +727,6 @@ begin
   Result := Result + ' ' + _('Kích hoạt: nút ⓘ › Kích hoạt Pro, hoặc dòng lệnh --activate <mã>.');
 end;
 
+initialization
+  KitLicTranslate := @_;
 end.

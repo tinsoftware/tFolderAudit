@@ -549,6 +549,10 @@ Tính năng **PRO** dùng thử 30 ngày; hết hạn thì cần mã – phần 
   nhập mã ngắn + mã máy → nhận **mã dài** `TFA1-…` (hoặc file **.lic**) chỉ dùng cho đúng máy đó (tính 1 chỗ như kích hoạt online).
   Dán vào ô hoặc **Mở file .lic…**. **Gỡ mã khỏi máy này** để trả lại chỗ trước khi chuyển sang máy khác.
 - Gói vĩnh viễn (dùng mãi, được cập nhật tới hạn cập nhật) hoặc theo năm.
+- **Mã tKit Trọn bộ** `TKS-XXXX-XXXX-XXXX-XXXX` (mã dài `TKS1-…`): một mã mở Pro **mọi app tKit** (tFolderAudit, tNetKit, tCleanKit,
+  tVideoAuto… cả app ra sau), bán theo năm, đếm **theo máy** – một máy dùng nhiều app vẫn tính 1 chỗ. Kích hoạt ở một app thì các app
+  tKit khác trên máy tự nhận (*Đã có tKit Pro trên máy này*). Máy không có Internet: lấy mã dài bằng **mã máy "với mã TKS"** hiện trong
+  hộp Kích hoạt Pro. Cài đặt › Bản quyền & cập nhật ghi **Áp dụng cho: …**.
 
 ## Phím tắt {#keys}
 

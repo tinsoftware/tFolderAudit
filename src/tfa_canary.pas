@@ -69,7 +69,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  StrUtils, DateUtils, Math, fpjson, jsonparser, IniFiles, tfa_i18n, tfa_profiles, tfa_fmt, tfa_sys, tfa_sha256, tfa_xlsx,
+  StrUtils, DateUtils, Math, fpjson, jsonparser, IniFiles, tfa_i18n, tfa_profiles, tfa_fmt, tfa_sys, tkit_sha256, tfa_xlsx,
   tfa_acl, tfa_mail, tfa_alerts, tfa_brand;
 
 const

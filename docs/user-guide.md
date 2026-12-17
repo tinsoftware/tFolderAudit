@@ -563,6 +563,10 @@ selected row** checks the address.
   **tbox.tinsoftware.net/en/activate/tfolderaudit**, enter the short key + machine ID → get a **long key** `TFA1-…` (or a **.lic**
   file) for that computer only (uses one seat, like online activation). Paste it or **Open .lic file…**. **Remove key from this computer** frees its seat before moving to another computer.
 - Perpetual (use forever, updates until the update date) or annual plans.
+- **tKit Suite key** `TKS-XXXX-XXXX-XXXX-XXXX` (long key `TKS1-…`): one key unlocks Pro in **every tKit app** (tFolderAudit, tNetKit,
+  tCleanKit, tVideoAuto… and future apps), annual, counted **per computer** – one computer using several apps is still one seat. Activate
+  it in one app and the other tKit apps on the computer pick it up (*tKit Pro already on this computer*). Offline: get the long key with
+  the **"for TKS keys" machine ID** shown in Activate Pro. Settings › License & updates shows **Applies to: …**.
 
 ## Keyboard shortcuts {#keys}
 

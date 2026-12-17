@@ -1,5 +1,5 @@
-{ tFolderAudit – SHA-256 (FIPS 180-4), thuần Pascal, dùng để kiểm tra gói cập nhật tải về. }
-unit tfa_sha256;
+{ tKit (lõi chung – bản gốc ở tFolderAudit, chép y nguyên sang mọi app tKit) – SHA-256 (FIPS 180-4), thuần Pascal, dùng để kiểm tra gói cập nhật tải về. }
+unit tkit_sha256;
 
 {$mode objfpc}{$H+}
 {$modeswitch advancedrecords}
