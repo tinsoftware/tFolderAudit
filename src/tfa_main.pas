@@ -8,8 +8,8 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
-  Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel, tfa_recyclepanel, tfa_usbfixpanel, tfa_permfixpanel, tfa_quickpanel, tfa_cost, tfa_accesspanel, tfa_growthpanel, tfa_migratepanel, tfa_handover, tfa_ownerpanel, tfa_reviewpanel, tfa_canarypanel, tfa_review, tfa_canary, tfa_xmenu;
+  Clipbrd, Types, LazUTF8, laz.VirtualTrees, Process, DateUtils,
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel, tfa_recyclepanel, tfa_usbfixpanel, tfa_permfixpanel, tfa_quickpanel, tfa_cost, tfa_accesspanel, tfa_growthpanel, tfa_migratepanel, tfa_handover, tfa_ownerpanel, tfa_reviewpanel, tfa_canarypanel, tfa_review, tfa_canary, tfa_xmenu, tfa_single;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -91,6 +91,13 @@ type
     JobsPane: TJobsPane;
     FMailPane, FUnitPane: TWinControl;
     LblSetPro, LblSetApplies: TLabel;
+    FBatch: TStringList;          // thư mục chọn nhiều trong Explorer → gom quét chung
+    FBatchPage: string;
+    FBatchTimer: TTimer;
+    FInitScanPath: string;        // thư mục quét lúc mở app (gom chung khi chọn nhiều thư mục)
+    FInitScanAt: TDateTime;
+    FPendingPath, FPendingPage: string;   // quét sau khi dừng lần quét đang chạy
+    FPendTimer: TTimer;
     TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk, TsRecycle, TsUsbFix, TsPermFix, TsQuick, TsPermMx, TsAccess, TsTemp, TsGrowth, TsMigrate, TsOwners, TsReview, TsSecMain, TsCanary: TPanel;
     FindBar: TFindBar;
     PermPanel: TPermPanel;
@@ -184,6 +191,12 @@ type
     procedure GrowthSchedule(Sender: TObject);
     procedure ReviewSchedule(Sender: TObject);
     procedure XMenuToggle(I: Integer);
+    // lệnh từ Explorer / tKit Link chuyển sang cửa sổ đang chạy (tfa_single)
+    procedure ExternalOpen(const Args: TStringArray);
+    procedure RunDirectPage(const User: string);
+    procedure BatchTimerTick(Sender: TObject);
+    procedure OpenScanTarget(const APath, APage: string);
+    procedure PendingTimerTick(Sender: TObject);
     function XMenuItemOn(I: Integer): Boolean;
     procedure CanarySchedule(Sender: TObject);
     procedure CanaryAlarm(Sender: TObject);
@@ -1583,22 +1596,17 @@ begin
   LayoutStatus(nil);
 end;
 
-procedure TMainForm.FormShowHandler(Sender: TObject);
+const
+  { --page mở thẳng thẻ, không cần quét trước }
+  DIRECT_PAGES: array[0..8] of string = ('access', 'growth', 'tempaccess', 'migrate', 'canary', 'review', 'openfiles',
+    'permfix', 'copy');
+
+procedure TMainForm.RunDirectPage(const User: string);
 begin
-  if FShown then
-    Exit;
-  FShown := True;
-  LayoutHeader(nil);
-  LayoutTool(nil);
-  LayoutInfo(nil);
-  LayoutStatus(nil);
-  // tKit Link: --page access|growth|tempaccess|migrate mở thẳng thẻ, không quét (VD tNetKit: "\\máy\chia sẻ" --page access --user X)
-  if AnsiMatchStr(FAutoPage, ['access', 'growth', 'tempaccess', 'migrate', 'canary', 'review', 'openfiles', 'permfix', 'copy']) then
-  begin
     if FAutoPage = 'access' then
     begin
       ShowPage(TsAccess);
-      AccessPanel.SetTarget(ArgAfter('--user'), FAutoScanPath, (ArgAfter('--user') <> '') and (FAutoScanPath <> ''));
+      AccessPanel.SetTarget(User, FAutoScanPath, (User <> '') and (FAutoScanPath <> ''));
     end
     else if FAutoPage = 'growth' then
     begin
@@ -1641,15 +1649,32 @@ begin
     end
     else
       ShowPage(TsMigrate);
-    FAutoPage := '';
-  end
+  FAutoPage := '';
+end;
+
+procedure TMainForm.FormShowHandler(Sender: TObject);
+begin
+  if FShown then
+    Exit;
+  FShown := True;
+  LayoutHeader(nil);
+  LayoutTool(nil);
+  LayoutInfo(nil);
+  LayoutStatus(nil);
+  // tKit Link: --page access|growth|tempaccess|migrate mở thẳng thẻ, không quét (VD tNetKit: "\\máy\chia sẻ" --page access --user X)
+  if AnsiMatchStr(FAutoPage, DIRECT_PAGES) then
+    RunDirectPage(ArgAfter('--user'))
   else if FAutoSet <> '' then
     StartSourceSet(FAutoSet)
   else if FAutoScanPath <> '' then
   begin
     CbPath.Text := FAutoScanPath;
     StartScan(FAutoScanPath);
+    FInitScanPath := FAutoScanPath;
+    FInitScanAt := Now;
   end;
+  // một cửa sổ: lệnh từ menu Explorer / mở app lần nữa chuyển sang đây (Windows)
+  SingleRegister(Handle, @ExternalOpen);
   // cập nhật: dọn *.old của lần trước; tự kiểm tra bản mới (khi mở app, cách lần trước ≥ 6 giờ, tắt được)
   CleanupOldFiles;
   if AutoCheckDue(FSettings) and (GetEnvironmentVariable('TFA_DEMO') = '') and
@@ -2153,6 +2178,17 @@ begin
   DemoStep;
   if (FAutoPage <> '') and not FInfo.Partial then
     OpenAutoPage;
+  // lệnh từ Explorer chờ lần quét này dừng / xong
+  if FPendingPath <> '' then
+  begin
+    if FPendTimer = nil then
+    begin
+      FPendTimer := TTimer.Create(Self);
+      FPendTimer.Interval := 300;
+      FPendTimer.OnTimer := @PendingTimerTick;
+    end;
+    FPendTimer.Enabled := True;
+  end;
   if FInfo.Partial then
     LblStatus.Caption := Format(_('Đã dừng sau %s – số liệu chưa đầy đủ.'), [FmtDuration(FInfo.ScanMs)])
   else
@@ -3692,6 +3728,7 @@ begin
     301..304: UiSizeDec := t - 301;
     400..401: FCompactMenu := t = 401;
     500..599: XMenuToggle(t - 500);
+    410..411: FSettings.SetVBool('xmenu.newwin', t = 411);
   end;
   if t >= 10 then
   begin
@@ -3743,6 +3780,7 @@ begin
         200: FSetCmb[i].ItemIndex := UiSizeUnit;
         300: FSetCmb[i].ItemIndex := UiSizeDec + 1;
         400: FSetCmb[i].ItemIndex := Ord(FCompactMenu);
+        410: FSetCmb[i].ItemIndex := Ord(FSettings.VBool('xmenu.newwin', False));
       end;
   finally
     FSetSync := False;
@@ -4084,6 +4122,8 @@ begin
   Chk(Format(_('Thêm menu "%s ▸" vào Explorer (thư mục, ổ đĩa, file)'), [XMenuTitle]), 5);
   FSetChk[High(FSetChk)].ShowHint := True;
   FSetChk[High(FSetChk)].Hint := _('Menu con trong menu chuột phải của Explorer – Windows 11: trong "Hiện thêm tuỳ chọn"');
+  Cmb(_('Lệnh từ Explorer mở thẻ'), 410, [_('Dùng cửa sổ đang mở'), _('Luôn mở cửa sổ mới')]);
+  Note(_('Lệnh nhanh (sao chép đường dẫn, SHA-256, thuộc tính, mở dòng lệnh…) luôn chạy riêng. Giữ Shift khi bấm = mở cửa sổ mới.'), 36);
   Sec(_('Các lệnh trong menu Explorer'));
   xi := XMenuItems;
   for i := 0 to High(xi) do
@@ -7337,6 +7377,179 @@ begin
   end;
   if XMenuInstalled then
     XMenuInstall(FSettings.VStr('xmenu.off', ''));
+end;
+
+procedure TMainForm.ExternalOpen(const Args: TStringArray);
+var
+  i: Integer;
+  path, page, user, a: string;
+begin
+  // hiện cửa sổ lên trước (kể cả khi đang ẩn ở khay / thu nhỏ)
+  if not Visible then
+    Show;
+  if WindowState = wsMinimized then
+    WindowState := wsNormal;
+  Application.Restore;
+  BringToFront;
+  path := '';
+  page := '';
+  user := '';
+  i := 0;
+  while i <= High(Args) do
+  begin
+    a := Args[i];
+    if SameText(a, '--page') and (i < High(Args)) then
+    begin
+      page := LowerCase(Args[i + 1]);
+      Inc(i);
+    end
+    else if SameText(a, '--user') and (i < High(Args)) then
+    begin
+      user := Args[i + 1];
+      Inc(i);
+    end
+    else if (SameText(a, '--source-set') or SameText(a, '--source-file') or SameText(a, '--name')) and (i < High(Args)) then
+      Inc(i)
+    else if (Copy(a, 1, 1) <> '-') and (path = '') then
+    begin
+      path := a;
+      while (path <> '') and (path[Length(path)] = '"') do
+        SetLength(path, Length(path) - 1);
+      if (Length(path) = 2) and (path[2] = ':') then
+        path := path + PathDelim;
+    end;
+    Inc(i);
+  end;
+  if path = '' then
+    Exit;   // mở app lần nữa không tham số → chỉ đưa cửa sổ lên
+  if AnsiMatchStr(page, DIRECT_PAGES) then
+  begin
+    FAutoPage := page;
+    FAutoScanPath := path;
+    RunDirectPage(user);
+    Exit;
+  end;
+  // quét / thẻ cần kết quả quét: gom các thư mục chọn cùng lúc trong Explorer (Windows gọi mỗi thư mục một lần)
+  if FBatch = nil then
+  begin
+    FBatch := TStringList.Create;
+    FBatchTimer := TTimer.Create(Self);
+    FBatchTimer.Enabled := False;
+    FBatchTimer.Interval := 700;
+    FBatchTimer.OnTimer := @BatchTimerTick;
+  end;
+  if (FBatch.Count > 0) and (FBatchPage <> page) then
+    BatchTimerTick(nil);
+  FBatchPage := page;
+  if FBatch.IndexOf(path) < 0 then
+    FBatch.Add(path);
+  FBatchTimer.Enabled := False;
+  FBatchTimer.Enabled := True;
+end;
+
+procedure TMainForm.BatchTimerTick(Sender: TObject);
+var
+  l: TStringList;
+  pg: string;
+begin
+  FBatchTimer.Enabled := False;
+  if FBatch.Count = 0 then
+    Exit;
+  l := TStringList.Create;
+  try
+    l.Assign(FBatch);
+    FBatch.Clear;
+    pg := FBatchPage;
+    // thư mục đầu tiên đang quét (app vừa mở bằng chính lệnh này) → gom chung
+    if (l.Count >= 1) and (FInitScanPath <> '') and (pg = '') and (SecondsBetween(Now, FInitScanAt) <= 4) and
+      ((FJob <> nil) or (FRescanJob <> nil)) and (l.IndexOf(FInitScanPath) < 0) then
+    begin
+      l.Insert(0, FInitScanPath);
+      FInitScanPath := '';
+      l.Delimiter := '|';
+      l.StrictDelimiter := True;
+      FPendingPath := l.DelimitedText;
+      FPendingPage := pg;
+      StopScan;
+      Exit;
+    end;
+    if l.Count > 1 then
+    begin
+      l.Delimiter := '|';
+      l.StrictDelimiter := True;
+      OpenScanTarget(l.DelimitedText, pg);   // nhiều thư mục → Quét nhiều nguồn (PRO)
+    end
+    else
+      OpenScanTarget(l[0], pg);
+  finally
+    l.Free;
+  end;
+end;
+
+procedure TMainForm.OpenScanTarget(const APath, APage: string);
+var
+  d: TDirNode;
+  idx: Integer;
+begin
+  if (FJob <> nil) or (FRescanJob <> nil) then
+  begin
+    case QuestionDlg(AppName, Format(_('Đang quét %s. Mở %s thế nào?'), [CbPath.Text, APath]), mtConfirmation,
+      [mrYes, _('Dừng & quét thư mục mới'), mrNo, _('Mở cửa sổ mới'), mrCancel, _('Huỷ')], 0) of
+      mrYes:
+        begin
+          FPendingPath := APath;
+          FPendingPage := APage;
+          StopScan;
+        end;
+      mrNo:
+        with TProcess.Create(nil) do
+        try
+          Executable := ParamStr(0);
+          if Pos('|', APath) = 0 then
+            Parameters.Add(APath);
+          if APage <> '' then
+          begin
+            Parameters.Add('--page');
+            Parameters.Add(APage);
+          end;
+          Parameters.Add('--new-window');
+          Execute;
+        finally
+          Free;
+        end;
+    end;
+    Exit;
+  end;
+  // thư mục nằm trong cây đã quét → nhảy tới nhánh đó, dùng lại kết quả (không quét lại)
+  if (Pos('|', APath) = 0) and FindByPath(APath, d, idx) and (d <> nil) and (idx < 0) then
+  begin
+    ShowPage(TsTree);
+    RevealDir(d, True);
+    if APage <> '' then
+    begin
+      FAutoPage := APage;
+      OpenAutoPage;
+    end;
+    Exit;
+  end;
+  FAutoPage := APage;
+  CbPath.Text := APath;
+  ShowPage(TsTree);
+  StartScan(APath);
+end;
+
+procedure TMainForm.PendingTimerTick(Sender: TObject);
+var
+  p, pg: string;
+begin
+  FPendTimer.Enabled := False;
+  if (FJob <> nil) or (FRescanJob <> nil) or (FPendingPath = '') then
+    Exit;
+  p := FPendingPath;
+  pg := FPendingPage;
+  FPendingPath := '';
+  FPendingPage := '';
+  OpenScanTarget(p, pg);
 end;
 
 procedure TMainForm.ReviewSchedule(Sender: TObject);

@@ -199,6 +199,8 @@ jobs:
           if ((Get-ItemProperty -LiteralPath "$mk\shell\01scan\command").'(default)' -notmatch 'tFolderAudit\.exe" "%1"$') { throw 'lệnh Quét sai' }
           if (-not (Test-Path -LiteralPath 'HKCU:\Software\Classes\*\shell\tFolderAudit\shell\11hash\command')) { throw 'menu file thiếu SHA-256' }
           if ((Get-ItemProperty -LiteralPath 'HKCU:\Software\Classes\Directory\Background\shell\tFolderAudit\shell\01scan\command').'(default)' -notmatch '%V') { throw 'menu nền thư mục phải dùng %V' }
+          if (-not (Test-Path -LiteralPath "$mk\shell\15term\shell\4cmda\command")) { throw 'thiếu Mở dòng lệnh tại đây (quản trị)' }
+          if ((Get-ItemProperty -LiteralPath "$mk\shell\15term\shell\1cmd\command").'(default)' -notmatch '--terminal cmd') { throw 'lệnh Command Prompt sai' }
           ./bin/tFolderAudit-cli.exe --explorer-menu on --off 11hash,14empty | Out-Null
           if (Test-Path -LiteralPath 'HKCU:\Software\Classes\*\shell\tFolderAudit\shell\11hash') { throw '--off không tắt được lệnh' }
           ./bin/tFolderAudit-cli.exe --explorer-menu off | Out-Null

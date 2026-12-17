@@ -489,6 +489,12 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
     chia sẻ của máy này → `\\tên máy\chia sẻ\…`) · **Thuộc tính & ngày giờ…** (Chỉ đọc / Ẩn / Hệ thống / Lưu trữ, ngày tạo / sửa /
     truy cập; tuỳ chọn áp cho cả thư mục con – chỉ đổi đúng mục bạn sửa) · **Kiểm tra truy cập…**.
   - File: **Mã băm SHA-256…** (dán mã nhà cung cấp để so: KHỚP / KHÔNG KHỚP).
+  - **Mở dòng lệnh tại đây ▸**: Command Prompt · PowerShell (PowerShell 7 nếu có) · Windows Terminal – thường hoặc **quyền quản trị**
+    (biểu tượng khiên, hỏi UAC); thư mục mạng `\\máy chủ\chia sẻ` vẫn mở được (Command Prompt tự gán ổ tạm bằng `pushd`).
+  - **Một cửa sổ**: lệnh mở thẻ (quét, trùng lặp, quyền, ai đang mở…) chuyển sang cửa sổ tFolderAudit đang mở – thư mục nằm trong
+    cây đã quét thì nhảy tới nhánh đó, không quét lại; chọn nhiều thư mục rồi Quét = quét chung (Quét nhiều nguồn – PRO); đang quét thì
+    hỏi *Dừng & quét thư mục mới / Mở cửa sổ mới / Huỷ*. **Giữ Shift** khi bấm = cửa sổ mới; Cài đặt có tuỳ chọn *Luôn mở cửa sổ
+    mới*. Lệnh nhanh (sao chép đường dẫn, SHA-256, thuộc tính, xoá thư mục rỗng, dòng lệnh) luôn chạy riêng.
   - Máy đã bật mục cũ "Quét bằng tFolderAudit" (bản ≤ 1.0.22): mở app một lần là tự chuyển sang menu mới. Dòng lệnh / triển khai
     hàng loạt: `tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]` · `--explorer-menu off`.
 - **Trợ lý AI (MCP)** (PRO): kết nối Claude Desktop, Claude Code, VS Code, Cursor để hỏi bằng lời ("thư mục nào chiếm nhiều nhất?",

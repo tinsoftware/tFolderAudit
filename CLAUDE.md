@@ -333,4 +333,9 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
   `--explorer-menu on|off`) + `tfa_xtools` (`--copy-path`, `--copy-unc` – `UncPathOf`: ổ ánh xạ / chia sẻ cục bộ, `--hash` SHA-256 so mã,
   `--attrs` thuộc tính & ngày giờ – chỉ đổi mục người dùng sửa, `--remove-empty`; chạy từ tfa.lpr `RunShellTool` trước cửa sổ chính).
   `--page openfiles|permfix|copy` mở thẳng không quét.
+- **Một cửa sổ** – `tfa_single` (Windows: mutex `Local\tFolderAudit.ui.<adm|usr>.lock`, vùng nhớ chung `.hwnd`, `WM_COPYDATA` qua
+  cửa sổ con-thay-WndProc; tfa.lpr `SingleForward` trước khi tạo cửa sổ; ngoại lệ `--new-window`, `--tray`, Shift, `xmenu.newwin`,
+  TFA_DEMO). Cửa sổ nhận: `ExternalOpen` → `DIRECT_PAGES` mở thẳng (`RunDirectPage`), còn lại gom `FBatch` 0,7 giây → `OpenScanTarget`
+  (trong cây đã quét → `RevealDir` + `OpenAutoPage`; đang quét → hỏi Dừng & quét / Cửa sổ mới / Huỷ, chờ bằng `FPendingPath`).
+  Lệnh nhanh `tfa_xtools` (gồm `--terminal cmd|ps|wt [--admin]`) không qua đây. Menu "Mở dòng lệnh tại đây ▸" = mục 15term có menu con.
 

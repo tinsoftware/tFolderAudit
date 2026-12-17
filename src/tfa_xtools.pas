@@ -3,6 +3,8 @@
   --hash <file>     mã băm SHA-256 (so với mã dán vào)
   --attrs <p>       thuộc tính (Chỉ đọc / Ẩn / Hệ thống / Lưu trữ) & ngày giờ tạo / sửa / truy cập, áp cho cả thư mục con
   --remove-empty <thư mục>   xoá thư mục rỗng bên trong (hỏi lại, liệt kê trước)
+  --terminal cmd|ps|wt [--admin] <thư mục>   mở Command Prompt / PowerShell (pwsh 7 nếu có) / Windows Terminal tại thư mục,
+                    --admin = quyền quản trị (UAC); đường dẫn mạng \\máy\chia sẻ: cmd dùng pushd (tự gán ổ tạm)
   Gọi từ tfa.lpr sau Application.Initialize – trả True khi đã xử lý (thoát app). }
 unit tfa_xtools;
 
@@ -19,8 +21,26 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Graphics, Dialogs, Clipbrd, Math, StrUtils, DateUtils,
+  Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Graphics, Dialogs, Clipbrd, Math, StrUtils, DateUtils, Process,{$IFDEF WINDOWS} ShellApi,{$ENDIF}
   tfa_ui, tfa_i18n, tfa_profiles, tfa_brand, tfa_fmt, tfa_access, tkit_sha256, tfa_sys;
+
+function HasArg(const Name: string): Boolean;
+var
+  i: Integer;
+begin
+  for i := 1 to ParamCount do
+    if SameText(ParamStr(i), Name) then
+      Exit(True);
+  Result := False;
+end;
+
+{ tham số cuối (đường dẫn) – bỏ dấu " thừa khi Explorer truyền "C:\" }
+function LastPathArg: string;
+begin
+  Result := ParamStr(ParamCount);
+  while (Result <> '') and (Result[Length(Result)] = '"') do
+    SetLength(Result, Length(Result) - 1);
+end;
 
 function ArgOf(const Name: string; out V: string): Boolean;
 var
@@ -30,6 +50,9 @@ begin
     if SameText(ParamStr(i), Name) then
     begin
       V := ParamStr(i + 1);
+      // "C:\" từ Explorer → C:" – bỏ dấu ngoặc kép thừa
+      while (V <> '') and (V[Length(V)] = '"') do
+        SetLength(V, Length(V) - 1);
       Exit(True);
     end;
   V := '';
@@ -628,6 +651,83 @@ begin
   end;
 end;
 
+{ ---------- mở dòng lệnh tại thư mục ---------- }
+
+function FindExe(const N: string): string;
+begin
+  Result := ExeSearch(N, SysUtils.GetEnvironmentVariable('PATH'));
+  {$IFDEF WINDOWS}
+  if (Result = '') and (N = 'wt.exe') then
+  begin
+    // Windows Terminal là app execution alias trong %LOCALAPPDATA%\Microsoft\WindowsApps
+    Result := IncludeTrailingPathDelimiter(SysUtils.GetEnvironmentVariable('LOCALAPPDATA')) + 'Microsoft\WindowsApps\wt.exe';
+    if not FileExists(Result) then
+      Result := '';
+  end;
+  {$ENDIF}
+end;
+
+procedure OpenTerminal(const Kind, Dir: string; Admin: Boolean);
+var
+  d, exe, prm: string;
+  k: string;
+  {$IFDEF WINDOWS}
+  r: HINST;
+  {$ENDIF}
+begin
+  d := ExcludeTrailingPathDelimiter(Dir);
+  if (Length(d) = 2) and (d[2] = ':') then
+    d := d + '\';
+  if not DirectoryExists(d) then
+    d := ExtractFileDir(d);
+  k := LowerCase(Kind);
+  {$IFDEF WINDOWS}
+  if (k = 'wt') and (FindExe('wt.exe') = '') then
+    k := 'ps';   // chưa có Windows Terminal → PowerShell
+  if k = 'cmd' then
+  begin
+    exe := 'cmd.exe';
+    // pushd: đường dẫn mạng \\máy\chia sẻ cũng vào được (cmd tự gán một ổ tạm); /d đổi cả ổ
+    prm := '/k pushd "' + d + '"';
+  end
+  else if k = 'wt' then
+  begin
+    exe := FindExe('wt.exe');
+    // "C:\" → "C:\." (dấu \" cuối bị hiểu là ngoặc kép)
+    prm := '-d "' + IfThen(d[Length(d)] = '\', d + '.', d) + '"';
+  end
+  else
+  begin
+    exe := FindExe('pwsh.exe');
+    if exe = '' then
+      exe := 'powershell.exe';
+    prm := '-NoExit -NoLogo -Command "Set-Location -LiteralPath ''' + StringReplace(d, '''', '''''', [rfReplaceAll]) + '''"';
+  end;
+  r := ShellExecuteW(0, PWideChar(UnicodeString(IfThen(Admin, 'runas', 'open'))), PWideChar(UnicodeString(exe)),
+    PWideChar(UnicodeString(prm)), PWideChar(UnicodeString(IfThen(Copy(d, 1, 2) = '\\', '', d))), SW_SHOWNORMAL);
+  if (r <= 32) and (r <> 1223 {ERROR_CANCELLED – người dùng bấm Không ở UAC}) then
+    MessageDlg(AppName, Format(_('Không mở được %s (mã %d).'), [exe, PtrInt(r)]), mtError, [mbOK], 0);
+  {$ELSE}
+  exe := FindExe('x-terminal-emulator');
+  if exe = '' then
+    exe := FindExe('gnome-terminal');
+  if exe = '' then
+  begin
+    MessageDlg(AppName, _('Không tìm thấy chương trình dòng lệnh (terminal) trên máy này.'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  with TProcess.Create(nil) do
+  try
+    Executable := exe;
+    CurrentDirectory := d;
+    Options := [];
+    Execute;
+  finally
+    Free;
+  end;
+  {$ENDIF}
+end;
+
 { ---------- vào ---------- }
 
 function RunShellTool: Boolean;
@@ -638,7 +738,7 @@ var
 begin
   Result := False;
   if not (ArgOf('--copy-path', v) or ArgOf('--copy-unc', v) or ArgOf('--hash', v) or ArgOf('--attrs', v) or
-    ArgOf('--remove-empty', v)) then
+    ArgOf('--remove-empty', v) or ArgOf('--terminal', v)) then
     Exit;
   Result := True;
   st := TAppSettings.Create;
@@ -678,7 +778,9 @@ begin
     end;
   end
   else if ArgOf('--remove-empty', v) then
-    RemoveEmpty(v);
+    RemoveEmpty(v)
+  else if ArgOf('--terminal', v) then
+    OpenTerminal(v, LastPathArg, HasArg('--admin'));
 end;
 
 end.

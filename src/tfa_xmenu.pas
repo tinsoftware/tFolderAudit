@@ -16,12 +16,19 @@ type
   TXScope = (xsDir, xsFile);
   TXScopes = set of TXScope;
 
+  TXMenuSub = record
+    Key, Caption, Args: string;
+    Shield, SepBefore: Boolean;   // Shield = biểu tượng khiên (chạy quyền quản trị)
+  end;
+  TXMenuSubArray = array of TXMenuSub;
+
   TXMenuItem = record
     Key: string;       // khoá con (thứ tự theo tên): 01scan…
     Caption: string;
-    Args: string;      // tham số sau exe: %P = đường dẫn được chọn
+    Args: string;      // tham số sau exe: %P = đường dẫn được chọn ('' = menu con Subs)
     Scopes: TXScopes;
     SepBefore: Boolean;
+    Subs: TXMenuSubArray;
   end;
   TXMenuItemArray = array of TXMenuItem;
 
@@ -55,6 +62,16 @@ begin
   Result := KitMenuTitle(AppName);
 end;
 
+procedure S2(var A: TXMenuSubArray; const K, C, Args: string; Shield, Sep: Boolean);
+begin
+  SetLength(A, Length(A) + 1);
+  A[High(A)].Key := K;
+  A[High(A)].Caption := C;
+  A[High(A)].Args := Args;
+  A[High(A)].Shield := Shield;
+  A[High(A)].SepBefore := Sep;
+end;
+
 function XMenuItems: TXMenuItemArray;
 
   procedure A(const K, C, Args: string; Sc: TXScopes; Sep: Boolean = False);
@@ -65,6 +82,7 @@ function XMenuItems: TXMenuItemArray;
     Result[High(Result)].Args := Args;
     Result[High(Result)].Scopes := Sc;
     Result[High(Result)].SepBefore := Sep;
+    Result[High(Result)].Subs := nil;
   end;
 
 begin
@@ -83,6 +101,17 @@ begin
   A('12attrs', _('Thuộc tính & ngày giờ…'), '--attrs "%P"', [xsDir, xsFile]);
   A('13copy', _('Sao chép / di chuyển tới…'), '"%P" --page copy', [xsDir], True);
   A('14empty', _('Xoá thư mục rỗng…'), '--remove-empty "%P"', [xsDir]);
+  // Mở dòng lệnh tại đây ▸ – cmd / PowerShell (pwsh 7 nếu có) / Windows Terminal, thường & quyền quản trị; UNC dùng pushd
+  A('15term', _('Mở dòng lệnh tại đây'), '', [xsDir], True);
+  with Result[High(Result)] do
+  begin
+    S2(Subs, '1cmd', 'Command Prompt', '--terminal cmd "%P"', False, False);
+    S2(Subs, '2ps', 'PowerShell', '--terminal ps "%P"', False, False);
+    S2(Subs, '3wt', 'Windows Terminal', '--terminal wt "%P"', False, False);
+    S2(Subs, '4cmda', 'Command Prompt (' + _('quản trị') + ')', '--terminal cmd --admin "%P"', True, True);
+    S2(Subs, '5psa', 'PowerShell (' + _('quản trị') + ')', '--terminal ps --admin "%P"', True, False);
+    S2(Subs, '6wta', 'Windows Terminal (' + _('quản trị') + ')', '--terminal wt --admin "%P"', True, False);
+  end;
 end;
 
 {$IFDEF WINDOWS}
@@ -133,7 +162,7 @@ function XMenuInstall(const Off: string): Boolean;
 var
   r: TRegistry;
   it: TXMenuItemArray;
-  b, i: Integer;
+  b, i, k: Integer;
   offs, arg: string;
 begin
   Result := True;
@@ -163,6 +192,30 @@ begin
           r.WriteString('MUIVerb', it[i].Caption);
           if it[i].SepBefore then
             r.WriteInteger('CommandFlags', ECF_SEPARATORBEFORE);
+          if Length(it[i].Subs) > 0 then
+          begin
+            // menu con lồng: SubCommands = "" + shell\<lệnh con>
+            r.WriteString('SubCommands', '');
+            r.CloseKey;
+            for k := 0 to High(it[i].Subs) do
+            begin
+              if not r.OpenKey(BASES[b] + XKEY + '\shell\' + it[i].Key + '\shell\' + it[i].Subs[k].Key, True) then
+                Continue;
+              r.WriteString('MUIVerb', it[i].Subs[k].Caption);
+              if it[i].Subs[k].Shield then
+                r.WriteString('HasLUAShield', '');
+              if it[i].Subs[k].SepBefore then
+                r.WriteInteger('CommandFlags', ECF_SEPARATORBEFORE);
+              r.CloseKey;
+              arg := StringReplace(it[i].Subs[k].Args, '%P', IfThen(b = 2, '%V', '%1'), [rfReplaceAll]);
+              if r.OpenKey(BASES[b] + XKEY + '\shell\' + it[i].Key + '\shell\' + it[i].Subs[k].Key + '\command', True) then
+              begin
+                r.WriteString('', '"' + ExePath + '" ' + arg);
+                r.CloseKey;
+              end;
+            end;
+            Continue;
+          end;
           r.CloseKey;
           // nền thư mục đang mở: %V · thư mục / ổ / file: %1
           arg := StringReplace(it[i].Args, '%P', IfThen(b = 2, '%V', '%1'), [rfReplaceAll]);

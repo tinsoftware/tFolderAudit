@@ -499,6 +499,13 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
     computer → `\\computer\share\…`) · **Attributes & dates…** (Read-only / Hidden / System / Archive, created / modified / accessed;
     optionally for all subfolders – only what you changed is applied) · **Access check…**.
   - Files: **SHA-256 hash…** (paste the vendor's hash to compare: MATCH / NO MATCH).
+  - **Open command line here ▸**: Command Prompt · PowerShell (PowerShell 7 when installed) · Windows Terminal – normal or **as
+    administrator** (shield icon, UAC prompt); network folders `\\server\share` work too (Command Prompt maps a temporary drive with `pushd`).
+  - **One window**: commands that open a tab (scan, duplicates, permissions, who has it open…) go to the tFolderAudit window already
+    open – a folder inside the scanned tree jumps to that branch without rescanning; selecting several folders and Scan = one combined
+    scan (Multi-source – PRO); while scanning you are asked *Stop & scan the new folder / Open a new window / Cancel*. **Hold Shift** =
+    new window; Settings has *Always open a new window*. Quick commands (copy path, SHA-256, attributes, empty folders, command line)
+    always run on their own.
   - Computers with the old "Scan with tFolderAudit" item (≤ 1.0.22) switch to the new menu the next time the app opens. Command line /
     mass deployment: `tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]` · `--explorer-menu off`.
 - **AI assistant (MCP)** (PRO): connect Claude Desktop, Claude Code, VS Code, Cursor and ask in plain words ("which folders take the

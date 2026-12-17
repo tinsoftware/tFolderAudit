@@ -261,6 +261,14 @@ Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bả
   Menu chuột phải; dòng lệnh `--explorer-menu on|off [--off <mã lệnh>]` để IT triển khai hàng loạt.
 - Mở app: tự ghi lại khi exe dời chỗ (portable), đổi ngôn ngữ hoặc máy còn menu kiểu cũ của app (bản gốc: `tfa_xmenu.pas`, `XMenuRefresh`).
 - Lệnh nhanh không cần cửa sổ chính (sao chép đường dẫn, mã băm…) chạy bằng exe giao diện với tham số riêng rồi thoát (`tfa_xtools.pas`).
+- **Một cửa sổ hay cửa sổ mới (đã chốt):** lệnh **nhanh** (sao chép đường dẫn, mã băm, thuộc tính, xoá thư mục rỗng, mở dòng lệnh…)
+  luôn chạy **riêng** rồi thoát; lệnh **mở màn hình / thẻ** chuyển sang **cửa sổ đang chạy** của app (mutex + vùng nhớ chung lưu HWND +
+  `WM_COPYDATA`, theo phiên `Local\` **và mức quyền** – quản trị / thường không gửi nhau được), dùng lại dữ liệu sẵn có (thư mục trong cây
+  đã quét → nhảy tới nhánh), gom các lần gọi khi chọn nhiều mục (~0,7 giây), đang bận thì hỏi *Dừng & làm việc mới / Mở cửa sổ mới /
+  Huỷ*. Ngoại lệ: `--new-window`, giữ **Shift**, Cài đặt "Luôn mở cửa sổ mới", khởi động ẩn ở khay. Bản gốc: `tfa_single.pas`.
+- **Mở dòng lệnh tại đây ▸** (menu con lồng): cmd / PowerShell (pwsh 7 nếu có) / Windows Terminal, thường & quyền quản trị (`HasLUAShield`,
+  ShellExecute `runas`); cmd dùng `pushd` để vào được `\\máy\chia sẻ`; "C:\" → Windows Terminal `-d "C:\."`. Mỗi app tKit cần thì dùng
+  chung cách này (một nơi trong menu của app, không lặp ở app khác).
 
 ## 8. Kiểm tra trước khi commit
 

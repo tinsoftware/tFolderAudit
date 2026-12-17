@@ -8,7 +8,7 @@ program tfa;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, SysUtils,
-  tfa_brand, tfa_cli, tfa_ui, tfa_main, tfa_xtools;
+  tfa_brand, tfa_cli, tfa_ui, tfa_main, tfa_xtools, tfa_single, tfa_profiles;
 
 {$R *.res}
 
@@ -20,6 +20,19 @@ begin
   for i := 1 to ParamCount do
     if SameText(ParamStr(i), '--tray') then
       Exit(True);
+end;
+
+function NewWindowPref: Boolean;
+var
+  st: TAppSettings;
+begin
+  st := TAppSettings.Create;
+  try
+    st.Load;
+    Result := st.VBool('xmenu.newwin', False);
+  finally
+    st.Free;
+  end;
 end;
 
 begin
@@ -38,6 +51,9 @@ begin
   RegisterBrandFonts;
   // lệnh nhanh từ menu Explorer (sao chép đường dẫn, SHA-256, thuộc tính, xoá thư mục rỗng) – không mở cửa sổ chính
   if RunShellTool then
+    Exit;
+  // một cửa sổ: đã có tFolderAudit đang chạy (cùng người dùng, cùng mức quyền) → chuyển lệnh sang đó rồi thoát
+  if SingleForward(NewWindowPref) then
     Exit;
   Application.CreateForm(TMainForm, MainForm);
   Application.Run;
