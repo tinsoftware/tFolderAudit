@@ -324,9 +324,11 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
   `tkit_ed25519.pas`)**: `KitLicInit(app, tiền tố, tên, mã máy riêng)`; `KitParseLicense` nhận `<TT>1-` (v:1, `app` = app mình) và `TKS1-`
   (v:2, `apps` chứa app mình / `*`); mã máy chung `KitSuiteMachineId` (SHA-256 "tKit|mid|" + MachineGuid / machine-id – giống nhau mọi
   app) dùng cho mã TKS, mã lẻ vẫn gắn mã máy riêng app (`KitMidForKey`); kho chung `KitSuiteFile` = `%APPDATA%\tinsoftware\tkit.lic` /
-  `~/.config/tinsoftware/tkit.lic` (thử nghiệm: biến `TKIT_SUITE_FILE`) – kích hoạt TKS ghi cả `license.lic` lẫn kho chung; app không có
+  `$XDG_CONFIG_HOME` hoặc `~/.config/tinsoftware/tkit.lic` (thử nghiệm: `TKIT_SUITE_FILE` hoặc `TKIT_SUITE_LIC`) – kích hoạt TKS ghi cả `license.lic` lẫn kho chung; app không có
   mã riêng tự đọc kho chung ("Đã có tKit Pro trên máy này"); gỡ mã TKS xoá cả kho chung. `KitLicTranslate` nối hàm dịch. tfa_license
   chỉ còn phần riêng tFA (dùng thử, trạng thái, online). Mã thử: `tests/license/suite-expired.lic`, `suite-tnk.lic`.
+  Cùng tệp còn **cách gọi mức thấp** mà tNetKit / tVideoAuto / tCleanKit dùng (`KitDecode`, `KitIsLong` / `KitIsShort`, `KitSuiteLoad: string`,
+  `KitAppliesText(Suite, AppName)`) – sửa phần nào cũng giữ cả hai, chép **y nguyên** sang 3 app kia (4 bản phải giống hệt từng byte).
 - **Menu chuột phải Explorer "t F o l d e r A u d i t ▸"** (quy tắc chung tKit – skill tkit-link mục 7c, `KitMenuTitle` trong
   `tkit_link.pas`: tên app viết cách chữ) – `tfa_xmenu` (HKCU tĩnh: thư mục / ổ / nền thư mục `%V` / file `*`; `XMenuItems` 14 lệnh, tắt
   từng lệnh `xmenu.off`; `XMenuRefresh` khi mở app chuyển mục cũ "Quét bằng tFolderAudit" ≤ 1.0.22 & đổi đường dẫn exe; CLI

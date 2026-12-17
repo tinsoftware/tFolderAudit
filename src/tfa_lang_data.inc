@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9001] of string = (
+  EMB_EN: array[0..9009] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -3833,6 +3833,8 @@ const
     'No exceptions found in the audited folders',
     'Không phát hiện ngoại lệ trong các thư mục đã kiểm tra.',
     'No exceptions found in the audited folders.',
+    'Không phải mã kích hoạt %s (phải bắt đầu bằng %s hoặc mã trọn bộ tKit %s).',
+    'This is not a %s activation key (it must start with %s or, for a tKit Suite key, %s).',
     'Không phải mã kích hoạt %s (phải bắt đầu bằng %s1- hoặc TKS1-).',
     'Not a %s activation key (must start with %s1- or TKS1-).',
     'Không phải trùng – ẩn nhóm này (lần sau không hiện)',
@@ -4675,6 +4677,8 @@ const
     'Activation key',
     'Mã kích hoạt không dành cho %s (hoặc cần bản %s mới hơn).',
     'This key is not for %s (or needs a newer %s).',
+    'Mã kích hoạt không dành cho phiên bản %s này.',
+    'This activation key is not for this version of %s.',
     'Mã kích hoạt không hợp lệ (chữ ký không khớp) – mã bị sửa hoặc không phải do tinsoftware cấp.',
     'Invalid activation key (signature mismatch) – the key was altered or was not issued by tinsoftware.',
     'Mã kích hoạt không đầy đủ – hãy dán lại toàn bộ mã.',
@@ -7980,6 +7984,10 @@ const
     'Apply to all subfolders and files inside',
     'Áp dụng cho:',
     'Applies to:',
+    'Áp dụng cho: %s',
+    'Applies to: %s',
+    'Áp dụng cho: %s và các app tKit ra sau',
+    'Applies to: %s and future tKit apps',
     'Âm thanh',
     'Audio',
     'Âm thanh / video Ogg',

@@ -356,30 +356,33 @@ const
     'b> (giữ bao nhiêu lần gần nhất cho mỗi thư mục), bộ nguồn quét, kết nối từ xa, tính năng thử nghiệm (nguồn quét từ xa – SFTP trên Windows dùng <code class="s">c' +
     'url\curl.exe</code> đi kèm gói portable).</li><li><b>Email &amp; cảnh báo</b> · <b>Lịch &amp; tác vụ</b> · <b>Người nhận báo cáo</b> (PRO) – xem bên dưới.</li><li><b>Menu chu' +
     'ột phải</b>: menu tFolderAudit gọn / mở rộng, menu Windows, và menu <b>t F o l d e r A u d i t ▸</b> trong Explorer (chuột phải thư mục, ổ đĩa, nền thư mục đang mở ho' +
-    'ặc file – Windows 11: <i>Hiện thêm tuỳ chọn</i>). Bật / tắt từng lệnh: - Thư mục: <b>Quét dung lượng</b> · <b>Tìm file trùng lặp</b> · <b>Tăng trưởng gần đây</b' +
-    '> · <b>Kiểm tra truy cập…</b> · <b>Ma trận quyền</b> · <b>Sao lưu &amp; sửa quyền…</b> · <b>Ai đang mở thư mục này</b> · <b>Đặt file mồi chống mã độc tống ti' +
-    'ền…</b> · <b>Sao chép / di chuyển tới…</b> · <b>Xoá thư mục rỗng…</b> (liệt kê &amp; hỏi lại; giữ thư mục có desktop.ini / Thumbs.db). - Thư mục &amp; file: <b>Sao' +
-    ' chép đường dẫn</b> · <b>Sao chép đường dẫn mạng (UNC)</b> (ổ ánh xạ Z: → <code class="s">\\máy chủ\chia sẻ\…</code>; thư mục trong chia sẻ của máy này → <cod' +
-    'e class="s">\\tên máy\chia sẻ\…</code>) · <b>Thuộc tính &amp; ngày giờ…</b> (Chỉ đọc / Ẩn / Hệ thống / Lưu trữ, ngày tạo / sửa / truy cập; tuỳ chọn áp cho cả' +
-    ' thư mục con – chỉ đổi đúng mục bạn sửa) · <b>Kiểm tra truy cập…</b>. - File: <b>Mã băm SHA-256…</b> (dán mã nhà cung cấp để so: KHỚP / KHÔNG KHỚP). - <b>Mở' +
-    ' dòng lệnh tại đây ▸</b>: Command Prompt · PowerShell (PowerShell 7 nếu có) · Windows Terminal – thường hoặc <b>quyền quản trị</b> (biểu tượng khiên, hỏi UAC); thư ' +
-    'mục mạng <code class="s">\\máy chủ\chia sẻ</code> vẫn mở được (Command Prompt tự gán ổ tạm bằng <code class="s">pushd</code>). - <b>Một cửa sổ</b>: lệnh mở thẻ (q' +
-    'uét, trùng lặp, quyền, ai đang mở…) chuyển sang cửa sổ tFolderAudit đang mở – thư mục nằm trong cây đã quét thì nhảy tới nhánh đó, không quét lại; chọn nhi' +
-    'ều thư mục rồi Quét = quét chung (Quét nhiều nguồn – PRO); đang quét thì hỏi <i>Dừng &amp; quét thư mục mới / Mở cửa sổ mới / Huỷ</i>. <b>Giữ Shift</b> khi b' +
-    'ấm = cửa sổ mới; Cài đặt có tuỳ chọn <i>Luôn mở cửa sổ mới</i>. Lệnh nhanh (sao chép đường dẫn, SHA-256, thuộc tính, xoá thư mục rỗng, dòng lệnh) luôn c' +
-    'hạy riêng. - Máy đã bật mục cũ &quot;Quét bằng tFolderAudit&quot; (bản ≤ 1.0.22): mở app một lần là tự chuyển sang menu mới. Dòng lệnh / triển khai hàng loạt: <c' +
-    'ode>tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]</code> · <code class="s">--explorer-menu off</code>.</li><li><b>Trợ lý AI (MCP)</b> (PRO): kết nối Claude Desktop, Claude Cod' +
-    'e, VS Code, Cursor để hỏi bằng lời (&quot;thư mục nào chiếm nhiều nhất?&quot;, &quot;dọn được bao nhiêu?&quot;, &quot;ai ghi được thư mục Kế toán?&quot;) – trợ ' +
-    'lý AI tự gọi <code class="s">tFolderAudit-cli --mcp</code> (mặc định chỉ đọc), nhật ký <code class="s">mcp-log.csv</code>. Nút <b>Thêm vào mọi trợ lý AI có trên máy</b> (v' +
-    'à <i>Thêm / sửa</i> · <i>Gỡ</i> từng dòng: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) tự ghi đúng tệp cấu hình. Trang ' +
-    'này cũng có <b>từng bước cho Claude Desktop</b> (Settings › Developer › Edit Config; tệp đã có nội dung thì chỉ thêm <code class="s">&quot;mcpServers&quot;</code> vào <b>bên t' +
-    'rong</b> cặp <code class="s">{ }</code> ngoài cùng, có dấu phẩy – không dán khối <code class="s">{ }</code> thứ hai), đoạn cấu hình đúng đường dẫn máy bạn (nút Sao c' +
-    'hép), lệnh Claude Code và <b>câu hỏi mẫu</b>. Chi tiết, lỗi thường gặp: Hướng dẫn dòng lệnh, mục <i>Trợ lý AI</i>.</li><li><b>Ứng dụng liên kết</b>: tNetKit, tVid' +
-    'eoAuto có trên máy chưa (phiên bản, đường dẫn) – nút <b>Mở</b>, <b>Cài / cài lại…</b> (tải bản mới nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải' +
-    ' nén vào <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code> – không cần quyền quản trị), <b>Chọn đường dẫn…</b> (app để ở chỗ khác), <b>Giới thiệu</b>. Th' +
-    'ẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng bằng tNetKit…</i> mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; cập nhật</' +
-    'b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản <code class="s">.tar.gz</code> tự thay ' +
-    'file ở nền; bản <code class="s">.deb</code> hỏi mật khẩu quản trị rồi cài bằng apt.</li></ul>' + #10 +
+    'ặc file – Windows 11: <i>Hiện thêm tuỳ chọn</i>). Bật / tắt từng lệnh: - Thứ tự (vạch ngăn giữa các nhóm): <b>Quét dung lượng</b> · <b>Tìm file trùng lặp</b> · ' +
+    '<b>Tăng trưởng gần đây</b> ─ <b>Ai đang mở thư mục này</b> ─ <b>Kiểm tra truy cập…</b> · <b>Ma trận quyền</b> · <b>Sao lưu &amp; sửa quyền…</b> ─ <b>Sao chép ' +
+    'đường dẫn</b> · <b>Sao chép đường dẫn mạng (UNC)</b> · <b>Mở dòng lệnh tại đây ▸</b> ─ <b>Thuộc tính &amp; ngày giờ…</b> · <b>Sao chép / di chuyển tới…</b' +
+    '> · <b>Xoá thư mục rỗng…</b> ─ <b>Đặt file mồi chống mã độc tống tiền…</b> (xem trước – ai đang mở – phân quyền – đường dẫn &amp; dòng lệnh – lệ' +
+    'nh thay đổi dữ liệu – thiết lập ít dùng ở cuối). - File chỉ có: <b>Kiểm tra truy cập…</b> ─ <b>Sao chép đường dẫn</b> · <b>Sao chép đường dẫn mạng (UNC)<' +
+    '/b> · <b>Mã băm SHA-256…</b> (dán mã nhà cung cấp để so: KHỚP / KHÔNG KHỚP) ─ <b>Thuộc tính &amp; ngày giờ…</b>. - <b>Sao chép đường dẫn mạng (UNC)</b>: ổ ánh x' +
+    'ạ Z: → <code class="s">\\máy chủ\chia sẻ\…</code>; thư mục trong chia sẻ của máy này → <code class="s">\\tên máy\chia sẻ\…</code>. <b>Thuộc tính &amp; ngày giờ…</b>' +
+    ': Chỉ đọc / Ẩn / Hệ thống / Lưu trữ, ngày tạo / sửa / truy cập; tuỳ chọn áp cho cả thư mục con – chỉ đổi đúng mục bạn sửa. <b>Xoá thư mục rỗng…</b' +
+    '>: liệt kê &amp; hỏi lại; giữ thư mục có desktop.ini / Thumbs.db. - <b>Mở dòng lệnh tại đây ▸</b>: Command Prompt · PowerShell (PowerShell 7 nếu có) · Windows Terminal –' +
+    ' thường hoặc <b>quyền quản trị</b> (biểu tượng khiên, hỏi UAC); thư mục mạng <code class="s">\\máy chủ\chia sẻ</code> vẫn mở được (Command Prompt tự gán ổ t' +
+    'ạm bằng <code class="s">pushd</code>). - <b>Một cửa sổ</b>: lệnh mở thẻ (quét, trùng lặp, quyền, ai đang mở…) chuyển sang cửa sổ tFolderAudit đang mở – thư mục' +
+    ' nằm trong cây đã quét thì nhảy tới nhánh đó, không quét lại; chọn nhiều thư mục rồi Quét = quét chung (Quét nhiều nguồn – PRO); đang quét thì hỏi <i>Dừng &a' +
+    'mp; quét thư mục mới / Mở cửa sổ mới / Huỷ</i>. <b>Giữ Shift</b> khi bấm = cửa sổ mới; Cài đặt có tuỳ chọn <i>Luôn mở cửa sổ mới</i>. Lệnh nhanh (sao ché' +
+    'p đường dẫn, SHA-256, thuộc tính, xoá thư mục rỗng, dòng lệnh) luôn chạy riêng. - Máy đã bật mục cũ &quot;Quét bằng tFolderAudit&quot; (bản ≤ 1.0.22): mở app m' +
+    'ột lần là tự chuyển sang menu mới. Dòng lệnh / triển khai hàng loạt: <code>tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]</code> · <code class="s">--explorer-menu o' +
+    'ff</code>.</li><li><b>Trợ lý AI (MCP)</b> (PRO): kết nối Claude Desktop, Claude Code, VS Code, Cursor để hỏi bằng lời (&quot;thư mục nào chiếm nhiều nhất?&quot;, &quot;dọn ' +
+    'được bao nhiêu?&quot;, &quot;ai ghi được thư mục Kế toán?&quot;) – trợ lý AI tự gọi <code class="s">tFolderAudit-cli --mcp</code> (mặc định chỉ đọc), nhật ký <code' +
+    ' class="s">mcp-log.csv</code>. Nút <b>Thêm vào mọi trợ lý AI có trên máy</b> (và <i>Thêm / sửa</i> · <i>Gỡ</i> từng dòng: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravit' +
+    'y, Gemini CLI, VS Code, Cline, Codex, LM Studio) tự ghi đúng tệp cấu hình. Trang này cũng có <b>từng bước cho Claude Desktop</b> (Settings › Developer › Edit Config; tệp đã c' +
+    'ó nội dung thì chỉ thêm <code class="s">&quot;mcpServers&quot;</code> vào <b>bên trong</b> cặp <code class="s">{ }</code> ngoài cùng, có dấu phẩy – không dán khối <code class="' +
+    's">{ }</code> thứ hai), đoạn cấu hình đúng đường dẫn máy bạn (nút Sao chép), lệnh Claude Code và <b>câu hỏi mẫu</b>. Chi tiết, lỗi thường gặp: Hướng dẫn dòn' +
+    'g lệnh, mục <i>Trợ lý AI</i>.</li><li><b>Ứng dụng liên kết</b>: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút <b>Mở</b>, <b>Cài / cài lại…</b>' +
+    ' (tải bản mới nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải nén vào <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code> – không cần quyền quản tr' +
+    'ị), <b>Chọn đường dẫn…</b> (app để ở chỗ khác), <b>Giới thiệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng bằng tNetKit…</i> mở tNetKit để chọn' +
+    ' chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; cập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự' +
+    ' cập nhật chạy trên Windows và Linux: bản <code class="s">.tar.gz</code> tự thay file ở nền; bản <code class="s">.deb</code> hỏi mật khẩu quản trị rồi cài bằng apt.</l' +
+    'i></ul>' + #10 +
     '<h3 id="cost">Chi phí lưu trữ</h3>' + #10 +
     '<p>Nhập <b>đơn giá mỗi TB mỗi tháng</b> (₫, USD…) và <b>số bản lưu</b> (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra <b>tiền mỗi năm (ước tí' +
     'nh)</b>: ở thanh tổng, cột <i>Chi phí/năm</i> của Nhóm dữ liệu, Trùng lặp (<i>tốn ≈ …</i>), Tăng trưởng gần đây và Tài liệu bàn giao máy chủ file – dùng đ' +
@@ -776,18 +779,20 @@ const
     'quét từ xa – SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable).' + #10 +
     'LI	**Email & cảnh báo** · **Lịch & tác vụ** · **Người nhận báo cáo** (PRO) – xem bên dưới.' + #10 +
     'LI	**Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, và menu **t F o l d e r A u d i t ▸** trong Explorer (chuột phải thư mục, ổ đĩa, nền thư mục đang m' +
-    'ở hoặc file – Windows 11: *Hiện thêm tuỳ chọn*). Bật / tắt từng lệnh: - Thư mục: **Quét dung lượng** · **Tìm file trùng lặp** · **Tăng trưởng gần đây** · **K' +
-    'iểm tra truy cập…** · **Ma trận quyền** · **Sao lưu & sửa quyền…** · **Ai đang mở thư mục này** · **Đặt file mồi chống mã độc tống tiền…** · **Sao chép /' +
-    ' di chuyển tới…** · **Xoá thư mục rỗng…** (liệt kê & hỏi lại; giữ thư mục có desktop.ini / Thumbs.db). - Thư mục & file: **Sao chép đường dẫn** · **Sao chép đ' +
-    'ường dẫn mạng (UNC)** (ổ ánh xạ Z: → `\\máy chủ\chia sẻ\…`; thư mục trong chia sẻ của máy này → `\\tên máy\chia sẻ\…`) · **Thuộc tính & ngày giờ…** (Ch' +
-    'ỉ đọc / Ẩn / Hệ thống / Lưu trữ, ngày tạo / sửa / truy cập; tuỳ chọn áp cho cả thư mục con – chỉ đổi đúng mục bạn sửa) · **Kiểm tra truy cập…**. - ' +
-    'File: **Mã băm SHA-256…** (dán mã nhà cung cấp để so: KHỚP / KHÔNG KHỚP). - **Mở dòng lệnh tại đây ▸**: Command Prompt · PowerShell (PowerShell 7 nếu có) · Windows Ter' +
-    'minal – thường hoặc **quyền quản trị** (biểu tượng khiên, hỏi UAC); thư mục mạng `\\máy chủ\chia sẻ` vẫn mở được (Command Prompt tự gán ổ tạm bằng `push' +
-    'd`). - **Một cửa sổ**: lệnh mở thẻ (quét, trùng lặp, quyền, ai đang mở…) chuyển sang cửa sổ tFolderAudit đang mở – thư mục nằm trong cây đã quét thì nhảy ' +
-    'tới nhánh đó, không quét lại; chọn nhiều thư mục rồi Quét = quét chung (Quét nhiều nguồn – PRO); đang quét thì hỏi *Dừng & quét thư mục mới / Mở cửa sổ m' +
-    'ới / Huỷ*. **Giữ Shift** khi bấm = cửa sổ mới; Cài đặt có tuỳ chọn *Luôn mở cửa sổ mới*. Lệnh nhanh (sao chép đường dẫn, SHA-256, thuộc tính, xoá thư mụ' +
-    'c rỗng, dòng lệnh) luôn chạy riêng. - Máy đã bật mục cũ "Quét bằng tFolderAudit" (bản ≤ 1.0.22): mở app một lần là tự chuyển sang menu mới. Dòng lệnh / triển ' +
-    'khai hàng loạt: `tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]` · `--explorer-menu off`.' + #10 +
+    'ở hoặc file – Windows 11: *Hiện thêm tuỳ chọn*). Bật / tắt từng lệnh: - Thứ tự (vạch ngăn giữa các nhóm): **Quét dung lượng** · **Tìm file trùng lặp** · **Tă' +
+    'ng trưởng gần đây** ─ **Ai đang mở thư mục này** ─ **Kiểm tra truy cập…** · **Ma trận quyền** · **Sao lưu & sửa quyền…** ─ **Sao chép đường dẫn** · **Sao' +
+    ' chép đường dẫn mạng (UNC)** · **Mở dòng lệnh tại đây ▸** ─ **Thuộc tính & ngày giờ…** · **Sao chép / di chuyển tới…** · **Xoá thư mục rỗng…** ─ **Đ' +
+    'ặt file mồi chống mã độc tống tiền…** (xem trước – ai đang mở – phân quyền – đường dẫn & dòng lệnh – lệnh thay đổi dữ liệu – thiết lập ít dùn' +
+    'g ở cuối). - File chỉ có: **Kiểm tra truy cập…** ─ **Sao chép đường dẫn** · **Sao chép đường dẫn mạng (UNC)** · **Mã băm SHA-256…** (dán mã nhà cung cấp để' +
+    ' so: KHỚP / KHÔNG KHỚP) ─ **Thuộc tính & ngày giờ…**. - **Sao chép đường dẫn mạng (UNC)**: ổ ánh xạ Z: → `\\máy chủ\chia sẻ\…`; thư mục trong chia sẻ của m' +
+    'áy này → `\\tên máy\chia sẻ\…`. **Thuộc tính & ngày giờ…**: Chỉ đọc / Ẩn / Hệ thống / Lưu trữ, ngày tạo / sửa / truy cập; tuỳ chọn áp cho cả thư mục co' +
+    'n – chỉ đổi đúng mục bạn sửa. **Xoá thư mục rỗng…**: liệt kê & hỏi lại; giữ thư mục có desktop.ini / Thumbs.db. - **Mở dòng lệnh tại đây ▸**: Command Pro' +
+    'mpt · PowerShell (PowerShell 7 nếu có) · Windows Terminal – thường hoặc **quyền quản trị** (biểu tượng khiên, hỏi UAC); thư mục mạng `\\máy chủ\chia sẻ` vẫn mở ' +
+    'được (Command Prompt tự gán ổ tạm bằng `pushd`). - **Một cửa sổ**: lệnh mở thẻ (quét, trùng lặp, quyền, ai đang mở…) chuyển sang cửa sổ tFolderAudit đang m' +
+    'ở – thư mục nằm trong cây đã quét thì nhảy tới nhánh đó, không quét lại; chọn nhiều thư mục rồi Quét = quét chung (Quét nhiều nguồn – PRO); đang quét thì ' +
+    'hỏi *Dừng & quét thư mục mới / Mở cửa sổ mới / Huỷ*. **Giữ Shift** khi bấm = cửa sổ mới; Cài đặt có tuỳ chọn *Luôn mở cửa sổ mới*. Lệnh nhanh (sao ch' +
+    'ép đường dẫn, SHA-256, thuộc tính, xoá thư mục rỗng, dòng lệnh) luôn chạy riêng. - Máy đã bật mục cũ "Quét bằng tFolderAudit" (bản ≤ 1.0.22): mở app một lần' +
+    ' là tự chuyển sang menu mới. Dòng lệnh / triển khai hàng loạt: `tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]` · `--explorer-menu off`.' + #10 +
     'LI	**Trợ lý AI (MCP)** (PRO): kết nối Claude Desktop, Claude Code, VS Code, Cursor để hỏi bằng lời ("thư mục nào chiếm nhiều nhất?", "dọn được bao nhiêu?", "ai ghi đ' +
     'ược thư mục Kế toán?") – trợ lý AI tự gọi `tFolderAudit-cli --mcp` (mặc định chỉ đọc), nhật ký `mcp-log.csv`. Nút **Thêm vào mọi trợ lý AI có trên máy** (và ' +
     '*Thêm / sửa* · *Gỡ* từng dòng: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) tự ghi đúng tệp cấu hình. Trang này cũng c' +
@@ -1190,28 +1195,30 @@ const
     '<ul><li><b>View</b>: tree &amp; list, storage map, % of parent, units / decimals.</li><li><b>Scan</b>: folders always skipped, <b>scan history</b> (how many recent scans to keep per folder), source se' +
     'ts, remote connections, experimental features (remote sources – SFTP on Windows uses <code class="s">curl\curl.exe</code> bundled with the portable package).</li><li><b>Email &amp; alerts</b> · <b>' +
     'Schedules &amp; tasks</b> · <b>Report recipients</b> (PRO) – see below.</li><li><b>Context menu</b>: compact / extended tFolderAudit menu, Windows menu, and the <b>t F o l d e r A u d i t ▸</b> m' +
-    'enu in Explorer (right-click a folder, drive, folder background or file – Windows 11: <i>Show more options</i>). Turn each command on / off: - Folders: <b>Storage scan</b> · <b>Find duplicates</b> ' +
-    '· <b>Recent growth</b> · <b>Access check…</b> · <b>Permission matrix</b> · <b>Back up &amp; repair permissions…</b> · <b>Who has this folder open</b> · <b>Place ransomware canaries…</b> ·' +
-    ' <b>Copy / move to…</b> · <b>Delete empty folders…</b> (lists them and asks; folders with desktop.ini / Thumbs.db are kept). - Folders &amp; files: <b>Copy path</b> · <b>Copy network path (UNC)<' +
-    '/b> (mapped Z: → <code class="s">\\server\share\…</code>; folders inside a share of this computer → <code class="s">\\computer\share\…</code>) · <b>Attributes &amp; dates…</b> (Read-only / ' +
-    'Hidden / System / Archive, created / modified / accessed; optionally for all subfolders – only what you changed is applied) · <b>Access check…</b>. - Files: <b>SHA-256 hash…</b> (paste the vend' +
-    'or&#x27;s hash to compare: MATCH / NO MATCH). - <b>Open command line here ▸</b>: Command Prompt · PowerShell (PowerShell 7 when installed) · Windows Terminal – normal or <b>as administrator</b> ' +
-    '(shield icon, UAC prompt); network folders <code class="s">\\server\share</code> work too (Command Prompt maps a temporary drive with <code class="s">pushd</code>). - <b>One window</b>: commands that ' +
-    'open a tab (scan, duplicates, permissions, who has it open…) go to the tFolderAudit window already open – a folder inside the scanned tree jumps to that branch without rescanning; selecting severa' +
-    'l folders and Scan = one combined scan (Multi-source – PRO); while scanning you are asked <i>Stop &amp; scan the new folder / Open a new window / Cancel</i>. <b>Hold Shift</b> = new window; Settings' +
-    ' has <i>Always open a new window</i>. Quick commands (copy path, SHA-256, attributes, empty folders, command line) always run on their own. - Computers with the old &quot;Scan with tFolderAudit&quot; ' +
-    'item (≤ 1.0.22) switch to the new menu the next time the app opens. Command line / mass deployment: <code>tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]</code> · <code class="s">--e' +
-    'xplorer-menu off</code>.</li><li><b>AI assistant (MCP)</b> (PRO): connect Claude Desktop, Claude Code, VS Code, Cursor and ask in plain words (&quot;which folders take the most space?&quot;, &quot;how' +
-    ' much can be cleaned up?&quot;, &quot;who can write to the Accounting folder?&quot;) – the assistant calls <code class="s">tFolderAudit-cli --mcp</code> (read-only by default), log <code class="s">m' +
-    'cp-log.csv</code>. The <b>Add to every AI assistant on this computer</b> button (and <i>Add / fix</i> · <i>Remove</i> per row: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, ' +
-    'VS Code, Cline, Codex, LM Studio) writes the right config file. The page also has <b>step-by-step instructions for Claude Desktop</b> (Settings › Developer › Edit Config; if the file already has c' +
-    'ontent, add only <code class="s">&quot;mcpServers&quot;</code> <b>inside</b> the outer <code class="s">{ }</code> pair with a comma – do not paste a second <code class="s">{ }</code> block), the sni' +
-    'ppet with your path (Copy button), the Claude Code command and <b>example questions</b>. Details and common errors: CLI guide, section <i>AI assistants</i>.</li><li><b>Linked apps</b>: whether tNetKit' +
-    ' and tVideoAuto are on this machine (version, path) – buttons <b>Open</b>, <b>Install / reinstall…</b> (downloads the latest version from the official release page, SHA-256 checked, extracted to <' +
-    'code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code> – no admin rights), <b>Choose path…</b> (app kept elsewhere), <b>About</b>. Drives tab › <i>Find network shared folders with tNetKit' +
-    '…</i> opens tNetKit to pick shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for update' +
-    's. Automatic updates work on Windows and Linux: the <code class="s">.tar.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition asks for the administrator pass' +
-    'word and installs with apt.</li></ul>' + #10 +
+    'enu in Explorer (right-click a folder, drive, folder background or file – Windows 11: <i>Show more options</i>). Turn each command on / off: - Order (separators between groups): <b>Storage scan</b> ' +
+    '· <b>Find duplicates</b> · <b>Recent growth</b> ─ <b>Who has this folder open</b> ─ <b>Access check…</b> · <b>Permission matrix</b> · <b>Back up &amp; repair permissions…</b> ─ <b>Copy p' +
+    'ath</b> · <b>Copy network path (UNC)</b> · <b>Open command line here ▸</b> ─ <b>Attributes &amp; dates…</b> · <b>Copy / move to…</b> · <b>Delete empty folders…</b> ─ <b>Place ransomwar' +
+    'e canaries…</b> (look first – who has it open – permissions – paths &amp; command line – commands that change data – rarely used setup last). - Files only show: <b>Access check…</b> ─ ' +
+    '<b>Copy path</b> · <b>Copy network path (UNC)</b> · <b>SHA-256 hash…</b> (paste the vendor&#x27;s hash to compare: MATCH / NO MATCH) ─ <b>Attributes &amp; dates…</b>. - <b>Copy network path (U' +
+    'NC)</b>: mapped Z: → <code class="s">\\server\share\…</code>; folders inside a share of this computer → <code class="s">\\computer\share\…</code>. <b>Attributes &amp; dates…</b>: Read-only /' +
+    ' Hidden / System / Archive, created / modified / accessed; optionally for all subfolders – only what you changed is applied. <b>Delete empty folders…</b>: lists them and asks; folders with desktop' +
+    '.ini / Thumbs.db are kept. - <b>Open command line here ▸</b>: Command Prompt · PowerShell (PowerShell 7 when installed) · Windows Terminal – normal or <b>as administrator</b> (shield icon, UAC p' +
+    'rompt); network folders <code class="s">\\server\share</code> work too (Command Prompt maps a temporary drive with <code class="s">pushd</code>). - <b>One window</b>: commands that open a tab (scan, d' +
+    'uplicates, permissions, who has it open…) go to the tFolderAudit window already open – a folder inside the scanned tree jumps to that branch without rescanning; selecting several folders and Scan ' +
+    '= one combined scan (Multi-source – PRO); while scanning you are asked <i>Stop &amp; scan the new folder / Open a new window / Cancel</i>. <b>Hold Shift</b> = new window; Settings has <i>Always open' +
+    ' a new window</i>. Quick commands (copy path, SHA-256, attributes, empty folders, command line) always run on their own. - Computers with the old &quot;Scan with tFolderAudit&quot; item (≤ 1.0.22) s' +
+    'witch to the new menu the next time the app opens. Command line / mass deployment: <code>tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]</code> · <code class="s">--explorer-menu off</c' +
+    'ode>.</li><li><b>AI assistant (MCP)</b> (PRO): connect Claude Desktop, Claude Code, VS Code, Cursor and ask in plain words (&quot;which folders take the most space?&quot;, &quot;how much can be cleane' +
+    'd up?&quot;, &quot;who can write to the Accounting folder?&quot;) – the assistant calls <code class="s">tFolderAudit-cli --mcp</code> (read-only by default), log <code class="s">mcp-log.csv</code>. ' +
+    'The <b>Add to every AI assistant on this computer</b> button (and <i>Add / fix</i> · <i>Remove</i> per row: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Cod' +
+    'ex, LM Studio) writes the right config file. The page also has <b>step-by-step instructions for Claude Desktop</b> (Settings › Developer › Edit Config; if the file already has content, add only <c' +
+    'ode class="s">&quot;mcpServers&quot;</code> <b>inside</b> the outer <code class="s">{ }</code> pair with a comma – do not paste a second <code class="s">{ }</code> block), the snippet with your path' +
+    ' (Copy button), the Claude Code command and <b>example questions</b>. Details and common errors: CLI guide, section <i>AI assistants</i>.</li><li><b>Linked apps</b>: whether tNetKit and tVideoAuto are' +
+    ' on this machine (version, path) – buttons <b>Open</b>, <b>Install / reinstall…</b> (downloads the latest version from the official release page, SHA-256 checked, extracted to <code class="s">%LOC' +
+    'ALAPPDATA%\tinsoftware\&lt;app&gt;</code> – no admin rights), <b>Choose path…</b> (app kept elsewhere), <b>About</b>. Drives tab › <i>Find network shared folders with tNetKit…</i> opens tNetKi' +
+    't to pick shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates' +
+    ' work on Windows and Linux: the <code class="s">.tar.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition asks for the administrator password and installs wi' +
+    'th apt.</li></ul>' + #10 +
     '<h3 id="cost">Storage cost</h3>' + #10 +
     '<p>Enter the <b>price per TB per month</b> (₫, USD…) and <b>copies kept</b> (1 primary + number of backups) → tFolderAudit turns storage into <b>money per year (estimate)</b>: in the summary bar' +
     ', the <i>Cost/year</i> column of Data groups, Duplicates (<i>costs ≈ …</i>), Recent growth and the File server handover document – for management reports. Empty = no money shown. CLI: <code>--co' +
@@ -1576,16 +1583,18 @@ const
     'curl.exe` bundled with the portable package).' + #10 +
     'LI	**Email & alerts** · **Schedules & tasks** · **Report recipients** (PRO) – see below.' + #10 +
     'LI	**Context menu**: compact / extended tFolderAudit menu, Windows menu, and the **t F o l d e r A u d i t ▸** menu in Explorer (right-click a folder, drive, folder background or file – Windows 11' +
-    ': *Show more options*). Turn each command on / off: - Folders: **Storage scan** · **Find duplicates** · **Recent growth** · **Access check…** · **Permission matrix** · **Back up & repair permis' +
-    'sions…** · **Who has this folder open** · **Place ransomware canaries…** · **Copy / move to…** · **Delete empty folders…** (lists them and asks; folders with desktop.ini / Thumbs.db are ke' +
-    'pt). - Folders & files: **Copy path** · **Copy network path (UNC)** (mapped Z: → `\\server\share\…`; folders inside a share of this computer → `\\computer\share\…`) · **Attributes & dates…' +
-    '** (Read-only / Hidden / System / Archive, created / modified / accessed; optionally for all subfolders – only what you changed is applied) · **Access check…**. - Files: **SHA-256 hash…** (past' +
-    'e the vendor''s hash to compare: MATCH / NO MATCH). - **Open command line here ▸**: Command Prompt · PowerShell (PowerShell 7 when installed) · Windows Terminal – normal or **as administrator** (' +
-    'shield icon, UAC prompt); network folders `\\server\share` work too (Command Prompt maps a temporary drive with `pushd`). - **One window**: commands that open a tab (scan, duplicates, permissions, who' +
-    ' has it open…) go to the tFolderAudit window already open – a folder inside the scanned tree jumps to that branch without rescanning; selecting several folders and Scan = one combined scan (Multi-' +
-    'source – PRO); while scanning you are asked *Stop & scan the new folder / Open a new window / Cancel*. **Hold Shift** = new window; Settings has *Always open a new window*. Quick commands (copy path' +
-    ', SHA-256, attributes, empty folders, command line) always run on their own. - Computers with the old "Scan with tFolderAudit" item (≤ 1.0.22) switch to the new menu the next time the app opens. Com' +
-    'mand line / mass deployment: `tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]` · `--explorer-menu off`.' + #10 +
+    ': *Show more options*). Turn each command on / off: - Order (separators between groups): **Storage scan** · **Find duplicates** · **Recent growth** ─ **Who has this folder open** ─ **Access chec' +
+    'k…** · **Permission matrix** · **Back up & repair permissions…** ─ **Copy path** · **Copy network path (UNC)** · **Open command line here ▸** ─ **Attributes & dates…** · **Copy / move' +
+    ' to…** · **Delete empty folders…** ─ **Place ransomware canaries…** (look first – who has it open – permissions – paths & command line – commands that change data – rarely used setu' +
+    'p last). - Files only show: **Access check…** ─ **Copy path** · **Copy network path (UNC)** · **SHA-256 hash…** (paste the vendor''s hash to compare: MATCH / NO MATCH) ─ **Attributes & dates' +
+    '…**. - **Copy network path (UNC)**: mapped Z: → `\\server\share\…`; folders inside a share of this computer → `\\computer\share\…`. **Attributes & dates…**: Read-only / Hidden / System / A' +
+    'rchive, created / modified / accessed; optionally for all subfolders – only what you changed is applied. **Delete empty folders…**: lists them and asks; folders with desktop.ini / Thumbs.db are ke' +
+    'pt. - **Open command line here ▸**: Command Prompt · PowerShell (PowerShell 7 when installed) · Windows Terminal – normal or **as administrator** (shield icon, UAC prompt); network folders `\\se' +
+    'rver\share` work too (Command Prompt maps a temporary drive with `pushd`). - **One window**: commands that open a tab (scan, duplicates, permissions, who has it open…) go to the tFolderAudit window ' +
+    'already open – a folder inside the scanned tree jumps to that branch without rescanning; selecting several folders and Scan = one combined scan (Multi-source – PRO); while scanning you are asked *' +
+    'Stop & scan the new folder / Open a new window / Cancel*. **Hold Shift** = new window; Settings has *Always open a new window*. Quick commands (copy path, SHA-256, attributes, empty folders, command l' +
+    'ine) always run on their own. - Computers with the old "Scan with tFolderAudit" item (≤ 1.0.22) switch to the new menu the next time the app opens. Command line / mass deployment: `tFolderAudit-cli.' +
+    'exe --explorer-menu on [--off 11hash,14empty]` · `--explorer-menu off`.' + #10 +
     'LI	**AI assistant (MCP)** (PRO): connect Claude Desktop, Claude Code, VS Code, Cursor and ask in plain words ("which folders take the most space?", "how much can be cleaned up?", "who can write to the' +
     ' Accounting folder?") – the assistant calls `tFolderAudit-cli --mcp` (read-only by default), log `mcp-log.csv`. The **Add to every AI assistant on this computer** button (and *Add / fix* · *Remove*' +
     ' per row: Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Gemini CLI, VS Code, Cline, Codex, LM Studio) writes the right config file. The page also has **step-by-step instructions for Clau' +
