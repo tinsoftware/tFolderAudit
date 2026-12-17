@@ -79,6 +79,9 @@ function KitInstallDir(const Key: string): string;
 function KitInstall(const Key: string; Progress: TKitProgress; out Found: TKitFound; out Err: string): Boolean;
 { JSON cho tham số --capabilities: {"app":…,"key":…,"version":…,"caps":[…],"exe":…} }
 function KitCapabilitiesJson(const Key, Version, Caps: string): string;
+{ tên menu con của app trong menu chuột phải Explorer (QUY TẮC CHUNG tKit): các chữ cách nhau 1 dấu cách –
+  "tFolderAudit" → "t F o l d e r A u d i t" (dễ nhận ra giữa menu của app khác, giống nhau mọi app tKit) }
+function KitMenuTitle(const AppName: string): string;
 { so phiên bản 1.0.10 > 1.0.9 (từng phần số) }
 function KitCompareVersions(const A, B: string): Integer;
 
@@ -604,6 +607,18 @@ begin
   else
     Result := _('Đóng');
   end;
+end;
+
+function KitMenuTitle(const AppName: string): string;
+var
+  u: UnicodeString;
+  i: Integer;
+begin
+  u := UnicodeString(AppName);
+  Result := '';
+  for i := 1 to Length(u) do
+    if u[i] <> ' ' then
+      Result := Result + IfThen(Result <> '', ' ', '') + UTF8Encode(UnicodeString(u[i]));
 end;
 
 function KitCapabilitiesJson(const Key, Version, Caps: string): string;

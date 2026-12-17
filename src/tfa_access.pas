@@ -55,6 +55,10 @@ function AccessLevelOf(Mask: LongWord): TAccessLevel;
 function AccessLevelName(L: TAccessLevel): string;
 function AccessText(const R: TAccessResult): string;
 function AccessJson(const R: TAccessResult): string;
+{ ổ mạng ánh xạ (Z:\…) → \\máy chủ\chia sẻ\…; không phải ổ ánh xạ thì giữ nguyên }
+function MappedToUnc(const P: string): string;
+{ chia sẻ SMB cục bộ chứa thư mục: Name = tên chia sẻ, Local = đường dẫn gốc của chia sẻ }
+function LocalShareOf(const Path: string; out Name, Local: string): Boolean;
 
 implementation
 
@@ -807,5 +811,19 @@ begin
     o.Free;
   end;
 end;
+
+{$IFNDEF WINDOWS}
+function MappedToUnc(const P: string): string;
+begin
+  Result := P;
+end;
+
+function LocalShareOf(const Path: string; out Name, Local: string): Boolean;
+begin
+  Name := '';
+  Local := '';
+  Result := False;
+end;
+{$ENDIF}
 
 end.

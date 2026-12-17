@@ -490,7 +490,17 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
 - **Scan**: folders always skipped, **scan history** (how many recent scans to keep per folder), source sets, remote connections,
   experimental features (remote sources – SFTP on Windows uses `curl\curl.exe` bundled with the portable package).
 - **Email & alerts** · **Schedules & tasks** · **Report recipients** (PRO) – see below.
-- **Context menu**: compact / extended tFolderAudit menu, Windows menu, "Scan with tFolderAudit" in Explorer.
+- **Context menu**: compact / extended tFolderAudit menu, Windows menu, and the **t F o l d e r A u d i t ▸** menu in Explorer
+  (right-click a folder, drive, folder background or file – Windows 11: *Show more options*). Turn each command on / off:
+  - Folders: **Storage scan** · **Find duplicates** · **Recent growth** · **Access check…** · **Permission matrix** ·
+    **Back up & repair permissions…** · **Who has this folder open** · **Place ransomware canaries…** · **Copy / move to…** ·
+    **Delete empty folders…** (lists them and asks; folders with desktop.ini / Thumbs.db are kept).
+  - Folders & files: **Copy path** · **Copy network path (UNC)** (mapped Z: → `\\server\share\…`; folders inside a share of this
+    computer → `\\computer\share\…`) · **Attributes & dates…** (Read-only / Hidden / System / Archive, created / modified / accessed;
+    optionally for all subfolders – only what you changed is applied) · **Access check…**.
+  - Files: **SHA-256 hash…** (paste the vendor's hash to compare: MATCH / NO MATCH).
+  - Computers with the old "Scan with tFolderAudit" item (≤ 1.0.22) switch to the new menu the next time the app opens. Command line /
+    mass deployment: `tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]` · `--explorer-menu off`.
 - **AI assistant (MCP)** (PRO): connect Claude Desktop, Claude Code, VS Code, Cursor and ask in plain words ("which folders take the
   most space?", "how much can be cleaned up?", "who can write to the Accounting folder?") – the assistant calls `tFolderAudit-cli --mcp`
   (read-only by default), log `mcp-log.csv`. The **Add to every AI assistant on this computer** button (and *Add / fix* · *Remove* per row: Claude Desktop, Claude Code,

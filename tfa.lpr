@@ -8,7 +8,7 @@ program tfa;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, SysUtils,
-  tfa_brand, tfa_cli, tfa_ui, tfa_main;
+  tfa_brand, tfa_cli, tfa_ui, tfa_main, tfa_xtools;
 
 {$R *.res}
 
@@ -36,6 +36,9 @@ begin
   if HasTrayArg then
     Application.ShowMainForm := False;
   RegisterBrandFonts;
+  // lệnh nhanh từ menu Explorer (sao chép đường dẫn, SHA-256, thuộc tính, xoá thư mục rỗng) – không mở cửa sổ chính
+  if RunShellTool then
+    Exit;
   Application.CreateForm(TMainForm, MainForm);
   Application.Run;
 end.

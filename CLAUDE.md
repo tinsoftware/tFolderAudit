@@ -327,4 +327,10 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
   `~/.config/tinsoftware/tkit.lic` (thử nghiệm: biến `TKIT_SUITE_FILE`) – kích hoạt TKS ghi cả `license.lic` lẫn kho chung; app không có
   mã riêng tự đọc kho chung ("Đã có tKit Pro trên máy này"); gỡ mã TKS xoá cả kho chung. `KitLicTranslate` nối hàm dịch. tfa_license
   chỉ còn phần riêng tFA (dùng thử, trạng thái, online). Mã thử: `tests/license/suite-expired.lic`, `suite-tnk.lic`.
+- **Menu chuột phải Explorer "t F o l d e r A u d i t ▸"** (quy tắc chung tKit – skill tkit-link mục 7c, `KitMenuTitle` trong
+  `tkit_link.pas`: tên app viết cách chữ) – `tfa_xmenu` (HKCU tĩnh: thư mục / ổ / nền thư mục `%V` / file `*`; `XMenuItems` 14 lệnh, tắt
+  từng lệnh `xmenu.off`; `XMenuRefresh` khi mở app chuyển mục cũ "Quét bằng tFolderAudit" ≤ 1.0.22 & đổi đường dẫn exe; CLI
+  `--explorer-menu on|off`) + `tfa_xtools` (`--copy-path`, `--copy-unc` – `UncPathOf`: ổ ánh xạ / chia sẻ cục bộ, `--hash` SHA-256 so mã,
+  `--attrs` thuộc tính & ngày giờ – chỉ đổi mục người dùng sửa, `--remove-empty`; chạy từ tfa.lpr `RunShellTool` trước cửa sổ chính).
+  `--page openfiles|permfix|copy` mở thẳng không quét.
 

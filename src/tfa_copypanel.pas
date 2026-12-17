@@ -106,6 +106,8 @@ type
     function Busy: Boolean;
     { từ So sánh thư mục: chép các mục chỉ có ở A sang B (lập kế hoạch ngay) }
     procedure LoadFromCompare(const A, B: string; const Rels: TStringArray);
+    { menu Explorer › Sao chép / di chuyển tới…: tác vụ mới với nguồn điền sẵn }
+    procedure StartFromSource(const Src: string);
     procedure DemoPlan(const Src, Dst: string; AMode: Integer);
   end;
 
@@ -1347,6 +1349,21 @@ begin
   FreePlans;
   FillRows;
   PlanClick(nil);
+end;
+
+procedure TCopyPanel.StartFromSource(const Src: string);
+var
+  j: TCopyJob;
+begin
+  if Busy then
+    Exit;
+  j := DefaultCopyJob;
+  j.Name := ExtractFileName(ExcludeTrailingPathDelimiter(Src));
+  j.Sources := [Src];
+  LbJobs.ClearSelection;
+  ShowJob(j);
+  FreePlans;
+  FillRows;
 end;
 
 procedure TCopyPanel.DemoPlan(const Src, Dst: string; AMode: Integer);

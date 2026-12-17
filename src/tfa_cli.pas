@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_handover, tfa_migrate, tfa_cost, tfa_review, tfa_canary, tkit_license, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_handover, tfa_migrate, tfa_cost, tfa_review, tfa_canary, tkit_license, tfa_xmenu, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -100,7 +100,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or ArgValue('--access-check', v) or ArgValue('--grant', v) or HasOpt('--temp-access-list') or ArgValue('--temp-access-revoke', v) or HasOpt('--temp-access-due') or ArgValue('--recent-growth', v) or ArgValue('--handover', v) or HasOpt('--migrate-check') or HasOpt('--migrate-verify') or HasOpt('--cost-set') or HasOpt('--access-review') or HasOpt('--access-review-list') or HasOpt('--access-review-import') or HasOpt('--access-review-apply') or HasOpt('--access-review-minutes') or HasOpt('--canary-place') or HasOpt('--canary-remove') or HasOpt('--canary-check') or HasOpt('--canary-watch') or HasOpt('--canary-list') or HasOpt('--canary-rearm') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or ArgValue('--access-check', v) or ArgValue('--grant', v) or HasOpt('--temp-access-list') or ArgValue('--temp-access-revoke', v) or HasOpt('--temp-access-due') or ArgValue('--recent-growth', v) or ArgValue('--handover', v) or HasOpt('--migrate-check') or HasOpt('--migrate-verify') or HasOpt('--cost-set') or HasOpt('--access-review') or HasOpt('--access-review-list') or HasOpt('--access-review-import') or HasOpt('--access-review-apply') or HasOpt('--access-review-minutes') or HasOpt('--canary-place') or HasOpt('--canary-remove') or HasOpt('--canary-check') or HasOpt('--canary-watch') or HasOpt('--canary-list') or HasOpt('--canary-rearm') or HasOpt('--explorer-menu') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -632,6 +632,9 @@ begin
   Say(_('Rà soát quyền định kỳ (Access review – ISO 27001 A.5.18):'));
   Say(_('  --access-review <thư mục dữ liệu> [--units "A;B\*"] [--days 14] [--csv <file>] [--send] [--if-due 3]   lập đợt (mỗi thư mục con = một nhóm), gửi người phụ trách (PRO)'));
   Say(_('  --access-review-list · --access-review-import <file.csv> [--id <đợt>] · --access-review-apply [<đợt>] --yes (PRO) · --access-review-minutes [<đợt>] --out <file.html>'));
+  Say('');
+  Say(_('Menu chuột phải Explorer (Windows, tài khoản hiện tại):'));
+  Say(_('  --explorer-menu on [--off "11hash,14empty"] · --explorer-menu off · --explorer-menu   (bật / gỡ / xem menu t F o l d e r A u d i t ▸)'));
   Say('');
   Say(_('Bẫy mã độc tống tiền (file mồi):'));
   Say(_('  --canary-place <thư mục> · --canary-remove <thư mục|all> · --canary-rearm · --canary-list [--json]'));
@@ -3471,6 +3474,31 @@ begin
       HasOpt('--temp-access-due') or HasOpt('--recent-growth') or HasOpt('--handover') or HasOpt('--migrate-check') or
       HasOpt('--migrate-verify') or HasOpt('--cost-set')) and not HasFlag('--help') then
       Exit(RunAccessCli);
+    if HasOpt('--explorer-menu') and not HasFlag('--help') then
+    begin
+      // menu "t F o l d e r A u d i t ▸" trong Explorer (HKCU) – triển khai hàng loạt bằng script / GPO đăng nhập
+      v := OptArg('--explorer-menu');
+      {$IFDEF WINDOWS}
+      if SameText(v, 'off') then
+        Exit(IfThen(XMenuRemove, 0, 1))
+      else if SameText(v, 'on') then
+      begin
+        if XMenuInstall(OptArg('--off')) then
+        begin
+          Say(Format(_('Đã thêm menu "%s ▸" vào Explorer.'), [XMenuTitle]));
+          Exit(0);
+        end;
+        Exit(1);
+      end;
+      // không tham số: chuyển mục cũ "Quét bằng tFolderAudit" / đường dẫn exe cũ sang menu mới (như khi mở app), rồi báo
+      XMenuRefresh(OptArg('--off'));
+      Say(IfThen(XMenuInstalled, _('Menu Explorer: đã bật'), _('Menu Explorer: chưa bật')));
+      Exit(0);
+      {$ELSE}
+      Say(_('Menu chuột phải của Windows / Explorer chỉ có trên Windows.'));
+      Exit(0);
+      {$ENDIF}
+    end;
     if (HasOpt('--access-review') or HasOpt('--access-review-list') or HasOpt('--access-review-import') or
       HasOpt('--access-review-apply') or HasOpt('--access-review-minutes') or HasOpt('--canary-place') or
       HasOpt('--canary-remove') or HasOpt('--canary-check') or HasOpt('--canary-watch') or HasOpt('--canary-list') or

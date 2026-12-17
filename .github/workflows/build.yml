@@ -189,6 +189,21 @@ jobs:
           $o = ./bin/tFolderAudit-cli.exe --recent-growth ((Get-Location).Drive.Name + ':\') --hours 1 --json 2>&1 | Out-String
           if ($o -notmatch 'growth-ci\.bin') { Write-Host $o.Substring(0, [Math]::Min(3000, $o.Length)); throw '--recent-growth không thấy file vừa tạo' }
           if ($o -notmatch '"source" : "usn"') { Write-Host "::warning::--recent-growth không đọc được nhật ký USN" }
+          # Menu Explorer "t F o l d e r A u d i t ▸" (HKCU): bật, đủ lệnh thư mục + file, chuyển mục cũ, gỡ
+          $mk = 'HKCU:\Software\Classes\Directory\shell\tFolderAudit'
+          New-Item -Force -Path "$mk\command" | Out-Null
+          Set-Item -Path $mk -Value 'Quét bằng tFolderAudit'; Set-Item -Path "$mk\command" -Value '"C:\old\tFolderAudit.exe" "%1"'
+          ./bin/tFolderAudit-cli.exe --explorer-menu | Out-Null
+          if ((Get-ItemProperty -LiteralPath $mk).MUIVerb -ne 't F o l d e r A u d i t') { throw 'menu cũ chưa được chuyển sang menu mới' }
+          if (@(Get-ChildItem -LiteralPath "$mk\shell").Count -lt 12) { throw 'menu thư mục thiếu lệnh' }
+          if ((Get-ItemProperty -LiteralPath "$mk\shell\01scan\command").'(default)' -notmatch 'tFolderAudit\.exe" "%1"$') { throw 'lệnh Quét sai' }
+          if (-not (Test-Path -LiteralPath 'HKCU:\Software\Classes\*\shell\tFolderAudit\shell\11hash\command')) { throw 'menu file thiếu SHA-256' }
+          if ((Get-ItemProperty -LiteralPath 'HKCU:\Software\Classes\Directory\Background\shell\tFolderAudit\shell\01scan\command').'(default)' -notmatch '%V') { throw 'menu nền thư mục phải dùng %V' }
+          ./bin/tFolderAudit-cli.exe --explorer-menu on --off 11hash,14empty | Out-Null
+          if (Test-Path -LiteralPath 'HKCU:\Software\Classes\*\shell\tFolderAudit\shell\11hash') { throw '--off không tắt được lệnh' }
+          ./bin/tFolderAudit-cli.exe --explorer-menu off | Out-Null
+          if (Test-Path -LiteralPath $mk) { throw '--explorer-menu off chưa gỡ' }
+          $global:LASTEXITCODE = 0
           # Bẫy mã độc tống tiền + rà soát quyền (NTFS)
           New-Item -ItemType Directory -Force out/canary/KeToan, out/rv/A, out/rv/B | Out-Null
           ./bin/tFolderAudit-cli.exe --canary-place out\canary\KeToan | Out-Null

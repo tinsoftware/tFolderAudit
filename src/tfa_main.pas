@@ -9,7 +9,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, StdCtrls, ComCtrls, Menus, LCLType, LCLIntf,
   Clipbrd, Types, LazUTF8, laz.VirtualTrees,
-  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel, tfa_recyclepanel, tfa_usbfixpanel, tfa_permfixpanel, tfa_quickpanel, tfa_cost, tfa_accesspanel, tfa_growthpanel, tfa_migratepanel, tfa_handover, tfa_ownerpanel, tfa_reviewpanel, tfa_canarypanel, tfa_review, tfa_canary;
+  tfa_model, tfa_scan, tfa_report, tfa_profiles, tfa_ui, tfa_shellmenu, tfa_permpanel, tfa_snapshot, tfa_promo, tfa_duppanel, tfa_typepanel, tfa_mkpanel, tfa_cmppanel, tfa_copypanel, tfa_orgpanel, tfa_organize, tfa_secpanel, tfa_treemap, tfa_flatmap, tfa_update, tfa_updateform, tfa_viewtable, tfa_subnav, tfa_trendview, tfa_findbar, tfa_find, tfa_jobs, tfa_jobsform, tfa_diskpanel, tfa_recyclepanel, tfa_usbfixpanel, tfa_permfixpanel, tfa_quickpanel, tfa_cost, tfa_accesspanel, tfa_growthpanel, tfa_migratepanel, tfa_handover, tfa_ownerpanel, tfa_reviewpanel, tfa_canarypanel, tfa_review, tfa_canary, tfa_xmenu;
 
 type
   TNodeKind = (nkDir, nkFile);
@@ -183,6 +183,8 @@ type
     procedure QuickScan(const P: string);
     procedure GrowthSchedule(Sender: TObject);
     procedure ReviewSchedule(Sender: TObject);
+    procedure XMenuToggle(I: Integer);
+    function XMenuItemOn(I: Integer): Boolean;
     procedure CanarySchedule(Sender: TObject);
     procedure CanaryAlarm(Sender: TObject);
     procedure OwnersFixOrphans(Sender: TObject);
@@ -496,7 +498,9 @@ begin
     EnableBackupPrivilege;
   KitLinkInit;   // tKit Link: ghi danh tFolderAudit để tNetKit / tVideoAuto… tìm thấy (HKCU / ~/.config); nối hàm dịch trước khi dựng giao diện
   BuildUI;
-  ExplorerMenuRefresh(_('Quét bằng tFolderAudit')); // bản portable dời chỗ → cập nhật đường dẫn exe
+  // menu Explorer "t F o l d e r A u d i t ▸": bản portable dời chỗ → cập nhật đường dẫn exe; máy đã có mục cũ
+  // "Quét bằng tFolderAudit" (≤ 1.0.22) → tự chuyển sang menu mới
+  XMenuRefresh(FSettings.VStr('xmenu.off', ''));
   // tham số dòng lệnh: tFolderAudit.exe "D:\Thư mục" → quét luôn
   //   --page perm|files|tree|types|ages|units|dup|security|volume|disk|recycle = mở thẻ đó khi quét xong
   //   --source-set <tên> = quét bộ nguồn đã lưu
@@ -1589,7 +1593,7 @@ begin
   LayoutInfo(nil);
   LayoutStatus(nil);
   // tKit Link: --page access|growth|tempaccess|migrate mở thẳng thẻ, không quét (VD tNetKit: "\\máy\chia sẻ" --page access --user X)
-  if AnsiMatchStr(FAutoPage, ['access', 'growth', 'tempaccess', 'migrate', 'canary', 'review']) then
+  if AnsiMatchStr(FAutoPage, ['access', 'growth', 'tempaccess', 'migrate', 'canary', 'review', 'openfiles', 'permfix', 'copy']) then
   begin
     if FAutoPage = 'access' then
     begin
@@ -1612,6 +1616,29 @@ begin
     end
     else if FAutoPage = 'review' then
       ShowPage(TsReview)
+    else if FAutoPage = 'openfiles' then
+    begin
+      // menu Explorer › Ai đang mở thư mục này: kiểm tra ngay máy chủ chứa thư mục (không quét)
+      if FAutoScanPath <> '' then
+        CbPath.Text := FAutoScanPath;
+      ShowPage(TsShare);
+      SharePanel.ShowOpenTab;
+      SharePanel.Activated;
+    end
+    else if FAutoPage = 'permfix' then
+    begin
+      ShowPage(TsPermFix);
+      if FAutoScanPath <> '' then
+        PermFixPanel.SetRoot(FAutoScanPath);
+      PermFixPanel.Activated;
+    end
+    else if FAutoPage = 'copy' then
+    begin
+      ShowPage(TsCopy);
+      CopyPanel.Activated;
+      if FAutoScanPath <> '' then
+        CopyPanel.StartFromSource(FAutoScanPath);
+    end
     else
       ShowPage(TsMigrate);
     FAutoPage := '';
@@ -3614,7 +3641,7 @@ begin
   Item(nil, '-', 0, False);
   Item(nil, _('Thư mục luôn bỏ qua khi quét…'), 4, False);
   {$IFDEF WINDOWS}
-  Item(nil, _('Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer'), 5, ExplorerMenuInstalled);
+  Item(nil, Format(_('Thêm menu "%s ▸" vào menu chuột phải của Explorer'), [XMenuTitle]), 5, XMenuInstalled);
   {$ENDIF}
   Item(nil, '-', 0, False);
   Item(nil, _('Tất cả cài đặt…') + #9'Ctrl+,', 7, False);
@@ -3637,20 +3664,20 @@ begin
     4: EditExcludes;
     6: ShowSideMaps(not FmPanel[0].Visible);
     5:
-      if ExplorerMenuInstalled then
+      if XMenuInstalled then
       begin
-        ExplorerMenuSet(False, '');
-        LblStatus.Caption := _('Đã gỡ "Quét bằng tFolderAudit" khỏi menu Explorer.');
+        XMenuRemove;
+        LblStatus.Caption := Format(_('Đã gỡ menu "%s" khỏi Explorer.'), [XMenuTitle]);
       end
-      else if MessageDlg(AppName, _('Thêm mục "Quét bằng tFolderAudit" vào menu chuột phải của thư mục và ổ đĩa trong Explorer?') +
+      else if MessageDlg(AppName, Format(_('Thêm menu "%s ▸" vào menu chuột phải của thư mục, ổ đĩa và file trong Explorer?'), [XMenuTitle]) +
         LineEnding + LineEnding +
         _('• Chỉ ghi cho tài khoản Windows hiện tại (HKCU), không cần quyền quản trị, gỡ được bất cứ lúc nào ở đây.') + LineEnding +
         _('• Windows 11: nằm trong "Hiện thêm tuỳ chọn" (Shift+F10).') + LineEnding +
         _('• Bản portable: nếu dời thư mục chứa tFolderAudit, mở app một lần để tự cập nhật đường dẫn.'),
         mtConfirmation, [mbOK, mbCancel], 0) = mrOK then
       begin
-        if ExplorerMenuSet(True, _('Quét bằng tFolderAudit')) then
-          LblStatus.Caption := _('Đã thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer.')
+        if XMenuInstall(FSettings.VStr('xmenu.off', '')) then
+          LblStatus.Caption := Format(_('Đã thêm menu "%s ▸" vào menu chuột phải của Explorer.'), [XMenuTitle])
         else
           MessageDlg(AppName, _('Không ghi được vào registry (HKCU).'), mtError, [mbOK], 0);
       end;
@@ -3664,6 +3691,7 @@ begin
     300: UiSizeDec := -1;
     301..304: UiSizeDec := t - 301;
     400..401: FCompactMenu := t = 401;
+    500..599: XMenuToggle(t - 500);
   end;
   if t >= 10 then
   begin
@@ -3687,7 +3715,8 @@ begin
     1: Result := ChkFiles.Checked;
     2: Result := ChkShell.Checked;
     3: Result := TmPanel.Visible;
-    5: Result := ExplorerMenuInstalled;
+    5: Result := XMenuInstalled;
+    500..599: Result := XMenuItemOn(t - 500);
     6: Result := (FmPanel[0] <> nil) and FmPanel[0].Visible;
     10: Result := UiSizeColors;
     11: Result := FBoldBig;
@@ -3814,6 +3843,7 @@ var
   ed: TEdit;
   lb: TLabel;
   ck: TCheckBox;
+  xi: TXMenuItemArray;
 
   function Page(P: TPanel; const Title: string): TScrollBox;
   var
@@ -4051,9 +4081,13 @@ begin
   Cmb(_('Menu của tFolderAudit'), 400, [_('Mở rộng'), _('Gọn (1 mục tFolderAudit ▸)')]);
   {$IFDEF WINDOWS}
   Chk(_('Menu chuột phải của Windows (Mở bằng, Gửi tới, 7-Zip…)'), 2);
-  Chk(_('Thêm "Quét bằng tFolderAudit" vào Explorer'), 5);
+  Chk(Format(_('Thêm menu "%s ▸" vào Explorer (thư mục, ổ đĩa, file)'), [XMenuTitle]), 5);
   FSetChk[High(FSetChk)].ShowHint := True;
-  FSetChk[High(FSetChk)].Hint := _('Thêm "Quét bằng tFolderAudit" vào menu chuột phải của Explorer');
+  FSetChk[High(FSetChk)].Hint := _('Menu con trong menu chuột phải của Explorer – Windows 11: trong "Hiện thêm tuỳ chọn"');
+  Sec(_('Các lệnh trong menu Explorer'));
+  xi := XMenuItems;
+  for i := 0 to High(xi) do
+    Chk(StringReplace(xi[i].Caption, '&', '&&', [rfReplaceAll]) + IfThen(xi[i].Scopes = [xsFile], '  (' + _('file') + ')', ''), 500 + i);
   {$ELSE}
   Note(_('Menu chuột phải của Windows / Explorer chỉ có trên Windows.'));
   {$ENDIF}
@@ -7268,6 +7302,41 @@ end;
 procedure TMainForm.GrowthSchedule(Sender: TObject);
 begin
   OpenJobFor(jkGrowth, FSettings.VStr('growth.path', ''));
+end;
+
+function TMainForm.XMenuItemOn(I: Integer): Boolean;
+var
+  xi: TXMenuItemArray;
+begin
+  xi := XMenuItems;
+  Result := (I >= 0) and (I <= High(xi)) and
+    (Pos(',' + xi[I].Key + ',', ',' + FSettings.VStr('xmenu.off', '') + ',') = 0);
+end;
+
+procedure TMainForm.XMenuToggle(I: Integer);
+var
+  xi: TXMenuItemArray;
+  l: TStringList;
+  k: Integer;
+begin
+  xi := XMenuItems;
+  if (I < 0) or (I > High(xi)) then
+    Exit;
+  l := TStringList.Create;
+  try
+    l.CommaText := FSettings.VStr('xmenu.off', '');
+    k := l.IndexOf(xi[I].Key);
+    if k >= 0 then
+      l.Delete(k)
+    else
+      l.Add(xi[I].Key);
+    FSettings.SetV('xmenu.off', l.CommaText);
+    FSettings.Save;
+  finally
+    l.Free;
+  end;
+  if XMenuInstalled then
+    XMenuInstall(FSettings.VStr('xmenu.off', ''));
 end;
 
 procedure TMainForm.ReviewSchedule(Sender: TObject);

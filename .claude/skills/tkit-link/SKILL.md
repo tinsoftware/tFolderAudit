@@ -249,6 +249,19 @@ gốc, giữ số thực; Cursor / Codex được thêm; `--mcp-clients` báo *�
 
 Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bản gốc** (tFolderAudit) rồi chép skill sang các app.
 
+## 7c. Menu chuột phải Explorer – QUY TẮC CHUNG mọi app tKit
+
+- Mỗi app **một menu con** trong menu chuột phải Explorer, tên = tên app **viết cách từng chữ**: `t F o l d e r A u d i t ▸`,
+  `t N e t K i t ▸`, `t C l e a n K i t ▸`… – dùng `KitMenuTitle(AppName)` trong `tkit_link.pas` (không tự gõ). Lý do: dễ nhận ra giữa
+  menu của phần mềm khác, giống nhau mọi app tKit.
+- Ghi tĩnh vào **HKCU\Software\Classes** (`Directory\shell`, `Drive\shell`, `Directory\Background\shell` dùng `%V`, `*\shell` cho
+  file): khoá `<App>` có `MUIVerb` = KitMenuTitle, `Icon` = exe, `SubCommands` = "" + `shell\NN_lệnh` (`MUIVerb`, `CommandFlags` $20 =
+  vạch ngăn trước, `command`). Không DLL shell extension, không cần quyền quản trị, gỡ sạch được. Windows 11: nằm ở "Hiện thêm tuỳ chọn".
+- Chỉ đưa **lệnh của chính app** (không lặp lệnh của app tKit khác – muốn thì mở app kia qua tKit Link). Bật / tắt từng lệnh ở Cài đặt ›
+  Menu chuột phải; dòng lệnh `--explorer-menu on|off [--off <mã lệnh>]` để IT triển khai hàng loạt.
+- Mở app: tự ghi lại khi exe dời chỗ (portable), đổi ngôn ngữ hoặc máy còn menu kiểu cũ của app (bản gốc: `tfa_xmenu.pas`, `XMenuRefresh`).
+- Lệnh nhanh không cần cửa sổ chính (sao chép đường dẫn, mã băm…) chạy bằng exe giao diện với tham số riêng rồi thoát (`tfa_xtools.pas`).
+
 ## 8. Kiểm tra trước khi commit
 
 - [ ] Bản giao diện **và** dòng lệnh gọi `KitRegisterSelf` với `Caps` đúng bảng mục 5.

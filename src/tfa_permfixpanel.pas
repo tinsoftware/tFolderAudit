@@ -83,6 +83,7 @@ type
     constructor CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings);
     destructor Destroy; override;
     procedure Activated;
+    procedure SetRoot(const P: string);
     procedure StopAndWait;
     { mở sẵn thẻ Sửa quyền cho một thư mục (từ thẻ Phân quyền) }
     procedure FixFolder(const P: string; Op: TPermFixOp);
@@ -337,6 +338,12 @@ begin
   EdBRoot.Text := FSettings.VStr('permfix.root', '');
   EdFRoot.Text := EdBRoot.Text;
   EdRFile.Text := FSettings.VStr('permfix.last', '');
+end;
+
+procedure TPermFixPanel.SetRoot(const P: string);
+begin
+  EdBRoot.Text := P;
+  EdFRoot.Text := P;
 end;
 
 procedure TPermFixPanel.Activated;

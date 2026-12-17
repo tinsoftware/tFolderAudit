@@ -480,7 +480,17 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
 - **Quét**: thư mục luôn bỏ qua, **lịch sử quét** (giữ bao nhiêu lần gần nhất cho mỗi thư mục), bộ nguồn quét, kết nối từ xa,
   tính năng thử nghiệm (nguồn quét từ xa – SFTP trên Windows dùng `curl\curl.exe` đi kèm gói portable).
 - **Email & cảnh báo** · **Lịch & tác vụ** · **Người nhận báo cáo** (PRO) – xem bên dưới.
-- **Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, thêm "Quét bằng tFolderAudit" vào Explorer.
+- **Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, và menu **t F o l d e r A u d i t ▸** trong Explorer
+  (chuột phải thư mục, ổ đĩa, nền thư mục đang mở hoặc file – Windows 11: *Hiện thêm tuỳ chọn*). Bật / tắt từng lệnh:
+  - Thư mục: **Quét dung lượng** · **Tìm file trùng lặp** · **Tăng trưởng gần đây** · **Kiểm tra truy cập…** · **Ma trận quyền** ·
+    **Sao lưu & sửa quyền…** · **Ai đang mở thư mục này** · **Đặt file mồi chống mã độc tống tiền…** · **Sao chép / di chuyển tới…** ·
+    **Xoá thư mục rỗng…** (liệt kê & hỏi lại; giữ thư mục có desktop.ini / Thumbs.db).
+  - Thư mục & file: **Sao chép đường dẫn** · **Sao chép đường dẫn mạng (UNC)** (ổ ánh xạ Z: → `\\máy chủ\chia sẻ\…`; thư mục trong
+    chia sẻ của máy này → `\\tên máy\chia sẻ\…`) · **Thuộc tính & ngày giờ…** (Chỉ đọc / Ẩn / Hệ thống / Lưu trữ, ngày tạo / sửa /
+    truy cập; tuỳ chọn áp cho cả thư mục con – chỉ đổi đúng mục bạn sửa) · **Kiểm tra truy cập…**.
+  - File: **Mã băm SHA-256…** (dán mã nhà cung cấp để so: KHỚP / KHÔNG KHỚP).
+  - Máy đã bật mục cũ "Quét bằng tFolderAudit" (bản ≤ 1.0.22): mở app một lần là tự chuyển sang menu mới. Dòng lệnh / triển khai
+    hàng loạt: `tFolderAudit-cli.exe --explorer-menu on [--off 11hash,14empty]` · `--explorer-menu off`.
 - **Trợ lý AI (MCP)** (PRO): kết nối Claude Desktop, Claude Code, VS Code, Cursor để hỏi bằng lời ("thư mục nào chiếm nhiều nhất?",
   "dọn được bao nhiêu?", "ai ghi được thư mục Kế toán?") – trợ lý AI tự gọi `tFolderAudit-cli --mcp` (mặc định chỉ đọc), nhật ký
   `mcp-log.csv`. Nút **Thêm vào mọi trợ lý AI có trên máy** (và *Thêm / sửa* · *Gỡ* từng dòng: Claude Desktop, Claude Code, Cursor,
