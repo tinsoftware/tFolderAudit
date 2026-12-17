@@ -207,7 +207,7 @@ jobs:
           $o = ./bin/tFolderAudit-cli.exe --migrate-verify --src out\migsrc --dst out\mig 2>&1 | Out-String
           if ($LASTEXITCODE -ne 0) { Write-Host $o; throw '--migrate-verify báo khác biệt sau robocopy' }
           ./bin/tFolderAudit-cli.exe --handover out --html out\handover.html
-          if (-not (Select-String -Path out\handover.html -Pattern 'Hồ sơ hệ thống file|File server documentation' -Quiet)) { throw '--handover thiếu nội dung' }
+          if (-not (Select-String -Path out\handover.html -Pattern 'Tài liệu bàn giao máy chủ file|File server handover document' -Quiet)) { throw '--handover thiếu nội dung' }
           $global:LASTEXITCODE = 0
           # hỏi GitHub bản mới (WinINet): 0 = mới nhất / chưa có bản phát hành, 10 = có bản mới, 1 = lỗi mạng
           # 403 = GitHub giới hạn lượt gọi ẩn danh của máy CI dùng chung → chỉ cảnh báo
@@ -1032,7 +1032,7 @@ jobs:
           set +e; TFA_CONFIG=$T/dh TFA_LANG=vi ./bin/tfacli --disk-health --alerts --html $T/dh.html --csv $T/dh.csv > $T/dh.txt; rc=$?; set -e
           test $rc = 3 || { echo "--disk-health có ổ hỏng phải trả mã 3, được $rc"; cat $T/dh.txt; exit 1; }
           grep -q '\[Nguy hiểm\] ST2000DM008' $T/dh.txt && grep -q 'nên lên kế hoạch thay' $T/dh.txt && grep -q 'Dự báo chạm mức ghi bảo hành 200 TBW' $T/dh.txt && grep -q 'NGUY HIỂM – sao lưu ngay' $T/dh.txt || { echo 'kết luận / dự báo / cảnh báo sức khoẻ ổ cứng sai'; cat $T/dh.txt; exit 1; }
-          grep -q 'Báo cáo sức khoẻ ổ cứng' $T/dh.html && test $(wc -l < $T/dh.csv) = 4 || { echo 'báo cáo HTML / CSV sức khoẻ ổ cứng sai'; exit 1; }
+          grep -q 'Báo cáo sức khoẻ ổ đĩa' $T/dh.html && test $(wc -l < $T/dh.csv) = 4 || { echo 'báo cáo HTML / CSV sức khoẻ ổ cứng sai'; exit 1; }
           TFA_CONFIG=$T/dh ./bin/tfacli --disk-health --json > $T/dh.json || true
           python3 -c "import json,sys; d=json.load(open(sys.argv[1]))['disks']; assert len(d)==3 and d[0]['life_left_pct']==58 and d[0]['tbw_tb']==200 and d[1]['host_writes_bytes']==38211072000000 and d[2]['status']=='bad', d" $T/dh.json || { echo '--disk-health --json sai'; exit 1; }
           unset TKIT_SMARTCTL_JSON
