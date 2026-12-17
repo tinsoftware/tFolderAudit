@@ -7022,7 +7022,7 @@ msgstr "<section class=\"card\"><h2>Details by data group</h2><p style=\"margin:
 msgid "Mỗi nhóm dữ liệu có phần riêng ở các trang sau (khi in, mỗi phần bắt đầu ở trang mới).</p>"
 msgstr "Each data group has its own part on the following pages (when printed, each part starts on a new page).</p>"
 
-#: src/tfa_jobs.pas:150 src/tfa_xmenu.pas:90
+#: src/tfa_jobs.pas:150 src/tfa_xmenu.pas:93
 msgid "Quét dung lượng"
 msgstr "Storage scan"
 
@@ -8214,7 +8214,7 @@ msgstr "Video, images, music, documents… – by extension; real-type detection
 msgid "Trùng lặp"
 msgstr "Duplicates"
 
-#: src/tfa_main.pas:1078 src/tfa_xmenu.pas:94
+#: src/tfa_main.pas:1078 src/tfa_xmenu.pas:98
 msgid "Ma trận quyền"
 msgstr "Permission matrix"
 
@@ -9214,7 +9214,7 @@ msgstr "Export report for this folder…"
 msgid "Xuất sơ đồ cây thư mục…"
 msgstr "Export directory tree diagram…"
 
-#: src/tfa_main.pas:6048 src/tfa_xmenu.pas:93
+#: src/tfa_main.pas:6048 src/tfa_xmenu.pas:97
 msgid "Kiểm tra truy cập…"
 msgstr "Access check…"
 
@@ -17378,49 +17378,49 @@ msgstr " – orphaned SID</span>"
 msgid "<p class=\"note\">tFolderAudit chỉ đọc: không đổi tên, không xoá, không đổi thuộc tính hay quyền. Các dấu hiệu là gợi ý để kiểm tra – có thể báo nhầm.</p>"
 msgstr "<p class=\"note\">tFolderAudit is read-only: it does not rename, delete, or change attributes or permissions. Indicators are hints to investigate – false positives are possible.</p>"
 
-#: src/tfa_xmenu.pas:91
+#: src/tfa_xmenu.pas:94
 msgid "Tìm file trùng lặp"
 msgstr "Find duplicates"
-
-#: src/tfa_xmenu.pas:95
-msgid "Sao lưu & sửa quyền…"
-msgstr "Back up & repair permissions…"
 
 #: src/tfa_xmenu.pas:96
 msgid "Ai đang mở thư mục này"
 msgstr "Who has this folder open"
 
-#: src/tfa_xmenu.pas:97
-msgid "Đặt file mồi chống mã độc tống tiền…"
-msgstr "Place ransomware canaries…"
-
 #: src/tfa_xmenu.pas:99
+msgid "Sao lưu & sửa quyền…"
+msgstr "Back up & repair permissions…"
+
+#: src/tfa_xmenu.pas:101
 msgid "Sao chép đường dẫn mạng (UNC)"
 msgstr "Copy network path (UNC)"
 
-#: src/tfa_xmenu.pas:100
+#: src/tfa_xmenu.pas:102
 msgid "Mã băm SHA-256…"
 msgstr "SHA-256 hash…"
 
-#: src/tfa_xmenu.pas:101
-msgid "Thuộc tính & ngày giờ…"
-msgstr "Attributes & dates…"
-
-#: src/tfa_xmenu.pas:102
-msgid "Sao chép / di chuyển tới…"
-msgstr "Copy / move to…"
-
-#: src/tfa_xmenu.pas:103
-msgid "Xoá thư mục rỗng…"
-msgstr "Delete empty folders…"
-
-#: src/tfa_xmenu.pas:105
+#: src/tfa_xmenu.pas:104
 msgid "Mở dòng lệnh tại đây"
 msgstr "Open command line here"
 
-#: src/tfa_xmenu.pas:111 src/tfa_xmenu.pas:112 src/tfa_xmenu.pas:113
+#: src/tfa_xmenu.pas:110 src/tfa_xmenu.pas:111 src/tfa_xmenu.pas:112
 msgid "quản trị"
 msgstr "administrator"
+
+#: src/tfa_xmenu.pas:114
+msgid "Thuộc tính & ngày giờ…"
+msgstr "Attributes & dates…"
+
+#: src/tfa_xmenu.pas:115
+msgid "Sao chép / di chuyển tới…"
+msgstr "Copy / move to…"
+
+#: src/tfa_xmenu.pas:116
+msgid "Xoá thư mục rỗng…"
+msgstr "Delete empty folders…"
+
+#: src/tfa_xmenu.pas:117
+msgid "Đặt file mồi chống mã độc tống tiền…"
+msgstr "Place ransomware canaries…"
 
 #: src/tfa_xtools.pas:198 src/tfa_xtools.pas:253
 msgid "Đang tính…"

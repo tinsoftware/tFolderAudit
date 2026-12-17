@@ -482,13 +482,16 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
 - **Email & cảnh báo** · **Lịch & tác vụ** · **Người nhận báo cáo** (PRO) – xem bên dưới.
 - **Menu chuột phải**: menu tFolderAudit gọn / mở rộng, menu Windows, và menu **t F o l d e r A u d i t ▸** trong Explorer
   (chuột phải thư mục, ổ đĩa, nền thư mục đang mở hoặc file – Windows 11: *Hiện thêm tuỳ chọn*). Bật / tắt từng lệnh:
-  - Thư mục: **Quét dung lượng** · **Tìm file trùng lặp** · **Tăng trưởng gần đây** · **Kiểm tra truy cập…** · **Ma trận quyền** ·
-    **Sao lưu & sửa quyền…** · **Ai đang mở thư mục này** · **Đặt file mồi chống mã độc tống tiền…** · **Sao chép / di chuyển tới…** ·
-    **Xoá thư mục rỗng…** (liệt kê & hỏi lại; giữ thư mục có desktop.ini / Thumbs.db).
-  - Thư mục & file: **Sao chép đường dẫn** · **Sao chép đường dẫn mạng (UNC)** (ổ ánh xạ Z: → `\\máy chủ\chia sẻ\…`; thư mục trong
-    chia sẻ của máy này → `\\tên máy\chia sẻ\…`) · **Thuộc tính & ngày giờ…** (Chỉ đọc / Ẩn / Hệ thống / Lưu trữ, ngày tạo / sửa /
-    truy cập; tuỳ chọn áp cho cả thư mục con – chỉ đổi đúng mục bạn sửa) · **Kiểm tra truy cập…**.
-  - File: **Mã băm SHA-256…** (dán mã nhà cung cấp để so: KHỚP / KHÔNG KHỚP).
+  - Thứ tự (vạch ngăn giữa các nhóm): **Quét dung lượng** · **Tìm file trùng lặp** · **Tăng trưởng gần đây** ─ **Ai đang mở thư
+    mục này** ─ **Kiểm tra truy cập…** · **Ma trận quyền** · **Sao lưu & sửa quyền…** ─ **Sao chép đường dẫn** · **Sao chép đường dẫn
+    mạng (UNC)** · **Mở dòng lệnh tại đây ▸** ─ **Thuộc tính & ngày giờ…** · **Sao chép / di chuyển tới…** · **Xoá thư mục rỗng…** ─
+    **Đặt file mồi chống mã độc tống tiền…** (xem trước – ai đang mở – phân quyền – đường dẫn & dòng lệnh – lệnh thay đổi dữ liệu –
+    thiết lập ít dùng ở cuối).
+  - File chỉ có: **Kiểm tra truy cập…** ─ **Sao chép đường dẫn** · **Sao chép đường dẫn mạng (UNC)** · **Mã băm SHA-256…** (dán mã
+    nhà cung cấp để so: KHỚP / KHÔNG KHỚP) ─ **Thuộc tính & ngày giờ…**.
+  - **Sao chép đường dẫn mạng (UNC)**: ổ ánh xạ Z: → `\\máy chủ\chia sẻ\…`; thư mục trong chia sẻ của máy này → `\\tên máy\chia sẻ\…`.
+    **Thuộc tính & ngày giờ…**: Chỉ đọc / Ẩn / Hệ thống / Lưu trữ, ngày tạo / sửa / truy cập; tuỳ chọn áp cho cả thư mục con – chỉ đổi
+    đúng mục bạn sửa. **Xoá thư mục rỗng…**: liệt kê & hỏi lại; giữ thư mục có desktop.ini / Thumbs.db.
   - **Mở dòng lệnh tại đây ▸**: Command Prompt · PowerShell (PowerShell 7 nếu có) · Windows Terminal – thường hoặc **quyền quản trị**
     (biểu tượng khiên, hỏi UAC); thư mục mạng `\\máy chủ\chia sẻ` vẫn mở được (Command Prompt tự gán ổ tạm bằng `pushd`).
   - **Một cửa sổ**: lệnh mở thẻ (quét, trùng lặp, quyền, ai đang mở…) chuyển sang cửa sổ tFolderAudit đang mở – thư mục nằm trong

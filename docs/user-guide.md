@@ -492,13 +492,15 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
 - **Email & alerts** · **Schedules & tasks** · **Report recipients** (PRO) – see below.
 - **Context menu**: compact / extended tFolderAudit menu, Windows menu, and the **t F o l d e r A u d i t ▸** menu in Explorer
   (right-click a folder, drive, folder background or file – Windows 11: *Show more options*). Turn each command on / off:
-  - Folders: **Storage scan** · **Find duplicates** · **Recent growth** · **Access check…** · **Permission matrix** ·
-    **Back up & repair permissions…** · **Who has this folder open** · **Place ransomware canaries…** · **Copy / move to…** ·
-    **Delete empty folders…** (lists them and asks; folders with desktop.ini / Thumbs.db are kept).
-  - Folders & files: **Copy path** · **Copy network path (UNC)** (mapped Z: → `\\server\share\…`; folders inside a share of this
-    computer → `\\computer\share\…`) · **Attributes & dates…** (Read-only / Hidden / System / Archive, created / modified / accessed;
-    optionally for all subfolders – only what you changed is applied) · **Access check…**.
-  - Files: **SHA-256 hash…** (paste the vendor's hash to compare: MATCH / NO MATCH).
+  - Order (separators between groups): **Storage scan** · **Find duplicates** · **Recent growth** ─ **Who has this folder open** ─
+    **Access check…** · **Permission matrix** · **Back up & repair permissions…** ─ **Copy path** · **Copy network path (UNC)** ·
+    **Open command line here ▸** ─ **Attributes & dates…** · **Copy / move to…** · **Delete empty folders…** ─ **Place ransomware
+    canaries…** (look first – who has it open – permissions – paths & command line – commands that change data – rarely used setup last).
+  - Files only show: **Access check…** ─ **Copy path** · **Copy network path (UNC)** · **SHA-256 hash…** (paste the vendor's hash to
+    compare: MATCH / NO MATCH) ─ **Attributes & dates…**.
+  - **Copy network path (UNC)**: mapped Z: → `\\server\share\…`; folders inside a share of this computer → `\\computer\share\…`.
+    **Attributes & dates…**: Read-only / Hidden / System / Archive, created / modified / accessed; optionally for all subfolders – only
+    what you changed is applied. **Delete empty folders…**: lists them and asks; folders with desktop.ini / Thumbs.db are kept.
   - **Open command line here ▸**: Command Prompt · PowerShell (PowerShell 7 when installed) · Windows Terminal – normal or **as
     administrator** (shield icon, UAC prompt); network folders `\\server\share` work too (Command Prompt maps a temporary drive with `pushd`).
   - **One window**: commands that open a tab (scan, duplicates, permissions, who has it open…) go to the tFolderAudit window already

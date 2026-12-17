@@ -338,4 +338,5 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
   TFA_DEMO). Cửa sổ nhận: `ExternalOpen` → `DIRECT_PAGES` mở thẳng (`RunDirectPage`), còn lại gom `FBatch` 0,7 giây → `OpenScanTarget`
   (trong cây đã quét → `RevealDir` + `OpenAutoPage`; đang quét → hỏi Dừng & quét / Cửa sổ mới / Huỷ, chờ bằng `FPendingPath`).
   Lệnh nhanh `tfa_xtools` (gồm `--terminal cmd|ps|wt [--admin]`) không qua đây. Menu "Mở dòng lệnh tại đây ▸" = mục 15term có menu con.
+  Thứ tự hiện = thứ tự trong XMenuItems (khoá registry = số thứ tự + mã, `XRegName` – VD `04open`, `11term`); Key giữ cố định cho `xmenu.off`/`--off`. Đổi thứ tự/cấu trúc → tăng `MENU_REV` để máy đã cài tự ghi lại. Thứ tự đã chốt: xem/phân tích → ai đang mở → phân quyền → đường dẫn & dòng lệnh → thao tác ghi → bẫy mã độc.
 

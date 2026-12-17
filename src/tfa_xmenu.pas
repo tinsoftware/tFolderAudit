@@ -55,6 +55,7 @@ const
     'Software\Classes\Directory\Background\shell\', 'Software\Classes\*\shell\');
   BASE_SCOPE: array[0..3] of TXScope = (xsDir, xsDir, xsDir, xsFile);
   ECF_SEPARATORBEFORE = $20;
+  MENU_REV = 2;   // tăng khi đổi thứ tự / cấu trúc menu → máy đã cài tự ghi lại khi mở app
   {$ENDIF}
 
 function XMenuTitle: string;
@@ -87,22 +88,20 @@ function XMenuItems: TXMenuItemArray;
 
 begin
   Result := nil;
+  // thứ tự (đã chốt): xem / phân tích → ai đang mở → phân quyền → đường dẫn & dòng lệnh → thao tác ghi → thiết lập ít dùng.
+  // Key giữ cố định (danh sách tắt xmenu.off, --off); thứ tự trong Explorer = thứ tự ở đây (XRegName)
   A('01scan', _('Quét dung lượng'), '"%P"', [xsDir]);
   A('02dup', _('Tìm file trùng lặp'), '"%P" --page dup', [xsDir]);
   A('03growth', _('Tăng trưởng gần đây'), '"%P" --page growth', [xsDir]);
+  A('07open', _('Ai đang mở thư mục này'), '"%P" --page openfiles', [xsDir], True);
   A('04access', _('Kiểm tra truy cập…'), '"%P" --page access', [xsDir, xsFile], True);
   A('05perm', _('Ma trận quyền'), '"%P" --page perm', [xsDir]);
   A('06permfix', _('Sao lưu & sửa quyền…'), '"%P" --page permfix', [xsDir]);
-  A('07open', _('Ai đang mở thư mục này'), '"%P" --page openfiles', [xsDir], True);
-  A('08canary', _('Đặt file mồi chống mã độc tống tiền…'), '"%P" --page canary', [xsDir]);
   A('09path', _('Sao chép đường dẫn'), '--copy-path "%P"', [xsDir, xsFile], True);
   A('10unc', _('Sao chép đường dẫn mạng (UNC)'), '--copy-unc "%P"', [xsDir, xsFile]);
   A('11hash', _('Mã băm SHA-256…'), '--hash "%P"', [xsFile]);
-  A('12attrs', _('Thuộc tính & ngày giờ…'), '--attrs "%P"', [xsDir, xsFile]);
-  A('13copy', _('Sao chép / di chuyển tới…'), '"%P" --page copy', [xsDir], True);
-  A('14empty', _('Xoá thư mục rỗng…'), '--remove-empty "%P"', [xsDir]);
   // Mở dòng lệnh tại đây ▸ – cmd / PowerShell (pwsh 7 nếu có) / Windows Terminal, thường & quyền quản trị; UNC dùng pushd
-  A('15term', _('Mở dòng lệnh tại đây'), '', [xsDir], True);
+  A('15term', _('Mở dòng lệnh tại đây'), '', [xsDir]);
   with Result[High(Result)] do
   begin
     S2(Subs, '1cmd', 'Command Prompt', '--terminal cmd "%P"', False, False);
@@ -112,6 +111,21 @@ begin
     S2(Subs, '5psa', 'PowerShell (' + _('quản trị') + ')', '--terminal ps --admin "%P"', True, False);
     S2(Subs, '6wta', 'Windows Terminal (' + _('quản trị') + ')', '--terminal wt --admin "%P"', True, False);
   end;
+  A('12attrs', _('Thuộc tính & ngày giờ…'), '--attrs "%P"', [xsDir, xsFile], True);
+  A('13copy', _('Sao chép / di chuyển tới…'), '"%P" --page copy', [xsDir]);
+  A('14empty', _('Xoá thư mục rỗng…'), '--remove-empty "%P"', [xsDir]);
+  A('08canary', _('Đặt file mồi chống mã độc tống tiền…'), '"%P" --page canary', [xsDir], True);
+end;
+
+{ tên khoá trong registry: số thứ tự hiện + mã (Explorer xếp mục con theo tên khoá) – VD 04open }
+function XRegName(I: Integer; const Key: string): string;
+var
+  k: string;
+begin
+  k := Key;
+  while (k <> '') and (k[1] in ['0'..'9']) do
+    Delete(k, 1, 1);
+  Result := Format('%.2d', [I + 1]) + k;
 end;
 
 {$IFDEF WINDOWS}
@@ -163,7 +177,8 @@ var
   r: TRegistry;
   it: TXMenuItemArray;
   b, i, k: Integer;
-  offs, arg: string;
+  offs, arg, rk: string;
+  shown: Boolean;
 begin
   Result := True;
   XMenuRemove;   // ghi lại từ đầu – bỏ mục cũ / mục đã tắt
@@ -182,16 +197,21 @@ begin
         r.WriteString('MUIVerb', XMenuTitle);
         r.WriteString('Icon', '"' + ExePath + '",0');
         r.WriteString('SubCommands', '');
+        r.WriteInteger('tfaMenuRev', MENU_REV);
         r.CloseKey;
+        shown := False;
         for i := 0 to High(it) do
         begin
           if not (BASE_SCOPE[b] in it[i].Scopes) or (Pos(',' + LowerCase(it[i].Key) + ',', offs) > 0) then
             Continue;
-          if not r.OpenKey(BASES[b] + XKEY + '\shell\' + it[i].Key, True) then
+          rk := XRegName(i, it[i].Key);
+          if not r.OpenKey(BASES[b] + XKEY + '\shell\' + rk, True) then
             Continue;
           r.WriteString('MUIVerb', it[i].Caption);
-          if it[i].SepBefore then
+          // vạch ngăn chỉ khi phía trên đã có mục (menu file ít mục hơn menu thư mục)
+          if it[i].SepBefore and shown then
             r.WriteInteger('CommandFlags', ECF_SEPARATORBEFORE);
+          shown := True;
           if Length(it[i].Subs) > 0 then
           begin
             // menu con lồng: SubCommands = "" + shell\<lệnh con>
@@ -199,7 +219,7 @@ begin
             r.CloseKey;
             for k := 0 to High(it[i].Subs) do
             begin
-              if not r.OpenKey(BASES[b] + XKEY + '\shell\' + it[i].Key + '\shell\' + it[i].Subs[k].Key, True) then
+              if not r.OpenKey(BASES[b] + XKEY + '\shell\' + rk + '\shell\' + it[i].Subs[k].Key, True) then
                 Continue;
               r.WriteString('MUIVerb', it[i].Subs[k].Caption);
               if it[i].Subs[k].Shield then
@@ -208,7 +228,7 @@ begin
                 r.WriteInteger('CommandFlags', ECF_SEPARATORBEFORE);
               r.CloseKey;
               arg := StringReplace(it[i].Subs[k].Args, '%P', IfThen(b = 2, '%V', '%1'), [rfReplaceAll]);
-              if r.OpenKey(BASES[b] + XKEY + '\shell\' + it[i].Key + '\shell\' + it[i].Subs[k].Key + '\command', True) then
+              if r.OpenKey(BASES[b] + XKEY + '\shell\' + rk + '\shell\' + it[i].Subs[k].Key + '\command', True) then
               begin
                 r.WriteString('', '"' + ExePath + '" ' + arg);
                 r.CloseKey;
@@ -219,7 +239,7 @@ begin
           r.CloseKey;
           // nền thư mục đang mở: %V · thư mục / ổ / file: %1
           arg := StringReplace(it[i].Args, '%P', IfThen(b = 2, '%V', '%1'), [rfReplaceAll]);
-          if r.OpenKey(BASES[b] + XKEY + '\shell\' + it[i].Key + '\command', True) then
+          if r.OpenKey(BASES[b] + XKEY + '\shell\' + rk + '\command', True) then
           begin
             r.WriteString('', '"' + ExePath + '" ' + arg);
             r.CloseKey;
@@ -249,7 +269,7 @@ begin
     newStyle := False;
     if r.OpenKeyReadOnly(BASES[0] + XKEY) then
     begin
-      newStyle := r.ValueExists('SubCommands');
+      newStyle := r.ValueExists('SubCommands') and r.ValueExists('tfaMenuRev') and (r.ReadInteger('tfaMenuRev') = MENU_REV);
       cur := r.ReadString('MUIVerb');
       r.CloseKey;
     end;
