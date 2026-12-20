@@ -1,0 +1,502 @@
+// tFolderAudit web – bài viết theo chủ đề (SEO): /bai-viet · /bai-viet/<slug> (vi) · /en/guides · /en/guides/<slug> (en).
+// NỘI DUNG CÔNG KHAI: chỉ mô tả tính năng thật của tFolderAudit (đối chiếu docs/huong-dan-su-dung.md), không ghi thông tin nội bộ,
+// không dùng dữ liệu thật của khách (tên máy chủ, tài khoản – dùng ví dụ giả: \\fs01\Data, CONGTY\lan.nguyen).
+// Mỗi bài: id cố định (khoá nội bộ, liên kết `rel`), topic, icon, date (đăng) / upd (sửa), web = làm được ngay ở bản web,
+// vi / en: slug riêng từng ngôn ngữ, name (tên ngắn – thẻ, breadcrumb), title (≤ ~70 ký tự), desc (≤ 165 ký tự), lead,
+// s = các phần: [tiêu đề, khối…] – khối: chuỗi = đoạn văn · mảng = danh sách · { ol: […] } = các bước · { code } · { tip },
+// faq = [[hỏi, đáp]] (JSON-LD FAQPage), cta = câu dẫn tới tính năng của app.
+// Thêm bài: thêm một mục ARTICLES (id, slug vi / en chưa dùng) – kiểm thử test/worker.test.js kiểm tra đủ trường, slug, rel, độ dài.
+
+import { ic } from './icons.js';
+
+export const ART_DATE = '2026-12-20';
+
+/** chủ đề – thứ tự hiện ở trang Bài viết và trang chủ */
+export const TOPICS = [
+  { id: 'dung-luong', icon: 'hard-drive', vi: ['Dung lượng & dọn ổ đĩa', 'Biết thư mục nào chiếm chỗ, ai vừa làm đầy ổ, ổ cứng còn khoẻ không.'], en: ['Disk space & cleanup', 'See which folders use the space, who just filled the drive and whether the disk is healthy.'] },
+  { id: 'file-trung', icon: 'files', vi: ['File trùng & bản sao lưu', 'Tìm file trùng nội dung, trùng tên, dọn bản sao lưu cũ đúng chính sách.'], en: ['Duplicates & backups', 'Find duplicate content and names, prune old backup copies by a retention policy.'] },
+  { id: 'phan-quyen', icon: 'shield-check', vi: ['Phân quyền NTFS & chia sẻ', 'Ai có quyền gì, vì sao bị từ chối truy cập, sao lưu và sửa quyền an toàn.'], en: ['NTFS permissions & shares', 'Who has which rights, why access is denied, backing up and repairing permissions safely.'] },
+  { id: 'bao-mat', icon: 'lock-keyhole', vi: ['Bảo mật & tuân thủ', 'Phát hiện mã độc tống tiền sớm, rà soát quyền định kỳ, xử lý USB bị virus.'], en: ['Security & compliance', 'Catch ransomware early, run periodic access reviews, fix USB shortcut viruses.'] },
+  { id: 'may-chu-file', icon: 'server', vi: ['Quản trị máy chủ file', 'Báo cáo dung lượng theo phòng ban, quét theo lịch, chuyển dữ liệu sang máy chủ mới.'], en: ['File server administration', 'Storage reports per department, scheduled scans, migrating to a new file server.'] },
+];
+
+/** chữ giao diện của trang bài viết */
+export const ART_UI = {
+  vi: {
+    hub: 'Bài viết', hubPath: '/bai-viet', hubTitle: 'Bài viết & hướng dẫn quản lý thư mục, dung lượng, phân quyền NTFS | tFolderAudit',
+    hubDesc: 'Hướng dẫn thực tế cho IT và người dùng: tìm thư mục nặng, dọn ổ C, tìm file trùng, kiểm tra phân quyền NTFS, chống mã độc tống tiền, chuyển máy chủ file.',
+    hubH1: 'Bài viết & hướng dẫn', hubLead: 'Hướng dẫn thực tế về dung lượng, file trùng, phân quyền NTFS, bảo mật và quản trị máy chủ file – kèm cách làm nhanh bằng tFolderAudit.',
+    toc: 'Trong bài', upd: 'Cập nhật', related: 'Bài liên quan', more: 'Bài khác cùng chủ đề', all: 'Tất cả bài viết', faq: 'Hỏi đáp',
+    doH: 'Làm nhanh với tFolderAudit', tryWeb: 'QUÉT NGAY TRÊN TRÌNH DUYỆT', desk: 'TẢI BẢN MÁY TÍNH', webOk: 'Làm được ngay ở bản web – không cần cài.',
+    deskOnly: 'Cần bản máy tính (Windows) – trình duyệt không đọc được phần này.', homeH: 'Bài viết hướng dẫn', homeAll: 'Xem tất cả bài viết',
+  },
+  en: {
+    hub: 'Guides', hubPath: '/en/guides', hubTitle: 'Guides: folder size, disk cleanup, NTFS permissions, file server management | tFolderAudit',
+    hubDesc: 'Practical guides for IT and users: find large folders, free up drive C, find duplicates, audit NTFS permissions, catch ransomware, migrate a file server.',
+    hubH1: 'Guides', hubLead: 'Practical guides on disk space, duplicate files, NTFS permissions, security and file server administration – with the quick way to do each in tFolderAudit.',
+    toc: 'In this guide', upd: 'Updated', related: 'Related guides', more: 'More in this topic', all: 'All guides', faq: 'FAQ',
+    doH: 'Do it with tFolderAudit', tryWeb: 'SCAN NOW IN YOUR BROWSER', desk: 'GET THE DESKTOP APP', webOk: 'Works right now in the web version – nothing to install.',
+    deskOnly: 'Needs the desktop app (Windows) – browsers cannot read this.', homeH: 'Guides', homeAll: 'See all guides',
+  },
+};
+
+export const ARTICLES = [
+  /* ───── Dung lượng & dọn ổ đĩa ───── */
+  {
+    id: 'big-folders', topic: 'dung-luong', icon: 'folder-open', web: true, rel: ['c-full', 'dups', 'growth'],
+    vi: {
+      slug: 'thu-muc-nao-chiem-nhieu-dung-luong', name: 'Thư mục nào chiếm nhiều dung lượng?',
+      title: 'Cách tìm thư mục chiếm nhiều dung lượng nhất trên máy tính, ổ mạng',
+      desc: 'Windows không hiện dung lượng thư mục trong Explorer. Cách xem nhanh thư mục nào nặng nhất bằng cây dung lượng, bản đồ treemap, file lớn – kể cả ổ mạng.',
+      lead: 'Explorer chỉ hiện dung lượng file, còn thư mục thì phải bấm Properties từng cái. Bài này chỉ cách nhìn cả ổ đĩa trong một lần quét: thư mục nào nặng nhất, nặng vì file gì, và nên dọn ở đâu trước.',
+      s: [
+        ['Vì sao Explorer không cho biết thư mục nào nặng?', 'Windows không lưu sẵn tổng dung lượng của thư mục – muốn biết phải cộng mọi file bên trong, kể cả thư mục con. Properties làm việc đó cho một thư mục mỗi lần, rất chậm khi cần so sánh hàng chục thư mục. Công cụ phân tích dung lượng quét một lần rồi cộng dồn cho cả cây.'],
+        ['Các bước xem nhanh', { ol: ['Mở tFolderAudit bản web, bấm chọn thư mục (thư mục dữ liệu, Documents, ổ mạng đã gắn ký tự ổ như Z:).', 'Đợi quét xong – thanh tiến độ hiện số file đã đọc.', 'Thẻ Cây thư mục: thư mục xếp từ nặng nhất, kèm % so với thư mục cha – bấm để đi sâu từng cấp.', 'Thẻ Bản đồ (treemap): ô càng to càng nặng – nhìn một lần là thấy "cục" lớn bất thường.', 'Thẻ File lớn và Loại & tuổi: biết thư mục nặng vì video, file cài đặt, bản sao lưu hay file cũ nhiều năm không ai mở.'] }],
+        ['Đọc kết quả thế nào cho đúng', ['Một thư mục chiếm > 30% ổ mà ít người dùng: thường là bản sao lưu cũ, ảnh máy ảo, video thô – xem thẻ File lớn.', 'Nhiều file > 3 năm không sửa: ứng viên chuyển sang ổ lưu trữ thay vì xoá.', 'Cùng một file nằm nhiều nơi: chạy Tìm file trùng (bài liên quan).', 'Lần sau quét lại cùng thư mục rồi mở thẻ So sánh – thấy thư mục nào vừa tăng (bản tóm tắt lưu trên trình duyệt của bạn).']],
+        ['Khi nào cần bản máy tính', 'Bản web đọc được mọi thư mục bạn chọn, nhưng trình duyệt không cho chọn một số thư mục hệ thống và không đọc dung lượng thật trên đĩa (nén NTFS, cụm), quyền NTFS, chủ sở hữu. Bản máy tính quét cả ổ C: hoặc \\\\máy chủ\\chia sẻ hàng triệu file, chạy quyền quản trị để đọc cả thư mục bị chặn, xuất báo cáo HTML / PDF / CSV và quét theo lịch.'],
+      ],
+      faq: [['Xem dung lượng thư mục trên Windows mà không cài phần mềm được không?', 'Được: bấm chuột phải thư mục › Properties (từng thư mục), hoặc PowerShell: Get-ChildItem -Recurse -File | Measure-Object Length -Sum. Muốn so sánh cả cây thì dùng bản web tFolderAudit – chạy trên trình duyệt, không cài, không tải file lên máy chủ.'], ['Quét ổ mạng có chậm không?', 'Tốc độ phụ thuộc mạng và số file: ổ mạng vài trăm nghìn file thường mất vài phút. Bản máy tính quét \\\\máy chủ\\chia sẻ trực tiếp và có thể chạy ngay trên máy chủ để nhanh hơn nhiều.']],
+      cta: 'Thẻ Cây thư mục, Bản đồ, File lớn, Loại & tuổi, So sánh.',
+    },
+    en: {
+      slug: 'find-what-is-taking-disk-space', name: 'Which folders take the most space?',
+      title: 'How to find the folders taking up the most disk space (PC & network drives)',
+      desc: 'Windows Explorer does not show folder sizes. See which folders are largest with a size tree, a treemap and a largest-files list – network drives included.',
+      lead: 'Explorer shows file sizes but not folder sizes – you have to open Properties one folder at a time. Here is how to see a whole drive in one scan: which folders are biggest, what fills them, and where to clean first.',
+      s: [
+        ['Why Explorer cannot tell you', 'Windows does not store a folder\'s total size; it has to add up every file inside, subfolders included. Properties does that for one folder at a time, which is slow when you compare dozens. A disk usage analyzer scans once and rolls the sizes up the whole tree.'],
+        ['Quick steps', { ol: ['Open the tFolderAudit web version and pick a folder (a data folder, Documents, or a network drive mapped to a letter such as Z:).', 'Wait for the scan – the progress bar shows files read.', 'Folder tree tab: folders sorted largest first with % of the parent – click to drill down.', 'Treemap: the bigger the tile, the bigger the folder – unusual blocks stand out at a glance.', 'Largest files and Types & ages tabs: is it video, installers, backups or files nobody opened for years?'] }],
+        ['Reading the results', ['One folder using > 30% of the drive but rarely used: often old backups, VM images or raw video – check Largest files.', 'Many files untouched for > 3 years: candidates for an archive drive rather than deletion.', 'The same file in several places: run a duplicate search (related guide).', 'Scan the same folder again later and open the Compare tab to see what grew (the summary stays in your browser).']],
+        ['When you need the desktop app', 'The web version reads any folder you pick, but browsers block some system folders and cannot read size on disk (NTFS compression, clusters), NTFS permissions or owners. The desktop app scans all of C: or \\\\server\\share with millions of files, runs elevated to read blocked folders, exports HTML / PDF / CSV reports and scans on a schedule.'],
+      ],
+      faq: [['Can I see folder sizes on Windows without installing anything?', 'Yes: right-click › Properties (one folder at a time) or PowerShell: Get-ChildItem -Recurse -File | Measure-Object Length -Sum. To compare a whole tree, use the tFolderAudit web version – it runs in the browser, installs nothing and uploads no files.'], ['Is scanning a network drive slow?', 'It depends on the network and file count: a share with a few hundred thousand files usually takes minutes. The desktop app scans \\\\server\\share directly and can run on the server itself, which is much faster.']],
+      cta: 'Folder tree, Treemap, Largest files, Types & ages and Compare tabs.',
+    },
+  },
+  {
+    id: 'c-full', topic: 'dung-luong', icon: 'hard-drive', web: true, rel: ['big-folders', 'growth', 'smart'],
+    vi: {
+      slug: 'o-c-bi-day', name: 'Ổ C bị đầy: dọn an toàn',
+      title: 'Ổ C bị đầy: tìm nguyên nhân và dọn dẹp an toàn trên Windows 10, 11',
+      desc: 'Ổ C đầy đỏ làm máy chậm, không cập nhật được. Cách tìm thứ đang chiếm chỗ, những gì xoá được an toàn, những gì không nên đụng vào.',
+      lead: 'Ổ C đầy làm Windows chậm, không cài được bản cập nhật, ứng dụng báo lỗi. Đừng xoá bừa thư mục lạ – làm theo thứ tự dưới đây để lấy lại dung lượng an toàn.',
+      s: [
+        ['1. Tìm xem cái gì đang chiếm chỗ', 'Quét thư mục người dùng (C:\\Users\\<tên>) bằng bản web để thấy Downloads, Videos, Desktop, thư mục đồng bộ OneDrive / Google Drive, dữ liệu Zalo… cái nào nặng. Muốn thấy cả ổ C: (kể cả Windows, ProgramData, file ẩn) thì dùng bản máy tính với nút Chạy quyền quản trị.'],
+        ['2. Dọn những thứ chắc chắn an toàn', ['Thùng rác: nhiều máy giữ hàng chục GB trong Thùng rác – thẻ Ổ đĩa › Thùng rác của tFolderAudit cho biết từng ổ chứa bao nhiêu, mục nào đã nằm đó lâu.', 'Downloads: file cài đặt (.exe, .msi, .iso) đã cài xong.', 'File tạm, cache trình duyệt, bản cập nhật Windows cũ: Cài đặt › Hệ thống › Lưu trữ › File tạm, hoặc Disk Cleanup (cleanmgr) › Clean up system files.', 'Video / ảnh trùng: Tìm file trùng rồi chỉ giữ một bản.']],
+        ['3. Chuyển thay vì xoá', 'Ảnh, video, tài liệu cũ nên chuyển sang ổ D:, ổ ngoài hoặc NAS. Với thư mục Documents / Pictures: chuột phải › Properties › Location › Move để Windows tự chuyển chỗ lưu mà ứng dụng vẫn tìm thấy.'],
+        ['4. Đừng xoá tay những thư mục này', ['C:\\Windows\\WinSxS – dọn bằng lệnh Dism /Online /Cleanup-Image /StartComponentCleanup.', 'pagefile.sys, hiberfil.sys – chỉnh trong cài đặt bộ nhớ ảo / powercfg /h off nếu không dùng ngủ đông.', 'C:\\ProgramData, AppData của ứng dụng đang dùng – xoá nhầm làm hỏng phần mềm.', 'System Volume Information (điểm khôi phục) – giảm dung lượng trong System Protection.']],
+        ['5. Giữ cho ổ không đầy lại', 'Quét lại sau vài tuần và mở thẻ So sánh để thấy thư mục nào tăng nhanh. Trên máy chủ, tFolderAudit bản máy tính có Tăng trưởng gần đây (ai vừa làm đầy ổ trong 1 giờ / 24 giờ / 7 ngày) và cảnh báo qua email khi ổ sắp đầy.'],
+      ],
+      faq: [['Xoá thư mục Temp có an toàn không?', 'File trong %TEMP% thường xoá được; file đang dùng sẽ bị khoá và Windows bỏ qua. Nên dùng Disk Cleanup hoặc Storage Sense thay vì xoá tay thư mục hệ thống.'], ['Vì sao dọn rồi ổ C vẫn đầy?', 'Có thể do Thùng rác, điểm khôi phục hệ thống, file ngủ đông, hoặc thư mục của người dùng khác trên cùng máy. Quét cả ổ bằng bản máy tính chạy quyền quản trị để thấy hết.']],
+      cta: 'Quét thư mục người dùng ngay trên trình duyệt; bản máy tính quét cả ổ C:, Thùng rác mọi ổ, Tăng trưởng gần đây.',
+    },
+    en: {
+      slug: 'c-drive-full', name: 'Drive C full: safe cleanup',
+      title: 'Drive C is full: find the cause and clean up safely on Windows 10 and 11',
+      desc: 'A full C: drive slows Windows and blocks updates. How to find what is using the space, what is safe to delete and what you should never touch.',
+      lead: 'A full C: drive makes Windows slow, blocks updates and breaks apps. Do not delete unknown folders at random – follow this order to win space back safely.',
+      s: [
+        ['1. Find what is using the space', 'Scan your user folder (C:\\Users\\<name>) with the web version to see whether Downloads, Videos, Desktop, OneDrive / Google Drive sync folders or chat apps are the problem. To see all of C: (Windows, ProgramData, hidden files) use the desktop app with Run as administrator.'],
+        ['2. Clean what is definitely safe', ['Recycle Bin: many PCs keep tens of GB there – tFolderAudit Drives › Recycle Bin shows each drive\'s bin and how long items have been there.', 'Downloads: installers (.exe, .msi, .iso) you already installed.', 'Temp files, browser cache, old Windows updates: Settings › System › Storage › Temporary files, or Disk Cleanup (cleanmgr) › Clean up system files.', 'Duplicate videos / photos: find duplicates and keep one copy.']],
+        ['3. Move instead of delete', 'Move photos, videos and old documents to D:, an external drive or a NAS. For Documents / Pictures use right-click › Properties › Location › Move so apps still find them.'],
+        ['4. Never delete these by hand', ['C:\\Windows\\WinSxS – clean with Dism /Online /Cleanup-Image /StartComponentCleanup.', 'pagefile.sys, hiberfil.sys – change virtual memory settings or powercfg /h off if you never hibernate.', 'C:\\ProgramData and AppData of apps in use – deleting breaks software.', 'System Volume Information (restore points) – shrink it in System Protection.']],
+        ['5. Keep it from filling again', 'Rescan in a few weeks and open the Compare tab to see what grows. On servers the tFolderAudit desktop app adds Recent growth (who filled the drive in the last hour / 24 hours / 7 days) and email alerts before the drive is full.'],
+      ],
+      faq: [['Is deleting the Temp folder safe?', 'Files in %TEMP% are usually safe to delete; files in use are locked and skipped. Prefer Disk Cleanup or Storage Sense over deleting system folders by hand.'], ['Why is C: still full after cleaning?', 'Check the Recycle Bin, restore points, the hibernation file and other users\' profiles. Scan the whole drive with the desktop app running as administrator to see everything.']],
+      cta: 'Scan your user folder in the browser now; the desktop app scans all of C:, every Recycle Bin and Recent growth.',
+    },
+  },
+  {
+    id: 'growth', topic: 'dung-luong', icon: 'calendar', web: false, rel: ['c-full', 'dept-report', 'smart'],
+    vi: {
+      slug: 'ai-vua-lam-day-o-dia', name: 'Ai vừa làm đầy ổ đĩa?',
+      title: 'Ổ máy chủ đột nhiên đầy: tìm ai vừa thêm dữ liệu trong 24 giờ qua',
+      desc: 'Máy chủ file đầy bất ngờ? Cách tìm file mới hoặc to lên trong 1 giờ, 24 giờ, 7 ngày qua, gom theo người tạo và thư mục – không cần quét lại cả ổ.',
+      lead: 'Sáng nay ổ dữ liệu còn 300 GB, chiều đã báo đỏ. Quét lại cả ổ hàng triệu file mất cả giờ – trong khi bạn chỉ cần biết thứ gì mới xuất hiện gần đây và ai tạo ra nó.',
+      s: [
+        ['Cách nhanh nhất: nhật ký thay đổi USN', 'Ổ NTFS ghi lại mọi lần tạo / sửa file vào nhật ký USN (Update Sequence Number journal). Đọc nhật ký này chỉ mất vài giây, không phải duyệt lại cả cây thư mục. tFolderAudit › Ổ đĩa › Tăng trưởng gần đây dùng cách này khi chạy quyền quản trị trên ổ NTFS.'],
+        ['Các bước', { ol: ['Chọn ổ, thư mục hoặc \\\\fs01\\Data.', 'Chọn khoảng thời gian: 1 giờ, 24 giờ hoặc 7 ngày qua, bấm Xem.', 'Đọc bảng theo chủ sở hữu (thường là người tạo file) và theo thư mục, cùng danh sách file lớn nhất mới thêm.', 'Bấm đúp một file để mở vị trí trong Explorer, liên hệ người tạo hoặc chuyển dữ liệu đi.'] }],
+        ['Thủ phạm hay gặp', ['Phần mềm sao lưu ghi nhầm đích vào ổ dữ liệu chung.', 'Người dùng chép cả ổ USB, thư mục ảnh điện thoại, video họp lên ổ chung.', 'File nhật ký, file tạm của ứng dụng (SQL, phần mềm kế toán) phình to.', 'Thư mục đồng bộ (OneDrive, Google Drive) trỏ vào ổ chung.']],
+        ['Phòng trước khi ổ đầy', 'Đặt lịch Cảnh báo theo lịch (bản Pro) để nhận email khi một người thêm quá N GB trong ngày, kết hợp ngưỡng ổ sắp đầy và dự báo ngày đầy ở thẻ Nhóm dữ liệu › Xu hướng dung lượng. Nếu có hạn mức FSRM / NTFS, thẻ Ổ đĩa › Tổng quan cho biết hạn mức đang đặt.'],
+      ],
+      faq: [['Không có quyền quản trị thì sao?', 'tFolderAudit chuyển sang duyệt thư mục theo ngày sửa file – chậm hơn nhưng vẫn cho kết quả. Ổ mạng, Linux / NAS cũng dùng cách này.'], ['Nhật ký USN giữ được bao lâu?', 'Tuỳ dung lượng nhật ký Windows cấp cho ổ – ổ bận có thể chỉ giữ vài ngày. Nên xem ngay khi phát hiện ổ đầy bất thường.']],
+      cta: 'Ổ đĩa › Tăng trưởng gần đây (xem miễn phí); cảnh báo theo lịch và xuất HTML là Pro.',
+    },
+    en: {
+      slug: 'who-filled-the-drive', name: 'Who just filled the drive?',
+      title: 'File server suddenly full: find who added data in the last 24 hours',
+      desc: 'File server filling up out of nowhere? Find files created or grown in the last hour, 24 hours or 7 days, grouped by owner and folder – without rescanning the drive.',
+      lead: 'The data drive had 300 GB free this morning and is red by afternoon. Rescanning millions of files takes an hour, when all you need is what appeared recently and who created it.',
+      s: [
+        ['Fastest way: the USN change journal', 'NTFS records every file creation and change in the USN (Update Sequence Number) journal. Reading it takes seconds instead of walking the whole tree. tFolderAudit › Drives › Recent growth uses it when running as administrator on an NTFS volume.'],
+        ['Steps', { ol: ['Pick a drive, folder or \\\\fs01\\Data.', 'Choose a period: last hour, 24 hours or 7 days, then click Show.', 'Read the tables by owner (usually the creator) and by folder, plus the largest new files.', 'Double-click a file to open its location in Explorer, then contact the owner or move the data.'] }],
+        ['Usual suspects', ['Backup software writing to the shared data drive by mistake.', 'Users copying whole USB drives, phone photo folders or meeting recordings to the share.', 'Application logs and temp files (SQL, accounting software) ballooning.', 'Sync folders (OneDrive, Google Drive) pointed at the share.']],
+        ['Prevent it next time', 'Schedule growth alerts (Pro) to get an email when one person adds more than N GB a day, together with low-space thresholds and the predicted full date in Data groups › Storage trend. If FSRM / NTFS quotas exist, Drives › Overview shows them.'],
+      ],
+      faq: [['What if I am not an administrator?', 'tFolderAudit falls back to walking folders by modified date – slower, but it still works. Network shares and Linux / NAS use the same method.'], ['How long does the USN journal keep changes?', 'It depends on the journal size Windows gives the volume – a busy drive may only keep a few days. Check as soon as you notice unusual growth.']],
+      cta: 'Drives › Recent growth (free to view); scheduled alerts and HTML export are Pro.',
+    },
+  },
+  {
+    id: 'smart', topic: 'dung-luong', icon: 'hard-drive', web: false, rel: ['c-full', 'growth', 'migrate'],
+    vi: {
+      slug: 'kiem-tra-suc-khoe-o-cung', name: 'Kiểm tra sức khoẻ ổ cứng (S.M.A.R.T.)',
+      title: 'Kiểm tra sức khoẻ ổ cứng HDD, SSD, NVMe bằng S.M.A.R.T. – đọc chỉ số thế nào',
+      desc: 'Ổ cứng sắp hỏng thường báo trước qua S.M.A.R.T. Cách đọc sector thay thế, lỗi không sửa được, tuổi thọ SSD, TBW, nhiệt độ – và khi nào nên thay ổ.',
+      lead: 'Phần lớn ổ cứng không hỏng đột ngột: chúng báo trước bằng các chỉ số S.M.A.R.T. Biết đọc vài chỉ số quan trọng là đủ để thay ổ kịp lúc, trước khi mất dữ liệu.',
+      s: [
+        ['Những chỉ số cần nhìn', ['Reallocated Sectors (ID 5): sector hỏng đã bị thay – khác 0 và tăng dần là dấu hiệu xấu.', 'Current Pending Sectors (ID 197) và Uncorrectable (ID 198): sector đọc không được – cần sao lưu ngay.', 'UDMA CRC Errors (ID 199): thường do cáp SATA / cổng lỏng, không phải ổ hỏng.', 'SSD / NVMe: Percentage Used (tuổi thọ đã dùng), dữ liệu đã ghi so với TBW bảo hành, Critical Warning.', 'Nhiệt độ: HDD nên dưới 45 – 50°C, NVMe nóng quá sẽ tự giảm tốc.']],
+        ['Đọc bằng tFolderAudit', { ol: ['Mở bản máy tính bằng quyền quản trị › Ổ đĩa › Sức khoẻ ổ đĩa.', 'Bảng trên: mỗi ổ vật lý một dòng – Tốt / Cần chú ý / Nguy hiểm, tuổi thọ còn lại, nhiệt độ, dữ liệu đã ghi / TBW và kết luận bằng lời.', 'Chọn ổ để xem các phát hiện và bảng thuộc tính đầy đủ (giá trị thô đã giải mã, ý nghĩa từng dòng).'] }, 'tFolderAudit chỉ đọc: không chạy self-test, không ghi gì lên ổ. Linux / NAS dùng smartctl (gói smartmontools).'],
+        ['Khi nào nên thay ổ', ['Có sector chờ thay / không sửa được: sao lưu ngay, thay sớm.', 'Sector thay thế tăng sau mỗi lần đọc: lên kế hoạch thay trong vài tuần.', 'SSD đã dùng > 80 – 90% tuổi thọ hoặc gần TBW: thay trong 6 – 12 tháng.', 'Ổ trong máy chủ / NAS chạy RAID: thay ổ có dấu hiệu xấu trước khi ổ thứ hai hỏng.']],
+        ['Theo dõi lâu dài', 'Một lần đọc chỉ là ảnh chụp. Bản Pro lưu lịch sử, tính xu hướng ghi (TB / tháng), dự báo ngày chạm mức bảo hành và gửi email khi có lỗi mới – lịch "Sức khoẻ ổ cứng" đọc mỗi ngày.'],
+      ],
+      faq: [['Ổ sau card RAID có đọc được không?', 'Ổ sau bộ điều khiển RAID cứng, ổ ảo trong máy ảo, hoặc hộp USB không hỗ trợ thường không đọc được S.M.A.R.T. – dùng công cụ của hãng RAID / máy chủ.'], ['"Tốt" có nghĩa là ổ không bao giờ hỏng?', 'Không. S.M.A.R.T. bắt được phần lớn hỏng hóc cơ học / hao mòn, nhưng ổ vẫn có thể hỏng đột ngột (bo mạch, nguồn). Luôn có bản sao lưu.']],
+      cta: 'Ổ đĩa › Sức khoẻ ổ đĩa (xem miễn phí); lịch sử, dự báo, email là Pro.',
+    },
+    en: {
+      slug: 'check-hard-drive-health-smart', name: 'Check drive health (S.M.A.R.T.)',
+      title: 'Check HDD, SSD and NVMe health with S.M.A.R.T. – what the numbers mean',
+      desc: 'Failing drives usually warn you through S.M.A.R.T. How to read reallocated and pending sectors, SSD wear, TBW and temperature – and when to replace the drive.',
+      lead: 'Most drives do not die without warning: they report it through S.M.A.R.T. attributes. Knowing a handful of them is enough to replace a drive in time, before data is lost.',
+      s: [
+        ['The attributes that matter', ['Reallocated Sectors (ID 5): bad sectors already remapped – non-zero and growing is bad.', 'Current Pending Sectors (ID 197) and Uncorrectable (ID 198): unreadable sectors – back up now.', 'UDMA CRC Errors (ID 199): usually a loose SATA cable or port, not the drive.', 'SSD / NVMe: Percentage Used (wear), data written vs. warranty TBW, Critical Warning.', 'Temperature: keep HDDs under about 45 – 50°C; hot NVMe drives throttle.']],
+        ['Reading it in tFolderAudit', { ol: ['Run the desktop app as administrator › Drives › Disk health.', 'Top table: one row per physical drive – Good / Attention / Danger, remaining life, temperature, data written / TBW and a plain-language verdict.', 'Select a drive for its findings and the full attribute table (decoded raw values, meaning of each row).'] }, 'tFolderAudit is read-only: no self-tests, nothing written to the drive. Linux / NAS uses smartctl (smartmontools).'],
+        ['When to replace a drive', ['Pending / uncorrectable sectors: back up immediately, replace soon.', 'Reallocated sectors rising between readings: plan a replacement within weeks.', 'SSD past 80 – 90% wear or near its TBW: replace within 6 – 12 months.', 'Servers / NAS with RAID: swap the failing disk before a second one goes.']],
+        ['Long-term monitoring', 'One reading is a snapshot. Pro keeps the history, computes write trends (TB per month), predicts when the warranty TBW is reached and emails you on new errors – the "Disk health" schedule reads drives daily.'],
+      ],
+      faq: [['Can it read drives behind a RAID card?', 'Drives behind a hardware RAID controller, virtual disks and some USB enclosures usually do not expose S.M.A.R.T. – use the RAID / server vendor tools.'], ['Does "Good" mean the drive will never fail?', 'No. S.M.A.R.T. catches most wear and mechanical failures, but drives can still die suddenly (controller board, power). Always keep backups.']],
+      cta: 'Drives › Disk health (free to view); history, forecasts and email are Pro.',
+    },
+  },
+
+  /* ───── File trùng & bản sao lưu ───── */
+  {
+    id: 'dups', topic: 'file-trung', icon: 'files', web: true, rel: ['backups', 'big-folders', 'c-full'],
+    vi: {
+      slug: 'tim-file-trung-lap', name: 'Tìm file trùng lặp',
+      title: 'Tìm và xoá file trùng lặp an toàn: trùng nội dung, trùng tên, tên gần giống',
+      desc: 'Cách tìm file trùng lặp chính xác bằng mã băm, tìm file trùng tên, tên gần giống ("Copy", "(1)", "final") và dọn bản thừa mà không xoá nhầm.',
+      lead: 'Cùng một video, một bộ hồ sơ được chép đi chép lại ở nhiều thư mục là nguyên nhân phổ biến làm đầy ổ. Nhưng "trùng" có nhiều nghĩa – và xoá nhầm bản đang dùng còn tệ hơn để ổ đầy.',
+      s: [
+        ['Trùng nội dung khác trùng tên', ['Trùng nội dung: giống từng byte – chắc chắn là bản sao, dù tên khác nhau. Phát hiện bằng mã băm (SHA-256, xxHash).', 'Trùng tên: cùng tên ở thư mục khác – có thể là hai phiên bản khác nhau của cùng tài liệu.', 'Tên gần giống: "Bao cao (1).docx", "Bao cao - Copy.docx", "Bao cao final_v2.docx" – thường là các phiên bản nháp.']],
+        ['Tìm trên trình duyệt', { ol: ['Bản web tFolderAudit: chọn thư mục, đợi quét xong.', 'Thẻ File trùng › Kiểu tìm: Trùng nội dung (SHA-256) – app chỉ băm các file cùng kích thước (file > 512 MB so 16 đoạn mẫu) nên nhanh.', 'Đổi Kiểu tìm sang Trùng tên hoặc Tên gần giống để gom các bản nháp.', 'Sắp xếp theo lãng phí nhiều nhất, xem từng nhóm rồi xuất CSV.'] }, 'File không rời khỏi máy bạn – mọi việc chạy trên trình duyệt.'],
+        ['Dọn bản thừa mà không xoá nhầm', ['Bản máy tính chọn bản giữ lại theo quy tắc: cũ nhất (bản gốc), mới nhất, đường dẫn ngắn nhất, hoặc thư mục ưu tiên.', 'Không xoá thẳng: cách ly hoặc vào Thùng rác trước, kiểm tra vài ngày rồi mới xoá hẳn.', 'Nhóm theo tên không chắc trùng nội dung – chỉ dọn sau khi đã mở xem.', 'Bản máy tính băm lại ngay trước khi xử lý (file đã đổi bị bỏ qua), có thay bằng hard link và nhật ký hoàn tác.']],
+      ],
+      faq: [['Hai file cùng tên, cùng dung lượng có chắc trùng không?', 'Không chắc. Chỉ khi mã băm nội dung giống nhau mới là bản sao. tFolderAudit ghi rõ "cùng cỡ" hay "khác cỡ" ở kiểu tìm theo tên.'], ['Có tìm trùng trên ổ mạng được không?', 'Được – chọn ổ mạng đã gắn ký tự ổ ở bản web, hoặc \\\\máy chủ\\chia sẻ ở bản máy tính. Bản máy tính có bộ nhớ đệm mã băm nên lần sau chỉ băm file đã đổi.']],
+      cta: 'Thẻ File trùng: trùng nội dung, trùng tên, tên gần giống, chuỗi sao lưu.',
+    },
+    en: {
+      slug: 'find-duplicate-files', name: 'Find duplicate files',
+      title: 'Find and remove duplicate files safely: same content, same name, similar names',
+      desc: 'Find exact duplicates by hash, files with the same name and near-duplicate names ("Copy", "(1)", "final") – and clear the extra copies without deleting the wrong one.',
+      lead: 'The same video or document set copied into many folders is a classic reason drives fill up. But "duplicate" means several things – and deleting the copy someone uses is worse than a full drive.',
+      s: [
+        ['Same content vs. same name', ['Same content: identical byte for byte – a true copy even with a different name. Found by hashing (SHA-256, xxHash).', 'Same name: the same file name in different folders – may be two different versions.', 'Similar names: "Report (1).docx", "Report - Copy.docx", "Report final_v2.docx" – usually drafts.']],
+        ['Find them in your browser', { ol: ['tFolderAudit web: pick a folder and let the scan finish.', 'Duplicates tab, mode Same content – only files of equal size are hashed (files > 512 MB compare 16 samples), so it is fast.', 'Switch the mode to Same name or Similar names to group drafts.', 'Sort by most wasted space, review each group and export CSV.'] }, 'Your files never leave your computer – everything runs in the browser.'],
+        ['Remove extra copies without mistakes', ['The desktop app picks the copy to keep by rule: oldest (the original), newest, shortest path or a preferred folder.', 'Do not delete outright: quarantine or recycle first, wait a few days, then delete.', 'Name-based groups are not guaranteed identical – open them before cleaning.', 'The desktop app re-hashes right before acting (changed files are skipped), can replace copies with hard links and keeps an undo log.']],
+      ],
+      faq: [['Same name and size – definitely a duplicate?', 'No. Only identical content hashes prove a copy. tFolderAudit marks name matches as "same size" or "different size".'], ['Does it work on network drives?', 'Yes – pick a mapped network drive in the web version, or \\\\server\\share in the desktop app. The desktop app caches hashes so later runs only hash changed files.']],
+      cta: 'Duplicates tab: same content, same name, similar names, backup chains.',
+    },
+  },
+  {
+    id: 'backups', topic: 'file-trung', icon: 'calendar', web: true, rel: ['dups', 'big-folders', 'dept-report'],
+    vi: {
+      slug: 'don-file-sao-luu-cu', name: 'Dọn file sao lưu cũ theo chính sách',
+      title: 'Dọn file sao lưu cũ (.bak, .zip theo ngày) theo chính sách giữ N bản, GFS',
+      desc: 'Thư mục sao lưu đầy bản .bak, .zip theo ngày? Cách nhận ra chuỗi bản sao lưu, giữ N bản mới nhất hoặc GFS, và phát hiện lịch sao lưu đã ngừng chạy.',
+      lead: 'Phần mềm kế toán, cơ sở dữ liệu, website… mỗi đêm tạo một bản sao lưu mới, nhưng hiếm khi tự xoá bản cũ. Vài năm sau thư mục sao lưu chiếm nửa ổ – và không ai dám xoá vì sợ mất bản cần.',
+      s: [
+        ['Nhận ra một "chuỗi sao lưu"', 'Các bản cùng gốc tên, khác mốc thời gian hoặc số phiên bản: ketoan_2026-12-01.bak, ketoan_2026-12-02.bak…; site_20261201_2300.zip; baocao_v2, (3), .001. tFolderAudit lấy mốc từ tên file, không có thì dùng ngày sửa.'],
+        ['Chọn chính sách giữ', 'Bản web giữ N bản mới nhất; bản máy tính (Pro) có thêm hai chính sách còn lại và gõ được chính sách riêng.', ['N bản mới nhất: đơn giản, hợp sao lưu hằng ngày (VD giữ 14 bản).', 'Bản trong N ngày, tối thiểu M bản: không bao giờ xoá hết khi lịch sao lưu ngừng.', 'GFS (ông – cha – con): bản mới nhất mỗi ngày trong 7 ngày, mỗi tuần trong 4 tuần, mỗi tháng trong 12 tháng, mỗi năm – giữ được lịch sử dài với ít bản.']],
+        ['Làm trên bản web', { ol: ['Chọn thư mục chứa bản sao lưu, quét.', 'Thẻ File trùng › Kiểu tìm: Chuỗi bản sao lưu / phiên bản.', 'Đặt Giữ mỗi chuỗi (số bản mới nhất) – đổi lúc nào cũng được, không cần tìm lại.', 'Bản không được giữ là bản có thể dọn – xuất CSV để duyệt trước khi xoá.'] }],
+        ['Sức khoẻ sao lưu: lịch đã ngừng chưa?', 'Cùng lúc đó app cảnh báo khi bản mới nhất đã quá cũ so với nhịp thường ngày ("bản mới nhất cách đây 9 ngày, thường mỗi ngày – lịch sao lưu có thể đã ngừng"), thiếu lần sao lưu, hoặc bản nhỏ bất thường (sao lưu lỗi). Bản máy tính có lịch Kiểm tra chuỗi sao lưu gửi email cảnh báo.'],
+      ],
+      faq: [['Xoá bản sao lưu cũ có rủi ro gì?', 'Nếu bản mới nhất bị lỗi mà bản cũ đã xoá thì không còn gì để khôi phục. Luôn giữ tối thiểu vài bản và kiểm tra khôi phục thử định kỳ – chính sách "trong N ngày, tối thiểu M bản" tránh được việc xoá hết.'], ['GFS là gì?', 'Grandfather-Father-Son: giữ bản hằng ngày (con), hằng tuần (cha), hằng tháng / năm (ông). Ít bản nhưng vẫn quay lại được nhiều mốc thời gian.']],
+      cta: 'Thẻ File trùng › Chuỗi bản sao lưu / phiên bản, Sức khoẻ sao lưu; GFS và lịch kiểm tra ở bản máy tính.',
+    },
+    en: {
+      slug: 'clean-up-old-backup-files', name: 'Prune old backups by policy',
+      title: 'Clean up old backup files (.bak, dated .zip) with keep-N or GFS retention',
+      desc: 'Backup folder full of dated .bak and .zip files? Spot backup chains, keep the newest N or a GFS set, and detect a backup schedule that silently stopped.',
+      lead: 'Accounting software, databases and websites create a new backup every night but rarely delete old ones. A few years later the backup folder fills half the drive – and nobody dares to delete anything.',
+      s: [
+        ['Spotting a "backup chain"', 'Copies sharing a base name with different timestamps or version numbers: ledger_2026-12-01.bak, ledger_2026-12-02.bak…; site_20261201_2300.zip; report_v2, (3), .001. tFolderAudit reads the timestamp from the name, or the modified date when there is none.'],
+        ['Choose a retention policy', 'The web version keeps the newest N; the desktop app (Pro) adds the other two and custom policies.', ['Keep the newest N: simple, fits daily backups (e.g. keep 14).', 'Keep N days, at least M copies: never wipes everything when backups stop.', 'GFS (grandfather-father-son): newest per day for 7 days, per week for 4 weeks, per month for 12 months, per year – long history with few copies.']],
+        ['In the web version', { ol: ['Pick the backup folder and scan.', 'Duplicates tab › Mode: Backup / version series.', 'Set Keep per series (newest copies) – change it any time without searching again.', 'Copies not kept can go – export CSV to review before deleting.'] }],
+        ['Backup health: did the schedule stop?', 'The same view warns when the newest copy is older than the usual rhythm ("newest copy is 9 days old, usually daily – the backup schedule may have stopped"), copies are missing, or a copy is unusually small (failed backup). The desktop app can run a Backup chain check schedule with email alerts.'],
+      ],
+      faq: [['What is the risk of deleting old backups?', 'If the newest backup is broken and older ones are gone, nothing is left to restore. Keep a minimum count and test restores – "N days, at least M copies" prevents deleting everything.'], ['What is GFS?', 'Grandfather-Father-Son: keep daily (son), weekly (father) and monthly / yearly (grandfather) copies – few files, many restore points.']],
+      cta: 'Duplicates tab › Backup / version series, Backup health; GFS and scheduled checks in the desktop app.',
+    },
+  },
+
+  /* ───── Phân quyền NTFS & chia sẻ ───── */
+  {
+    id: 'perm-audit', topic: 'phan-quyen', icon: 'shield-check', web: false, rel: ['access-denied', 'review', 'perm-backup'],
+    vi: {
+      slug: 'kiem-tra-phan-quyen-ntfs', name: 'Kiểm tra phân quyền NTFS',
+      title: 'Kiểm tra phân quyền thư mục NTFS: ai có quyền gì, xuất báo cáo Excel',
+      desc: 'Cách lập ma trận quyền tài khoản × thư mục từ quyền NTFS và Active Directory, tìm quyền rủi ro (Everyone ghi, cấp trực tiếp, tài khoản đã xoá) và xuất Excel.',
+      lead: 'Sếp hỏi "ai đang xem được thư mục Kế toán?" – mở Properties › Security từng thư mục rồi tra từng nhóm AD có thể mất cả ngày. Ma trận quyền trả lời câu đó trong vài phút và thành báo cáo luôn.',
+      s: [
+        ['Đọc mã quyền theo chuẩn icacls', ['F – Toàn quyền · M – Sửa · RX – Đọc & thực thi · R – Đọc · W – Ghi.', 'Quyền có thể đặt thẳng ở thư mục (explicit) hoặc kế thừa từ thư mục cha (inherited).', 'Deny (Từ chối) đặt trực tiếp thắng Allow; nhưng Allow đặt trực tiếp lại thắng Deny kế thừa.']],
+        ['Lập ma trận quyền', { ol: ['tFolderAudit bản máy tính › Phân quyền › Ma trận quyền.', 'Chọn thư mục gốc (VD \\\\fs01\\Data) và độ sâu (2 – 3 cấp là đủ cho báo cáo).', 'Bật Tra Active Directory để mở nhóm thành từng người (kể cả nhóm lồng nhau), lấy họ tên, phòng ban.', 'Bấm Lập ma trận: mỗi hàng một tài khoản, mỗi cột một thư mục, ô ghi mã quyền và tô màu theo nơi đặt quyền.'] }],
+        ['Tìm quyền rủi ro', 'Chế độ xem Ngoại lệ & rủi ro liệt kê: nhóm chung (Everyone, Authenticated Users, Domain Users) có quyền ghi, cấp quyền trực tiếp cho từng người thay vì nhóm, Toàn quyền cho tài khoản thường, tài khoản không xác định (S-1-5-21-…) hoặc đã vô hiệu hoá, Deny, thư mục tắt kế thừa – kèm khuyến nghị sửa.'],
+        ['Xuất báo cáo & theo dõi thay đổi', ['Xuất Excel (.xlsx) có màu, HTML, CSV – đầy đủ hoặc như đang hiển thị, đặt tiêu đề, số hiệu, mức độ mật.', 'Chế độ xem Thay đổi so với lần kiểm tra trước: quyền mới cấp, bị thu hồi, tài khoản mới / không còn.', 'Đặt lịch Kiểm tra quyền định kỳ và gửi email báo cáo.']],
+      ],
+      faq: [['Có cần quyền Domain Admin không?', 'Không. Đọc quyền NTFS chỉ cần quyền đọc thư mục; tra AD dùng tài khoản miền thường. Thư mục bị chặn đọc thì chạy app bằng quyền quản trị.'], ['Có xem được quyền trên NAS Synology / Linux không?', 'Có: bản máy tính đọc ACL POSIX, NFSv4 và ACL Synology qua chia sẻ / bản dòng lệnh chạy trên NAS.']],
+      cta: 'Phân quyền › Ma trận quyền, Ngoại lệ & rủi ro, Thay đổi, xuất Excel.',
+    },
+    en: {
+      slug: 'audit-ntfs-permissions', name: 'Audit NTFS permissions',
+      title: 'Audit NTFS folder permissions: who has access to what, export to Excel',
+      desc: 'Build an account × folder permission matrix from NTFS and Active Directory, find risky grants (Everyone write, direct grants, deleted accounts) and export to Excel.',
+      lead: 'Your manager asks "who can open the Finance folder?". Opening Properties › Security on every folder and expanding every AD group can take a day. A permission matrix answers it in minutes and becomes the report.',
+      s: [
+        ['Reading icacls-style rights', ['F – Full control · M – Modify · RX – Read & execute · R – Read · W – Write.', 'Rights are set on the folder itself (explicit) or inherited from a parent.', 'An explicit Deny beats Allow; but an explicit Allow beats an inherited Deny.']],
+        ['Build the matrix', { ol: ['tFolderAudit desktop › Permissions › Permission matrix.', 'Pick the root (e.g. \\\\fs01\\Data) and a depth (2 – 3 levels is enough for reports).', 'Enable Active Directory lookup to expand groups into people (nested groups included) with names and departments.', 'Click Build: one row per account, one column per folder, each cell shows the right and is colored by where it was set.'] }],
+        ['Find risky grants', 'The Exceptions & risks view lists broad groups (Everyone, Authenticated Users, Domain Users) with write access, rights granted directly to people instead of groups, Full control for normal accounts, unknown (S-1-5-21-…) or disabled accounts, Deny entries and folders with inheritance turned off – with recommended fixes.'],
+        ['Export and track changes', ['Export colored Excel (.xlsx), HTML or CSV – full or as displayed, with title, reference number and classification.', 'The Changes view compares with the previous audit: new grants, revoked rights, new / removed accounts.', 'Schedule periodic permission audits with emailed reports.']],
+      ],
+      faq: [['Do I need Domain Admin?', 'No. Reading NTFS permissions only needs read access to the folders; AD lookups work with a normal domain account. Run elevated for folders you cannot read.'], ['Can it read Synology / Linux NAS permissions?', 'Yes: the desktop app reads POSIX ACLs, NFSv4 and Synology ACLs over the share or via the command-line build running on the NAS.']],
+      cta: 'Permissions › Permission matrix, Exceptions & risks, Changes, Excel export.',
+    },
+  },
+  {
+    id: 'access-denied', topic: 'phan-quyen', icon: 'lock-keyhole', web: false, rel: ['perm-audit', 'perm-backup', 'review'],
+    vi: {
+      slug: 'vi-sao-bi-tu-choi-truy-cap-thu-muc', name: 'Vì sao bị từ chối truy cập thư mục?',
+      title: 'Vì sao người dùng bị "Access denied" thư mục chia sẻ? Cách tìm chỗ đang chặn',
+      desc: 'Người dùng không mở được thư mục chia sẻ dù đã cấp quyền? Cách tính quyền hiệu lực từ quyền chia sẻ, NTFS, nhóm AD lồng nhau, Deny, kế thừa – và sửa đúng chỗ.',
+      lead: '"Em không vào được thư mục Dự án" – trong khi nhóm của người đó rõ ràng có quyền Sửa. Nguyên nhân thường nằm ở một lớp khác: quyền chia sẻ, một mục Deny kế thừa, hay thư mục chặn kế thừa.',
+      s: [
+        ['Quyền thật = phần chung của hai lớp', 'Khi mở qua mạng (\\\\máy chủ\\chia sẻ), Windows áp cả quyền chia sẻ (Share permissions) và quyền NTFS, lấy cái chặt hơn. Chia sẻ để Everyone – Read thì dù NTFS cho Sửa, người dùng vẫn chỉ đọc được. Mở trực tiếp trên máy chủ thì chỉ áp NTFS.'],
+        ['Những chỗ hay chặn', ['Mục Deny của một nhóm người đó thuộc về (kể cả nhóm lồng nhau, Everyone).', 'Thư mục tắt kế thừa nên quyền của thư mục cha không xuống tới.', 'Không có mục quyền nào khớp với người hoặc nhóm của họ.', 'Người dùng vừa được thêm vào nhóm nhưng chưa đăng xuất / đăng nhập lại (vé Kerberos còn nhóm cũ).']],
+        ['Tìm đúng chỗ trong một bước', { ol: ['tFolderAudit › Phân quyền › Kiểm tra truy cập (hoặc chuột phải thư mục › Kiểm tra truy cập…).', 'Chọn tài khoản (VD CONGTY\\lan.nguyen – gõ 2 chữ để tìm trong AD) và thư mục.', 'Bấm Vì sao bị từ chối?: kết luận Toàn quyền / Sửa / Chỉ đọc / Không vào được và chỗ đang chặn.', 'Bảng dưới liệt kê từng mục quyền khớp với người đó: lớp chia sẻ hay NTFS, cho phép / từ chối, kế thừa từ thư mục nào.'] }, 'Cách tính giống thẻ Effective Access của Windows nhưng gộp cả quyền chia sẻ.'],
+        ['Sửa cho đúng', ['Cấp cho nhóm phòng ban thay vì từng người – dễ quản lý, dễ rà soát.', 'Cần gấp: Cấp quyền Đọc / Sửa ngay trong thẻ (thêm đúng một mục, ghi nhật ký).', 'Chỉ cần vài ngày (kiểm toán, người làm thay): Quyền tạm thời – tự thu hồi khi hết hạn.']],
+      ],
+      faq: [['Đã thêm vào nhóm mà vẫn bị từ chối?', 'Người dùng cần đăng xuất / đăng nhập lại (hoặc klist purge) để nhận nhóm mới. Kiểm tra truy cập tính theo nhóm hiện tại trong AD nên sẽ báo "Sửa" – đó là dấu hiệu cần đăng nhập lại.'], ['Có làm được trên Linux / NAS không?', 'Có: tính theo uid và các nhóm (lệnh id) với ACL POSIX hoặc quyền chủ – nhóm – người khác. Tính năng này miễn phí.']],
+      cta: 'Phân quyền › Kiểm tra truy cập (miễn phí), Quyền tạm thời (Pro).',
+    },
+    en: {
+      slug: 'why-access-denied-shared-folder', name: 'Why is access to a folder denied?',
+      title: 'Why does a user get "Access denied" on a shared folder? Find what blocks it',
+      desc: 'A user cannot open a share although their group has rights? Work out effective access from share and NTFS permissions, nested AD groups, Deny and inheritance.',
+      lead: '"I can\'t open the Projects folder" – yet their group clearly has Modify. The cause usually sits in another layer: share permissions, an inherited Deny, or a folder that blocks inheritance.',
+      s: [
+        ['Real access = the overlap of two layers', 'Over the network (\\\\server\\share) Windows applies both share permissions and NTFS permissions and uses the stricter one. If the share says Everyone – Read, NTFS Modify still only gives read. Opening the folder locally on the server applies NTFS only.'],
+        ['Common blockers', ['A Deny entry for a group the user belongs to (nested groups and Everyone included).', 'Inheritance disabled, so parent rights never reach the folder.', 'No entry matching the user or any of their groups.', 'The user was just added to a group but has not signed out and in again (Kerberos ticket still has the old groups).']],
+        ['Find it in one step', { ol: ['tFolderAudit › Permissions › Access check (or right-click a folder › Access check…).', 'Choose the account (e.g. CONTOSO\\lan.nguyen – type two letters to search AD) and the folder.', 'Click Why is access denied?: verdict Full / Modify / Read only / No access and what blocks it.', 'The table lists every matching entry: share or NTFS layer, allow / deny, and the folder it is inherited from.'] }, 'It works like Windows\' Effective Access tab, with share permissions included.'],
+        ['Fix it properly', ['Grant to a department group instead of individuals – easier to manage and review.', 'Urgent: Grant Read / Modify right from the tab (adds one entry, logged).', 'Only for a few days (auditors, stand-ins): Temporary access – revoked automatically on expiry.']],
+      ],
+      faq: [['Added to the group but still denied?', 'The user must sign out and in (or run klist purge) to get the new group. Access check uses current AD membership, so it will say "Modify" – a sign the user needs to log on again.'], ['Does it work on Linux / NAS?', 'Yes: it uses the uid and groups (the id command) with POSIX ACLs or owner / group / other modes. This feature is free.']],
+      cta: 'Permissions › Access check (free), Temporary access (Pro).',
+    },
+  },
+  {
+    id: 'perm-backup', topic: 'phan-quyen', icon: 'rotate-ccw', web: false, rel: ['perm-audit', 'access-denied', 'migrate'],
+    vi: {
+      slug: 'sao-luu-khoi-phuc-quyen-ntfs', name: 'Sao lưu & khôi phục quyền NTFS',
+      title: 'Sao lưu và khôi phục quyền NTFS (icacls /save, /restore) – sửa quyền bị hỏng',
+      desc: 'Lỡ tay đặt lại quyền cả cây thư mục? Cách sao lưu quyền NTFS trước khi sửa, so sánh và khôi phục, bật lại kế thừa, xoá tài khoản không xác định, nhận quyền sở hữu.',
+      lead: 'Một lần "Replace all child object permissions" nhầm chỗ có thể khoá cả phòng ban ngoài thư mục của họ. Sao lưu quyền chỉ mất vài giây – và là thứ đầu tiên nên làm trước khi sửa quyền hay chuyển dữ liệu.',
+      s: [
+        ['Cách có sẵn của Windows', [{ code: 'icacls "D:\\Data" /save quyen.txt /t /c' }, 'Khôi phục chạy ở thư mục cha (đường dẫn trong tệp là tương đối):', { code: 'icacls "D:\\" /restore quyen.txt' }, 'Nhược điểm: không xem được tệp sao lưu khác gì hiện tại, khôi phục ghi đè mọi mục.']],
+        ['Sao lưu & khôi phục bằng tFolderAudit', { ol: ['Phân quyền › Sao lưu & sửa quyền › Sao lưu quyền: chọn thư mục gốc – lưu chủ sở hữu + ACL cả cây thành .tfaacl và .icacls (khôi phục được bằng icacls trên máy không có app).', 'Khôi phục quyền: chọn bản sao lưu › So sánh với hiện tại để thấy mục nào đã khác.', 'Khôi phục quyền…: chỉ ghi lại các mục khác, cha trước con; Khôi phục vào thư mục khác khi dữ liệu đã chuyển sang ổ / máy mới.'] }],
+        ['Sửa các lỗi quyền hay gặp', ['Bật kế thừa cho thư mục đang chặn kế thừa.', 'Đặt lại quyền mọi mục con theo thư mục cha (như icacls /reset /t).', 'Xoá tài khoản không xác định – quyền của tài khoản đã bị xoá, hiện dạng S-1-5-21-….', 'Nhận quyền sở hữu khi Administrators bị khoá ngoài (như takeown + icacls /grant).'], 'Mọi lần sửa đều Chạy thử trước, tự sao lưu quyền hiện tại và có Hoàn tác lần sửa trước. App không cho sửa cả cây ở thư mục hệ thống và gốc ổ.'],
+        ['Thói quen tốt', 'Đặt lịch Sao lưu quyền hằng ngày (Pro) cho thư mục dữ liệu chung, giữ nhiều bản: khi có sự cố – kể cả mã độc đổi quyền – bạn biết chính xác quyền hôm qua là gì.'],
+      ],
+      faq: [['Khôi phục quyền có đụng tới nội dung file không?', 'Không. Chỉ ghi lại chủ sở hữu và danh sách quyền (ACL); nội dung, ngày sửa giữ nguyên.'], ['Phần nào miễn phí?', 'Sao lưu, khôi phục và sửa riêng một thư mục là miễn phí. Áp cả thư mục con, đặt lại quyền, lịch sao lưu quyền là Pro.']],
+      cta: 'Phân quyền › Sao lưu & sửa quyền: Sao lưu · Khôi phục · Sửa quyền, có Hoàn tác.',
+    },
+    en: {
+      slug: 'backup-restore-ntfs-permissions', name: 'Back up & restore NTFS permissions',
+      title: 'Back up and restore NTFS permissions (icacls /save, /restore) – repair broken ACLs',
+      desc: 'Reset permissions on the wrong tree? Back up NTFS permissions before changes, compare and restore, re-enable inheritance, remove unknown accounts, take ownership.',
+      lead: 'One "Replace all child object permissions" in the wrong place can lock a whole department out. Backing up permissions takes seconds – and is the first thing to do before changing rights or moving data.',
+      s: [
+        ['The built-in Windows way', [{ code: 'icacls "D:\\Data" /save acl.txt /t /c' }, 'Restore from the parent folder (paths in the file are relative):', { code: 'icacls "D:\\" /restore acl.txt' }, 'Downside: you cannot see how the backup differs from now, and restore rewrites every entry.']],
+        ['With tFolderAudit', { ol: ['Permissions › Back up & repair permissions › Back up: pick the root – owner + ACL of the whole tree saved as .tfaacl and .icacls (restorable with icacls on machines without the app).', 'Restore: pick a backup › Compare with current to see what changed.', 'Restore permissions…: rewrites only the differing entries, parents first; Restore into another folder after data moved to a new drive / server.'] }],
+        ['Repair common problems', ['Enable inheritance on folders that block it.', 'Reset all child permissions to the parent (like icacls /reset /t).', 'Remove unknown accounts – rights of deleted accounts shown as S-1-5-21-….', 'Take ownership when Administrators are locked out (like takeown + icacls /grant).'], 'Every repair has a dry run, automatically backs up current permissions and can Undo the last repair. System folders and drive roots are protected from tree-wide changes.'],
+        ['Good habit', 'Schedule a daily permission backup (Pro) for shared data and keep several copies: after an incident – even ransomware changing ACLs – you know exactly what the rights were yesterday.'],
+      ],
+      faq: [['Does restoring permissions touch file contents?', 'No. Only the owner and access control list are rewritten; content and dates stay the same.'], ['What is free?', 'Backing up, restoring and repairing a single folder are free. Applying to subfolders, resetting permissions and scheduled backups are Pro.']],
+      cta: 'Permissions › Back up & repair permissions: Back up · Restore · Repair, with Undo.',
+    },
+  },
+
+  /* ───── Bảo mật & tuân thủ ───── */
+  {
+    id: 'canary', topic: 'bao-mat', icon: 'triangle-alert', web: false, rel: ['review', 'perm-backup', 'usb'],
+    vi: {
+      slug: 'phat-hien-ma-doc-tong-tien-bang-file-moi', name: 'Phát hiện mã độc tống tiền bằng file mồi',
+      title: 'Phát hiện mã độc tống tiền (ransomware) sớm bằng file mồi trên máy chủ file',
+      desc: 'File mồi (canary / honeyfile) báo động ngay khi ransomware bắt đầu mã hoá thư mục chia sẻ. Cách đặt, cách theo dõi và việc cần làm khi báo động.',
+      lead: 'Ransomware mã hoá hàng nghìn file mỗi phút. Phát hiện sớm vài phút có thể là khác biệt giữa mất một thư mục và mất cả máy chủ. File mồi là cách đơn giản, ít báo nhầm để có những phút đó.',
+      s: [
+        ['File mồi hoạt động thế nào', 'Đặt vào mỗi thư mục chia sẻ quan trọng 2 file trông như dữ liệu thật, tên đứng đầu và cuối danh sách (mã độc thường mã hoá theo thứ tự tên). Người dùng thật không có lý do mở chúng. Khi file mồi bị sửa, xoá hoặc đổi tên (thêm đuôi lạ) – gần như chắc chắn có thứ gì đó đang mã hoá hàng loạt.'],
+        ['Đặt và theo dõi', { ol: ['tFolderAudit › Bảo mật › Bẫy mã độc tống tiền › Đặt file mồi vào các thư mục chia sẻ.', 'Khi app mở: kiểm tra mỗi 15 giây, báo động hiện cửa sổ cảnh báo + nhật ký (miễn phí).', 'Theo dõi cả khi app đóng (Pro): lịch chạy nền mỗi giờ, kiểm tra mỗi 30 giây.', 'Gửi email khẩn tới người trực (Pro).'] }],
+        ['Chặn lan tiếp', 'Trên máy chủ Windows, tFolderAudit (Pro, quyền quản trị) có thể tự ngắt phiên SMB của người đang mở file mồi / ghi nhiều file nhất – máy bị nhiễm mất kết nối tới chia sẻ, việc mã hoá dừng lại. Có nút Ngắt phiên người nghi ngờ để làm tay.'],
+        ['Khi có báo động', ['Ngắt mạng máy nghi nhiễm (theo tên máy / người dùng trong cảnh báo).', 'Tạm dừng chia sẻ bị ảnh hưởng.', 'Kiểm tra Shadow Copy và bản sao lưu ngoài – thẻ Ổ đĩa › Tổng quan cho biết số bản Shadow Copy.', 'Xử lý xong mới Đặt lại file mồi.']],
+        ['Kết hợp với dấu hiệu bất thường', 'Thẻ Bảo mật › Dấu hiệu bất thường tự soát kết quả quét: đuôi file của họ ransomware đã biết, file "hướng dẫn chuộc dữ liệu", nhiều tài liệu cùng bị thêm một đuôi lạ, nhiều file bị sửa trong cùng một giờ.'],
+      ],
+      faq: [['File mồi có thay được phần mềm diệt virus không?', 'Không. Đây là lớp phát hiện bổ sung trên máy chủ file – vẫn cần phần mềm bảo mật trên máy trạm, cập nhật hệ thống và bản sao lưu ngoại tuyến.'], ['Người dùng mở nhầm file mồi thì sao?', 'Chỉ mở để xem không làm báo động; sửa / xoá / đổi tên mới báo. Tên file ghi rõ là file kiểm soát an ninh, không nên xoá.']],
+      cta: 'Bảo mật › Bẫy mã độc tống tiền; dòng lệnh --canary-place, --canary-check.',
+    },
+    en: {
+      slug: 'detect-ransomware-with-canary-files', name: 'Detect ransomware with canary files',
+      title: 'Detect ransomware early with canary files on a Windows file server',
+      desc: 'Canary files (honeyfiles) raise the alarm the moment ransomware starts encrypting a share. How to place them, how they are watched and what to do on an alert.',
+      lead: 'Ransomware encrypts thousands of files a minute. Catching it a few minutes earlier can mean losing one folder instead of the whole server. Canary files are a simple, low-noise way to win those minutes.',
+      s: [
+        ['How canary files work', 'Put two realistic-looking files in each important share, named to sort first and last (ransomware often encrypts in name order). Real users have no reason to touch them. When a canary is modified, deleted or renamed (a strange extension added), something is almost certainly encrypting in bulk.'],
+        ['Place and watch', { ol: ['tFolderAudit › Security › Ransomware canaries › Place canaries in your shares.', 'While the app is open: checked every 15 seconds, alerts pop up with a log (free).', 'Watch even when the app is closed (Pro): an hourly background schedule checking every 30 seconds.', 'Send urgent email to whoever is on call (Pro).'] }],
+        ['Stop the spread', 'On a Windows server tFolderAudit (Pro, admin rights) can close the SMB sessions of whoever has the canaries open / writes the most files – the infected PC loses the share and encryption stops. A Disconnect suspect button does it manually.'],
+        ['When the alarm goes off', ['Disconnect the suspected computer (name / user is in the alert).', 'Pause the affected shares.', 'Check Shadow Copies and offline backups – Drives › Overview shows the shadow copy count.', 'Re-arm the canaries once cleaned up.']],
+        ['Pair it with anomaly checks', 'Security › Anomalies reviews scan results for known ransomware extensions, ransom notes, many documents sharing one new extension and many files modified within the same hour.'],
+      ],
+      faq: [['Do canaries replace antivirus?', 'No. They are an extra detection layer on the file server – you still need endpoint protection, patching and offline backups.'], ['What if a user opens a canary?', 'Just opening it does not alert; modifying, deleting or renaming does. The file name says it is a security control file that must not be deleted.']],
+      cta: 'Security › Ransomware canaries; CLI --canary-place, --canary-check.',
+    },
+  },
+  {
+    id: 'review', topic: 'bao-mat', icon: 'list', web: false, rel: ['perm-audit', 'access-denied', 'dept-report'],
+    vi: {
+      slug: 'ra-soat-quyen-truy-cap-dinh-ky', name: 'Rà soát quyền truy cập định kỳ',
+      title: 'Rà soát quyền truy cập thư mục định kỳ (ISO 27001 A.5.18) – có biên bản',
+      desc: 'Quy trình rà soát quyền thư mục mỗi quý theo ISO/IEC 27001: người phụ trách xác nhận GIỮ / THU HỒI, thu hồi có sao lưu, lập biên bản ký – không cần Excel thủ công.',
+      lead: 'Nhân viên chuyển phòng, nghỉ việc, cộng tác viên hết hợp đồng – quyền vào thư mục cũ thì vẫn còn. Rà soát quyền định kỳ là yêu cầu của ISO/IEC 27001 (A.5.18) và hầu hết quy định an toàn thông tin.',
+      s: [
+        ['Ai làm gì', ['IT: lập danh sách quyền hiện tại, gửi đi, thực hiện thu hồi, lưu biên bản.', 'Người phụ trách dữ liệu (trưởng phòng): quyết định từng người GIỮ hay THU HỒI – vì họ biết ai cần.', 'Tần suất: mỗi quý với dữ liệu nhạy cảm, 6 – 12 tháng với dữ liệu thường.']],
+        ['Quy trình với tFolderAudit', { ol: ['Phân quyền › Rà soát quyền định kỳ › Lập đợt rà soát: mỗi nhóm dữ liệu (phòng ban) một danh sách – tài khoản, quyền cao nhất, cấp trực tiếp hay kế thừa. Tài khoản không xác định / đã vô hiệu hoá được gợi ý sẵn THU HỒI.', 'Gửi người phụ trách… (Pro): mỗi trưởng phòng nhận file CSV của phòng mình, điền cột Quyết định rồi gửi lại.', 'Nhập file đã điền (chọn nhiều file một lần), hoặc quyết định ngay trong app.', 'Thu hồi các mục THU HỒI… (Pro): tự sao lưu quyền trước, gỡ quyền trực tiếp; quyền kế thừa được ghi rõ để thu hồi ở thư mục cha.', 'Biên bản: HTML in / lưu PDF – từng nhóm, quyết định, người quyết định, thời điểm, kết quả, chỗ ký.'] }],
+        ['Tự động mỗi quý', 'Lịch rà soát (Pro) tự lập đợt mới và gửi cho người phụ trách mỗi 3 / 6 / 12 tháng. Kiểm toán viên hỏi bằng chứng thì in biên bản các đợt đã làm.'],
+      ],
+      faq: [['Khác gì xuất ma trận quyền ra Excel?', 'Ma trận quyền cho biết hiện trạng. Rà soát thêm phần quyết định của người phụ trách, thực hiện thu hồi có sao lưu và biên bản làm bằng chứng tuân thủ.'], ['Người phụ trách có cần cài tFolderAudit không?', 'Không – họ chỉ mở file CSV (Excel), điền GIỮ / THU HỒI và gửi lại qua email.']],
+      cta: 'Phân quyền › Rà soát quyền định kỳ; dòng lệnh --access-review.',
+    },
+    en: {
+      slug: 'user-access-review', name: 'Periodic access review',
+      title: 'Periodic user access review for shared folders (ISO 27001 A.5.18) with minutes',
+      desc: 'Run quarterly folder access reviews per ISO/IEC 27001: data owners mark KEEP / REVOKE, revocations are backed up, signed minutes are produced – no manual spreadsheets.',
+      lead: 'People change departments, leave, contracts end – their access to old folders stays. Periodic access review is required by ISO/IEC 27001 (A.5.18) and most security frameworks.',
+      s: [
+        ['Who does what', ['IT: collects current access, sends it out, carries out revocations and files the minutes.', 'Data owners (department heads): decide KEEP or REVOKE per person – they know who needs it.', 'Frequency: quarterly for sensitive data, every 6 – 12 months otherwise.']],
+        ['The workflow in tFolderAudit', { ol: ['Permissions › Access review › New review: one list per data group (department) – account, highest right, direct or inherited. Unknown / disabled accounts are pre-marked REVOKE.', 'Send to owners… (Pro): each head receives their department\'s CSV, fills in the Decision column and replies.', 'Import completed files (several at once), or decide inside the app.', 'Revoke REVOKE items… (Pro): backs up permissions first, removes direct grants; inherited grants are flagged for revocation at the parent.', 'Minutes: printable HTML / PDF – per group, decision, decided by, when, result, signature lines.'] }],
+        ['Automate it', 'The review schedule (Pro) creates a new round and mails owners every 3 / 6 / 12 months. When auditors ask for evidence, print the minutes of past rounds.'],
+      ],
+      faq: [['How is this different from exporting the permission matrix?', 'The matrix shows the current state. A review adds the owners\' decisions, backed-up revocations and minutes as compliance evidence.'], ['Do data owners need tFolderAudit?', 'No – they open a CSV in Excel, mark KEEP / REVOKE and email it back.']],
+      cta: 'Permissions › Access review; CLI --access-review.',
+    },
+  },
+  {
+    id: 'usb', topic: 'bao-mat', icon: 'folder', web: false, rel: ['canary', 'big-folders', 'dups'],
+    vi: {
+      slug: 'usb-bi-an-file-chi-con-shortcut', name: 'USB bị ẩn file, chỉ còn shortcut',
+      title: 'USB bị virus ẩn hết thư mục, chỉ còn shortcut: cách lấy lại file an toàn',
+      desc: 'Cắm USB chỉ thấy shortcut, thư mục thật biến mất? File vẫn còn – chỉ bị ẩn. Cách hiện lại file, cách ly shortcut độc hại, không mất dữ liệu.',
+      lead: 'Cắm USB vào thấy các thư mục biến thành shortcut, bấm vào thì không mở ra gì (mà đang chạy virus). Tin tốt: dữ liệu gần như luôn còn nguyên, chỉ bị đặt thuộc tính Ẩn + Hệ thống.',
+      s: [
+        ['Chuyện gì đã xảy ra', '"Virus shortcut" bật thuộc tính Ẩn + Hệ thống cho thư mục thật, rồi tạo shortcut cùng tên chạy script độc (cmd, wscript, .vbs, .js…). Bấm shortcut = chạy virus và lây sang máy đang dùng. Đừng bấm vào shortcut.'],
+        ['Cách tay bằng lệnh Windows', [{ code: 'attrib -h -s -r /s /d E:\\*.*' }, 'Thay E: bằng ký tự ổ USB. Lệnh hiện lại file nhưng không xoá shortcut và script độc – bạn phải tự tìm và xoá đúng file.']],
+        ['Bằng tFolderAudit (miễn phí)', { ol: ['Công cụ › Khôi phục file ẩn (USB): chọn ổ USB (app tự liệt kê ổ rời) › Kiểm tra – chỉ đọc.', 'Danh sách: thư mục / file bị ẩn, shortcut giả, autorun.inf, script ở gốc ổ – mục nên cách ly được tích sẵn.', 'Khôi phục file bị ẩn: bỏ thuộc tính Ẩn / Hệ thống / Chỉ đọc.', 'Cách ly mục đã chọn: chuyển shortcut giả, script vào thư mục cách ly và đổi đuôi .quarantine – không xoá thẳng, có Hoàn tác.'] }],
+        ['Sau khi lấy lại file', ['Quét USB và máy tính bằng Windows Security (nút Mở Windows Security trong app).', 'Chép dữ liệu quan trọng ra chỗ khác, cân nhắc định dạng lại USB.', 'Tắt AutoPlay cho ổ rời trên máy dùng chung.']],
+      ],
+      faq: [['Dữ liệu có bị mất không?', 'Hầu hết trường hợp không – file chỉ bị ẩn. Nếu sau khi hiện lại vẫn không thấy, có thể là loại mã độc khác (mã hoá / xoá) – ngừng ghi thêm vào USB và dùng phần mềm khôi phục dữ liệu.'], ['tFolderAudit có diệt virus không?', 'Không – tFolderAudit hiện lại file và cách ly shortcut / script đáng ngờ. Vẫn cần quét bằng phần mềm diệt virus sau đó.']],
+      cta: 'Công cụ › Khôi phục file ẩn (USB) – miễn phí, có Hoàn tác.',
+    },
+    en: {
+      slug: 'usb-shortcut-virus-recover-hidden-files', name: 'USB shows only shortcuts',
+      title: 'USB shortcut virus hid all folders: how to recover your files safely',
+      desc: 'USB drive shows only shortcuts and your folders are gone? The files are still there – just hidden. Unhide them, quarantine the malicious shortcuts and lose nothing.',
+      lead: 'You plug in a USB drive and every folder has become a shortcut that opens nothing (while running malware). Good news: the data is almost always intact, just marked Hidden + System.',
+      s: [
+        ['What happened', 'A "shortcut virus" sets the Hidden + System attributes on the real folders and creates same-named shortcuts that run a script (cmd, wscript, .vbs, .js…). Clicking one runs the malware and infects the PC. Do not click the shortcuts.'],
+        ['The manual Windows way', [{ code: 'attrib -h -s -r /s /d E:\\*.*' }, 'Replace E: with the USB drive letter. This unhides files but leaves the shortcuts and scripts – you must find and delete the right ones yourself.']],
+        ['With tFolderAudit (free)', { ol: ['Tools › Recover hidden files (USB): pick the USB drive (removable drives are listed) › Check – read-only.', 'The list shows hidden folders / files, fake shortcuts, autorun.inf and scripts in the drive root – items to quarantine are pre-ticked.', 'Recover hidden files: clears Hidden / System / Read-only.', 'Quarantine selected: moves fake shortcuts and scripts to a quarantine folder renamed .quarantine – never deleted outright, with Undo.'] }],
+        ['Afterwards', ['Scan the USB drive and PC with Windows Security (Open Windows Security button in the app).', 'Copy important data elsewhere and consider reformatting the drive.', 'Turn off AutoPlay for removable drives on shared PCs.']],
+      ],
+      faq: [['Is my data lost?', 'Usually not – it is only hidden. If nothing appears after unhiding, it may be different malware (encrypting / deleting) – stop writing to the drive and use data recovery software.'], ['Is tFolderAudit an antivirus?', 'No – it unhides files and quarantines suspicious shortcuts / scripts. Scan with an antivirus afterwards.']],
+      cta: 'Tools › Recover hidden files (USB) – free, with Undo.',
+    },
+  },
+
+  /* ───── Quản trị máy chủ file ───── */
+  {
+    id: 'dept-report', topic: 'may-chu-file', icon: 'printer', web: false, rel: ['growth', 'big-folders', 'review'],
+    vi: {
+      slug: 'bao-cao-dung-luong-theo-phong-ban', name: 'Báo cáo dung lượng theo phòng ban',
+      title: 'Báo cáo dung lượng máy chủ file theo phòng ban, gửi email tự động hằng tháng',
+      desc: 'Lập báo cáo dung lượng theo phòng ban / dự án từ máy chủ file: xu hướng tăng, dự báo ngày đầy, chi phí lưu trữ, gửi riêng từng trưởng phòng theo lịch.',
+      lead: '"Phòng nào dùng nhiều nhất, tăng bao nhiêu mỗi tháng, bao giờ phải mua ổ mới?" – câu hỏi IT nào cũng gặp khi xin ngân sách. Báo cáo theo phòng ban trả lời bằng số liệu thay vì cảm giác.',
+      s: [
+        ['Khai báo phòng ban một lần', { ol: ['Quét thư mục dữ liệu chung (VD \\\\fs01\\Data).', 'Chuột phải thư mục › Đặt các thư mục con làm nhóm dữ liệu – hoặc Sửa nhóm dữ liệu… để đặt tên hiển thị (Ke toan → Phòng Kế toán) và gom thành khối.', 'Thư mục con của một nhóm cũng là nhóm (Ke toan\\Hoa don)? Bật Trừ nhóm con khỏi nhóm cha để mỗi byte chỉ tính một lần, tổng = 100%.'] }],
+        ['Báo cáo có gì', ['Dung lượng, số file, % từng phòng ban, cột So với lần trước.', 'Xu hướng dung lượng tối đa 180 ngày, tốc độ tăng / tháng, ngày ổ dự kiến đầy.', 'Chi phí lưu trữ ước tính mỗi năm (nhập đơn giá mỗi TB / tháng và số bản sao lưu).', 'Tuỳ chọn kèm phân quyền, dung lượng theo chủ sở hữu, file lớn, file cũ – theo hồ sơ báo cáo (Chi tiết cho IT, Tóm tắt cho lãnh đạo…).']],
+        ['Gửi tự động', 'Cài đặt › Lịch & tác vụ › Lịch mới › Quét dung lượng (Pro): hằng tuần / ngày cuối tháng, email bản tổng hợp cho IT và Gửi riêng báo cáo từng nhóm dữ liệu cho trưởng phòng (người nhận theo nhóm dữ liệu). Windows chạy bằng Task Scheduler, máy tắt đúng giờ thì chạy bù khi bật lại.'],
+        ['Xuất định dạng nào', 'HTML (mở trên trình duyệt), PDF nhúng phông tiếng Việt, CSV cho Excel. Điền tiêu đề, kỳ báo cáo, số hiệu, kính gửi, logo đơn vị – báo cáo dùng được như văn bản nội bộ.'],
+      ],
+      faq: [['Có cần cài trên máy chủ không?', 'Không bắt buộc: chạy trên máy IT và quét \\\\máy chủ\\chia sẻ. Cài (portable) trên máy chủ thì quét nhanh hơn và đọc được thêm thông tin ổ (BitLocker, Shadow Copy, hạn mức).'], ['NAS Synology / QNAP thì sao?', 'Quét qua chia sẻ SMB từ máy Windows, hoặc chạy bản dòng lệnh / Docker / gói SPK trên NAS theo lịch.']],
+      cta: 'Nhóm dữ liệu, Xu hướng dung lượng, Chi phí lưu trữ, Lịch & tác vụ, Người nhận theo nhóm dữ liệu.',
+    },
+    en: {
+      slug: 'storage-report-by-department', name: 'Storage report by department',
+      title: 'File server storage report by department, emailed automatically every month',
+      desc: 'Build storage reports per department or project from a file server: growth trend, predicted full date, storage cost, separate reports to each head on a schedule.',
+      lead: '"Which department uses the most, how fast is it growing, when do we buy disks?" – every IT team hears this at budget time. A per-department report answers with numbers instead of guesses.',
+      s: [
+        ['Define departments once', { ol: ['Scan the shared data folder (e.g. \\\\fs01\\Data).', 'Right-click › Set subfolders as data groups – or Edit data groups… to set display names (Finance → Finance Department) and roll them into divisions.', 'Groups inside groups (Finance\\Invoices)? Keep Subtract child groups from parent on so each byte counts once and totals 100%.'] }],
+        ['What the report contains', ['Size, file count and % per department, plus Change since last scan.', 'Storage trend up to 180 days, growth per month and the predicted full date.', 'Estimated yearly storage cost (enter price per TB / month and number of copies).', 'Optional permissions, size by owner, largest and oldest files – per report profile (Detailed for IT, Executive summary…).']],
+        ['Send it automatically', 'Settings › Schedules & jobs › New schedule › Storage scan (Pro): weekly / last day of month, the summary to IT and Send a separate report per data group to each department head. Windows uses Task Scheduler and catches up after missed runs.'],
+        ['Formats', 'HTML for the browser, PDF with embedded fonts, CSV for Excel. Add a title, period, reference number, addressee and logo so it works as an internal document.'],
+      ],
+      faq: [['Do I install it on the server?', 'Not required: run it on an IT PC and scan \\\\server\\share. Running it (portable) on the server is faster and adds volume details (BitLocker, Shadow Copies, quotas).'], ['What about Synology / QNAP NAS?', 'Scan over SMB from Windows, or run the command-line / Docker / SPK build on the NAS on a schedule.']],
+      cta: 'Data groups, Storage trend, Storage cost, Schedules & jobs, per-group recipients.',
+    },
+  },
+  {
+    id: 'migrate', topic: 'may-chu-file', icon: 'server', web: false, rel: ['perm-backup', 'dept-report', 'smart'],
+    vi: {
+      slug: 'chuyen-du-lieu-sang-may-chu-file-moi', name: 'Chuyển dữ liệu sang máy chủ file mới',
+      title: 'Chuyển dữ liệu sang máy chủ file / NAS mới giữ nguyên quyền: robocopy, 7 bước',
+      desc: 'Kế hoạch chuyển máy chủ file không mất quyền NTFS: kiểm tra trước, sao lưu quyền, robocopy giữ quyền, chép bù, xác minh, chuyển chia sẻ và biên bản bàn giao.',
+      lead: 'Chuyển máy chủ file hỏng thường không phải vì chép thiếu file, mà vì quyền bị mất, đường dẫn quá dài, chia sẻ quên tạo lại, hay chép xong mới phát hiện thiếu chỗ. Chia việc thành 7 bước để không sót.',
+      s: [
+        ['Lệnh chép giữ quyền', [{ code: 'robocopy \\\\fs01\\Data \\\\fs02\\Data /E /COPY:DATSO /DCOPY:DAT /MT:16 /R:1 /W:1 /LOG:chep.log' }, 'DATSO = dữ liệu, thuộc tính, thời gian, quyền (Security), chủ sở hữu; thêm U (auditing) và /B khi chạy quyền quản trị. Linux / NAS: rsync -aAXH.']],
+        ['7 bước của tFolderAudit › Công cụ › Chuyển máy chủ file', { ol: ['Kiểm tra trước (miễn phí, chỉ đọc): số file, dung lượng, chỗ trống ở đích, đường dẫn > 255 ký tự, tên không hợp lệ, junction, thư mục không đọc được, file đang mở.', 'Sao lưu quyền (.tfaacl) để so sánh / khôi phục ở đích.', 'Chép bằng robocopy (Windows) hoặc rsync – nhật ký riêng.', 'Chép bù ngay trước giờ chuyển (ngoài giờ làm việc) – chỉ phần thay đổi.', 'Xác minh: file thiếu / khác cỡ / thừa ở đích, quyền ở đích so với bản sao lưu.', 'Chuyển chia sẻ: lệnh PowerShell New-SmbShare tạo lại chia sẻ + lưu ý tắt chia sẻ cũ, cập nhật DFS / ánh xạ ổ.', 'Biên bản HTML in được: các bước, kết quả, khác biệt, chỗ ký.'] }, 'Trạng thái từng bước được lưu – làm tiếp hôm sau được. Bước 2 – 7 là Pro.'],
+        ['Mẹo để chuyển êm', ['Dùng DFS Namespace để người dùng giữ đường dẫn cũ khi máy chủ đổi.', 'Thông báo giờ chuyển, đặt chia sẻ cũ chỉ đọc trong lúc chép bù.', 'Dọn trước khi chuyển: file trùng, bản sao lưu cũ, dữ liệu không ai dùng nhiều năm – chép ít hơn, nhanh hơn.', 'Lập Tài liệu bàn giao máy chủ file (ổ đĩa, chia sẻ, quyền, hạn mức, lịch) cho người tiếp nhận.']],
+      ],
+      faq: [['Chép bằng Explorer có giữ quyền không?', 'Chép (copy) sang ổ khác thì file nhận quyền của thư mục đích, không giữ quyền cũ. Muốn giữ quyền phải dùng robocopy /COPY:DATSO (hoặc /SEC), hoặc sao lưu quyền rồi khôi phục.'], ['Đường dẫn quá 255 ký tự có sao không?', 'Nhiều ứng dụng và Explorer cũ không mở được. Bước Kiểm tra trước liệt kê các đường dẫn này để rút gọn tên thư mục trước khi chuyển.']],
+      cta: 'Công cụ › Chuyển máy chủ file (7 bước), Sao lưu & sửa quyền, Tài liệu bàn giao máy chủ file.',
+    },
+    en: {
+      slug: 'migrate-file-server-keep-permissions', name: 'Migrate to a new file server',
+      title: 'Migrate a file server or NAS and keep NTFS permissions: robocopy in 7 steps',
+      desc: 'A file server migration plan that keeps NTFS permissions: pre-checks, ACL backup, robocopy with ACLs, delta copy, verification, recreated shares, handover report.',
+      lead: 'File server migrations rarely fail because files were missed. They fail because permissions were lost, paths were too long, shares were forgotten or the target ran out of space. Split the job into 7 steps.',
+      s: [
+        ['The copy command that keeps permissions', [{ code: 'robocopy \\\\fs01\\Data \\\\fs02\\Data /E /COPY:DATSO /DCOPY:DAT /MT:16 /R:1 /W:1 /LOG:copy.log' }, 'DATSO = data, attributes, timestamps, security (ACLs), owner; add U (auditing) and /B when elevated. Linux / NAS: rsync -aAXH.']],
+        ['The 7 steps in tFolderAudit › Tools › File server migration', { ol: ['Pre-check (free, read-only): file count, size, free space at the target, paths > 255 characters, invalid names, junctions, unreadable folders, open files.', 'Back up permissions (.tfaacl) to compare / restore at the target.', 'Copy with robocopy (Windows) or rsync – separate log.', 'Delta copy right before cut-over (out of hours) – changes only.', 'Verify: missing / different-size / extra files at the target, target permissions vs. the backup.', 'Move shares: PowerShell New-SmbShare commands recreate the shares, plus notes on disabling old shares and updating DFS / mapped drives.', 'Printable HTML report: steps, results, differences, signature lines.'] }, 'Each step\'s status is saved – continue the next day. Steps 2 – 7 are Pro.'],
+        ['Tips for a smooth cut-over', ['Use a DFS Namespace so users keep the same paths when the server changes.', 'Announce the cut-over time and make old shares read-only during the delta copy.', 'Clean up first: duplicates, old backups, data untouched for years – less to copy, faster.', 'Produce the File server handover document (volumes, shares, permissions, quotas, schedules) for whoever takes over.']],
+      ],
+      faq: [['Does copying in Explorer keep permissions?', 'Copying to another volume gives files the target folder\'s permissions. To keep them use robocopy /COPY:DATSO (or /SEC), or back up permissions and restore them.'], ['Do paths over 255 characters matter?', 'Many apps and older Explorer versions cannot open them. The pre-check lists them so you can shorten folder names before migrating.']],
+      cta: 'Tools › File server migration (7 steps), Back up & repair permissions, File server handover document.',
+    },
+  },
+];
+
+const BY_ID = new Map(ARTICLES.map((a) => [a.id, a]));
+export const articleById = (id) => BY_ID.get(id) || null;
+export const articleBySlug = (lang, slug) => ARTICLES.find((a) => a[lang === 'en' ? 'en' : 'vi'].slug === slug) || null;
+/** đường dẫn trang bài viết / trang Bài viết theo ngôn ngữ */
+export const artPath = (lang, a) => (lang === 'en' ? '/en/guides' : '/bai-viet') + (a ? '/' + a[lang === 'en' ? 'en' : 'vi'].slug : '');
+
+const escH = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/** khối "Bài viết hướng dẫn" ở trang chính: mỗi chủ đề một cột, liệt kê tên bài */
+export function homeGuidesHtml(lang) {
+  const L = lang === 'en' ? 'en' : 'vi', u = ART_UI[L];
+  const col = (tp) => `<div class="gtopic"><h3>${ic(tp.icon)}<a href="${artPath(L)}#${tp.id}">${escH(tp[L][0])}</a></h3><ul>${ARTICLES.filter((a) => a.topic === tp.id)
+    .map((a) => `<li><a href="${artPath(L, a)}">${escH(a[L].name)}</a></li>`).join('')}</ul></div>`;
+  return `<section class="guides" id="bai-viet"><h2>${ic('book-open')}${escH(u.homeH)}</h2><div class="gcols">${TOPICS.map(col).join('')}</div>
+<p><a class="btn sm" href="${artPath(L)}">${ic('arrow-right')}<span>${escH(u.homeAll)}</span></a></p></section>`;
+}

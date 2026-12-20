@@ -1,6 +1,7 @@
 // tFolderAudit web – trang chính (vi: "/", en: "/en"). Dựng sẵn trên Worker; phần quét chạy trên trình duyệt (/app.js + /dirscan.js).
 // Chữ giao diện trong T – chữ của app.js nằm ở T[lang].app, truyền qua <script type="application/json" id="cfg">.
 import { ic } from './icons.js';
+import { ARTICLES, ART_UI, artPath, homeGuidesHtml } from './articles.js';
 
 export const INTRO_URL = 'https://tinsoftware.net/app/tfolderaudit';
 export const INTRO_URL_EN = 'https://tinsoftware.net/en/app/tfolderaudit';
@@ -18,7 +19,7 @@ export const T = {
     h1: 'Phân tích dung lượng thư mục',
     lead: 'Chọn một thư mục trên máy (hoặc ổ mạng đã gắn ký tự ổ) – xem ngay thư mục nào chiếm chỗ, file nào lớn, file nào trùng. Mọi thứ xử lý trên máy bạn.',
     langBtn: 'English',
-    theme: 'Sáng / tối',
+    theme: 'Sáng / tối', guides: 'Bài viết',
     about: 'Giới thiệu tFolderAudit',
     deskH: 'Cần nhiều hơn? Dùng bản máy tính',
     desk: [
@@ -94,7 +95,7 @@ export const T = {
     h1: 'Folder size analyzer',
     lead: 'Pick a folder on your computer (or a mapped network drive) – see at once which folders take up space, which files are large and which are duplicates. Everything runs on your device.',
     langBtn: 'Tiếng Việt',
-    theme: 'Light / dark',
+    theme: 'Light / dark', guides: 'Guides',
     about: 'About tFolderAudit',
     deskH: 'Need more? Use the desktop app',
     desk: [
@@ -164,7 +165,7 @@ export const T = {
   },
 };
 
-const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** Host https:// xuất hiện trong mã chèn (src/href) – mở CSP đúng các host này (giống src/basic.js bên tinsoftware.net) */
 export function codeHosts(code) {
@@ -206,43 +207,57 @@ function ldJson(t, lang, canon, img) {
 }
 
 /**
+ * Khung trang dùng chung (trang chính, trang Bài viết, từng bài): head (SEO, og, hreflang, JSON-LD, mã chèn quản trị), thanh đầu, chân trang.
+ * o: { t, title, desc, kw, canon, alt: { vi, en }, img, ogType, ld (chuỗi JSON-LD), other (đường dẫn trang ngôn ngữ kia), main, tail, basic, zones }
+ */
+export function shell(o) {
+  const { t, basic = {}, zones = null } = o, vi = t.lang === 'vi';
+  const intro = vi ? INTRO_URL : INTRO_URL_EN;
+  return `<!doctype html>
+<html lang="${t.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}">${o.kw ? `<meta name="keywords" content="${esc(o.kw)}">` : ''}
+<meta name="robots" content="${basic.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}">
+<link rel="canonical" href="${o.canon}"><link rel="alternate" hreflang="vi" href="${o.alt.vi}"><link rel="alternate" hreflang="en" href="${o.alt.en}"><link rel="alternate" hreflang="x-default" href="${o.alt.vi}">
+<meta property="og:type" content="${o.ogType || 'website'}"><meta property="og:site_name" content="tFolderAudit"><meta property="og:locale" content="${vi ? 'vi_VN' : 'en_US'}">
+<meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:url" content="${o.canon}">
+<meta property="og:image" content="${esc(o.img)}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2563eb">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="preload" href="/fonts/exo2-lat.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/exo2-vi.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/eco.css"><link rel="stylesheet" href="/app.css">
+<script type="application/ld+json">${o.ld}</script>
+<script src="/theme.js"></script>${zones && zones.css ? `<style>${zones.css}</style>` : ''}${basic.headCode || ''}</head><body>${basic.bodyCode || ''}
+<header><a class="brand" href="${vi ? '/' : '/en'}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>FolderAudit</i><small>${esc(t.sub)}</small></span></a>
+<nav class="eco-ics"><a class="eco-ic" href="${o.other}" hreflang="${vi ? 'en' : 'vi'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><a class="eco-ic" href="${vi ? '/bai-viet' : '/en/guides'}" title="${esc(t.guides)}" aria-label="${esc(t.guides)}">${ic('book-open')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
+<main${o.mainCls ? ` class="${o.mainCls}"` : ''}>${o.main}</main>
+${zoneHtml(zones, 'foot')}<footer><a href="https://tinsoftware.net${vi ? '' : '/en/'}">tinsoftware</a> · <a href="${intro}">tFolderAudit</a> · <a href="${vi ? '/bai-viet' : '/en/guides'}">${esc(t.guides)}</a> · <a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
+${o.tail || ''}${zones && zones.js ? `<script>${zones.js}</script>` : ''}${basic.footCode || ''}
+</body></html>`;
+}
+export const zoneHtml = (zones, k) => (zones && zones[k] ? `<div class="zone zone-${k}">${zones[k]}</div>` : '');
+/** ảnh chia sẻ: quản trị đặt (ogImage) hoặc og-<lang>.jpg */
+export const ogImg = (basic, lang) => (basic.ogImage ? (basic.ogImage.startsWith('/') ? 'https://tvietcalendar.tinsoftware.net' + basic.ogImage : basic.ogImage) : SITE + '/og-' + (lang === 'en' ? 'en' : 'vi') + '.jpg');
+
+/**
  * Trang chính. `basic` = Quản trị › tFolderAudit › Thiết lập (cfg.sites.tfa – GET /api/site?id=tfa bên tVietCalendar):
  * seoTitle / seoDesc (chỉ trang tiếng Việt), keywords, ogImage, noindex, headCode / bodyCode / footCode.
  * `zones` = khu vực chèn đã dựng { top, mid, foot, css, js } – top: dưới phần giới thiệu · mid: giữa ô quét và khối bản máy tính · foot: trước chân trang.
  */
 export function renderPage(lang, basic = {}, zones = null) {
   const t = T[lang] || T.vi, vi = t.lang === 'vi';
-  const other = lang === 'en' ? '/' : '/en';
   const intro = lang === 'en' ? INTRO_URL_EN : INTRO_URL;
   const canon = SITE + (lang === 'en' ? '/en' : '/');
   const title = (vi && basic.seoTitle) || t.title, desc = (vi && basic.seoDesc) || t.desc, kw = (vi && basic.keywords) || t.keywords;
-  const img = basic.ogImage ? (basic.ogImage.startsWith('/') ? 'https://tvietcalendar.tinsoftware.net' + basic.ogImage : basic.ogImage) : SITE + '/og-' + t.lang + '.jpg';
+  const img = ogImg(basic, t.lang);
   const cfg = JSON.stringify({ lang: t.lang, ...t.app, intro }).replace(/</g, '\\u003c');
-  const z = (k) => (zones && zones[k] ? `<div class="zone zone-${k}">${zones[k]}</div>` : '');
-  return `<!doctype html>
-<html lang="${t.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="keywords" content="${esc(kw)}">
-<meta name="robots" content="${basic.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}">
-<link rel="canonical" href="${canon}"><link rel="alternate" hreflang="vi" href="${SITE}/"><link rel="alternate" hreflang="en" href="${SITE}/en"><link rel="alternate" hreflang="x-default" href="${SITE}/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="tFolderAudit"><meta property="og:locale" content="${vi ? 'vi_VN' : 'en_US'}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${canon}">
-<meta property="og:image" content="${esc(img)}"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#2563eb">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png"><link rel="preload" href="/fonts/exo2-lat.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/exo2-vi.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/fonts/eco.css"><link rel="stylesheet" href="/app.css">
-<script type="application/ld+json">${ldJson(t, lang, canon, img)}</script>
-<script src="/theme.js"></script>${zones && zones.css ? `<style>${zones.css}</style>` : ''}${basic.headCode || ''}</head><body>${basic.bodyCode || ''}
-<header><a class="brand" href="${lang === 'en' ? '/en' : '/'}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>FolderAudit</i><small>${esc(t.sub)}</small></span></a>
-<nav class="eco-ics"><a class="eco-ic" href="${other}" hreflang="${vi ? 'en' : 'vi'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
-<main><h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p>${z('top')}
+  const z = (k) => zoneHtml(zones, k);
+  const main = `<h1>${esc(t.h1)}</h1><p class="lead">${esc(t.lead)}</p>${z('top')}
 <section class="box" id="app"><noscript>JavaScript</noscript></section>
 <p class="rights">${ic('shield-check')}<span>${esc(t.noStore)}</span></p>${z('mid')}
 <section class="box desk"><h2>${ic('laptop')}${esc(t.deskH)}</h2><ul>${t.desk.map((x) => '<li>' + esc(x) + '</li>').join('')}</ul>
 <div class="row"><a class="btn pri" href="${intro}">${ic('download')}<span>${esc(t.deskBtn)}</span></a><span class="note">${esc(t.deskNote)}</span></div>
 <p class="note plat">${esc(t.plat)}: <a href="${intro}#plat">Windows</a> · <a href="${intro}#plat">macOS</a> · <a href="${intro}#plat">Linux</a> · <a href="${canon}">Web</a></p></section>
-<section class="faq" id="hoi-dap"><h2>${esc(t.faqH)}</h2>${t.faq.map(([q, a]) => `<details class="box"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section></main>
-${z('foot')}<footer><a href="https://tinsoftware.net${vi ? '' : '/en/'}">tinsoftware</a> · <a href="${intro}">tFolderAudit</a> · <a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
-<script type="application/json" id="cfg">${cfg}</script>
-<script type="module" src="/app.js"></script>${zones && zones.js ? `<script>${zones.js}</script>` : ''}${basic.footCode || ''}
-</body></html>`;
+${homeGuidesHtml(t.lang)}
+<section class="faq" id="hoi-dap"><h2>${esc(t.faqH)}</h2>${t.faq.map(([q, a]) => `<details class="box"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>`;
+  return shell({ t, title, desc, kw, canon, alt: { vi: SITE + '/', en: SITE + '/en' }, img, ld: ldJson(t, lang, canon, img), other: lang === 'en' ? '/' : '/en', main, basic, zones,
+    tail: `<script type="application/json" id="cfg">${cfg}</script>\n<script type="module" src="/app.js"></script>` });
 }
 
 /** robots.txt / sitemap.xml / llms.txt theo cấu hình quản trị */
@@ -254,12 +269,19 @@ export function robotsTxt(basic = {}) {
 export function sitemapXml(basic = {}) {
   if (basic.noindex) return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n';
   const off = basic.smOff || [], drop = (p) => off.some((o) => p === o || (o.endsWith('*') && p.startsWith(o.slice(0, -1))));
-  const alt = `<xhtml:link rel="alternate" hreflang="vi" href="${SITE}/"/><xhtml:link rel="alternate" hreflang="en" href="${SITE}/en"/>`;
-  const urls = ['/', '/en'].filter((p) => !drop(p)).map((p) => `<url><loc>${SITE}${p}</loc>${alt}<changefreq>weekly</changefreq><priority>${p === '/' ? '1.0' : '0.8'}</priority></url>`);
+  // mỗi trang có bản vi + en: cặp đường dẫn, hreflang ghi ở cả hai
+  const pairs = [['/', '/en', '', 'weekly', ''], [artPath('vi'), artPath('en'), '0.8', 'weekly', ''],
+    ...ARTICLES.map((a) => [artPath('vi', a), artPath('en', a), '0.7', 'monthly', a.upd || a.date || ''])];
+  const urls = [];
+  for (const [v, e, pr, cf, lm] of pairs) {
+    const alt = `<xhtml:link rel="alternate" hreflang="vi" href="${SITE}${v}"/><xhtml:link rel="alternate" hreflang="en" href="${SITE}${e}"/>`;
+    for (const p of [v, e]) if (!drop(p)) urls.push(`<url><loc>${SITE}${p}</loc>${alt}${lm ? `<lastmod>${lm}</lastmod>` : ''}<changefreq>${cf}</changefreq><priority>${p === '/' ? '1.0' : p === '/en' ? '0.8' : pr}</priority></url>`);
+  }
   for (const p of basic.smAdd || []) urls.push(`<url><loc>${esc(SITE + p)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }
 export function llmsTxt() {
   const t = T.vi;
-  return `# tFolderAudit – bản web\n\n> ${t.desc}\n\n- Trang (tiếng Việt): ${SITE}/\n- Page (English): ${SITE}/en\n- Trang giới thiệu & tải bản máy tính: ${INTRO_URL}\n\n## Hỏi đáp\n\n${t.faq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n`;
+  const arts = ARTICLES.map((a) => `- ${a.vi.name} (${SITE}${artPath('vi', a)}) – ${a.vi.desc}\n  EN: ${a.en.name} (${SITE}${artPath('en', a)})`).join('\n');
+  return `# tFolderAudit – bản web\n\n> ${t.desc}\n\n- Trang (tiếng Việt): ${SITE}/\n- Page (English): ${SITE}/en\n- Trang giới thiệu & tải bản máy tính: ${INTRO_URL}\n- ${ART_UI.vi.hub} / ${ART_UI.en.hub}: ${SITE}${artPath('vi')} · ${SITE}${artPath('en')}\n\n## ${ART_UI.vi.hub}\n\n${arts}\n\n## Hỏi đáp\n\n${t.faq.map(([q, a]) => `### ${q}\n${a}`).join('\n\n')}\n`;
 }

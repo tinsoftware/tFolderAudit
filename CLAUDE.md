@@ -298,6 +298,13 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
 - Triển khai: Cloudflare Workers Builds nối repo (đã nối), thư mục gốc `web/`, `npx wrangler deploy` – đẩy lên main là tự lên. Chạy thử:
   `cd web && npx wrangler dev`. Kiểm thử: `cd web && node --test test/*.test.js` (cấu hình quản trị giả qua `env.TFA_BASIC`); CI chạy ở job Linux.
 - Link ngắn `f.` → bản web (đã chuyển 12/12/2026).
+- **Bài viết (SEO)**: `/bai-viet` (trang chủ đề) · `/bai-viet/<slug>` – EN `/en/guides` · `/en/guides/<slug>` (slug riêng từng ngôn ngữ, slug ngôn ngữ kia → 301).
+  Nội dung `web/src/articles.js` (`TOPICS` 5 chủ đề, `ARTICLES` – mỗi bài: `id` cố định, `topic`, `web` = làm được ở bản web, `rel`, vi / en:
+  slug, name, title, desc ≤ 170, lead, `s` các phần, `faq`, `cta`), trang dựng ở `web/src/artpage.js` (khung chung `shell()` của `page.js`; JSON-LD
+  TechArticle + FAQPage + BreadcrumbList, trang chủ đề CollectionPage + ItemList), `public/nav.js` (nút sáng / tối khi không nạp app.js). Trang chính có
+  khối *Bài viết hướng dẫn*; sơ đồ trang + `/llms.txt` tự liệt kê bài. **Chỉ viết tính năng có thật** (đối chiếu `docs/huong-dan-su-dung.md`, tên thẻ bản
+  web theo `T[lang].app.tabs`), ghi rõ bản web hay bản máy tính / Pro; ví dụ dùng dữ liệu giả (`\\fs01\Data`, `CONGTY\lan.nguyen`). Đổi tính năng / tên
+  thẻ → sửa bài liên quan. Thêm bài: một mục `ARTICLES` (kiểm thử kiểm tra trường, slug, rel, độ dài).
 
 - **Ô chọn tài khoản / nhóm** – `tfa_accountpick` (`MakeAccountCombo` + `TAccountPicker`: gõ hoặc ▾; vừa dùng `acct.recent`, ACL của thư
   mục, nhóm có sẵn, `LocalAccountList` (NetUserEnum / NetLocalGroupEnum; Linux /etc/passwd, /etc/group), AD `LdapSearchAccounts` (anr=,

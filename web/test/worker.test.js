@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.js';
 import { T, CSP } from '../src/page.js';
+import { ARTICLES, TOPICS, artPath, articleById } from '../src/articles.js';
 import {
   buildTree, findNode, dirSizes, fmtSize, fmtNum, catOf, byCat, byAge, topFiles, findFiles, sameSize, dupGroups, compareSnaps, treemap, toCsv,
   nameGroups, sortGroups, normName, stripCopyMarks, splitStamp, splitNameExt, nameSimilarity,
@@ -56,7 +57,7 @@ test('cấu hình quản trị: SEO, noindex, mã chèn, khu vực chèn, ads.tx
   const rb = await (await get('/robots.txt')).text();
   assert.match(rb, /Allow: \//); assert.match(rb, /Sitemap: https:\/\/tfolderaudit\.tinsoftware\.net\/sitemap\.xml/);
   const sm = await (await get('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, 2); assert.match(sm, /hreflang="en"/);
+  assert.equal((sm.match(/<url>/g) || []).length, (ARTICLES.length + 2) * 2); assert.match(sm, /hreflang="en"/);
   assert.match(await (await get('/llms.txt')).text(), /# tFolderAudit/);
 });
 
@@ -150,4 +151,67 @@ test('tìm trùng theo tên: trùng tên · tên gần giống · chuỗi sao l�
   assert.equal(two.length, 2);
   assert.equal(nameGroups([...files, { p: 'bk2/ketoan_2026-11-01.bak', s: 5, m: 1 }], 'series', { now, across: true }).length, 1);
   assert.deepEqual(sortGroups([{ key: 'b', waste: 1, size: 9, files: [{ m: 1 }] }, { key: 'a', waste: 5, size: 1, files: [{ m: 2 }, { m: 3 }] }], 'name').map((g) => g.key), ['a', 'b']);
+});
+
+test('bài viết: đủ trường, slug không trùng, rel hợp lệ, độ dài tiêu đề / mô tả', () => {
+  const ids = new Set(), slugs = { vi: new Set(), en: new Set() };
+  for (const a of ARTICLES) {
+    assert.ok(!ids.has(a.id), a.id); ids.add(a.id);
+    assert.ok(TOPICS.some((t) => t.id === a.topic), a.id + ' topic');
+    for (const r of a.rel || []) assert.ok(articleById(r) && r !== a.id, a.id + ' rel ' + r);
+    for (const L of ['vi', 'en']) {
+      const c = a[L];
+      for (const k of ['slug', 'name', 'title', 'desc', 'lead', 'cta']) assert.ok(c[k], `${a.id}.${L}.${k}`);
+      assert.match(c.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, c.slug);
+      assert.ok(!slugs[L].has(c.slug), c.slug); slugs[L].add(c.slug);
+      assert.ok(c.desc.length <= 170, `${a.id}.${L}.desc ${c.desc.length}`);
+      assert.ok(c.title.length <= 95, `${a.id}.${L}.title ${c.title.length}`);
+      assert.ok(c.s.length >= 3 && c.faq.length >= 2, a.id + ' nội dung');
+    }
+    assert.equal(a.vi.s.length, a.en.s.length, a.id + ' số phần vi / en');
+  }
+  for (const t of TOPICS) assert.ok(ARTICLES.some((a) => a.topic === t.id), t.id);
+});
+
+test('trang Bài viết & từng bài: canonical, hreflang cặp, JSON-LD, 404, 301 slug ngôn ngữ kia, CSP', async () => {
+  for (const L of ['vi', 'en']) {
+    const r = await get(artPath(L));
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('content-security-policy'), CSP);
+    const h = await r.text();
+    assert.match(h, new RegExp(`<html lang="${L}"`));
+    assert.ok(h.includes(`<link rel="canonical" href="https://tfolderaudit.tinsoftware.net${artPath(L)}">`));
+    for (const a of ARTICLES) assert.ok(h.includes(`href="${artPath(L, a)}"`), a.id);
+    const ld = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.deepEqual(ld['@graph'].map((x) => x['@type']), ['Organization', 'CollectionPage', 'BreadcrumbList']);
+    assert.doesNotMatch(h, /app\.js/);
+    assert.match(h, /src="\/nav\.js"/);
+  }
+  for (const a of ARTICLES) {
+    for (const L of ['vi', 'en']) {
+      const r = await get(artPath(L, a));
+      assert.equal(r.status, 200, artPath(L, a));
+      const h = await r.text();
+      assert.ok(h.includes(`hreflang="vi" href="https://tfolderaudit.tinsoftware.net${artPath('vi', a)}"`));
+      assert.ok(h.includes(`hreflang="en" href="https://tfolderaudit.tinsoftware.net${artPath('en', a)}"`));
+      assert.ok(h.includes('<meta property="og:type" content="article">'));
+      const ld = JSON.parse(h.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+      assert.deepEqual(ld['@graph'].map((x) => x['@type']), ['Organization', 'TechArticle', 'FAQPage', 'BreadcrumbList']);
+      assert.equal(ld['@graph'][2].mainEntity.length, a[L].faq.length);
+      assert.equal((h.match(/<section class="asec"/g) || []).length, a[L].s.length);
+      assert.ok(h.includes(a.web ? 'href="' + (L === 'en' ? '/en' : '/') + '"' : 'tinsoftware.net'), a.id);
+    }
+  }
+  const a = ARTICLES[0];
+  const x = await get('/bai-viet/' + a.en.slug);
+  assert.equal(x.status, 301); assert.equal(x.headers.get('location'), 'https://tfolderaudit.tinsoftware.net' + artPath('vi', a));
+  assert.equal((await get('/bai-viet/khong-co-bai-nay')).status, 404);
+  assert.equal((await get('/en/guides/nope')).status, 404);
+  assert.equal((await get('/bai-viet', { method: 'POST' })).status, 405);
+  const home = await (await get('/')).text();
+  for (const a2 of ARTICLES) assert.ok(home.includes(`href="${artPath('vi', a2)}"`), 'trang chính liên kết ' + a2.id);
+  const llms = await (await get('/llms.txt')).text();
+  assert.ok(llms.includes(artPath('vi', a)) && llms.includes(artPath('en', a)));
+  const noi = await get(artPath('vi', a), undefined, { TFA_BASIC: { basic: { noindex: true }, zones: null } });
+  assert.equal(noi.headers.get('x-robots-tag'), 'noindex, nofollow');
 });
