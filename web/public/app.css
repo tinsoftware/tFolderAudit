@@ -69,3 +69,4 @@ details.dg{border:1px solid var(--line);border-radius:10px;padding:8px 12px;marg
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .acard{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--ink)}.acard:hover{border-color:var(--c)}
 .acard h3{display:flex;gap:8px;align-items:flex-start;font-size:16px;margin:0 0 6px}.acard h3 .ic{margin-top:2px}.acard p{margin:0;color:var(--muted);font-size:14px}
+.tchips a[aria-current]{border-color:var(--c);color:var(--c);font-weight:700}

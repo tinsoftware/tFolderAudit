@@ -9,7 +9,7 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/en", "/en/*", "/api/*", "/privacy", "/terms", "/robots.txt", "/sitemap.xml", "/ads.txt", "/llms.txt", "/bai-viet", "/bai-viet/*"]
+    "run_worker_first": ["/", "/en", "/en/*", "/api/*", "/privacy", "/terms", "/robots.txt", "/sitemap.xml", "/ads.txt", "/llms.txt", "/blog", "/blog/*", "/bai-viet", "/bai-viet/*"]
   },
   "observability": { "enabled": true }
 }

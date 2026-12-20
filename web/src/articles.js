@@ -1,4 +1,6 @@
-// tFolderAudit web – bài viết theo chủ đề (SEO): /bai-viet · /bai-viet/<slug> (vi) · /en/guides · /en/guides/<slug> (en).
+// tFolderAudit web – blog theo chuyên mục (SEO), cùng kiểu đường dẫn blog tinsoftware.net:
+// /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> (vi) · /en/blog · /en/blog/<slug> · /en/blog/category/<topic> (en).
+// Đường dẫn cũ /bai-viet[/…], /en/guides[/…] → 301 (worker.js).
 // NỘI DUNG CÔNG KHAI: chỉ mô tả tính năng thật của tFolderAudit (đối chiếu docs/huong-dan-su-dung.md), không ghi thông tin nội bộ,
 // không dùng dữ liệu thật của khách (tên máy chủ, tài khoản – dùng ví dụ giả: \\fs01\Data, CONGTY\lan.nguyen).
 // Mỗi bài: id cố định (khoá nội bộ, liên kết `rel`), topic, icon, date (đăng) / upd (sửa), web = làm được ngay ở bản web,
@@ -11,30 +13,30 @@ import { ic } from './icons.js';
 
 export const ART_DATE = '2026-12-20';
 
-/** chủ đề – thứ tự hiện ở trang Bài viết và trang chủ */
+/** chủ đề (chuyên mục) – thứ tự hiện ở trang Blog và trang chính; id = khoá nội bộ (bài trỏ tới), slug = đường dẫn /blog/chuyen-muc/<vi> · /en/blog/category/<en> */
 export const TOPICS = [
-  { id: 'dung-luong', icon: 'hard-drive', vi: ['Dung lượng & dọn ổ đĩa', 'Biết thư mục nào chiếm chỗ, ai vừa làm đầy ổ, ổ cứng còn khoẻ không.'], en: ['Disk space & cleanup', 'See which folders use the space, who just filled the drive and whether the disk is healthy.'] },
-  { id: 'file-trung', icon: 'files', vi: ['File trùng & bản sao lưu', 'Tìm file trùng nội dung, trùng tên, dọn bản sao lưu cũ đúng chính sách.'], en: ['Duplicates & backups', 'Find duplicate content and names, prune old backup copies by a retention policy.'] },
-  { id: 'phan-quyen', icon: 'shield-check', vi: ['Phân quyền NTFS & chia sẻ', 'Ai có quyền gì, vì sao bị từ chối truy cập, sao lưu và sửa quyền an toàn.'], en: ['NTFS permissions & shares', 'Who has which rights, why access is denied, backing up and repairing permissions safely.'] },
-  { id: 'bao-mat', icon: 'lock-keyhole', vi: ['Bảo mật & tuân thủ', 'Phát hiện mã độc tống tiền sớm, rà soát quyền định kỳ, xử lý USB bị virus.'], en: ['Security & compliance', 'Catch ransomware early, run periodic access reviews, fix USB shortcut viruses.'] },
-  { id: 'may-chu-file', icon: 'server', vi: ['Quản trị máy chủ file', 'Báo cáo dung lượng theo phòng ban, quét theo lịch, chuyển dữ liệu sang máy chủ mới.'], en: ['File server administration', 'Storage reports per department, scheduled scans, migrating to a new file server.'] },
+  { id: 'dung-luong', slug: { vi: 'dung-luong-o-dia', en: 'disk-space' }, icon: 'hard-drive', vi: ['Dung lượng & dọn ổ đĩa', 'Biết thư mục nào chiếm chỗ, ai vừa làm đầy ổ, ổ cứng còn khoẻ không.'], en: ['Disk space & cleanup', 'See which folders use the space, who just filled the drive and whether the disk is healthy.'] },
+  { id: 'file-trung', slug: { vi: 'file-trung-sao-luu', en: 'duplicate-files' }, icon: 'files', vi: ['File trùng & bản sao lưu', 'Tìm file trùng nội dung, trùng tên, dọn bản sao lưu cũ đúng chính sách.'], en: ['Duplicates & backups', 'Find duplicate content and names, prune old backup copies by a retention policy.'] },
+  { id: 'phan-quyen', slug: { vi: 'phan-quyen-ntfs', en: 'ntfs-permissions' }, icon: 'shield-check', vi: ['Phân quyền NTFS & chia sẻ', 'Ai có quyền gì, vì sao bị từ chối truy cập, sao lưu và sửa quyền an toàn.'], en: ['NTFS permissions & shares', 'Who has which rights, why access is denied, backing up and repairing permissions safely.'] },
+  { id: 'bao-mat', slug: { vi: 'bao-mat', en: 'security' }, icon: 'lock-keyhole', vi: ['Bảo mật & tuân thủ', 'Phát hiện mã độc tống tiền sớm, rà soát quyền định kỳ, xử lý USB bị virus.'], en: ['Security & compliance', 'Catch ransomware early, run periodic access reviews, fix USB shortcut viruses.'] },
+  { id: 'may-chu-file', slug: { vi: 'quan-tri-may-chu-file', en: 'file-server' }, icon: 'server', vi: ['Quản trị máy chủ file', 'Báo cáo dung lượng theo phòng ban, quét theo lịch, chuyển dữ liệu sang máy chủ mới.'], en: ['File server administration', 'Storage reports per department, scheduled scans, migrating to a new file server.'] },
 ];
 
 /** chữ giao diện của trang bài viết */
 export const ART_UI = {
   vi: {
-    hub: 'Bài viết', hubPath: '/bai-viet', hubTitle: 'Bài viết & hướng dẫn quản lý thư mục, dung lượng, phân quyền NTFS | tFolderAudit',
+    hub: 'Blog', hubTitle: 'Blog: hướng dẫn quản lý thư mục, dung lượng, phân quyền NTFS | tFolderAudit',
     hubDesc: 'Hướng dẫn thực tế cho IT và người dùng: tìm thư mục nặng, dọn ổ C, tìm file trùng, kiểm tra phân quyền NTFS, chống mã độc tống tiền, chuyển máy chủ file.',
     hubH1: 'Bài viết & hướng dẫn', hubLead: 'Hướng dẫn thực tế về dung lượng, file trùng, phân quyền NTFS, bảo mật và quản trị máy chủ file – kèm cách làm nhanh bằng tFolderAudit.',
-    toc: 'Trong bài', upd: 'Cập nhật', related: 'Bài liên quan', more: 'Bài khác cùng chủ đề', all: 'Tất cả bài viết', faq: 'Hỏi đáp',
+    toc: 'Trong bài', topic: 'Chuyên mục', topicTitle: '{t} – bài viết & hướng dẫn | tFolderAudit', others: 'Chuyên mục khác', upd: 'Cập nhật', related: 'Bài liên quan', more: 'Bài khác cùng chủ đề', all: 'Tất cả bài viết', faq: 'Hỏi đáp',
     doH: 'Làm nhanh với tFolderAudit', tryWeb: 'QUÉT NGAY TRÊN TRÌNH DUYỆT', desk: 'TẢI BẢN MÁY TÍNH', webOk: 'Làm được ngay ở bản web – không cần cài.',
     deskOnly: 'Cần bản máy tính (Windows) – trình duyệt không đọc được phần này.', homeH: 'Bài viết hướng dẫn', homeAll: 'Xem tất cả bài viết',
   },
   en: {
-    hub: 'Guides', hubPath: '/en/guides', hubTitle: 'Guides: folder size, disk cleanup, NTFS permissions, file server management | tFolderAudit',
+    hub: 'Blog', hubTitle: 'Blog: guides on folder size, disk cleanup, NTFS permissions, file servers | tFolderAudit',
     hubDesc: 'Practical guides for IT and users: find large folders, free up drive C, find duplicates, audit NTFS permissions, catch ransomware, migrate a file server.',
-    hubH1: 'Guides', hubLead: 'Practical guides on disk space, duplicate files, NTFS permissions, security and file server administration – with the quick way to do each in tFolderAudit.',
-    toc: 'In this guide', upd: 'Updated', related: 'Related guides', more: 'More in this topic', all: 'All guides', faq: 'FAQ',
+    hubH1: 'Blog & guides', hubLead: 'Practical guides on disk space, duplicate files, NTFS permissions, security and file server administration – with the quick way to do each in tFolderAudit.',
+    toc: 'In this guide', topic: 'Category', topicTitle: '{t} – guides & how-tos | tFolderAudit', others: 'Other categories', upd: 'Updated', related: 'Related guides', more: 'More in this topic', all: 'All guides', faq: 'FAQ',
     doH: 'Do it with tFolderAudit', tryWeb: 'SCAN NOW IN YOUR BROWSER', desk: 'GET THE DESKTOP APP', webOk: 'Works right now in the web version – nothing to install.',
     deskOnly: 'Needs the desktop app (Windows) – browsers cannot read this.', homeH: 'Guides', homeAll: 'See all guides',
   },
@@ -488,15 +490,19 @@ const BY_ID = new Map(ARTICLES.map((a) => [a.id, a]));
 export const articleById = (id) => BY_ID.get(id) || null;
 export const articleBySlug = (lang, slug) => ARTICLES.find((a) => a[lang === 'en' ? 'en' : 'vi'].slug === slug) || null;
 /** đường dẫn trang bài viết / trang Bài viết theo ngôn ngữ */
-export const artPath = (lang, a) => (lang === 'en' ? '/en/guides' : '/bai-viet') + (a ? '/' + a[lang === 'en' ? 'en' : 'vi'].slug : '');
+export const artPath = (lang, a) => (lang === 'en' ? '/en/blog' : '/blog') + (a ? '/' + a[lang === 'en' ? 'en' : 'vi'].slug : '');
+/** trang chuyên mục: /blog/chuyen-muc/<slug vi> · /en/blog/category/<slug en> */
+export const topicPath = (lang, tp) => (lang === 'en' ? '/en/blog/category/' : '/blog/chuyen-muc/') + tp.slug[lang === 'en' ? 'en' : 'vi'];
+export const topicById = (id) => TOPICS.find((x) => x.id === id) || null;
+export const topicBySlug = (lang, slug) => TOPICS.find((x) => x.slug[lang === 'en' ? 'en' : 'vi'] === slug) || null;
 
 const escH = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** khối "Bài viết hướng dẫn" ở trang chính: mỗi chủ đề một cột, liệt kê tên bài */
 export function homeGuidesHtml(lang) {
   const L = lang === 'en' ? 'en' : 'vi', u = ART_UI[L];
-  const col = (tp) => `<div class="gtopic"><h3>${ic(tp.icon)}<a href="${artPath(L)}#${tp.id}">${escH(tp[L][0])}</a></h3><ul>${ARTICLES.filter((a) => a.topic === tp.id)
+  const col = (tp) => `<div class="gtopic"><h3>${ic(tp.icon)}<a href="${topicPath(L, tp)}">${escH(tp[L][0])}</a></h3><ul>${ARTICLES.filter((a) => a.topic === tp.id)
     .map((a) => `<li><a href="${artPath(L, a)}">${escH(a[L].name)}</a></li>`).join('')}</ul></div>`;
-  return `<section class="guides" id="bai-viet"><h2>${ic('book-open')}${escH(u.homeH)}</h2><div class="gcols">${TOPICS.map(col).join('')}</div>
+  return `<section class="guides" id="blog"><h2>${ic('book-open')}${escH(u.homeH)}</h2><div class="gcols">${TOPICS.map(col).join('')}</div>
 <p><a class="btn sm" href="${artPath(L)}">${ic('arrow-right')}<span>${escH(u.homeAll)}</span></a></p></section>`;
 }

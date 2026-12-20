@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.js';
 import { T, CSP } from '../src/page.js';
-import { ARTICLES, TOPICS, artPath, articleById } from '../src/articles.js';
+import { ARTICLES, TOPICS, artPath, topicPath, articleById } from '../src/articles.js';
 import {
   buildTree, findNode, dirSizes, fmtSize, fmtNum, catOf, byCat, byAge, topFiles, findFiles, sameSize, dupGroups, compareSnaps, treemap, toCsv,
   nameGroups, sortGroups, normName, stripCopyMarks, splitStamp, splitNameExt, nameSimilarity,
@@ -57,7 +57,7 @@ test('cấu hình quản trị: SEO, noindex, mã chèn, khu vực chèn, ads.tx
   const rb = await (await get('/robots.txt')).text();
   assert.match(rb, /Allow: \//); assert.match(rb, /Sitemap: https:\/\/tfolderaudit\.tinsoftware\.net\/sitemap\.xml/);
   const sm = await (await get('/sitemap.xml')).text();
-  assert.equal((sm.match(/<url>/g) || []).length, (ARTICLES.length + 2) * 2); assert.match(sm, /hreflang="en"/);
+  assert.equal((sm.match(/<url>/g) || []).length, (ARTICLES.length + TOPICS.length + 2) * 2); assert.match(sm, /hreflang="en"/);
   assert.match(await (await get('/llms.txt')).text(), /# tFolderAudit/);
 });
 
@@ -202,12 +202,30 @@ test('trang Bài viết & từng bài: canonical, hreflang cặp, JSON-LD, 404, 
       assert.ok(h.includes(a.web ? 'href="' + (L === 'en' ? '/en' : '/') + '"' : 'tinsoftware.net'), a.id);
     }
   }
-  const a = ARTICLES[0];
-  const x = await get('/bai-viet/' + a.en.slug);
-  assert.equal(x.status, 301); assert.equal(x.headers.get('location'), 'https://tfolderaudit.tinsoftware.net' + artPath('vi', a));
-  assert.equal((await get('/bai-viet/khong-co-bai-nay')).status, 404);
-  assert.equal((await get('/en/guides/nope')).status, 404);
-  assert.equal((await get('/bai-viet', { method: 'POST' })).status, 405);
+  const a = ARTICLES[0], O = 'https://tfolderaudit.tinsoftware.net';
+  assert.equal(artPath('vi', a), '/blog/' + a.vi.slug); assert.equal(artPath('en', a), '/en/blog/' + a.en.slug);
+  const loc = async (u) => { const r = await get(u); assert.equal(r.status, 301, u); return r.headers.get('location'); };
+  assert.equal(await loc('/blog/' + a.en.slug), O + artPath('vi', a));       // slug tiếng Anh dưới /blog
+  assert.equal(await loc('/en/blog/' + a.vi.slug), O + artPath('en', a));
+  assert.equal(await loc('/bai-viet'), O + '/blog');                          // đường dẫn cũ
+  assert.equal(await loc('/bai-viet/' + a.vi.slug), O + '/blog/' + a.vi.slug);
+  assert.equal(await loc('/en/guides/' + a.en.slug), O + '/en/blog/' + a.en.slug);
+  assert.equal(await loc('/blog/chuyen-muc'), O + '/blog');
+  const tp = TOPICS[2];
+  assert.equal(await loc('/en/blog/category/' + tp.slug.vi), O + topicPath('en', tp));
+  assert.equal(await loc('/blog/chuyen-muc/' + tp.slug.en), O + topicPath('vi', tp));
+  assert.equal((await get('/blog/khong-co-bai-nay')).status, 404);
+  assert.equal((await get('/en/blog/nope')).status, 404);
+  assert.equal((await get('/blog/chuyen-muc/khong-co')).status, 404);
+  assert.equal((await get('/blog', { method: 'POST' })).status, 405);
+  for (const t2 of TOPICS) for (const L of ['vi', 'en']) {
+    const r = await get(topicPath(L, t2)); assert.equal(r.status, 200, topicPath(L, t2));
+    const h = await r.text();
+    for (const a2 of ARTICLES.filter((x) => x.topic === t2.id)) assert.ok(h.includes(`href="${artPath(L, a2)}"`));
+    assert.ok(h.includes(`<link rel="canonical" href="${O}${topicPath(L, t2)}">`));
+    assert.ok(h.includes(`hreflang="${L === 'vi' ? 'en' : 'vi'}" href="${O}${topicPath(L === 'vi' ? 'en' : 'vi', t2)}"`));
+    const m = h.match(/<meta name="description" content="([^"]*)">/); assert.ok(m && m[1].length <= 170);
+  }
   const home = await (await get('/')).text();
   for (const a2 of ARTICLES) assert.ok(home.includes(`href="${artPath('vi', a2)}"`), 'trang chính liên kết ' + a2.id);
   const llms = await (await get('/llms.txt')).text();

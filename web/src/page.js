@@ -1,7 +1,7 @@
 // tFolderAudit web – trang chính (vi: "/", en: "/en"). Dựng sẵn trên Worker; phần quét chạy trên trình duyệt (/app.js + /dirscan.js).
 // Chữ giao diện trong T – chữ của app.js nằm ở T[lang].app, truyền qua <script type="application/json" id="cfg">.
 import { ic } from './icons.js';
-import { ARTICLES, ART_UI, artPath, homeGuidesHtml } from './articles.js';
+import { ARTICLES, TOPICS, ART_UI, artPath, topicPath, homeGuidesHtml } from './articles.js';
 
 export const INTRO_URL = 'https://tinsoftware.net/app/tfolderaudit';
 export const INTRO_URL_EN = 'https://tinsoftware.net/en/app/tfolderaudit';
@@ -19,7 +19,7 @@ export const T = {
     h1: 'Phân tích dung lượng thư mục',
     lead: 'Chọn một thư mục trên máy (hoặc ổ mạng đã gắn ký tự ổ) – xem ngay thư mục nào chiếm chỗ, file nào lớn, file nào trùng. Mọi thứ xử lý trên máy bạn.',
     langBtn: 'English',
-    theme: 'Sáng / tối', guides: 'Bài viết',
+    theme: 'Sáng / tối', guides: 'Blog',
     about: 'Giới thiệu tFolderAudit',
     deskH: 'Cần nhiều hơn? Dùng bản máy tính',
     desk: [
@@ -95,7 +95,7 @@ export const T = {
     h1: 'Folder size analyzer',
     lead: 'Pick a folder on your computer (or a mapped network drive) – see at once which folders take up space, which files are large and which are duplicates. Everything runs on your device.',
     langBtn: 'Tiếng Việt',
-    theme: 'Light / dark', guides: 'Guides',
+    theme: 'Light / dark', guides: 'Blog',
     about: 'About tFolderAudit',
     deskH: 'Need more? Use the desktop app',
     desk: [
@@ -225,9 +225,9 @@ export function shell(o) {
 <script type="application/ld+json">${o.ld}</script>
 <script src="/theme.js"></script>${zones && zones.css ? `<style>${zones.css}</style>` : ''}${basic.headCode || ''}</head><body>${basic.bodyCode || ''}
 <header><a class="brand" href="${vi ? '/' : '/en'}"><img src="/favicon.svg" alt="" width="38" height="38"><span><b>t</b><i>FolderAudit</i><small>${esc(t.sub)}</small></span></a>
-<nav class="eco-ics"><a class="eco-ic" href="${o.other}" hreflang="${vi ? 'en' : 'vi'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><a class="eco-ic" href="${vi ? '/bai-viet' : '/en/guides'}" title="${esc(t.guides)}" aria-label="${esc(t.guides)}">${ic('book-open')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
+<nav class="eco-ics"><a class="eco-ic" href="${o.other}" hreflang="${vi ? 'en' : 'vi'}" title="${esc(t.langBtn)}" aria-label="${esc(t.langBtn)}">${ic('languages')}</a><a class="eco-ic" href="${vi ? '/blog' : '/en/blog'}" title="${esc(t.guides)}" aria-label="${esc(t.guides)}">${ic('book-open')}</a><button class="eco-ic" id="th" type="button" title="${esc(t.theme)}" aria-label="${esc(t.theme)}">${ic('sun')}</button><a class="eco-ic" href="${intro}" title="${esc(t.about)}" aria-label="${esc(t.about)}">${ic('info')}</a></nav></header>
 <main${o.mainCls ? ` class="${o.mainCls}"` : ''}>${o.main}</main>
-${zoneHtml(zones, 'foot')}<footer><a href="https://tinsoftware.net${vi ? '' : '/en/'}">tinsoftware</a> · <a href="${intro}">tFolderAudit</a> · <a href="${vi ? '/bai-viet' : '/en/guides'}">${esc(t.guides)}</a> · <a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
+${zoneHtml(zones, 'foot')}<footer><a href="https://tinsoftware.net${vi ? '' : '/en/'}">tinsoftware</a> · <a href="${intro}">tFolderAudit</a> · <a href="${vi ? '/blog' : '/en/blog'}">${esc(t.guides)}</a> · <a href="/privacy">${esc(t.privacy)}</a> · <a href="/terms">${esc(t.terms)}</a></footer>
 ${o.tail || ''}${zones && zones.js ? `<script>${zones.js}</script>` : ''}${basic.footCode || ''}
 </body></html>`;
 }
@@ -271,6 +271,7 @@ export function sitemapXml(basic = {}) {
   const off = basic.smOff || [], drop = (p) => off.some((o) => p === o || (o.endsWith('*') && p.startsWith(o.slice(0, -1))));
   // mỗi trang có bản vi + en: cặp đường dẫn, hreflang ghi ở cả hai
   const pairs = [['/', '/en', '', 'weekly', ''], [artPath('vi'), artPath('en'), '0.8', 'weekly', ''],
+    ...TOPICS.map((tp) => [topicPath('vi', tp), topicPath('en', tp), '0.7', 'weekly', '']),
     ...ARTICLES.map((a) => [artPath('vi', a), artPath('en', a), '0.7', 'monthly', a.upd || a.date || ''])];
   const urls = [];
   for (const [v, e, pr, cf, lm] of pairs) {

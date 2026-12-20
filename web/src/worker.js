@@ -2,11 +2,11 @@
 // trình duyệt (public/app.js + public/dirscan.js) – Worker không nhận file hay tên file.
 // Cấu hình quản trị: tVietCalendar › Quản trị › tFolderAudit › Thiết lập (SEO, index, ads.txt, mã chèn, khu vực chèn) – đọc
 // GET https://tvietcalendar.tinsoftware.net/api/site?id=tfa (dùng chung với bản web tVideoAuto ?id=tva) (nhớ đệm 60 giây; lỗi mạng → bản đang có / mặc định).
-// Đường dẫn: / · /en · bài viết /bai-viet[/<slug>] · /en/guides[/<slug>] · /robots.txt · /sitemap.xml · /ads.txt · /llms.txt · /api/v1/status · /privacy /terms → tinsoftware.net.
+// Đường dẫn: / · /en · blog /blog[/<slug> | /chuyen-muc/<chủ đề>] · /en/blog[/<slug> | /category/<topic>] (cũ /bai-viet, /en/guides → 301) · /robots.txt · /sitemap.xml · /ads.txt · /llms.txt · /api/v1/status · /privacy /terms → tinsoftware.net.
 // File chính chỉ export default (Workers không cho xuất hằng số) – hằng số ở page.js.
 import { renderPage, robotsTxt, sitemapXml, llmsTxt, cspFor, INTRO_URL, VERSION } from './page.js';
-import { renderHub, renderArticle } from './artpage.js';
-import { articleBySlug, artPath } from './articles.js';
+import { renderHub, renderArticle, renderTopic } from './artpage.js';
+import { articleBySlug, artPath, topicBySlug, topicPath } from './articles.js';
 
 const SEC = {
   'X-Content-Type-Options': 'nosniff',
@@ -53,23 +53,28 @@ export default {
     if (p === '/sitemap.xml') return text(sitemapXml((await admin(env)).basic), 'application/xml');
     if (p === '/llms.txt') return text(llmsTxt(), 'text/plain');
     if (p === '/ads.txt') { const a = (await admin(env)).basic.adsTxt; return a ? text(String(a).trim() + '\n', 'text/plain') : new Response('Not found', { status: 404 }); }
-    // bài viết: /bai-viet[/<slug>] (vi) · /en/guides[/<slug>] (en); slug của ngôn ngữ kia → 301 về đúng bài
-    const am = /^(\/bai-viet|\/en\/guides)(?:\/([a-z0-9-]+))?$/.exec(p);
-    if (p === '/' || p === '/en' || am) {
+    // đường dẫn cũ của bài viết (20/12/2026) → blog
+    const old = /^(\/bai-viet|\/en\/guides)(\/[a-z0-9-]+)?$/.exec(p);
+    if (old) return Response.redirect(url.origin + (old[1] === '/bai-viet' ? '/blog' : '/en/blog') + (old[2] || '') + url.search, 301);
+    // blog: /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> (vi) – /en/blog · /en/blog/<slug> · /en/blog/category/<topic> (en);
+    // slug của ngôn ngữ kia → 301 về đúng trang
+    const bm = /^(\/en)?\/blog(?:\/(chuyen-muc|category))?(?:\/([a-z0-9-]+))?$/.exec(p);
+    if (p === '/' || p === '/en' || bm) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
-      const lang = p === '/en' || p.startsWith('/en/') ? 'en' : 'vi';
-      let art = null;
-      if (am && am[2]) {
-        art = articleBySlug(lang, am[2]);
-        if (!art) {
-          const o = articleBySlug(lang === 'en' ? 'vi' : 'en', am[2]);
-          if (o) return Response.redirect(url.origin + artPath(lang, o), 301);
-          return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SEC } });
-        }
+      const lang = p === '/en' || p.startsWith('/en/') ? 'en' : 'vi', oth = lang === 'en' ? 'vi' : 'en';
+      const nf = () => new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SEC } });
+      let art = null, tp = null;
+      if (bm && bm[2]) {
+        if (!bm[3]) return Response.redirect(url.origin + artPath(lang), 301);
+        tp = bm[2] === (lang === 'en' ? 'category' : 'chuyen-muc') ? topicBySlug(lang, bm[3]) : null;
+        if (!tp) { const o = topicBySlug(oth, bm[3]); return o ? Response.redirect(url.origin + topicPath(lang, o), 301) : nf(); }
+      } else if (bm && bm[3]) {
+        art = articleBySlug(lang, bm[3]);
+        if (!art) { const o = articleBySlug(oth, bm[3]); return o ? Response.redirect(url.origin + artPath(lang, o), 301) : nf(); }
       }
       const { basic, zones } = await admin(env);
-      const page = am ? (art ? renderArticle(lang, art, basic, zones) : renderHub(lang, basic, zones)) : renderPage(lang, basic, zones);
-      const h = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': am ? 'public, max-age=300' : 'public, max-age=120', 'Content-Security-Policy': cspFor(basic, zones), ...SEC };
+      const page = !bm ? renderPage(lang, basic, zones) : art ? renderArticle(lang, art, basic, zones) : tp ? renderTopic(lang, tp, basic, zones) : renderHub(lang, basic, zones);
+      const h = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': bm ? 'public, max-age=300' : 'public, max-age=120', 'Content-Security-Policy': cspFor(basic, zones), ...SEC };
       if (basic.noindex) h['X-Robots-Tag'] = 'noindex, nofollow';
       return new Response(page, { headers: h });
     }
