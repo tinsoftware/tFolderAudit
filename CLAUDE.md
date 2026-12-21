@@ -298,8 +298,8 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
 - Triển khai: Cloudflare Workers Builds nối repo (đã nối), thư mục gốc `web/`, `npx wrangler deploy` – đẩy lên main là tự lên. Chạy thử:
   `cd web && npx wrangler dev`. Kiểm thử: `cd web && node --test test/*.test.js` (cấu hình quản trị giả qua `env.TFA_BASIC`); CI chạy ở job Linux.
 - Link ngắn `f.` → bản web (đã chuyển 12/12/2026).
-- **Blog (SEO)** – cùng kiểu đường dẫn blog tinsoftware.net: `/blog` · `/blog/<slug>` · `/blog/chuyen-muc/<chủ đề>` – EN `/en/blog` · `/en/blog/<slug>` ·
-  `/en/blog/category/<topic>` (slug riêng từng ngôn ngữ; slug ngôn ngữ kia → 301; đường dẫn cũ `/bai-viet…`, `/en/guides…` → 301).
+- **Blog (SEO)** – cùng kiểu đường dẫn blog tinsoftware.net: `/blog` · `/blog/<slug>` · `/blog/cat/<chủ đề>` – EN `/en/blog` · `/en/blog/<slug>` ·
+  `/en/blog/cat/<topic>` (`cat` – chữ viết tắt chung mọi site tinsoftware, TS-SKILL; slug riêng từng ngôn ngữ; slug ngôn ngữ kia → 301; đường dẫn cũ `/bai-viet…`, `/en/guides…`, `/chuyen-muc/…`, `/category/…` → 301).
   Nội dung `web/src/articles.js` (`TOPICS` 5 chuyên mục – `id` khoá nội bộ + `slug` vi / en, `ARTICLES` – mỗi bài: `id` cố định, `topic`, `web` = làm được ở bản web, `rel`, vi / en:
   slug, name, title, desc ≤ 170, lead, `s` các phần, `faq`, `cta`), trang dựng ở `web/src/artpage.js` (khung chung `shell()` của `page.js`; JSON-LD
   TechArticle + FAQPage + BreadcrumbList, trang Blog / chuyên mục CollectionPage + ItemList), `public/nav.js` (nút sáng / tối khi không nạp app.js). Trang chính có

@@ -1,5 +1,6 @@
 // tFolderAudit web – blog theo chuyên mục (SEO), cùng kiểu đường dẫn blog tinsoftware.net:
-// /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> (vi) · /en/blog · /en/blog/<slug> · /en/blog/category/<topic> (en).
+// /blog · /blog/<slug> · /blog/cat/<chủ đề> (vi) · /en/blog · /en/blog/<slug> · /en/blog/cat/<topic> (en)
+// (cat = category – chữ viết tắt chung mọi site tinsoftware; /chuyen-muc/, /category/ cũ → 301).
 // Đường dẫn cũ /bai-viet[/…], /en/guides[/…] → 301 (worker.js).
 // NỘI DUNG CÔNG KHAI: chỉ mô tả tính năng thật của tFolderAudit (đối chiếu docs/huong-dan-su-dung.md), không ghi thông tin nội bộ,
 // không dùng dữ liệu thật của khách (tên máy chủ, tài khoản – dùng ví dụ giả: \\fs01\Data, CONGTY\lan.nguyen).
@@ -13,7 +14,7 @@ import { ic } from './icons.js';
 
 export const ART_DATE = '2026-12-20';
 
-/** chủ đề (chuyên mục) – thứ tự hiện ở trang Blog và trang chính; id = khoá nội bộ (bài trỏ tới), slug = đường dẫn /blog/chuyen-muc/<vi> · /en/blog/category/<en> */
+/** chủ đề (chuyên mục) – thứ tự hiện ở trang Blog và trang chính; id = khoá nội bộ (bài trỏ tới), slug = đường dẫn /blog/cat/<vi> · /en/blog/cat/<en> */
 export const TOPICS = [
   { id: 'dung-luong', slug: { vi: 'dung-luong-o-dia', en: 'disk-space' }, icon: 'hard-drive', vi: ['Dung lượng & dọn ổ đĩa', 'Biết thư mục nào chiếm chỗ, ai vừa làm đầy ổ, ổ cứng còn khoẻ không.'], en: ['Disk space & cleanup', 'See which folders use the space, who just filled the drive and whether the disk is healthy.'] },
   { id: 'file-trung', slug: { vi: 'file-trung-sao-luu', en: 'duplicate-files' }, icon: 'files', vi: ['File trùng & bản sao lưu', 'Tìm file trùng nội dung, trùng tên, dọn bản sao lưu cũ đúng chính sách.'], en: ['Duplicates & backups', 'Find duplicate content and names, prune old backup copies by a retention policy.'] },
@@ -491,8 +492,8 @@ export const articleById = (id) => BY_ID.get(id) || null;
 export const articleBySlug = (lang, slug) => ARTICLES.find((a) => a[lang === 'en' ? 'en' : 'vi'].slug === slug) || null;
 /** đường dẫn trang bài viết / trang Bài viết theo ngôn ngữ */
 export const artPath = (lang, a) => (lang === 'en' ? '/en/blog' : '/blog') + (a ? '/' + a[lang === 'en' ? 'en' : 'vi'].slug : '');
-/** trang chuyên mục: /blog/chuyen-muc/<slug vi> · /en/blog/category/<slug en> */
-export const topicPath = (lang, tp) => (lang === 'en' ? '/en/blog/category/' : '/blog/chuyen-muc/') + tp.slug[lang === 'en' ? 'en' : 'vi'];
+/** trang chuyên mục: /blog/cat/<slug vi> · /en/blog/cat/<slug en> */
+export const topicPath = (lang, tp) => (lang === 'en' ? '/en/blog/cat/' : '/blog/cat/') + tp.slug[lang === 'en' ? 'en' : 'vi'];
 export const topicById = (id) => TOPICS.find((x) => x.id === id) || null;
 export const topicBySlug = (lang, slug) => TOPICS.find((x) => x.slug[lang === 'en' ? 'en' : 'vi'] === slug) || null;
 

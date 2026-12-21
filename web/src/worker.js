@@ -2,7 +2,7 @@
 // trình duyệt (public/app.js + public/dirscan.js) – Worker không nhận file hay tên file.
 // Cấu hình quản trị: tVietCalendar › Quản trị › tFolderAudit › Thiết lập (SEO, index, ads.txt, mã chèn, khu vực chèn) – đọc
 // GET https://tvietcalendar.tinsoftware.net/api/site?id=tfa (dùng chung với bản web tVideoAuto ?id=tva) (nhớ đệm 60 giây; lỗi mạng → bản đang có / mặc định).
-// Đường dẫn: / · /en · blog /blog[/<slug> | /chuyen-muc/<chủ đề>] · /en/blog[/<slug> | /category/<topic>] (cũ /bai-viet, /en/guides → 301) · /robots.txt · /sitemap.xml · /ads.txt · /llms.txt · /api/v1/status · /privacy /terms → tinsoftware.net.
+// Đường dẫn: / · /en · blog /blog[/<slug> | /cat/<chủ đề>] · /en/blog[/<slug> | /cat/<topic>] (cũ /bai-viet, /en/guides, /chuyen-muc/, /category/ → 301) · /robots.txt · /sitemap.xml · /ads.txt · /llms.txt · /api/v1/status · /privacy /terms → tinsoftware.net.
 // File chính chỉ export default (Workers không cho xuất hằng số) – hằng số ở page.js.
 import { renderPage, robotsTxt, sitemapXml, llmsTxt, cspFor, INTRO_URL, VERSION } from './page.js';
 import { renderHub, renderArticle, renderTopic } from './artpage.js';
@@ -56,9 +56,9 @@ export default {
     // đường dẫn cũ của bài viết (20/12/2026) → blog
     const old = /^(\/bai-viet|\/en\/guides)(\/[a-z0-9-]+)?$/.exec(p);
     if (old) return Response.redirect(url.origin + (old[1] === '/bai-viet' ? '/blog' : '/en/blog') + (old[2] || '') + url.search, 301);
-    // blog: /blog · /blog/<slug> · /blog/chuyen-muc/<chủ đề> (vi) – /en/blog · /en/blog/<slug> · /en/blog/category/<topic> (en);
+    // blog: /blog · /blog/<slug> · /blog/cat/<chủ đề> (vi) – /en/blog · /en/blog/<slug> · /en/blog/cat/<topic> (en); /chuyen-muc/ · /category/ cũ → 301;
     // slug của ngôn ngữ kia → 301 về đúng trang
-    const bm = /^(\/en)?\/blog(?:\/(chuyen-muc|category))?(?:\/([a-z0-9-]+))?$/.exec(p);
+    const bm = /^(\/en)?\/blog(?:\/(cat|chuyen-muc|category))?(?:\/([a-z0-9-]+))?$/.exec(p);
     if (p === '/' || p === '/en' || bm) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       const lang = p === '/en' || p.startsWith('/en/') ? 'en' : 'vi', oth = lang === 'en' ? 'vi' : 'en';
@@ -66,7 +66,8 @@ export default {
       let art = null, tp = null;
       if (bm && bm[2]) {
         if (!bm[3]) return Response.redirect(url.origin + artPath(lang), 301);
-        tp = bm[2] === (lang === 'en' ? 'category' : 'chuyen-muc') ? topicBySlug(lang, bm[3]) : null;
+        if (bm[2] !== 'cat') { const c = topicBySlug(lang, bm[3]) || topicBySlug(oth, bm[3]); return c ? Response.redirect(url.origin + topicPath(lang, c), 301) : nf(); }
+        tp = topicBySlug(lang, bm[3]);
         if (!tp) { const o = topicBySlug(oth, bm[3]); return o ? Response.redirect(url.origin + topicPath(lang, o), 301) : nf(); }
       } else if (bm && bm[3]) {
         art = articleBySlug(lang, bm[3]);
