@@ -172,6 +172,38 @@ export const ARTICLES = [
     },
   },
 
+  {
+    id: 'recycle', topic: 'dung-luong', icon: 'trash-2', web: false, date: '2026-12-21', rel: ['c-full', 'big-folders', 'growth'],
+    vi: {
+      slug: 'thung-rac-chiem-dung-luong', name: 'Thùng rác chiếm bao nhiêu dung lượng?',
+      title: 'Thùng rác chiếm hàng chục GB: xem và dọn Thùng rác mọi ổ, mọi người dùng, NAS',
+      desc: 'File đã xoá vẫn nằm trong Thùng rác của từng ổ, từng người dùng và thư mục #recycle trên NAS. Cách xem chiếm bao nhiêu, khôi phục và dọn mục cũ an toàn.',
+      lead: 'Xoá file chưa chắc đã lấy lại dung lượng: Windows giữ file trong Thùng rác của từng ổ và từng tài khoản, NAS giữ trong #recycle của từng thư mục chia sẻ. Trên máy dùng chung hay máy chủ, Thùng rác có thể chiếm hàng chục GB mà không ai để ý.',
+      s: [
+        ['Thùng rác nằm ở đâu', ['Windows: mỗi ổ có thư mục ẩn $Recycle.Bin, bên trong chia theo tài khoản (SID) – Thùng rác trên màn hình chỉ hiện phần của bạn.', 'Mặc định Thùng rác mỗi ổ được dùng tới khoảng 5 – 10% dung lượng ổ (chỉnh trong Properties của Thùng rác).', 'NAS Synology / QNAP: thư mục #recycle hoặc @Recycle trong từng thư mục chia sẻ khi bật Thùng rác mạng.', 'Xoá qua mạng (SMB) từ máy trạm không vào Thùng rác của máy trạm – chỉ vào #recycle nếu NAS bật tính năng này.']],
+        ['Cách có sẵn của Windows', ['Chuột phải Thùng rác › Empty Recycle Bin – chỉ của tài khoản đang đăng nhập.', 'PowerShell: Clear-RecycleBin -DriveLetter D (cũng chỉ của bạn).', 'Cài đặt › Hệ thống › Lưu trữ › Storage Sense: tự xoá mục nằm trong Thùng rác quá N ngày.'], 'Không có cách nào có sẵn để xem Thùng rác của người dùng khác hay của máy chủ từ xa chiếm bao nhiêu.'],
+        ['Xem và dọn bằng tFolderAudit', { ol: ['Ổ đĩa › Thùng rác: mỗi ổ một dòng – dung lượng, số mục, mục cũ nhất. Thanh thông tin ổ ở đầu cửa sổ cũng hiện "Thùng rác 12,4 GB".', 'Danh sách mục: tên, chỗ cũ, ngày xoá, dung lượng – Khôi phục trả về chỗ cũ, Xoá vĩnh viễn mục đang chọn.', 'Làm trống Thùng rác…: hỏi xác nhận rõ ổ nào, của ai, bao nhiêu mục / GB; chọn lọc tuổi để chỉ xoá mục cũ.', 'Mọi lần làm trống / khôi phục ghi nhật ký recycle-log.csv.'] }],
+        ['Máy chủ và nhiều người dùng (Pro)', ['Mọi người dùng: Thùng rác của mọi tài khoản trên máy (cần quyền quản trị); mặc định chỉ hiện số mục và dung lượng của người khác, không hiện tên file – vì riêng tư.', 'Máy chủ / NAS: nhập \\\\fs01\\Data để đọc Thùng rác cục bộ của máy chủ.', 'Lọc mục đã nằm trong Thùng rác hơn 7 / 14 / 30 / 60 / 90 ngày, Đặt lịch làm trống mỗi tuần, cảnh báo khi Thùng rác một ổ quá lớn.']],
+      ],
+      faq: [['Làm trống Thùng rác có khôi phục lại được không?', 'Không bằng cách thông thường. tFolderAudit hỏi xác nhận kèm số mục và dung lượng trước khi làm trống; nên dùng lọc tuổi để chỉ xoá mục cũ.'], ['Dọn file tạm, cache thì sao?', 'Nút Dọn rác khác… mở tCleanKit (app dọn rác của tinsoftware) để dọn file tạm, cache trình duyệt, Windows Update – có xem trước và hoàn tác.']],
+      cta: 'Ổ đĩa › Thùng rác: xem, khôi phục, làm trống (miễn phí); mọi người dùng, máy chủ / NAS, lọc tuổi, lịch là Pro.',
+    },
+    en: {
+      slug: 'recycle-bin-taking-space', name: 'How much space is the Recycle Bin using?',
+      title: 'Recycle Bin using tens of GB: see and empty it on every drive, user and NAS',
+      desc: 'Deleted files still sit in each drive\'s and each user\'s Recycle Bin and in #recycle folders on a NAS. See how much they use, restore items and clear old ones safely.',
+      lead: 'Deleting a file does not always free space: Windows keeps it in a Recycle Bin per drive and per account, and a NAS keeps it in #recycle per share. On shared PCs and servers the bins can quietly hold tens of GB.',
+      s: [
+        ['Where the bins live', ['Windows: every drive has a hidden $Recycle.Bin folder split by account (SID) – the desktop Recycle Bin only shows yours.', 'By default each drive\'s bin may use about 5 – 10% of the drive (set in the Recycle Bin properties).', 'Synology / QNAP: #recycle or @Recycle inside each share when the network recycle bin is on.', 'Deleting over the network (SMB) never goes to the workstation\'s bin – only to #recycle if the NAS has it enabled.']],
+        ['Built-in Windows options', ['Right-click Recycle Bin › Empty Recycle Bin – only the signed-in account.', 'PowerShell: Clear-RecycleBin -DriveLetter D (also only yours).', 'Settings › System › Storage › Storage Sense: deletes items older than N days.'], 'There is no built-in way to see how much other users\' bins, or a remote server\'s bins, are using.'],
+        ['See and clean them in tFolderAudit', { ol: ['Drives › Recycle Bin: one row per drive – size, item count, oldest item. The drive bar at the top also shows "Recycle Bin 12.4 GB".', 'Item list: name, original location, deleted date, size – Restore puts items back, Delete permanently removes the selected ones.', 'Empty Recycle Bin…: confirms which drive, whose bin, how many items / GB; pick an age filter to delete only old items.', 'Every empty / restore is logged in recycle-log.csv.'] }],
+        ['Servers and many users (Pro)', ['All users: every account\'s bin on the machine (needs admin); other people\'s file names are hidden by default, only counts and sizes – for privacy.', 'Servers / NAS: enter \\\\fs01\\Data to read the server\'s local bins.', 'Filter items older than 7 / 14 / 30 / 60 / 90 days, schedule a weekly cleanup, alert when one drive\'s bin grows too large.']],
+      ],
+      faq: [['Can I undo emptying the Recycle Bin?', 'Not by normal means. tFolderAudit asks for confirmation with the item count and size first; use the age filter to remove only old items.'], ['What about temp files and caches?', 'Clean other junk… opens tCleanKit (the tinsoftware cleaner) for temp files, browser caches and Windows Update leftovers – with preview and undo.']],
+      cta: 'Drives › Recycle Bin: view, restore, empty (free); all users, servers / NAS, age filters and schedules are Pro.',
+    },
+  },
+
   /* ───── File trùng & bản sao lưu ───── */
   {
     id: 'dups', topic: 'file-trung', icon: 'files', web: true, rel: ['backups', 'big-folders', 'c-full'],
@@ -231,6 +263,38 @@ export const ARTICLES = [
       ],
       faq: [['What is the risk of deleting old backups?', 'If the newest backup is broken and older ones are gone, nothing is left to restore. Keep a minimum count and test restores – "N days, at least M copies" prevents deleting everything.'], ['What is GFS?', 'Grandfather-Father-Son: keep daily (son), weekly (father) and monthly / yearly (grandfather) copies – few files, many restore points.']],
       cta: 'Duplicates tab › Backup / version series, Backup health; GFS and scheduled checks in the desktop app.',
+    },
+  },
+
+  {
+    id: 'compare', topic: 'file-trung', icon: 'git-compare', web: false, date: '2026-12-21', rel: ['backups', 'dups', 'migrate'],
+    vi: {
+      slug: 'so-sanh-hai-thu-muc', name: 'So sánh hai thư mục, kiểm tra bản sao đủ chưa',
+      title: 'So sánh hai thư mục: tìm file thiếu, file khác, kiểm tra bản sao lưu bằng SHA-256',
+      desc: 'Chép dữ liệu sang ổ khác xong, làm sao biết đủ và đúng? Cách so sánh hai thư mục theo tên, dung lượng, ngày sửa, nội dung, và kiểm tra bằng danh mục SHA-256.',
+      lead: 'Sau khi chép dữ liệu sang ổ ngoài, NAS hay máy chủ mới, số file và tổng dung lượng giống nhau chưa chắc là đủ: có thể thiếu vài file bị khoá, vài file chép hỏng. So sánh hai thư mục trả lời chính xác phần nào thiếu, phần nào khác.',
+      s: [
+        ['Ba mức so sánh', ['Theo tên + dung lượng + ngày sửa: nhanh, đủ cho phần lớn trường hợp.', 'Theo nội dung từng byte: chắc chắn nhất, chậm hơn vì phải đọc cả hai bên.', 'Theo danh mục SHA-256 đã xuất trước: so một thư mục với "dấu vân tay" của chính nó ở thời điểm trước – phát hiện file bị sửa, thiếu, mới mà không cần bản gốc.']],
+        ['Cách có sẵn của Windows', [{ code: 'robocopy "D:\\Data" "E:\\SaoLuu\\Data" /L /E /NJH /NP /FP' }, '/L chỉ liệt kê, không chép: các dòng New File / Newer / Extra là khác biệt. Kiểm tra từng file bằng PowerShell Get-FileHash. Đọc kết quả khá vất vả với hàng nghìn file.']],
+        ['So sánh bằng tFolderAudit', { ol: ['Công cụ › So sánh thư mục: chọn A (nguồn) và B (bản sao) – chỉ đọc, không sửa gì.', 'Chọn cách so: tên + dung lượng + ngày sửa; theo nội dung hoặc theo quyền NTFS (Pro).', 'Lọc theo trạng thái (chỉ ở A, chỉ ở B, khác), sắp xếp, xuất HTML / CSV.', 'Chép phần thiếu… mở Sao chép & di chuyển với đúng các mục chỉ có ở A.'] }],
+        ['Danh mục SHA-256: kiểm tra định kỳ', 'Khi xuất báo cáo, tích Kèm danh mục SHA-256 (Pro) để lưu mã băm từng file. Sau này So sánh thư mục › theo danh mục cho kết quả khớp / đã sửa / thiếu / mới – hữu ích cho kho lưu trữ hồ sơ không được phép thay đổi. Lịch Kiểm tra SHA-256 chạy việc này định kỳ và gửi email khi có khác biệt.'],
+      ],
+      faq: [['Ngày sửa khác nhau có nghĩa là file khác không?', 'Không chắc: một số cách chép (qua mạng, FAT32 / exFAT) làm lệch ngày sửa vài giây. Khi nghi ngờ, so theo nội dung để biết chắc.'], ['So sánh có sửa hay xoá gì không?', 'Không. So sánh thư mục chỉ đọc; muốn chép phần thiếu thì dùng nút Chép phần thiếu… (có chạy thử và hoàn tác).']],
+      cta: 'Công cụ › So sánh thư mục; danh mục SHA-256 và lịch Kiểm tra SHA-256 (Pro).',
+    },
+    en: {
+      slug: 'compare-two-folders', name: 'Compare two folders, verify a copy',
+      title: 'Compare two folders: find missing or changed files, verify backups with SHA-256',
+      desc: 'Copied data to another drive – is it complete and intact? Compare two folders by name, size, modified date or content, and verify against a SHA-256 manifest.',
+      lead: 'After copying data to an external drive, a NAS or a new server, matching file counts and totals do not prove much: a few locked files may be missing, a few may be corrupt. Comparing the two folders tells you exactly what is missing or different.',
+      s: [
+        ['Three levels of comparison', ['Name + size + modified date: fast, enough for most cases.', 'Byte-by-byte content: the most certain, slower because both sides are read.', 'Against an earlier SHA-256 manifest: compare a folder with its own past "fingerprint" – find modified, missing and new files without the original.']],
+        ['The built-in Windows way', [{ code: 'robocopy "D:\\Data" "E:\\Backup\\Data" /L /E /NJH /NP /FP' }, '/L only lists, nothing is copied: New File / Newer / Extra lines are the differences. Check single files with PowerShell Get-FileHash. Reading this for thousands of files is tedious.']],
+        ['Compare with tFolderAudit', { ol: ['Tools › Compare folders: pick A (source) and B (copy) – read-only.', 'Choose the method: name + size + modified date; by content or by NTFS permissions (Pro).', 'Filter by status (only in A, only in B, different), sort, export HTML / CSV.', 'Copy missing… opens Copy & move with exactly the items found only in A.'] }],
+        ['SHA-256 manifests for regular checks', 'When exporting a report, tick Include SHA-256 manifest (Pro) to store a hash per file. Later, Compare folders › against a manifest reports match / modified / missing / new – useful for records archives that must not change. The SHA-256 check schedule runs this regularly and emails differences.'],
+      ],
+      faq: [['Different modified dates – different files?', 'Not necessarily: some copies (over the network, FAT32 / exFAT) shift timestamps by a few seconds. When in doubt, compare by content.'], ['Does comparing change or delete anything?', 'No. Compare folders is read-only; to copy what is missing use Copy missing… (with dry run and undo).']],
+      cta: 'Tools › Compare folders; SHA-256 manifests and scheduled SHA-256 checks (Pro).',
     },
   },
 
@@ -329,6 +393,38 @@ export const ARTICLES = [
     },
   },
 
+  {
+    id: 'open-files', topic: 'phan-quyen', icon: 'folder-open', web: false, date: '2026-12-21', rel: ['access-denied', 'perm-audit', 'canary'],
+    vi: {
+      slug: 'ai-dang-mo-file-tren-may-chu', name: 'Ai đang mở file trên máy chủ?',
+      title: 'File đang được mở bởi người khác: tìm ai đang mở file trên thư mục chia sẻ',
+      desc: 'Không sửa, đổi tên hay xoá được file vì "đang được mở bởi người khác"? Cách tìm ai đang mở file qua mạng, phiên SMB, tiến trình đang khoá file trên máy chủ.',
+      lead: '"The action can\'t be completed because the file is open in another program" – trên thư mục chia sẻ, người giữ file thường đang ngồi ở máy khác. Biết đúng tên người và máy thì chỉ cần nhắn họ đóng file, không phải khởi động lại máy chủ.',
+      s: [
+        ['Cách có sẵn của Windows (trên máy chủ)', ['Computer Management › System Tools › Shared Folders › Open Files: danh sách file đang mở qua mạng và người mở.', { code: 'Get-SmbOpenFile | Where-Object Path -like "*BaoCao*" | Select ClientUserName, ClientComputerName, Path' }, 'Close-SmbOpenFile đóng cưỡng bức – người đang sửa có thể mất phần chưa lưu, chỉ dùng khi đã báo trước.', 'File bị khoá bởi chính máy chủ (dịch vụ sao lưu, phần mềm diệt virus) không hiện ở đây – cần Resource Monitor › CPU › Associated Handles.']],
+        ['Tìm nhanh bằng tFolderAudit', { ol: ['Thư mục chia sẻ › File đang mở: file đang mở qua mạng gom theo thư mục, ai mở, chế độ (đọc / ghi), có khoá hay không.', 'Phiên SMB: máy nào, người dùng nào, mở bao nhiêu file, kết nối / không hoạt động bao lâu.', 'Tiến trình khoá file: ứng dụng / dịch vụ đang giữ file trên chính máy này.', 'Từ Explorer: chuột phải thư mục › t F o l d e r A u d i t › Ai đang mở thư mục này – mở thẳng đúng thư mục.'] }, 'tFolderAudit chỉ liệt kê, không tự đóng file của người khác – tránh làm mất dữ liệu đang sửa.'],
+        ['Khi cần đóng file', ['Nhắn người đang mở lưu và đóng file – cách an toàn nhất.', 'Người đã về, máy vẫn bật: dùng Close-SmbOpenFile hoặc Computer Management › Close Open File, chấp nhận mất phần chưa lưu.', 'File Excel mở chung thường xuyên: cân nhắc đưa lên SharePoint / OneDrive để nhiều người sửa cùng lúc.']],
+        ['Trước khi bảo trì máy chủ', 'Xem danh sách phiên SMB và file đang mở trước khi khởi động lại hay chuyển dữ liệu: bước Kiểm tra trước của Chuyển máy chủ file cũng liệt kê file đang mở qua mạng.'],
+      ],
+      faq: [['Cần quyền gì để xem file đang mở?', 'Quyền quản trị trên máy chủ chứa thư mục chia sẻ. Chạy tFolderAudit bằng quyền quản trị trên máy chủ, hoặc tài khoản có quyền quản trị máy chủ đó.'], ['NAS Synology có xem được không?', 'Tính năng này đọc phiên SMB của máy chủ Windows. Với NAS, dùng trang quản trị của NAS (Synology: Resource Monitor › Connections).']],
+      cta: 'Thư mục chia sẻ › File đang mở, Phiên SMB, Tiến trình khoá file; menu Explorer Ai đang mở thư mục này.',
+    },
+    en: {
+      slug: 'who-has-a-file-open-on-the-server', name: 'Who has a file open on the server?',
+      title: 'File is open by another user: find who has a file open on a shared folder',
+      desc: 'Can\'t edit, rename or delete a file because it is "open in another program"? Find who has it open over the network, the SMB sessions and processes locking files.',
+      lead: '"The action can\'t be completed because the file is open in another program" – on a shared folder the person holding it is usually at another PC. Knowing the user and computer means you just ask them to close it instead of rebooting the server.',
+      s: [
+        ['The built-in Windows way (on the server)', ['Computer Management › System Tools › Shared Folders › Open Files: files open over the network and who opened them.', { code: 'Get-SmbOpenFile | Where-Object Path -like "*Report*" | Select ClientUserName, ClientComputerName, Path' }, 'Close-SmbOpenFile forces it closed – unsaved work can be lost, warn the user first.', 'Files locked by the server itself (backup service, antivirus) do not appear here – use Resource Monitor › CPU › Associated Handles.']],
+        ['Find it fast in tFolderAudit', { ol: ['Shared folders › Open files: files open over the network grouped by folder, who opened them, mode (read / write), locks.', 'SMB sessions: which computer, which user, how many open files, connected / idle time.', 'File locks: apps / services holding files on this computer.', 'From Explorer: right-click a folder › t F o l d e r A u d i t › Who has this folder open – opens the right folder directly.'] }, 'tFolderAudit only lists; it never closes other people\'s files – so nobody loses unsaved work.'],
+        ['When the file must be closed', ['Ask the user to save and close – the safest way.', 'User gone, PC still on: Close-SmbOpenFile or Computer Management › Close Open File, accepting unsaved changes are lost.', 'Excel files shared all day: consider SharePoint / OneDrive for real co-authoring.']],
+        ['Before server maintenance', 'Check SMB sessions and open files before rebooting or moving data: the pre-check step of File server migration also lists files open over the network.'],
+      ],
+      faq: [['What rights do I need?', 'Administrator rights on the server hosting the share. Run tFolderAudit elevated on the server, or with an account that administers it.'], ['Does it work for a Synology NAS?', 'This reads SMB sessions of Windows servers. For a NAS use its admin console (Synology: Resource Monitor › Connections).']],
+      cta: 'Shared folders › Open files, SMB sessions, File locks; Explorer menu Who has this folder open.',
+    },
+  },
+
   /* ───── Bảo mật & tuân thủ ───── */
   {
     id: 'canary', topic: 'bao-mat', icon: 'triangle-alert', web: false, rel: ['review', 'perm-backup', 'usb'],
@@ -424,6 +520,38 @@ export const ARTICLES = [
     },
   },
 
+  {
+    id: 'bitlocker-vss', topic: 'bao-mat', icon: 'shield-check', web: false, date: '2026-12-21', rel: ['canary', 'smart', 'migrate'],
+    vi: {
+      slug: 'kiem-tra-bitlocker-shadow-copy', name: 'Kiểm tra BitLocker & Shadow Copy',
+      title: 'Kiểm tra BitLocker và Shadow Copy trên máy chủ file: ổ đã mã hoá, có bản khôi phục?',
+      desc: 'Ổ dữ liệu đã mã hoá BitLocker chưa, có mật khẩu khôi phục không, Shadow Copy còn bao nhiêu bản? Cách kiểm tra nhanh và đọc các cảnh báo cần chú ý.',
+      lead: 'Hai câu hỏi kiểm toán hay gặp với máy chủ file: "mất ổ cứng thì dữ liệu có bị đọc trộm không?" (BitLocker) và "xoá nhầm, bị mã độc thì lấy lại bản hôm qua thế nào?" (Shadow Copy). Cả hai kiểm tra được trong một lần.',
+      s: [
+        ['Cách có sẵn của Windows', [{ code: 'manage-bde -status' }, 'Liệt kê từng ổ: trạng thái mã hoá, thuật toán, các khoá bảo vệ (TPM, mật khẩu khôi phục…).', { code: 'vssadmin list shadows' }, 'Liệt kê các bản Shadow Copy theo ổ và thời điểm. Cả hai lệnh cần cửa sổ quản trị và phải chạy trên từng máy chủ.']],
+        ['Kiểm tra bằng tFolderAudit', { ol: ['Ổ đĩa › Tổng quan ổ đĩa (Windows, quyền quản trị) › Kiểm tra – thư mục \\\\máy\\chia sẻ thì hỏi chính máy chủ đó.', 'BitLocker: trạng thái, thuật toán, khoá bảo vệ của từng ổ.', 'Shadow Copy / VSS: số bản, bản cũ nhất / mới nhất; kèm hạn mức NTFS và FSRM.', 'Phần Cần chú ý ở trên: mức, mục, phát hiện, khuyến nghị – gồm cả các chia sẻ.'] }],
+        ['Những cảnh báo cần xử lý', ['Ổ dữ liệu không mã hoá: máy chủ đặt ở văn phòng, ổ tháo mang đi được – nên bật BitLocker.', 'Không có mật khẩu khôi phục: hỏng TPM / bo mạch là mất dữ liệu – sao lưu khoá khôi phục vào AD / Entra ID hoặc in cất két.', 'Không có Shadow Copy, hoặc bản mới nhất đã quá cũ: lịch chụp đã ngừng.', 'Shadow Copy không thay được sao lưu: mã độc tống tiền thường xoá Shadow Copy trước khi mã hoá – vẫn cần bản sao lưu ngoại tuyến.']],
+        ['Đưa vào hồ sơ bàn giao', 'Tài liệu bàn giao máy chủ file (Xuất báo cáo ›) ghi sẵn BitLocker, Shadow Copy, hạn mức, chia sẻ của từng ổ – một trang HTML in được cho người tiếp nhận hoặc kiểm toán.'],
+      ],
+      faq: [['Bật Shadow Copy ở đâu?', 'Chuột phải ổ › Properties › Shadow Copies › Enable, chỉnh Settings để đặt lịch (mặc định 7:00 và 12:00 ngày làm việc) và giới hạn dung lượng.'], ['Có xem được trên NAS không?', 'Phần này đọc BitLocker / VSS của Windows. NAS có cơ chế riêng (Synology: mã hoá thư mục chia sẻ, Snapshot Replication) – xem trong trang quản trị NAS.']],
+      cta: 'Ổ đĩa › Tổng quan ổ đĩa (BitLocker, Shadow Copy, hạn mức), Tài liệu bàn giao máy chủ file.',
+    },
+    en: {
+      slug: 'check-bitlocker-shadow-copies', name: 'Check BitLocker & Shadow Copies',
+      title: 'Check BitLocker and Shadow Copies on a file server: encrypted, recoverable?',
+      desc: 'Is the data drive BitLocker-encrypted, is there a recovery password, how many Shadow Copies exist? Check quickly and understand the warnings that matter.',
+      lead: 'Two audit questions every file server gets: "if a disk is stolen, can the data be read?" (BitLocker) and "after a mistake or ransomware, how do we get yesterday\'s version?" (Shadow Copies). Both can be checked in one go.',
+      s: [
+        ['The built-in Windows way', [{ code: 'manage-bde -status' }, 'Lists each volume: encryption state, algorithm and protectors (TPM, recovery password…).', { code: 'vssadmin list shadows' }, 'Lists shadow copies per volume and time. Both need an elevated prompt on each server.']],
+        ['Check with tFolderAudit', { ol: ['Drives › Overview (Windows, admin) › Check – for \\\\server\\share it asks that server.', 'BitLocker: state, algorithm and protectors of each volume.', 'Shadow Copies / VSS: count, oldest / newest; plus NTFS and FSRM quotas.', 'The Needs attention section on top: level, item, finding, recommendation – shares included.'] }],
+        ['Warnings to act on', ['Unencrypted data volume: a server in an office has removable disks – turn BitLocker on.', 'No recovery password: a failed TPM / motherboard means lost data – escrow keys to AD / Entra ID or print and lock them away.', 'No shadow copies, or the newest is old: the schedule has stopped.', 'Shadow copies are not backups: ransomware usually deletes them before encrypting – keep offline backups.']],
+        ['Put it in the handover file', 'The File server handover document (Export ›) includes BitLocker, shadow copies, quotas and shares per volume – one printable HTML page for the next admin or the auditor.'],
+      ],
+      faq: [['Where do I enable Shadow Copies?', 'Right-click the volume › Properties › Shadow Copies › Enable, then Settings for the schedule (default 7:00 and 12:00 on weekdays) and size limit.'], ['Does it work on a NAS?', 'This reads Windows BitLocker / VSS. A NAS has its own features (Synology: shared folder encryption, Snapshot Replication) – check its admin console.']],
+      cta: 'Drives › Overview (BitLocker, Shadow Copies, quotas), File server handover document.',
+    },
+  },
+
   /* ───── Quản trị máy chủ file ───── */
   {
     id: 'dept-report', topic: 'may-chu-file', icon: 'printer', web: false, rel: ['growth', 'big-folders', 'review'],
@@ -483,6 +611,37 @@ export const ARTICLES = [
       ],
       faq: [['Does copying in Explorer keep permissions?', 'Copying to another volume gives files the target folder\'s permissions. To keep them use robocopy /COPY:DATSO (or /SEC), or back up permissions and restore them.'], ['Do paths over 255 characters matter?', 'Many apps and older Explorer versions cannot open them. The pre-check lists them so you can shorten folder names before migrating.']],
       cta: 'Tools › File server migration (7 steps), Back up & repair permissions, File server handover document.',
+    },
+  },
+  {
+    id: 'mkdir', topic: 'may-chu-file', icon: 'folder', web: false, date: '2026-12-21', rel: ['dept-report', 'perm-audit', 'migrate'],
+    vi: {
+      slug: 'tao-thu-muc-hang-loat', name: 'Tạo thư mục hàng loạt theo mẫu',
+      title: 'Tạo nhiều thư mục cùng lúc từ danh sách Excel: theo phòng ban, năm, tháng, dự án',
+      desc: 'Cần tạo cây thư mục cho 30 phòng ban × 12 tháng, hay mỗi nhân viên một thư mục? Cách tạo thư mục hàng loạt từ mẫu và danh sách Excel, xem trước, hoàn tác.',
+      lead: 'Đầu năm IT thường phải dựng lại cây thư mục: mỗi phòng ban một thư mục năm, bên trong 12 tháng; mỗi dự án mới một bộ thư mục chuẩn; mỗi nhân viên một thư mục riêng. Làm tay vừa lâu vừa dễ sai tên.',
+      s: [
+        ['Cách có sẵn của Windows', [{ code: 'for /L %i in (1,1,12) do md "D:\\Data\\KeToan\\2027\\%i"' }, 'Hoặc PowerShell New-Item với Import-Csv. Được việc nhưng khó cho cấu trúc nhiều cấp có điều kiện, không xem trước, không hoàn tác.']],
+        ['Mẫu cấu trúc của tFolderAudit', 'Mỗi dòng mẫu một thư mục, thụt lề là thư mục con; biến lấy từ cột của danh sách hoặc có sẵn ({yyyy}, {mm}, {quy}):', { code: '{phong}\n  {yyyy}\n    {t:00}_{t:thang}   [lặp: t = 1..12]\n  Kho                [nếu: kho = có]' }, ['{phong}: lặp qua từng dòng danh sách (cột "phong").', '[lặp: t = 1..12] tạo 01_Tháng 1 … 12_Tháng 12.', '[nếu: kho = có] chỉ tạo khi cột "kho" là "có".', '{stt:000}_{ho_ten} [sắp: ho_ten] đánh số 001, 002… theo tên A → Z.']],
+        ['Các bước', { ol: ['Công cụ › Tạo thư mục: chọn thư mục gốc.', 'Dán danh sách từ Excel (hoặc mở CSV, hoặc lấy từ nhóm dữ liệu) – dòng đầu là tên cột.', 'Gõ mẫu hoặc chọn mẫu ví dụ có sẵn.', 'Xem trước: xanh = sẽ tạo · xám = đã có · đỏ = lỗi (tên cấm, quá dài).', 'Tạo thư mục. Sai thì Hoàn tác lần tạo gần nhất – xoá các thư mục lần đó tạo nếu vẫn còn rỗng.'] }],
+        ['An toàn', 'Công cụ chỉ tạo thư mục mới: không xoá, không đổi tên, không động tới file, không sửa phân quyền (thư mục mới kế thừa quyền của thư mục cha). Lưu mẫu để năm sau dùng lại. Muốn phân quyền chuẩn cho cả cây, đặt quyền ở thư mục cha rồi kiểm tra bằng Ma trận quyền.'],
+      ],
+      faq: [['Tên có dấu tiếng Việt có được không?', 'Được. Có tuỳ chọn bỏ dấu ({ten:khongdau} hoặc ô Bỏ dấu tiếng Việt) và thay ký tự Windows không cho phép trong tên thư mục bằng "_".'], ['Thư mục đã có thì sao?', 'Bỏ qua, không ghi đè – xem trước hiện màu xám. Chạy lại mẫu nhiều lần chỉ tạo phần còn thiếu.']],
+      cta: 'Công cụ › Tạo thư mục: mẫu, danh sách Excel / CSV, xem trước, hoàn tác.',
+    },
+    en: {
+      slug: 'create-folders-in-bulk', name: 'Create folders in bulk from a template',
+      title: 'Create many folders at once from an Excel list: by department, year, month, project',
+      desc: 'Need a folder tree for 30 departments × 12 months, or one folder per employee? Create folders in bulk from a template and an Excel list, with preview and undo.',
+      lead: 'At the start of each year IT rebuilds folder trees: a year folder per department with 12 months inside, a standard set for every new project, a personal folder per employee. By hand it is slow and names drift.',
+      s: [
+        ['The built-in Windows way', [{ code: 'for /L %i in (1,1,12) do md "D:\\Data\\Finance\\2027\\%i"' }, 'Or PowerShell New-Item with Import-Csv. It works, but multi-level trees with conditions are hard, and there is no preview or undo.']],
+        ['tFolderAudit templates', 'One folder per template line, indentation = subfolder; variables come from list columns or built-ins ({yyyy}, {mm}, {quy}):', { code: '{dept}\n  {yyyy}\n    {t:00}_{t:month}   [loop: t = 1..12]\n  Warehouse          [if: store = yes]' }, ['{dept}: repeated for each row of the list (column "dept").', '[loop: t = 1..12] creates 01 … 12 month folders.', '[if: store = yes] only when the "store" column is "yes".', '{stt:000}_{name} [sort: name] numbers folders 001, 002… in A → Z order.']],
+        ['Steps', { ol: ['Tools › Create folders: pick the root.', 'Paste the list from Excel (or open a CSV, or use data groups) – first row = column names.', 'Type a template or start from a bundled example.', 'Preview: green = will be created · grey = exists · red = error (invalid or too long name).', 'Create. Wrong? Undo the last run – removes the folders it created if they are still empty.'] }],
+        ['Safe by design', 'It only creates new folders: no deleting, renaming, touching files or changing permissions (new folders inherit from the parent). Save templates for next year. For consistent permissions across the tree, set them on the parent and verify with the Permission matrix.'],
+      ],
+      faq: [['Can names contain accents?', 'Yes. You can strip accents ({name:khongdau} or the Strip Vietnamese accents option) and replace characters Windows forbids in folder names with "_".'], ['What if a folder already exists?', 'It is skipped, never overwritten – shown grey in the preview. Running the template again only creates what is missing.']],
+      cta: 'Tools › Create folders: templates, Excel / CSV lists, preview, undo.',
     },
   },
 ];
