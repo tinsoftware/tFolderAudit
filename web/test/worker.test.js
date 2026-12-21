@@ -212,8 +212,13 @@ test('trang Bài viết & từng bài: canonical, hreflang cặp, JSON-LD, 404, 
   assert.equal(await loc('/en/guides/' + a.en.slug), O + '/en/blog/' + a.en.slug);
   assert.equal(await loc('/blog/chuyen-muc'), O + '/blog');
   const tp = TOPICS[2];
-  assert.equal(await loc('/en/blog/category/' + tp.slug.vi), O + topicPath('en', tp));
-  assert.equal(await loc('/blog/chuyen-muc/' + tp.slug.en), O + topicPath('vi', tp));
+  assert.equal(topicPath('vi', tp), '/blog/cat/' + tp.slug.vi); assert.equal(topicPath('en', tp), '/en/blog/cat/' + tp.slug.en);
+  assert.equal(await loc('/en/blog/cat/' + tp.slug.vi), O + topicPath('en', tp));       // slug ngôn ngữ kia
+  assert.equal(await loc('/blog/cat/' + tp.slug.en), O + topicPath('vi', tp));
+  assert.equal(await loc('/blog/chuyen-muc/' + tp.slug.vi), O + topicPath('vi', tp));   // đường dẫn cũ
+  assert.equal(await loc('/en/blog/category/' + tp.slug.en), O + topicPath('en', tp));
+  assert.equal(await loc('/blog/cat'), O + '/blog');
+  assert.equal((await get('/blog/cat/khong-co')).status, 404);
   assert.equal((await get('/blog/khong-co-bai-nay')).status, 404);
   assert.equal((await get('/en/blog/nope')).status, 404);
   assert.equal((await get('/blog/chuyen-muc/khong-co')).status, 404);

@@ -1,4 +1,4 @@
-// tFolderAudit web – trang Blog (/blog, /en/blog), chuyên mục (/blog/chuyen-muc/<chủ đề>, /en/blog/category/<topic>) và từng bài (/blog/<slug>, /en/blog/<slug>).
+// tFolderAudit web – trang Blog (/blog, /en/blog), chuyên mục (/blog/cat/<chủ đề>, /en/blog/cat/<topic>) và từng bài (/blog/<slug>, /en/blog/<slug>).
 // Nội dung ở articles.js; khung (head, thanh đầu, chân trang, mã chèn quản trị, khu vực chèn) dùng chung shell() của page.js.
 import { ic } from './icons.js';
 import { T, SITE, INTRO_URL, INTRO_URL_EN, esc, shell, zoneHtml, ogImg } from './page.js';
