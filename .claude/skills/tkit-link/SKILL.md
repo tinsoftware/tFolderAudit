@@ -300,12 +300,12 @@ gốc, giữ số thực; Cursor / Codex được thêm; `--mcp-clients` báo *�
 | tFolderAudit (`tfa`) | Bản gốc – nút Thêm vào mọi trợ lý AI, `--mcp-clients/--mcp-install/--mcp-uninstall`, CI | ✔ từ 1.0.15 |
 | tVideoAuto (`tva`) | Có / thêm máy chủ MCP `--mcp` → chép lõi mục 7a (`tva_mcpclients.pas`, tên `tvideoauto`), trang Cài đặt › Trợ lý AI (MCP) đúng bố cục, 4 tham số dòng lệnh, test CI HOME giả, i18n EN, hướng dẫn vi + en | ✔ từ 1.0.19 (`tva_mcpclients.pas`, e2e mục 7) |
 | tNetKit (`tnk`) | MCP mục 7a ✔ (`tnk_mcpclients.pas`). Còn: 2 điểm nối sang tFA (mục 5: Kiểm tra truy cập từ Máy này › Chia sẻ, Tăng trưởng gần đây từ cảnh báo ổ sắp đầy); sức khoẻ ổ đĩa cho cả dàn máy (nếu làm) dùng chung `tkit_smart.pas`, xem chi tiết mở tFA `--page disk` | ◐ MCP xong · điểm nối lần build sau |
-| tCleanKit (`tck`) | MCP mục 7a ✔ (`tck_mcpclients.pas`). Còn: 2 điểm nối sang tFA (mục 5 – Thùng rác mọi người dùng / máy chủ, Phân tích dung lượng); đồng bộ `tkit_link.pas` từ bản gốc | ◐ MCP xong · điểm nối lần build sau |
+| tCleanKit (`tck`) | MCP mục 7a ✔ (`tck_mcpclients.pas`); điểm nối sang tFA ✔ (Thùng rác `--page recycle`, ô ổ đĩa `--page tree` / `disk`, tệp trùng `--page dup`, Dung lượng ứng dụng); `tkit_link.pas` đồng bộ bản gốc 12/2026 ✔ | ✔ 0.1.10 |
 | tMediaKit (`tmk`) | Ghi danh `tmk` ✔ (`tmk_kitlink.pas`, `TMK_CAPS`), Ứng dụng liên kết, ô giới thiệu app, bản quyền TMK / TKS. Còn: máy chủ MCP `--mcp` rồi chép lõi mục 7a (`tmk_mcpclients.pas`, tên `tmediakit`); `--capabilities` / `--find-app` ở bản dòng lệnh; menu chuột phải Explorer mục 7c (mở file theo chế độ); gói macOS | ◐ ghi danh xong · MCP lần build sau |
 
 **Chuẩn tKit 12/2026** (tên gọi chung của đợt này – dán câu "Áp dụng Chuẩn tKit 12/2026" cho phiên làm app khác; mọi app tKit, làm ở lần build kế tiếp): (1) bấm logo góc trái = Giới thiệu; (2) **nút phiên bản cố định**
 trên thanh đầu, màu xanh / cam / đỏ theo tình trạng cập nhật (tGKIT mục 5); (3) cài vào thư mục chọn + **Di chuyển…** thư mục cài (mục 6c –
-cần bản `tkit_link.pas` mới từ tFolderAudit trước). Trạng thái: tFolderAudit – ✔ 1.0.25 (bản mẫu) · tVideoAuto – chưa · tNetKit – chưa · tCleanKit – chưa ·
+cần bản `tkit_link.pas` mới từ tFolderAudit trước). Trạng thái: tFolderAudit – ✔ 1.0.25 (bản mẫu) · tVideoAuto – chưa · tNetKit – chưa · tCleanKit – ✔ 0.1.10 ·
 tMediaKit – chưa · tCamKit – chưa · tDesKit – chưa.
 
 Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bản gốc** (tFolderAudit) rồi chép skill sang các app.
