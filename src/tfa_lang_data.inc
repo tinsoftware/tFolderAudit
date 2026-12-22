@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9109] of string = (
+  EMB_EN: array[0..9113] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -3142,6 +3142,8 @@ const
     'Projects',
     'Dựng video, karaoke, audio & ảnh',
     'Video editing, karaoke, audio & photo',
+    'Dựng video, làm karaoke, sửa audio và ảnh trong một app – xử lý hết trên máy.',
+    'Video editing, karaoke making, audio and image editing in one app – everything processed on your computer.',
     'EFS gắn với chứng chỉ của người mã hoá: người đó nghỉ việc / mất hồ sơ thì mất file. Trên máy chủ dữ liệu nên dùng BitLocker + phân quyền NTFS; nếu buộc dùng EFS phải có tác nhân khôi phục (DRA) và sa''o lưu chứng chỉ.',
     'EFS is tied to the encrypting user''s certificate: if that user leaves or loses the profile, the files are lost. On file servers use BitLocker + NTFS permissions; if EFS is required, configure a Data R' +
     'ecovery Agent (DRA) and back up certificates.',
@@ -8270,6 +8272,8 @@ const
     'Hiding empty folders.',
     'Điền danh sách bằng các nhóm dữ liệu đang khai báo (cột Tên, Nhóm)',
     'Fill the list with the declared data groups (Name, Group columns)',
+    'Điều khiển máy tính từ xa trong mạng nội bộ / VPN (mã hóa đầu cuối, không tài khoản), truyền tệp, trình chiếu và quay màn hình.',
+    'Remote desktop over your local network / VPN (end-to-end encrypted, no account), file transfer, presenting and screen recording.',
     'Điều khoản sử dụng',
     'Terms of use',
     'Điều kiện',
