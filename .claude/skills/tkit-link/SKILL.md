@@ -307,9 +307,9 @@ gốc, giữ số thực; Cursor / Codex được thêm; `--mcp-clients` báo *�
 | tCleanKit (`tck`) | MCP mục 7a ✔ (`tck_mcpclients.pas`). Còn: 2 điểm nối sang tFA (mục 5 – Thùng rác mọi người dùng / máy chủ, Phân tích dung lượng); đồng bộ `tkit_link.pas` từ bản gốc | ◐ MCP xong · điểm nối lần build sau |
 | tMediaKit (`tmk`) | Ghi danh `tmk` ✔ (`tmk_kitlink.pas`, `TMK_CAPS`), Ứng dụng liên kết, ô giới thiệu app, bản quyền TMK / TKS. Còn: máy chủ MCP `--mcp` rồi chép lõi mục 7a (`tmk_mcpclients.pas`, tên `tmediakit`); `--capabilities` / `--find-app` ở bản dòng lệnh; menu chuột phải Explorer mục 7c (mở file theo chế độ); gói macOS | ◐ ghi danh xong · MCP lần build sau |
 
-**Chuẩn tKit 12/2026** (tên gọi chung của đợt này – dán câu "Áp dụng Chuẩn tKit 12/2026" cho phiên làm app khác; mọi app tKit, làm ở lần build kế tiếp): (1) bấm logo góc trái = Giới thiệu; (2) **nút phiên bản cố định**
+**Chuẩn tKit 12/2026** (tên gọi chung của đợt này – dán câu "Áp dụng Chuẩn tKit 12/2026" cho phiên làm app khác; mọi app tKit, làm ở lần build kế tiếp): (1) bấm logo góc trái = Giới thiệu, **tiêu đề cửa sổ không ghi phiên bản** (`<Tên app> – <câu giới thiệu>`); (2) **nút phiên bản cố định**
 trên thanh đầu, màu xanh / cam / đỏ theo tình trạng cập nhật (tGKIT mục 5); (3) cài vào thư mục chọn + **Di chuyển…** thư mục cài (mục 6c –
-cần bản `tkit_link.pas` mới từ tFolderAudit trước). Trạng thái: tFolderAudit – ✔ 1.0.25 (bản mẫu) · tVideoAuto – chưa · tNetKit – ✔ 0.1.14 · tCleanKit – chưa ·
+cần bản `tkit_link.pas` mới từ tFolderAudit trước). Trạng thái: tFolderAudit – ✔ 1.0.25 (bản mẫu; tiêu đề không phiên bản từ 1.0.26) · tVideoAuto – chưa · tNetKit – ✔ 0.1.14 · tCleanKit – chưa ·
 tMediaKit – chưa · tCamKit – chưa · tDesKit – ✔ 0.1.8 (ghi danh `tdk` có trong `KIT_APPS` của bản gốc sau tFolderAudit 1.0.25).
 
 Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bản gốc** (tFolderAudit) rồi chép skill sang các app.

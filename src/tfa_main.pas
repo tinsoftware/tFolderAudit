@@ -765,7 +765,7 @@ var
   i: Integer;
   mi: TMenuItem;
 begin
-  Caption := AppName + ' ' + AppVersion + ' – ' + _(AppTagline);
+  Caption := AppName + ' – ' + _(AppTagline);   // phiên bản ở nút phiên bản trên thanh đầu (Chuẩn tKit 12/2026), không lặp trên tiêu đề cửa sổ
   Font.Name := UIFontBody;
   Font.Size := FS(9);
   Color := ClrBg;
