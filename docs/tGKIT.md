@@ -62,16 +62,15 @@ Không dùng màu logo làm màu chữ hay màu nút, vì không đủ tương p
 ## 5. Thanh đầu (`T*Header`)
 - Nền `Navy`, cao `S(60)`. Bên trái là logo lục giác + tên app (chữ **t** vàng `HexTDark`, phần còn lại xanh, Chakra Petch đậm) + câu giới thiệu ngắn ở dòng dưới (chữ mờ).
 - **Bấm logo / tên app (góc trái) = mở hộp Giới thiệu** (như nút Giới thiệu): con trỏ bàn tay, `Hint` "Giới thiệu <app>". Cả khối logo + tên + câu giới thiệu là vùng bấm.
-- Bên phải, theo thứ tự:
-  1. **Nút phiên bản** – luôn hiện, có chữ (xem dưới)
-  2. Ngôn ngữ (VI / EN)
-  3. Cỡ chữ (Aa)
-  4. Hướng dẫn (F1)
-  5. Giới thiệu
-  6. Cài đặt (Ctrl+,) – ngoài cùng bên phải
+- Bên phải, từ trái sang phải – 3 nhóm:
+  1. **Trạng thái:** **nút phiên bản** (luôn hiện, có chữ – xem dưới, **đầu dãy**, gần logo) · nút trạng thái của app nếu có (VD
+     *Quyền quản trị* đang chạy quyền gì)
+  2. **Thao tác riêng của app** (VD Hồ sơ báo cáo · XUẤT BÁO CÁO)
+  3. **Nhóm biểu tượng chung:** Ngôn ngữ (VI / EN) · Cỡ chữ (Aa) · Hướng dẫn (F1) · Giới thiệu · Cài đặt (Ctrl+,) – ngoài cùng bên phải
 
-  Các nút 2 – 6 là **nút nền tối chỉ có biểu tượng** (`IconOnly`), tên nút hiện khi rê chuột (`Hint`).
-- **Nút phiên bản (cố định, thay cho nút "Cập nhật" chỉ hiện khi có bản mới):** chữ = phiên bản đang dùng, màu = tình trạng cập nhật.
+  Nhóm 3 là **nút nền tối chỉ có biểu tượng** (`IconOnly`), tên nút hiện khi rê chuột (`Hint`). Nút phiên bản đứng đầu để vị trí cố định
+  ở mọi app (không xê dịch theo số nút thao tác), tách khỏi nút hành động (cam / đỏ không bị nhầm là nút bấm thao tác).
+- **Nút phiên bản (Chuẩn tKit 12/2026 – cố định, thay cho nút "Cập nhật" chỉ hiện khi có bản mới):** chữ = phiên bản đang dùng, màu = tình trạng cập nhật.
   Biểu tượng Lucide trước chữ, `Hint` ghi đủ câu. Trạng thái tính lại sau mỗi lần kiểm tra (tự động lúc mở app, nút Kiểm tra bản mới, sau khi tải xong):
 
   | Trạng thái | Màu nền | Chữ trên nút | Bấm vào |
@@ -84,7 +83,7 @@ Không dùng màu logo làm màu chữ hay màu nút, vì không đủ tương p
   - Bảng cập nhật dùng chung một hộp thoại cho nút phiên bản, nút Kiểm tra bản mới ở Giới thiệu và Cài đặt › Bản quyền & cập nhật.
   - Không tự cài khi người dùng chưa bấm (trừ khi bật *Tự cài bản mới* trong Cài đặt). Bản quản lý bằng gói hệ thống (.deb) thì bảng
     cập nhật ghi lệnh / nút mở trang tải thay vì tự thay file.
-  - Màn hình hẹp (1280 px): nút phiên bản thu còn biểu tượng + số phiên bản; không bao giờ ẩn hẳn.
+  - Thiếu chỗ (nút đầu dãy chạm vùng logo): nút phiên bản thu còn biểu tượng + số phiên bản; không bao giờ ẩn hẳn.
   - Chữ dịch được (`_('Có bản %s')`, `_('đã cũ')`…); màu theo `Clr*` của `*_ui.pas`, không dùng màu logo.
 - Hộp thoại dùng cùng thanh đầu đó, làm phần đầu hộp thoại.
 

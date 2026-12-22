@@ -1514,7 +1514,7 @@ begin
     // nút phiên bản đầy đủ chữ; thiếu chỗ (nút bên trái đè lên logo) → thu còn biểu tượng + số phiên bản
     FVerCompact := False;
     LayoutHeaderOnce;
-    if (Header.LogoWidth > 0) and (BtnProfiles.Left < Header.LogoWidth + S(12)) then
+    if (Header.LogoWidth > 0) and (BtnVer.Left < Header.LogoWidth + S(12)) then
     begin
       FVerCompact := True;
       LayoutHeaderOnce;
@@ -1552,16 +1552,6 @@ begin
   BtnLang.FitWidth;
   Dec(x, BtnLang.Width + S(4));
   BtnLang.SetBounds(x, y, BtnLang.Width, h);
-  // nút phiên bản: luôn hiện; màn hình hẹp thì chỉ còn biểu tượng + số phiên bản
-  BtnVer.Upper := False;
-  BtnVer.Height := h;
-  if FVerCompact then
-    BtnVer.Caption := FVerShort
-  else
-    BtnVer.Caption := FVerFull;
-  BtnVer.FitWidth;
-  Dec(x, BtnVer.Width + S(8));
-  BtnVer.SetBounds(x, y, BtnVer.Width, h);
   BtnExport.Height := h;
   BtnExport.FitWidth;
   Dec(x, BtnExport.Width + S(8));
@@ -1572,8 +1562,22 @@ begin
   BtnProfiles.SetBounds(x, y, BtnProfiles.Width, h);
   BtnAdmin.Height := h;
   BtnAdmin.FitWidth;
-  Dec(x, BtnAdmin.Width + S(8));
-  BtnAdmin.SetBounds(x, y, BtnAdmin.Width, h);
+  if BtnAdmin.Visible then
+  begin
+    Dec(x, BtnAdmin.Width + S(8));
+    BtnAdmin.SetBounds(x, y, BtnAdmin.Width, h);
+  end;
+  // nút phiên bản: ĐẦU dãy nút bên phải (tGKIT mục 5) – cạnh nút trạng thái Quyền quản trị, gần logo; luôn hiện,
+  // thiếu chỗ thì chỉ còn biểu tượng + số phiên bản
+  BtnVer.Upper := False;
+  BtnVer.Height := h;
+  if FVerCompact then
+    BtnVer.Caption := FVerShort
+  else
+    BtnVer.Caption := FVerFull;
+  BtnVer.FitWidth;
+  Dec(x, BtnVer.Width + S(8));
+  BtnVer.SetBounds(x, y, BtnVer.Width, h);
   // màn hình hẹp: ẩn chữ, chỉ giữ biểu tượng
   BtnProfiles.Visible := x > S(320);
 end;

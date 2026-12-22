@@ -28,7 +28,7 @@ a confirmation, a log and undo where possible.
   Permissions or Largest files tab) and **Export shares for tFolderAudit…** (saved as a source set, scanned as one tree).
 - **Remote sources** (experimental, enable in Settings): **Sources ▾ › FTP / SFTP · OneDrive / SharePoint…**.
 - **Click the tFolderAudit logo / name** (top left) to open About.
-- **Version button** (always on the top bar): **green** = latest version · **orange** = an update is available (*1.0.25 available*), downloading, or downloaded and waiting for a restart · **red** = the version in use is **outdated** (a newer one has been out for 30 days, or it is 2+ releases behind) · dark = not checked yet. Clicking does the right thing: About, the update window (what's new + Update now), restart into the new version, or check now.
+- **Version button** (always shown, first of the right-hand buttons – next to Administrator): **green** = latest version · **orange** = an update is available (*1.0.25 available*), downloading, or downloaded and waiting for a restart · **red** = the version in use is **outdated** (a newer one has been out for 30 days, or it is 2+ releases behind) · dark = not checked yet. Clicking does the right thing: About, the update window (what's new + Update now), restart into the new version, or check now.
 - The top bar also has the language button, font size **Aa**, **Guide** (F1 – opens the section for the current tab), **ⓘ** About & Pro activation and **Settings** (Ctrl+, – far right).
 - Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).
 

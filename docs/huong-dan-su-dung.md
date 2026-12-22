@@ -26,7 +26,7 @@ không đóng file, không ngắt phiên. Chỉ thẻ **Công cụ** thay đổi
   Phân quyền hoặc File lớn nhất) và **Xuất chia sẻ cho tFolderAudit…** (lưu thành bộ nguồn rồi quét chung một cây).
 - **Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.
 - **Bấm logo / tên tFolderAudit** (góc trái) = mở Giới thiệu.
-- **Nút phiên bản** (luôn có trên thanh đầu): **xanh** = đang dùng bản mới nhất · **cam** = có bản mới (*Có bản 1.0.25*), đang tải, hoặc đã tải xong chờ khởi động lại · **đỏ** = bản đang dùng **đã cũ** (bản mới hơn đã ra từ 30 ngày, hoặc cách từ 2 bản) · tối = chưa kiểm tra. Bấm vào tuỳ tình huống: xem Giới thiệu, mở bảng cập nhật (có gì mới + Cập nhật ngay), khởi động lại để dùng bản mới, hoặc kiểm tra ngay.
+- **Nút phiên bản** (luôn có, đầu dãy nút bên phải – cạnh nút Quyền quản trị): **xanh** = đang dùng bản mới nhất · **cam** = có bản mới (*Có bản 1.0.25*), đang tải, hoặc đã tải xong chờ khởi động lại · **đỏ** = bản đang dùng **đã cũ** (bản mới hơn đã ra từ 30 ngày, hoặc cách từ 2 bản) · tối = chưa kiểm tra. Bấm vào tuỳ tình huống: xem Giới thiệu, mở bảng cập nhật (có gì mới + Cập nhật ngay), khởi động lại để dùng bản mới, hoặc kiểm tra ngay.
 - Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ngoài cùng bên phải, mở thẻ **Cài đặt** cuối dãy thẻ).
 - Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).
 
