@@ -118,20 +118,41 @@ begin
 end;
 
 {$IFDEF WINDOWS}
-function HttpGet(const Url: string; Dest: TStream; out Err: string): Boolean;
+{ chữ lỗi kèm mã: lỗi WinINet (12xxx) không có chữ trong bảng thông báo hệ thống }
+function NetErrText(Code: DWORD): string;
+begin
+  case Code of
+    12002: Result := _('hết thời gian chờ');
+    12007: Result := _('không phân giải được tên miền (DNS)');
+    12029, 12030: Result := _('không kết nối được máy chủ');
+    12038, 12044, 12045, 12057, 12157, 12175: Result := _('lỗi chứng chỉ / TLS');
+  else
+    Result := Trim(SysErrorMessage(Code));
+  end;
+  if Result = '' then
+    Result := 'WinINet';
+  Result := Result + ' (' + IntToStr(Code) + ')';
+end;
+
+{ tải bằng WinINet; Direct = bỏ qua proxy của máy (cấu hình proxy tự động / WPAD lỗi hay trả 1168 "Element not found") }
+function WinInetGet(const Url: string; Dest: TStream; Direct: Boolean; out Err: string): Boolean;
 var
   hNet, hUrl: HINTERNET;
   buf: array[0..65535] of Byte;
-  got, code, len, idx: DWORD;
+  got, code, len, idx, access: DWORD;
   ua, hdr: UnicodeString;
 begin
   Result := False;
   Err := '';
   ua := UnicodeString(AppName + '/' + AppVersion);
-  hNet := InternetOpenW(PWideChar(ua), INTERNET_OPEN_TYPE_PRECONFIG, nil, nil, 0);
+  if Direct then
+    access := INTERNET_OPEN_TYPE_DIRECT
+  else
+    access := INTERNET_OPEN_TYPE_PRECONFIG;
+  hNet := InternetOpenW(PWideChar(ua), access, nil, nil, 0);
   if hNet = nil then
   begin
-    Err := SysErrorMessage(GetLastError);
+    Err := NetErrText(GetLastError);
     Exit;
   end;
   try
@@ -140,7 +161,7 @@ begin
       INTERNET_FLAG_RELOAD or INTERNET_FLAG_NO_CACHE_WRITE or INTERNET_FLAG_NO_UI or INTERNET_FLAG_NO_COOKIES, 0);
     if hUrl = nil then
     begin
-      Err := SysErrorMessage(GetLastError);
+      Err := NetErrText(GetLastError);
       Exit;
     end;
     try
@@ -156,7 +177,7 @@ begin
         got := 0;
         if not InternetReadFile(hUrl, @buf[0], SizeOf(buf), got) then
         begin
-          Err := SysErrorMessage(GetLastError);
+          Err := NetErrText(GetLastError);
           Exit;
         end;
         if got > 0 then
@@ -169,6 +190,75 @@ begin
   finally
     InternetCloseHandle(hNet);
   end;
+end;
+
+{ dự phòng: curl.exe có sẵn trong Windows 10 (1803) / 11 – tự dùng proxy, chứng chỉ của Windows (schannel) }
+function CurlGet(const Url: string; Dest: TStream; out Err: string): Boolean;
+var
+  tmp, outp, curl: string;
+  fs: TFileStream;
+begin
+  Result := False;
+  Err := '';
+  curl := IncludeTrailingPathDelimiter(SysUtils.GetEnvironmentVariable('SystemRoot')) + 'System32\curl.exe';
+  if not FileExists(curl) then
+  begin
+    Err := 'curl.exe';
+    Exit;
+  end;
+  tmp := IncludeTrailingPathDelimiter(GetTempDir(False)) + 'tfa-dl-' + IntToStr(GetProcessID) + '-' + IntToStr(GetTickCount64) + '.tmp';
+  try
+    if not RunCommand(curl, ['-fsSL', '--max-time', '600', '--retry', '2', '-A', AppName + '/' + AppVersion,
+      '-H', 'Accept: application/vnd.github+json, application/octet-stream, */*', '-o', tmp, Url], outp, [poNoConsole], swoHide) or
+      not FileExists(tmp) then
+    begin
+      Err := 'curl: ' + Trim(outp);
+      Exit;
+    end;
+    fs := TFileStream.Create(tmp, fmOpenRead or fmShareDenyNone);
+    try
+      Dest.CopyFrom(fs, 0);
+    finally
+      fs.Free;
+    end;
+    Result := True;
+  finally
+    SysUtils.DeleteFile(tmp);
+  end;
+end;
+
+function HttpGet(const Url: string; Dest: TStream; out Err: string): Boolean;
+var
+  p0: Int64;
+  e2: string;
+
+  procedure Rewind;
+  begin
+    // bỏ phần đã ghi dở của lần thử trước
+    Dest.Size := p0;
+    Dest.Position := p0;
+  end;
+
+begin
+  p0 := Dest.Position;
+  // 1) WinINet theo cấu hình proxy của máy · 2) WinINet đi thẳng · 3) curl.exe của Windows
+  Result := WinInetGet(Url, Dest, False, Err);
+  if Result or (Copy(Err, 1, 5) = 'HTTP ') then
+    Exit;
+  Rewind;
+  Result := WinInetGet(Url, Dest, True, e2);
+  if Result or (Copy(e2, 1, 5) = 'HTTP ') then
+  begin
+    if not Result then
+      Err := e2;
+    Exit;
+  end;
+  Rewind;
+  Result := CurlGet(Url, Dest, e2);
+  if Result then
+    Err := ''
+  else
+    Rewind;
 end;
 {$ELSE}
 function HttpGet(const Url: string; Dest: TStream; out Err: string): Boolean;

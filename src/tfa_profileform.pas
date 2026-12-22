@@ -281,7 +281,7 @@ begin
   ChkCompare.Hint := _('Mỗi lần quét xong, tFolderAudit lưu một bản tóm tắt trên máy này để lần sau so sánh tăng / giảm.');
   ChkCompare.ShowHint := True;
   Inc(y, S(26));
-  ChkTrend := Chk(_('Xu hướng dung lượng & dự báo đầy ổ'), x0, y);
+  ChkTrend := Chk(StringReplace(_('Xu hướng dung lượng & dự báo đầy ổ'), '&', '&&', []), x0, y);
   ChkTrend.Hint := _('Biểu đồ dung lượng qua các lần quét (tối đa 180 ngày) và dự báo ngày ổ đĩa đầy theo tốc độ tăng.');
   ChkTrend.ShowHint := True;
   ChkOwners := Chk(_('Dung lượng theo chủ sở hữu (chậm)'), x2, y);

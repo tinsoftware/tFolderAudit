@@ -765,7 +765,7 @@ var
   i: Integer;
   mi: TMenuItem;
 begin
-  Caption := AppName + ' ' + AppVersion + ' – ' + _(AppTagline);
+  Caption := AppName + ' – ' + _(AppTagline);   // phiên bản ở nút phiên bản trên thanh đầu (Chuẩn tKit 12/2026), không lặp trên tiêu đề cửa sổ
   Font.Name := UIFontBody;
   Font.Size := FS(9);
   Color := ClrBg;
@@ -7633,7 +7633,7 @@ begin
   if (FJob <> nil) or (FRescanJob <> nil) then
   begin
     case QuestionDlg(AppName, Format(_('Đang quét %s. Mở %s thế nào?'), [CbPath.Text, APath]), mtConfirmation,
-      [mrYes, _('Dừng & quét thư mục mới'), mrNo, _('Mở cửa sổ mới'), mrCancel, _('Huỷ')], 0) of
+      [mrYes, StringReplace(_('Dừng & quét thư mục mới'), '&', '&&', [rfReplaceAll]), mrNo, _('Mở cửa sổ mới'), mrCancel, _('Huỷ')], 0) of
       mrYes:
         begin
           FPendingPath := APath;
@@ -7985,7 +7985,7 @@ var
   procedure Add(const Cap: string; ATag: Integer);
   begin
     mi := TMenuItem.Create(ExportMenu);
-    mi.Caption := Cap;
+    mi.Caption := StringReplace(Cap, '&', '&&', [rfReplaceAll]);   // "&" trong menu là phím tắt – viết "&&" để hiện dấu &
     mi.Tag := ATag;
     if Cap <> '-' then
       mi.OnClick := @ExportMenuClick;
