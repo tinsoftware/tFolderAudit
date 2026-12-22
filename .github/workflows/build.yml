@@ -34,8 +34,9 @@ permissions:
   contents: write   # tạo GitHub Release khi đẩy thẻ v*
 
 concurrency:
-  group: tfa-${{ github.ref }}
-  cancel-in-progress: true
+  # bản phát hành (workflow_dispatch) chạy riêng nhóm, không bị lần đẩy thường huỷ giữa chừng
+  group: tfa-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && 'release' || 'ci' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   windows:
