@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9127] of string = (
+  EMB_EN: array[0..9131] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -1046,6 +1046,8 @@ const
     '%s is running – close it and try again.',
     '%s đang lỗi cú pháp JSON (%s) – sửa hoặc xoá tệp rồi thử lại',
     '%s has a JSON syntax error (%s) – fix or delete the file, then try again',
+    '%s đang mở – đóng %s rồi bấm Thử lại.',
+    '%s is open – close %s, then click Retry.',
     '%s đã có trên máy này (phiên bản %s).',
     '%s is already on this computer (version %s).',
     '%s đã có trên máy này.',
@@ -6698,6 +6700,8 @@ const
     'Create a new token (the old one stops working)',
     'Tạo trong',
     'Create in',
+    'Tải & cài lại',
+    'Download & reinstall',
     'Tải & cài lại: tải bản mới nhất từ trang phát hành chính thức (kiểm tra SHA-256) và cài đè vào %s – giữ nguyên cấu hình, không cần quyền quản trị. Đóng %s trước khi cài lại.',
     'Download & reinstall: downloads the latest version from the official release page (SHA-256 checked) and installs it over %s – settings are kept, no administrator rights needed. Close %s before reinsta''lling.',
     'Tải & cài tự động',

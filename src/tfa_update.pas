@@ -212,7 +212,7 @@ begin
       '-H', 'Accept: application/vnd.github+json, application/octet-stream, */*', '-o', tmp, Url], outp, [poNoConsole], swoHide) or
       not FileExists(tmp) then
     begin
-      Err := 'curl: ' + Trim(outp);
+      Err := 'curl' + IfThen(Trim(outp) <> '', ': ' + Trim(outp), '');
       Exit;
     end;
     fs := TFileStream.Create(tmp, fmOpenRead or fmShareDenyNone);
@@ -227,38 +227,52 @@ begin
   end;
 end;
 
+var
+  GNetWay: Integer = 0;   // cách tải đã chạy được lần trước trong phiên: 0 WinINet theo proxy · 1 WinINet đi thẳng · 2 curl
+
 function HttpGet(const Url: string; Dest: TStream; out Err: string): Boolean;
 var
   p0: Int64;
-  e2: string;
-
-  procedure Rewind;
-  begin
-    // bỏ phần đã ghi dở của lần thử trước
-    Dest.Size := p0;
-    Dest.Position := p0;
-  end;
-
+  w, k: Integer;
+  e: string;
 begin
   p0 := Dest.Position;
-  // 1) WinINet theo cấu hình proxy của máy · 2) WinINet đi thẳng · 3) curl.exe của Windows
-  Result := WinInetGet(Url, Dest, False, Err);
-  if Result or (Copy(Err, 1, 5) = 'HTTP ') then
-    Exit;
-  Rewind;
-  Result := WinInetGet(Url, Dest, True, e2);
-  if Result or (Copy(e2, 1, 5) = 'HTTP ') then
+  Err := '';
+  // thử cách đã chạy được trước, rồi lần lượt: WinINet theo cấu hình proxy của máy · WinINet đi thẳng · curl.exe của Windows
+  for k := 0 to 2 do
   begin
-    if not Result then
-      Err := e2;
-    Exit;
+    w := (GNetWay + k) mod 3;
+    if k > 0 then
+    begin
+      // bỏ phần đã ghi dở của lần thử trước
+      Dest.Size := p0;
+      Dest.Position := p0;
+    end;
+    case w of
+      0: Result := WinInetGet(Url, Dest, False, e);
+      1: Result := WinInetGet(Url, Dest, True, e);
+    else
+      Result := CurlGet(Url, Dest, e);
+    end;
+    if Result then
+    begin
+      GNetWay := w;
+      Err := '';
+      Exit;
+    end;
+    if Err = '' then
+      Err := e
+    else if Pos(e, Err) = 0 then
+      Err := Err + ' · ' + e;
+    // máy chủ đã trả lời (HTTP 4xx/5xx) – đổi cách tải cũng vậy
+    if Copy(e, 1, 5) = 'HTTP ' then
+    begin
+      Err := e;
+      Exit;
+    end;
   end;
-  Rewind;
-  Result := CurlGet(Url, Dest, e2);
-  if Result then
-    Err := ''
-  else
-    Rewind;
+  Dest.Size := p0;
+  Dest.Position := p0;
 end;
 {$ELSE}
 function HttpGet(const Url: string; Dest: TStream; out Err: string): Boolean;

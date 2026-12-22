@@ -118,7 +118,7 @@ Nút / menu **vẫn hiện** (đừng ẩn – người dùng không biết có 
   – **không tự viết lại chữ** để 3 app nói giống nhau.
   **Dấu `&` trên nút:** Windows coi `&` là phím tắt (nuốt dấu, gạch chân chữ sau) – khi đưa `KitDlgCaption` ("Tải & cài tự động") vào
   `QuestionDlg` / nút / mục menu chuẩn thì phải là `&&` – **`KitDlgCaption` đã trả sẵn `&&`** (từ tkit_link sau 1.0.26, đừng đổi thêm lần nữa); chữ của app tự có `&` đưa vào nút / menu chuẩn thì tự đổi.
-  **Nút Cài / cài lại… khi app đã có:** `KitNotFoundText` tự đổi sang "… đã có trên máy này (phiên bản …) · thư mục · Tải & cài lại … cài đè vào <thư mục đang cài>"; `KitSuggestDir` trả thư mục đang cài (cài lại đúng chỗ), chưa có thì ưu tiên thư mục cha tên `tinsoftware`.
+  **Nút Cài / cài lại… khi app đã có:** `KitNotFoundText` tự đổi sang "… đã có trên máy này (phiên bản …) · thư mục · Tải & cài lại … cài đè vào <thư mục đang cài>"; `KitSuggestDir` trả thư mục đang cài (cài lại đúng chỗ), chưa có thì ưu tiên thư mục cha tên `tinsoftware` (xét mọi app tKit đã tìm thấy); **di chuyển dùng `KitSuggestNewDir`** (bỏ qua chỗ đang cài). App đã có → nút đầu dùng `KitDlgCaption(4)` "Tải & cài lại" và nhắc đóng app đó (`KitAppRunning`) trước khi cài đè.
 
 ### 6a. Trang Cài đặt › Ứng dụng liên kết – GIỐNG HỆT ở mọi app
 
