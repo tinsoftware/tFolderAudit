@@ -7590,95 +7590,95 @@ msgstr ""
 msgid "Xoá lịch \"%s\"? Báo cáo đã lưu không bị xoá."
 msgstr ""
 
-#: src/tfa_kitlink.pas:95
+#: src/tfa_kitlink.pas:101
 msgid "tCleanKit dọn rác hệ thống, trình duyệt, Zalo, cache AI & lập trình an toàn: xem trước từng mục, mục chưa chắc chắn vào cách ly, hoàn tác được."
 msgstr ""
 
-#: src/tfa_kitlink.pas:153
+#: src/tfa_kitlink.pas:159
 msgid "Chọn %s"
 msgstr ""
 
-#: src/tfa_kitlink.pas:155
+#: src/tfa_kitlink.pas:161
 msgid "Chương trình"
 msgstr ""
 
-#: src/tfa_kitlink.pas:161
+#: src/tfa_kitlink.pas:167
 msgid "Cần chọn %s – tệp đã chọn: %s"
 msgstr ""
 
-#: src/tfa_kitlink.pas:187
+#: src/tfa_kitlink.pas:193
 msgid "%s – thư mục:"
 msgstr ""
 
-#: src/tfa_kitlink.pas:188
+#: src/tfa_kitlink.pas:194
 msgid "Dùng thư mục này"
 msgstr ""
 
-#: src/tfa_kitlink.pas:188
+#: src/tfa_kitlink.pas:194
 msgid "Chọn thư mục khác…"
 msgstr ""
 
-#: src/tfa_kitlink.pas:195
+#: src/tfa_kitlink.pas:201
 msgid "%s – chọn thư mục (cài thẳng vào thư mục này, không tạo thêm thư mục con)"
 msgstr ""
 
-#: src/tfa_kitlink.pas:208
+#: src/tfa_kitlink.pas:214
 msgid "Thư mục %s đã có tệp khác (không phải %s)."
 msgstr ""
 
-#: src/tfa_kitlink.pas:209
+#: src/tfa_kitlink.pas:215
 msgid "Cài vào thư mục con %s?"
 msgstr ""
 
-#: src/tfa_kitlink.pas:210
+#: src/tfa_kitlink.pas:216
 msgid "Dùng %s"
 msgstr ""
 
-#: src/tfa_kitlink.pas:210
+#: src/tfa_kitlink.pas:216
 msgid "Cài thẳng vào đây"
 msgstr ""
 
-#: src/tfa_kitlink.pas:235 src/tkit_link.pas:640 src/tkit_link.pas:1030
+#: src/tfa_kitlink.pas:241 src/tkit_link.pas:640 src/tkit_link.pas:1030
 msgid "%s chưa có trên máy này."
 msgstr ""
 
-#: src/tfa_kitlink.pas:238 src/tfa_kitlink.pas:243 src/tfa_main.pas:7822 src/tfa_main.pas:7827
+#: src/tfa_kitlink.pas:244 src/tfa_kitlink.pas:249 src/tfa_main.pas:7822 src/tfa_main.pas:7827
 msgid "Di chuyển %s"
 msgstr ""
 
-#: src/tfa_kitlink.pas:244 src/tfa_main.pas:7828
+#: src/tfa_kitlink.pas:250 src/tfa_main.pas:7828
 msgid "Từ: %s"
 msgstr ""
 
-#: src/tfa_kitlink.pas:244 src/tfa_main.pas:7828
+#: src/tfa_kitlink.pas:250 src/tfa_main.pas:7828
 msgid "Tới: %s"
 msgstr ""
 
-#: src/tfa_kitlink.pas:245
+#: src/tfa_kitlink.pas:251
 msgid "Chép cả thư mục (giữ cấu hình), kiểm tra đủ tệp rồi mới xoá chỗ cũ; sửa lối tắt Desktop / Start menu. Lần mở đầu ở chỗ mới, app đó tự sửa menu Explorer, lịch chạy, trợ lý AI."
 msgstr ""
 
-#: src/tfa_kitlink.pas:261 src/tfa_main.pas:7838
+#: src/tfa_kitlink.pas:267 src/tfa_main.pas:7838
 msgid "Không chuyển được %s: %s"
 msgstr ""
 
-#: src/tfa_kitlink.pas:267
+#: src/tfa_kitlink.pas:273
 msgid "Đã chuyển %s tới %s."
 msgstr ""
 
-#: src/tfa_kitlink.pas:295
+#: src/tfa_kitlink.pas:301
 msgid "Cài %s"
 msgstr ""
 
-#: src/tfa_kitlink.pas:311
+#: src/tfa_kitlink.pas:317
 msgid "Không cài được %s: %s"
 msgstr ""
 
-#: src/tfa_kitlink.pas:312
+#: src/tfa_kitlink.pas:318
 msgid "Có thể tải tay ở trang tải."
 msgstr ""
 
-#: src/tfa_kitlink.pas:342
+#: src/tfa_kitlink.pas:348
 msgid "Không mở được %s (%s)."
 msgstr ""
 

@@ -116,6 +116,8 @@ Nút / menu **vẫn hiện** (đừng ẩn – người dùng không biết có 
 - Máy không có Internet: app gửi vẫn nên có đường thay thế (VD tNetKit › *Xuất chia sẻ cho tFolderAudit* ra CSV → tFA `--import-sources`).
 - Chữ trong hộp thoại lấy từ unit: `KitNotFoundText(key, purpose)` (purpose '' = `KitAppDesc`), nút `KitDlgCaption(0..3)`
   – **không tự viết lại chữ** để 3 app nói giống nhau.
+  **Dấu `&` trên nút:** Windows coi `&` là phím tắt (nuốt dấu, gạch chân chữ sau) – khi đưa `KitDlgCaption` ("Tải & cài tự động") vào
+  `QuestionDlg` / nút / mục menu chuẩn thì đổi `&` → `&&` (`BtnCap` trong `src/tfa_kitlink.pas`).
 
 ### 6a. Trang Cài đặt › Ứng dụng liên kết – GIỐNG HỆT ở mọi app
 

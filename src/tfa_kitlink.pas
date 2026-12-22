@@ -37,6 +37,12 @@ uses
   {$IFNDEF TFA_CONSOLE}Forms, Controls, Dialogs, LCLIntf,{$ENDIF}
   StrUtils, tfa_i18n, tfa_brand, tfa_update, tkit_sha256;
 
+{ chữ trên nút hộp thoại: "&" là phím tắt của Windows (bị nuốt, gạch chân chữ sau) → viết "&&" để hiện đúng dấu & }
+function BtnCap(const S: string): string;
+begin
+  Result := StringReplace(S, '&', '&&', [rfReplaceAll]);
+end;
+
 function Tr(const S: string): string;
 begin
   Result := _(S);
@@ -284,10 +290,10 @@ begin
   msg := KitNotFoundText(Key, Purpose);
   {$IFDEF LINUX}
   r := QuestionDlg(KIT_APPS[i].Name, msg, mtInformation,
-    [mrRetry, KitDlgCaption(1), mrAll, KitDlgCaption(2), mrCancel, KitDlgCaption(3)], 0);
+    [mrRetry, BtnCap(KitDlgCaption(1)), mrAll, BtnCap(KitDlgCaption(2)), mrCancel, BtnCap(KitDlgCaption(3))], 0);
   {$ELSE}
   r := QuestionDlg(KIT_APPS[i].Name, msg, mtInformation,
-    [mrYes, KitDlgCaption(0), mrRetry, KitDlgCaption(1), mrAll, KitDlgCaption(2), mrCancel, KitDlgCaption(3)], 0);
+    [mrYes, BtnCap(KitDlgCaption(0)), mrRetry, BtnCap(KitDlgCaption(1)), mrAll, BtnCap(KitDlgCaption(2)), mrCancel, BtnCap(KitDlgCaption(3))], 0);
   {$ENDIF}
   case r of
     mrYes:
