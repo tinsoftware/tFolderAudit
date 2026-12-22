@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9113] of string = (
+  EMB_EN: array[0..9121] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -7436,6 +7436,8 @@ const
     'daily at %.2d:%.2d',
     'hằng tuần (%s) lúc %.2d:%.2d',
     'weekly (%s) at %.2d:%.2d',
+    'hết thời gian chờ',
+    'timed out',
     'khi có cảnh báo',
     'on alerts',
     'khong-duoi',
@@ -7490,6 +7492,8 @@ const
     'this account cannot be removed with setfacl',
     'không khớp mẫu',
     'does not match pattern',
+    'không kết nối được máy chủ',
+    'could not connect to the server',
     'không liệt kê tên mục (riêng tư)',
     'item names not listed (privacy)',
     'không là',
@@ -7498,6 +7502,8 @@ const
     'could not be opened (locked / access denied)',
     'không nhận quyền từ thư mục cha',
     'does not inherit permissions from the parent folder',
+    'không phân giải được tên miền (DNS)',
+    'could not resolve the host name (DNS)',
     'không qua nhóm',
     'not via a group',
     'không rõ',
@@ -7596,6 +7602,8 @@ const
     'error (code %d)',
     'lỗi bộ nhớ dự phòng',
     'volatile backup failed',
+    'lỗi chứng chỉ / TLS',
+    'certificate / TLS error',
     'lỗi: ',
     'error: ',
     'mang đuôi .%s (%s) nhưng thật ra là %s – không mở, kiểm tra bằng phần mềm diệt virus',

@@ -16692,75 +16692,91 @@ msgstr ""
 msgid "Đã đổi lại tên %s file. Bấm Quét lại để cập nhật kết quả."
 msgstr ""
 
-#: src/tfa_update.pas:377
+#: src/tfa_update.pas:125
+msgid "hết thời gian chờ"
+msgstr ""
+
+#: src/tfa_update.pas:126
+msgid "không phân giải được tên miền (DNS)"
+msgstr ""
+
+#: src/tfa_update.pas:127
+msgid "không kết nối được máy chủ"
+msgstr ""
+
+#: src/tfa_update.pas:128
+msgid "lỗi chứng chỉ / TLS"
+msgstr ""
+
+#: src/tfa_update.pas:467
 msgid "Tải gói từ GitHub, kiểm tra mã SHA-256 rồi thay file cạnh tFolderAudit.exe. "
 msgstr ""
 
-#: src/tfa_update.pas:378
+#: src/tfa_update.pas:468
 msgid "Cài đặt & hồ sơ giữ nguyên."
 msgstr ""
 
-#: src/tfa_update.pas:379
+#: src/tfa_update.pas:469
 msgid "Tải gói Linux từ GitHub, kiểm tra mã SHA-256 rồi thay file trong %s. Cài đặt & hồ sơ giữ nguyên."
 msgstr ""
 
-#: src/tfa_update.pas:381
+#: src/tfa_update.pas:471
 msgid "Tải gói .deb từ GitHub, kiểm tra mã SHA-256 rồi cài bằng apt – hệ thống sẽ hỏi mật khẩu quản trị."
 msgstr ""
 
-#: src/tfa_update.pas:385
+#: src/tfa_update.pas:475
 msgid "Bản cài từ gói .deb – tải gói mới ở trang tải rồi chạy: sudo apt install ./%s"
 msgstr ""
 
-#: src/tfa_update.pas:386
+#: src/tfa_update.pas:476
 msgid "bản"
 msgstr ""
 
-#: src/tfa_update.pas:388
+#: src/tfa_update.pas:478
 msgid "Không ghi được vào %s – mở trang tải để lấy gói mới, hoặc chép tFolderAudit sang thư mục có quyền ghi."
 msgstr ""
 
-#: src/tfa_update.pas:392
+#: src/tfa_update.pas:482
 msgid "Bản này không tự cài được – mở trang tải để lấy gói mới (máy chủ / NAS: cập nhật gói hoặc image)."
 msgstr ""
 
-#: src/tfa_update.pas:625
+#: src/tfa_update.pas:715
 msgid "File .sha256 không hợp lệ"
 msgstr ""
 
-#: src/tfa_update.pas:637
+#: src/tfa_update.pas:727
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ cập nhật."
 msgstr ""
 
-#: src/tfa_update.pas:668
+#: src/tfa_update.pas:758
 msgid "Chưa cài: bạn đã huỷ hộp mật khẩu quản trị (hoặc tài khoản không có quyền sudo)."
 msgstr ""
 
-#: src/tfa_update.pas:670
+#: src/tfa_update.pas:760
 msgid "apt báo lỗi (mã %d): %s"
 msgstr ""
 
-#: src/tfa_update.pas:671
+#: src/tfa_update.pas:761
 msgid "Cài tay: sudo apt install %s"
 msgstr ""
 
-#: src/tfa_update.pas:728 src/tfa_update.pas:745 src/tkit_link.pas:1309
+#: src/tfa_update.pas:818 src/tfa_update.pas:835 src/tkit_link.pas:1309
 msgid "Giải nén: "
 msgstr ""
 
-#: src/tfa_update.pas:760
+#: src/tfa_update.pas:850
 msgid "Gói cập nhật không có "
 msgstr ""
 
-#: src/tfa_update.pas:763
+#: src/tfa_update.pas:853
 msgid "Không ghi được vào %s: %s – chạy tFolderAudit bằng quyền quản trị (chuột phải › Run as administrator) hoặc chép thư mục sang nơi có quyền ghi."
 msgstr ""
 
-#: src/tfa_update.pas:774
+#: src/tfa_update.pas:864
 msgid "tFolderAudit-cli.exe có thể đang chạy (lịch quét trong Task Scheduler, trợ lý AI…): đợi chạy xong hoặc đóng rồi thử lại."
 msgstr ""
 
-#: src/tfa_update.pas:775
+#: src/tfa_update.pas:865
 msgid "Không thay được %s: %s"
 msgstr ""
 
