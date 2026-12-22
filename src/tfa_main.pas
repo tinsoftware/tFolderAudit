@@ -61,6 +61,9 @@ type
     FShown: Boolean;
     Header: TTfaHeader;
     BtnAdmin, BtnProfiles, BtnExport, BtnGuide, BtnAbout, BtnZoom, BtnLang, BtnSettings: TTfaButton;
+    FVerFull, FVerShort: string;   // chữ nút phiên bản: đầy đủ / màn hình hẹp
+    FVerCompact, FInLayout: Boolean;
+    BtnVer: TTfaButton;       // nút phiên bản cố định (tGKIT mục 5): xanh mới nhất · cam có bản mới / chờ khởi động lại · đỏ đã cũ
     ExportMenu: TPopupMenu;
     FSetSync: Boolean;
     FSetChk: array of TCheckBox;
@@ -86,6 +89,9 @@ type
     EdCostPer, EdCostCopies: TEdit;
     CbCostCur: TComboBox;
     LblLink: array of TLabel;
+    LnkMove, LnkAbout: array of TTfaButton;   // nút Di chuyển… (chỉ khi app đã có) & Giới thiệu dời sang trái khi ẩn
+    LblInstDir: TLabel;          // Cài đặt › Bản quyền & cập nhật › Thư mục cài
+    MovedTimer: TTimer;
     LblMcpCli: array of TLabel;        // Cài đặt › Trợ lý AI: trạng thái từng trợ lý AI (Claude Desktop, Cursor…)          // Cài đặt › Ứng dụng liên kết: trạng thái từng app
     FMcpMemo: array[0..3] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
     JobsPane: TJobsPane;
@@ -184,6 +190,9 @@ type
     procedure SourceSetsClick(Sender: TObject);
     procedure NetKitClick(Sender: TObject);
     procedure SetLinkClick(Sender: TObject);
+    procedure SetInstOpenClick(Sender: TObject);
+    procedure SetMoveSelfClick(Sender: TObject);
+    procedure MovedTick(Sender: TObject);
     procedure DiskSchedule(Sender: TObject);
     procedure RecycleSchedule(Sender: TObject);
     procedure PermBackupSchedule(Sender: TObject);
@@ -310,6 +319,9 @@ type
     function NewTree(AParent: TWinControl; Hierarchical: Boolean): TLazVirtualStringTree;
     procedure AddCol(T: TLazVirtualStringTree; const Cap: string; W: Integer; Right: Boolean);
     procedure LayoutHeader(Sender: TObject);
+    procedure LayoutHeaderOnce;
+    procedure RefreshVerBtn;
+    procedure BtnVerClick(Sender: TObject);
     procedure LayoutTool(Sender: TObject);
     procedure LayoutInfo(Sender: TObject);
     procedure LayoutStatus(Sender: TObject);
@@ -440,6 +452,7 @@ type
     procedure StartSourceSet(const AName: string);
     function ImportSourceFile(const AFile, AName: string): string;
     procedure UpdTimerTick(Sender: TObject);
+    procedure UpdTimerStep;
     procedure DemoTimer(Sender: TObject);
     function PermRoot: string;
     procedure PathTextChanged(Sender: TObject);
@@ -456,6 +469,11 @@ implementation
 
 uses
   Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link, tfa_mcpclients, tfa_recycle;
+
+procedure TfaAfterMove(const OldDir, NewDir: string); forward;
+function TfaCliExePath: string; forward;
+var
+  GAfterMoveMsg: string = '';
 
 const
   // ảnh trong cây
@@ -510,7 +528,13 @@ begin
   if IsElevated then
     EnableBackupPrivilege;
   KitLinkInit;   // tKit Link: ghi danh tFolderAudit để tNetKit / tVideoAuto… tìm thấy (HKCU / ~/.config); nối hàm dịch trước khi dựng giao diện
+  KitOnMoved := @TfaAfterMove;   // thư mục cài vừa đổi chỗ (Di chuyển…): sửa lịch chạy, trợ lý AI, khởi động cùng Windows
   BuildUI;
+  // vừa được Di chuyển… tới đây: xoá thư mục cũ & sửa đường dẫn sau khi cửa sổ đã hiện (bản cũ còn đang thoát)
+  MovedTimer := TTimer.Create(Self);
+  MovedTimer.Interval := 1500;
+  MovedTimer.OnTimer := @MovedTick;
+  MovedTimer.Enabled := True;
   // menu Explorer "t F o l d e r A u d i t ▸": bản portable dời chỗ → cập nhật đường dẫn exe; máy đã có mục cũ
   // "Quét bằng tFolderAudit" (≤ 1.0.22) → tự chuyển sang menu mới
   XMenuRefresh(FSettings.VStr('xmenu.off', ''));
@@ -795,6 +819,15 @@ begin
   Header.Align := alTop;
   Header.Height := S(60);
   Header.OnResize := @LayoutHeader;
+  Header.OnLogoClick := @BtnAboutClick;   // tGKIT mục 5: bấm logo = Giới thiệu
+  Header.Hint := Format(_('Giới thiệu %s'), [AppName]);
+  Header.ShowHint := True;
+
+  BtnVer := TTfaButton.Create(Self);
+  BtnVer.Parent := Header;
+  BtnVer.Kind := bkGhost;
+  BtnVer.ShowHint := True;
+  BtnVer.OnClick := @BtnVerClick;
 
   BtnGuide := TTfaButton.Create(Self);
   BtnGuide.Parent := Header;
@@ -1473,6 +1506,25 @@ begin
 end;
 
 procedure TMainForm.LayoutHeader(Sender: TObject);
+begin
+  if FInLayout then
+    Exit;
+  FInLayout := True;
+  try
+    // nút phiên bản đầy đủ chữ; thiếu chỗ (nút bên trái đè lên logo) → thu còn biểu tượng + số phiên bản
+    FVerCompact := False;
+    LayoutHeaderOnce;
+    if (Header.LogoWidth > 0) and (BtnProfiles.Left < Header.LogoWidth + S(12)) then
+    begin
+      FVerCompact := True;
+      LayoutHeaderOnce;
+    end;
+  finally
+    FInLayout := False;
+  end;
+end;
+
+procedure TMainForm.LayoutHeaderOnce;
 var
   x, h, y: Integer;
 begin
@@ -1500,6 +1552,16 @@ begin
   BtnLang.FitWidth;
   Dec(x, BtnLang.Width + S(4));
   BtnLang.SetBounds(x, y, BtnLang.Width, h);
+  // nút phiên bản: luôn hiện; màn hình hẹp thì chỉ còn biểu tượng + số phiên bản
+  BtnVer.Upper := False;
+  BtnVer.Height := h;
+  if FVerCompact then
+    BtnVer.Caption := FVerShort
+  else
+    BtnVer.Caption := FVerFull;
+  BtnVer.FitWidth;
+  Dec(x, BtnVer.Width + S(8));
+  BtnVer.SetBounds(x, y, BtnVer.Width, h);
   BtnExport.Height := h;
   BtnExport.FitWidth;
   Dec(x, BtnExport.Width + S(8));
@@ -1685,11 +1747,18 @@ begin
     UpdTimer.OnTimer := @UpdTimerTick;
     UpdTimer.Enabled := True;
   end;
+  RefreshVerBtn;
 end;
 
 { tự cập nhật: kiểm tra → (Windows portable) tự tải, kiểm tra SHA-256, thay file ở nền → chờ lúc không quét
   → đếm ngược 10 giây rồi tự khởi động lại. Máy khác: hộp thoại có nút mở trang tải. }
 procedure TMainForm.UpdTimerTick(Sender: TObject);
+begin
+  UpdTimerStep;
+  RefreshVerBtn;
+end;
+
+procedure TMainForm.UpdTimerStep;
 var
   busy: Boolean;
   err: string;
@@ -1710,6 +1779,7 @@ begin
     FreeAndNil(FUpdThread);
     if FUpdInfo.Ok or FUpdInfo.NoRelease then
       MarkChecked(FSettings);
+    RememberLatest(FSettings, FUpdInfo);
     if not (FUpdInfo.Ok and (CompareVersions(FUpdInfo.Version, AppVersion) > 0)) then
     begin
       UpdTimer.Enabled := False;
@@ -3860,6 +3930,44 @@ begin
 end;
 
 { trợ lý AI chạy bản dòng lệnh cạnh exe (Windows: tFolderAudit-cli.exe · Linux: tfolderaudit-cli); không có thì chính exe này }
+{ KitOnMoved của tFolderAudit: sửa phần riêng của app sau khi thư mục cài đổi chỗ (menu Explorer tự sửa lúc mở – XMenuRefresh) }
+procedure TfaAfterMove(const OldDir, NewDir: string);
+var
+  jobs: TJobArray;
+  i, nj, nm, bad: Integer;
+  msg, outp: string;
+  st: TMcpClientState;
+begin
+  nj := 0;
+  nm := 0;
+  bad := 0;
+  // lịch chạy (Task Scheduler): đổi lệnh sang exe ở chỗ mới, giữ tài khoản chạy
+  jobs := LoadJobs;
+  for i := 0 to High(jobs) do
+    if jobs[i].TaskName <> '' then
+    begin
+      {$IFDEF WINDOWS}
+      if RunCommand('schtasks', ['/Change', '/TN', jobs[i].TaskName, '/TR', JobCommandLine(jobs[i])], outp, [poNoConsole], swoHide) then
+        Inc(nj)
+      else
+        Inc(bad);
+      {$ENDIF}
+    end;
+  // trợ lý AI (MCP) đã thêm: ghi lại đường dẫn exe dòng lệnh mới
+  for i := 0 to High(MCP_CLIENTS) do
+  begin
+    st := McpClientState(i);
+    if st.Configured and McpClientInstall(i, TfaCliExePath, [], msg) then
+      Inc(nm);
+  end;
+  // khởi động cùng Windows (theo dõi thư mục – Sắp xếp theo quy tắc)
+  if OrgAutoStartEnabled then
+    SetOrgAutoStart(True);
+  GAfterMoveMsg := Format(_('Đã sửa: menu chuột phải Explorer, %d lịch chạy, %d trợ lý AI, lối tắt Desktop / Start menu.'), [nj, nm]);
+  if bad > 0 then
+    GAfterMoveMsg := GAfterMoveMsg + LineEnding + Format(_('%d lịch chạy chưa sửa được (tài khoản chạy cần mật khẩu) – mở Cài đặt › Lịch & tác vụ, Sửa rồi Lưu lại.'), [bad]);
+end;
+
 function TfaCliExePath: string;
 begin
   {$IFDEF WINDOWS}
@@ -4230,6 +4338,8 @@ begin
   box := Page(PgSetLink, KitLinkTitle);
   Note(KitLinkIntro, 62);
   SetLength(LblLink, Length(KIT_APPS));
+  SetLength(LnkMove, Length(KIT_APPS));
+  SetLength(LnkAbout, Length(KIT_APPS));
   for i := 0 to High(KIT_APPS) do
   begin
     if KIT_APPS[i].Key = 'tfa' then
@@ -4245,6 +4355,10 @@ begin
       else
         b := Btn(KitActionCaption(ka), KIT_ACTION_ICON[ka], b.Left + b.Width + S(10), @SetLinkClick);
       b.Tag := i * 10 + Ord(ka);
+      if ka = kaMove then
+        LnkMove[i] := b
+      else if ka = kaAbout then
+        LnkAbout[i] := b;
     end;
     Inc(cy, S(44));
   end;
@@ -4267,6 +4381,12 @@ begin
   b := Btn(_('Kiểm tra bản mới'), 'refresh-cw', x0 + S(4), @SetUpdNowClick);
   Inc(cy, S(44));
   lb := Note(AppName + ' ' + AppVersion);
+  Sec(_('Thư mục cài'));
+  LblInstDir := Note('', 40);
+  b := Btn(_('Mở thư mục'), 'folder-open', x0 + S(4), @SetInstOpenClick);
+  b := Btn(_('Di chuyển…'), 'folder-input', b.Left + b.Width + S(10), @SetMoveSelfClick);
+  Inc(cy, S(44));
+  Note(_('Di chuyển… chép cả thư mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable), mở lại app ở chỗ mới rồi xoá chỗ cũ; tự sửa lối tắt, menu chuột phải Explorer, lịch chạy, trợ lý AI, khởi động cùng Windows.'), 50);
   EndPage;
   SyncSettings;
 end;
@@ -4282,7 +4402,22 @@ begin
     LblSetApplies.Caption := _('Áp dụng cho:') + ' ' + LicenseAppliesText;
   for i := 0 to High(LblLink) do
     if LblLink[i] <> nil then
+    begin
       LblLink[i].Caption := KitStatusText(KIT_APPS[i].Key);
+      // Di chuyển… chỉ hiện khi app đã có; ẩn thì Giới thiệu dời vào chỗ đó
+      if (LnkMove[i] <> nil) and (LnkAbout[i] <> nil) then
+      begin
+        LnkMove[i].Visible := KitInstalledDir(KIT_APPS[i].Key) <> '';
+        if LnkMove[i].Visible then
+          LnkAbout[i].Left := LnkMove[i].Left + LnkMove[i].Width + S(10)
+        else
+          LnkAbout[i].Left := LnkMove[i].Left;
+      end;
+    end;
+  if LblInstDir <> nil then
+    LblInstDir.Caption := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0)))) + '  ·  ' +
+      IfThen(IsPortable, _('bản portable – cấu hình nằm trong thư mục này, đi theo khi di chuyển'),
+        Format(_('cấu hình ở %s (không di chuyển)'), [ExcludeTrailingPathDelimiter(ConfigDir)]));
   McpCliRefresh;
   if IsShown(PgSetJobs) then
     JobsPane.Activated;
@@ -7656,9 +7791,88 @@ begin
     kaOpen: KitOpenApp(KIT_APPS[k].Key, [], '');
     kaInstall: KitInstallDialog(KIT_APPS[k].Key, '', f);
     kaChoose: KitChooseExe(KIT_APPS[k].Key, f);
+    kaMove: KitMoveDialog(KIT_APPS[k].Key);
     kaAbout: OpenURL(KIT_APPS[k].Page);
   end;
   SettingsActivated;
+end;
+
+procedure TMainForm.SetInstOpenClick(Sender: TObject);
+begin
+  OpenDocument(ExtractFilePath(ExpandFileName(ParamStr(0))));
+end;
+
+{ Di chuyển… chính tFolderAudit (skill tkit-link mục 6c): chép sang chỗ mới → mở bản ở chỗ mới (--moved-from) → thoát;
+  bản mới xoá thư mục cũ & sửa đường dẫn (MovedTick → KitHandleMoved → TfaAfterMove) }
+procedure TMainForm.SetMoveSelfClick(Sender: TObject);
+var
+  dst, exe, err, old: string;
+  p: TProcess;
+begin
+  if (FJob <> nil) or (FRescanJob <> nil) then
+  begin
+    MessageDlg(_('Đang quét – dừng quét rồi di chuyển.'), mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  old := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0))));
+  dst := KitPickDir('tfa', ExtractFilePath(old) + AppName, Format(_('Di chuyển %s'), [AppName]), False);
+  if dst = '' then
+    Exit;
+  if KitDirKind('tfa', dst) <> kdEmpty then
+    dst := IncludeTrailingPathDelimiter(dst) + AppName;
+  if MessageDlg(Format(_('Di chuyển %s'), [AppName]),
+    Format(_('Từ: %s'), [old]) + LineEnding + Format(_('Tới: %s'), [dst]) + LineEnding + LineEnding +
+    _('App sẽ chép cả thư mục cài sang chỗ mới, mở lại ở đó rồi xoá chỗ cũ. Lịch chạy, menu Explorer, trợ lý AI, lối tắt được sửa theo.'),
+    mtConfirmation, [mbOK, mbCancel], 0) <> mrOK then
+    Exit;
+  FSettings.Save;   // cấu hình portable mới nhất đi theo bản chép
+  Screen.Cursor := crHourGlass;
+  try
+    if not KitMoveSelfPrepare('tfa', dst, nil, exe, err) then
+    begin
+      Screen.Cursor := crDefault;
+      MessageDlg(Format(_('Không chuyển được %s: %s'), [AppName, err]), mtError, [mbOK], 0);
+      Exit;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  p := TProcess.Create(nil);
+  try
+    p.Executable := exe;
+    p.Parameters.Add('--new-window');
+    p.Parameters.Add('--moved-from');
+    p.Parameters.Add(old);
+    p.Options := [];
+    try
+      p.Execute;
+    except
+      on E: Exception do
+      begin
+        MessageDlg(Format(_('Đã chép sang %s nhưng không mở được app ở đó: %s'), [dst, E.Message]), mtWarning, [mbOK], 0);
+        Exit;
+      end;
+    end;
+  finally
+    p.Free;
+  end;
+  Close;
+end;
+
+procedure TMainForm.MovedTick(Sender: TObject);
+var
+  old: string;
+begin
+  MovedTimer.Enabled := False;
+  Screen.Cursor := crHourGlass;
+  try
+    old := KitHandleMoved('tfa');
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  if old <> '' then
+    MessageDlg(Format(_('Đã chuyển %s từ %s tới %s.'), [AppName, old, ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0))))]) +
+      LineEnding + LineEnding + GAfterMoveMsg, mtInformation, [mbOK], 0);
 end;
 
 procedure TMainForm.SourceSetsClick(Sender: TObject);
@@ -7999,6 +8213,104 @@ end;
 procedure TMainForm.BtnAboutClick(Sender: TObject);
 begin
   ShowAbout(Self, FSettings);
+  RefreshVerBtn;   // Giới thiệu có nút Kiểm tra bản mới
+end;
+
+{ nút phiên bản (tGKIT mục 5) – chữ, màu, gợi ý theo tình trạng cập nhật }
+procedure TMainForm.RefreshVerBtn;
+var
+  lv, chk: string;
+begin
+  if BtnVer = nil then
+    Exit;
+  lv := UpdLatestKnown(FSettings);
+  chk := FSettings.VStr('upd.last', '');
+  if FUpdReady then
+  begin
+    BtnVer.Kind := bkWarn;
+    BtnVer.Icon := 'rotate-cw';
+    FVerFull := _('Khởi động lại để cập nhật');
+    BtnVer.Hint := Format(_('Đã tải bản %s – bấm để khởi động lại và dùng bản mới (đang dùng %s).'), [FUpdInfo.Version, AppVersion]);
+  end
+  else if FInstThread <> nil then
+  begin
+    BtnVer.Kind := bkWarn;
+    BtnVer.Icon := 'cloud-download';
+    FVerFull := Format(_('Đang tải %s…'), [FUpdInfo.Version]);
+    BtnVer.Hint := Format(_('Đang tải bản %s ở nền (đang dùng %s).'), [FUpdInfo.Version, AppVersion]);
+  end
+  else
+    case UpdState(FSettings) of
+      usLatest:
+        begin
+          BtnVer.Kind := bkOk;
+          BtnVer.Icon := 'check';
+          FVerFull := AppVersion;
+          BtnVer.Hint := Format(_('Đang dùng bản mới nhất (%s) · kiểm tra lúc %s – bấm để xem Giới thiệu.'), [AppVersion, chk]);
+        end;
+      usNew:
+        begin
+          BtnVer.Kind := bkWarn;
+          BtnVer.Icon := 'cloud-download';
+          FVerFull := Format(_('Có bản %s'), [lv]);
+          BtnVer.Hint := Format(_('Có bản mới %s (đang dùng %s) – bấm để xem có gì mới và cập nhật.'), [lv, AppVersion]);
+        end;
+      usOld:
+        begin
+          BtnVer.Kind := bkErr;
+          BtnVer.Icon := 'triangle-alert';
+          FVerFull := Format(_('%s · đã cũ'), [AppVersion]);
+          BtnVer.Hint := UpdOldReason(FSettings) + ' ' + _('Bấm để cập nhật.');
+        end;
+    else
+      begin
+        BtnVer.Kind := bkGhost;
+        BtnVer.Icon := 'refresh-cw';
+        FVerFull := AppVersion;
+        BtnVer.Hint := Format(_('Phiên bản %s · chưa kiểm tra bản mới – bấm để kiểm tra ngay.'), [AppVersion]);
+      end;
+    end;
+  FVerShort := AppVersion;
+  if (not FUpdReady) and (FInstThread = nil) and (UpdState(FSettings) = usNew) then
+    FVerShort := lv;   // hẹp: còn biểu tượng + số bản mới
+  LayoutHeader(nil);
+  BtnVer.Invalidate;
+end;
+
+procedure TMainForm.BtnVerClick(Sender: TObject);
+begin
+  if FUpdReady then
+  begin
+    if ShowRestartCountdown(Self, FUpdInfo.Version, 10) then
+    begin
+      RestartApp;
+      Close;
+    end;
+    Exit;
+  end;
+  if FInstThread <> nil then
+  begin
+    LblStatus.Caption := Format(_('Đang tải bản mới %s ở nền…'), [FUpdInfo.Version]);
+    Exit;
+  end;
+  case UpdState(FSettings) of
+    usLatest:
+      ShowAbout(Self, FSettings);
+    usNew, usOld:
+      if FUpdInfo.Ok and (CompareVersions(FUpdInfo.Version, AppVersion) > 0) then
+      begin
+        if ShowUpdateDialog(Self, FUpdInfo, FSettings) then
+        begin
+          RestartApp;
+          Close;
+        end;
+      end
+      else
+        CheckForUpdatesNow(Self, FSettings);
+  else
+    CheckForUpdatesNow(Self, FSettings);
+  end;
+  RefreshVerBtn;
 end;
 
 procedure TMainForm.BtnZoomClick(Sender: TObject);

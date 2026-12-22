@@ -200,8 +200,15 @@ Luồng (giống nhau mọi app):
 5. Dữ liệu ở `%APPDATA%\tinsoftware\<App>` (bản không portable) **không di chuyển** – chỉ dữ liệu nằm cạnh exe đi theo.
 6. Ghi nhật ký `move-log.txt` ở chỗ mới; báo xong: *Đã chuyển tới … · đã sửa N lối tắt, M lịch, K trợ lý AI*.
 
-Chữ & API mới (thêm vào bản gốc `tkit_link.pas` rồi chép y nguyên sang mọi app): `KitSuggestDir`, `KitInstallTo(key, dir, …)`
-(`KitInstall` cũ = `KitInstallTo(key, KitSuggestDir(key), …)`), `KitInstalledDir`, `KitMoveApp`, `KitOnMoved` (biến thủ tục app gán),
+API trong bản gốc `tkit_link.pas` (tFolderAudit – đã có, chép y nguyên sang mọi app): `KitSuggestDir`, `KitDirKind` (trống / đã có app
+này / có tệp khác), `KitInstallTo(key, dir, …)` (`KitInstall` cũ = `KitInstallTo(key, KitSuggestDir(key), …)`; giải nén ra thư mục tạm rồi
+chép thẳng – bỏ thư mục gốc duy nhất của gói), `KitInstalledDir`, `KitAppRunning`, `KitCopyTree` / `KitDeleteTree`, `KitFixShortcuts`
+(PowerShell WScript.Shell – Desktop, Start menu, Startup), `KitMoveApp` (app khác: chép → so số tệp & dung lượng → xoá chỗ cũ → ghi
+`Path` / `Cli` / `InstallDir` / `MovedFrom`, sửa `ManualPath`, lối tắt), `KitMoveSelfPrepare` + chạy exe mới `--new-window --moved-from
+"<cũ>"` rồi thoát, `KitHandleMoved` (gọi sau khi cửa sổ hiện ~1,5 giây: đọc `--moved-from` / `MovedFrom`, xoá thư mục cũ – thử 10 giây,
+sửa lối tắt, gọi `KitOnMoved`), `KitOnMoved` (biến thủ tục app gán – mẫu `TfaAfterMove` trong `src/tfa_main.pas`: `schtasks /Change /TR`
+từng lịch, `McpClientInstall` cho trợ lý đã thêm, khởi động cùng Windows; menu Explorer tự sửa nhờ `XMenuRefresh` lúc mở). Giao diện mẫu:
+`KitPickDir` / `KitMoveDialog` (`src/tfa_kitlink.pas`), Cài đặt › Bản quyền & cập nhật › **Thư mục cài** (`SetMoveSelfClick`).
 `KitActionCaption(kaMove)` = *Di chuyển…* / *Move…*, `KIT_ACTION_ICON[kaMove]` = `folder-input`; chữ hộp thoại *Cài vào* / *Install to*,
 *Chọn thư mục…* / *Choose folder…*, *Thư mục cài* / *Install folder*.
 
@@ -298,7 +305,7 @@ gốc, giữ số thực; Cursor / Codex được thêm; `--mcp-clients` báo *�
 
 **Đợt giao diện chung 12/2026 (mọi app tKit, làm ở lần build kế tiếp):** (1) bấm logo góc trái = Giới thiệu; (2) **nút phiên bản cố định**
 trên thanh đầu, màu xanh / cam / đỏ theo tình trạng cập nhật (tGKIT mục 5); (3) cài vào thư mục chọn + **Di chuyển…** thư mục cài (mục 6c –
-cần bản `tkit_link.pas` mới từ tFolderAudit trước). Trạng thái: tFolderAudit – chưa · tVideoAuto – chưa · tNetKit – chưa · tCleanKit – chưa ·
+cần bản `tkit_link.pas` mới từ tFolderAudit trước). Trạng thái: tFolderAudit – ✔ cả 3 (bản kế sau 1.0.24, chưa phát hành) · tVideoAuto – chưa · tNetKit – chưa · tCleanKit – chưa ·
 tMediaKit – chưa · tCamKit – chưa · tDesKit – chưa.
 
 Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bản gốc** (tFolderAudit) rồi chép skill sang các app.

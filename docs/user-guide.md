@@ -27,6 +27,8 @@ a confirmation, a log and undo where possible.
 - **From tNetKit**: endpoints / shared folders found by tNetKit offer **Open in tFolderAudit** (scans that share and opens the
   Permissions or Largest files tab) and **Export shares for tFolderAudit…** (saved as a source set, scanned as one tree).
 - **Remote sources** (experimental, enable in Settings): **Sources ▾ › FTP / SFTP · OneDrive / SharePoint…**.
+- **Click the tFolderAudit logo / name** (top left) to open About.
+- **Version button** (always on the top bar): **green** = latest version · **orange** = an update is available (*1.0.25 available*), downloading, or downloaded and waiting for a restart · **red** = the version in use is **outdated** (a newer one has been out for 30 days, or it is 2+ releases behind) · dark = not checked yet. Clicking does the right thing: About, the update window (what's new + Update now), restart into the new version, or check now.
 - The top bar also has the language button, font size **Aa**, **Guide** (F1 – opens the section for the current tab), **ⓘ** About & Pro activation and **Settings** (Ctrl+, – far right).
 - Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).
 
@@ -518,12 +520,18 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
   `{ }` block), the snippet with your path (Copy button), the Claude Code command and **example questions**. Details and common errors:
   CLI guide, section *AI assistants*.
 - **Linked apps**: whether tNetKit and tVideoAuto are on this machine (version, path) – buttons **Open**, **Install / reinstall…**
-  (downloads the latest version from the official release page, SHA-256 checked, extracted to `%LOCALAPPDATA%\tinsoftware\<app>` –
-  no admin rights), **Choose path…** (app kept elsewhere), **About**. Drives tab › *Find network shared folders with tNetKit…* opens
+  (downloads the latest version from the official release page, SHA-256 checked, installs **straight into the folder you choose** – no
+  extra subfolder; suggested next to tinsoftware apps you already have, e.g. `E:\SOFTWARE\tFolderAudit` → `E:\SOFTWARE\tNetKit`, otherwise
+  `%LOCALAPPDATA%\tinsoftware\<app>`; a folder holding other files offers a subfolder – no admin rights), **Choose path…** (app kept
+  elsewhere), **Move…** (when installed: moves its whole install folder, keeping settings and fixing shortcuts; the app fixes its Explorer
+  menu and schedules on its first start there), **About**. Drives tab › *Find network shared folders with tNetKit…* opens
   tNetKit to pick shares and send them back to tFolderAudit for scanning.
 - **License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on
   Windows and Linux: the `.tar.gz` edition replaces its files in the background; the `.deb` edition asks for the administrator password
-  and installs with apt.
+  and installs with apt. **Install folder** of tFolderAudit + **Open folder** · **Move…**: copies the whole install folder (settings,
+  license, portable data) to the new location, reopens the app there and deletes the old one; Desktop / Start menu shortcuts, the Explorer
+  context menu, schedules (Task Scheduler), AI assistants (MCP) and start-with-Windows are updated. Schedules running under an account with
+  a password: open Schedules & jobs › Edit › Save. Installs under Program Files keep settings in `%APPDATA%` – those are not moved.
 
 ### Storage cost {#cost}
 

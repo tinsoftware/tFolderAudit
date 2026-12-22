@@ -42,6 +42,18 @@ procedure CheckForUpdatesNow(AOwner: TComponent; Settings: TAppSettings);
 function AutoCheckDue(Settings: TAppSettings): Boolean;
 procedure MarkChecked(Settings: TAppSettings);
 
+type
+  { tình trạng cập nhật cho nút phiên bản trên thanh đầu (tGKIT mục 5) }
+  TUpdState = (usUnknown, usLatest, usNew, usOld);
+{ nhớ bản mới nhất vừa hỏi được (upd.latest, upd.pub) – tô màu nút phiên bản ngay khi mở app, chưa cần mạng }
+procedure RememberLatest(Settings: TAppSettings; const Info: TUpdInfo);
+{ usLatest xanh · usNew cam (có bản mới) · usOld đỏ (bản mới đã ra ≥ 30 ngày hoặc cách ≥ 2 bản) · usUnknown chưa kiểm tra }
+function UpdState(Settings: TAppSettings): TUpdState;
+{ bản mới nhất đã biết ('' = chưa biết) }
+function UpdLatestKnown(Settings: TAppSettings): string;
+{ lý do "đã cũ": "bản 1.0.25 đã ra 45 ngày" / "cách 3 bản" }
+function UpdOldReason(Settings: TAppSettings): string;
+
 implementation
 
 uses
@@ -416,6 +428,93 @@ begin
   Settings.Save;
 end;
 
+procedure RememberLatest(Settings: TAppSettings; const Info: TUpdInfo);
+begin
+  if Info.Ok then
+  begin
+    Settings.SetV('upd.latest', Info.Version);
+    Settings.SetV('upd.pub', Info.Published);
+  end
+  else if Info.NoRelease then
+  begin
+    Settings.SetV('upd.latest', AppVersion);
+    Settings.SetV('upd.pub', '');
+  end
+  else
+    Exit;
+  Settings.Save;
+end;
+
+function UpdLatestKnown(Settings: TAppSettings): string;
+begin
+  Result := Settings.VStr('upd.latest', '');
+end;
+
+{ số bản cách nhau: cùng số chính & phụ thì hiệu số bản sửa, khác thì tính 1 bản }
+function VerGap(const ANew, ACur: string): Integer;
+var
+  a, b: TStringArray;
+  na, nb: string;
+begin
+  na := ANew;
+  nb := ACur;
+  if (na <> '') and (na[1] in ['v', 'V']) then Delete(na, 1, 1);
+  if (nb <> '') and (nb[1] in ['v', 'V']) then Delete(nb, 1, 1);
+  a := na.Split(['.']);
+  b := nb.Split(['.']);
+  if (Length(a) >= 3) and (Length(b) >= 3) and (a[0] = b[0]) and (a[1] = b[1]) then
+    Result := StrToIntDef(a[2], 0) - StrToIntDef(b[2], 0)
+  else
+    Result := 1;
+end;
+
+function PubDays(Settings: TAppSettings): Integer;
+var
+  d: TDateTime;
+  v: string;
+begin
+  Result := -1;
+  v := Settings.VStr('upd.pub', '');
+  if Length(v) = 10 then
+    try
+      d := EncodeDate(StrToInt(Copy(v, 1, 4)), StrToInt(Copy(v, 6, 2)), StrToInt(Copy(v, 9, 2)));
+      Result := Trunc(Date - d);
+    except
+      Result := -1;
+    end;
+end;
+
+function UpdState(Settings: TAppSettings): TUpdState;
+var
+  lv: string;
+begin
+  lv := UpdLatestKnown(Settings);
+  if lv = '' then
+    Exit(usUnknown);
+  if CompareVersions(lv, AppVersion) <= 0 then
+    Exit(usLatest);
+  if (PubDays(Settings) >= 30) or (VerGap(lv, AppVersion) >= 2) then
+    Result := usOld
+  else
+    Result := usNew;
+end;
+
+function UpdOldReason(Settings: TAppSettings): string;
+var
+  d, g: Integer;
+  lv: string;
+begin
+  lv := UpdLatestKnown(Settings);
+  d := PubDays(Settings);
+  g := VerGap(lv, AppVersion);
+  if d >= 30 then
+    Result := Format(_('Bản %s đã ra %d ngày mà máy này chưa cập nhật.'), [lv, d])
+  else if g >= 2 then
+    Result := Format(_('Bản đang dùng (%s) cách bản mới nhất (%s) %d bản.'), [AppVersion, lv, g])
+  else
+    Result := '';
+end;
+
 procedure CheckForUpdatesNow(AOwner: TComponent; Settings: TAppSettings);
 var
   t: TUpdCheckThread;
@@ -430,6 +529,7 @@ begin
     end;
     Screen.Cursor := crDefault;
     MarkChecked(Settings);
+    RememberLatest(Settings, t.Info);
     if t.Info.Ok and (CompareVersions(t.Info.Version, AppVersion) > 0) then
     begin
       if ShowUpdateDialog(AOwner, t.Info, Settings) then

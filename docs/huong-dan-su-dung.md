@@ -25,6 +25,8 @@ không đóng file, không ngắt phiên. Chỉ thẻ **Công cụ** thay đổi
 - **Từ tNetKit**: máy trạm / thư mục chia sẻ tNetKit tìm thấy có nút **Mở bằng tFolderAudit** (quét chia sẻ đó, mở thẳng thẻ
   Phân quyền hoặc File lớn nhất) và **Xuất chia sẻ cho tFolderAudit…** (lưu thành bộ nguồn rồi quét chung một cây).
 - **Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.
+- **Bấm logo / tên tFolderAudit** (góc trái) = mở Giới thiệu.
+- **Nút phiên bản** (luôn có trên thanh đầu): **xanh** = đang dùng bản mới nhất · **cam** = có bản mới (*Có bản 1.0.25*), đang tải, hoặc đã tải xong chờ khởi động lại · **đỏ** = bản đang dùng **đã cũ** (bản mới hơn đã ra từ 30 ngày, hoặc cách từ 2 bản) · tối = chưa kiểm tra. Bấm vào tuỳ tình huống: xem Giới thiệu, mở bảng cập nhật (có gì mới + Cập nhật ngay), khởi động lại để dùng bản mới, hoặc kiểm tra ngay.
 - Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ngoài cùng bên phải, mở thẻ **Cài đặt** cuối dãy thẻ).
 - Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).
 
@@ -507,11 +509,18 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
   `"mcpServers"` vào **bên trong** cặp `{ }` ngoài cùng, có dấu phẩy – không dán khối `{ }` thứ hai), đoạn cấu hình đúng đường dẫn máy
   bạn (nút Sao chép), lệnh Claude Code và **câu hỏi mẫu**. Chi tiết, lỗi thường gặp: Hướng dẫn dòng lệnh, mục *Trợ lý AI*.
 - **Ứng dụng liên kết**: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút **Mở**, **Cài / cài lại…** (tải bản mới
-  nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải nén vào `%LOCALAPPDATA%\tinsoftware\<app>` – không cần quyền quản trị),
-  **Chọn đường dẫn…** (app để ở chỗ khác), **Giới thiệu**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit
+  nhất từ trang phát hành chính thức, kiểm tra SHA-256, cài **thẳng vào thư mục bạn chọn** – không lồng thêm thư mục con; gợi ý cạnh
+  các app tinsoftware đã có, VD `E:\SOFTWARE\tFolderAudit` → `E:\SOFTWARE\tNetKit`, không có thì `%LOCALAPPDATA%\tinsoftware\<app>`;
+  thư mục đã có tệp khác thì hỏi cài vào thư mục con – không cần quyền quản trị), **Chọn đường dẫn…** (app để ở chỗ khác),
+  **Di chuyển…** (khi app đã có: chuyển cả thư mục cài sang chỗ mới, giữ cấu hình, sửa lối tắt; app đó tự sửa menu Explorer, lịch chạy
+  khi mở lần đầu ở chỗ mới), **Giới thiệu**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit
   để chọn chia sẻ rồi gửi về tFolderAudit quét.
 - **Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows
-  và Linux: bản `.tar.gz` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt.
+  và Linux: bản `.tar.gz` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt. **Thư mục cài** của tFolderAudit +
+  **Mở thư mục** · **Di chuyển…**: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ
+  cũ; tự sửa lối tắt Desktop / Start menu, menu chuột phải Explorer, lịch chạy (Task Scheduler), trợ lý AI (MCP), khởi động cùng Windows.
+  Lịch chạy bằng tài khoản có mật khẩu: mở Lịch & tác vụ › Sửa › Lưu lại. Bản cài trong Program Files (cấu hình ở `%APPDATA%`) – cấu hình
+  không di chuyển.
 
 ### Chi phí lưu trữ {#cost}
 

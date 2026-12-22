@@ -48,9 +48,13 @@ const
     '/li><li><b>Quét nhiều nguồn</b> (PRO): <b>Nguồn quét ▾ › Bộ nguồn quét…</b> gom nhiều ổ / chia sẻ thành một bộ có tên; quét chung thành một cây, mỗi nguồn mộ' +
     't nhánh cấp 1. Ô đường dẫn cũng nhận <code class="s">nguồn 1|nguồn 2</code>.</li><li><b>Từ tNetKit</b>: máy trạm / thư mục chia sẻ tNetKit tìm thấy có nút <b>Mở bằn' +
     'g tFolderAudit</b> (quét chia sẻ đó, mở thẳng thẻ Phân quyền hoặc File lớn nhất) và <b>Xuất chia sẻ cho tFolderAudit…</b> (lưu thành bộ nguồn rồi quét chung một c' +
-    'ây).</li><li><b>Nguồn từ xa</b> (thử nghiệm, bật ở Cài đặt): <b>Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…</b>.</li><li>Thanh đầu còn có: ngôn ngữ, cỡ ch' +
-    'ữ <b>Aa</b>, <b>Hướng dẫn</b> (F1 – mở đúng mục của thẻ đang xem), <b>ⓘ</b> Giới thiệu &amp; kích hoạt Pro, <b>Cài đặt</b> (Ctrl+, – ngoài cùng bên phải, mở t' +
-    'hẻ <b>Cài đặt</b> cuối dãy thẻ).</li><li>Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).</li></ul>' + #10 +
+    'ây).</li><li><b>Nguồn từ xa</b> (thử nghiệm, bật ở Cài đặt): <b>Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…</b>.</li><li><b>Bấm logo / tên tFolderAudit</b> (góc t' +
+    'rái) = mở Giới thiệu.</li><li><b>Nút phiên bản</b> (luôn có trên thanh đầu): <b>xanh</b> = đang dùng bản mới nhất · <b>cam</b> = có bản mới (<i>Có bản 1.0.25</i>), đ' +
+    'ang tải, hoặc đã tải xong chờ khởi động lại · <b>đỏ</b> = bản đang dùng <b>đã cũ</b> (bản mới hơn đã ra từ 30 ngày, hoặc cách từ 2 bản) · tối = chưa ki' +
+    'ểm tra. Bấm vào tuỳ tình huống: xem Giới thiệu, mở bảng cập nhật (có gì mới + Cập nhật ngay), khởi động lại để dùng bản mới, hoặc kiểm tra ngay.</li><l' +
+    'i>Thanh đầu còn có: ngôn ngữ, cỡ chữ <b>Aa</b>, <b>Hướng dẫn</b> (F1 – mở đúng mục của thẻ đang xem), <b>ⓘ</b> Giới thiệu &amp; kích hoạt Pro, <b>Cài đặt</b>' +
+    ' (Ctrl+, – ngoài cùng bên phải, mở thẻ <b>Cài đặt</b> cuối dãy thẻ).</li><li>Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, t' +
+    'ăng / giảm).</li></ul>' + #10 +
     '<h2 id="tree">Cây thư mục</h2>' + #10 +
     '<p>Cây dung lượng: mỗi dòng một thư mục (tuỳ chọn hiện cả file), thanh % so với thư mục cha, số file / thư mục, ngày sửa.</p>' + #10 +
     '<ul><li>Bấm tiêu đề cột để sắp xếp; chuột phải tiêu đề cột để chọn cột hiện / ẩn.</li><li>Nút mở rộng theo cấp (1, 2, 3 cấp / <i>Mở rộng hết</i>), l' +
@@ -378,11 +382,16 @@ const
     'ó nội dung thì chỉ thêm <code class="s">&quot;mcpServers&quot;</code> vào <b>bên trong</b> cặp <code class="s">{ }</code> ngoài cùng, có dấu phẩy – không dán khối <code class="' +
     's">{ }</code> thứ hai), đoạn cấu hình đúng đường dẫn máy bạn (nút Sao chép), lệnh Claude Code và <b>câu hỏi mẫu</b>. Chi tiết, lỗi thường gặp: Hướng dẫn dòn' +
     'g lệnh, mục <i>Trợ lý AI</i>.</li><li><b>Ứng dụng liên kết</b>: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút <b>Mở</b>, <b>Cài / cài lại…</b>' +
-    ' (tải bản mới nhất từ trang phát hành chính thức, kiểm tra SHA-256, giải nén vào <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code> – không cần quyền quản tr' +
-    'ị), <b>Chọn đường dẫn…</b> (app để ở chỗ khác), <b>Giới thiệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng bằng tNetKit…</i> mở tNetKit để chọn' +
-    ' chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; cập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự' +
-    ' cập nhật chạy trên Windows và Linux: bản <code class="s">.tar.gz</code> tự thay file ở nền; bản <code class="s">.deb</code> hỏi mật khẩu quản trị rồi cài bằng apt.</l' +
-    'i></ul>' + #10 +
+    ' (tải bản mới nhất từ trang phát hành chính thức, kiểm tra SHA-256, cài <b>thẳng vào thư mục bạn chọn</b> – không lồng thêm thư mục con; gợi ý cạnh các app t' +
+    'insoftware đã có, VD <code class="s">E:\SOFTWARE\tFolderAudit</code> → <code class="s">E:\SOFTWARE\tNetKit</code>, không có thì <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code>; t' +
+    'hư mục đã có tệp khác thì hỏi cài vào thư mục con – không cần quyền quản trị), <b>Chọn đường dẫn…</b> (app để ở chỗ khác), <b>Di chuyển…</b> (khi app ' +
+    'đã có: chuyển cả thư mục cài sang chỗ mới, giữ cấu hình, sửa lối tắt; app đó tự sửa menu Explorer, lịch chạy khi mở lần đầu ở chỗ mới), <b>Giới thi' +
+    'ệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng bằng tNetKit…</i> mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; c' +
+    'ập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản <code class="s">.tar.gz</cod' +
+    'e> tự thay file ở nền; bản <code class="s">.deb</code> hỏi mật khẩu quản trị rồi cài bằng apt. <b>Thư mục cài</b> của tFolderAudit + <b>Mở thư mục</b> · <b>Di chuy' +
+    'ển…</b>: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ cũ; tự sửa lối tắt Desktop / Start menu, m' +
+    'enu chuột phải Explorer, lịch chạy (Task Scheduler), trợ lý AI (MCP), khởi động cùng Windows. Lịch chạy bằng tài khoản có mật khẩu: mở Lịch &amp; tác vụ › Sửa' +
+    ' › Lưu lại. Bản cài trong Program Files (cấu hình ở <code class="s">%APPDATA%</code>) – cấu hình không di chuyển.</li></ul>' + #10 +
     '<h3 id="cost">Chi phí lưu trữ</h3>' + #10 +
     '<p>Nhập <b>đơn giá mỗi TB mỗi tháng</b> (₫, USD…) và <b>số bản lưu</b> (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra <b>tiền mỗi năm (ước tí' +
     'nh)</b>: ở thanh tổng, cột <i>Chi phí/năm</i> của Nhóm dữ liệu, Trùng lặp (<i>tốn ≈ …</i>), Tăng trưởng gần đây và Tài liệu bàn giao máy chủ file – dùng đ' +
@@ -457,6 +466,10 @@ const
     'LI	**Từ tNetKit**: máy trạm / thư mục chia sẻ tNetKit tìm thấy có nút **Mở bằng tFolderAudit** (quét chia sẻ đó, mở thẳng thẻ Phân quyền hoặc File lớn nhất) và ' +
     '**Xuất chia sẻ cho tFolderAudit…** (lưu thành bộ nguồn rồi quét chung một cây).' + #10 +
     'LI	**Nguồn từ xa** (thử nghiệm, bật ở Cài đặt): **Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…**.' + #10 +
+    'LI	**Bấm logo / tên tFolderAudit** (góc trái) = mở Giới thiệu.' + #10 +
+    'LI	**Nút phiên bản** (luôn có trên thanh đầu): **xanh** = đang dùng bản mới nhất · **cam** = có bản mới (*Có bản 1.0.25*), đang tải, hoặc đã tải xong chờ khởi ' +
+    'động lại · **đỏ** = bản đang dùng **đã cũ** (bản mới hơn đã ra từ 30 ngày, hoặc cách từ 2 bản) · tối = chưa kiểm tra. Bấm vào tuỳ tình huống: xem Giới ' +
+    'thiệu, mở bảng cập nhật (có gì mới + Cập nhật ngay), khởi động lại để dùng bản mới, hoặc kiểm tra ngay.' + #10 +
     'LI	Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa**, **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ng' +
     'oài cùng bên phải, mở thẻ **Cài đặt** cuối dãy thẻ).' + #10 +
     'LI	Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).' + #10 +
@@ -800,10 +813,16 @@ const
     'ẩy – không dán khối `{ }` thứ hai), đoạn cấu hình đúng đường dẫn máy bạn (nút Sao chép), lệnh Claude Code và **câu hỏi mẫu**. Chi tiết, lỗi thường gặp: H' +
     'ướng dẫn dòng lệnh, mục *Trợ lý AI*.' + #10 +
     'LI	**Ứng dụng liên kết**: tNetKit, tVideoAuto có trên máy chưa (phiên bản, đường dẫn) – nút **Mở**, **Cài / cài lại…** (tải bản mới nhất từ trang phát hành c' +
-    'hính thức, kiểm tra SHA-256, giải nén vào `%LOCALAPPDATA%\tinsoftware\<app>` – không cần quyền quản trị), **Chọn đường dẫn…** (app để ở chỗ khác), **Giới thiệ' +
-    'u**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.' + #10 +
+    'hính thức, kiểm tra SHA-256, cài **thẳng vào thư mục bạn chọn** – không lồng thêm thư mục con; gợi ý cạnh các app tinsoftware đã có, VD `E:\SOFTWARE\tFolderAudit` →' +
+    ' `E:\SOFTWARE\tNetKit`, không có thì `%LOCALAPPDATA%\tinsoftware\<app>`; thư mục đã có tệp khác thì hỏi cài vào thư mục con – không cần quyền quản trị), **Chọn đườ' +
+    'ng dẫn…** (app để ở chỗ khác), **Di chuyển…** (khi app đã có: chuyển cả thư mục cài sang chỗ mới, giữ cấu hình, sửa lối tắt; app đó tự sửa menu Explorer' +
+    ', lịch chạy khi mở lần đầu ở chỗ mới), **Giới thiệu**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit để chọn chia sẻ rồi g' +
+    'ửi về tFolderAudit quét.' + #10 +
     'LI	**Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản `.tar.gz' +
-    '` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt.' + #10 +
+    '` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt. **Thư mục cài** của tFolderAudit + **Mở thư mục** · **Di chuyển…**: chép cả thư mụ' +
+    'c cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ cũ; tự sửa lối tắt Desktop / Start menu, menu chuột phải Explorer, lị' +
+    'ch chạy (Task Scheduler), trợ lý AI (MCP), khởi động cùng Windows. Lịch chạy bằng tài khoản có mật khẩu: mở Lịch & tác vụ › Sửa › Lưu lại. Bản cài trong Pro' +
+    'gram Files (cấu hình ở `%APPDATA%`) – cấu hình không di chuyển.' + #10 +
     'H3	cost	Chi phí lưu trữ' + #10 +
     'P	Nhập **đơn giá mỗi TB mỗi tháng** (₫, USD…) và **số bản lưu** (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra **tiền mỗi năm (ước tính)**: ' +
     'ở thanh tổng, cột *Chi phí/năm* của Nhóm dữ liệu, Trùng lặp (*tốn ≈ …*), Tăng trưởng gần đây và Tài liệu bàn giao máy chủ file – dùng để báo cáo lãnh ' +
@@ -916,8 +935,11 @@ const
     'ource scan</b> (PRO): <b>Sources ▾ › Source sets…</b> groups several drives / shares into a named set, scanned as one tree with one level-1 branch per source. The path box also accepts <code cla' +
     'ss="s">source 1|source 2</code>.</li><li><b>From tNetKit</b>: endpoints / shared folders found by tNetKit offer <b>Open in tFolderAudit</b> (scans that share and opens the Permissions or Largest files' +
     ' tab) and <b>Export shares for tFolderAudit…</b> (saved as a source set, scanned as one tree).</li><li><b>Remote sources</b> (experimental, enable in Settings): <b>Sources ▾ › FTP / SFTP · OneD' +
-    'rive / SharePoint…</b>.</li><li>The top bar also has the language button, font size <b>Aa</b>, <b>Guide</b> (F1 – opens the section for the current tab), <b>ⓘ</b> About &amp; Pro activation and ' +
-    '<b>Settings</b> (Ctrl+, – far right).</li><li>Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).</li></ul>' + #10 +
+    'rive / SharePoint…</b>.</li><li><b>Click the tFolderAudit logo / name</b> (top left) to open About.</li><li><b>Version button</b> (always on the top bar): <b>green</b> = latest version · <b>orange<' +
+    '/b> = an update is available (<i>1.0.25 available</i>), downloading, or downloaded and waiting for a restart · <b>red</b> = the version in use is <b>outdated</b> (a newer one has been out for 30 days' +
+    ', or it is 2+ releases behind) · dark = not checked yet. Clicking does the right thing: About, the update window (what&#x27;s new + Update now), restart into the new version, or check now.</li><li>Th' +
+    'e top bar also has the language button, font size <b>Aa</b>, <b>Guide</b> (F1 – opens the section for the current tab), <b>ⓘ</b> About &amp; Pro activation and <b>Settings</b> (Ctrl+, – far righ' +
+    't).</li><li>Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).</li></ul>' + #10 +
     '<h2 id="tree">Folder tree</h2>' + #10 +
     '<p>The size tree: one row per folder (optionally files too), a % bar relative to the parent folder, file / folder counts, modified date.</p>' + #10 +
     '<ul><li>Click a column header to sort; right-click a header to show / hide columns.</li><li>Expand-level button (1, 2, 3 levels / <i>Expand all</i>), back / forward / parent folder (Alt+← / Alt+→ ' +
@@ -1214,11 +1236,16 @@ const
     'ex, LM Studio) writes the right config file. The page also has <b>step-by-step instructions for Claude Desktop</b> (Settings › Developer › Edit Config; if the file already has content, add only <c' +
     'ode class="s">&quot;mcpServers&quot;</code> <b>inside</b> the outer <code class="s">{ }</code> pair with a comma – do not paste a second <code class="s">{ }</code> block), the snippet with your path' +
     ' (Copy button), the Claude Code command and <b>example questions</b>. Details and common errors: CLI guide, section <i>AI assistants</i>.</li><li><b>Linked apps</b>: whether tNetKit and tVideoAuto are' +
-    ' on this machine (version, path) – buttons <b>Open</b>, <b>Install / reinstall…</b> (downloads the latest version from the official release page, SHA-256 checked, extracted to <code class="s">%LOC' +
-    'ALAPPDATA%\tinsoftware\&lt;app&gt;</code> – no admin rights), <b>Choose path…</b> (app kept elsewhere), <b>About</b>. Drives tab › <i>Find network shared folders with tNetKit…</i> opens tNetKi' +
-    't to pick shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates' +
-    ' work on Windows and Linux: the <code class="s">.tar.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition asks for the administrator password and installs wi' +
-    'th apt.</li></ul>' + #10 +
+    ' on this machine (version, path) – buttons <b>Open</b>, <b>Install / reinstall…</b> (downloads the latest version from the official release page, SHA-256 checked, installs <b>straight into the fol' +
+    'der you choose</b> – no extra subfolder; suggested next to tinsoftware apps you already have, e.g. <code class="s">E:\SOFTWARE\tFolderAudit</code> → <code class="s">E:\SOFTWARE\tNetKit</code>, oth' +
+    'erwise <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code>; a folder holding other files offers a subfolder – no admin rights), <b>Choose path…</b> (app kept elsewhere), <b>Move…</b> (' +
+    'when installed: moves its whole install folder, keeping settings and fixing shortcuts; the app fixes its Explorer menu and schedules on its first start there), <b>About</b>. Drives tab › <i>Find net' +
+    'work shared folders with tNetKit…</i> opens tNetKit to pick shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, aut' +
+    'omatic updates, check for updates. Automatic updates work on Windows and Linux: the <code class="s">.tar.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition' +
+    ' asks for the administrator password and installs with apt. <b>Install folder</b> of tFolderAudit + <b>Open folder</b> · <b>Move…</b>: copies the whole install folder (settings, license, portable d' +
+    'ata) to the new location, reopens the app there and deletes the old one; Desktop / Start menu shortcuts, the Explorer context menu, schedules (Task Scheduler), AI assistants (MCP) and start-with-Windo' +
+    'ws are updated. Schedules running under an account with a password: open Schedules &amp; jobs › Edit › Save. Installs under Program Files keep settings in <code class="s">%APPDATA%</code> – thos' +
+    'e are not moved.</li></ul>' + #10 +
     '<h3 id="cost">Storage cost</h3>' + #10 +
     '<p>Enter the <b>price per TB per month</b> (₫, USD…) and <b>copies kept</b> (1 primary + number of backups) → tFolderAudit turns storage into <b>money per year (estimate)</b>: in the summary bar' +
     ', the <i>Cost/year</i> column of Data groups, Duplicates (<i>costs ≈ …</i>), Recent growth and the File server handover document – for management reports. Empty = no money shown. CLI: <code>--co' +
@@ -1286,6 +1313,10 @@ const
     'LI	**From tNetKit**: endpoints / shared folders found by tNetKit offer **Open in tFolderAudit** (scans that share and opens the Permissions or Largest files tab) and **Export shares for tFolderAudit' +
     '…** (saved as a source set, scanned as one tree).' + #10 +
     'LI	**Remote sources** (experimental, enable in Settings): **Sources ▾ › FTP / SFTP · OneDrive / SharePoint…**.' + #10 +
+    'LI	**Click the tFolderAudit logo / name** (top left) to open About.' + #10 +
+    'LI	**Version button** (always on the top bar): **green** = latest version · **orange** = an update is available (*1.0.25 available*), downloading, or downloaded and waiting for a restart · **red** =' +
+    ' the version in use is **outdated** (a newer one has been out for 30 days, or it is 2+ releases behind) · dark = not checked yet. Clicking does the right thing: About, the update window (what''s new +' +
+    ' Update now), restart into the new version, or check now.' + #10 +
     'LI	The top bar also has the language button, font size **Aa**, **Guide** (F1 – opens the section for the current tab), **ⓘ** About & Pro activation and **Settings** (Ctrl+, – far right).' + #10 +
     'LI	Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).' + #10 +
     'H2	tree	Folder tree' + #10 +
@@ -1601,10 +1632,15 @@ const
     'de Desktop** (Settings › Developer › Edit Config; if the file already has content, add only `"mcpServers"` **inside** the outer `{ }` pair with a comma – do not paste a second `{ }` block), the ' +
     'snippet with your path (Copy button), the Claude Code command and **example questions**. Details and common errors: CLI guide, section *AI assistants*.' + #10 +
     'LI	**Linked apps**: whether tNetKit and tVideoAuto are on this machine (version, path) – buttons **Open**, **Install / reinstall…** (downloads the latest version from the official release page, SH' +
-    'A-256 checked, extracted to `%LOCALAPPDATA%\tinsoftware\<app>` – no admin rights), **Choose path…** (app kept elsewhere), **About**. Drives tab › *Find network shared folders with tNetKit…* op' +
-    'ens tNetKit to pick shares and send them back to tFolderAudit for scanning.' + #10 +
+    'A-256 checked, installs **straight into the folder you choose** – no extra subfolder; suggested next to tinsoftware apps you already have, e.g. `E:\SOFTWARE\tFolderAudit` → `E:\SOFTWARE\tNetKit`, ' +
+    'otherwise `%LOCALAPPDATA%\tinsoftware\<app>`; a folder holding other files offers a subfolder – no admin rights), **Choose path…** (app kept elsewhere), **Move…** (when installed: moves its whol' +
+    'e install folder, keeping settings and fixing shortcuts; the app fixes its Explorer menu and schedules on its first start there), **About**. Drives tab › *Find network shared folders with tNetKit…' +
+    '* opens tNetKit to pick shares and send them back to tFolderAudit for scanning.' + #10 +
     'LI	**License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on Windows and Linux: the `.tar.gz` edition replaces its files in the ba' +
-    'ckground; the `.deb` edition asks for the administrator password and installs with apt.' + #10 +
+    'ckground; the `.deb` edition asks for the administrator password and installs with apt. **Install folder** of tFolderAudit + **Open folder** · **Move…**: copies the whole install folder (settings, ' +
+    'license, portable data) to the new location, reopens the app there and deletes the old one; Desktop / Start menu shortcuts, the Explorer context menu, schedules (Task Scheduler), AI assistants (MCP) a' +
+    'nd start-with-Windows are updated. Schedules running under an account with a password: open Schedules & jobs › Edit › Save. Installs under Program Files keep settings in `%APPDATA%` – those are ' +
+    'not moved.' + #10 +
     'H3	cost	Storage cost' + #10 +
     'P	Enter the **price per TB per month** (₫, USD…) and **copies kept** (1 primary + number of backups) → tFolderAudit turns storage into **money per year (estimate)**: in the summary bar, the *Cos' +
     't/year* column of Data groups, Duplicates (*costs ≈ …*), Recent growth and the File server handover document – for management reports. Empty = no money shown. CLI: `--cost-set <price> [--copies ' +

@@ -273,6 +273,8 @@
   đếm ngược 10 giây (`ShowRestartCountdown`) rồi `RestartApp`. `TFA_NO_UPDATE=1` hoặc `TFA_DEMO` tắt tự kiểm tra.
 - **Giai đoạn 7 (mở rộng, Pro thử nghiệm)**: quyết định & thứ tự làm ở `docs/gd7-mo-rong.md`. Pro: `src/tfa_pro.pas` (`ProAllowed`, nhãn *PRO · thử nghiệm*). Thẻ con: `src/tfa_subnav.pas` (Phân loại file, Tìm file, Công cụ – dọc); mở thẻ bằng `ShowPage`, kiểm tra bằng `IsShown`, thẻ đang xem `CurPage` / `CurPageCaption` (tfa_main).
 
+- **Thanh đầu & thư mục cài (quy tắc chung tKit 12/2026 – tGKIT mục 5, skill tkit-link mục 6c):** bấm logo = Giới thiệu (`TTfaHeader.OnLogoClick`); **nút phiên bản** `BtnVer` (`RefreshVerBtn` / `BtnVerClick`; trạng thái `UpdState` trong `tfa_updateform` từ `upd.latest`, `upd.pub` – `RememberLatest` sau mỗi lần hỏi; xanh `bkOk` · cam `bkWarn` (có bản mới / đang tải / chờ khởi động lại `FUpdReady`) · đỏ `bkErr` (bản mới đã ra ≥ 30 ngày hoặc cách ≥ 2 bản) · tối chưa kiểm tra; thiếu chỗ thì thu còn số phiên bản – `LayoutHeader` → `LayoutHeaderOnce` 2 lần); Ứng dụng liên kết cài vào thư mục chọn (`KitPickDir`) + **Di chuyển…**; Cài đặt › Bản quyền & cập nhật › **Thư mục cài** (Mở thư mục · Di chuyển… chính app – `SetMoveSelfClick`, bản mới xử lý ở `MovedTick` → `KitHandleMoved` → `TfaAfterMove`). Thử trạng thái nút: `TFA_CONFIG=<thư mục>` với `[view] upd.latest=… upd.pub=yyyy-mm-dd`.
+
 ## Bản web (`web/`)
 
 Cùng khuôn bản web tVideoAuto (`web/` bên repo tVideoAuto): Cloudflare Worker **`tfolderaudit`**, tên miền `tfolderaudit.tinsoftware.net`, JS thuần,

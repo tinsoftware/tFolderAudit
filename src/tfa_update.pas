@@ -48,6 +48,7 @@ type
     DebUrl, DebShaUrl, DebName: string;   // Linux: tfolderaudit_<bản>_amd64.deb (+ .sha256)
     NoRelease: Boolean; // không nguồn nào có bản phát hành (HTTP 404)
     Source: string;     // nguồn đã trả lời
+    Published: string;  // ngày phát hành yyyy-mm-dd (published_at) – nút phiên bản tô đỏ khi bản mới đã ra ≥ 30 ngày
   end;
 
 { so sánh phiên bản dạng 1.2.3 (bỏ chữ v đầu): <0 A cũ hơn B, 0 bằng, >0 A mới hơn }
@@ -225,6 +226,7 @@ begin
     if (Result.Version <> '') and (Result.Version[1] in ['v', 'V']) then
       Delete(Result.Version, 1, 1);
     Result.Notes := o.Get('body', '');
+    Result.Published := Copy(o.Get('published_at', ''), 1, 10);
     Result.PageUrl := o.Get('html_url', UpdPageUrl);
     if o.Find('assets', arr) then
       for i := 0 to arr.Count - 1 do
