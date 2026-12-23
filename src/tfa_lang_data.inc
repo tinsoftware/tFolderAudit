@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9131] of string = (
+  EMB_EN: array[0..9133] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -6968,6 +6968,8 @@ const
     'Preview: ',
     'Xem trước: phần này được tính khi xuất báo cáo (đọc chủ sở hữu từng file – có thể lâu với thư mục lớn).',
     'Preview: this section is computed when the report is exported (reads the owner of every file – may take long for large folders).',
+    'Xem, tìm, ghi hình camera mọi hãng trên một màn hình (ONVIF / RTSP), sức khoẻ camera & đầu ghi.',
+    'View, search and record cameras of any brand on one screen (ONVIF / RTSP), camera & NVR health.',
     'Xong',
     'Done',
     'Xong – mã thoát %d · %s',
