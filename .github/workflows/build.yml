@@ -24,6 +24,11 @@ on:
         type: boolean
         required: false
         default: false
+      macos_only:
+        description: 'Chỉ phát hành lại bản macOS vào Release đã có – không đụng Windows / Linux / NAS (cần nhập thẻ)'
+        type: boolean
+        required: false
+        default: false
       source_release:
         description: 'Tạo thêm Release ở repo mã nguồn tFolderAudit (nguồn cập nhật dự phòng 2) – mặc định không'
         type: boolean
@@ -40,6 +45,7 @@ concurrency:
 
 jobs:
   windows:
+    if: ${{ !inputs.macos_only }}
     runs-on: windows-latest
     env:
       TFA_LANG: vi   # máy CI chạy Windows tiếng Anh – các kiểm tra dưới đây dùng giao diện / báo cáo tiếng Việt
@@ -880,6 +886,7 @@ jobs:
 
   # Bản máy chủ (NAS / Docker): build Linux x86_64, thử ACL POSIX + xattr, máy chủ web, gói Synology SPK, ảnh Docker
   linux:
+    if: ${{ !inputs.macos_only }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1283,8 +1290,10 @@ jobs:
 
   # Bản macOS – chỉ khi Run workflow tích "all_platforms" (các lần phát hành thường chỉ Windows)
   macos:
-    if: inputs.all_platforms && !inputs.linux_only   # không nhập thẻ phát hành = chỉ build thử
-    runs-on: macos-latest
+    if: (inputs.all_platforms || inputs.macos_only) && !inputs.linux_only   # không nhập thẻ phát hành = chỉ build thử
+    # máy Intel: máy macOS chip Apple (macos-latest) của GitHub hay hết chỗ (12/2026 bị huỷ 4 lần liền);
+    # bản Intel chạy trên Mac M1+ qua Rosetta
+    runs-on: macos-15-intel
     continue-on-error: true   # chưa kiểm chứng trên máy Mac thật – không chặn bản Windows
     timeout-minutes: 50
     steps:
@@ -1354,6 +1363,6 @@ jobs:
           gh release upload $tag tFolderAudit-macos.zip tFolderAudit-macos.zip.sha256 --repo $repo --clobber
           body=$(gh release view $tag --repo $repo --json body -q .body)
           case "$body" in *'Bản macOS'*) ;; *)
-            printf '%s\n\n%s\n' "$body" "Bản macOS (lần phát hành này, chưa ký – mở lần đầu: chuột phải › Open): tFolderAudit-macos.zip" > notes.md
+            printf '%s\n\n%s\n' "$body" "Bản macOS (Intel – Mac M1 trở lên chạy qua Rosetta; chưa ký – mở lần đầu: chuột phải › Open): tFolderAudit-macos.zip" > notes.md
             gh release edit $tag --repo $repo --notes-file notes.md ;;
           esac
