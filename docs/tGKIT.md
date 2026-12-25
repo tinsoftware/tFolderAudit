@@ -123,11 +123,20 @@ Không dùng màu logo làm màu chữ hay màu nút, vì không đủ tương p
   4. Link Hướng dẫn (F1)
   5. Quyền riêng tư + nơi lưu dữ liệu
   6. Mục riêng của app (bản quyền nội dung, Pro…)
-  7. Phím tắt
-  8. Dòng lệnh, phông & giấy phép biểu tượng (chữ mờ)
+  7. **Ủng hộ** – đúng **một dòng**, ngay sau mục Pro (xem quy tắc Ủng hộ bên dưới)
+  8. Phím tắt
+  9. Dòng lệnh, phông & giấy phép biểu tượng (chữ mờ)
 
   Chân hộp thoại: **Kiểm tra bản mới** (+ nút riêng của app như Kích hoạt Pro) · **ĐÓNG**. Mở được từ nút Giới thiệu, **bấm logo góc trái**
   và nút phiên bản (khi đang là bản mới nhất).
+- **Ủng hộ (Donate) – Chuẩn tKit 12/2026**, gọn và không làm phiền:
+  - Chỉ **một dòng trong hộp Giới thiệu**: biểu tượng Lucide `heart` + *"Thấy app hữu ích? Ủng hộ tinsoftware (tuỳ tâm – không cần để dùng app)"* +
+    link **tinsoftware.net/gioi-thieu#lien-he** (EN *"Find it useful? Support tinsoftware (optional – never required)"* · `/en/about#lien-he`).
+  - **Không ghi số tài khoản / ví trong app**: tài khoản ngân hàng, MoMo, Buy Me a Coffee, PayPal… soạn một chỗ ở Quản trị › Giới thiệu ›
+    Liên hệ & Ủng hộ (TS-SKILL mục 3) – đổi tài khoản không phải phát hành lại app.
+  - Không thêm nút ở chân hộp thoại, không hộp thoại nhắc, không hiện ở thanh đầu / thanh trạng thái, không gắn với số lần mở app.
+  - **Ủng hộ ≠ mua Pro**: không mở khoá tính năng, không thay mã kích hoạt; ai cần Pro thì nút Kích hoạt Pro / trang mua riêng. Đã có Pro vẫn hiện dòng này.
+  - Bản phát hành qua cửa hàng (Microsoft Store, Mac App Store…) **ẩn dòng Ủng hộ** (cửa hàng cấm thanh toán ngoài – giống `storeApp` của tVietCalendar).
 - Hộp xác nhận thao tác sửa đổi: nêu rõ số lượng / phạm vi, nút chính ghi đúng hành động (ví dụ XOÁ 12 FILE). Có chạy thử thì hiện kết quả chạy thử trước.
 - Mỗi hộp thoại có biến môi trường để chụp ảnh / kiểm thử (`TFA_DEMO=about`, `TVA_DLG=about`…). CI chụp ảnh Windows để kiểm tra.
 
