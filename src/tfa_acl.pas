@@ -826,7 +826,7 @@ var
   use: DWORD;
   dn: UnicodeString;
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result := Default(TPrincipalInfo);   // không FillChar bản ghi có chuỗi – rò bộ nhớ khi gán đè biến cũ
   Result.Kind := pkUnknown;
   bin := nil;
   w := UTF8Decode(Sid);
@@ -1513,7 +1513,7 @@ function ResolveSid(const Sid, Server: string): TPrincipalInfo;
 var
   ln: string;
 begin
-  FillChar(Result, SizeOf(Result), 0);
+  Result := Default(TPrincipalInfo);   // không FillChar bản ghi có chuỗi – rò bộ nhớ khi gán đè biến cũ
   LoadDb;
   if Sid = SID_EVERYONE then
   begin
