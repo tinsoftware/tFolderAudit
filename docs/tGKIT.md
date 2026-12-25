@@ -119,9 +119,10 @@ Không dùng màu logo làm màu chữ hay màu nút, vì không đủ tương p
 - **Giới thiệu** gồm, theo thứ tự:
   1. Phiên bản · hệ điều hành
   2. Mô tả ngắn
-  3. **Tác giả trên một dòng**: `Phát triển bởi tinsoftware · tinsoftware.net · email` (link gạch chân, bỏ `https://`)
-  4. **Ủng hộ – đúng một dòng ngay dưới dòng tác giả**: biểu tượng `heart` đỏ · "Thấy app hữu ích?" · **Ủng hộ tinsoftware** (link đậm) · "(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)" chữ mờ (bản mẫu `src/tfa_aboutform.pas`)
-  5. Link Hướng dẫn (F1)
+  3. **Khối tác giả** – nền `Soft`, viền `Line` bo góc, vạch màu `Primary` 3px bên trái (tách khỏi phần mô tả), gồm 2 dòng có biểu tượng đầu dòng:
+     dòng tác giả `code-xml` · `Phát triển bởi tinsoftware · tinsoftware.net · email` (link gạch chân, bỏ `https://`) và dòng Ủng hộ (mục 4)
+  4. **Ủng hộ – đúng một dòng ngay dưới dòng tác giả, trong khối tác giả** (phần trong ngoặc không vừa thì xuống dòng, thẳng hàng chữ): biểu tượng `heart` đỏ · "Thấy app hữu ích?" · **Ủng hộ tinsoftware** (link đậm) · "(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)" chữ mờ (bản mẫu `src/tfa_aboutform.pas`)
+  5. **Hướng dẫn** – tiêu đề riêng, mỗi link một dòng có biểu tượng: `book-open` Hướng dẫn sử dụng (F1) · `square-terminal` Hướng dẫn dòng lệnh (app có CLI)
   6. Quyền riêng tư + nơi lưu dữ liệu
   7. Mục riêng của app (bản quyền nội dung, Pro…)
   8. Phím tắt

@@ -19,7 +19,7 @@ COLORS = {'W': '#FFFFFF', 'D': '#334155', 'G': '#D99A00', 'R': '#DC2626', 'M': '
 SIZES = [16, 20, 24, 32, 40]
 ICONS = {
     'W': 'layout-dashboard scan-search octagon-alert play square folder-open file-text file-down sheet settings-2 info shield-check shield-alert refresh-cw hard-drive a-large-small table-2 triangle-alert git-compare folder-plus check languages funnel save send calendar-clock key shopping-cart book-open plus plug zap usb archive clipboard-check siren user-x cloud-download rotate-cw folder-input',
-    'D': ('eraser folder-open play square refresh-cw trash-2 copy external-link folder-search square-terminal terminal '
+    'D': ('book-open eraser folder-open play square refresh-cw trash-2 copy external-link folder-search square-terminal terminal '
           'file-text file-down sheet chart-pie list-tree files calendar-clock triangle-alert arrow-up-from-line '
           'eye eye-off settings-2 info x folder-input folder-tree hard-drive shield-check shield-alert scan-search file '
           'folder-cog folder-x building-2 network pencil plus image save users palette git-compare table-2 tags user-search a-large-small folder-plus history ellipsis list-checks languages arrow-up-down archive link undo-2 octagon-alert '
@@ -31,7 +31,7 @@ ICONS = {
     'R': 'trash-2 folder-lock triangle-alert archive link octagon-alert folder-x heart',
     'M': 'file folder-symlink hard-drive folder',
     # B: thẻ con đang chọn (thanh thẻ con ngang / dọc)
-    'B': 'hard-drive heart-pulse chart-pie calendar-clock triangle-alert file-search shapes bot link files copy folder-plus folder-sync workflow git-compare eye scan-search mail users mouse-pointer-click badge-check trash-2 usb shield-check zap table-2 user-search timer trending-up wallet truck clipboard-check siren share-2',
+    'B': 'code-xml hard-drive heart-pulse chart-pie calendar-clock triangle-alert file-search shapes bot link files copy folder-plus folder-sync workflow git-compare eye scan-search mail users mouse-pointer-click badge-check trash-2 usb shield-check zap table-2 user-search timer trending-up wallet truck clipboard-check siren share-2',
     'E': 'folder-plus',
 }
 

@@ -97,8 +97,9 @@ var
   ft, ln: TPanel;
   x, y, w, tw: Integer;
   btn: TTfaButton;
-  img: TImage;
-  png: TPortableNetworkGraphic;
+  box, bar: TShape;
+  y0: Integer;
+  lbl: TLabel;
 
   function L(const Cap: string; Bold: Boolean; Clr: TColor; H: Integer): TLabel;
   begin
@@ -147,6 +148,22 @@ var
   procedure Sep;
   begin
     R(' · ', False, ClrMuted, nil);
+  end;
+
+  { biểu tượng Lucide 16px đầu dòng, chữ bắt đầu sau đó }
+  procedure Ico(const Name: string; C: Char);
+  var
+    im: TImage;
+    pg: TPortableNetworkGraphic;
+  begin
+    im := TImage.Create(Self);
+    im.Parent := sb;
+    im.SetBounds(x, y + S(3), S(16), S(16));
+    im.Stretch := True;
+    pg := LoadIcon(Name, C, S(16));
+    if pg <> nil then
+      im.Picture.Assign(pg);
+    Inc(x, S(24));
   end;
 
   procedure Gap;
@@ -226,32 +243,51 @@ begin
   FProLbl.OnClick := @ProClick;
   L(_('Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. ') +
     _('Phân quyền NTFS & Active Directory: giai đoạn 2.'), False, ClrText, S(20));
-  // tác giả: một dòng
-  x := S(24);
+  // khối tác giả + Ủng hộ: nền nhạt, vạch màu thương hiệu bên trái – tách khỏi phần mô tả (tạo TShape trước để nằm dưới chữ)
+  Inc(y, S(4));
+  box := TShape.Create(Self);
+  box.Parent := sb;
+  box.Shape := stRoundRect;
+  box.Brush.Color := ClrSoft;
+  box.Pen.Color := ClrLine;
+  bar := TShape.Create(Self);
+  bar.Parent := sb;
+  bar.Brush.Color := ClrPrimary;
+  bar.Pen.Style := psClear;
+  y0 := y;
+  Inc(y, S(8));
+  x := S(40);
+  Ico('code-xml', 'B');
   R(_('Phát triển bởi ') + Developer, True, ClrInk, nil);
   Sep;
   R(StringReplace(DeveloperUrl, 'https://', '', []), False, ClrPrimary, @LinkClick);
   Sep;
   R(DeveloperEmail, False, ClrPrimary, @MailClick);
-  Inc(y, S(24));
+  Inc(y, S(26));
   // Ủng hộ: đúng một dòng (Chuẩn tKit 12/2026 – tGKIT mục 7): không số tài khoản trong app, không nút / hộp nhắc
-  x := S(24);
-  img := TImage.Create(Self);
-  img.Parent := sb;
-  img.SetBounds(x, y + S(3), S(16), S(16));
-  img.Stretch := True;
-  png := LoadIcon('heart', 'R', S(16));
-  if png <> nil then
-    img.Picture.Assign(png);
-  x := x + S(22);
+  x := S(40);
+  Ico('heart', 'R');
   R(_('Thấy app hữu ích?'), False, ClrText, nil);
   R(_('Ủng hộ tinsoftware'), True, ClrPrimary, @DonateClick);
-  R(_('(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)'), False, ClrMuted, nil);
-  Inc(y, S(24));
-  // hướng dẫn: một dòng
+  // phần trong ngoặc không vừa dòng (cỡ chữ lớn, tiếng Anh…) → xuống dòng, thẳng hàng với chữ sau biểu tượng
+  lbl := R(_('(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)'), False, ClrMuted, nil);
+  if lbl.Left + lbl.Width > S(24) + tw - S(8) then
+  begin
+    Inc(y, S(22));
+    lbl.SetBounds(S(40) + S(24), y, lbl.Width, lbl.Height);
+  end;
+  Inc(y, S(22) + S(8));
+  box.SetBounds(S(24), y0, tw, y - y0);
+  bar.SetBounds(S(24), y0 + S(6), S(3), y - y0 - S(12));
+  Inc(y, S(10));
+  // hướng dẫn: tiêu đề riêng, mỗi mục một dòng
+  L(_('Hướng dẫn'), True, ClrInk, S(20));
   x := S(24);
+  Ico('book-open', 'D');
   R(_('Hướng dẫn sử dụng (F1)'), False, ClrPrimary, @UserGuideClick);
-  Sep;
+  Inc(y, S(24));
+  x := S(24);
+  Ico('square-terminal', 'D');
   R(_('Hướng dẫn dòng lệnh'), False, ClrPrimary, @GuideClick);
   Inc(y, S(24));
   Gap;

@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9137] of string = (
+  EMB_EN: array[0..9139] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -3606,6 +3606,8 @@ const
     'Please name the source set.',
     'Hãy đặt tên kết nối (không chứa / | :).',
     'Please name the connection (no / | :).',
+    'Hướng dẫn',
+    'Guides',
     'Hướng dẫn dòng lệnh',
     'Command-line guide',
     'Hướng dẫn dòng lệnh: ',

@@ -10,91 +10,95 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Source-Language: vi\n"
 
-#: src/tfa_aboutform.pas:172
+#: src/tfa_aboutform.pas:189
 msgid "Giới thiệu "
 msgstr ""
 
-#: src/tfa_aboutform.pas:202 src/tfa_main.pas:4385
+#: src/tfa_aboutform.pas:219 src/tfa_main.pas:4385
 msgid "Kiểm tra bản mới"
 msgstr ""
 
-#: src/tfa_aboutform.pas:203 src/tfa_proform.pas:74 src/tfa_proform.pas:86 src/tfa_server.pas:1098
+#: src/tfa_aboutform.pas:220 src/tfa_proform.pas:74 src/tfa_proform.pas:86 src/tfa_server.pas:1098
 msgid "Kích hoạt Pro"
 msgstr ""
 
-#: src/tfa_aboutform.pas:208 src/tfa_exportform.pas:685 src/tfa_mailform.pas:803 src/tfa_proform.pas:126
+#: src/tfa_aboutform.pas:225 src/tfa_exportform.pas:685 src/tfa_mailform.pas:803 src/tfa_proform.pas:126
 msgid "Đóng"
 msgstr ""
 
-#: src/tfa_aboutform.pas:223
+#: src/tfa_aboutform.pas:240
 msgid "Phiên bản "
 msgstr ""
 
-#: src/tfa_aboutform.pas:227
+#: src/tfa_aboutform.pas:244
 msgid "Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. "
 msgstr ""
 
-#: src/tfa_aboutform.pas:228
+#: src/tfa_aboutform.pas:245
 msgid "Phân quyền NTFS & Active Directory: giai đoạn 2."
 msgstr ""
 
-#: src/tfa_aboutform.pas:231
+#: src/tfa_aboutform.pas:261
 msgid "Phát triển bởi "
 msgstr ""
 
-#: src/tfa_aboutform.pas:247
+#: src/tfa_aboutform.pas:270
 msgid "Thấy app hữu ích?"
 msgstr ""
 
-#: src/tfa_aboutform.pas:248
+#: src/tfa_aboutform.pas:271
 msgid "Ủng hộ tinsoftware"
 msgstr ""
 
-#: src/tfa_aboutform.pas:249
+#: src/tfa_aboutform.pas:273
 msgid "(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)"
 msgstr ""
 
-#: src/tfa_aboutform.pas:253
+#: src/tfa_aboutform.pas:284
+msgid "Hướng dẫn"
+msgstr ""
+
+#: src/tfa_aboutform.pas:287
 msgid "Hướng dẫn sử dụng (F1)"
 msgstr ""
 
-#: src/tfa_aboutform.pas:255 src/tfa_jobsform.pas:346
+#: src/tfa_aboutform.pas:291 src/tfa_jobsform.pas:346
 msgid "Hướng dẫn dòng lệnh"
 msgstr ""
 
-#: src/tfa_aboutform.pas:258
+#: src/tfa_aboutform.pas:294
 msgid "Quyền riêng tư"
 msgstr ""
 
-#: src/tfa_aboutform.pas:261
+#: src/tfa_aboutform.pas:297
 msgid "Cài đặt & hồ sơ lưu tại: "
 msgstr ""
 
-#: src/tfa_aboutform.pas:261
+#: src/tfa_aboutform.pas:297
 msgid "  (portable – cạnh file exe)"
 msgstr ""
 
-#: src/tfa_aboutform.pas:264
+#: src/tfa_aboutform.pas:300
 msgid "Chính sách quyền riêng tư"
 msgstr ""
 
-#: src/tfa_aboutform.pas:266
+#: src/tfa_aboutform.pas:302
 msgid "Điều khoản sử dụng"
 msgstr ""
 
-#: src/tfa_aboutform.pas:269
+#: src/tfa_aboutform.pas:305
 msgid "Phím tắt"
 msgstr ""
 
-#: src/tfa_aboutform.pas:270
+#: src/tfa_aboutform.pas:306
 msgid "F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · "
 msgstr ""
 
-#: src/tfa_aboutform.pas:271
+#: src/tfa_aboutform.pas:307
 msgid "Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows"
 msgstr ""
 
-#: src/tfa_aboutform.pas:274
+#: src/tfa_aboutform.pas:310
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
 msgstr ""
 
