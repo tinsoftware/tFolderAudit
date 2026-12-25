@@ -23,6 +23,7 @@ type
     FProLbl: TLabel;
     procedure LinkClick(Sender: TObject);
     procedure MailClick(Sender: TObject);
+    procedure DonateClick(Sender: TObject);
     procedure CloseClick(Sender: TObject);
     procedure UpdClick(Sender: TObject);
     procedure GuideClick(Sender: TObject);
@@ -96,6 +97,8 @@ var
   ft, ln: TPanel;
   x, y, w, tw: Integer;
   btn: TTfaButton;
+  img: TImage;
+  png: TPortableNetworkGraphic;
 
   function L(const Cap: string; Bold: Boolean; Clr: TColor; H: Integer): TLabel;
   begin
@@ -231,6 +234,20 @@ begin
   Sep;
   R(DeveloperEmail, False, ClrPrimary, @MailClick);
   Inc(y, S(24));
+  // Ủng hộ: đúng một dòng (Chuẩn tKit 12/2026 – tGKIT mục 7): không số tài khoản trong app, không nút / hộp nhắc
+  x := S(24);
+  img := TImage.Create(Self);
+  img.Parent := sb;
+  img.SetBounds(x, y + S(3), S(16), S(16));
+  img.Stretch := True;
+  png := LoadIcon('heart', 'R', S(16));
+  if png <> nil then
+    img.Picture.Assign(png);
+  x := x + S(22);
+  R(_('Thấy app hữu ích?'), False, ClrText, nil);
+  R(_('Ủng hộ tinsoftware'), True, ClrPrimary, @DonateClick);
+  R(_('(tuỳ tâm – một ly cà phê là đủ vui cả ngày)'), False, ClrMuted, nil);
+  Inc(y, S(24));
   // hướng dẫn: một dòng
   x := S(24);
   R(_('Hướng dẫn sử dụng (F1)'), False, ClrPrimary, @UserGuideClick);
@@ -274,6 +291,12 @@ end;
 procedure TAboutForm.TermsClick(Sender: TObject);
 begin
   OpenURL('https://tinsoftware.net/app/tfolderaudit/terms' + IfThen(CurLang = 'en', '#en', ''));  {noi18n}
+end;
+
+{ trang Liên hệ & Ủng hộ chung của tinsoftware – tài khoản soạn ở Quản trị › Giới thiệu, đổi không cần phát hành lại app }
+procedure TAboutForm.DonateClick(Sender: TObject);
+begin
+  OpenURL(IfThen(CurLang = 'en', 'https://tinsoftware.net/en/about#lien-he', 'https://tinsoftware.net/gioi-thieu#lien-he'));  {noi18n}
 end;
 
 procedure TAboutForm.MailClick(Sender: TObject);

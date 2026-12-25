@@ -28,7 +28,7 @@ ICONS = {
           'layout-dashboard house panel-right panel-bottom chevrons-up-down sliders-horizontal search ban funnel '
           'file-search wrench folder-sync workflow badge-check mail send layers cloud log-in plug key clipboard shopping-cart mouse-pointer-click pause bell-off shapes file-pen bot heart-pulse zap folder-lock wallet timer trending-up truck file-check share-2 clipboard-check siren'),
     'G': 'folder folder-open',
-    'R': 'trash-2 folder-lock triangle-alert archive link octagon-alert folder-x',
+    'R': 'trash-2 folder-lock triangle-alert archive link octagon-alert folder-x heart',
     'M': 'file folder-symlink hard-drive folder',
     # B: thẻ con đang chọn (thanh thẻ con ngang / dọc)
     'B': 'hard-drive heart-pulse chart-pie calendar-clock triangle-alert file-search shapes bot link files copy folder-plus folder-sync workflow git-compare eye scan-search mail users mouse-pointer-click badge-check trash-2 usb shield-check zap table-2 user-search timer trending-up wallet truck clipboard-check siren share-2',

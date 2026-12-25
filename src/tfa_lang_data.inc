@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9131] of string = (
+  EMB_EN: array[0..9137] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -1126,6 +1126,8 @@ const
     '(folder is not in any share – folder permissions only)',
     '(toàn bộ thư mục đã quét, không chỉ phạm vi báo cáo)',
     '(whole scanned folder, not just the report scope)',
+    '(tuỳ tâm – một ly cà phê là đủ vui cả ngày)',
+    '(optional – one coffee makes a whole day)',
     '(tất cả)',
     '(all)',
     '(vùng dữ liệu đang gắn chỉ đọc? bỏ :ro cho thư mục cần canh)',
@@ -6304,6 +6306,8 @@ const
     'Document library',
     'Thấp',
     'Low',
+    'Thấy app hữu ích?',
+    'Find it useful?',
     'Thẻ "%s" chưa có bảng nào để xuất.',
     'The "%s" tab has no table to export.',
     'Thẻ "%s" chưa có dữ liệu để xuất (hãy quét hoặc tải dữ liệu trước).',
@@ -9104,6 +9108,8 @@ const
     'network drives have no Recycle Bin – use Quarantine',
     'ổ đĩa, ',
     'drive, ',
+    'Ủng hộ tinsoftware',
+    'Support tinsoftware',
     'Ứng dụng',
     'Application',
     'Ứng dụng Android APK',

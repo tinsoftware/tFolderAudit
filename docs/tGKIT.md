@@ -120,20 +120,21 @@ Không dùng màu logo làm màu chữ hay màu nút, vì không đủ tương p
   1. Phiên bản · hệ điều hành
   2. Mô tả ngắn
   3. **Tác giả trên một dòng**: `Phát triển bởi tinsoftware · tinsoftware.net · email` (link gạch chân, bỏ `https://`)
-  4. Link Hướng dẫn (F1)
-  5. Quyền riêng tư + nơi lưu dữ liệu
-  6. Mục riêng của app (bản quyền nội dung, Pro…)
-  7. **Ủng hộ** – đúng **một dòng**, ngay sau mục Pro (xem quy tắc Ủng hộ bên dưới)
+  4. **Ủng hộ – đúng một dòng ngay dưới dòng tác giả**: biểu tượng `heart` đỏ · "Thấy app hữu ích?" · **Ủng hộ tinsoftware** (link đậm) · "(tuỳ tâm – một ly cà phê là đủ vui cả ngày)" chữ mờ (bản mẫu `src/tfa_aboutform.pas`)
+  5. Link Hướng dẫn (F1)
+  6. Quyền riêng tư + nơi lưu dữ liệu
+  7. Mục riêng của app (bản quyền nội dung, Pro…)
   8. Phím tắt
   9. Dòng lệnh, phông & giấy phép biểu tượng (chữ mờ)
 
   Chân hộp thoại: **Kiểm tra bản mới** (+ nút riêng của app như Kích hoạt Pro) · **ĐÓNG**. Mở được từ nút Giới thiệu, **bấm logo góc trái**
   và nút phiên bản (khi đang là bản mới nhất).
 - **Ủng hộ (Donate) – Chuẩn tKit 12/2026**, gọn và không làm phiền:
-  - Chỉ **một dòng trong hộp Giới thiệu**: biểu tượng Lucide `heart` + *"Thấy app hữu ích? Ủng hộ tinsoftware (tuỳ tâm – không cần để dùng app)"* +
-    link **tinsoftware.net/gioi-thieu#lien-he** (EN *"Find it useful? Support tinsoftware (optional – never required)"* · `/en/about#lien-he`).
+  - Chỉ **một dòng trong hộp Giới thiệu, ngay dưới dòng tác giả**: biểu tượng Lucide `heart` + *"Thấy app hữu ích? Ủng hộ tinsoftware (tuỳ tâm – một ly cà phê là đủ vui cả ngày)"* –
+    chữ "Ủng hộ tinsoftware" là link tới **tinsoftware.net/gioi-thieu#lien-he** (EN *"Find it useful? Support tinsoftware (optional – one coffee makes a whole day)"* · `/en/about#lien-he`).
   - **Không ghi số tài khoản / ví trong app**: tài khoản ngân hàng, MoMo, Buy Me a Coffee, PayPal… soạn một chỗ ở Quản trị › Giới thiệu ›
     Liên hệ & Ủng hộ (TS-SKILL mục 3) – đổi tài khoản không phải phát hành lại app.
+  - Câu trong ngoặc vui nhẹ nhưng **không được gợi ý ủng hộ để có tính năng / mở khoá** (không bắt buộc, không liên quan Pro).
   - Không thêm nút ở chân hộp thoại, không hộp thoại nhắc, không hiện ở thanh đầu / thanh trạng thái, không gắn với số lần mở app.
   - **Ủng hộ ≠ mua Pro**: không mở khoá tính năng, không thay mã kích hoạt; ai cần Pro thì nút Kích hoạt Pro / trang mua riêng. Đã có Pro vẫn hiện dòng này.
   - Bản phát hành qua cửa hàng (Microsoft Store, Mac App Store…) **ẩn dòng Ủng hộ** (cửa hàng cấm thanh toán ngoài – giống `storeApp` của tVietCalendar).
