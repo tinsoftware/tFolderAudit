@@ -51,7 +51,7 @@ msgid "Ủng hộ tinsoftware"
 msgstr ""
 
 #: src/tfa_aboutform.pas:273
-msgid "(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)"
+msgid "(cà phê giúp code chạy nhanh hơn)"
 msgstr ""
 
 #: src/tfa_aboutform.pas:284
@@ -62,43 +62,43 @@ msgstr ""
 msgid "Hướng dẫn sử dụng (F1)"
 msgstr ""
 
-#: src/tfa_aboutform.pas:291 src/tfa_jobsform.pas:346
+#: src/tfa_aboutform.pas:290 src/tfa_jobsform.pas:346
 msgid "Hướng dẫn dòng lệnh"
 msgstr ""
 
-#: src/tfa_aboutform.pas:294
+#: src/tfa_aboutform.pas:293
 msgid "Quyền riêng tư"
 msgstr ""
 
-#: src/tfa_aboutform.pas:297
+#: src/tfa_aboutform.pas:296
 msgid "Cài đặt & hồ sơ lưu tại: "
 msgstr ""
 
-#: src/tfa_aboutform.pas:297
+#: src/tfa_aboutform.pas:296
 msgid "  (portable – cạnh file exe)"
 msgstr ""
 
-#: src/tfa_aboutform.pas:300
+#: src/tfa_aboutform.pas:299
 msgid "Chính sách quyền riêng tư"
 msgstr ""
 
-#: src/tfa_aboutform.pas:302
+#: src/tfa_aboutform.pas:301
 msgid "Điều khoản sử dụng"
 msgstr ""
 
-#: src/tfa_aboutform.pas:305
+#: src/tfa_aboutform.pas:304
 msgid "Phím tắt"
 msgstr ""
 
-#: src/tfa_aboutform.pas:306
+#: src/tfa_aboutform.pas:305
 msgid "F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · "
 msgstr ""
 
-#: src/tfa_aboutform.pas:307
+#: src/tfa_aboutform.pas:306
 msgid "Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows"
 msgstr ""
 
-#: src/tfa_aboutform.pas:310
+#: src/tfa_aboutform.pas:309
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
 msgstr ""
 

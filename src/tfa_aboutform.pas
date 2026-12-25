@@ -270,7 +270,7 @@ begin
   R(_('Thấy app hữu ích?'), False, ClrText, nil);
   R(_('Ủng hộ tinsoftware'), True, ClrPrimary, @DonateClick);
   // phần trong ngoặc không vừa dòng (cỡ chữ lớn, tiếng Anh…) → xuống dòng, thẳng hàng với chữ sau biểu tượng
-  lbl := R(_('(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)'), False, ClrMuted, nil);
+  lbl := R(_('(cà phê giúp code chạy nhanh hơn)'), False, ClrMuted, nil);
   if lbl.Left + lbl.Width > S(24) + tw - S(8) then
   begin
     Inc(y, S(22));
