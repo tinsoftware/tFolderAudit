@@ -10,79 +10,95 @@ msgstr ""
 "X-Source-Language: vi\n"
 "Language: en\n"
 
-#: src/tfa_aboutform.pas:169
+#: src/tfa_aboutform.pas:189
 msgid "Giới thiệu "
 msgstr "About "
 
-#: src/tfa_aboutform.pas:199 src/tfa_main.pas:4385
+#: src/tfa_aboutform.pas:219 src/tfa_main.pas:4385
 msgid "Kiểm tra bản mới"
 msgstr "Check for updates"
 
-#: src/tfa_aboutform.pas:200 src/tfa_proform.pas:74 src/tfa_proform.pas:86 src/tfa_server.pas:1098
+#: src/tfa_aboutform.pas:220 src/tfa_proform.pas:74 src/tfa_proform.pas:86 src/tfa_server.pas:1098
 msgid "Kích hoạt Pro"
 msgstr "Activate Pro"
 
-#: src/tfa_aboutform.pas:205 src/tfa_exportform.pas:685 src/tfa_mailform.pas:803 src/tfa_proform.pas:126
+#: src/tfa_aboutform.pas:225 src/tfa_exportform.pas:685 src/tfa_mailform.pas:803 src/tfa_proform.pas:126
 msgid "Đóng"
 msgstr "Close"
 
-#: src/tfa_aboutform.pas:220
+#: src/tfa_aboutform.pas:240
 msgid "Phiên bản "
 msgstr "Version "
 
-#: src/tfa_aboutform.pas:224
+#: src/tfa_aboutform.pas:244
 msgid "Kiểm kê dung lượng ổ đĩa / thư mục, dọn dẹp, báo cáo HTML / PDF / CSV theo hồ sơ. "
 msgstr "Disk and folder storage inventory, cleanup, HTML / PDF / CSV reports by profile. "
 
-#: src/tfa_aboutform.pas:225
+#: src/tfa_aboutform.pas:245
 msgid "Phân quyền NTFS & Active Directory: giai đoạn 2."
 msgstr "NTFS permissions & Active Directory: phase 2."
 
-#: src/tfa_aboutform.pas:228
+#: src/tfa_aboutform.pas:261
 msgid "Phát triển bởi "
 msgstr "Developed by "
 
-#: src/tfa_aboutform.pas:236
+#: src/tfa_aboutform.pas:270
+msgid "Thấy app hữu ích?"
+msgstr "Find it useful?"
+
+#: src/tfa_aboutform.pas:271
+msgid "Ủng hộ tinsoftware"
+msgstr "Support tinsoftware"
+
+#: src/tfa_aboutform.pas:273
+msgid "(cà phê giúp code chạy nhanh hơn)"
+msgstr "(coffee makes the code run faster)"
+
+#: src/tfa_aboutform.pas:284
+msgid "Hướng dẫn"
+msgstr "Guides"
+
+#: src/tfa_aboutform.pas:287
 msgid "Hướng dẫn sử dụng (F1)"
 msgstr "User guide (F1)"
 
-#: src/tfa_aboutform.pas:238 src/tfa_jobsform.pas:346
+#: src/tfa_aboutform.pas:290 src/tfa_jobsform.pas:346
 msgid "Hướng dẫn dòng lệnh"
 msgstr "Command-line guide"
 
-#: src/tfa_aboutform.pas:241
+#: src/tfa_aboutform.pas:293
 msgid "Quyền riêng tư"
 msgstr "Privacy"
 
-#: src/tfa_aboutform.pas:244
+#: src/tfa_aboutform.pas:296
 msgid "Cài đặt & hồ sơ lưu tại: "
 msgstr "Settings & profiles stored in: "
 
-#: src/tfa_aboutform.pas:244
+#: src/tfa_aboutform.pas:296
 msgid "  (portable – cạnh file exe)"
 msgstr "  (portable – next to the exe file)"
 
-#: src/tfa_aboutform.pas:247
+#: src/tfa_aboutform.pas:299
 msgid "Chính sách quyền riêng tư"
 msgstr "Privacy policy"
 
-#: src/tfa_aboutform.pas:249
+#: src/tfa_aboutform.pas:301
 msgid "Điều khoản sử dụng"
 msgstr "Terms of use"
 
-#: src/tfa_aboutform.pas:252
+#: src/tfa_aboutform.pas:304
 msgid "Phím tắt"
 msgstr "Keyboard shortcuts"
 
-#: src/tfa_aboutform.pas:253
+#: src/tfa_aboutform.pas:305
 msgid "F1 hướng dẫn · F5 quét · Del xoá vào Thùng rác · Shift+Del xoá vĩnh viễn · Enter mở · Ctrl+C sao chép đường dẫn · "
 msgstr "F1 guide · F5 scan · Del move to Recycle Bin · Shift+Del delete permanently · Enter open · Ctrl+C copy path · "
 
-#: src/tfa_aboutform.pas:254
+#: src/tfa_aboutform.pas:306
 msgid "Ctrl+E xuất báo cáo · phím Menu / Shift+F10 menu chuột phải · Shift+chuột phải: thêm lệnh của Windows"
 msgstr "Ctrl+E export report · Menu key / Shift+F10 context menu · Shift+right-click: more Windows commands"
 
-#: src/tfa_aboutform.pas:257
+#: src/tfa_aboutform.pas:309
 msgid "Phông Chakra Petch, Exo 2 (SIL OFL) · biểu tượng Lucide (ISC)."
 msgstr "Fonts Chakra Petch, Exo 2 (SIL OFL) · Lucide icons (ISC)."
 
@@ -18314,6 +18330,15 @@ msgstr "Run as root (sudo) so smartctl can read S.M.A.R.T."
 
 #~ msgid "%d thư mục, %d file"
 #~ msgstr "%d folders, %d files"
+
+#~ msgid "(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)"
+#~ msgstr "(optional – but coffee makes the code run faster)"
+
+#~ msgid "(tuỳ tâm – không cần để dùng app)"
+#~ msgstr "(optional – never required)"
+
+#~ msgid "(tuỳ tâm – một ly cà phê là đủ vui cả ngày)"
+#~ msgstr "(optional – one coffee makes a whole day)"
 
 #~ msgid ")</span><span>Số file: <b>"
 #~ msgstr ")</span><span>Files: <b>"

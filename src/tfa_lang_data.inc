@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9133] of string = (
+  EMB_EN: array[0..9141] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -1094,6 +1094,8 @@ const
     '(ungrouped)',
     '(chỉ quyền kế thừa)',
     '(inherited only)',
+    '(cà phê giúp code chạy nhanh hơn)',
+    '(coffee makes the code run faster)',
     '(ghi trực tiếp ở đây)',
     '(set directly here)',
     '(hồ sơ mặc định)',
@@ -3604,6 +3606,8 @@ const
     'Please name the source set.',
     'Hãy đặt tên kết nối (không chứa / | :).',
     'Please name the connection (no / | :).',
+    'Hướng dẫn',
+    'Guides',
     'Hướng dẫn dòng lệnh',
     'Command-line guide',
     'Hướng dẫn dòng lệnh: ',
@@ -6304,6 +6308,8 @@ const
     'Document library',
     'Thấp',
     'Low',
+    'Thấy app hữu ích?',
+    'Find it useful?',
     'Thẻ "%s" chưa có bảng nào để xuất.',
     'The "%s" tab has no table to export.',
     'Thẻ "%s" chưa có dữ liệu để xuất (hãy quét hoặc tải dữ liệu trước).',
@@ -9106,6 +9112,8 @@ const
     'network drives have no Recycle Bin – use Quarantine',
     'ổ đĩa, ',
     'drive, ',
+    'Ủng hộ tinsoftware',
+    'Support tinsoftware',
     'Ứng dụng',
     'Application',
     'Ứng dụng Android APK',
