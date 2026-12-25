@@ -246,7 +246,7 @@ begin
   x := x + S(22);
   R(_('Thấy app hữu ích?'), False, ClrText, nil);
   R(_('Ủng hộ tinsoftware'), True, ClrPrimary, @DonateClick);
-  R(_('(tuỳ tâm – một ly cà phê là đủ vui cả ngày)'), False, ClrMuted, nil);
+  R(_('(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)'), False, ClrMuted, nil);
   Inc(y, S(24));
   // hướng dẫn: một dòng
   x := S(24);

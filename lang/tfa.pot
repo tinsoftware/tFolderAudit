@@ -51,7 +51,7 @@ msgid "Ủng hộ tinsoftware"
 msgstr ""
 
 #: src/tfa_aboutform.pas:249
-msgid "(tuỳ tâm – một ly cà phê là đủ vui cả ngày)"
+msgid "(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)"
 msgstr ""
 
 #: src/tfa_aboutform.pas:253

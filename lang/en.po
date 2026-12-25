@@ -51,8 +51,8 @@ msgid "Ủng hộ tinsoftware"
 msgstr "Support tinsoftware"
 
 #: src/tfa_aboutform.pas:249
-msgid "(tuỳ tâm – một ly cà phê là đủ vui cả ngày)"
-msgstr "(optional – one coffee makes a whole day)"
+msgid "(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)"
+msgstr "(optional – but coffee makes the code run faster)"
 
 #: src/tfa_aboutform.pas:253
 msgid "Hướng dẫn sử dụng (F1)"
@@ -18325,6 +18325,9 @@ msgstr "Run as root (sudo) so smartctl can read S.M.A.R.T."
 
 #~ msgid "(tuỳ tâm – không cần để dùng app)"
 #~ msgstr "(optional – never required)"
+
+#~ msgid "(tuỳ tâm – một ly cà phê là đủ vui cả ngày)"
+#~ msgstr "(optional – one coffee makes a whole day)"
 
 #~ msgid ")</span><span>Số file: <b>"
 #~ msgstr ")</span><span>Files: <b>"

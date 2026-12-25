@@ -120,7 +120,7 @@ Không dùng màu logo làm màu chữ hay màu nút, vì không đủ tương p
   1. Phiên bản · hệ điều hành
   2. Mô tả ngắn
   3. **Tác giả trên một dòng**: `Phát triển bởi tinsoftware · tinsoftware.net · email` (link gạch chân, bỏ `https://`)
-  4. **Ủng hộ – đúng một dòng ngay dưới dòng tác giả**: biểu tượng `heart` đỏ · "Thấy app hữu ích?" · **Ủng hộ tinsoftware** (link đậm) · "(tuỳ tâm – một ly cà phê là đủ vui cả ngày)" chữ mờ (bản mẫu `src/tfa_aboutform.pas`)
+  4. **Ủng hộ – đúng một dòng ngay dưới dòng tác giả**: biểu tượng `heart` đỏ · "Thấy app hữu ích?" · **Ủng hộ tinsoftware** (link đậm) · "(không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)" chữ mờ (bản mẫu `src/tfa_aboutform.pas`)
   5. Link Hướng dẫn (F1)
   6. Quyền riêng tư + nơi lưu dữ liệu
   7. Mục riêng của app (bản quyền nội dung, Pro…)
@@ -130,8 +130,8 @@ Không dùng màu logo làm màu chữ hay màu nút, vì không đủ tương p
   Chân hộp thoại: **Kiểm tra bản mới** (+ nút riêng của app như Kích hoạt Pro) · **ĐÓNG**. Mở được từ nút Giới thiệu, **bấm logo góc trái**
   và nút phiên bản (khi đang là bản mới nhất).
 - **Ủng hộ (Donate) – Chuẩn tKit 12/2026**, gọn và không làm phiền:
-  - Chỉ **một dòng trong hộp Giới thiệu, ngay dưới dòng tác giả**: biểu tượng Lucide `heart` + *"Thấy app hữu ích? Ủng hộ tinsoftware (tuỳ tâm – một ly cà phê là đủ vui cả ngày)"* –
-    chữ "Ủng hộ tinsoftware" là link tới **tinsoftware.net/gioi-thieu#lien-he** (EN *"Find it useful? Support tinsoftware (optional – one coffee makes a whole day)"* · `/en/about#lien-he`).
+  - Chỉ **một dòng trong hộp Giới thiệu, ngay dưới dòng tác giả**: biểu tượng Lucide `heart` + *"Thấy app hữu ích? Ủng hộ tinsoftware (không bắt buộc – nhưng cà phê giúp code chạy nhanh hơn)"* –
+    chữ "Ủng hộ tinsoftware" là link tới **tinsoftware.net/gioi-thieu#lien-he** (EN *"Find it useful? Support tinsoftware (optional – but coffee makes the code run faster)"* · `/en/about#lien-he`).
   - **Không ghi số tài khoản / ví trong app**: tài khoản ngân hàng, MoMo, Buy Me a Coffee, PayPal… soạn một chỗ ở Quản trị › Giới thiệu ›
     Liên hệ & Ủng hộ (TS-SKILL mục 3) – đổi tài khoản không phải phát hành lại app.
   - Câu trong ngoặc vui nhẹ nhưng **không được gợi ý ủng hộ để có tính năng / mở khoá** (không bắt buộc, không liên quan Pro).
