@@ -81,6 +81,7 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tNetKit | `net-structure` | (dòng lệnh) `--net-structure [--json]` | cấu trúc mạng: tình huống nhận ra, các mạng, router |
 | tNetKit | `shares` | (dòng lệnh) `--shares [--csv <tệp>] [--tfa]` | thư mục chia sẻ của máy trạm (agent) → CSV / mở tFA |
 | tNetKit | `mcp` | (dòng lệnh) `--mcp` | máy chủ MCP cho trợ lý AI |
+| tVideoAuto | `page` | `--page queue\|history\|library\|channels\|rules\|process\|schedule\|settings` | mở thẳng thẻ; tVideoAuto đang chạy → phiên đang chạy hiện cửa sổ & chuyển thẻ (inbox) – từ bản có extension |
 | tVideoAuto | `download` | (dòng lệnh) `--download "<link>" [--rule <tên>] [--out <thư mục>]` | tải một video / playlist theo quy tắc (chờ xong rồi thoát) |
 | tVideoAuto | `find-videos` | (dòng lệnh) `--find-videos ["<thư mục>"] [--csv <tệp>]` | liệt kê video trên máy (Thư viện) |
 | tVideoAuto | `process` | (dòng lệnh) `--process <chuỗi \| mẫu> <file…> [--out <thư mục>]` | xử lý video (cắt, đổi khung, tốc độ…) |
