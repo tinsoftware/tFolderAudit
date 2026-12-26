@@ -1213,6 +1213,152 @@ export const ARTICLES = [
       cta: 'Export report › ▸ › File server handover document….',
     },
   },
+  /* ───── Đợt 7 (26/12/2026) ───── */
+  {
+    id: 'remote-src', topic: 'dung-luong', icon: 'hard-drive', web: false, date: '2026-12-26', rel: ['big-folders', 'nas', 'growth'],
+    vi: {
+      slug: 'quet-dung-luong-onedrive-sharepoint-ftp', name: 'Quét dung lượng OneDrive, SharePoint, FTP',
+      title: 'Quét dung lượng OneDrive, SharePoint và FTP / SFTP: xem thư mục nào chiếm chỗ trên mây',
+      desc: 'Dung lượng OneDrive, thư viện SharePoint hay máy chủ FTP sắp hết? Quét chỉ đọc (không tải nội dung file) để thấy thư mục lớn, file cũ – nguồn quét từ xa (thử nghiệm).',
+      lead: 'Dữ liệu công ty giờ không chỉ nằm trên máy chủ file: thư viện SharePoint, OneDrive của từng người, NAS mở FTP / SFTP. Khi hạn mức sắp hết, câu hỏi vẫn như cũ – thư mục nào lớn, file nào cũ – nhưng Explorer không trả lời được.',
+      s: [
+        ['Bật và tạo kết nối', { ol: ['Cài đặt › Tính năng thử nghiệm: bật nguồn quét từ xa (đang là bản thử nghiệm).', 'Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint…: tạo kết nối (máy, cổng, tài khoản, thư mục gốc; SharePoint thêm site, thư viện).', 'OneDrive / SharePoint đăng nhập bằng mã thiết bị (nút Đăng nhập Microsoft…), cần Client ID ứng dụng đăng ký trong Microsoft Entra ID của tổ chức.', 'Bấm QUÉT như với ổ đĩa thường – cây thư mục, bản đồ dung lượng, file lớn nhất, theo tuổi file đều dùng được.'] }],
+        ['An toàn với dữ liệu', ['Chỉ đọc danh sách thư mục & file (tên, dung lượng, ngày sửa) – không tải nội dung file, không sửa gì trên máy chủ.', 'SFTP nên ghi vân tay khoá máy chủ (SHA256) để chắc đang nối đúng máy; FTPS dùng được chứng chỉ tự ký.', 'Mật khẩu dòng lệnh truyền qua biến môi trường TFA_REMOTE_PASSWORD để không lộ trong lịch sử lệnh.']],
+        ['Gộp với máy chủ nội bộ', 'Nguồn từ xa dùng được trong Bộ nguồn quét (PRO): quét chung \\\\fs01\\Data và ftp://NAS01/data thành một cây để so sánh. OneDrive / SharePoint là tính năng PRO; FTP / SFTP dùng miễn phí. Vì không đọc nội dung file, các tính năng cần nội dung (trùng nội dung, SHA-256, nhận diện loại thật) không áp cho nguồn từ xa.'],
+      ],
+      faq: [['Có cần quyền quản trị Microsoft 365 không?', 'Cần một ứng dụng (Client ID) được tổ chức cho phép đọc; quản trị Microsoft 365 đăng ký một lần trong Microsoft Entra ID. Ứng dụng dùng chung của tinsoftware sẽ có sau.'], ['Chạy theo lịch được không?', 'Được: công việc quét nhận đường dẫn ftp://, sftp://, onedrive://, sharepoint:// – cả trên dòng lệnh với --experimental.']],
+      cta: 'Nguồn quét ▾ › FTP / SFTP · OneDrive / SharePoint… (thử nghiệm).',
+    },
+    en: {
+      slug: 'scan-onedrive-sharepoint-ftp-storage', name: 'Scan OneDrive, SharePoint, FTP storage',
+      title: 'Scan OneDrive, SharePoint and FTP / SFTP storage: see which folders use space in the cloud',
+      desc: 'OneDrive, SharePoint or an FTP server running out of space? Read-only scan (no content downloaded) finds big folders and old files – remote sources (experimental).',
+      lead: 'Company data no longer lives only on file servers: SharePoint libraries, personal OneDrives, NAS boxes exposing FTP / SFTP. When the quota runs low the questions are the same – which folder is big, which files are old – but Explorer cannot answer them.',
+      s: [
+        ['Enable and create a connection', { ol: ['Settings › Experimental features: turn on remote scan sources (still experimental).', 'Scan source ▾ › FTP / SFTP · OneDrive / SharePoint…: create a connection (host, port, account, root folder; SharePoint adds site and library).', 'OneDrive / SharePoint sign in with a device code (Sign in to Microsoft… button) and need a Client ID registered in your organization\'s Microsoft Entra ID.', 'Click SCAN as with a local drive – folder tree, treemap, largest files and file ages all work.'] }],
+        ['Safe for your data', ['Only the folder and file listing is read (name, size, modified date) – no file content is downloaded and nothing changes on the server.', 'For SFTP, record the server host key fingerprint (SHA256) to be sure you reach the right machine; FTPS accepts self-signed certificates.', 'On the command line, pass passwords via the TFA_REMOTE_PASSWORD environment variable so they do not end up in command history.']],
+        ['Combine with on-premises servers', 'Remote sources work inside Scan source sets (PRO): scan \\\\fs01\\Data and ftp://NAS01/data together as one tree to compare. OneDrive / SharePoint are PRO; FTP / SFTP are free. Because file content is not read, content-based features (content duplicates, SHA-256, real file type detection) do not apply to remote sources.'],
+      ],
+      faq: [['Do I need Microsoft 365 admin rights?', 'You need an application (Client ID) your organization allows to read; a Microsoft 365 admin registers it once in Microsoft Entra ID. A shared tinsoftware application will come later.'], ['Can it run on a schedule?', 'Yes: scan jobs accept ftp://, sftp://, onedrive://, sharepoint:// paths – also on the command line with --experimental.']],
+      cta: 'Scan source ▾ › FTP / SFTP · OneDrive / SharePoint… (experimental).',
+    },
+  },
+  {
+    id: 'dup-multi', topic: 'file-trung', icon: 'copy', web: false, date: '2026-12-26', rel: ['dups', 'dup-names', 'hardlink'],
+    vi: {
+      slug: 'tim-file-trung-giua-nhieu-may-chu', name: 'Tìm file trùng giữa nhiều máy chủ',
+      title: 'Tìm file trùng giữa nhiều máy chủ và thư mục chia sẻ: cùng tài liệu lưu ở 3 nơi',
+      desc: 'Phòng ban nào cũng chép một bản "cho chắc" lên chia sẻ riêng? Quét chung nhiều máy chủ thành một cây, tìm file trùng xuyên nguồn, biết lãng phí bao nhiêu, nằm ở đâu.',
+      lead: 'Trùng lặp trong một thư mục thì dễ thấy. Trùng giữa \\\\fs01\\KeToan và \\\\fs02\\BanGiamDoc thì không: mỗi máy chủ trông đều hợp lý, nhưng cộng lại cùng một bộ tài liệu đang chiếm chỗ ba lần, và được sao lưu ba lần.',
+      s: [
+        ['Quét chung nhiều nguồn', { ol: ['Nguồn quét ▾ › Bộ nguồn quét… (PRO): thêm các chia sẻ, VD \\\\fs01\\Data, \\\\fs02\\Data, \\\\nas01\\Public, đặt tên bộ.', 'Hoặc gõ thẳng vào ô đường dẫn: nguồn 1|nguồn 2, hoặc kéo thả nhiều thư mục vào cửa sổ.', 'Bấm QUÉT: kết quả là một cây, mỗi nguồn một nhánh cấp 1.', 'Tìm file › Trùng lặp › Tìm trùng: nhóm trùng giờ gồm cả bản ở các máy chủ khác nhau.'] }],
+        ['Đọc kết quả', ['Sắp xếp theo lãng phí nhiều nhất – (số bản − 1) × kích thước.', 'Xem lãng phí theo nhóm dữ liệu để biết phòng nào đang giữ bản thừa.', 'Bản giữ lại theo thư mục ưu tiên: chọn máy chủ "chính thức" làm nơi giữ bản gốc.', 'Kiểu tìm Trùng tên / Tên gần giống (PRO) bắt được bản đã đổi tên chút ít như "Báo cáo (1).xlsx".']],
+        ['Xử lý cẩn thận', 'Bản ở máy chủ khác không thay được bằng hard link (hard link chỉ trong cùng một ổ NTFS) – dùng Cách ly (hoàn tác được) hoặc Thùng rác, và báo phòng ban dùng đường dẫn chính thức. Mặc định app chỉ báo cáo; mọi thao tác băm lại file ngay trước khi xử lý và ghi nhật ký dup-log.'],
+      ],
+      faq: [['Quét nhiều máy chủ có chậm không?', 'Tìm trùng chỉ băm file cùng kích thước, theo từng bước (đầu / giữa / cuối rồi toàn bộ) và có bộ nhớ đệm, nên lần sau chỉ băm file đã đổi. Qua mạng chậm hơn ổ nội bộ, nên chạy ngoài giờ làm việc.'], ['Có tìm trùng với OneDrive / FTP được không?', 'Nguồn từ xa chỉ có tên, cỡ, ngày (không tải nội dung), nên chỉ dùng được kiểu tìm theo tên, không xác nhận được trùng nội dung.']],
+      cta: 'Nguồn quét ▾ › Bộ nguồn quét… + Tìm file › Trùng lặp.',
+    },
+    en: {
+      slug: 'find-duplicate-files-across-servers', name: 'Find duplicates across servers',
+      title: 'Find duplicate files across several servers and shares: the same documents stored 3 times',
+      desc: 'Every department copies "just in case" to its own share? Scan several servers as one tree, find duplicates across sources and see how much space is wasted and where.',
+      lead: 'Duplicates inside one folder are easy to spot. Duplicates between \\\\fs01\\Finance and \\\\fs02\\Management are not: each server looks fine, yet together the same document set uses space three times – and gets backed up three times.',
+      s: [
+        ['Scan several sources together', { ol: ['Scan source ▾ › Scan source sets… (PRO): add shares such as \\\\fs01\\Data, \\\\fs02\\Data, \\\\nas01\\Public and name the set.', 'Or type source 1|source 2 in the path box, or drag several folders onto the window.', 'Click SCAN: the result is one tree with one top-level branch per source.', 'Find files › Duplicates › Find duplicates: groups now include copies on different servers.'] }],
+        ['Reading the results', ['Sort by most wasted – (copies − 1) × size.', 'View waste by data group to see which department keeps extra copies.', 'Keep rule by preferred folder: make the "official" server the place where the original stays.', 'Search types Same name / Similar names (PRO) catch slightly renamed copies like "Report (1).xlsx".']],
+        ['Handle with care', 'Copies on another server cannot become hard links (hard links only work within one NTFS volume) – use Quarantine (undoable) or Recycle Bin, and tell departments to use the official path. By default the app only reports; every action re-hashes files right before processing and is logged in dup-log.'],
+      ],
+      faq: [['Is scanning several servers slow?', 'Duplicate search only hashes files of equal size, in stages (start / middle / end, then full) with a cache, so next time only changed files are hashed. Over the network it is slower than local disks, so run it after hours.'], ['Can it find duplicates on OneDrive / FTP?', 'Remote sources only provide name, size and date (no content download), so only name-based search types apply – content duplicates cannot be confirmed.']],
+      cta: 'Scan source ▾ › Scan source sets… + Find files › Duplicates.',
+    },
+  },
+  {
+    id: 'offboard', topic: 'phan-quyen', icon: 'lock-keyhole', web: false, date: '2026-12-26', rel: ['orphan-sid', 'perm-backup', 'perm-changes'],
+    vi: {
+      slug: 'nhan-vien-nghi-viec-thu-hoi-quyen-thu-muc', name: 'Nhân viên nghỉ việc: thu hồi quyền',
+      title: 'Nhân viên nghỉ việc: kiểm tra họ còn quyền ở thư mục nào và thu hồi cho sạch',
+      desc: 'Khoá tài khoản là chưa đủ: quyền cấp trực tiếp, file họ làm chủ sở hữu, quyền tạm thời còn hạn vẫn nằm đó. Danh sách việc cần làm với thư mục khi một nhân viên nghỉ việc.',
+      lead: 'Khi nhân viên nghỉ, IT thường chỉ vô hiệu hoá tài khoản AD. Trên máy chủ file vẫn còn dấu vết: quyền cấp riêng cho người đó, thư mục họ là chủ sở hữu, quyền tạm thời chưa hết hạn. Để lâu, chúng thành tài khoản không xác định khó dọn.',
+      s: [
+        ['Họ còn quyền ở đâu?', { ol: ['Phân quyền › Ma trận quyền, bật Tra Active Directory (mở nhóm thành thành viên, kể cả nhóm lồng nhau): dòng của người đó cho thấy mọi thư mục họ vào được, qua nhóm nào.', 'Chế độ Ngoại lệ & rủi ro: mục cấp quyền trực tiếp cho người dùng và tài khoản đã vô hiệu hoá được liệt kê riêng.', 'Phân quyền › Kiểm tra truy cập: chọn tài khoản + thư mục quan trọng để xem quyền hiệu lực (chia sẻ + NTFS) và mục quyền nào cho phép.', 'Phân quyền › Quyền tạm thời: thu hồi các quyền còn hạn của người đó.'] }],
+        ['Dữ liệu họ để lại', ['Phân loại file › Theo chủ sở hữu › Đọc chủ sở hữu: xem người đó đang làm chủ bao nhiêu GB, bao nhiêu file.', 'Bàn giao cho trưởng phòng quyết định giữ, chuyển hay lưu trữ.', 'Đổi chủ sở hữu sang nhóm / người tiếp nhận trước khi xoá tài khoản – tránh để lại SID mồ côi (bài liên quan).']],
+        ['Thu hồi an toàn', 'Phân quyền › Sao lưu & sửa quyền: sao lưu quyền trước (khôi phục được bằng icacls), rồi gỡ các mục cấp trực tiếp. Lần kiểm tra sau, chế độ xem Thay đổi xác nhận quyền đã bị thu hồi – lưu báo cáo Excel làm bằng chứng cho quy trình nghỉ việc.'],
+      ],
+      faq: [['Chỉ xoá khỏi nhóm AD có đủ không?', 'Đủ nếu mọi quyền đều cấp qua nhóm. Mục cấp trực tiếp cho tên người dùng vẫn còn trên ACL cho tới khi gỡ, và biến thành S-1-5-21-… khi tài khoản bị xoá.'], ['Có làm được trên NAS không?', 'Ma trận quyền và Kiểm tra truy cập chạy được với ACL POSIX / NFSv4 / Synology theo tài khoản của NAS.']],
+      cta: 'Ma trận quyền (Tra AD), Ngoại lệ & rủi ro, Theo chủ sở hữu, Sao lưu & sửa quyền.',
+    },
+    en: {
+      slug: 'employee-leaves-revoke-folder-permissions', name: 'Employee leaves: revoke access',
+      title: 'Employee offboarding: find which folders they can still access and revoke it cleanly',
+      desc: 'Disabling the account is not enough: direct grants, files they own and active temporary access remain. A folder checklist for when an employee leaves the company.',
+      lead: 'When someone leaves, IT usually just disables the AD account. The file server keeps the traces: rights granted to that person directly, folders they own, temporary access not yet expired. Left alone, these turn into unknown accounts that are hard to clean up.',
+      s: [
+        ['Where do they still have access?', { ol: ['Permissions › Permission matrix with Query Active Directory on (groups expanded to members, nested groups included): their row shows every folder they can reach and through which group.', 'Exceptions & risks view: direct grants to users and disabled accounts are listed separately.', 'Permissions › Access check: pick the account + an important folder to see effective access (share + NTFS) and which entry allows it.', 'Permissions › Temporary access: revoke any of their grants that are still active.'] }],
+        ['Data they leave behind', ['File types › By owner › Read owners: see how many GB and files they own.', 'Hand it to the department head to decide: keep, move or archive.', 'Change the owner to the receiving group / person before deleting the account – avoid orphaned SIDs (related guide).']],
+        ['Revoke safely', 'Permissions › Back up & repair: back up permissions first (restorable with icacls), then remove the direct entries. At the next audit, the Changes view confirms the rights are gone – keep the Excel report as evidence for the offboarding process.'],
+      ],
+      faq: [['Is removing them from AD groups enough?', 'Yes, if every right is granted through groups. Entries granted directly to the user name stay on the ACL until removed and become S-1-5-21-… once the account is deleted.'], ['Does it work on a NAS?', 'The permission matrix and Access check work with POSIX / NFSv4 / Synology ACLs using the NAS accounts.']],
+      cta: 'Permission matrix (AD), Exceptions & risks, By owner, Back up & repair.',
+    },
+  },
+  {
+    id: 'share-perm', topic: 'bao-mat', icon: 'shield-check', web: false, date: '2026-12-26', rel: ['access-denied', 'perm-audit', 'open-files'],
+    vi: {
+      slug: 'quyen-chia-se-everyone-full-control-co-an-toan', name: 'Quyền chia sẻ Everyone – Full Control',
+      title: 'Quyền chia sẻ Everyone – Full Control có an toàn không? Quyền chia sẻ và quyền NTFS',
+      desc: 'Thư mục chia sẻ để Everyone – Full Control: lỗ hổng hay cách làm chuẩn? Quyền hiệu lực = phần chặt hơn giữa quyền chia sẻ và NTFS – cách rà mọi chia sẻ trên máy chủ.',
+      lead: 'Nhiều máy chủ file có chia sẻ đặt Everyone – Full Control, và câu hỏi kiểm toán hay gặp là "vậy ai cũng sửa được à?". Câu trả lời phụ thuộc quyền NTFS bên dưới: truy cập qua mạng luôn bị giới hạn bởi phần chặt hơn của hai lớp quyền.',
+      s: [
+        ['Hai lớp quyền', ['Quyền chia sẻ (share): áp khi vào qua \\\\máy\\chia-sẻ – chỉ có Đọc, Thay đổi, Toàn quyền.', 'Quyền NTFS: áp cho mọi kiểu truy cập, chi tiết tới từng thư mục con.', 'Quyền hiệu lực qua mạng = phần chặt hơn của hai lớp.', 'Cách làm phổ biến: chia sẻ cho Authenticated Users (hoặc Everyone) quyền Thay đổi / Toàn quyền, còn kiểm soát thật bằng NTFS. An toàn chỉ khi NTFS được đặt chặt.']],
+        ['Rà bằng tFolderAudit', { ol: ['Chạy bản máy tính bằng Quyền quản trị trên máy chủ, mở thẻ Thư mục chia sẻ › Chia sẻ & quyền hiệu lực.', 'Mỗi chia sẻ SMB hiện quyền chia sẻ và quyền hiệu lực (kết hợp NTFS ở gốc chia sẻ).', 'Phân quyền › Ma trận quyền ở gốc chia sẻ, chế độ Ngoại lệ & rủi ro: nhóm chung (Everyone, Authenticated Users, Domain Users) có quyền ghi là dấu hiệu cần xem.', 'Nghi một người vào được quá mức: Kiểm tra truy cập tính quyền hiệu lực cho đúng người đó qua đường chia sẻ.'] }],
+        ['Khi nào là rủi ro thật', 'Chia sẻ Everyone – Full Control mà NTFS cũng cho Everyone / Users quyền Sửa: ai trong mạng cũng sửa, xoá được – và mã độc tống tiền trên một máy trạm mã hoá được cả chia sẻ. Thu hẹp NTFS về nhóm phòng ban, giữ Toàn quyền cho quản trị; đặt thêm Bẫy mã độc tống tiền ở chia sẻ quan trọng.'],
+      ],
+      faq: [['Có nên đổi quyền chia sẻ thành Đọc cho chắc?', 'Không cần nếu NTFS đã đúng – quyền chia sẻ chặt quá khiến người được NTFS cho Sửa vẫn bị từ chối qua mạng và khó dò lỗi. Hãy giữ một lớp làm "cổng" rộng, một lớp kiểm soát chi tiết.'], ['tFolderAudit có tự đổi quyền chia sẻ không?', 'Không. Thẻ Thư mục chia sẻ chỉ đọc; quyền NTFS chỉ sửa ở Sao lưu & sửa quyền, có sao lưu trước.']],
+      cta: 'Thư mục chia sẻ › Chia sẻ & quyền hiệu lực, Ngoại lệ & rủi ro, Kiểm tra truy cập.',
+    },
+    en: {
+      slug: 'share-permission-everyone-full-control-safe', name: 'Share permission Everyone – Full Control',
+      title: 'Is the share permission Everyone – Full Control safe? Share vs NTFS permissions',
+      desc: 'A share set to Everyone – Full Control: a security hole or standard practice? Effective access is the stricter of share and NTFS rights – review every share on a server.',
+      lead: 'Many file servers have shares set to Everyone – Full Control, and a common audit question is "so anyone can change anything?". The answer depends on the NTFS permissions below: network access is always limited by the stricter of the two layers.',
+      s: [
+        ['Two permission layers', ['Share permissions: apply when connecting via \\\\server\\share – only Read, Change, Full control.', 'NTFS permissions: apply to every kind of access, down to each subfolder.', 'Effective network access = the stricter of the two.', 'Common practice: give Authenticated Users (or Everyone) Change / Full control on the share and do the real control with NTFS. Safe only when NTFS is strict.']],
+        ['Review with tFolderAudit', { ol: ['Run the desktop app as administrator on the server and open Shared folders › Shares & effective access.', 'Each SMB share shows its share permissions and the effective access (combined with NTFS at the share root).', 'Permissions › Permission matrix at the share root, Exceptions & risks view: broad groups (Everyone, Authenticated Users, Domain Users) with write access need a look.', 'Suspect someone has too much access? Access check computes effective access for exactly that person via the share path.'] }],
+        ['When it is a real risk', 'Share Everyone – Full Control and NTFS also giving Everyone / Users Modify: anyone on the network can change and delete – and ransomware on one workstation can encrypt the whole share. Narrow NTFS to department groups, keep Full control for admins, and add Ransomware canary files to important shares.'],
+      ],
+      faq: [['Should I set the share permission to Read to be safe?', 'Not if NTFS is right – an overly strict share permission blocks people NTFS allows to modify, and that is hard to troubleshoot. Keep one layer as a wide "gate" and one for fine control.'], ['Does tFolderAudit change share permissions?', 'No. The Shared folders tab is read-only; NTFS permissions are changed only in Back up & repair, with a backup first.']],
+      cta: 'Shared folders › Shares & effective access, Exceptions & risks, Access check.',
+    },
+  },
+  {
+    id: 'long-path', topic: 'may-chu-file', icon: 'folder', web: false, date: '2026-12-26', rel: ['migrate', 'bulk-copy', 'sec-signs'],
+    vi: {
+      slug: 'duong-dan-qua-dai-260-ky-tu-loi-sao-luu', name: 'Đường dẫn quá dài (260 ký tự)',
+      title: 'Đường dẫn quá dài (hơn 260 ký tự): vì sao sao lưu, sao chép lỗi và cách tìm, sửa',
+      desc: '"The file name is too long", sao lưu bỏ sót file, không xoá được thư mục? Thủ phạm thường là đường dẫn vượt 260 ký tự. Cách tìm hết các đường dẫn quá dài và xử lý.',
+      lead: 'Thư mục lồng nhiều cấp, tên file dài kiểu "Bao cao tong hop ket qua kinh doanh quy 3 – ban sua lan cuoi.xlsx", rồi chia sẻ được ánh xạ sâu thêm vài cấp – đến một ngày đường dẫn vượt 260 ký tự và nhiều phần mềm bắt đầu lỗi âm thầm.',
+      s: [
+        ['Vì sao là 260 ký tự?', ['Nhiều ứng dụng Windows cũ (và Explorer ở nhiều thao tác) vẫn giới hạn đường dẫn ở MAX_PATH = 260 ký tự.', 'Hệ thống file NTFS lưu được đường dẫn dài hơn nhiều, nên file vẫn tạo được – nhưng phần mềm sao lưu, chép, đồng bộ, mở file có thể bỏ qua hoặc báo lỗi.', 'Cùng một file: qua ổ ánh xạ Z:\\ thì ngắn, qua \\\\fs01\\Data\\… hay đường dẫn gốc trên máy chủ thì dài hơn.']],
+        ['Tìm bằng tFolderAudit', { ol: ['Quét thư mục dữ liệu bằng bản máy tính (đường dẫn gốc trên máy chủ cho kết quả đầy đủ nhất).', 'Bảo mật › Dấu hiệu bất thường: mục Đường dẫn quá dài liệt kê file / thư mục vượt giới hạn, cùng tên lỗi.', 'Xuất HTML / CSV, sắp theo thư mục để thấy nhánh nào gây ra nhiều nhất.', 'Gửi danh sách cho phòng ban liên quan – thường chỉ vài thư mục lồng quá sâu.'] }],
+        ['Cách sửa', ['Rút gọn tên thư mục cấp trên (sửa một tên ngắn đi 30 ký tự là cả nhánh ngắn theo).', 'Đưa nhánh lồng sâu lên cấp cao hơn, hoặc tạo chia sẻ trỏ thẳng vào thư mục sâu.', 'Bật hỗ trợ đường dẫn dài của Windows (LongPathsEnabled) giúp ứng dụng hỗ trợ sẵn, không sửa được ứng dụng cũ.', 'Chép, chuyển dữ liệu bằng công cụ hỗ trợ đường dẫn dài – Sao chép & di chuyển của tFolderAudit dùng robocopy khi có.']],
+      ],
+      faq: [['Đường dẫn dài có nguy hiểm về bảo mật không?', 'Không trực tiếp, nhưng file bị phần mềm sao lưu bỏ qua nghĩa là không có bản sao lưu – rủi ro mất dữ liệu thật. Vì thế app xếp nó vào nhóm dấu hiệu cần rà.'], ['Nên kiểm tra trước khi chuyển máy chủ không?', 'Nên: đường dẫn đích thường khác đường dẫn nguồn, có thể dài hơn. Xem bài Chuyển dữ liệu sang máy chủ file mới.']],
+      cta: 'Bảo mật › Dấu hiệu bất thường › Đường dẫn quá dài.',
+    },
+    en: {
+      slug: 'path-too-long-260-characters-backup-errors', name: 'Path too long (260 characters)',
+      title: 'Path too long (over 260 characters): why backups and copies fail, and how to find and fix it',
+      desc: '"The file name is too long", backups skipping files, folders that will not delete? Often the path exceeds the 260-character limit. Find every long path and fix it.',
+      lead: 'Deeply nested folders, long file names like "Consolidated business results report Q3 – final final version.xlsx", and a share mapped a few levels deeper – one day a path exceeds 260 characters and many tools start failing silently.',
+      s: [
+        ['Why 260 characters?', ['Many older Windows applications (and Explorer in many operations) still limit paths to MAX_PATH = 260 characters.', 'NTFS can store much longer paths, so the file can be created – but backup, copy, sync and open tools may skip it or fail.', 'The same file is short via a mapped Z:\\ drive and longer via \\\\fs01\\Data\\… or the local path on the server.']],
+        ['Find them with tFolderAudit', { ol: ['Scan the data folder with the desktop app (the local path on the server gives the most complete result).', 'Security › Suspicious signs: the Path too long item lists files / folders over the limit, along with invalid names.', 'Export HTML / CSV and sort by folder to see which branch causes most of them.', 'Send the list to the departments involved – usually just a few over-nested folders.'] }],
+        ['How to fix', ['Shorten upper-level folder names (cutting 30 characters from one name shortens the whole branch).', 'Move deeply nested branches up a level, or create a share pointing straight at a deep folder.', 'Enabling Windows long path support (LongPathsEnabled) helps apps that support it, but does not fix old apps.', 'Copy and move data with long-path-aware tools – tFolderAudit Copy & move uses robocopy when available.']],
+      ],
+      faq: [['Are long paths a security issue?', 'Not directly, but a file skipped by backup means no backup copy – a real data loss risk. That is why the app lists it among signs to review.'], ['Should I check before a server migration?', 'Yes: the destination path often differs from the source and may be longer. See Migrate to a new file server.']],
+      cta: 'Security › Suspicious signs › Path too long.',
+    },
+  },
 ];
 
 const BY_ID = new Map(ARTICLES.map((a) => [a.id, a]));
