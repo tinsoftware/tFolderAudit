@@ -515,6 +515,13 @@ Thẻ **Cài đặt** cuối dãy thẻ (nút bánh răng · Ctrl+,). Cột trá
   **Di chuyển…** (khi app đã có: chuyển cả thư mục cài sang chỗ mới, giữ cấu hình, sửa lối tắt; app đó tự sửa menu Explorer, lịch chạy
   khi mở lần đầu ở chỗ mới), **Giới thiệu**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit
   để chọn chia sẻ rồi gửi về tFolderAudit quét.
+  - **Trình duyệt – extension tKit tinsoftware** (cuối trang): **KẾT NỐI TRÌNH DUYỆT** đăng ký tFolderAudit cho Chrome, Edge,
+    Chromium, Brave, Cốc Cốc, Firefox có trên máy (chỉ của tài khoản đang dùng, không cần quyền quản trị) · **Gỡ kết nối**; dòng trạng
+    thái cho biết trình duyệt nào đã kết nối. Cài extension *tKit tinsoftware* rồi bấm *Làm mới* trong extension: bôi đen / chuột phải
+    lên đường dẫn thư mục (`D:\Data\Kế toán`, `\\fs01\Data`) hoặc link `file:///…` › **Mở trong tFolderAudit** (quét rồi mở thẳng
+    trang – mặc định Cây thư mục); popup có nút **Dọn thư mục Tải về** (mở *File lớn nhất* của thư mục Tải về, kèm nút *Theo tuổi
+    file* · *Trùng lặp*). Extension chỉ mở app với thư mục bạn chọn – không đọc tệp, không mở cổng mạng, không đọc lịch sử duyệt web;
+    mọi thao tác xoá / dọn làm trong cửa sổ tFolderAudit. Sau **Di chuyển…** thư mục cài, đăng ký tự trỏ sang chỗ mới.
 - **Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows
   và Linux: bản `.tar.gz` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt. **Thư mục cài** của tFolderAudit +
   **Mở thư mục** · **Di chuyển…**: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ

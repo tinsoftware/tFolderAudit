@@ -9,8 +9,13 @@ program tfacli;
 
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
-  SysUtils, tfa_cli;
+  SysUtils, tfa_cli, tkit_browser, tfa_nativehost;
 
 begin
-  ExitCode := RunCli;
+  // trình duyệt gọi (extension tKit tinsoftware – Native Messaging): tham số chrome-extension://… / tkit@tinsoftware.net
+  // – trước mọi xử lý khác: stdout chỉ dành cho khung tin
+  if KitIsNativeHostLaunch then
+    NativeHostRun
+  else
+    ExitCode := RunCli;
 end.

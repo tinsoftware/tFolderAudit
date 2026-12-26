@@ -988,6 +988,17 @@ jobs:
           cp ./bin/tfacli $T/kit/tNetKit/tNetKit; printf '[tNetKit]\nManualPath=%s\n' "$T/kit/tNetKit/tNetKit" >> $TKIT_APPS_INI
           ./bin/tfacli --find-app tnk | grep -q 'manual' || { echo '--find-app ManualPath sai'; exit 1; }
           unset TKIT_APPS_INI
+          # extension trình duyệt tKit tinsoftware (Native Messaging): khung tin hello / tfa.open (thư mục tạm, not_found) / tfa.downloads,
+          # đăng ký vào HOME giả (--browser-install / --browser-uninstall)
+          mkdir -p $T/nh && python3 scripts/test_nativehost.py ./bin/tfacli $T/nh
+          mkdir -p $T/bh/.config/google-chrome
+          HOME=$T/bh ./bin/tfacli --browser-install > $T/bi.txt || { echo '--browser-install lỗi'; cat $T/bi.txt; exit 1; }
+          grep -q '"path" : "'"$PWD"'/bin/tfacli"' $T/bh/.config/google-chrome/NativeMessagingHosts/net.tinsoftware.tfa.json && grep -q 'nijjajgpikhdjfnophlofihfamkgcmfd' $T/bh/.config/google-chrome/NativeMessagingHosts/net.tinsoftware.tfa.json || { echo 'tệp khai báo Chrome sai'; cat $T/bi.txt; exit 1; }
+          HOME=$T/bh ./bin/tfacli --browser-install firefox > /dev/null && grep -q 'tkit@tinsoftware.net' $T/bh/.mozilla/native-messaging-hosts/net.tinsoftware.tfa.json || { echo '--browser-install firefox sai'; exit 1; }
+          HOME=$T/bh TFA_LANG=vi ./bin/tfacli --browser-status | grep -q '^Firefox *đã kết nối' || { echo '--browser-status sai'; exit 1; }
+          HOME=$T/bh ./bin/tfacli --browser-uninstall > /dev/null && [ ! -f $T/bh/.config/google-chrome/NativeMessagingHosts/net.tinsoftware.tfa.json ] && [ ! -f $T/bh/.mozilla/native-messaging-hosts/net.tinsoftware.tfa.json ] || { echo '--browser-uninstall còn tệp'; exit 1; }
+          mkdir -p $T/bh0; set +e; HOME=$T/bh0 ./bin/tfacli --browser-install > /dev/null; rc=$?; set -e
+          test $rc = 1 || { echo "--browser-install không có trình duyệt phải trả mã 1, được $rc"; exit 1; }
           TFA_CONFIG=$T/ms/cfg TFA_MAIL_DROP=$T/ms/drop TFA_SMTP_HOST=smtp.example.com TFA_SMTP_FROM=a@example.com ./bin/tfacli --lang en --mail-test --mail-to c@example.com | grep -q 'Test email sent' || { echo '--mail-test sai'; exit 1; }
           # GĐ7g: hướng dẫn dòng lệnh; nguồn quét FTP (bản thử nghiệm – khoá mặc định, mở bằng --experimental)
           ./bin/tfacli --guide $T/guide.html > /dev/null && grep -q 'Hướng dẫn sử dụng dòng lệnh' $T/guide.html || { echo '--guide sai'; exit 1; }

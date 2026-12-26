@@ -505,6 +505,20 @@ const
     '-cli --find-app tnk</code> (<code class="s">tfa</code> / <code class="s">tnk</code> / <code class="s">tva</code>) – app đó ở đâu, phiên bản, tìm thấy từ đâu (<code class="s">manual</' +
     'code> · <code class="s">registry</code> · <code class="s">sibling</code> · <code class="s">installed</code> · <code class="s">known</code>); chưa có → mã thoát 1 và thư mục sẽ cài t' +
     'ự động.</li></ul>' + #10 +
+    '<p><b>Extension trình duyệt tKit tinsoftware</b> (Native Messaging – trình duyệt tự chạy <code class="s">tFolderAudit-cli</code>, không mở cổng mạng):</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --browser-status' + #10 +
+    'tFolderAudit-cli.exe --browser-install' + #10 +
+    'tFolderAudit-cli.exe --browser-install chrome,edge' + #10 +
+    'tFolderAudit-cli.exe --browser-uninstall</code></pre>' + #10 +
+    '<ul><li><code class="s">--browser-install [ds]</code> đăng ký <code class="s">net.tinsoftware.tfa</code> cho mọi trình duyệt có trên máy (hoặc đúng danh sách <code class="s">chrome</co' +
+    'de>, <code class="s">edge</code>, <code class="s">chromium</code>, <code class="s">brave</code>, <code class="s">coccoc</code>, <code class="s">firefox</code>) – chỉ tài khoản đang dùng (HKCU' +
+    ' / thư mục home), không cần quyền quản trị; mã thoát 1 khi không thấy trình duyệt nào. <code class="s">--browser-uninstall [ds]</code> gỡ (không danh sách = mọi trình duy' +
+    'ệt đã kết nối).</li><li>Lệnh extension gọi: <code class="s">tfa.open</code> (đường dẫn <code class="s">C:\…</code> / <code class="s">\\máy\chia sẻ\…</code> / <code class="s">f' +
+    'ile:///…</code> + trang <code>tree|perm|files|types|ages|dup|security|volume|disk</code> → mở <code>tFolderAudit.exe &quot;&lt;thư mục&gt;&quot; --page &lt;trang&gt;</code>; thư mục không' +
+    ' có → lỗi <code class="s">not_found</code>) · <code class="s">tfa.downloads</code> (thư mục Tải về, trang <code class="s">files</code>) · <code class="s">tkit.open</code> (trang mở th' +
+    'ẳng không quét: <code class="s">access</code>, <code class="s">growth</code>, <code class="s">tempaccess</code>, <code class="s">migrate</code>, <code class="s">canary</code>, <code class="s">revi' +
+    'ew</code>, <code class="s">openfiles</code>, <code class="s">permfix</code>, <code class="s">copy</code>) · <code class="s">tkit.status</code> (lần quét gần nhất). Chương trình nhận chỉ' +
+    ' mở app – không quét, không đọc tệp.</li></ul>' + #10 +
     '<h2 id="m15">15. Docker</h2>' + #10 +
     '<pre><code># một lần quét, báo cáo ghi vào ./reports' + #10 +
     'docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
@@ -1030,6 +1044,18 @@ const
     ' dẫn exe.' + #10 +
     'LI	`tFolderAudit-cli --find-app tnk` (`tfa` / `tnk` / `tva`) – app đó ở đâu, phiên bản, tìm thấy từ đâu (`manual` · `registry` · `sibling` · `installed` · `known`); chưa có →' +
     ' mã thoát 1 và thư mục sẽ cài tự động.' + #10 +
+    'P	**Extension trình duyệt tKit tinsoftware** (Native Messaging – trình duyệt tự chạy `tFolderAudit-cli`, không mở cổng mạng):' + #10 +
+    'C	tFolderAudit-cli.exe --browser-status' + #10 +
+    'C	tFolderAudit-cli.exe --browser-install' + #10 +
+    'C	tFolderAudit-cli.exe --browser-install chrome,edge' + #10 +
+    'C	tFolderAudit-cli.exe --browser-uninstall' + #10 +
+    '/C' + #10 +
+    'LI	`--browser-install [ds]` đăng ký `net.tinsoftware.tfa` cho mọi trình duyệt có trên máy (hoặc đúng danh sách `chrome`, `edge`, `chromium`, `brave`, `coccoc`, `firefox`) – chỉ tà' +
+    'i khoản đang dùng (HKCU / thư mục home), không cần quyền quản trị; mã thoát 1 khi không thấy trình duyệt nào. `--browser-uninstall [ds]` gỡ (không danh sách = mọi trình' +
+    ' duyệt đã kết nối).' + #10 +
+    'LI	Lệnh extension gọi: `tfa.open` (đường dẫn `C:\…` / `\\máy\chia sẻ\…` / `file:///…` + trang `tree|perm|files|types|ages|dup|security|volume|disk` → mở `tFolderAudit.exe "<thư' +
+    ' mục>" --page <trang>`; thư mục không có → lỗi `not_found`) · `tfa.downloads` (thư mục Tải về, trang `files`) · `tkit.open` (trang mở thẳng không quét: `access`, `growth`, `t' +
+    'empaccess`, `migrate`, `canary`, `review`, `openfiles`, `permfix`, `copy`) · `tkit.status` (lần quét gần nhất). Chương trình nhận chỉ mở app – không quét, không đọc tệp.' + #10 +
     'H2	m15	15. Docker' + #10 +
     'C	# một lần quét, báo cáo ghi vào ./reports' + #10 +
     'C	docker run --rm -v /srv/congty:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
@@ -1547,6 +1573,19 @@ const
     'app tnk</code> (<code class="s">tfa</code> / <code class="s">tnk</code> / <code class="s">tva</code>) – where that app is, its version and where it was found (<code class="s">manual</code> · <code ' +
     'class="s">registry</code> · <code class="s">sibling</code> · <code class="s">installed</code> · <code class="s">known</code>); not found → exit code 1 plus the folder auto-install would use.</li>' +
     '</ul>' + #10 +
+    '<p><b>tKit tinsoftware browser extension</b> (Native Messaging – the browser starts <code class="s">tFolderAudit-cli</code> itself, no network port is opened):</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --browser-status' + #10 +
+    'tFolderAudit-cli.exe --browser-install' + #10 +
+    'tFolderAudit-cli.exe --browser-install chrome,edge' + #10 +
+    'tFolderAudit-cli.exe --browser-uninstall</code></pre>' + #10 +
+    '<ul><li><code class="s">--browser-install [list]</code> registers <code class="s">net.tinsoftware.tfa</code> with every browser on this computer (or exactly <code class="s">chrome</code>, <code class=' +
+    '"s">edge</code>, <code class="s">chromium</code>, <code class="s">brave</code>, <code class="s">coccoc</code>, <code class="s">firefox</code>) – current user only (HKCU / home folder), no admin righ' +
+    'ts; exit code 1 when no browser is found. <code class="s">--browser-uninstall [list]</code> removes it (no list = every connected browser).</li><li>Commands the extension calls: <code class="s">tfa.op' +
+    'en</code> (a <code class="s">C:\…</code> / <code class="s">\\server\share\…</code> / <code class="s">file:///…</code> path + page <code>tree|perm|files|types|ages|dup|security|volume|disk</code>' +
+    ' → opens <code>tFolderAudit.exe &quot;&lt;folder&gt;&quot; --page &lt;page&gt;</code>; a missing folder → <code class="s">not_found</code> error) · <code class="s">tfa.downloads</code> (your Down' +
+    'loads folder, page <code class="s">files</code>) · <code class="s">tkit.open</code> (pages that open without scanning: <code class="s">access</code>, <code class="s">growth</code>, <code class="s">te' +
+    'mpaccess</code>, <code class="s">migrate</code>, <code class="s">canary</code>, <code class="s">review</code>, <code class="s">openfiles</code>, <code class="s">permfix</code>, <code class="s">copy</c' +
+    'ode>) · <code class="s">tkit.status</code> (last scan). The native host only opens the app – it never scans or reads files.</li></ul>' + #10 +
     '<h2 id="m15">15. Docker</h2>' + #10 +
     '<pre><code># one-off scan, reports written to ./reports' + #10 +
     'docker run --rm -v /srv/company:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
@@ -2055,6 +2094,17 @@ const
     'LI	`tFolderAudit-cli --capabilities` – prints one line of JSON: version, the arguments tFolderAudit accepts (`page`, `source-file`, `source-set`, `import-sources`, `list-sources`, `mcp`), exe path.' + #10 +
     'LI	`tFolderAudit-cli --find-app tnk` (`tfa` / `tnk` / `tva`) – where that app is, its version and where it was found (`manual` · `registry` · `sibling` · `installed` · `known`); not found → ex' +
     'it code 1 plus the folder auto-install would use.' + #10 +
+    'P	**tKit tinsoftware browser extension** (Native Messaging – the browser starts `tFolderAudit-cli` itself, no network port is opened):' + #10 +
+    'C	tFolderAudit-cli.exe --browser-status' + #10 +
+    'C	tFolderAudit-cli.exe --browser-install' + #10 +
+    'C	tFolderAudit-cli.exe --browser-install chrome,edge' + #10 +
+    'C	tFolderAudit-cli.exe --browser-uninstall' + #10 +
+    '/C' + #10 +
+    'LI	`--browser-install [list]` registers `net.tinsoftware.tfa` with every browser on this computer (or exactly `chrome`, `edge`, `chromium`, `brave`, `coccoc`, `firefox`) – current user only (HKCU / ' +
+    'home folder), no admin rights; exit code 1 when no browser is found. `--browser-uninstall [list]` removes it (no list = every connected browser).' + #10 +
+    'LI	Commands the extension calls: `tfa.open` (a `C:\…` / `\\server\share\…` / `file:///…` path + page `tree|perm|files|types|ages|dup|security|volume|disk` → opens `tFolderAudit.exe "<folder>" ' +
+    '--page <page>`; a missing folder → `not_found` error) · `tfa.downloads` (your Downloads folder, page `files`) · `tkit.open` (pages that open without scanning: `access`, `growth`, `tempaccess`, `mi' +
+    'grate`, `canary`, `review`, `openfiles`, `permfix`, `copy`) · `tkit.status` (last scan). The native host only opens the app – it never scans or reads files.' + #10 +
     'H2	m15	15. Docker' + #10 +
     'C	# one-off scan, reports written to ./reports' + #10 +
     'C	docker run --rm -v /srv/company:/data:ro -v ./reports:/reports -v ./config:/config tfolderaudit \' + #10 +
