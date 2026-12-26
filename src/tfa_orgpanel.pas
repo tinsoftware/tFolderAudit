@@ -21,6 +21,7 @@ type
     RunMode: Boolean;
     Stats: TOrgRunStats;
     Cancel: Boolean;
+    Err: string;                    // ngoại lệ trong luồng (trước đây mất im lặng)
     PDone, PTotal: Integer;
     procedure Prog(Done, Total: Integer; const Path: string; var ACancel: Boolean);
   end;
@@ -213,10 +214,15 @@ end;
 
 procedure TOrgThread.Execute;
 begin
-  if RunMode then
-    Stats := RunOrgPlan(Plan, @Prog)
-  else
-    Plan := BuildOrgPlan(OSet, @Prog);
+  try
+    if RunMode then
+      Stats := RunOrgPlan(Plan, @Prog)
+    else
+      Plan := BuildOrgPlan(OSet, @Prog);
+  except
+    on E: Exception do
+      Err := E.Message;
+  end;
 end;
 
 { ---------- tiện ích ---------- }
@@ -1783,6 +1789,11 @@ begin
   if t = nil then
     Exit;
   FOld := t;
+  if t.Err <> '' then
+  begin
+    MessageDlg(_('Sắp xếp theo quy tắc'), _('Lỗi: ') + t.Err, mtError, [mbOK], 0);
+    FPendingRun := False;
+  end;
   if not t.RunMode then
   begin
     FPlan := t.Plan;
