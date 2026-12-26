@@ -40,12 +40,10 @@ uses
 {$IFDEF WINDOWS}
 const
   FOLDERID_Downloads: TGUID = '{374DE290-123F-4565-9164-39C4925E467B}';
-  CREATE_BREAKAWAY_FROM_JOB_ = $01000000;
 
 function SHGetKnownFolderPath(const rfid: TGUID; dwFlags: DWORD; hToken: THandle; out ppszPath: PWideChar): HRESULT;
   stdcall; external 'shell32.dll';
 procedure CoTaskMemFree(pv: Pointer); stdcall; external 'ole32.dll';
-function AllowSetForegroundWindow_(dwProcessId: DWORD): BOOL; stdcall; external 'user32.dll' name 'AllowSetForegroundWindow';
 {$ENDIF}
 
 { ---------------------------------------------------------------- tiện ích }
@@ -297,12 +295,6 @@ end;
 function LaunchGui(const Args: array of string; out ErrCode, ErrMsg: string): Boolean;
 var
   f: TKitFound;
-  {$IFDEF WINDOWS}
-  cmd, a: string;
-  wc, wd: UnicodeString;
-  si: TStartupInfoW;
-  pi: TProcessInformation;
-  {$ENDIF}
 begin
   Result := False;
   f := KitFind('tfa');
@@ -317,29 +309,7 @@ begin
     ErrMsg := _('Không thấy bản giao diện tFolderAudit trên máy này (tFolderAudit.exe cạnh tFolderAudit-cli.exe).');
     Exit;
   end;
-  {$IFDEF WINDOWS}
-  // trình duyệt có thể chạy chương trình nhận trong một Job – tạo tiến trình tách khỏi Job để cửa sổ tFA không bị đóng theo khi
-  // cổng nối đóng; Job không cho tách (CreateProcess lỗi) → dự phòng KitLaunch (ShellExecute)
-  cmd := KitQuote(f.Path);
-  for a in Args do
-    cmd := cmd + ' ' + a;
-  wc := UnicodeString(cmd);
-  wd := UnicodeString(ExtractFileDir(f.Path));
-  FillChar(si, SizeOf(si), 0);
-  si.cb := SizeOf(si);
-  si.dwFlags := STARTF_USESHOWWINDOW;
-  si.wShowWindow := SW_SHOWNORMAL;
-  FillChar(pi, SizeOf(pi), 0);
-  AllowSetForegroundWindow_(DWORD(-1));   // ASFW_ANY: cho cửa sổ tFA lên trước
-  if CreateProcessW(nil, PWideChar(wc), nil, nil, False, CREATE_BREAKAWAY_FROM_JOB_ or CREATE_NEW_PROCESS_GROUP, nil,
-    PWideChar(wd), si, pi) then
-  begin
-    CloseHandle(pi.hThread);
-    CloseHandle(pi.hProcess);
-    Exit(True);
-  end;
-  {$ENDIF}
-  Result := KitLaunch(f, Args);
+  Result := KitNativeLaunch(f, Args);   // tkit_browser: tách khỏi Job của trình duyệt (Windows)
   if not Result then
   begin
     ErrCode := 'internal';

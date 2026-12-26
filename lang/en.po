@@ -434,7 +434,7 @@ msgstr "Choose folder"
 msgid "Chọn thư mục và nhập tài khoản cần cấp quyền."
 msgstr "Choose the folder and enter the account to grant."
 
-#: src/tfa_accesspanel.pas:656 src/tfa_cli.pas:1870 src/tfa_main.pas:1118 src/tfa_nativehost.pas:89
+#: src/tfa_accesspanel.pas:656 src/tfa_cli.pas:1870 src/tfa_main.pas:1118 src/tfa_nativehost.pas:87
 msgid "Quyền tạm thời"
 msgstr "Temporary access"
 
@@ -518,7 +518,7 @@ msgstr "SHA-256 verification"
 msgid "Sức khoẻ sao lưu"
 msgstr "Backup health"
 
-#: src/tfa_alerts.pas:225 src/tfa_jobs.pas:156 src/tfa_main.pas:1146 src/tfa_nativehost.pas:86
+#: src/tfa_alerts.pas:225 src/tfa_jobs.pas:156 src/tfa_main.pas:1146 src/tfa_nativehost.pas:84
 msgid "Sức khoẻ ổ đĩa"
 msgstr "Disk health"
 
@@ -2026,7 +2026,7 @@ msgstr "Disk health: good"
 msgid "Chưa cấu hình email: "
 msgstr "Email not configured: "
 
-#: src/tfa_cli.pas:1384 src/tkit_browser.pas:418
+#: src/tfa_cli.pas:1384 src/tkit_browser.pas:460
 msgid "đã kết nối"
 msgstr "connected"
 
@@ -2038,7 +2038,7 @@ msgstr "not found on this computer"
 msgid "chưa kết nối"
 msgstr "not connected"
 
-#: src/tfa_cli.pas:1413 src/tkit_browser.pas:421
+#: src/tfa_cli.pas:1413 src/tkit_browser.pas:463
 msgid "Không thấy trình duyệt hỗ trợ trên máy này."
 msgstr "No supported browser found on this computer."
 
@@ -2058,7 +2058,7 @@ msgstr "added"
 msgid "có trên máy – chưa thêm"
 msgstr "installed – not added yet"
 
-#: src/tfa_cli.pas:1475 src/tkit_browser.pas:373
+#: src/tfa_cli.pas:1475 src/tkit_browser.pas:415
 msgid "đã gỡ"
 msgstr "removed"
 
@@ -4674,7 +4674,7 @@ msgstr "Data groups"
 msgid "Lãng phí"
 msgstr "Wasted"
 
-#: src/tfa_duppanel.pas:524 src/tfa_dupreport.pas:149 src/tfa_main.pas:1092 src/tfa_nativehost.pas:81
+#: src/tfa_duppanel.pas:524 src/tfa_dupreport.pas:149 src/tfa_main.pas:1092 src/tfa_nativehost.pas:79
 msgid "Theo loại file"
 msgstr "By file type"
 
@@ -6230,7 +6230,7 @@ msgstr "Files"
 msgid "Theo thư mục"
 msgstr "By folder"
 
-#: src/tfa_growth.pas:637 src/tfa_main.pas:1107 src/tfa_nativehost.pas:80 src/tfa_pdf.pas:1531
+#: src/tfa_growth.pas:637 src/tfa_main.pas:1107 src/tfa_nativehost.pas:78 src/tfa_pdf.pas:1531
 msgid "File lớn nhất"
 msgstr "Largest files"
 
@@ -7094,11 +7094,11 @@ msgstr "Permission backup"
 msgid "Thu hồi quyền tạm thời"
 msgstr "Revoke temporary access"
 
-#: src/tfa_jobs.pas:161 src/tfa_main.pas:1120 src/tfa_nativehost.pas:92
+#: src/tfa_jobs.pas:161 src/tfa_main.pas:1120 src/tfa_nativehost.pas:90
 msgid "Rà soát quyền định kỳ"
 msgstr "Access review"
 
-#: src/tfa_jobs.pas:162 src/tfa_main.pas:1134 src/tfa_nativehost.pas:91 src/tfa_server.pas:2149
+#: src/tfa_jobs.pas:162 src/tfa_main.pas:1134 src/tfa_nativehost.pas:89 src/tfa_server.pas:2149
 msgid "Bẫy mã độc tống tiền"
 msgstr "Ransomware canaries"
 
@@ -8286,7 +8286,7 @@ msgstr "Click to rescan and bring back excluded items"
 msgid "Hiện ô giới thiệu app tinsoftware"
 msgstr "Show tinsoftware app spotlight"
 
-#: src/tfa_main.pas:1081 src/tfa_nativehost.pas:78 src/tfa_pdf.pas:1437 src/tfa_profileform.pas:237
+#: src/tfa_main.pas:1081 src/tfa_nativehost.pas:76 src/tfa_pdf.pas:1437 src/tfa_profileform.pas:237
 msgid "Cây thư mục"
 msgstr "Folder tree"
 
@@ -8294,7 +8294,7 @@ msgstr "Folder tree"
 msgid "Phân loại file"
 msgstr "File breakdown"
 
-#: src/tfa_main.pas:1093 src/tfa_nativehost.pas:82 src/tfa_pdf.pas:1503 src/tfa_profileform.pas:257
+#: src/tfa_main.pas:1093 src/tfa_nativehost.pas:80 src/tfa_pdf.pas:1503 src/tfa_profileform.pas:257
 msgid "Theo tuổi file"
 msgstr "By file age"
 
@@ -8326,15 +8326,15 @@ msgstr "By format"
 msgid "Video, ảnh, nhạc, tài liệu… – theo đuôi; nhận diện loại thật (PRO) tìm cả file đã đổi đuôi, giả dạng"
 msgstr "Video, images, music, documents… – by extension; real-type detection (PRO) also finds renamed and disguised files"
 
-#: src/tfa_main.pas:1108 src/tfa_nativehost.pas:83 src/tfa_server.pas:911
+#: src/tfa_main.pas:1108 src/tfa_nativehost.pas:81 src/tfa_server.pas:911
 msgid "Trùng lặp"
 msgstr "Duplicates"
 
-#: src/tfa_main.pas:1115 src/tfa_nativehost.pas:79 src/tfa_xmenu.pas:98
+#: src/tfa_main.pas:1115 src/tfa_nativehost.pas:77 src/tfa_xmenu.pas:98
 msgid "Ma trận quyền"
 msgstr "Permission matrix"
 
-#: src/tfa_main.pas:1116 src/tfa_nativehost.pas:87
+#: src/tfa_main.pas:1116 src/tfa_nativehost.pas:85
 msgid "Kiểm tra truy cập"
 msgstr "Access check"
 
@@ -8346,7 +8346,7 @@ msgstr "Why can't someone open a folder? Effective access (share + NTFS + groups
 msgid "Access review: người phụ trách từng nhóm dữ liệu xác nhận ai được giữ quyền – thu hồi hàng loạt, biên bản (ISO 27001)"
 msgstr "Access review: each data group owner confirms who keeps access – bulk revoke, minutes (ISO 27001)"
 
-#: src/tfa_main.pas:1122 src/tfa_nativehost.pas:94
+#: src/tfa_main.pas:1122 src/tfa_nativehost.pas:92
 msgid "Sao lưu & sửa quyền"
 msgstr "Back up & repair permissions"
 
@@ -8362,7 +8362,7 @@ msgstr "Denied during scan"
 msgid "Thư mục / file bị từ chối truy cập (Access denied) hoặc lỗi khi quét"
 msgstr "Folders / files with Access denied or errors during the scan"
 
-#: src/tfa_main.pas:1132 src/tfa_nativehost.pas:84
+#: src/tfa_main.pas:1132 src/tfa_nativehost.pas:82
 msgid "Dấu hiệu bất thường"
 msgstr "Security findings"
 
@@ -8374,7 +8374,7 @@ msgstr "Ransomware signs, EFS, ADS, hidden files, unknown accounts, auditing… 
 msgid "File mồi trong thư mục chia sẻ: bị mã hoá / sửa / xoá là báo động ngay, ngắt phiên SMB người nghi ngờ"
 msgstr "Canary files in shared folders: encrypted / modified / deleted = immediate alarm, disconnect the suspect's SMB sessions"
 
-#: src/tfa_main.pas:1142 src/tfa_nativehost.pas:85 src/tfa_profileform.pas:219
+#: src/tfa_main.pas:1142 src/tfa_nativehost.pas:83 src/tfa_profileform.pas:219
 msgid "Tổng quan ổ đĩa"
 msgstr "Drive overview"
 
@@ -8402,7 +8402,7 @@ msgstr "Shared folders"
 msgid "Công cụ"
 msgstr "Tools"
 
-#: src/tfa_main.pas:1164 src/tfa_nativehost.pas:90
+#: src/tfa_main.pas:1164 src/tfa_nativehost.pas:88
 msgid "Chuyển máy chủ file"
 msgstr "File server migration"
 
@@ -10646,63 +10646,63 @@ msgstr "Name;Path"
 msgid "Chưa có nhóm dữ liệu – khai báo ở thẻ Nhóm dữ liệu hoặc dán danh sách vào ô."
 msgstr "No data groups yet – declare them on the Data groups tab or paste a list into the box."
 
-#: src/tfa_nativehost.pas:93 src/tfa_secpanel.pas:1098 src/tfa_secpanel.pas:1365 src/tfa_server.pas:913
+#: src/tfa_nativehost.pas:91 src/tfa_secpanel.pas:1098 src/tfa_secpanel.pas:1365 src/tfa_server.pas:913
 msgid "File đang mở"
 msgstr "Open files"
 
-#: src/tfa_nativehost.pas:317
+#: src/tfa_nativehost.pas:309
 msgid "Không thấy bản giao diện tFolderAudit trên máy này (tFolderAudit.exe cạnh tFolderAudit-cli.exe)."
 msgstr "The tFolderAudit desktop app was not found on this computer (tFolderAudit.exe next to tFolderAudit-cli.exe)."
 
-#: src/tfa_nativehost.pas:346
+#: src/tfa_nativehost.pas:316
 msgid "Không mở được tFolderAudit."
 msgstr "Could not open tFolderAudit."
 
-#: src/tfa_nativehost.pas:358
+#: src/tfa_nativehost.pas:328
 msgid "Đã mở trong tFolderAudit"
 msgstr "Opened in tFolderAudit"
 
-#: src/tfa_nativehost.pas:360 src/tfa_pdf.pas:790 src/tfa_styleform.pas:277
+#: src/tfa_nativehost.pas:330 src/tfa_pdf.pas:790 src/tfa_styleform.pas:277
 msgid "Trang"
 msgstr "Page"
 
-#: src/tfa_nativehost.pas:361
+#: src/tfa_nativehost.pas:331
 msgid "tFolderAudit quét thư mục rồi mở thẳng trang này – thư mục đã quét thì chỉ chuyển tới, không quét lại. Mọi thao tác xoá / dọn làm trong cửa sổ tFolderAudit."
 msgstr "tFolderAudit scans the folder and opens this page – an already scanned folder is just revealed, not rescanned. Any deleting / cleaning is done in the tFolderAudit window."
 
-#: src/tfa_nativehost.pas:375
+#: src/tfa_nativehost.pas:345
 msgid "Chưa có đường dẫn thư mục."
 msgstr "No folder path given."
 
-#: src/tfa_nativehost.pas:377
+#: src/tfa_nativehost.pas:347
 msgid "\"%s\" không phải đường dẫn thư mục (C:\\…, \\\\máy\\chia sẻ\\… hoặc file:///…)."
 msgstr "\"%s\" is not a folder path (C:\\…, \\\\server\\share\\… or file:///…)."
 
-#: src/tfa_nativehost.pas:395
+#: src/tfa_nativehost.pas:365
 msgid "Không thấy thư mục %s (đã xoá, ổ / máy chủ chưa kết nối hoặc không có quyền)."
 msgstr "Folder %s not found (deleted, drive / server not connected, or no permission)."
 
-#: src/tfa_nativehost.pas:411
+#: src/tfa_nativehost.pas:381
 msgid "Không thấy thư mục Tải về (%s)."
 msgstr "Downloads folder not found (%s)."
 
-#: src/tfa_nativehost.pas:414 src/tfa_nativehost.pas:478
+#: src/tfa_nativehost.pas:384 src/tfa_nativehost.pas:448
 msgid "Dọn thư mục Tải về"
 msgstr "Clean up Downloads"
 
-#: src/tfa_nativehost.pas:454
+#: src/tfa_nativehost.pas:424
 msgid "Lần quét gần nhất: %s · %s"
 msgstr "Last scan: %s · %s"
 
-#: src/tfa_nativehost.pas:456
+#: src/tfa_nativehost.pas:426
 msgid "Thư mục vừa mở: %s"
 msgstr "Last opened folder: %s"
 
-#: src/tfa_nativehost.pas:460
+#: src/tfa_nativehost.pas:430
 msgid "Chưa quét thư mục nào."
 msgstr "No folder scanned yet."
 
-#: src/tfa_nativehost.pas:477
+#: src/tfa_nativehost.pas:447
 msgid "Mở trong tFolderAudit"
 msgstr "Open in tFolderAudit"
 
@@ -14882,7 +14882,7 @@ msgstr "Decided by"
 msgid "Thực hiện"
 msgstr "Result"
 
-#: src/tfa_review.pas:814 src/tkit_browser.pas:418
+#: src/tfa_review.pas:814 src/tkit_browser.pas:460
 msgid "chưa"
 msgstr "not yet"
 
@@ -17814,27 +17814,27 @@ msgstr "SHA-256 is for files – for folders use Compare folders / SHA-256 manif
 msgid "Cốc Cốc"
 msgstr "Cốc Cốc"
 
-#: src/tkit_browser.pas:321
+#: src/tkit_browser.pas:363
 msgid "Không thấy bản dòng lệnh của app: %s"
 msgstr "Command-line version of the app not found: %s"
 
-#: src/tkit_browser.pas:339
+#: src/tkit_browser.pas:381
 msgid "không ghi được registry"
 msgstr "could not write the registry"
 
-#: src/tkit_browser.pas:373
+#: src/tkit_browser.pas:415
 msgid "không xóa được "
 msgstr "could not delete "
 
-#: src/tkit_browser.pas:392
+#: src/tkit_browser.pas:434
 msgid "Không thấy trình duyệt nào hỗ trợ (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
 msgstr "No supported browser found (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
 
-#: src/tkit_browser.pas:650
+#: src/tkit_browser.pas:692
 msgid "Không thấy app trên máy này."
 msgstr "App not found on this computer."
 
-#: src/tkit_browser.pas:659
+#: src/tkit_browser.pas:701
 msgid "Không mở được app."
 msgstr "Could not open the app."
 
