@@ -526,6 +526,14 @@ The **Settings** tab at the end of the tab bar (gear button · Ctrl+,). Groups o
   elsewhere), **Move…** (when installed: moves its whole install folder, keeping settings and fixing shortcuts; the app fixes its Explorer
   menu and schedules on its first start there), **About**. Drives tab › *Find network shared folders with tNetKit…* opens
   tNetKit to pick shares and send them back to tFolderAudit for scanning.
+  - **Browser – tKit tinsoftware extension** (bottom of the page): **CONNECT BROWSERS** registers tFolderAudit with Chrome, Edge,
+    Chromium, Brave, Cốc Cốc and Firefox found on this computer (current user only, no admin rights) · **Disconnect**; the status line
+    shows which browsers are connected. Install the *tKit tinsoftware* extension and click *Refresh* in it: select / right-click a
+    folder path (`D:\Data\Accounting`, `\\fs01\Data`) or a `file:///…` link › **Open in tFolderAudit** (scans, then opens the page
+    straight away – Folder tree by default); the popup has a **Clean up Downloads** button (opens *Largest files* of your Downloads
+    folder, with *By file age* · *Duplicates* buttons). The extension only opens the app with the folder you chose – it does not read
+    files, open network ports or read your browsing history; any deleting / cleaning is done in the tFolderAudit window. After
+    **Move…** of the install folder the registration points to the new place automatically.
 - **License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on
   Windows and Linux: the `.tar.gz` edition replaces its files in the background; the `.deb` edition asks for the administrator password
   and installs with apt. **Install folder** of tFolderAudit + **Open folder** · **Move…**: copies the whole install folder (settings,

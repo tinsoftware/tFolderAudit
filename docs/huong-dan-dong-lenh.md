@@ -730,6 +730,23 @@ Linux / macOS `~/.config/tinsoftware/apps.ini`) để tìm thấy nhau – VD tN
 - `tFolderAudit-cli --find-app tnk` (`tfa` / `tnk` / `tva`) – app đó ở đâu, phiên bản, tìm thấy từ đâu (`manual` · `registry` ·
   `sibling` · `installed` · `known`); chưa có → mã thoát 1 và thư mục sẽ cài tự động.
 
+**Extension trình duyệt tKit tinsoftware** (Native Messaging – trình duyệt tự chạy `tFolderAudit-cli`, không mở cổng mạng):
+
+```bat
+tFolderAudit-cli.exe --browser-status
+tFolderAudit-cli.exe --browser-install
+tFolderAudit-cli.exe --browser-install chrome,edge
+tFolderAudit-cli.exe --browser-uninstall
+```
+
+- `--browser-install [ds]` đăng ký `net.tinsoftware.tfa` cho mọi trình duyệt có trên máy (hoặc đúng danh sách `chrome`, `edge`,
+  `chromium`, `brave`, `coccoc`, `firefox`) – chỉ tài khoản đang dùng (HKCU / thư mục home), không cần quyền quản trị; mã thoát 1 khi
+  không thấy trình duyệt nào. `--browser-uninstall [ds]` gỡ (không danh sách = mọi trình duyệt đã kết nối).
+- Lệnh extension gọi: `tfa.open` (đường dẫn `C:\…` / `\\máy\chia sẻ\…` / `file:///…` + trang `tree|perm|files|types|ages|dup|security|volume|disk`
+  → mở `tFolderAudit.exe "<thư mục>" --page <trang>`; thư mục không có → lỗi `not_found`) · `tfa.downloads` (thư mục Tải về,
+  trang `files`) · `tkit.open` (trang mở thẳng không quét: `access`, `growth`, `tempaccess`, `migrate`, `canary`, `review`,
+  `openfiles`, `permfix`, `copy`) · `tkit.status` (lần quét gần nhất). Chương trình nhận chỉ mở app – không quét, không đọc tệp.
+
 ## 15. Docker
 
 ```bash
