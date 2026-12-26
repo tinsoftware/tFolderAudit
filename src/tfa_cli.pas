@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_handover, tfa_migrate, tfa_cost, tfa_review, tfa_canary, tkit_license, tfa_xmenu, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_handover, tfa_migrate, tfa_cost, tfa_review, tfa_canary, tkit_license, tfa_xmenu, tkit_browser, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -100,7 +100,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or ArgValue('--access-check', v) or ArgValue('--grant', v) or HasOpt('--temp-access-list') or ArgValue('--temp-access-revoke', v) or HasOpt('--temp-access-due') or ArgValue('--recent-growth', v) or ArgValue('--handover', v) or HasOpt('--migrate-check') or HasOpt('--migrate-verify') or HasOpt('--cost-set') or HasOpt('--access-review') or HasOpt('--access-review-list') or HasOpt('--access-review-import') or HasOpt('--access-review-apply') or HasOpt('--access-review-minutes') or HasOpt('--canary-place') or HasOpt('--canary-remove') or HasOpt('--canary-check') or HasOpt('--canary-watch') or HasOpt('--canary-list') or HasOpt('--canary-rearm') or HasOpt('--explorer-menu') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasOpt('--browser-status') or HasOpt('--browser-install') or HasOpt('--browser-uninstall') or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or ArgValue('--access-check', v) or ArgValue('--grant', v) or HasOpt('--temp-access-list') or ArgValue('--temp-access-revoke', v) or HasOpt('--temp-access-due') or ArgValue('--recent-growth', v) or ArgValue('--handover', v) or HasOpt('--migrate-check') or HasOpt('--migrate-verify') or HasOpt('--cost-set') or HasOpt('--access-review') or HasOpt('--access-review-list') or HasOpt('--access-review-import') or HasOpt('--access-review-apply') or HasOpt('--access-review-minutes') or HasOpt('--canary-place') or HasOpt('--canary-remove') or HasOpt('--canary-check') or HasOpt('--canary-watch') or HasOpt('--canary-list') or HasOpt('--canary-rearm') or HasOpt('--explorer-menu') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -665,6 +665,9 @@ begin
   Say(_('Liên kết app tinsoftware (tKit Link):'));
   Say(_('  --capabilities      in JSON: phiên bản & các tham số tFolderAudit nhận khi app khác (tNetKit…) gọi sang'));
   Say(_('  --find-app <tfa|tnk|tva|tck>  tìm app tinsoftware khác trên máy (đường dẫn, phiên bản, nguồn tìm thấy)'));
+  Say(_('  --browser-status    extension trình duyệt tKit tinsoftware: trình duyệt nào đã kết nối tFolderAudit'));
+  Say(_('  --browser-install [chrome,edge,chromium,brave,coccoc,firefox]   kết nối (mặc định: mọi trình duyệt có trên máy)'));
+  Say(_('  --browser-uninstall [ds]   gỡ kết nối'));
   Say(_('  (biến môi trường: TFA_PORT, TFA_REPORTS, TFA_DATA, TFA_CONFIG, TFA_PASSWORD – mật khẩu quản trị ban đầu)'));
   Say('');
   Say(_('Ma trận phân quyền (chỉ đọc, không thay đổi quyền):'));
@@ -1338,6 +1341,80 @@ begin
     Exit(1);
   if (Result = 0) and (nProb > 0) then
     Result := 3;
+end;
+
+{ extension trình duyệt tKit tinsoftware (tkit_browser): --browser-status · --browser-install [ds] · --browser-uninstall [ds] }
+function RunBrowserCli: Integer;
+var
+  b: TKitBrowser;
+  st: TKitBrowserState;
+  lst, m, exe, nm: string;
+  c: Char;
+  k: Integer;
+  ok, any: Boolean;
+begin
+  Result := 0;
+  any := False;
+  // trình duyệt chạy bản dòng lệnh (tFolderAudit-cli) – gọi từ tFolderAudit.exe thì dùng bản dòng lệnh bên cạnh nếu có
+  exe := FullPathUtf8(ParamStr(0));
+  {$IFDEF WINDOWS}
+  m := ExtractFilePath(exe) + 'tFolderAudit-cli.exe';
+  {$ELSE}
+  m := ExtractFilePath(exe) + 'tfolderaudit-cli';
+  {$ENDIF}
+  if FileExists(m) then
+    exe := m;
+  lst := '';
+  if not ArgValue('--browser-install', lst) then
+    ArgValue('--browser-uninstall', lst);
+  lst := LowerCase(lst);
+  if Copy(lst, 1, 1) = '-' then
+    lst := '';
+  for b := Low(TKitBrowser) to High(TKitBrowser) do
+  begin
+    st := KitBrowserState('tfa', b);
+    if HasOpt('--browser-status') then
+    begin
+      // cột 16 ký tự (đếm ký tự UTF-8, không đếm byte – "Cốc Cốc")
+      nm := KIT_BROWSER_NAMES[b];
+      k := 0;
+      for c in nm do
+        if (Ord(c) and $C0) <> $80 then
+          Inc(k);
+      Say(Format('%s%s', [nm + StringOfChar(' ', Max(1, 16 - k)), IfThen(st.Registered, _('đã kết nối'), IfThen(not st.Present, _('không thấy trên máy'),
+        _('chưa kết nối')))]));
+      if st.Registered then
+        Say('                ' + st.Detail);
+      Continue;
+    end;
+    // không ghi danh sách → mọi trình duyệt có trên máy; có danh sách → đúng các trình duyệt đó (kể cả chưa thấy thư mục)
+    nm := LowerCase(StringReplace(StringReplace(StringReplace(KIT_BROWSER_NAMES[b], 'Google ', '', []), 'Microsoft ', '', []),
+      ' ', '', [rfReplaceAll]));
+    if lst = '' then
+    begin
+      if HasOpt('--browser-install') and not st.Present then
+        Continue;
+      if not HasOpt('--browser-install') and not st.Registered then
+        Continue;
+    end
+    else if (Pos(nm, lst) = 0) and not ((b = kbCocCoc) and (Pos('coccoc', lst) > 0)) then
+      Continue;
+    any := True;
+    if HasOpt('--browser-install') then
+      ok := KitBrowserInstall('tfa', exe, b, m)
+    else
+      ok := KitBrowserUninstall('tfa', b, m);
+    Say(m);
+    if not ok then
+      Result := 1;
+  end;
+  if HasOpt('--browser-install') and not any then
+  begin
+    Say(_('Không thấy trình duyệt hỗ trợ trên máy này.'));
+    Result := 1;
+  end
+  else if HasOpt('--browser-uninstall') and not any then
+    Say(_('Chưa kết nối trình duyệt nào.'));
 end;
 
 function RunMcpClientsCli: Integer;
@@ -3510,6 +3587,8 @@ begin
       Exit(RunUsbCli);
     if (HasOpt('--perm-backup') or HasOpt('--perm-restore') or HasOpt('--perm-fix')) and not HasFlag('--help') then
       Exit(RunPermFixCli);
+    if (HasOpt('--browser-status') or HasOpt('--browser-install') or HasOpt('--browser-uninstall')) and not HasFlag('--help') then
+      Exit(RunBrowserCli);
     if HasFlag('--capabilities') then
     begin
       Say(KitCapabilitiesJson('tfa', AppVersion, TFA_CAPS));

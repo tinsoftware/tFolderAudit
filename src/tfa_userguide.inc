@@ -386,12 +386,18 @@ const
     'insoftware đã có, VD <code class="s">E:\SOFTWARE\tFolderAudit</code> → <code class="s">E:\SOFTWARE\tNetKit</code>, không có thì <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code>; t' +
     'hư mục đã có tệp khác thì hỏi cài vào thư mục con – không cần quyền quản trị), <b>Chọn đường dẫn…</b> (app để ở chỗ khác), <b>Di chuyển…</b> (khi app ' +
     'đã có: chuyển cả thư mục cài sang chỗ mới, giữ cấu hình, sửa lối tắt; app đó tự sửa menu Explorer, lịch chạy khi mở lần đầu ở chỗ mới), <b>Giới thi' +
-    'ệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng bằng tNetKit…</i> mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét.</li><li><b>Bản quyền &amp; c' +
-    'ập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản <code class="s">.tar.gz</cod' +
-    'e> tự thay file ở nền; bản <code class="s">.deb</code> hỏi mật khẩu quản trị rồi cài bằng apt. <b>Thư mục cài</b> của tFolderAudit + <b>Mở thư mục</b> · <b>Di chuy' +
-    'ển…</b>: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ cũ; tự sửa lối tắt Desktop / Start menu, m' +
-    'enu chuột phải Explorer, lịch chạy (Task Scheduler), trợ lý AI (MCP), khởi động cùng Windows. Lịch chạy bằng tài khoản có mật khẩu: mở Lịch &amp; tác vụ › Sửa' +
-    ' › Lưu lại. Bản cài trong Program Files (cấu hình ở <code class="s">%APPDATA%</code>) – cấu hình không di chuyển.</li></ul>' + #10 +
+    'ệu</b>. Thẻ Ổ đĩa › <i>Tìm thư mục chia sẻ trong mạng bằng tNetKit…</i> mở tNetKit để chọn chia sẻ rồi gửi về tFolderAudit quét. - <b>Trình duyệt – extension' +
+    ' tKit tinsoftware</b> (cuối trang): <b>KẾT NỐI TRÌNH DUYỆT</b> đăng ký tFolderAudit cho Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox có trên máy (chỉ của tài khoản đang d' +
+    'ùng, không cần quyền quản trị) · <b>Gỡ kết nối</b>; dòng trạng thái cho biết trình duyệt nào đã kết nối. Cài extension <i>tKit tinsoftware</i> rồi bấm <i>Làm m' +
+    'ới</i> trong extension: bôi đen / chuột phải lên đường dẫn thư mục (<code class="s">D:\Data\Kế toán</code>, <code class="s">\\fs01\Data</code>) hoặc link <code class="s">file://' +
+    '/…</code> › <b>Mở trong tFolderAudit</b> (quét rồi mở thẳng trang – mặc định Cây thư mục); popup có nút <b>Dọn thư mục Tải về</b> (mở <i>File lớn nhất</i> củ' +
+    'a thư mục Tải về, kèm nút <i>Theo tuổi file</i> · <i>Trùng lặp</i>). Extension chỉ mở app với thư mục bạn chọn – không đọc tệp, không mở cổng mạng, không đ' +
+    'ọc lịch sử duyệt web; mọi thao tác xoá / dọn làm trong cửa sổ tFolderAudit. Sau <b>Di chuyển…</b> thư mục cài, đăng ký tự trỏ sang chỗ mới.</li><li><b>Bản quy' +
+    'ền &amp; cập nhật</b>: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản <code class="s">' +
+    '.tar.gz</code> tự thay file ở nền; bản <code class="s">.deb</code> hỏi mật khẩu quản trị rồi cài bằng apt. <b>Thư mục cài</b> của tFolderAudit + <b>Mở thư mục</b> · ' +
+    '<b>Di chuyển…</b>: chép cả thư mục cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ cũ; tự sửa lối tắt Desktop / Sta' +
+    'rt menu, menu chuột phải Explorer, lịch chạy (Task Scheduler), trợ lý AI (MCP), khởi động cùng Windows. Lịch chạy bằng tài khoản có mật khẩu: mở Lịch &amp; tác vụ' +
+    ' › Sửa › Lưu lại. Bản cài trong Program Files (cấu hình ở <code class="s">%APPDATA%</code>) – cấu hình không di chuyển.</li></ul>' + #10 +
     '<h3 id="cost">Chi phí lưu trữ</h3>' + #10 +
     '<p>Nhập <b>đơn giá mỗi TB mỗi tháng</b> (₫, USD…) và <b>số bản lưu</b> (1 bản chính + số bản sao lưu) → tFolderAudit quy dung lượng ra <b>tiền mỗi năm (ước tí' +
     'nh)</b>: ở thanh tổng, cột <i>Chi phí/năm</i> của Nhóm dữ liệu, Trùng lặp (<i>tốn ≈ …</i>), Tăng trưởng gần đây và Tài liệu bàn giao máy chủ file – dùng đ' +
@@ -817,7 +823,12 @@ const
     ' `E:\SOFTWARE\tNetKit`, không có thì `%LOCALAPPDATA%\tinsoftware\<app>`; thư mục đã có tệp khác thì hỏi cài vào thư mục con – không cần quyền quản trị), **Chọn đườ' +
     'ng dẫn…** (app để ở chỗ khác), **Di chuyển…** (khi app đã có: chuyển cả thư mục cài sang chỗ mới, giữ cấu hình, sửa lối tắt; app đó tự sửa menu Explorer' +
     ', lịch chạy khi mở lần đầu ở chỗ mới), **Giới thiệu**. Thẻ Ổ đĩa › *Tìm thư mục chia sẻ trong mạng bằng tNetKit…* mở tNetKit để chọn chia sẻ rồi g' +
-    'ửi về tFolderAudit quét.' + #10 +
+    'ửi về tFolderAudit quét. - **Trình duyệt – extension tKit tinsoftware** (cuối trang): **KẾT NỐI TRÌNH DUYỆT** đăng ký tFolderAudit cho Chrome, Edge, Chromium, Brave, Cốc Cốc,' +
+    ' Firefox có trên máy (chỉ của tài khoản đang dùng, không cần quyền quản trị) · **Gỡ kết nối**; dòng trạng thái cho biết trình duyệt nào đã kết nối. Cài ext' +
+    'ension *tKit tinsoftware* rồi bấm *Làm mới* trong extension: bôi đen / chuột phải lên đường dẫn thư mục (`D:\Data\Kế toán`, `\\fs01\Data`) hoặc link `file:///…` › **M' +
+    'ở trong tFolderAudit** (quét rồi mở thẳng trang – mặc định Cây thư mục); popup có nút **Dọn thư mục Tải về** (mở *File lớn nhất* của thư mục Tải về, kèm ' +
+    'nút *Theo tuổi file* · *Trùng lặp*). Extension chỉ mở app với thư mục bạn chọn – không đọc tệp, không mở cổng mạng, không đọc lịch sử duyệt web; mọi thao' +
+    ' tác xoá / dọn làm trong cửa sổ tFolderAudit. Sau **Di chuyển…** thư mục cài, đăng ký tự trỏ sang chỗ mới.' + #10 +
     'LI	**Bản quyền & cập nhật**: trạng thái Pro, Kích hoạt Pro, Mua bản quyền, tự cập nhật, kiểm tra bản mới. Tự cập nhật chạy trên Windows và Linux: bản `.tar.gz' +
     '` tự thay file ở nền; bản `.deb` hỏi mật khẩu quản trị rồi cài bằng apt. **Thư mục cài** của tFolderAudit + **Mở thư mục** · **Di chuyển…**: chép cả thư mụ' +
     'c cài (cấu hình, giấy phép, dữ liệu portable) sang chỗ mới, mở lại app ở đó rồi xoá chỗ cũ; tự sửa lối tắt Desktop / Start menu, menu chuột phải Explorer, lị' +
@@ -1240,12 +1251,17 @@ const
     'der you choose</b> – no extra subfolder; suggested next to tinsoftware apps you already have, e.g. <code class="s">E:\SOFTWARE\tFolderAudit</code> → <code class="s">E:\SOFTWARE\tNetKit</code>, oth' +
     'erwise <code class="s">%LOCALAPPDATA%\tinsoftware\&lt;app&gt;</code>; a folder holding other files offers a subfolder – no admin rights), <b>Choose path…</b> (app kept elsewhere), <b>Move…</b> (' +
     'when installed: moves its whole install folder, keeping settings and fixing shortcuts; the app fixes its Explorer menu and schedules on its first start there), <b>About</b>. Drives tab › <i>Find net' +
-    'work shared folders with tNetKit…</i> opens tNetKit to pick shares and send them back to tFolderAudit for scanning.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, aut' +
-    'omatic updates, check for updates. Automatic updates work on Windows and Linux: the <code class="s">.tar.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition' +
-    ' asks for the administrator password and installs with apt. <b>Install folder</b> of tFolderAudit + <b>Open folder</b> · <b>Move…</b>: copies the whole install folder (settings, license, portable d' +
-    'ata) to the new location, reopens the app there and deletes the old one; Desktop / Start menu shortcuts, the Explorer context menu, schedules (Task Scheduler), AI assistants (MCP) and start-with-Windo' +
-    'ws are updated. Schedules running under an account with a password: open Schedules &amp; jobs › Edit › Save. Installs under Program Files keep settings in <code class="s">%APPDATA%</code> – thos' +
-    'e are not moved.</li></ul>' + #10 +
+    'work shared folders with tNetKit…</i> opens tNetKit to pick shares and send them back to tFolderAudit for scanning. - <b>Browser – tKit tinsoftware extension</b> (bottom of the page): <b>CONNECT B' +
+    'ROWSERS</b> registers tFolderAudit with Chrome, Edge, Chromium, Brave, Cốc Cốc and Firefox found on this computer (current user only, no admin rights) · <b>Disconnect</b>; the status line shows w' +
+    'hich browsers are connected. Install the <i>tKit tinsoftware</i> extension and click <i>Refresh</i> in it: select / right-click a folder path (<code class="s">D:\Data\Accounting</code>, <code class="s' +
+    '">\\fs01\Data</code>) or a <code class="s">file:///…</code> link › <b>Open in tFolderAudit</b> (scans, then opens the page straight away – Folder tree by default); the popup has a <b>Clean up Do' +
+    'wnloads</b> button (opens <i>Largest files</i> of your Downloads folder, with <i>By file age</i> · <i>Duplicates</i> buttons). The extension only opens the app with the folder you chose – it does n' +
+    'ot read files, open network ports or read your browsing history; any deleting / cleaning is done in the tFolderAudit window. After <b>Move…</b> of the install folder the registration points to the n' +
+    'ew place automatically.</li><li><b>License &amp; updates</b>: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on Windows and Linux: the <code clas' +
+    's="s">.tar.gz</code> edition replaces its files in the background; the <code class="s">.deb</code> edition asks for the administrator password and installs with apt. <b>Install folder</b> of tFolderAu' +
+    'dit + <b>Open folder</b> · <b>Move…</b>: copies the whole install folder (settings, license, portable data) to the new location, reopens the app there and deletes the old one; Desktop / Start menu ' +
+    'shortcuts, the Explorer context menu, schedules (Task Scheduler), AI assistants (MCP) and start-with-Windows are updated. Schedules running under an account with a password: open Schedules &amp; jobs ' +
+    '› Edit › Save. Installs under Program Files keep settings in <code class="s">%APPDATA%</code> – those are not moved.</li></ul>' + #10 +
     '<h3 id="cost">Storage cost</h3>' + #10 +
     '<p>Enter the <b>price per TB per month</b> (₫, USD…) and <b>copies kept</b> (1 primary + number of backups) → tFolderAudit turns storage into <b>money per year (estimate)</b>: in the summary bar' +
     ', the <i>Cost/year</i> column of Data groups, Duplicates (<i>costs ≈ …</i>), Recent growth and the File server handover document – for management reports. Empty = no money shown. CLI: <code>--co' +
@@ -1635,7 +1651,12 @@ const
     'A-256 checked, installs **straight into the folder you choose** – no extra subfolder; suggested next to tinsoftware apps you already have, e.g. `E:\SOFTWARE\tFolderAudit` → `E:\SOFTWARE\tNetKit`, ' +
     'otherwise `%LOCALAPPDATA%\tinsoftware\<app>`; a folder holding other files offers a subfolder – no admin rights), **Choose path…** (app kept elsewhere), **Move…** (when installed: moves its whol' +
     'e install folder, keeping settings and fixing shortcuts; the app fixes its Explorer menu and schedules on its first start there), **About**. Drives tab › *Find network shared folders with tNetKit…' +
-    '* opens tNetKit to pick shares and send them back to tFolderAudit for scanning.' + #10 +
+    '* opens tNetKit to pick shares and send them back to tFolderAudit for scanning. - **Browser – tKit tinsoftware extension** (bottom of the page): **CONNECT BROWSERS** registers tFolderAudit with Chro' +
+    'me, Edge, Chromium, Brave, Cốc Cốc and Firefox found on this computer (current user only, no admin rights) · **Disconnect**; the status line shows which browsers are connected. Install the *tKit ' +
+    'tinsoftware* extension and click *Refresh* in it: select / right-click a folder path (`D:\Data\Accounting`, `\\fs01\Data`) or a `file:///…` link › **Open in tFolderAudit** (scans, then opens the p' +
+    'age straight away – Folder tree by default); the popup has a **Clean up Downloads** button (opens *Largest files* of your Downloads folder, with *By file age* · *Duplicates* buttons). The extension' +
+    ' only opens the app with the folder you chose – it does not read files, open network ports or read your browsing history; any deleting / cleaning is done in the tFolderAudit window. After **Move…*' +
+    '* of the install folder the registration points to the new place automatically.' + #10 +
     'LI	**License & updates**: Pro status, Activate Pro, Buy a license, automatic updates, check for updates. Automatic updates work on Windows and Linux: the `.tar.gz` edition replaces its files in the ba' +
     'ckground; the `.deb` edition asks for the administrator password and installs with apt. **Install folder** of tFolderAudit + **Open folder** · **Move…**: copies the whole install folder (settings, ' +
     'license, portable data) to the new location, reopens the app there and deletes the old one; Desktop / Start menu shortcuts, the Explorer context menu, schedules (Task Scheduler), AI assistants (MCP) a' +

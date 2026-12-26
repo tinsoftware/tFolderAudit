@@ -211,6 +211,17 @@
   `%LOCALAPPDATA%\tinsoftware\<app>`). Phía tFA `tfa_kitlink` (`KitLinkInit` – nối HttpGet / Sha256File / `_`, `TFA_CAPS`; hộp thoại
   chưa cài 4 nút `KitOpenApp`), Cài đặt › **Ứng dụng liên kết**, thẻ Ổ đĩa › *Tìm thư mục chia sẻ… bằng tNetKit* (`--page shares --for tfa`),
   dòng lệnh `--capabilities` / `--find-app`. Thêm tham số GUI mới → thêm vào `TFA_CAPS` + bảng mục 5 của skill.
+- **Extension trình duyệt tKit tinsoftware** (skill tkit-link mục 7d; unit chung `src/tkit_browser.pas` – BẢN GỐC ở đây, chép y nguyên; hợp đồng
+  `PROTOCOL.md` repo `tinsoftware/tKit-extension`): chương trình nhận `tfa_nativehost` (không LCL) – `tfacli.lpr` (và `tfa.lpr`, khi máy chỉ có exe
+  giao diện) gọi `NativeHostRun` khi `KitIsNativeHostLaunch`, TRƯỚC mọi xử lý khác (stdout chỉ dành cho khung tin). Lệnh: `tfa.open {value, page}`
+  (đường dẫn Windows / UNC / `file:///` → `FileUrlToPath`; link tới file → thư mục chứa; không có → `not_found`; trang `TFA_OPEN_PAGES`) và
+  `tfa.downloads` (nút popup – `DownloadsDir`: `FOLDERID_Downloads` / `XDG_DOWNLOAD_DIR` / `~/Downloads`, trang `files`) CHỈ mở bản giao diện
+  `"<thư mục>" --page …` (`LaunchGui`: Windows `CreateProcessW` + `CREATE_BREAKAWAY_FROM_JOB`) – không quét, không đọc tệp; `tkit.open` chỉ
+  `TFA_DIRECT_PAGES` (dùng chung với `ExternalOpen` / `FormShowHandler` – cửa sổ đang mở nhận `--page` mở thẳng cả khi không có đường dẫn);
+  `tkit.status` = lần quét gần nhất (`Recent[0]` + tên ảnh chụp lịch sử). Cài đặt › Ứng dụng liên kết › khối *Trình duyệt* (`RefreshBrowser`,
+  `BrowserConnectClick`, `BrowserRemoveClick`), `TfaAfterMove` gọi `KitBrowserRefresh`; dòng lệnh `--browser-status` / `--browser-install [ds]` /
+  `--browser-uninstall [ds]` (`RunBrowserCli`). Kiểm thử `scripts/test_nativehost.py` (CI job linux: khung tin + GUI giả qua `TKIT_APPS_INI`
+  ManualPath) + `--browser-install` vào HOME giả. Thêm lệnh `tfa.*` → `Hello` (`KitAction`) + `Handler` + test + skill mục 5 + hướng dẫn.
 - Đề xuất sau: thư mục rỗng. Đã có: i18n Tiếng Việt / English.
 
 ## Quy ước mã
@@ -347,7 +358,7 @@ không bước build. Trang sản phẩm tinsoftware.net `/app/tfolderaudit` có
   `--page openfiles|permfix|copy` mở thẳng không quét.
 - **Một cửa sổ** – `tfa_single` (Windows: mutex `Local\tFolderAudit.ui.<adm|usr>.lock`, vùng nhớ chung `.hwnd`, `WM_COPYDATA` qua
   cửa sổ con-thay-WndProc; tfa.lpr `SingleForward` trước khi tạo cửa sổ; ngoại lệ `--new-window`, `--tray`, Shift, `xmenu.newwin`,
-  TFA_DEMO). Cửa sổ nhận: `ExternalOpen` → `DIRECT_PAGES` mở thẳng (`RunDirectPage`), còn lại gom `FBatch` 0,7 giây → `OpenScanTarget`
+  TFA_DEMO). Cửa sổ nhận: `ExternalOpen` → `TFA_DIRECT_PAGES` mở thẳng (`RunDirectPage`), còn lại gom `FBatch` 0,7 giây → `OpenScanTarget`
   (trong cây đã quét → `RevealDir` + `OpenAutoPage`; đang quét → hỏi Dừng & quét / Cửa sổ mới / Huỷ, chờ bằng `FPendingPath`).
   Lệnh nhanh `tfa_xtools` (gồm `--terminal cmd|ps|wt [--admin]`) không qua đây. Menu "Mở dòng lệnh tại đây ▸" = mục 15term có menu con.
   Thứ tự hiện = thứ tự trong XMenuItems (khoá registry = số thứ tự + mã, `XRegName` – VD `04open`, `11term`); Key giữ cố định cho `xmenu.off`/`--off`. Đổi thứ tự/cấu trúc → tăng `MENU_REV` để máy đã cài tự ghi lại. Thứ tự đã chốt: xem/phân tích → ai đang mở → phân quyền → đường dẫn & dòng lệnh → thao tác ghi → bẫy mã độc.

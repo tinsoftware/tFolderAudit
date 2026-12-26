@@ -92,6 +92,7 @@ type
     LnkMove, LnkAbout: array of TTfaButton;   // nút Di chuyển… (chỉ khi app đã có) & Giới thiệu dời sang trái khi ẩn
     LblInstDir: TLabel;          // Cài đặt › Bản quyền & cập nhật › Thư mục cài
     MovedTimer: TTimer;
+    LblBrowser: TLabel;                // Cài đặt › Ứng dụng liên kết › Trình duyệt (extension tKit tinsoftware – tkit_browser)
     LblMcpCli: array of TLabel;        // Cài đặt › Trợ lý AI: trạng thái từng trợ lý AI (Claude Desktop, Cursor…)          // Cài đặt › Ứng dụng liên kết: trạng thái từng app
     FMcpMemo: array[0..3] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
     JobsPane: TJobsPane;
@@ -216,6 +217,9 @@ type
     function ArgAfter(const AName: string): string;
     procedure AccessToTemp(Sender: TObject);
     procedure McpCliClick(Sender: TObject);
+    procedure BrowserConnectClick(Sender: TObject);
+    procedure BrowserRemoveClick(Sender: TObject);
+    procedure RefreshBrowser;
     procedure CostSaveClick(Sender: TObject);
     procedure McpCliRefresh;
     procedure SourceSetItemClick(Sender: TObject);
@@ -468,7 +472,7 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link, tfa_mcpclients, tfa_recycle;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link, tfa_mcpclients, tfa_recycle, tkit_browser, tfa_nativehost;
 
 procedure TfaAfterMove(const OldDir, NewDir: string); forward;
 function TfaCliExePath: string; forward;
@@ -1662,11 +1666,7 @@ begin
   LayoutStatus(nil);
 end;
 
-const
-  { --page mở thẳng thẻ, không cần quét trước }
-  DIRECT_PAGES: array[0..8] of string = ('access', 'growth', 'tempaccess', 'migrate', 'canary', 'review', 'openfiles',
-    'permfix', 'copy');
-
+{ --page mở thẳng thẻ, không cần quét trước: TFA_DIRECT_PAGES (tfa_nativehost – danh sách chung với extension trình duyệt, tkit.open) }
 procedure TMainForm.RunDirectPage(const User: string);
 begin
     if FAutoPage = 'access' then
@@ -1728,7 +1728,7 @@ begin
   LayoutInfo(nil);
   LayoutStatus(nil);
   // tKit Link: --page access|growth|tempaccess|migrate mở thẳng thẻ, không quét (VD tNetKit: "\\máy\chia sẻ" --page access --user X)
-  if AnsiMatchStr(FAutoPage, DIRECT_PAGES) then
+  if AnsiMatchStr(FAutoPage, TFA_DIRECT_PAGES) then
     RunDirectPage(ArgAfter('--user'))
   else if FAutoSet <> '' then
     StartSourceSet(FAutoSet)
@@ -3967,7 +3967,8 @@ begin
   // khởi động cùng Windows (theo dõi thư mục – Sắp xếp theo quy tắc)
   if OrgAutoStartEnabled then
     SetOrgAutoStart(True);
-  GAfterMoveMsg := Format(_('Đã sửa: menu chuột phải Explorer, %d lịch chạy, %d trợ lý AI, lối tắt Desktop / Start menu.'), [nj, nm]);
+  KitBrowserRefresh('tfa', TfaCliExePath);   // extension trình duyệt: ghi lại đường dẫn bản dòng lệnh mới
+  GAfterMoveMsg := Format(_('Đã sửa: menu chuột phải Explorer, %d lịch chạy, %d trợ lý AI, extension trình duyệt, lối tắt Desktop / Start menu.'), [nj, nm]);
   if bad > 0 then
     GAfterMoveMsg := GAfterMoveMsg + LineEnding + Format(_('%d lịch chạy chưa sửa được (tài khoản chạy cần mật khẩu) – mở Cài đặt › Lịch & tác vụ, Sửa rồi Lưu lại.'), [bad]);
 end;
@@ -4366,6 +4367,16 @@ begin
     end;
     Inc(cy, S(44));
   end;
+  // extension trình duyệt tKit tinsoftware (Native Messaging – tkit_browser, giống hệt mọi app tKit – skill tkit-link mục 7d)
+  Sec(_('Trình duyệt – extension tKit tinsoftware'));
+  Note(_('Kết nối để extension tKit tinsoftware (Chrome, Edge, Brave, Cốc Cốc, Firefox) gọi được tFolderAudit trên máy này.') + ' ' +
+    _('Chuột phải lên đường dẫn thư mục / link file:// › Mở trong tFolderAudit; popup có nút Dọn thư mục Tải về. Extension chỉ mở app với thư mục bạn chọn – không đọc tệp, không mở cổng mạng, không đọc lịch sử duyệt web.'), 84);
+  LblBrowser := Note('', 22);
+  b := Btn(_('Kết nối trình duyệt'), 'plug', x0 + S(4), @BrowserConnectClick, bkPrimary);
+  b.Upper := True;
+  b.FitWidth;
+  Btn(_('Gỡ kết nối'), 'x', b.Left + b.Width + S(10), @BrowserRemoveClick);
+  Inc(cy, S(44));
   EndPage;
 
   // ---- Bản quyền & cập nhật ----
@@ -4390,7 +4401,7 @@ begin
   b := Btn(_('Mở thư mục'), 'folder-open', x0 + S(4), @SetInstOpenClick);
   b := Btn(_('Di chuyển…'), 'folder-input', b.Left + b.Width + S(10), @SetMoveSelfClick);
   Inc(cy, S(44));
-  Note(_('Di chuyển… chép cả thư mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable), mở lại app ở chỗ mới rồi xoá chỗ cũ; tự sửa lối tắt, menu chuột phải Explorer, lịch chạy, trợ lý AI, khởi động cùng Windows.'), 50);
+  Note(_('Di chuyển… chép cả thư mục cài sang chỗ mới (giữ cấu hình, giấy phép, dữ liệu portable), mở lại app ở chỗ mới rồi xoá chỗ cũ; tự sửa lối tắt, menu chuột phải Explorer, lịch chạy, trợ lý AI, extension trình duyệt, khởi động cùng Windows.'), 50);
   EndPage;
   SyncSettings;
 end;
@@ -4418,6 +4429,7 @@ begin
           LnkAbout[i].Left := LnkMove[i].Left;
       end;
     end;
+  RefreshBrowser;
   if LblInstDir <> nil then
     LblInstDir.Caption := ExcludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(ParamStr(0)))) + '  ·  ' +
       IfThen(IsPortable, _('bản portable – cấu hình nằm trong thư mục này, đi theo khi di chuyển'),
@@ -4609,6 +4621,42 @@ begin
   if done then
     all := all + LineEnding + _('Bước cuối: thoát hẳn trợ lý AI (Claude Desktop: chuột phải biểu tượng ở khay hệ thống › Quit) rồi mở lại. Trong chat mới hỏi: "Dùng tfolderaudit quét D:\ – thư mục nào lớn nhất?"');
   MessageDlg(AppName, all, mtInformation, [mbOK], 0);
+end;
+
+procedure TMainForm.RefreshBrowser;
+begin
+  if LblBrowser <> nil then
+    LblBrowser.Caption := KitBrowserSummary('tfa');
+end;
+
+procedure TMainForm.BrowserConnectClick(Sender: TObject);
+var
+  msg: string;
+  n: Integer;
+begin
+  n := KitBrowserInstallAll('tfa', TfaCliExePath, msg);
+  RefreshBrowser;
+  if n > 0 then
+    MessageDlg(AppName, Format(_('Đã kết nối %d trình duyệt. Cài extension tKit tinsoftware rồi bấm Làm mới trong extension.'), [n]) +
+      LineEnding + LineEnding + Trim(msg), mtInformation, [mbOK], 0)
+  else
+    MessageDlg(AppName, Trim(msg), mtWarning, [mbOK], 0);
+end;
+
+procedure TMainForm.BrowserRemoveClick(Sender: TObject);
+var
+  b: TKitBrowser;
+  m, all: string;
+begin
+  all := '';
+  for b := Low(TKitBrowser) to High(TKitBrowser) do
+    if KitBrowserState('tfa', b).Registered then
+    begin
+      KitBrowserUninstall('tfa', b, m);
+      all := all + m + LineEnding;
+    end;
+  RefreshBrowser;
+  MessageDlg(AppName, IfThen(all <> '', Trim(all), _('Chưa kết nối trình duyệt nào.')), mtInformation, [mbOK], 0);
 end;
 
 procedure TMainForm.SetMcpLogClick(Sender: TObject);
@@ -7559,9 +7607,9 @@ begin
     end;
     Inc(i);
   end;
-  if path = '' then
-    Exit;   // mở app lần nữa không tham số → chỉ đưa cửa sổ lên
-  if AnsiMatchStr(page, DIRECT_PAGES) then
+  if (path = '') and not AnsiMatchStr(page, TFA_DIRECT_PAGES) then
+    Exit;   // mở app lần nữa không tham số → chỉ đưa cửa sổ lên (--page mở thẳng – VD extension trình duyệt – vẫn mở thẻ)
+  if AnsiMatchStr(page, TFA_DIRECT_PAGES) then
   begin
     FAutoPage := page;
     FAutoScanPath := path;

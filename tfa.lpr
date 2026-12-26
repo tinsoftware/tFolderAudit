@@ -8,7 +8,7 @@ program tfa;
 uses
   {$IFDEF UNIX}cthreads,{$ENDIF}
   Interfaces, Forms, SysUtils,
-  tfa_brand, tfa_cli, tfa_ui, tfa_main, tfa_xtools, tfa_single, tfa_profiles;
+  tfa_brand, tfa_cli, tfa_ui, tfa_main, tfa_xtools, tfa_single, tfa_profiles, tkit_browser, tfa_nativehost;
 
 {$R *.res}
 
@@ -36,6 +36,12 @@ begin
 end;
 
 begin
+  // trình duyệt gọi bản giao diện làm chương trình nhận (máy chỉ có tFolderAudit.exe – đăng ký trỏ vào exe này): phục vụ rồi thoát
+  if KitIsNativeHostLaunch then
+  begin
+    NativeHostRun;
+    Halt(0);
+  end;
   if IsCliMode then
   begin
     ExitCode := RunCli;

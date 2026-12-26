@@ -80,7 +80,7 @@ Việc lâu (quét, tải) trả `{"id":7,"progress":{…}}` nhiều lần rồi
 | tNetKit | `tnk.scan {target}` | **chỉ dải nội bộ** + `CheckScope`, hỏi xác nhận trong extension; ghi `audit.log` |
 | tNetKit | `tnk.wol {mac}` · `tnk.watchExpiry {host}` | hành động – chỉ khi người dùng bấm |
 | tVideoAuto | `tva.download {url, rule?}` · `tva.queue` | giao link cho app chính (đang chạy thì thêm vào hàng đợi, chưa chạy thì mở app); `queue` = đang tải gì |
-| tFolderAudit | `tfa.open {path, page}` | ví dụ "Quét thư mục Tải về" → `--page tree`; không đọc tệp từ trình duyệt |
+| tFolderAudit | `tfa.open {value, page}` · `tfa.downloads` | **đã làm** (`tfa_nativehost`): `value` = đường dẫn `C:\…` / UNC / `file:///…`, `page` tree (mặc định) · perm · files · types · ages · dup · security · volume · disk → `tFolderAudit.exe "<thư mục>" --page …` (thư mục không có → `not_found`); `tfa.downloads` (nút popup) = thư mục Tải về, `--page files`. Chỉ mở app – không quét / đọc tệp trong chương trình nhận |
 | tCleanKit / tMediaKit / tDesKit / tCamKit | `tkit.open` + vài lệnh sau | tMediaKit: mở tệp vừa tải bằng chế độ phù hợp; tDesKit: `--connect <IP>`; tCamKit: mở camera theo IP |
 
 **An toàn**

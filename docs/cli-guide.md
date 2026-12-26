@@ -742,6 +742,23 @@ Linux / macOS `~/.config/tinsoftware/apps.ini`) so they can find each other – 
 - `tFolderAudit-cli --find-app tnk` (`tfa` / `tnk` / `tva`) – where that app is, its version and where it was found (`manual` ·
   `registry` · `sibling` · `installed` · `known`); not found → exit code 1 plus the folder auto-install would use.
 
+**tKit tinsoftware browser extension** (Native Messaging – the browser starts `tFolderAudit-cli` itself, no network port is opened):
+
+```bat
+tFolderAudit-cli.exe --browser-status
+tFolderAudit-cli.exe --browser-install
+tFolderAudit-cli.exe --browser-install chrome,edge
+tFolderAudit-cli.exe --browser-uninstall
+```
+
+- `--browser-install [list]` registers `net.tinsoftware.tfa` with every browser on this computer (or exactly `chrome`, `edge`,
+  `chromium`, `brave`, `coccoc`, `firefox`) – current user only (HKCU / home folder), no admin rights; exit code 1 when no browser is
+  found. `--browser-uninstall [list]` removes it (no list = every connected browser).
+- Commands the extension calls: `tfa.open` (a `C:\…` / `\\server\share\…` / `file:///…` path + page `tree|perm|files|types|ages|dup|security|volume|disk`
+  → opens `tFolderAudit.exe "<folder>" --page <page>`; a missing folder → `not_found` error) · `tfa.downloads` (your Downloads
+  folder, page `files`) · `tkit.open` (pages that open without scanning: `access`, `growth`, `tempaccess`, `migrate`, `canary`,
+  `review`, `openfiles`, `permfix`, `copy`) · `tkit.status` (last scan). The native host only opens the app – it never scans or reads files.
+
 ## 15. Docker
 
 ```bash

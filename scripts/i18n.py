@@ -386,6 +386,9 @@ def pas_lit(s):
         if len(line) + len(p) > 220 and line:
             out.append(line)
             line = ''
+        # hai đoạn '…' liền nhau thành '…''…' = MỘT hằng có dấu ' ở giữa (sai chữ, không tra được bản dịch) → phải nối bằng +
+        if line.endswith("'") and p.startswith("'"):
+            line += ' + '
         line += p
     out.append(line)
     return ' +\n    '.join(out)
