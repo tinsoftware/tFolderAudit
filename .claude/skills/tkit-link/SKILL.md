@@ -360,7 +360,7 @@ Mỗi app làm xong: đánh ✔ + số phiên bản ở bảng này **trong bả
   `<key>.*` theo luật của app (phạm vi, nhật ký, Pro) – không trả mật khẩu / khoá; `Hello` khai `pages` + `actions` (`KitAction`).
 - Giao diện: cuối trang Cài đặt › Ứng dụng liên kết – khối **Trình duyệt – extension tKit tinsoftware**: dòng trạng thái `KitBrowserSummary`,
   nút **KẾT NỐI TRÌNH DUYỆT** (`KitBrowserInstallAll`) · **Gỡ kết nối**; dòng lệnh `--browser-status` / `--browser-install [ds]` / `--browser-uninstall [ds]`;
-  sau Di chuyển… gọi `KitBrowserRefresh`. Chỉ đăng ký khi người dùng bấm. Bản đầu tiên: tNetKit (`tnk.ping/ports/vendor/whois/dns/device`).
+  sau Di chuyển… gọi `KitBrowserRefresh`. Chỉ đăng ký khi người dùng bấm. Bản đầu tiên: tNetKit (`tnk.ping/ports/vendor/whois/dns/device`; đợt 2 thêm `tnk.local` / `tnk.scan` – popup và cầu nối bản web).
 - **Đã dùng:** tNetKit (`tnk_nativehost`) · tVideoAuto (`tva_nativehost`) · tCleanKit (`tck_nativehost`) · tMediaKit (`tmk_nativehost`) · tDesKit (`tdk_nativehost`) · tCamKit (`tcc_nativehost`) · **tFolderAudit** (`tfa_nativehost`: `tfa.open`, `tfa.downloads` – chỉ mở bản giao diện với tham số mục 5;
   bản giao diện `tFolderAudit.exe` cũng nhận làm chương trình nhận khi máy chỉ có exe đó). Ngữ cảnh mới tFA cần extension hỗ trợ: `contexts: popup`
   (nút trong popup, không cần chọn chữ) · `match: path` (đường dẫn Windows / UNC / `file://`).
