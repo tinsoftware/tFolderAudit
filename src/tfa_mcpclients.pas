@@ -553,6 +553,15 @@ begin
 end;
 
 { Codex: ~/.codex/config.toml – mục [mcp_servers.tfolderaudit] }
+{ chuỗi TOML: nguyên văn '…' (không cần thoát \) – có dấu ' thì dùng "…" và thoát \ " }
+function TomlStr(const S: string): string;
+begin
+  if Pos('''', S) = 0 then
+    Result := '''' + S + ''''
+  else
+    Result := '"' + StringReplace(StringReplace(S, '\', '\\', [rfReplaceAll]), '"', '\"', [rfReplaceAll]) + '"';
+end;
+
 function SetToml(const F, Exe: string; const Extra: array of string; Remove: Boolean; out Msg: string): Boolean;
 var
   l: TStringList;
@@ -590,11 +599,11 @@ begin
     begin
       args := '"--mcp"';
       for s in Extra do
-        args := args + ', ''' + s + '''';
+        args := args + ', ' + TomlStr(s);
       if (l.Count > 0) and (Trim(l[l.Count - 1]) <> '') then
         l.Add('');
       l.Add('[mcp_servers.' + MCP_SERVER_NAME + ']');
-      l.Add('command = ''' + Exe + '''');     // chuỗi TOML nguyên văn: không cần thoát dấu \
+      l.Add('command = ' + TomlStr(Exe));
       l.Add('args = [' + args + ']');
     end;
     Backup(F);

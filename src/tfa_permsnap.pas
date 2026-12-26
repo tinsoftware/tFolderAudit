@@ -36,9 +36,10 @@ begin
     [rfReplaceAll]);
 end;
 
+{ khoá so sánh: qua Esc như lúc lưu để thư mục có ký tự TAB / xuống dòng vẫn khớp }
 function RelKey(const Rel: string): string;
 begin
-  Result := LowerCase(StringReplace(Rel, '/', '\', [rfReplaceAll]));
+  Result := LowerCase(StringReplace(Esc(Rel), '/', '\', [rfReplaceAll]));
 end;
 
 function ParentKey(const Key: string): string;
@@ -61,15 +62,68 @@ begin
   Result := False;
 end;
 
-{ có thư mục nào trong danh sách là con trực tiếp của Key (tức lần đó đã mở nhánh Key) }
-function HasChildIn(L: TStringList; const Key: string): Boolean;
+type
+  { danh sách khoá đã sắp xếp (tìm nhị phân) + giá trị theo chỉ số lưu ở Objects }
+  TKeyVals = class
+    Keys: TStringList;
+    Vals: array of string;
+    NVal: Integer;
+    constructor Create;
+    destructor Destroy; override;
+    procedure Put(const N, V: string);
+    function Find(const N: string): Integer;
+    function Val(i: Integer): string;
+    function Get(const N: string): string;
+  end;
+
+constructor TKeyVals.Create;
+begin
+  inherited Create;
+  Keys := TStringList.Create;
+  Keys.Sorted := True;
+  Keys.Duplicates := dupIgnore;
+end;
+
+destructor TKeyVals.Destroy;
+begin
+  Keys.Free;
+  inherited Destroy;
+end;
+
+{ trùng khoá (VD "A" và "a" trên Linux/NAS phân biệt hoa thường nhưng khoá so sánh không phân biệt) thì giữ dòng đầu }
+procedure TKeyVals.Put(const N, V: string);
 var
   i: Integer;
 begin
-  for i := 0 to L.Count - 1 do
-    if (L.Names[i] <> Key) and (ParentKey(L.Names[i]) = Key) then
-      Exit(True);
-  Result := False;
+  if Keys.Find(N, i) then
+    Exit;
+  if NVal >= Length(Vals) then
+    SetLength(Vals, NVal * 2 + 16);
+  Vals[NVal] := V;
+  Keys.AddObject(N, TObject(PtrInt(NVal)));
+  Inc(NVal);
+end;
+
+function TKeyVals.Find(const N: string): Integer;
+begin
+  if not Keys.Find(N, Result) then
+    Result := -1;
+end;
+
+function TKeyVals.Val(i: Integer): string;
+begin
+  Result := Vals[PtrInt(Keys.Objects[i])];
+end;
+
+function TKeyVals.Get(const N: string): string;
+var
+  i: Integer;
+begin
+  i := Find(N);
+  if i < 0 then
+    Result := ''
+  else
+    Result := Val(i);
 end;
 
 function ChangeKindName(K: TPermChangeKind): string;
@@ -189,22 +243,16 @@ begin
   M.Changes[n].NewCode := NewC;
 end;
 
-{ Thêm "tên #1 giá trị" vào danh sách đã sắp xếp; trùng tên (VD "A" và "a" trên Linux/NAS phân biệt hoa thường
-  nhưng khoá so sánh không phân biệt) thì giữ dòng đầu – gán .Values trên danh sách đã sắp xếp sẽ lỗi. }
-procedure PutVal(L: TStringList; const N, V: string);
-begin
-  if L.IndexOfName(N) < 0 then
-    L.Add(N + L.NameValueSeparator + V);
-end;
 
 function AttachPermCompare(M: TPermMatrix; const PrevFile: string): Boolean;
 var
-  L, pf, pa, pc: TStringList;   // pf: rel → prot · pa: sid → "acc\tname" · pc: "sid\trel" → code
+  L: TStringList;
+  pf, pa, pc: TKeyVals;   // pf: rel → prot · pa: sid → "acc\tname" · pc: "sid\trel" → code
   a: TStringArray;
   i, r, f, k: Integer;
   key, oldc, newc, acc, nm: string;
   legacy: Boolean;
-  curF, curA: TStringList;
+  curF, curA, par: TStringList;   // curF: khoá → chỉ số thư mục · par: thư mục có con trong ảnh chụp cũ
 begin
   Result := False;
   M.Changes := nil;
@@ -212,37 +260,37 @@ begin
   if (PrevFile = '') or not FileExists(PrevFile) then
     Exit;
   L := TStringList.Create;
-  pf := TStringList.Create;
-  pa := TStringList.Create;
-  pc := TStringList.Create;
+  pf := TKeyVals.Create;
+  pa := TKeyVals.Create;
+  pc := TKeyVals.Create;
   curF := TStringList.Create;
   curA := TStringList.Create;
+  par := TStringList.Create;
   try
     L.LoadFromFile(PrevFile);
     if (L.Count = 0) or (Copy(L[0], 1, 3) <> 'tps') then
       Exit;
     // ảnh chụp cũ ghi mã R / RW (trước khi đổi sang mã icacls): chỉ so cấp / thu hồi, không so đổi kiểu quyền
     legacy := Trim(Copy(L[0], 5, MaxInt)) = '1';
-    // tên thư mục có thể chứa "=" → dùng ký tự #1 làm dấu tách tên / giá trị
-    pf.NameValueSeparator := #1;
-    pa.NameValueSeparator := #1;
-    pc.NameValueSeparator := #1;
-    pf.Sorted := True;
-    pa.Sorted := True;
-    pc.Sorted := True;
     curF.Sorted := True;
     curA.Sorted := True;
+    par.Sorted := True;
+    par.Duplicates := dupIgnore;
     for i := 0 to L.Count - 1 do
     begin
       a := L[i].Split([#9]);
       if Length(a) < 2 then
         Continue;
       case a[0] of
-        'F': if Length(a) >= 3 then PutVal(pf, RelKey(a[1]), a[2]);
-        'A': if Length(a) >= 4 then PutVal(pa, a[1], a[2] + #9 + a[3]);
-        'C': if Length(a) >= 4 then PutVal(pc, a[1] + #9 + RelKey(a[2]), a[3]);
+        'F': if Length(a) >= 3 then pf.Put(RelKey(a[1]), a[2]);
+        'A': if Length(a) >= 4 then pa.Put(a[1], a[2] + #9 + a[3]);
+        'C': if Length(a) >= 4 then pc.Put(a[1] + #9 + RelKey(a[2]), a[3]);
       end;
     end;
+    // thư mục nào có con trực tiếp (lần đó đã mở nhánh) – dựng một lần
+    for i := 0 to pf.Keys.Count - 1 do
+      if pf.Keys[i] <> '' then
+        par.Add(ParentKey(pf.Keys[i]));
     M.CmpHas := True;
     M.CmpTime := SnapshotTime(PrevFile);
     M.CmpFile := PrevFile;
@@ -251,15 +299,19 @@ begin
     for f := 0 to High(M.Folders) do
     begin
       key := RelKey(M.Folders[f].Rel);
-      curF.Add(key);
-      k := pf.IndexOfName(key);
+      k := curF.IndexOf(key);
+      if k < 0 then
+        curF.AddObject(key, TObject(PtrInt(f)))
+      else
+        curF.Objects[k] := TObject(PtrInt(f));
+      k := pf.Find(key);
       if k < 0 then
       begin
         // chỉ báo "thư mục mới" khi lần trước đã xem tới cấp này (đổi độ sâu / nhánh riêng không tính là thay đổi)
-        if (key <> '') and (pf.IndexOfName(ParentKey(key)) >= 0) and HasChildIn(pf, ParentKey(key)) then
+        if (key <> '') and (pf.Find(ParentKey(key)) >= 0) and (par.IndexOf(ParentKey(key)) >= 0) then
           AddChange(M, pcNewFolder, '', '', M.FolderLabel(f), '', '');
       end
-      else if (pf.ValueFromIndex[k] = '1') <> M.Folders[f].Protected then
+      else if (pf.Val(k) = '1') <> M.Folders[f].Protected then
       begin
         if M.Folders[f].Protected then
           AddChange(M, pcProtectOn, '', '', M.FolderLabel(f), '', '')
@@ -267,26 +319,26 @@ begin
           AddChange(M, pcProtectOff, '', '', M.FolderLabel(f), '', '');
       end;
     end;
-    for i := 0 to pf.Count - 1 do
-      if (curF.IndexOf(pf.Names[i]) < 0) and (curF.IndexOf(ParentKey(pf.Names[i])) >= 0) and
-        not SkipHasDir(M.Opt.SkipDirs, pf.Names[i]) then
+    for i := 0 to pf.Keys.Count - 1 do
+    begin
+      key := pf.Keys[i];
+      k := curF.IndexOf(ParentKey(key));
+      if (curF.IndexOf(key) < 0) and (k >= 0) and not SkipHasDir(M.Opt.SkipDirs, key) then
       begin
         // thư mục cha lần này không mở nhánh (độ sâu nhỏ hơn) → không phải "không còn"
-        f := -1;
-        for k := 0 to High(M.Folders) do
-          if RelKey(M.Folders[k].Rel) = ParentKey(pf.Names[i]) then
-            f := k;
-        if (f >= 0) and (M.Folders[f].HiddenCount > 0) and not HasChildInFolders(M, f) then
+        f := PtrInt(curF.Objects[k]);
+        if (M.Folders[f].HiddenCount > 0) and not HasChildInFolders(M, f) then
           Continue;
-        AddChange(M, pcGoneFolder, '', '', pf.Names[i], '', '');
+        AddChange(M, pcGoneFolder, '', '', key, '', '');
       end;
+    end;
     // tài khoản & ô quyền
     for r := 0 to High(M.Rows) do
     begin
       curA.Add(M.Rows[r].Sid);
       acc := IfThen(M.Rows[r].Info.Account <> '', M.Rows[r].Info.Account, M.Rows[r].Sid);
       nm := M.RowName(M.Rows[r]);
-      if pa.IndexOfName(M.Rows[r].Sid) < 0 then
+      if pa.Find(M.Rows[r].Sid) < 0 then
       begin
         M.Rows[r].IsNew := True;
         k := 0;
@@ -301,10 +353,10 @@ begin
       end;
       for f := 0 to High(M.Folders) do
       begin
-        if pf.IndexOfName(RelKey(M.Folders[f].Rel)) < 0 then
+        if pf.Find(RelKey(M.Folders[f].Rel)) < 0 then
           Continue;   // thư mục mới – đã báo ở trên
         newc := M.Rows[r].Cells[f].Code;
-        oldc := pc.Values[M.Rows[r].Sid + #9 + RelKey(M.Folders[f].Rel)];
+        oldc := pc.Get(M.Rows[r].Sid + #9 + RelKey(M.Folders[f].Rel));
         if oldc = newc then
           Continue;
         if oldc = '' then
@@ -324,13 +376,13 @@ begin
         end;
       end;
     end;
-    for i := 0 to pa.Count - 1 do
-      if curA.IndexOf(pa.Names[i]) < 0 then
+    for i := 0 to pa.Keys.Count - 1 do
+      if curA.IndexOf(pa.Keys[i]) < 0 then
       begin
-        a := pa.ValueFromIndex[i].Split([#9]);
-        if SkipHasUser(M.Opt.SkipUsers, pa.Names[i], IfThen(Length(a) > 0, a[0], '')) then
+        a := pa.Val(i).Split([#9]);
+        if SkipHasUser(M.Opt.SkipUsers, pa.Keys[i], IfThen(Length(a) > 0, a[0], '')) then
           Continue;   // tài khoản đang đặt ngoài phạm vi kiểm tra – không phải "mất quyền"
-        AddChange(M, pcGoneAccount, IfThen((Length(a) > 0) and (a[0] <> ''), a[0], pa.Names[i]),
+        AddChange(M, pcGoneAccount, IfThen((Length(a) > 0) and (a[0] <> ''), a[0], pa.Keys[i]),
           IfThen(Length(a) > 1, a[1], ''), '', '', '');
       end;
   finally
@@ -340,6 +392,7 @@ begin
     pc.Free;
     curF.Free;
     curA.Free;
+    par.Free;
   end;
 end;
 

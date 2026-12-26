@@ -55,7 +55,7 @@ const
     'Software\Classes\Directory\Background\shell\', 'Software\Classes\*\shell\');
   BASE_SCOPE: array[0..3] of TXScope = (xsDir, xsDir, xsDir, xsFile);
   ECF_SEPARATORBEFORE = $20;
-  MENU_REV = 2;   // tăng khi đổi thứ tự / cấu trúc menu → máy đã cài tự ghi lại khi mở app
+  MENU_REV = 3;   // 3: thoát dấu & trong MUIVerb · tăng khi đổi thứ tự / cấu trúc menu → máy đã cài tự ghi lại khi mở app
   {$ENDIF}
 
 function XMenuTitle: string;
@@ -150,6 +150,12 @@ begin
   end;
 end;
 
+{ MUIVerb: & là phím tắt → chữ & thật phải viết && }
+function MuiText(const S: string): string;
+begin
+  Result := StringReplace(S, '&', '&&', [rfReplaceAll]);
+end;
+
 function XMenuInstalled: Boolean;
 var
   r: TRegistry;
@@ -194,7 +200,7 @@ begin
           Result := False;
           Continue;
         end;
-        r.WriteString('MUIVerb', XMenuTitle);
+        r.WriteString('MUIVerb', MuiText(XMenuTitle));
         r.WriteString('Icon', '"' + ExePath + '",0');
         r.WriteString('SubCommands', '');
         r.WriteInteger('tfaMenuRev', MENU_REV);
@@ -207,7 +213,7 @@ begin
           rk := XRegName(i, it[i].Key);
           if not r.OpenKey(BASES[b] + XKEY + '\shell\' + rk, True) then
             Continue;
-          r.WriteString('MUIVerb', it[i].Caption);
+          r.WriteString('MUIVerb', MuiText(it[i].Caption));
           // vạch ngăn chỉ khi phía trên đã có mục (menu file ít mục hơn menu thư mục)
           if it[i].SepBefore and shown then
             r.WriteInteger('CommandFlags', ECF_SEPARATORBEFORE);
@@ -221,7 +227,7 @@ begin
             begin
               if not r.OpenKey(BASES[b] + XKEY + '\shell\' + rk + '\shell\' + it[i].Subs[k].Key, True) then
                 Continue;
-              r.WriteString('MUIVerb', it[i].Subs[k].Caption);
+              r.WriteString('MUIVerb', MuiText(it[i].Subs[k].Caption));
               if it[i].Subs[k].Shield then
                 r.WriteString('HasLUAShield', '');
               if it[i].Subs[k].SepBefore then
@@ -283,7 +289,7 @@ begin
   end;
   want := '"' + ExePath + '" "%1"';
   // bản cũ (1 mục "Quét bằng tFolderAudit"), exe dời chỗ, đổi ngôn ngữ / tên menu → ghi lại menu mới
-  if not newStyle or (cur <> XMenuTitle) or ((old <> '') and (old <> want)) then
+  if not newStyle or (cur <> MuiText(XMenuTitle)) or ((old <> '') and (old <> want)) then
     XMenuInstall(Off);
 end;
 {$ELSE}

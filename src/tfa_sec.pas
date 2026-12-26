@@ -1324,10 +1324,7 @@ var
 
   function Q(const V: string): string;
   begin
-    if (Pos(Sep, V) > 0) or (Pos('"', V) > 0) or (Pos(#10, V) > 0) then
-      Result := '"' + StringReplace(V, '"', '""', [rfReplaceAll]) + '"'
-    else
-      Result := V;
+    Result := CsvField(V, Sep);   // chung tfa_fmt: chống chèn công thức, bọc cả #13
   end;
 
 begin

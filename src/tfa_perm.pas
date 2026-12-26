@@ -188,6 +188,16 @@ implementation
 uses
   Math, StrUtils, tfa_sys, tfa_fmt, tfa_permrisk, tfa_permcode, tfa_i18n;
 
+{ mẫu tìm "<thư mục>\*" – Windows dùng dạng \\?\ để không bỏ sót đường dẫn dài hơn MAX_PATH }
+function LongPat(const Dir: string): string;
+begin
+  {$IFDEF WINDOWS}
+  Result := string(LongPath(IncludeTrailingPathDelimiter(Dir))) + '*';
+  {$ELSE}
+  Result := IncludeTrailingPathDelimiter(Dir) + '*';
+  {$ENDIF}
+end;
+
 function DefaultPermOptions: TPermOptions;
 begin
   Result.Depth := 3;
@@ -602,7 +612,7 @@ procedure TBuilder.Walk;
     kids := TStringList.Create;
     try
       base := IncludeTrailingPathDelimiter(M.Folders[Idx].Path);
-      if FindFirst(base + '*', faAnyFile or faDirectory, sr) = 0 then
+      if FindFirst(LongPat(base), faAnyFile or faDirectory, sr) = 0 then
       try
         repeat
           if ((sr.Attr and faDirectory) <> 0) and (sr.Name <> '.') and (sr.Name <> '..') and
@@ -1106,6 +1116,7 @@ begin
   t0 := GetTickCount64;
   AclUseLdap := Opt.UseLdap;
   AclLdapQueries := 0;
+  AclLdapTruncated := 0;
   Result := TPermMatrix.Create;
   Result.Opt := Opt;
   if Result.Opt.Depth < 1 then
@@ -1172,6 +1183,9 @@ begin
     b.Say(_('Rà soát ngoại lệ & rủi ro…'));
     ComputePermRisks(Result);
     FilterSkippedRisks(Result);
+    if AclLdapTruncated > 0 then
+      b.Say(Format(_('Cảnh báo: %d truy vấn Active Directory chạm giới hạn %d kết quả / %d giây – danh sách thành viên nhóm có thể chưa đủ'),
+        [AclLdapTruncated, AclLdapSizeLimit, AclLdapTimeoutSec]));
   finally
     b.Free;
   end;

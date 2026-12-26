@@ -45,6 +45,7 @@ type
     FOld: TDupThread;       // luồng đã xong, giải phóng ở lần chạy sau
     FActCancel: Boolean;
     FActing: Boolean;
+    FPendingReset: Boolean;   // Reset gọi lúc đang xử lý → làm khi xử lý xong
     Bar1, InfoBar, Note, Side: TPanel;
     CbMin, CbCat, CbKeep, CbMode, CbSim, CbPolicy, CbSort: TComboBox;
     ChkAcross: TCheckBox;
@@ -121,6 +122,8 @@ type
     procedure ModelRefreshed;
     procedure StopAndWait;
     function Busy: Boolean;
+    { đang dời / xoá file (chạy trên luồng giao diện) → không được giải phóng mô hình }
+    function Acting: Boolean;
     procedure Run;
     property OnModelChanged: TNotifyEvent read FOnModel write FOnModel;
   end;
@@ -192,6 +195,11 @@ begin
   Result := (FThread <> nil) or FActing;
 end;
 
+function TDupPanel.Acting: Boolean;
+begin
+  Result := FActing;
+end;
+
 procedure TDupPanel.StopAndWait;
 begin
   if Timer = nil then
@@ -216,6 +224,13 @@ end;
 procedure TDupPanel.Reset;
 begin
   FActCancel := True;
+  if FActing then
+  begin
+    // đang xử lý (ProcessMessages) → không giải phóng FR giữa chừng, hoãn tới khi xong
+    FPendingReset := True;
+    Exit;
+  end;
+  FPendingReset := False;
   StopAndWait;
   Tree.Clear;
   FreeAndNil(FR);
@@ -1565,6 +1580,13 @@ begin
     FActing := False;
     Prog.Visible := False;
     LayoutInfo(nil);
+  end;
+  if FPendingReset then
+  begin
+    Reset;   // mô hình đã đổi trong lúc xử lý → bỏ kết quả cũ
+    if Assigned(FOnModel) then
+      FOnModel(Self);
+    Exit;
   end;
   ShowResult;
   if Assigned(FOnModel) then

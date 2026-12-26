@@ -64,6 +64,7 @@ const
 
 var
   LocalCache: TStringList = nil;   // máy chủ → danh sách (dòng TAB)
+  AclCache: TStringList = nil;     // thư mục → dòng "có quyền ở thư mục này" (đọc ACL + tra SID chậm); Objects = lúc đọc
 
 function AccountOfLine(const S: string): string;
 var
@@ -116,6 +117,7 @@ end;
 
 destructor TAccountPicker.Destroy;
 begin
+  Application.RemoveAsyncCalls(Self);   // Strip đang chờ trong hàng đợi
   if FThread <> nil then
   begin
     FThread.OnTerminate := nil;
@@ -221,14 +223,35 @@ begin
     if Assigned(FGetPath) then
       p := Trim(FGetPath());
     srv := ServerOf(p);
-    if (p <> '') and DirectoryExists(p) and ReadAcl(p, e, own, prot, err) then
-      for a in e do
+    if p <> '' then
+    begin
+      // nhớ đệm theo thư mục 2 phút – mở danh sách lần sau không phải đọc ACL / tra SID lại
+      if AclCache = nil then
+        AclCache := TStringList.Create;
+      i := AclCache.IndexOfName(LowerCase(p) + '?');
+      if (i >= 0) and (GetTickCount64 - QWord(PtrUInt(AclCache.Objects[i])) > 120000) then
       begin
-        inf := ResolveSid(a.Sid, srv);
-        if inf.Account <> '' then
-          AddLine(items, seen, inf.Account + #9 + IfThen(inf.Display <> '', inf.Display + ' · ', '') + _('có quyền ở thư mục này') + #9 +
-            IfThen(inf.Kind = pkUser, 'u', 'g') + #9 + inf.Dept);
+        AclCache.Delete(i);
+        i := -1;
       end;
+      if i < 0 then
+      begin
+        rec.Clear;
+        if DirectoryExists(p) and ReadAcl(p, e, own, prot, err) then
+          for a in e do
+          begin
+            inf := ResolveSid(a.Sid, srv);
+            if inf.Account <> '' then
+              rec.Add(inf.Account + #9 + IfThen(inf.Display <> '', inf.Display + ' · ', '') + _('có quyền ở thư mục này') + #9 +
+                IfThen(inf.Kind = pkUser, 'u', 'g') + #9 + inf.Dept);
+          end;
+        i := AclCache.AddObject(LowerCase(p) + '?=' + StringReplace(rec.Text, LineEnding, #1, [rfReplaceAll]),
+          TObject(PtrUInt(GetTickCount64)));
+      end;
+      for x in AclCache.ValueFromIndex[i].Split([#1]) do
+        if x <> '' then
+          AddLine(items, seen, x);
+    end;
     // nhóm có sẵn
     {$IFDEF WINDOWS}
     dom := SysUtils.GetEnvironmentVariable('USERDOMAIN');
@@ -355,4 +378,5 @@ end;
 
 finalization
   LocalCache.Free;
+  AclCache.Free;
 end.

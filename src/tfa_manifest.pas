@@ -435,7 +435,7 @@ begin
         h := LowerCase(Trim(a[3]));
         if not IsHex64(h) then
           h := '';
-        Result.Add(NormRel(a[0]), StrToInt64Def(a[1], -1), d, h);
+        Result.Add(NormRel(CsvUnFormula(a[0])), StrToInt64Def(a[1], -1), d, h);
       end;
     end
     else

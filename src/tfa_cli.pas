@@ -1356,7 +1356,7 @@ begin
   Result := 0;
   any := False;
   // trình duyệt chạy bản dòng lệnh (tFolderAudit-cli) – gọi từ tFolderAudit.exe thì dùng bản dòng lệnh bên cạnh nếu có
-  exe := FullPathUtf8(ParamStr(0));
+  exe := FullPathUtf8(ArgStr(0));
   {$IFDEF WINDOWS}
   m := ExtractFilePath(exe) + 'tFolderAudit-cli.exe';
   {$ELSE}
@@ -1426,7 +1426,7 @@ var
   extra: array of string;
 begin
   Result := 0;
-  exe := FullPathUtf8(ParamStr(0));
+  exe := FullPathUtf8(ArgStr(0));
   if HasFlag('--mcp-clients') then
   begin
     for i := 0 to High(MCP_CLIENTS) do
@@ -2328,9 +2328,9 @@ begin
     maxGb := 50;
     maxPct := 10;
     if ArgValue('--max-gb', v) then
-      maxGb := StrToFloatDef(v, maxGb);
+      maxGb := ParseNum(v, maxGb);   // nhận cả "." và ",", không theo ngôn ngữ máy
     if ArgValue('--max-pct', v) then
-      maxPct := StrToFloatDef(v, maxPct);
+      maxPct := ParseNum(v, maxPct);
     al := nil;
     vols := TStringList.Create;
     try
@@ -3070,7 +3070,7 @@ begin
       Exit(1);
     end;
     try
-      RunJobProcess(j, ParamStr(0), @sayer.Line, run);
+      RunJobProcess(j, ArgStr(0), @sayer.Line, run);
       // kiểm tra SHA-256 trả mã 3 khi có file khác danh mục – là cảnh báo (đã báo theo email), không phải lịch lỗi
       if (j.Kind in [jkVerify, jkBackup, jkDisk]) and (run.Code = 3) then
         run.Code := 0;
@@ -3237,7 +3237,7 @@ begin
       Say(_('Không cập nhật được: ') + v);
       Exit(1);
     end;
-    Say(Format(_('Đã cài bản %s cạnh %s – lần chạy sau dùng bản mới.'), [upd.Version, ExtractFileName(ParamStr(0))]));
+    Say(Format(_('Đã cài bản %s cạnh %s – lần chạy sau dùng bản mới.'), [upd.Version, ExtractFileName(ArgStr(0))]));
     Exit(0);
     {$ELSE}
     Say(_('Chỉ bản Windows tự cập nhật được – máy chủ / NAS / Docker: cập nhật bằng gói / image mới.'));
@@ -3602,7 +3602,7 @@ begin
     end;
     if HasFlag('--mcp-config') and not HasFlag('--help') then
     begin
-      v := FullPathUtf8(ParamStr(0));
+      v := FullPathUtf8(ArgStr(0));
       Say(McpConfigSnippet(v));
       Say('');
       Say(_('Dán vào cấu hình MCP của trợ lý AI: Claude Desktop – claude_desktop_config.json (Settings › Developer › Edit Config);'));

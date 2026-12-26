@@ -171,10 +171,9 @@ begin
         Continue;
       if (sr.Attr and faDirectory) <> 0 then
       begin
-        {$IFDEF UNIX}
+        // junction / liên kết thư mục (faSymLink = điểm reparse, cả Windows) – không đi theo
         if (sr.Attr and faSymLink) <> 0 then
           Continue;
-        {$ENDIF}
         Inc(Result, TreeSize(IncludeTrailingPathDelimiter(P) + sr.Name, t));
       end
       else
@@ -202,12 +201,18 @@ begin
       if (sr.Name = '.') or (sr.Name = '..') then
         Continue;
       f := IncludeTrailingPathDelimiter(P) + sr.Name;
-      if ((sr.Attr and faDirectory) <> 0) {$IFDEF UNIX}and ((sr.Attr and faSymLink) = 0){$ENDIF} then
+      // junction / liên kết thư mục: chỉ gỡ liên kết, KHÔNG xoá nội dung nơi nó trỏ tới
+      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink) = 0) then
         Result := KillTree(f) and Result
       else
       begin
         FileSetAttr(f, 0);
-        Result := SysUtils.DeleteFile(f) and Result;
+        {$IFDEF WINDOWS}
+        if (sr.Attr and faDirectory) <> 0 then
+          Result := RemoveDir(f) and Result
+        else
+        {$ENDIF}
+          Result := SysUtils.DeleteFile(f) and Result;
       end;
     until FindNext(sr) <> 0;
   finally
@@ -293,6 +298,7 @@ begin
     Exit;
   end;
   try
+  try
     if fs.Size < 24 then
       Exit;
     fs.ReadBuffer(ver, 8);
@@ -304,18 +310,26 @@ begin
       fs.ReadBuffer(n, 4);
       if (n = 0) or (n > 32768) then
         Exit;
+      // tệp $I hỏng / cắt cụt: bỏ qua mục này, không làm hỏng cả danh sách
+      if fs.Size < 28 + Int64(n) * 2 then
+        Exit;
       SetLength(w, n);
       fs.ReadBuffer(w[1], n * 2);
     end
     else
     begin
+      // v1: đường dẫn cố định 260 ký tự – thiếu thì bỏ (không để đường dẫn rác làm nơi khôi phục)
+      if fs.Size < 24 + 520 then
+        Exit;
       SetLength(w, 260);
-      if fs.Size >= 24 + 520 then
-        fs.ReadBuffer(w[1], 520);
+      fs.ReadBuffer(w[1], 520);
     end;
     w := PWideChar(w);   // cắt ở ký tự #0
     Orig := string(UTF8Encode(w));
     Result := True;
+  except
+    Result := False;
+  end;
   finally
     fs.Free;
   end;
@@ -667,7 +681,7 @@ var
           Continue;
         t := FileDateToDateTime(sr.Time);
         // thư mục chỉ là khung đường dẫn – tính từng file (tối đa 6 cấp; sâu hơn gộp cả thư mục)
-        if ((sr.Attr and faDirectory) <> 0) and (Depth < 6) then
+        if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink) = 0) and (Depth < 6) then
         begin
           Walk(D + sr.Name + PathDelim, Rel + sr.Name + PathDelim, Depth + 1);
           Continue;
@@ -800,7 +814,7 @@ begin
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
         Continue;
-      if (sr.Attr and faDirectory) <> 0 then
+      if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink) = 0) then
         PruneEmpty(IncludeTrailingPathDelimiter(D) + sr.Name, False);
       any := True;
     until FindNext(sr) <> 0;

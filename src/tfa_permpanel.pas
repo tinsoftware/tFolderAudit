@@ -162,6 +162,66 @@ begin
   Result := '#' + IntToHex(Red(rgb), 2) + IntToHex(Green(rgb), 2) + IntToHex(Blue(rgb), 2);
 end;
 
+{ ---------- chữ có ký hiệu (↳ ⛔ ▸ ✕): Exo 2 / Chakra Petch không có → vẽ ký hiệu bằng phông hệ thống (tGKIT §4) ---------- }
+
+function PermSymFont: string;
+begin
+  {$IFDEF WINDOWS}
+  Result := 'Segoe UI Symbol';
+  {$ELSE}
+  Result := 'DejaVu Sans';
+  {$ENDIF}
+end;
+
+{ số byte UTF-8 của ký hiệu tại T[I] (mũi tên, hình học, ⛔ ✕… từ U+2190; emoji), 0 nếu là chữ thường }
+function PermSymLen(const T: string; I: Integer): Integer;
+begin
+  Result := 0;
+  if (I + 2 <= Length(T)) and (T[I] = #$E2) and (Ord(T[I + 1]) >= $86) then  {noi18n}
+    Result := 3
+  else if (I + 3 <= Length(T)) and (Ord(T[I]) >= $F0) then
+    Result := 4;
+end;
+
+{ vẽ T từ (X, Y), đoạn ký hiệu đổi sang phông ký hiệu; Clip: cắt theo R (TextRect); trả về bề rộng }
+function SymDraw(Cv: TCanvas; const R: TRect; X, Y: Integer; const T: string; Clip, Measure: Boolean): Integer;
+var
+  i, j, n: Integer;
+  base, seg: string;
+begin
+  Result := 0;
+  base := Cv.Font.Name;
+  i := 1;
+  while i <= Length(T) do
+  begin
+    n := PermSymLen(T, i);
+    if n > 0 then
+    begin
+      seg := Copy(T, i, n);
+      Inc(i, n);
+      Cv.Font.Name := PermSymFont;
+    end
+    else
+    begin
+      j := i;
+      while (j <= Length(T)) and (PermSymLen(T, j) = 0) do
+        Inc(j);
+      seg := Copy(T, i, j - i);
+      i := j;
+      Cv.Font.Name := base;
+    end;
+    if not Measure then
+    begin
+      if Clip then
+        Cv.TextRect(R, X + Result, Y, seg)
+      else
+        Cv.TextOut(X + Result, Y, seg);
+    end;
+    Inc(Result, Cv.TextWidth(seg));
+  end;
+  Cv.Font.Name := base;
+end;
+
 { ---------- luồng nền ---------- }
 
 constructor TPermThread.Create(const ARoot: string; const AOpt: TPermOptions);
@@ -1152,7 +1212,7 @@ begin
           cv.Font.Style := [fsItalic];
           cv.Font.Color := ClrInk;
           txt := '↳ ' + FMatrix.Folders[f].Name;
-          cv.TextRect(aRect, aRect.Left + S(4), aRect.Top + (aRect.Height - cv.TextHeight(txt)) div 2, txt);
+          SymDraw(cv, aRect, aRect.Left + S(4), aRect.Top + (aRect.Height - cv.TextHeight('Ag')) div 2, txt, True, False);
         end;
       end;
       Exit;
@@ -1178,13 +1238,13 @@ begin
       // 2 dòng: tên thư mục + dung lượng cả nhánh
       k := cv.TextHeight('Ag');
       tw := aRect.Top + (aRect.Height - 2 * k - S(1)) div 2;
-      cv.TextRect(aRect, x + S(6), tw, txt);
+      SymDraw(cv, aRect, x + S(6), tw, txt, True, False);
       cv.Font.Style := [];
       cv.Font.Color := ClrMuted;
       cv.TextRect(aRect, x + S(6), tw + k + S(1), FMatrix.SizeText(a));
     end
     else
-      cv.TextRect(aRect, x + S(6), aRect.Top + (aRect.Height - cv.TextHeight(txt)) div 2, txt);
+      SymDraw(cv, aRect, x + S(6), aRect.Top + (aRect.Height - cv.TextHeight('Ag')) div 2, txt, True, False);
     // đường ngăn: chỉ ở cuối dải
     cv.Pen.Color := HexToColor('#94A3B8');
     if (f = High(FMatrix.Folders)) or (Ancestor(f + 1, L) <> a) then
@@ -1252,7 +1312,7 @@ begin
     else
       cv.Font.Color := HexToColor('#475569');
     txt := PermShowCode(FMatrix.Opt, cell.Code);
-    tw := cv.TextWidth(txt);
+    tw := SymDraw(cv, aRect, 0, 0, txt, False, True);   // chỉ đo (✕ vẽ bằng phông ký hiệu)
     if cell.Notes <> '' then
     begin
       cv.Font.Size := FS(7);
@@ -1262,7 +1322,7 @@ begin
     else
       k := 0;
     x := aRect.Left + (aRect.Width - tw - k) div 2;
-    cv.TextOut(x, aRect.Top + (aRect.Height - cv.TextHeight(txt)) div 2, txt);
+    SymDraw(cv, aRect, x, aRect.Top + (aRect.Height - cv.TextHeight('Ag')) div 2, txt, False, False);
     if cell.Notes <> '' then
     begin
       cv.Font.Style := [];

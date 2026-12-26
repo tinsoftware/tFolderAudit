@@ -20,6 +20,7 @@ type
   public
     Root: TDirNode;
     R: TOwnerStats;
+    Cancel: Boolean;   // True → dừng ở thư mục kế tiếp
   end;
 
   TOwnerPanel = class(TPanel)
@@ -49,6 +50,7 @@ type
     procedure Activated;
     procedure Reset;
     procedure StopAndWait;
+    function Busy: Boolean;
     property OnFixOrphans: TNotifyEvent read FOnFixOrphans write FOnFixOrphans;
   end;
 
@@ -60,7 +62,7 @@ uses
 procedure TOwnerThread.Execute;
 begin
   try
-    R := ComputeOwners(Root, 500);
+    R := ComputeOwners(Root, 500, @Cancel);
   except
     R := Default(TOwnerStats);
   end;
@@ -104,9 +106,15 @@ begin
   if FThread <> nil then
   begin
     FThread.OnTerminate := nil;
-    FThread.WaitFor;   // đọc chủ sở hữu không huỷ giữa chừng được
+    FThread.Cancel := True;   // dừng ở thư mục kế tiếp → không phải chờ đọc hết
+    FThread.WaitFor;
     FreeAndNil(FThread);
   end;
+end;
+
+function TOwnerPanel.Busy: Boolean;
+begin
+  Result := FThread <> nil;
 end;
 
 procedure TOwnerPanel.Reset;

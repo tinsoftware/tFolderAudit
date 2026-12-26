@@ -127,6 +127,8 @@ var
   AclLdapTimeoutSec: Integer = 15;
   AclLdapSizeLimit: Integer = 5000;
   AclLdapQueries: Integer = 0;     // đếm số truy vấn LDAP (ghi vào báo cáo)
+  { số truy vấn thành viên nhóm chạm giới hạn AclLdapSizeLimit / thời gian – danh sách có thể thiếu (người gọi báo cho người dùng) }
+  AclLdapTruncated: Integer = 0;
 
 implementation
 
@@ -745,6 +747,7 @@ var
   attrs: array[0..5] of PWideChar;
   v: PPBerVal;
   n: Integer;
+  rc: ULONG;
 begin
   Result := nil;
   if (GroupDN = '') or not LdapConnect then
@@ -758,16 +761,17 @@ begin
   attrs[5] := nil;
   res := nil;
   Inc(AclLdapQueries);
-  if ldap_search_sW(GLd, PWideChar(GBaseDN), LDAP_SCOPE_SUBTREE, PWideChar(f), @attrs[0], 0, res) in
-    [0, LDAP_SIZELIMIT_EXCEEDED, LDAP_TIMELIMIT_EXCEEDED] then
+  rc := ldap_search_sW(GLd, PWideChar(GBaseDN), LDAP_SCOPE_SUBTREE, PWideChar(f), @attrs[0], 0, res);
+  if rc in [LDAP_SIZELIMIT_EXCEEDED, LDAP_TIMELIMIT_EXCEEDED] then
+    Inc(AclLdapTruncated);   // chỉ nhận được một phần thành viên
+  if rc in [0, LDAP_SIZELIMIT_EXCEEDED, LDAP_TIMELIMIT_EXCEEDED] then
   begin
     n := 0;
     e := ldap_first_entry(GLd, res);
     while e <> nil do
     begin
       SetLength(Result, n + 1);
-      FillChar(Result[n].Info, SizeOf(TPrincipalInfo), 0);
-      Result[n].Sid := '';
+      Result[n] := Default(TMemberRec);   // phần tử có thể dùng lại (SID rỗng) – không FillChar bản ghi có chuỗi
       v := ldap_get_values_lenW(GLd, e, 'objectSid');
       if (v <> nil) and (v^ <> nil) then
         Result[n].Sid := SidToStr(v^^.bv_val);
@@ -900,8 +904,8 @@ begin
     SetLength(Result, rd);
     for i := 0 to Integer(rd) - 1 do
     begin
+      Result[n] := Default(TMemberRec);   // phần tử có thể dùng lại (SID rỗng) – không FillChar bản ghi có chuỗi
       Result[n].Sid := SidToStr(rec^.lgrmi2_sid);
-      FillChar(Result[n].Info, SizeOf(TPrincipalInfo), 0);
       Result[n].Info.Account := UTF8Encode(UnicodeString(rec^.lgrmi2_domainandname));
       Result[n].Info.Name := Result[n].Info.Account;
       if Pos('\', Result[n].Info.Name) > 0 then

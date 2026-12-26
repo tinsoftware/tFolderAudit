@@ -703,7 +703,8 @@ end;
 
 function ReviewApply(var C: TReviewCampaign; Log: TStrings; out Ok, Fail: Integer): Boolean;
 var
-  i, n: Integer;
+  i, n, k: Integer;
+  bok: Boolean;
   backed: TStringList;
   bf, err: string;
   cnt: Integer;
@@ -725,16 +726,27 @@ begin
           Continue;
         end;
         // sao lưu quyền thư mục nhóm một lần trước khi gỡ (khôi phục ở Phân quyền › Sao lưu & sửa quyền)
-        if backed.IndexOf(Path) < 0 then
+        k := backed.IndexOf(Path);
+        if k < 0 then
         begin
-          bf := PermBackupDir + 'review-' + C.Id + '-' + SafeFileName(ExtractFileName(ExcludeTrailingPathDelimiter(Path))) +
-            '.tfaacl';
+          // số thứ tự trong tên: hai thư mục cùng tên (\\fs\A\2024, \\fs\B\2024) không ghi đè bản sao lưu của nhau
+          bf := PermBackupDir + 'review-' + C.Id + '-' + IntToStr(backed.Count + 1) + '-' +
+            SafeFileName(ExtractFileName(ExcludeTrailingPathDelimiter(Path))) + '.tfaacl';
           ForceDirectories(PermBackupDir);
-          if PermBackup(Path, bf, False, False, cnt, err) then
+          bok := PermBackup(Path, bf, False, False, cnt, err);
+          if bok then
             Log.Add(Format(_('Đã sao lưu quyền %s → %s'), [Path, bf]))
           else
             Log.Add(Format(_('Không sao lưu được quyền %s: %s'), [Path, err]));
-          backed.Add(Path);
+          k := backed.AddObject(Path, TObject(PtrInt(Ord(bok))));
+        end;
+        // luôn sao lưu trước khi sửa: sao lưu lỗi thì chưa gỡ quyền
+        if PtrInt(backed.Objects[k]) = 0 then
+        begin
+          Applied := 'err: ' + _('không sao lưu được quyền – chưa thu hồi');
+          Log.Add(Account + ' @ ' + Path + ': ' + Copy(Applied, 6, MaxInt));
+          Inc(Fail);
+          Continue;
         end;
         if PermRevokeSid(Path, Sid, n, err) then
         begin

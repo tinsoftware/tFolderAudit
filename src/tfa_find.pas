@@ -381,6 +381,49 @@ function RunFind(Root: TDirNode; const Q: TFindQuery; RefDate: TDateTime; MaxRes
 var
   n: Integer;
 
+  function SzOf(const R: TFileRef): Int64;
+  begin
+    Result := R.Dir.Files[R.Idx].Size;
+  end;
+
+  { đống nhỏ nhất (min-heap) theo dung lượng: giữ MaxResults file lớn nhất }
+  procedure HeapUp(k: Integer);
+  var
+    p: Integer;
+    t: TFileRef;
+  begin
+    while k > 0 do
+    begin
+      p := (k - 1) div 2;
+      if SzOf(Result.Refs[p]) <= SzOf(Result.Refs[k]) then
+        Break;
+      t := Result.Refs[p];
+      Result.Refs[p] := Result.Refs[k];
+      Result.Refs[k] := t;
+      k := p;
+    end;
+  end;
+
+  procedure HeapDown(k: Integer);
+  var
+    c: Integer;
+    t: TFileRef;
+  begin
+    repeat
+      c := 2 * k + 1;
+      if c >= n then
+        Break;
+      if (c + 1 < n) and (SzOf(Result.Refs[c + 1]) < SzOf(Result.Refs[c])) then
+        Inc(c);
+      if SzOf(Result.Refs[k]) <= SzOf(Result.Refs[c]) then
+        Break;
+      t := Result.Refs[c];
+      Result.Refs[c] := Result.Refs[k];
+      Result.Refs[k] := t;
+      k := c;
+    until False;
+  end;
+
   procedure Walk(D: TDirNode; const Rel: string);
   var
     i: Integer;
@@ -398,9 +441,19 @@ var
           Result.Refs[n].Dir := D;
           Result.Refs[n].Idx := i;
           Inc(n);
+          HeapUp(n - 1);
         end
         else
+        begin
           Result.Truncated := True;
+          // lớn hơn file nhỏ nhất đang giữ → thay vào
+          if (n > 0) and (D.Files[i].Size > SzOf(Result.Refs[0])) then
+          begin
+            Result.Refs[0].Dir := D;
+            Result.Refs[0].Idx := i;
+            HeapDown(0);
+          end;
+        end;
       end;
     for i := 0 to D.DirCount - 1 do
     begin

@@ -139,9 +139,11 @@ begin
   end;
 end;
 
+{ TAB / xuống dòng (cả #13 – LoadFromFile tách dòng ở CR) đổi thành dấu cách; khi so sánh cũng qua Esc để khớp }
 function Esc(const S: string): string;
 begin
-  Result := StringReplace(StringReplace(S, #9, ' ', [rfReplaceAll]), #10, ' ', [rfReplaceAll]);
+  Result := StringReplace(StringReplace(StringReplace(S, #9, ' ', [rfReplaceAll]), #10, ' ', [rfReplaceAll]), #13, ' ',
+    [rfReplaceAll]);
 end;
 
 function SaveSnapshot(Root: TDirNode; const Units: TUnitRowArray; When: TDateTime): string;
@@ -308,7 +310,7 @@ begin
     if U[i].IsRest then
       k := Snap.UnitNames.IndexOf('*rest*')
     else
-      k := Snap.UnitNames.IndexOf(U[i].Name);
+      k := Snap.UnitNames.IndexOf(Esc(U[i].Name));
     if k >= 0 then
     begin
       U[i].Delta := IfThen(U[i].IsRest, U[i].Size, U[i].Gross) - Snap.UnitSize[k];
@@ -317,7 +319,7 @@ begin
     else if not U[i].Missing and not U[i].IsRest then
     begin
       // nhóm dữ liệu mới khai báo: lấy theo thư mục cùng tên trong ảnh chụp (nếu có)
-      k := Snap.DirNames.IndexOf(U[i].Name);
+      k := Snap.DirNames.IndexOf(Esc(U[i].Name));
       if k >= 0 then
       begin
         U[i].Delta := U[i].Gross - Snap.DirSize[PtrInt(Snap.DirNames.Objects[k])];
@@ -420,7 +422,7 @@ begin
         with R.Units[i] do
           if not (IsRest or Missing or Nested) and (Dir <> nil) then
           begin
-            k := snap.DirNames.IndexOf(Name);
+            k := snap.DirNames.IndexOf(Esc(Name));
             if k >= 0 then
             begin
               n := PtrInt(snap.DirNames.Objects[k]);
@@ -431,7 +433,7 @@ begin
             else
             begin
               R.CmpFiles := -1;
-              k := snap.UnitNames.IndexOf(Name);
+              k := snap.UnitNames.IndexOf(Esc(Name));
               if k >= 0 then
                 Inc(R.CmpSize, snap.UnitSize[k]);
             end;
@@ -450,8 +452,8 @@ begin
       d := TDirNode(q[i]);
       Inc(i);
       rel := RelOf(d);
-      cur.Add(rel);
-      k := snap.DirNames.IndexOf(rel);
+      cur.Add(Esc(rel));
+      k := snap.DirNames.IndexOf(Esc(rel));
       if k >= 0 then
       begin
         delta := d.TotalSize - snap.DirSize[PtrInt(snap.DirNames.Objects[k])];

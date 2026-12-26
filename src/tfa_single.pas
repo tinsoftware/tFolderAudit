@@ -130,7 +130,13 @@ begin
     if (cd^.dwData = TAG) and (GHolder <> nil) then
     begin
       New(s);
-      s^ := string(PChar(cd^.lpData));
+      // chỉ đọc đúng cbData byte – bên gửi có thể không kết thúc bằng #0
+      if (cd^.lpData <> nil) and (cd^.cbData > 0) then
+        SetString(s^, PChar(cd^.lpData), cd^.cbData)
+      else
+        s^ := '';
+      while (s^ <> '') and (s^[Length(s^)] = #0) do
+        SetLength(s^, Length(s^) - 1);
       Application.QueueAsyncCall(@GHolder.Deliver, PtrInt(s));   // trả lời ngay, xử lý sau trên luồng giao diện
       Exit(1);
     end;

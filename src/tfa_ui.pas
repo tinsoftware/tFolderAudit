@@ -144,6 +144,8 @@ uses
 var
   GFontsOk: Boolean = False;
   GIconCache: TStringList = nil;
+  GLogo: TPortableNetworkGraphic = nil;   // logo thanh đầu – giải mã PNG một lần
+  GLogoTried: Boolean = False;
 
 function S(V: Integer): Integer;
 begin
@@ -718,7 +720,6 @@ end;
 
 procedure TTfaHeader.Paint;
 var
-  png: TPortableNetworkGraphic;
   rs: TStream;
   x, lg, ty: Integer;
 begin
@@ -726,19 +727,24 @@ begin
   Canvas.FillRect(ClientRect);
   lg := S(40);
   x := S(14);
-  rs := ResStream(ResLogo64);
-  if rs <> nil then
-  try
-    png := TPortableNetworkGraphic.Create;
+  if not GLogoTried then
+  begin
+    GLogoTried := True;
+    rs := ResStream(ResLogo64);
+    if rs <> nil then
     try
-      png.LoadFromStream(rs);
-      Canvas.StretchDraw(Types.Rect(x, (Height - lg) div 2, x + lg, (Height - lg) div 2 + lg), png);
+      GLogo := TPortableNetworkGraphic.Create;
+      try
+        GLogo.LoadFromStream(rs);
+      except
+        FreeAndNil(GLogo);
+      end;
     finally
-      png.Free;
+      rs.Free;
     end;
-  finally
-    rs.Free;
   end;
+  if GLogo <> nil then
+    Canvas.StretchDraw(Types.Rect(x, (Height - lg) div 2, x + lg, (Height - lg) div 2 + lg), GLogo);
   x := x + lg + S(12);
   Canvas.Brush.Style := bsClear;
   Canvas.Font.Name := UIFontHead;
@@ -895,4 +901,5 @@ initialization
 
 finalization
   GIconCache.Free;
+  GLogo.Free;
 end.

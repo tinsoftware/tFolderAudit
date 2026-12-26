@@ -99,6 +99,8 @@ begin
   except
     Sleep(100);
   end;
+  // không lấy được khoá sau 10 giây: dừng hẳn – sửa không khoá có thể ghi đè mất quyền vừa cấp (không bao giờ thu hồi)
+  raise Exception.Create(_('Tệp quyền tạm thời đang bị tiến trình khác giữ – thử lại sau.'));
 end;
 
 procedure Unlock;
@@ -239,6 +241,8 @@ begin
   SaveJobs(jobs);
 end;
 
+function RevokeOne(var G: TTempGrant; out Err: string): Boolean; forward;
+
 function TempGrant(const Path, Account: string; Level: TGrantLevel; Expires: TDateTime; const Reason: string;
   out G: TTempGrant; out Err: string): Boolean;
 var
@@ -293,7 +297,17 @@ begin
   G.State := tsActive;
   if G.Ace = '' then
     G.Note := _('tài khoản đã có đúng quyền này từ trước – khi hết hạn không gỡ gì');
-  Lock;
+  try
+    Lock;
+  except
+    on E: Exception do
+    begin
+      // không ghi được vào danh sách → gỡ ngay quyền vừa cấp (không để quyền "tạm thời" thành vĩnh viễn)
+      RevokeOne(G, Err);
+      Err := E.Message;
+      Exit(False);
+    end;
+  end;
   try
     a := TempLoad;
     SetLength(a, Length(a) + 1);
