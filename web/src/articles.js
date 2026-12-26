@@ -1067,6 +1067,152 @@ export const ARTICLES = [
       cta: 'Settings › AI assistant (MCP) (PRO) – Add to every AI assistant on this computer.',
     },
   },
+  /* ───── Đợt 6 (26/12/2026) ───── */
+  {
+    id: 'archive-plan', topic: 'dung-luong', icon: 'calendar', web: true, date: '2026-12-26', rel: ['big-folders', 'cost', 'organize'],
+    vi: {
+      slug: 'ke-hoach-luu-tru-du-lieu-cu', name: 'Lên kế hoạch lưu trữ dữ liệu cũ',
+      title: 'Lên kế hoạch lưu trữ dữ liệu cũ theo tuổi file: chuyển gì sang ổ lưu trữ, giữ gì lại',
+      desc: 'Ổ nhanh đắt tiền đang chứa hàng trăm GB file 5 năm không ai mở? Cách xem dung lượng theo tuổi file, chọn ngưỡng "file cũ" và lập kế hoạch chuyển sang lưu trữ.',
+      lead: 'Phần lớn dữ liệu trên máy chủ file là dữ liệu "lạnh": tạo ra, dùng vài tháng rồi không ai mở lại. Giữ chúng trên ổ nhanh, sao lưu mỗi đêm là tốn tiền vô ích. Biết chính xác bao nhiêu dữ liệu đã cũ là bước đầu của kế hoạch lưu trữ.',
+      s: [
+        ['Dữ liệu cũ đang chiếm bao nhiêu?', { ol: ['Quét thư mục dữ liệu (bản web làm được ngay trên trình duyệt; bản máy tính cho ổ mạng lớn).', 'Phân loại file › Theo tuổi file: dung lượng theo ngày sửa cuối – dưới 30 ngày, 1–6 tháng, 6–12 tháng, 1–2 năm, 2–5 năm, trên 5 năm.', 'Bản đồ theo tuổi cho thấy ngay khối nào toàn file cũ.', 'Kết hợp cây thư mục và Bộ lọc nâng cao (có sẵn bộ "file cũ hơn 1 năm") để biết dữ liệu cũ nằm ở thư mục nào.'] }],
+        ['Đặt ngưỡng "file cũ" hợp lý', ['Tài liệu văn phòng: 2–3 năm không sửa thường là ứng viên lưu trữ.', 'Hồ sơ kế toán, hợp đồng: giữ theo thời hạn lưu trữ bắt buộc, chuyển sang ổ lưu trữ chứ không xoá.', 'Ảnh, video dự án đã kết thúc: chuyển cả thư mục dự án.', 'Ngưỡng "file cũ" đặt trong hồ sơ báo cáo – báo cáo dùng đúng ngưỡng của bạn.']],
+        ['Biến số liệu thành kế hoạch', ['Bật Chi phí lưu trữ để thấy phần dữ liệu cũ tốn bao nhiêu mỗi năm – dễ thuyết phục lãnh đạo.', 'Chuyển bằng Công cụ › Sao chép & di chuyển (giữ quyền NTFS) hoặc quy tắc "File cũ → Lưu trữ" ở Sắp xếp theo quy tắc.', 'Quét lại sau khi chuyển, so sánh với lần trước để báo cáo dung lượng đã giải phóng.']],
+      ],
+      faq: [['Ngày sửa có đáng tin không?', 'Ngày sửa là chỉ số tốt nhất có sẵn trên mọi hệ thống file. Ngày truy cập (last access) thường bị Windows tắt cập nhật để đỡ chậm nên không dùng làm căn cứ.'], ['Lưu trữ khác xoá thế nào?', 'Lưu trữ là chuyển sang ổ rẻ hơn, vẫn mở được khi cần; xoá là mất. Với dữ liệu có thời hạn lưu trữ bắt buộc, chỉ lưu trữ.']],
+      cta: 'Phân loại file › Theo tuổi file, Chi phí lưu trữ, Sao chép & di chuyển.',
+    },
+    en: {
+      slug: 'plan-archiving-old-data-by-file-age', name: 'Plan archiving of old data',
+      title: 'Plan archiving of old data by file age: what to move to archive storage, what to keep',
+      desc: 'Is fast, expensive storage holding hundreds of GB nobody opened in 5 years? See storage by file age, pick an "old file" threshold and plan the move to archive.',
+      lead: 'Most file server data is "cold": created, used for a few months, then never opened again. Keeping it on fast storage and backing it up nightly wastes money. Knowing exactly how much data is old is the first step of an archiving plan.',
+      s: [
+        ['How much old data is there?', { ol: ['Scan the data folder (the web version works right in the browser; the desktop app handles large network shares).', 'File types › By file age: storage by last modified date – under 30 days, 1–6 months, 6–12 months, 1–2 years, 2–5 years, over 5 years.', 'The age map shows instantly which blocks are all old files.', 'Combine the folder tree with Advanced filters (built-in "files older than 1 year" preset) to see which folders hold the old data.'] }],
+        ['Pick a sensible "old file" threshold', ['Office documents: 2–3 years untouched is usually an archive candidate.', 'Accounting records and contracts: keep for the mandatory retention period – archive, do not delete.', 'Photos and video of finished projects: move the whole project folder.', 'The "old file" threshold lives in the report profile – reports use your threshold.']],
+        ['Turn numbers into a plan', ['Turn on Storage cost to see what the old data costs per year – easy to sell to management.', 'Move with Tools › Copy & move (keeps NTFS permissions) or the "Old files → Archive" rule in Organize by rules.', 'Scan again afterwards and compare with the previous scan to report the space freed.']],
+      ],
+      faq: [['Is the modified date reliable?', 'It is the best indicator available on every file system. Last access time is often not updated by Windows for performance, so it is not used.'], ['How is archiving different from deleting?', 'Archiving moves data to cheaper storage where it can still be opened; deleting loses it. For data with mandatory retention, only archive.']],
+      cta: 'File types › By file age, Storage cost, Copy & move.',
+    },
+  },
+  {
+    id: 'hardlink', topic: 'file-trung', icon: 'files', web: false, date: '2026-12-26', rel: ['dups', 'dup-names', 'backups'],
+    vi: {
+      slug: 'thay-file-trung-bang-hard-link', name: 'Thay file trùng bằng hard link',
+      title: 'Thay file trùng bằng hard link: giải phóng dung lượng mà mọi đường dẫn vẫn mở được',
+      desc: 'Cùng một file nằm ở 5 thư mục, không dám xoá vì người dùng quen đường dẫn? Thay bản thừa bằng hard link trên NTFS: chỉ tốn chỗ một lần, mọi nơi vẫn mở bình thường.',
+      lead: 'Xoá file trùng là cách tiết kiệm nhất nhưng dễ gây phiền: người dùng mở thư mục quen thuộc và thấy file biến mất. Trên ổ NTFS có cách nhẹ nhàng hơn: giữ mọi đường dẫn, nhưng dữ liệu chỉ lưu một lần.',
+      s: [
+        ['Hard link là gì?', 'Hard link là thêm một tên (đường dẫn) cho cùng một dữ liệu trên đĩa. Năm hard link của một file 4 GB chỉ chiếm 4 GB, không phải 20 GB. Mở, sao chép từ bất kỳ đường dẫn nào cũng như file thường. Điều kiện: các bản phải cùng một ổ NTFS.'],
+        ['Các bước trong tFolderAudit', { ol: ['Quét ổ dữ liệu bằng bản máy tính, mở Tìm file › Trùng lặp, Kiểu tìm Trùng nội dung (giống từng byte).', 'Chọn quy tắc Bản giữ lại (cũ nhất, mới nhất, đường dẫn ngắn nhất, thư mục ưu tiên) hoặc chuột phải › Giữ lại bản này.', 'Tích các bản thừa cần xử lý, bấm Xử lý… › Thay bằng hard link.', 'Ngay trước khi thay, app băm lại từng file – file vừa đổi hoặc đang khoá được bỏ qua; mọi thao tác ghi nhật ký dup-log.'] }],
+        ['Khi nào nên, khi nào không', ['Nên: tài liệu mẫu, bộ cài, ảnh / video dùng chung, bản sao lưu cùng nội dung – những file chỉ đọc.', 'Không nên: file người dùng sẽ sửa riêng từng bản – sửa ở một đường dẫn thì mọi đường dẫn đều thay đổi theo.', 'Không áp dụng giữa hai ổ khác nhau hoặc chia sẻ mạng khác máy.', 'Muốn chắc hơn nữa: chọn bậc Cách ly (hoàn tác được) thay cho xoá.']],
+      ],
+      faq: [['Phần mềm sao lưu có sao lưu hard link không?', 'Hầu hết phần mềm sao lưu hiện đại nhận ra hard link; một số công cụ cũ sao chép thành nhiều bản. Kiểm tra với phần mềm sao lưu của bạn trước khi áp dụng diện rộng.'], ['tFolderAudit có tính hard link là file trùng không?', 'Không. Các tên hard link của cùng một file không bị tính là trùng và không bị tính dung lượng hai lần.']],
+      cta: 'Tìm file › Trùng lặp › Xử lý… › Thay bằng hard link.',
+    },
+    en: {
+      slug: 'replace-duplicates-with-hard-links', name: 'Replace duplicates with hard links',
+      title: 'Replace duplicate files with hard links: free space while every path still opens',
+      desc: 'The same file in 5 folders, and you cannot delete because users rely on the paths? Replace extra copies with NTFS hard links: stored once, every path still works.',
+      lead: 'Deleting duplicates saves the most space but annoys people: they open a familiar folder and the file is gone. On NTFS there is a gentler way: keep every path, but store the data only once.',
+      s: [
+        ['What is a hard link?', 'A hard link is an extra name (path) for the same data on disk. Five hard links to a 4 GB file use 4 GB, not 20 GB. Opening or copying from any path works like a normal file. Requirement: all copies must be on the same NTFS volume.'],
+        ['Steps in tFolderAudit', { ol: ['Scan the data volume with the desktop app, open Find files › Duplicates, search type Same content (byte-identical).', 'Pick a Keep rule (oldest, newest, shortest path, preferred folder) or right-click › Keep this copy.', 'Tick the extra copies to handle and click Process… › Replace with hard link.', 'Right before replacing, the app re-hashes each file – changed or locked files are skipped; every action is logged in dup-log.'] }],
+        ['When to use it, and when not', ['Good for: templates, installers, shared photos / video, identical backups – files people only read.', 'Not for: files users will edit separately – editing one path changes them all.', 'Not possible across different volumes or shares on other servers.', 'To be extra safe: choose Quarantine (undoable) instead of deletion.']],
+      ],
+      faq: [['Do backup tools back up hard links correctly?', 'Most modern backup software understands hard links; some older tools copy them as separate files. Check with your backup software before using this widely.'], ['Does tFolderAudit count hard links as duplicates?', 'No. Hard-linked names of the same file are not counted as duplicates and their size is not counted twice.']],
+      cta: 'Find files › Duplicates › Process… › Replace with hard link.',
+    },
+  },
+  {
+    id: 'perm-changes', topic: 'phan-quyen', icon: 'git-compare', web: false, date: '2026-12-26', rel: ['perm-audit', 'review', 'temp-access'],
+    vi: {
+      slug: 'ai-vua-duoc-cap-them-quyen-thu-muc', name: 'Ai vừa được cấp thêm quyền?',
+      title: 'Ai vừa được cấp thêm quyền thư mục? So sánh phân quyền giữa hai lần kiểm tra',
+      desc: 'Phân quyền thay đổi âm thầm: cấp tạm rồi quên, thêm người vào nhóm sai. Cách so sánh ma trận quyền với lần kiểm tra trước, xuất Excel có màu cho kiểm toán.',
+      lead: 'Phân quyền thư mục hiếm khi bị phá trong một lần – nó trôi dần: cấp tạm cho người làm thay, thêm ai đó vào nhóm "cho nhanh", chặn kế thừa để sửa một lỗi. So sánh định kỳ là cách duy nhất thấy được sự trôi đó.',
+      s: [
+        ['So sánh với lần trước', { ol: ['Phân quyền › Ma trận quyền: chọn thư mục gốc, độ sâu, bấm Lập ma trận (lưu hồ sơ để lần sau dùng đúng phạm vi).', 'Lần kiểm tra sau, mở chế độ xem Thay đổi.', 'App liệt kê: quyền mới được cấp, quyền bị thu hồi, tài khoản mới xuất hiện, tài khoản không còn.', 'Kết hợp chế độ Ngoại lệ & rủi ro để thấy thay đổi nào nguy hiểm (nhóm chung có quyền ghi, cấp trực tiếp cho người dùng, Toàn quyền…).'] }],
+        ['Báo cáo cho kiểm toán', ['Xuất… Excel (.xlsx) có màu, HTML hoặc CSV – như đang hiển thị hoặc đầy đủ, chọn cột / tài khoản / thư mục, có xem trước.', 'Thông tin báo cáo…: tiêu đề, số hiệu, kính gửi, mức độ mật.', 'Ghi rõ phạm vi: thư mục / tài khoản ngoài phạm vi (VD tài khoản sao lưu) được liệt kê trong báo cáo.', 'Tra Active Directory để báo cáo có họ tên, phòng ban thay cho tên đăng nhập.']],
+        ['Chạy định kỳ', 'Cài đặt › Lịch & tác vụ có lịch Kiểm tra quyền – chạy định kỳ, gửi kết quả qua email (luôn hoặc chỉ khi có cảnh báo mới). Với rà soát hằng quý theo ISO 27001, dùng thêm Rà soát quyền định kỳ để chủ dữ liệu xác nhận từng quyền (bài liên quan).'],
+      ],
+      faq: [['Kiểm tra quyền có sửa gì không?', 'Không. Ma trận quyền chỉ đọc ACL; mọi thay đổi quyền chỉ làm ở thẻ Sao lưu & sửa quyền, có sao lưu trước.'], ['Có chạy trên NAS không?', 'Có: ACL POSIX / NFSv4 / Synology và quyền chủ – nhóm – người khác; tên người dùng lấy từ tài khoản của NAS.']],
+      cta: 'Phân quyền › Ma trận quyền › Thay đổi, Xuất… Excel.',
+    },
+    en: {
+      slug: 'who-got-new-folder-permissions', name: 'Who just got new permissions?',
+      title: 'Who just got new folder permissions? Compare NTFS permissions between two audits',
+      desc: 'Permissions drift quietly: forgotten temporary grants, wrong group members. Compare the permission matrix with the last audit and export a colored Excel for auditors.',
+      lead: 'Folder permissions rarely break in one go – they drift: access for a stand-in, someone added to a group "just to be quick", inheritance blocked to fix one issue. Regular comparison is the only way to see that drift.',
+      s: [
+        ['Compare with last time', { ol: ['Permissions › Permission matrix: pick the root, depth, click Build matrix (save a profile so next time uses the same scope).', 'At the next audit, open the Changes view.', 'The app lists newly granted rights, revoked rights, new accounts and accounts that disappeared.', 'Combine with the Exceptions & risks view to see which changes are dangerous (broad groups with write access, direct user grants, Full control…).'] }],
+        ['Reports for auditors', ['Export… to colored Excel (.xlsx), HTML or CSV – as shown or complete, choose columns / accounts / folders, with preview.', 'Report details…: title, reference number, recipient, confidentiality level.', 'Scope is explicit: folders / accounts out of scope (e.g. backup accounts) are listed in the report.', 'Query Active Directory so reports show full names and departments instead of logon names.']],
+        ['Run it regularly', 'Settings › Schedules & tasks has a Permission audit schedule – runs on a schedule and emails the result (always, or only on new warnings). For quarterly ISO 27001 reviews, add a periodic access review so data owners confirm each right (related guide).'],
+      ],
+      faq: [['Does the permission audit change anything?', 'No. The matrix only reads ACLs; permission changes happen only in the Back up & repair tab, with a backup first.'], ['Does it work on a NAS?', 'Yes: POSIX / NFSv4 / Synology ACLs and owner – group – other modes; user names come from the NAS accounts.']],
+      cta: 'Permissions › Permission matrix › Changes, Export… Excel.',
+    },
+  },
+  {
+    id: 'sacl', topic: 'bao-mat', icon: 'lock-keyhole', web: false, date: '2026-12-26', rel: ['sec-signs', 'canary', 'open-files'],
+    vi: {
+      slug: 'ai-da-xoa-file-tren-may-chu-kiem-toan-truy-cap', name: 'Ai đã xoá file trên máy chủ?',
+      title: 'Ai đã xoá file trên máy chủ? Kiểm tra kiểm toán truy cập (Auditing – SACL) đã bật chưa',
+      desc: 'File quan trọng biến mất và không ai nhận đã xoá? Windows chỉ ghi lại nếu kiểm toán truy cập được bật trước. Cách kiểm tra SACL thư mục và chính sách Audit File System.',
+      lead: 'Câu hỏi "ai đã xoá file?" chỉ trả lời được nếu Windows đã ghi nhật ký từ trước khi sự cố xảy ra. Mặc định Windows không ghi thao tác trên file. Nên kiểm tra ngay hôm nay, đừng đợi tới lúc cần.',
+      s: [
+        ['Hai điều kiện để có nhật ký', ['Chính sách Audit File System của máy (Group Policy / auditpol) phải bật ghi Success (và Failure nếu cần).', 'Bản thân thư mục phải có mục kiểm toán (SACL) – Properties › Security › Advanced › Auditing – cho đúng thao tác: xoá, ghi, đổi quyền.', 'Thiếu một trong hai là không có sự kiện nào trong Event Viewer (Security, mã 4663 / 4660).']],
+        ['Kiểm tra bằng tFolderAudit', { ol: ['Chạy tFolderAudit bản máy tính bằng Quyền quản trị, quét thư mục dữ liệu.', 'Thẻ Bảo mật › Dấu hiệu bất thường › bấm Kiểm tra sâu.', 'Mục Kiểm toán truy cập (Auditing – SACL) liệt kê mục kiểm toán của thư mục và đối chiếu với chính sách Audit File System của máy.', 'Thiếu ở đâu thì bổ sung ở đó; xuất HTML / CSV làm bằng chứng đã kiểm tra.'] }],
+        ['Bật sao cho vừa đủ', 'Chỉ bật kiểm toán thao tác quan trọng (xoá, ghi, đổi quyền) trên thư mục dữ liệu quan trọng, cho nhóm người dùng phù hợp – bật hết mọi thao tác trên cả ổ sẽ làm nhật ký Security đầy rất nhanh. Tăng dung lượng nhật ký Security hoặc chuyển về hệ thống thu nhật ký tập trung (SIEM) nếu có. tFolderAudit chỉ đọc cấu hình – không tự sửa SACL hay chính sách.'],
+      ],
+      faq: [['tFolderAudit có đọc được nhật ký sự kiện không?', 'tFolderAudit kiểm tra cấu hình kiểm toán (đã bật đúng chưa) chứ không thay công cụ đọc nhật ký sự kiện. Xem sự kiện cụ thể trong Event Viewer hoặc SIEM của bạn.'], ['NAS có tương tự không?', 'NAS có nhật ký truy cập riêng (VD Synology Log Center). SACL là tính năng của Windows / NTFS nên phần này chỉ có trên Windows.']],
+      cta: 'Bảo mật › Dấu hiệu bất thường › Kiểm tra sâu › Kiểm toán truy cập (SACL).',
+    },
+    en: {
+      slug: 'who-deleted-files-check-auditing-sacl', name: 'Who deleted files on the server?',
+      title: 'Who deleted files on the server? Check whether access auditing (SACL) is enabled',
+      desc: 'A key file vanished and nobody admits deleting it? Windows only logs it if access auditing was on beforehand. Check folder SACLs and the Audit File System policy.',
+      lead: '"Who deleted that file?" can only be answered if Windows was logging before the incident. By default Windows does not log file operations. Check it today, not when you need it.',
+      s: [
+        ['Two conditions for a log trail', ['The machine\'s Audit File System policy (Group Policy / auditpol) must log Success (and Failure if needed).', 'The folder itself must have audit entries (SACL) – Properties › Security › Advanced › Auditing – for the right operations: delete, write, change permissions.', 'Missing either one means no events in Event Viewer (Security, IDs 4663 / 4660).']],
+        ['Check with tFolderAudit', { ol: ['Run the tFolderAudit desktop app as administrator and scan the data folder.', 'Security › Suspicious signs › click Deep check.', 'The Access auditing (SACL) section lists the folder\'s audit entries and compares them with the machine\'s Audit File System policy.', 'Fill whatever is missing; export HTML / CSV as evidence of the check.'] }],
+        ['Enable just enough', 'Audit only important operations (delete, write, change permissions) on important data folders for the right groups – auditing everything on a whole volume fills the Security log very quickly. Increase the Security log size or forward to a central log system (SIEM) if you have one. tFolderAudit only reads the configuration – it never changes SACLs or policies.'],
+      ],
+      faq: [['Does tFolderAudit read the event log?', 'It checks the auditing configuration (is it set up correctly) rather than replacing an event log viewer. Look at specific events in Event Viewer or your SIEM.'], ['Is there something similar on a NAS?', 'NAS devices have their own access logs (e.g. Synology Log Center). SACL is a Windows / NTFS feature, so this check is Windows-only.']],
+      cta: 'Security › Suspicious signs › Deep check › Access auditing (SACL).',
+    },
+  },
+  {
+    id: 'handover', topic: 'may-chu-file', icon: 'printer', web: false, date: '2026-12-26', rel: ['migrate', 'dept-report', 'temp-access'],
+    vi: {
+      slug: 'tai-lieu-ban-giao-may-chu-file', name: 'Tài liệu bàn giao máy chủ file',
+      title: 'Tài liệu bàn giao máy chủ file khi đổi người phụ trách IT: những gì cần ghi lại',
+      desc: 'IT cũ nghỉ việc, người mới không biết chia sẻ nào cho ai, hạn mức ra sao, lịch sao lưu ở đâu? Cách tạo tài liệu bàn giao máy chủ file một trang, in được, từ dữ liệu thật.',
+      lead: 'Bàn giao máy chủ file thường chỉ là vài dòng mật khẩu và "hỏi anh A nhé". Vài tháng sau, không ai nhớ vì sao thư mục Kế toán chặn kế thừa hay quyền tạm thời nào còn hiệu lực. Một tài liệu bàn giao dựng từ dữ liệu thật giải quyết chuyện đó.',
+      s: [
+        ['Tài liệu bàn giao gồm gì', ['Ổ đĩa: dung lượng, BitLocker, Shadow Copy, hạn mức.', 'Chia sẻ & quyền chia sẻ, hạn mức FSRM.', 'Các thư mục chính: dung lượng, chủ sở hữu, quyền ghi trực tiếp, chặn kế thừa, cột Người phụ trách để điền tay.', 'Lịch & tác vụ của tFolderAudit, quyền tạm thời đang hiệu lực, chi phí lưu trữ ước tính, phần ghi chú bàn giao.']],
+        ['Tạo trong vài phút', { ol: ['Quét máy chủ file bằng bản máy tính (nên chạy Quyền quản trị để đọc đủ).', 'Nút Xuất báo cáo › mũi tên ▸ › Tài liệu bàn giao máy chủ file….', 'Một trang HTML in được (hoặc lưu PDF) – điền cột Người phụ trách, ghi chú việc đang dở.', 'Hai bên ký nhận; lưu bản này cùng hồ sơ hệ thống.'] }],
+        ['Nên kèm theo', 'Bản sao lưu quyền NTFS của các thư mục chính (Phân quyền › Sao lưu & sửa quyền – khôi phục được bằng icacls kể cả khi không có tFolderAudit), báo cáo phân quyền Excel và báo cáo dung lượng theo phòng ban mới nhất. Người tiếp nhận có ngay "ảnh chụp" hiện trạng để so sánh về sau.'],
+      ],
+      faq: [['Có cần cài tFolderAudit trên máy chủ không?', 'Không bắt buộc: bản portable chạy từ USB hoặc thư mục bất kỳ, quét được máy chủ qua mạng. Chạy ngay trên máy chủ thì đọc được thêm BitLocker, Shadow Copy, FSRM nhanh và đủ hơn.'], ['Dùng khi chuyển máy chủ mới được không?', 'Được – làm tài liệu cho máy chủ cũ trước khi chuyển và cho máy chủ mới sau khi chuyển để đối chiếu (bài Chuyển dữ liệu sang máy chủ file mới).']],
+      cta: 'Xuất báo cáo › ▸ › Tài liệu bàn giao máy chủ file….',
+    },
+    en: {
+      slug: 'file-server-handover-document', name: 'File server handover document',
+      title: 'File server handover document when IT staff change: what to record',
+      desc: 'The old admin left and the new one has no idea which share is for whom, what quotas or schedules exist? Create a one-page, printable handover document from real data.',
+      lead: 'A file server handover is often a few passwords and "ask John". Months later nobody remembers why Finance blocks inheritance or which temporary grants are still active. A handover document built from real data fixes that.',
+      s: [
+        ['What the handover document contains', ['Drives: capacity, BitLocker, Shadow Copy, quotas.', 'Shares and share permissions, FSRM quotas.', 'Main folders: size, owner, direct write access, blocked inheritance, plus an Owner-in-charge column to fill in.', 'tFolderAudit schedules & tasks, active temporary access, estimated storage cost and a handover notes section.']],
+        ['Create it in minutes', { ol: ['Scan the file server with the desktop app (run as administrator to read everything).', 'Export report button › arrow ▸ › File server handover document….', 'A printable HTML page (or save as PDF) – fill in owners-in-charge and pending work.', 'Both sides sign; keep it with the system documentation.'] }],
+        ['Worth attaching', 'An NTFS permission backup of the main folders (Permissions › Back up & repair – restorable with icacls even without tFolderAudit), the Excel permission report and the latest storage report by department. The new admin gets a snapshot of the current state to compare against later.'],
+      ],
+      faq: [['Must tFolderAudit be installed on the server?', 'No: the portable app runs from a USB stick or any folder and scans the server over the network. Running on the server reads BitLocker, Shadow Copy and FSRM faster and more completely.'], ['Can I use it for a server migration?', 'Yes – document the old server before migrating and the new one afterwards to compare (see Migrate to a new file server).']],
+      cta: 'Export report › ▸ › File server handover document….',
+    },
+  },
 ];
 
 const BY_ID = new Map(ARTICLES.map((a) => [a.id, a]));
