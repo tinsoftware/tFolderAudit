@@ -2030,7 +2030,7 @@ msgstr "installed – not added yet"
 msgid "không thấy trên máy"
 msgstr "not found on this computer"
 
-#: src/tfa_cli.pas:1398
+#: src/tfa_cli.pas:1398 src/tkit_browser.pas:373
 msgid "đã gỡ"
 msgstr "removed"
 
@@ -14774,7 +14774,7 @@ msgstr "Decided by"
 msgid "Thực hiện"
 msgstr "Result"
 
-#: src/tfa_review.pas:814
+#: src/tfa_review.pas:814 src/tkit_browser.pas:418
 msgid "chưa"
 msgstr "not yet"
 
@@ -17705,6 +17705,42 @@ msgstr "No terminal program found on this computer."
 #: src/tfa_xtools.pas:760
 msgid "Mã băm SHA-256 chỉ tính cho file – với thư mục dùng So sánh thư mục / danh mục SHA-256."
 msgstr "SHA-256 is for files – for folders use Compare folders / SHA-256 manifest."
+
+#: src/tkit_browser.pas:37
+msgid "Cốc Cốc"
+msgstr "Cốc Cốc"
+
+#: src/tkit_browser.pas:321
+msgid "Không thấy bản dòng lệnh của app: %s"
+msgstr "Command-line version of the app not found: %s"
+
+#: src/tkit_browser.pas:339
+msgid "không ghi được registry"
+msgstr "could not write the registry"
+
+#: src/tkit_browser.pas:373
+msgid "không xóa được "
+msgstr "could not delete "
+
+#: src/tkit_browser.pas:392
+msgid "Không thấy trình duyệt nào hỗ trợ (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
+msgstr "No supported browser found (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
+
+#: src/tkit_browser.pas:418
+msgid "đã kết nối"
+msgstr "connected"
+
+#: src/tkit_browser.pas:421
+msgid "Không thấy trình duyệt hỗ trợ trên máy này."
+msgstr "No supported browser found on this computer."
+
+#: src/tkit_browser.pas:650
+msgid "Không thấy app trên máy này."
+msgstr "App not found on this computer."
+
+#: src/tkit_browser.pas:659
+msgid "Không mở được app."
+msgstr "Could not open the app."
 
 #: src/tkit_license.pas:31 src/tkit_license.pas:480
 msgid "tKit Trọn bộ"
