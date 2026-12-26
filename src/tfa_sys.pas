@@ -40,7 +40,8 @@ function CurrentUserName: string;
 function OSDescription: string;
 function LongPath(const Path: string): UnicodeString;
 
-{ Xoá: ToRecycle = True → Thùng rác (ổ mạng không có Thùng rác, Windows sẽ hỏi xoá vĩnh viễn) }
+{ Xoá: ToRecycle = True → Thùng rác (ổ mạng không có Thùng rác, Windows sẽ hỏi xoá vĩnh viễn;
+  Linux: Thùng rác freedesktop – không chuyển được thì trả False, không xoá) }
 function DeletePaths(const Paths: TStrings; ToRecycle: Boolean; OwnerWnd: THandle): Boolean;
 function PathExists(const Path: string): Boolean;
 
@@ -603,7 +604,16 @@ function DeleteTree(const Path: string): Boolean;
 var
   sr: TSearchRec;
   p: string;
+  {$IFDEF UNIX}
+  st: Stat;
+  {$ENDIF}
 begin
+  {$IFDEF UNIX}
+  // liên kết tượng trưng (kể cả trỏ tới thư mục) / file: chỉ xoá chính nó – KHÔNG đi vào thư mục đích của liên kết
+  if fpLStat(PChar(ExcludeTrailingPathDelimiter(Path)), st) = 0 then
+    if fpS_ISLNK(st.st_mode) or not fpS_ISDIR(st.st_mode) then
+      Exit(DeleteFile(ExcludeTrailingPathDelimiter(Path)));
+  {$ENDIF}
   if FileExists(Path) and not DirectoryExists(Path) then
     Exit(DeleteFile(Path));
   p := IncludeTrailingPathDelimiter(Path);
@@ -622,12 +632,139 @@ begin
   Result := RemoveDir(Path);
 end;
 
+{$IFDEF UNIX}
+{ ---- Thùng rác chuẩn freedesktop (Trash spec 1.0): files/<tên> + info/<tên>.trashinfo ----
+  Trước đây "Xoá vào Thùng rác" trên Linux xoá VĨNH VIỄN (cả xử lý bản trùng bậc 3, Sao chép › bản thừa, Sắp xếp › Thùng rác).
+  Không chuyển được (ổ chỉ đọc, không tạo được Thùng rác của ổ) → báo lỗi, KHÔNG xoá. }
+
+function TrashUrlEnc(const S: string): string;
+const
+  HEX = '0123456789ABCDEF';
+var
+  i: Integer;
+  c: Char;
+begin
+  Result := '';
+  for i := 1 to Length(S) do
+  begin
+    c := S[i];
+    if c in ['A'..'Z', 'a'..'z', '0'..'9', '-', '_', '.', '~', '/'] then
+      Result := Result + c
+    else
+      Result := Result + '%' + HEX[Ord(c) shr 4 + 1] + HEX[Ord(c) and 15 + 1];
+  end;
+end;
+
+{ thư mục Thùng rác dùng được (đã có files/ + info/, là thư mục thật – không phải liên kết) }
+function TrashUsable(const Dir: string; Create: Boolean): Boolean;
+var
+  st: Stat;
+begin
+  if Create and (fpLStat(PChar(ExcludeTrailingPathDelimiter(Dir)), st) <> 0) then
+  begin
+    ForceDirectories(ExtractFileDir(ExcludeTrailingPathDelimiter(Dir)));
+    fpMkdir(PChar(ExcludeTrailingPathDelimiter(Dir)), &700);
+  end;
+  Result := (fpLStat(PChar(ExcludeTrailingPathDelimiter(Dir)), st) = 0) and fpS_ISDIR(st.st_mode) and
+    not fpS_ISLNK(st.st_mode);
+  if not Result then
+    Exit;
+  if Create then
+  begin
+    fpMkdir(PChar(Dir + 'files'), &700);
+    fpMkdir(PChar(Dir + 'info'), &700);
+  end;
+  Result := DirectoryExists(Dir + 'files') and DirectoryExists(Dir + 'info');
+end;
+
+function TrashOne(const Path: string): Boolean;
+var
+  p, home, trash, top, par, name, base, ext, rel, info, txt: string;
+  st, st2: Stat;
+  fd: cint;
+  i: Integer;
+begin
+  Result := False;
+  p := ExcludeTrailingPathDelimiter(ExpandFileName(Path));
+  if (p = '') or (p = '/') or (fpLStat(PChar(p), st) <> 0) then
+    Exit;
+  home := GetEnvironmentVariable('XDG_DATA_HOME');
+  if home = '' then
+    home := IncludeTrailingPathDelimiter(GetEnvironmentVariable('HOME')) + '.local/share';
+  trash := IncludeTrailingPathDelimiter(home) + 'Trash' + PathDelim;
+  rel := p;
+  ForceDirectories(home);
+  if (fpStat(PChar(home), st2) = 0) and (st2.st_dev = st.st_dev) then
+  begin
+    if not TrashUsable(trash, True) then
+      Exit;
+  end
+  else
+  begin
+    // khác ổ với thư mục nhà: Thùng rác của ổ ($topdir/.Trash/$uid hoặc $topdir/.Trash-$uid), đường dẫn tương đối với $topdir
+    top := p;
+    repeat
+      par := ExtractFileDir(top);
+      if (par = top) or (fpStat(PChar(par), st2) <> 0) or (st2.st_dev <> st.st_dev) then
+        Break;
+      top := par;
+    until par = '/';
+    top := IncludeTrailingPathDelimiter(top);
+    trash := '';
+    if (fpLStat(PChar(top + '.Trash'), st2) = 0) and fpS_ISDIR(st2.st_mode) and not fpS_ISLNK(st2.st_mode) and
+      ((st2.st_mode and &1000) <> 0) and TrashUsable(top + '.Trash' + PathDelim + IntToStr(fpGetUID) + PathDelim, True) then
+      trash := top + '.Trash' + PathDelim + IntToStr(fpGetUID) + PathDelim
+    else if TrashUsable(top + '.Trash-' + IntToStr(fpGetUID) + PathDelim, True) then
+      trash := top + '.Trash-' + IntToStr(fpGetUID) + PathDelim;
+    if trash = '' then
+      Exit;
+    rel := Copy(p, Length(top) + 1, MaxInt);
+  end;
+  // giữ chỗ tên trong info/ bằng O_EXCL (không ghi đè mục đã có trong Thùng rác)
+  name := ExtractFileName(p);
+  ext := ExtractFileExt(name);
+  base := Copy(name, 1, Length(name) - Length(ext));
+  if base = '' then
+  begin
+    base := name;
+    ext := '';
+  end;
+  fd := -1;
+  for i := 1 to 10000 do
+  begin
+    if i > 1 then
+      name := base + '.' + IntToStr(i) + ext;
+    info := trash + 'info' + PathDelim + name + '.trashinfo';
+    fd := fpOpen(PChar(info), O_WRONLY or O_CREAT or O_EXCL, &600);
+    if (fd >= 0) or (fpGetErrno <> ESysEEXIST) then
+      Break;
+  end;
+  if fd < 0 then
+    Exit;
+  txt := '[Trash Info]' + #10 + 'Path=' + TrashUrlEnc(rel) + #10 +
+    'DeletionDate=' + FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Now) + #10;
+  i := fpWrite(fd, txt[1], Length(txt));
+  fpClose(fd);
+  if (i = Length(txt)) and (fpRename(PChar(p), PChar(trash + 'files' + PathDelim + name)) = 0) then
+    Exit(True);
+  DeleteFile(info);
+end;
+{$ENDIF}
+
 function DeletePaths(const Paths: TStrings; ToRecycle: Boolean; OwnerWnd: THandle): Boolean;
 var
   i: Integer;
 begin
   Result := True;
   for i := 0 to Paths.Count - 1 do
+    {$IFDEF UNIX}
+    if ToRecycle then
+    begin
+      if not TrashOne(Paths[i]) then
+        Result := False;
+    end
+    else
+    {$ENDIF}
     if not DeleteTree(Paths[i]) then
       Result := False;
 end;

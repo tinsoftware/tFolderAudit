@@ -6467,7 +6467,7 @@ var
   nf, nd: Integer;
   msg: string;
   paths: TStringList;
-  net: Boolean;
+  net, ok: Boolean;
 begin
   if (Length(Items) = 0) or (FJob <> nil) or (FRescanJob <> nil) then
     Exit;
@@ -6530,11 +6530,24 @@ begin
       paths.Add(Items[i].Path);
     Screen.Cursor := crHourGlass;
     try
-      DeletePaths(paths, not Permanent, Handle);
+      ok := DeletePaths(paths, not Permanent, Handle);
     finally
       Screen.Cursor := crDefault;
     end;
     RemoveMissing(paths);
+    {$IFNDEF WINDOWS}
+    // Windows tự báo lỗi trong hộp thoại của Explorer; Linux / macOS phải tự báo (VD ổ không có Thùng rác)
+    if not ok then
+    begin
+      nf := 0;
+      for i := 0 to paths.Count - 1 do
+        if PathExists(paths[i]) then
+          Inc(nf);
+      if nf > 0 then
+        MessageDlg(AppName, Format(_('Không xoá được %d mục (không có quyền, đang được dùng, hoặc ổ này không có Thùng rác – thử Xoá vĩnh viễn).'),
+          [nf]), mtWarning, [mbOK], 0);
+    end;
+    {$ENDIF}
   finally
     paths.Free;
   end;
