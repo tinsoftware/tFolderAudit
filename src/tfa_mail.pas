@@ -501,7 +501,12 @@ end;
 
 function CurlQuote(const S: string): string;
 begin
-  Result := '"' + StringReplace(StringReplace(S, '\', '\\', [rfReplaceAll]), '"', '\"', [rfReplaceAll]) + '"';
+  // tệp cấu hình curl (-K) đọc theo dòng: xuống dòng trong giá trị phải thoát, nếu không phần sau thành tuỳ chọn mới
+  Result := StringReplace(StringReplace(S, '\', '\\', [rfReplaceAll]), '"', '\"', [rfReplaceAll]);
+  Result := StringReplace(Result, #13, '\r', [rfReplaceAll]);
+  Result := StringReplace(Result, #10, '\n', [rfReplaceAll]);
+  Result := StringReplace(Result, #9, '\t', [rfReplaceAll]);
+  Result := '"' + Result + '"';
 end;
 
 function RunCapture(const Exe: string; const Args: array of string; out Output: string; out Code: Integer): Boolean;
@@ -631,7 +636,13 @@ end;
 {$IFDEF WINDOWS}
 function PsQuote(const S: string): string;
 begin
-  Result := '''' + StringReplace(S, '''', '''''', [rfReplaceAll]) + '''';
+  Result := StringReplace(S, '''', '''''', [rfReplaceAll]);
+  // PowerShell coi cả ‘ ’ ‚ ‛ là dấu nháy đơn – nhân đôi hết để chuỗi không bị cắt
+  Result := StringReplace(Result, #$E2#$80#$98, #$E2#$80#$98#$E2#$80#$98, [rfReplaceAll]);  {noi18n}
+  Result := StringReplace(Result, #$E2#$80#$99, #$E2#$80#$99#$E2#$80#$99, [rfReplaceAll]);  {noi18n}
+  Result := StringReplace(Result, #$E2#$80#$9A, #$E2#$80#$9A#$E2#$80#$9A, [rfReplaceAll]);  {noi18n}
+  Result := StringReplace(Result, #$E2#$80#$9B, #$E2#$80#$9B#$E2#$80#$9B, [rfReplaceAll]);  {noi18n}
+  Result := '''' + Result + '''';
 end;
 
 function SendPowerShell(const C: TMailCfg; const Subject, TextBody, HtmlBody: string; const Attach: array of string;

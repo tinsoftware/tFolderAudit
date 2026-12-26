@@ -612,7 +612,8 @@ begin
     for i := 0 to Count - 1 do
     begin
       // giới hạn độ sâu: thư mục sâu hơn chỉ giữ tên, không đọc nội dung
-      if (FOpt.MaxDepth > 0) and (Nodes[i].Depth > FOpt.MaxDepth) then
+      // (gốc ảo nhiều nguồn: mỗi nguồn ở cấp 1 = cấp 0 khi quét một thư mục → cộng thêm 1)
+      if (FOpt.MaxDepth > 0) and (Nodes[i].Depth > FOpt.MaxDepth + Ord(FRoot.Virtual)) then
       begin
         Include(Nodes[i].Flags, dfPartial);
         Continue;

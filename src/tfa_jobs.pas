@@ -1116,11 +1116,10 @@ procedure ReleaseJobLock;
 begin
   FreeAndNil(GLockStream);
   {$IFDEF WINDOWS}
+  // Linux (flock): không xoá tệp khoá – xoá rồi tiến trình khác tạo tệp mới thì hai lịch cùng "giữ khoá"
   if GLockFile <> '' then
     DeleteFile(GLockFile);
   {$ENDIF}
-  // Unix: khoá là flock trên inode – xoá tệp sau khi nhả thì tiến trình đang chờ khoá inode cũ còn tiến trình mới tạo
-  // inode mới → hai lịch chạy chồng. Giữ tệp lại (lần sau mở lại đúng inode đó).
   GLockFile := '';
 end;
 

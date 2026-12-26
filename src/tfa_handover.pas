@@ -17,7 +17,19 @@ function HandoverHtml(const Root: string; Node: TDirNode; const FileName: string
 implementation
 
 uses
-  StrUtils, Math, tfa_i18n, tfa_fmt, tfa_brand, tfa_vol, tfa_acl, tfa_perm, tfa_jobs, tfa_tempaccess, tfa_permfix, tfa_cost;
+  tfa_sys, StrUtils, Math, tfa_i18n, tfa_fmt, tfa_brand, tfa_vol, tfa_acl, tfa_perm, tfa_jobs, tfa_tempaccess, tfa_permfix,
+  tfa_cost;
+
+{ mẫu tìm "<thư mục>\*" – Windows dùng dạng \\?\ để không bỏ sót đường dẫn dài hơn MAX_PATH }
+function LongPat(const Dir: string): string;
+begin
+  {$IFDEF WINDOWS}
+  Result := string(LongPath(IncludeTrailingPathDelimiter(Dir))) + '*';
+  {$ELSE}
+  Result := IncludeTrailingPathDelimiter(Dir) + '*';
+  {$ENDIF}
+end;
+
 
 function H(const S: string): string;
 begin
@@ -31,7 +43,7 @@ begin
   Result := 0;
   if Depth > 48 then
     Exit;
-  if SysUtils.FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile, sr) <> 0 then
+  if SysUtils.FindFirst(LongPat(D), faAnyFile, sr) <> 0 then
     Exit;
   try
     repeat
@@ -171,7 +183,7 @@ begin
 
     // thư mục chính
     Sec(_('Thư mục chính'));
-    if SysUtils.FindFirst(IncludeTrailingPathDelimiter(Root) + '*', faDirectory, sr) = 0 then
+    if SysUtils.FindFirst(LongPat(Root), faDirectory, sr) = 0 then
     begin
       repeat
         if ((sr.Attr and faDirectory) <> 0) and (sr.Name <> '.') and (sr.Name <> '..') and (sr.Name[1] <> '$') and

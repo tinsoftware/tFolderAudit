@@ -509,6 +509,39 @@ begin
   end;
 end;
 
+{ số thực trong alert_state.ini: luôn ghi dấu chấm thập phân (không theo ngôn ngữ máy) }
+function InvFS: TFormatSettings;
+begin
+  Result := DefaultFormatSettings;
+  Result.DecimalSeparator := '.';
+  Result.ThousandSeparator := ',';
+end;
+
+function IniFloat(X: Double): string;
+begin
+  Result := FloatToStr(X, InvFS);
+end;
+
+{ đọc nhận cả "." lẫn "," (file cũ ghi theo ngôn ngữ máy) }
+function IniToFloat(const S: string): Double;
+begin
+  Result := StrToFloatDef(StringReplace(Trim(S), ',', '.', [rfReplaceAll]), 0, InvFS);
+end;
+
+{ khoá INI không được chứa "=" – mã hoá "%" và "=" }
+function IniKey(const K: string): string;
+begin
+  Result := StringReplace(StringReplace(K, '%', '%25', [rfReplaceAll]), '=', '%3D', [rfReplaceAll]);
+end;
+
+{ đọc theo khoá đã mã hoá, chưa có thì thử khoá cũ (chưa mã hoá) }
+function ReadAlertVal(Ini: TMemIniFile; const Sec, K: string): string;
+begin
+  Result := Ini.ReadString(Sec, IniKey(K), '');
+  if (Result = '') and (IniKey(K) <> K) and (Pos('=', K) = 0) then
+    Result := Ini.ReadString(Sec, K, '');
+end;
+
 function ApplyAlertState(const Scope: string; var A: TAlertArray; RepeatDays: Integer; Resolved: TStrings): Integer;
 var
   ini: TMemIniFile;
@@ -528,7 +561,7 @@ begin
     ini.ReadSection(sec, keys);
     for i := 0 to High(A) do
     begin
-      v := ini.ReadString(sec, A[i].Key, '');
+      v := ReadAlertVal(ini, sec, A[i].Key);
       if (v = '') or (Copy(A[i].Key, 1, 5) = 'grow:') then
         A[i].Status := asNew
       else
@@ -538,8 +571,8 @@ begin
         if Length(p) >= 4 then
         begin
           if p[0] = 'c' then lv := alCritical else lv := alWarn;
-          oldV := StrToFloatDef(p[1], 0, DefaultFormatSettings);
-          lastSent := StrToFloatDef(p[3], 0, DefaultFormatSettings);
+          oldV := IniToFloat(p[1]);
+          lastSent := IniToFloat(p[3]);
           if Worse(A[i].Kind, lv, A[i].Level, oldV, A[i].Value) then
             A[i].Status := asWorse
           else if (lastSent > 0) and (Now - lastSent >= Max(0, RepeatDays)) then
@@ -554,7 +587,10 @@ begin
       end;
       if A[i].Status <> asOngoing then
         Inc(Result);
-      k := keys.IndexOf(A[i].Key);
+      k := keys.IndexOf(IniKey(A[i].Key));
+      if k >= 0 then
+        keys.Delete(k);
+      k := keys.IndexOf(A[i].Key);   // khoá cũ chưa mã hoá
       if k >= 0 then
         keys.Delete(k);
     end;
@@ -586,12 +622,12 @@ begin
   ini := TMemIniFile.Create(AlertStateFile);
   try
     v := '';
-    first := FloatToStr(Now, DefaultFormatSettings);
+    first := IniFloat(Now);
     for i := 0 to High(A) do
     begin
       if Copy(A[i].Key, 1, 5) = 'grow:' then
         Continue;
-      p := ini.ReadString(sec, A[i].Key, '').Split(['|']);
+      p := ReadAlertVal(ini, sec, A[i].Key).Split(['|']);
       if Length(p) >= 4 then
       begin
         first := p[2];
@@ -599,17 +635,17 @@ begin
       end
       else
       begin
-        first := FloatToStr(Now, DefaultFormatSettings);
+        first := IniFloat(Now);
         sent := '0';
       end;
       // chỉ cập nhật số đo khi đã báo (để "nặng hơn" so với lần đã báo, không trôi dần)
       if Notified and (A[i].Status <> asOngoing) then
-        sent := FloatToStr(Now, DefaultFormatSettings);
+        sent := IniFloat(Now);
       if (A[i].Status = asOngoing) and (Length(p) >= 2) then
         v := p[0] + '|' + p[1]
       else
-        v := IfThen(A[i].Level = alCritical, 'c', 'w') + '|' + FloatToStr(A[i].Value, DefaultFormatSettings);
-      ini.WriteString(sec, A[i].Key, v + '|' + first + '|' + sent + '|' +
+        v := IfThen(A[i].Level = alCritical, 'c', 'w') + '|' + IniFloat(A[i].Value);
+      ini.WriteString(sec, IniKey(A[i].Key), v + '|' + first + '|' + sent + '|' +
         StringReplace(A[i].Title, '|', '/', [rfReplaceAll]));
     end;
     // xoá cảnh báo đã hết (lần này không còn)
@@ -620,7 +656,7 @@ begin
       begin
         found := False;
         for k := 0 to High(A) do
-          if A[k].Key = keys[i] then
+          if IniKey(A[k].Key) = keys[i] then   // khoá cũ chưa mã hoá (có "%") bị xoá – đã ghi lại theo khoá mới
           begin
             found := True;
             Break;

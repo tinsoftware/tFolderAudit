@@ -538,7 +538,19 @@ end;
 { thư mục tạm chỉ cho lần cập nhật này }
 function TempDir: string;
 begin
-  Result := IncludeTrailingPathDelimiter(GetTempDir(False)) + 'tFolderAudit-update' + PathDelim;
+  // tên riêng cho mỗi lần (PID + thời điểm) – không dùng thư mục cố định trong /tmp dùng chung
+  Result := IncludeTrailingPathDelimiter(GetTempDir(False)) + 'tFolderAudit-update-' + IntToStr(GetProcessID) + '-' +
+    IntToStr(GetTickCount64) + PathDelim;
+end;
+
+{ tạo thư mục tạm mới – thư mục đã có sẵn (có thể của người khác) thì từ chối }
+function MakeFreshDir(const D: string): Boolean;
+begin
+  {$IFDEF UNIX}
+  Result := fpMkdir(ExcludeTrailingPathDelimiter(D), &700) = 0;
+  {$ELSE}
+  Result := (not DirectoryExists(D)) and CreateDir(ExcludeTrailingPathDelimiter(D));
+  {$ENDIF}
 end;
 
 procedure WipeDir(const D: string);
@@ -789,8 +801,8 @@ begin
     Exit(UpdHowText(Info));
   dir := ExeDirPath;
   tmp := TempDir;
-  WipeDir(tmp);
-  ForceDirectories(tmp);
+  if not MakeFreshDir(tmp) then
+    Exit(Format(_('Không tạo được thư mục tạm: %s'), [tmp]));
   // ---- Linux .deb: tải, kiểm tra, cài bằng apt ----
   if mode = umDeb then
   begin

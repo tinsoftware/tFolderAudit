@@ -701,7 +701,7 @@ begin
     exe := FindExe('pwsh.exe');
     if exe = '' then
       exe := 'powershell.exe';
-    prm := '-NoExit -NoLogo -Command "Set-Location -LiteralPath ''' + StringReplace(d, '''', '''''', [rfReplaceAll]) + '''"';
+    prm := '-NoExit -NoLogo -Command "Set-Location -LiteralPath ''' + PsEsc(d) + '''"';
   end;
   r := ShellExecuteW(0, PWideChar(UnicodeString(IfThen(Admin, 'runas', 'open'))), PWideChar(UnicodeString(exe)),
     PWideChar(UnicodeString(prm)), PWideChar(UnicodeString(IfThen(Copy(d, 1, 2) = '\\', '', d))), SW_SHOWNORMAL);

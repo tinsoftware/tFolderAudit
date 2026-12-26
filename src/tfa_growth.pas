@@ -381,7 +381,8 @@ begin
     if not v2 and (Length(ids) = 0) then
       Exit;
     // mã file → đường dẫn, cỡ, ngày tạo, chủ sở hữu
-    rootN := LowerCase(IncludeTrailingPathDelimiter(ExpandFileName(R.Root)));
+    // chữ thường Unicode (LowerCase chỉ đổi ASCII – "KẾ TOÁN" ≠ "kế toán")
+    rootN := UTF8Encode(WideLowerCase(UTF8Decode(IncludeTrailingPathDelimiter(ExpandFileName(R.Root)))));
     for i := 0 to High(ids) do
     begin
       if (Cancel <> nil) and Cancel^ then
@@ -401,7 +402,7 @@ begin
         s := UTF8Encode(UnicodeString(PWideChar(@path[0])));
         if Copy(s, 1, 4) = '\\?\' then
           Delete(s, 1, 4);
-        if Pos(rootN, LowerCase(s) + PathDelim) <> 1 then
+        if Pos(rootN, UTF8Encode(WideLowerCase(UTF8Decode(s))) + PathDelim) <> 1 then
           Continue;
         if not GetFileInformationByHandle(hf, bhi) then
           Continue;

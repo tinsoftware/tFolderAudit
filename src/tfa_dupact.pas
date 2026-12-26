@@ -39,7 +39,12 @@ function DupCountMarked(R: TDupResult; out Bytes: Int64): Integer;
 function RunDupAction(R: TDupResult; Action: Integer; const QuarBase: string; OwnerWnd: THandle;
   Progress: TDupActProgress; Cancel: PBoolean): TDupActStats;
 { hoàn tác một lần cách ly theo nhật ký trong thư mục cách ly }
-function UndoQuarantine(const LogFile: string; Errors: TStrings; out Restored: Integer): Boolean;
+type
+  { kiểm tra đường dẫn được phép (MCP: trong thư mục gốc cho phép) – nil = không giới hạn }
+  TDupPathCheck = function(const P: string): Boolean;
+
+function UndoQuarantine(const LogFile: string; Errors: TStrings; out Restored: Integer;
+  PathOk: TDupPathCheck = nil): Boolean;
 function DupLogDir: string;
 { dời / xoá một file (đường dẫn dài Windows) – dùng chung với Sao chép hàng loạt }
 function MoveOne(const Src, Dst: string; out Err: string): Boolean;
@@ -85,8 +90,20 @@ end;
 function DupProtectedPath(const Path: string): Boolean;
 var
   p: string;
+  i: Integer;
 begin
   p := LowerCase(StringReplace(Path, '/', '\', [rfReplaceAll]));
+  // chuẩn hoá để không lọt: \\?\C:\… · \\?\UNC\máy\C$\… · \\máy\C$\… → C:\…
+  if Copy(p, 1, 8) = '\\?\unc\' then
+    p := '\\' + Copy(p, 9, MaxInt)
+  else if Copy(p, 1, 4) = '\\?\' then
+    p := Copy(p, 5, MaxInt);
+  if Copy(p, 1, 2) = '\\' then
+  begin
+    i := PosEx('\', p, 3);
+    if (i > 0) and (Length(p) >= i + 3) and (p[i + 1] in ['a'..'z']) and (p[i + 2] = '$') and (p[i + 3] = '\') then
+      p := p[i + 1] + ':' + Copy(p, i + 3, MaxInt);
+  end;
   Result := (Pos(':\windows\', p) = 2) or (Pos(':\program files', p) = 2) or (Pos(':\programdata\microsoft\', p) = 2) or
     (Pos('\$recycle.bin\', p) > 0) or (Pos('\system volume information\', p) > 0) or
     (ExtractFileName(p) = 'pagefile.sys') or (ExtractFileName(p) = 'hiberfil.sys') or (ExtractFileName(p) = 'swapfile.sys');
@@ -257,6 +274,7 @@ begin
     Result.QuarDir := IncludeTrailingPathDelimiter(QuarBase) + stamp + PathDelim;
   lg := TStringList.Create;
   try
+  try
     lg.Add(#$EF#$BB#$BF + 'time;action;path;size;xxh64;keep;dest;result');
     total := DupCountMarked(R, Result.Freed);
     Result.Freed := 0;
@@ -386,6 +404,12 @@ begin
         Inc(Result.Done);
         Inc(Result.Freed, f^.Size);
         AddLog(f^.Path, f^.Size, dst, 'OK');
+        // ghi nhật ký cách ly định kỳ – dừng giữa chừng / mất điện vẫn hoàn tác được phần đã dời
+        if (Action = DA_QUAR) and (Result.Done mod 100 = 0) then
+          try
+            lg.SaveToFile(Result.QuarDir + QUAR_LOG);
+          except
+          end;
         // cập nhật mô hình cây (file không còn ở chỗ cũ)
         if (f^.Status in [DS_QUAR, DS_RECYCLE, DS_DELETE]) and (f^.Dir <> nil) then
           f^.Dir.MarkFileDeleted(f^.Idx);
@@ -402,6 +426,15 @@ begin
       on E: Exception do
         Result.LogFile := '';
     end;
+  except
+    // lỗi giữa chừng: vẫn lưu nhật ký cách ly cho phần đã dời rồi báo lỗi tiếp
+    if (Action = DA_QUAR) and (Result.Done > 0) then
+      try
+        lg.SaveToFile(Result.QuarDir + QUAR_LOG);
+      except
+      end;
+    raise;
+  end;
   finally
     lg.Free;
   end;
@@ -451,7 +484,8 @@ begin
   Result[High(Result)] := cur;
 end;
 
-function UndoQuarantine(const LogFile: string; Errors: TStrings; out Restored: Integer): Boolean;
+function UndoQuarantine(const LogFile: string; Errors: TStrings; out Restored: Integer;
+  PathOk: TDupPathCheck): Boolean;
 var
   sl, outLog: TStringList;
   i: Integer;
@@ -472,6 +506,11 @@ begin
       f := SplitCsv(sl[i]);
       if (Length(f) < 8) or (f[1] <> 'quarantine') or (f[7] <> 'OK') or (f[6] = '') then
         Continue;
+      if Assigned(PathOk) and not (PathOk(f[2]) and PathOk(f[6])) then
+      begin
+        Errors.Add(f[2] + ' – ' + _('nằm ngoài phạm vi cho phép, bỏ qua'));
+        Continue;
+      end;
       if PathExists(f[2]) then
       begin
         Errors.Add(f[2] + ' – ' + _('đã có file khác ở vị trí cũ, không ghi đè'));
