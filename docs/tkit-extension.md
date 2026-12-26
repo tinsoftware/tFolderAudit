@@ -35,7 +35,7 @@ Trình duyệt (Chrome · Edge · Firefox)          Máy tính
   chỉ extension có ID nằm trong `allowed_origins` mới gọi được.
 - **Mỗi app một chương trình nhận riêng**: tên `net.tinsoftware.<key>` theo `KIT_APPS` (`net.tinsoftware.tnk`, `net.tinsoftware.tva`…),
   chạy bản dòng lệnh của app với cờ `--native-host`. App nào chưa cài / chưa bật → extension gọi thất bại → coi như không có, hiện nút *Cài …*
-  (mở `tinsoftware.net/app/<app>` – extension **không tự cải đặt** phần mềm).
+  (mở `tinsoftware.net/app/<app>` – extension **không tự cài đặt** phần mềm).
 - Không làm "máy trung gian chung" (broker): mỗi app phát hành, cập nhật độc lập; thêm app mới = thêm một dòng `KIT_APPS` ở extension.
 - Không dùng `http://127.0.0.1` (bảng điều khiển `--serve` của tNetKit vẫn giữ cho việc khác): phải mở cổng, phải chống trang web khác dò vào.
 
