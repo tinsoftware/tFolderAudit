@@ -2030,7 +2030,7 @@ msgstr ""
 msgid "không thấy trên máy"
 msgstr ""
 
-#: src/tfa_cli.pas:1398
+#: src/tfa_cli.pas:1398 src/tkit_browser.pas:373
 msgid "đã gỡ"
 msgstr ""
 
@@ -14772,7 +14772,7 @@ msgstr ""
 msgid "Thực hiện"
 msgstr ""
 
-#: src/tfa_review.pas:814
+#: src/tfa_review.pas:814 src/tkit_browser.pas:418
 msgid "chưa"
 msgstr ""
 
@@ -17702,6 +17702,42 @@ msgstr ""
 
 #: src/tfa_xtools.pas:760
 msgid "Mã băm SHA-256 chỉ tính cho file – với thư mục dùng So sánh thư mục / danh mục SHA-256."
+msgstr ""
+
+#: src/tkit_browser.pas:37
+msgid "Cốc Cốc"
+msgstr ""
+
+#: src/tkit_browser.pas:321
+msgid "Không thấy bản dòng lệnh của app: %s"
+msgstr ""
+
+#: src/tkit_browser.pas:339
+msgid "không ghi được registry"
+msgstr ""
+
+#: src/tkit_browser.pas:373
+msgid "không xóa được "
+msgstr ""
+
+#: src/tkit_browser.pas:392
+msgid "Không thấy trình duyệt nào hỗ trợ (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
+msgstr ""
+
+#: src/tkit_browser.pas:418
+msgid "đã kết nối"
+msgstr ""
+
+#: src/tkit_browser.pas:421
+msgid "Không thấy trình duyệt hỗ trợ trên máy này."
+msgstr ""
+
+#: src/tkit_browser.pas:650
+msgid "Không thấy app trên máy này."
+msgstr ""
+
+#: src/tkit_browser.pas:659
+msgid "Không mở được app."
 msgstr ""
 
 #: src/tkit_license.pas:31 src/tkit_license.pas:480
