@@ -1109,8 +1109,11 @@ end;
 procedure ReleaseJobLock;
 begin
   FreeAndNil(GLockStream);
+  {$IFDEF WINDOWS}
+  // Linux (flock): không xoá tệp khoá – xoá rồi tiến trình khác tạo tệp mới thì hai lịch cùng "giữ khoá"
   if GLockFile <> '' then
     DeleteFile(GLockFile);
+  {$ENDIF}
   GLockFile := '';
 end;
 

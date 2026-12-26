@@ -32,6 +32,10 @@ function FmtDateOnly(D: TDateTime): string;
 function FmtDuration(Ms: Int64): string;
 function HtmlEsc(const S: string): string;
 function CsvField(const S: string; Sep: Char): string;
+{ chống chèn công thức (CSV injection): ô bắt đầu bằng = + - @ TAB CR mà không phải số thường → thêm ' ở đầu }
+function CsvNoFormula(const S: string): string;
+{ ngược lại CsvNoFormula – dùng khi đọc lại CSV do app ghi (VD đường dẫn trong danh mục SHA-256) }
+function CsvUnFormula(const S: string): string;
 function SafeFileName(const S: string): string;
 { bỏ dấu \ / cuối nhưng GIỮ gốc ổ "E:\" ("E:" là thư mục hiện hành của ổ E) và "/" }
 function NormDir(const P: string): string;
@@ -178,12 +182,49 @@ begin
     end;
 end;
 
-function CsvField(const S: string; Sep: Char): string;
+function CsvNoFormula(const S: string): string;
+var
+  i: Integer;
+  num: Boolean;
 begin
-  if (Pos(Sep, S) > 0) or (Pos('"', S) > 0) or (Pos(#10, S) > 0) or (Pos(#13, S) > 0) then
-    Result := '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"'
+  Result := S;
+  if S = '' then
+    Exit;
+  // đã bắt đầu bằng ' + ký tự công thức → thêm ' nữa để đọc lại (CsvUnFormula) không mất chữ
+  if (S[1] = '''') and (Length(S) > 1) and (S[2] in ['=', '+', '-', '@', #9, #13, '''']) then
+    Exit('''' + S);
+  if not (S[1] in ['=', '+', '-', '@', #9, #13]) then
+    Exit;
+  // số âm / có dấu (VD -5, -1.234,5, +3%) giữ nguyên
+  num := (S[1] in ['+', '-']) and (Length(S) > 1) and (S[2] in ['0'..'9', '.', ',']);
+  if num then
+    for i := 2 to Length(S) do
+      if not (S[i] in ['0'..'9', '.', ',', '%']) then
+      begin
+        num := False;
+        Break;
+      end;
+  if not num then
+    Result := '''' + S;
+end;
+
+function CsvUnFormula(const S: string): string;
+begin
+  if (Length(S) > 1) and (S[1] = '''') and (S[2] in ['=', '+', '-', '@', #9, #13, '''']) then
+    Result := Copy(S, 2, MaxInt)
   else
     Result := S;
+end;
+
+function CsvField(const S: string; Sep: Char): string;
+var
+  v: string;
+begin
+  v := CsvNoFormula(S);
+  if (Pos(Sep, v) > 0) or (Pos('"', v) > 0) or (Pos(#10, v) > 0) or (Pos(#13, v) > 0) then
+    Result := '"' + StringReplace(v, '"', '""', [rfReplaceAll]) + '"'
+  else
+    Result := v;
 end;
 
 function NormDir(const P: string): string;

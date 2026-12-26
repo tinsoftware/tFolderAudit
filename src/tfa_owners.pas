@@ -31,8 +31,9 @@ type
     ElapsedMs: Int64;
   end;
 
-{ đọc chủ sở hữu mọi file dưới Root (dùng lại kết quả nếu cùng lần quét) }
-function ComputeOwners(Root: TDirNode; MaxRows: Integer = OWNERS_TOP): TOwnerStats;
+{ đọc chủ sở hữu mọi file dưới Root (dùng lại kết quả nếu cùng lần quét);
+  Cancel <> nil và Cancel^ = True → dừng (xét mỗi thư mục), trả kết quả rỗng }
+function ComputeOwners(Root: TDirNode; MaxRows: Integer = OWNERS_TOP; Cancel: PBoolean = nil): TOwnerStats;
 procedure ClearOwnersCache;
 procedure WriteOwnersCsv(const O: TOwnerStats; const FileName: string; Sep: Char);
 
@@ -55,7 +56,7 @@ begin
   Cache := Default(TOwnerStats);
 end;
 
-function ComputeOwners(Root: TDirNode; MaxRows: Integer): TOwnerStats;
+function ComputeOwners(Root: TDirNode; MaxRows: Integer; Cancel: PBoolean): TOwnerStats;
 var
   own: TStringList;
   rows: TOwnerRowArray;
@@ -90,6 +91,8 @@ var
     j: Integer;
     base, sid: string;
   begin
+    if (Cancel <> nil) and Cancel^ then
+      Exit;
     base := IncludeTrailingPathDelimiter(D.FullPath);
     for j := 0 to D.FileCount - 1 do
     begin
@@ -123,6 +126,8 @@ begin
   finally
     own.Free;
   end;
+  if (Cancel <> nil) and Cancel^ then
+    Exit(Default(TOwnerStats));   // đã huỷ → không lưu đệm kết quả dở
   server := ServerOfPath(Root.FullPath);
   for i := 0 to High(rows) do
   begin

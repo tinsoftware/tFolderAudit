@@ -1287,7 +1287,7 @@ end;
 
 function MkExecute(var Plan: TMkPlan; out LogFile: string; Progress: TMkProgress): Integer;
 var
-  i, j, total, done: Integer;
+  i, j, n, total, done: Integer;
   L: TStringList;
   failed: TStringList;
   s, code: string;
@@ -1356,6 +1356,13 @@ begin
     begin
       ForceDirectories(MkLogDir);
       LogFile := MkLogDir + FormatDateTime('yyyymmdd_hhnnss', Now) + '_tao-thu-muc.csv';
+      // hai lần tạo trong cùng một giây: thêm số – không ghi đè nhật ký hoàn tác của lần trước
+      n := 2;
+      while FileExists(LogFile) do
+      begin
+        LogFile := MkLogDir + FormatDateTime('yyyymmdd_hhnnss', Now) + '_tao-thu-muc-' + IntToStr(n) + '.csv';
+        Inc(n);
+      end;
       fs := TFileStream.Create(LogFile, fmCreate);
       try
         s := #$EF#$BB#$BF + L.Text;

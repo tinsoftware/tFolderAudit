@@ -30,7 +30,7 @@ function LangName(const Code: string): string;
 implementation
 
 uses
-  contnrs
+  contnrs, tfa_sys
   {$IFDEF WINDOWS}, Windows{$ENDIF};
 
 {$I tfa_lang_data.inc}
@@ -105,7 +105,7 @@ end;
 
 function ExeDir: string;
 begin
-  Result := ExtractFilePath(ParamStr(0));
+  Result := ExtractFilePath(tfa_sys.ArgStr(0));   // ParamStr của FPC hỏng đường dẫn có dấu
 end;
 
 function ExternalPo(const Code: string): string;

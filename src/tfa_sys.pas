@@ -46,6 +46,8 @@ function PathExists(const Path: string): Boolean;
 
 procedure ShellOpen(const Path: string);
 procedure RevealInExplorer(const Path: string);
+{ chuỗi nằm trong '…' của PowerShell: nhân đôi ' và cả ‘ ’ ‚ ‛ (PowerShell cũng coi là nháy đơn) }
+function PsEsc(const S: string): string;
 procedure OpenConsoleAt(const Dir: string; PowerShell: Boolean);
 procedure ShowProperties(const Path: string; OwnerWnd: THandle);
 function ExeDir: string;
@@ -60,6 +62,15 @@ implementation
 
 uses
   tfa_i18n{$IFDEF WINDOWS}, Registry{$ENDIF};
+
+function PsEsc(const S: string): string;
+var
+  q: string;
+begin
+  Result := S;
+  for q in ['''', #$E2#$80#$98, #$E2#$80#$99, #$E2#$80#$9A, #$E2#$80#$9B] do  {noi18n}
+    Result := StringReplace(Result, q, q + q, [rfReplaceAll]);
+end;
 
 function ExeDir: string;
 begin
@@ -429,7 +440,7 @@ begin
     d := d + '\';
   if PowerShell then
   begin
-    par := '-NoExit -Command Set-Location -LiteralPath ''' + UnicodeStringReplace(d, '''', '''''', [rfReplaceAll]) + '''';
+    par := '-NoExit -Command Set-Location -LiteralPath ''' + UnicodeString(PsEsc(string(d))) + '''';
     ShellExecuteW(0, 'open', 'powershell.exe', PWideChar(par), PWideChar(d), SW_SHOWNORMAL);
   end
   else

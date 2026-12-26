@@ -1374,10 +1374,7 @@ end;
 
 function CsvCell(const S: string; Sep: Char): string;
 begin
-  if (Pos(Sep, S) > 0) or (Pos('"', S) > 0) or (Pos(#10, S) > 0) then
-    Result := '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"'
-  else
-    Result := S;
+  Result := CsvField(S, Sep);   // chung tfa_fmt: chống chèn công thức, bọc cả #13
 end;
 
 procedure FtWriteCsv(const Items: TFtItemArray; const FileName: string; Sep: Char);

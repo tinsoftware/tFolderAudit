@@ -93,6 +93,7 @@ const
 
 var
   GStateDone: Boolean = False;
+  GProLock: TRTLCriticalSection;   // bản máy chủ gọi ProState từ nhiều luồng HTTP
   GState: TProState;
   GLic: TLicense;
   GHasLic: Boolean;
@@ -375,8 +376,9 @@ begin
   end;
   dir := ConfigDir + 'tmp' + PathDelim;
   ForceDirectories(dir);
-  req := dir + 'lic_req.json';
-  outf := dir + 'lic_resp.json';
+  // tên riêng mỗi tiến trình – giao diện, dòng lệnh, lịch chạy cùng lúc không ghi đè nhau
+  req := dir + 'lic_req_' + IntToStr(GetProcessID) + '_' + IntToStr(GetTickCount64) + '.json';
+  outf := ChangeFileExt(req, '.resp.json');
   WriteTextFile(req, Body);
   SysUtils.DeleteFile(outf);
   try
@@ -640,13 +642,20 @@ end;
 
 procedure ResetProState;
 begin
-  GStateDone := False;
+  EnterCriticalSection(GProLock);
+  try
+    GStateDone := False;
+  finally
+    LeaveCriticalSection(GProLock);
+  end;
 end;
 
 function ProState: TProState;
 var
   t, e: string;
 begin
+  EnterCriticalSection(GProLock);
+  try
   if not GStateDone then
   begin
     GHasLic := False;
@@ -674,6 +683,9 @@ begin
     GStateDone := True;
   end;
   Result := GState;
+  finally
+    LeaveCriticalSection(GProLock);
+  end;
 end;
 
 function ProStatusText: string;
@@ -728,5 +740,9 @@ begin
 end;
 
 initialization
+  InitCriticalSection(GProLock);
   KitLicTranslate := @_;
+finalization
+  DoneCriticalSection(GProLock);
+
 end.

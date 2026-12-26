@@ -36,6 +36,7 @@ type
     CbSplit, CbSplitOut, CbPrev: TComboBox;
     ChkSummary, ChkPermX, ChkOwners, ChkManifest: TCheckBox;
     FRunning, FCancelMf: Boolean;
+    FLocked: array of TControl;   // control bị tắt lúc đang xuất (bật lại khi xong)
     LblPrev: TLabel;
     FParts: TSplitParts;
     procedure SplitChange(Sender: TObject);
@@ -55,6 +56,7 @@ type
     procedure DirClick(Sender: TObject);
     procedure OkClick(Sender: TObject);
     procedure CancelClick(Sender: TObject);
+    procedure LockUI(ALock: Boolean);
     function AddLabel(const Cap: string; X, Y: Integer; Bold: Boolean = True): TLabel;
   public
     constructor CreateDlg(AOwner: TComponent; Root: TDirNode; const Info: TScanInfo; Profiles: TProfileList;
@@ -299,8 +301,8 @@ var
   info: TScanInfo;
 begin
   Timer.Enabled := False;
-  if CbProfile.ItemIndex < 0 then
-    Exit;
+  if FRunning or (CbProfile.ItemIndex < 0) then
+    Exit;   // đang xuất (ProcessMessages) → không dựng xem trước chồng lên
   info := FInfo;
   info.Path := FRoot.FullPath;
   Screen.Cursor := crHourGlass;
@@ -331,7 +333,7 @@ end;
 
 procedure TExportForm.StyleClick(Sender: TObject);
 begin
-  if CbProfile.ItemIndex < 0 then
+  if FRunning or (CbProfile.ItemIndex < 0) then
     Exit;
   if EditReportStyle(Self, FProfiles[CbProfile.ItemIndex], FRoot) then
   begin
@@ -549,6 +551,8 @@ procedure TExportForm.EditProfClick(Sender: TObject);
 var
   cur: string;
 begin
+  if FRunning then
+    Exit;   // hồ sơ đang được dùng để xuất
   cur := '';
   if CbProfile.ItemIndex >= 0 then
     cur := FProfiles[CbProfile.ItemIndex].Name;
@@ -582,6 +586,33 @@ begin
   ModalResult := mrCancel;
 end;
 
+{ đang xuất: tắt mọi control trừ Huỷ (nhãn vẫn để hiện tiến độ) }
+procedure TExportForm.LockUI(ALock: Boolean);
+var
+  i: Integer;
+  c: TControl;
+begin
+  if ALock then
+  begin
+    FLocked := nil;
+    for i := 0 to ControlCount - 1 do
+    begin
+      c := Controls[i];
+      if (c = BtnCancel) or (c is TLabel) or not c.Enabled then
+        Continue;
+      c.Enabled := False;
+      SetLength(FLocked, Length(FLocked) + 1);
+      FLocked[High(FLocked)] := c;
+    end;
+  end
+  else
+  begin
+    for i := 0 to High(FLocked) do
+      FLocked[i].Enabled := True;
+    FLocked := nil;
+  end;
+end;
+
 procedure TExportForm.OkClick(Sender: TObject);
 var
   p: TReportProfile;
@@ -592,7 +623,7 @@ var
   units: TUnitRowArray;
   i: Integer;
 begin
-  if CbProfile.ItemIndex < 0 then
+  if FRunning or (CbProfile.ItemIndex < 0) then
     Exit;
   if not (ChkHtml.Checked or ChkPdf.Checked or ChkCsv.Checked) then
   begin
@@ -638,14 +669,15 @@ begin
     try
       FRunning := True;
       FCancelMf := False;
-      BtnOk.Enabled := False;
+      Timer.Enabled := False;
+      LockUI(True);
       ExportManifestProgress := @ManifestProg;
       try
         RunExport(FRoot, p, info, job, done, units);
       finally
         ExportManifestProgress := nil;
         FRunning := False;
-        BtnOk.Enabled := True;
+        LockUI(False);
       end;
     except
       on E: Exception do
