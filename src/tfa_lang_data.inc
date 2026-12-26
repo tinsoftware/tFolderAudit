@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9207] of string = (
+  EMB_EN: array[0..9211] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -7012,6 +7012,8 @@ const
     'DELETE PERMANENTLY (bypasses the Recycle Bin, cannot be recovered):',
     'Xem',
     'Show',
+    'Xem camera mọi hãng trên một màn hình',
+    'View cameras of any brand on one screen',
     'Xem cả %d lần chạy',
     'View all %d runs',
     'Xem danh sách thư mục',
@@ -8362,6 +8364,8 @@ const
     'Fill the list with the declared data groups (Name, Group columns)',
     'Điều khiển máy tính từ xa trong mạng nội bộ / VPN (mã hóa đầu cuối, không tài khoản), truyền tệp, trình chiếu và quay màn hình.',
     'Remote desktop over your local network / VPN (end-to-end encrypted, no account), file transfer, presenting and screen recording.',
+    'Điều khiển từ xa & quay màn hình',
+    'Remote desktop & screen recording',
     'Điều khoản sử dụng',
     'Terms of use',
     'Điều kiện',

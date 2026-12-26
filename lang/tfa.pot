@@ -14004,11 +14004,19 @@ msgstr ""
 msgid "Dựng video, karaoke, audio & ảnh"
 msgstr ""
 
-#: src/tfa_promo.pas:110
+#: src/tfa_promo.pas:41
+msgid "Điều khiển từ xa & quay màn hình"
+msgstr ""
+
+#: src/tfa_promo.pas:45
+msgid "Xem camera mọi hãng trên một màn hình"
+msgstr ""
+
+#: src/tfa_promo.pas:118
 msgid "Ẩn ô giới thiệu app"
 msgstr ""
 
-#: src/tfa_promo.pas:156
+#: src/tfa_promo.pas:164
 msgid "%s – %s"
 msgstr ""
 

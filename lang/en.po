@@ -14006,11 +14006,19 @@ msgstr "Safe cleanup of PC, AI & app junk"
 msgid "Dựng video, karaoke, audio & ảnh"
 msgstr "Video editing, karaoke, audio & photo"
 
-#: src/tfa_promo.pas:110
+#: src/tfa_promo.pas:41
+msgid "Điều khiển từ xa & quay màn hình"
+msgstr "Remote desktop & screen recording"
+
+#: src/tfa_promo.pas:45
+msgid "Xem camera mọi hãng trên một màn hình"
+msgstr "View cameras of any brand on one screen"
+
+#: src/tfa_promo.pas:118
 msgid "Ẩn ô giới thiệu app"
 msgstr "Hide app spotlight"
 
-#: src/tfa_promo.pas:156
+#: src/tfa_promo.pas:164
 msgid "%s – %s"
 msgstr "%s – %s"
 
