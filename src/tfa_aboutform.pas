@@ -192,7 +192,7 @@ begin
   Font.Name := UIFontBody;
   Font.Size := FS(9);
   Color := clWhite;
-  w := S(580);
+  w := S(640);   // bề rộng chuẩn hộp Giới thiệu – tGKIT mục 7
   tw := w - S(48) - S(16);   // chừa chỗ thanh cuộn
   ClientWidth := w;
   hd := TTfaHeader.Create(Self);
