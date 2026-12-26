@@ -678,7 +678,7 @@ begin
       try
         ini.Clear;
         Items[i].SaveToIni(ini, 'profile');
-        ini.UpdateFile;
+        IniSaveAtomic(ini);
       finally
         ini.Free;
       end;
@@ -931,7 +931,7 @@ begin
       ini.WriteInteger('recent', 'Count', Recent.Count);
       for i := 0 to Recent.Count - 1 do
         ini.WriteString('recent', 'P' + IntToStr(i), Recent[i]);
-      ini.UpdateFile;
+      IniSaveAtomic(ini);
     finally
       ini.Free;
     end;

@@ -1834,7 +1834,7 @@ begin
     ini.WriteBool(s, 'verify', J.Verify);
     ini.WriteBool(s, 'backup', J.BackupOld);
     ini.WriteInteger(s, 'engine', Ord(J.Engine));
-    ini.UpdateFile;
+    IniSaveAtomic(ini);
   finally
     ini.Free;
   end;
@@ -1849,7 +1849,7 @@ begin
   ini := TMemIniFile.Create(CopyJobsFile);
   try
     ini.EraseSection('job:' + Name);
-    ini.UpdateFile;
+    IniSaveAtomic(ini);
   finally
     ini.Free;
   end;

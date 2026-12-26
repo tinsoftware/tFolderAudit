@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9207] of string = (
+  EMB_EN: array[0..9209] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -4027,6 +4027,8 @@ const
     'Cannot list open files – administrator rights (member of Administrators / Server Operators) on the server are required.',
     'Không xoá thư mục gốc đang quét.',
     'The root folder being scanned cannot be deleted.',
+    'Không xoá được %d mục (không có quyền, đang được dùng, hoặc ổ này không có Thùng rác – thử Xoá vĩnh viễn).',
+    'Could not delete %d item(s) (access denied, in use, or this drive has no Recycle Bin – try Delete permanently).',
     'Không xoá được file mã kích hoạt.',
     'Cannot delete the activation key file.',
     'Không xác định được tài khoản %s (máy chủ domain / máy chủ file không trả lời) – đã dừng, không xoá gì.',

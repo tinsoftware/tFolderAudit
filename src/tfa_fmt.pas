@@ -7,7 +7,7 @@ unit tfa_fmt;
 interface
 
 uses
-  SysUtils;
+  SysUtils, IniFiles;
 
 var
   VNFmt, ENFmt: TFormatSettings;
@@ -35,12 +35,61 @@ function CsvField(const S: string; Sep: Char): string;
 function SafeFileName(const S: string): string;
 { bỏ dấu \ / cuối nhưng GIỮ gốc ổ "E:\" ("E:" là thư mục hiện hành của ổ E) và "/" }
 function NormDir(const P: string): string;
+{ ghi tệp cấu hình an toàn: ghi ra <tệp>.tmp rồi đổi tên thay tệp cũ – mất điện / ổ đầy giữa chừng không làm mất cấu hình cũ.
+  Không thay được (VD tệp đang bị khoá) thì ghi thẳng như UpdateFile. }
+procedure IniSaveAtomic(Ini: TMemIniFile);
+{ đổi tên Src → Dst, thay Dst nếu đã có (Windows: MoveFileEx REPLACE_EXISTING; Unix: rename vốn thay nguyên tử) }
+function ReplaceFile(const Src, Dst: string): Boolean;
 
 implementation
 
 
 uses
   StrUtils, tfa_i18n;
+
+{$IFDEF WINDOWS}
+// khai báo riêng (không dùng unit Windows – tránh che tên hàm SysUtils trong unit này)
+function XMoveFileExW(lpExistingFileName, lpNewFileName: PWideChar; dwFlags: LongWord): LongBool; stdcall;
+  external 'kernel32' name 'MoveFileExW';
+{$ENDIF}
+
+function ReplaceFile(const Src, Dst: string): Boolean;
+const
+  MOVEFILE_REPLACE_EXISTING = 1;
+  MOVEFILE_WRITE_THROUGH = 8;
+begin
+  {$IFDEF WINDOWS}
+  Result := XMoveFileExW(PWideChar(UnicodeString(Src)), PWideChar(UnicodeString(Dst)),
+    MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH);
+  {$ELSE}
+  Result := SysUtils.RenameFile(Src, Dst);
+  {$ENDIF}
+end;
+
+procedure IniSaveAtomic(Ini: TMemIniFile);
+var
+  fn, tmp: string;
+begin
+  fn := Ini.FileName;
+  if fn = '' then
+  begin
+    Ini.UpdateFile;
+    Exit;
+  end;
+  tmp := fn + '.' + IntToStr(GetProcessID) + '.tmp';   // mỗi tiến trình một tệp tạm (lịch chạy song song với giao diện)
+  Ini.Rename(tmp, False);
+  try
+    Ini.UpdateFile;
+  finally
+    Ini.Rename(fn, False);
+  end;
+  if not ReplaceFile(tmp, fn) then
+  begin
+    SysUtils.DeleteFile(tmp);
+    Ini.UpdateFile;
+  end;
+end;
+
 function NumFmt: TFormatSettings;
 begin
   if IsVi then

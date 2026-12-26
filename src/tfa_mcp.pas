@@ -232,6 +232,10 @@ begin
     Result := NormalizeScanPath(Trim(Raw));
   if McpOpt.Roots = '' then
     Exit;
+  // đường dẫn UNC (\\máy\chia sẻ\..) và URI từ xa không được chuẩn hoá ".." → "\\srv\được-phép\..\khác" lọt qua so khớp tiền tố
+  for r in Result.Split(['\', '/']) do
+    if r = '..' then
+      raise EMcpError.CreateCode(-32001, 'path must not contain ".." when allowed roots are set');
   ok := False;
   roots := McpOpt.Roots.Split([';', #10, #13], TStringSplitOptions.ExcludeEmpty);
   for r in roots do
@@ -1628,9 +1632,10 @@ var
 begin
   NeedWrite('undo_quarantine');
   lf := JStr(Args, 'log_file');
-  if not FileExists(lf) then
-    raise Bad('log_file not found');
-  CheckPath(ExtractFileDir(lf));
+  // nhật ký quyết định file nào được chuyển đi đâu → chỉ nhận nhật ký do chính tFolderAudit ghi (dup-log),
+  // không nhận tệp bất kỳ (trước đây: tệp trong vùng cho phép – vừa lỏng, vừa chặn nhầm nhật ký thật khi có --mcp-roots)
+  if (lf = '') or not FileExists(lf) or not SameP(ExtractFileDir(lf), ExcludeTrailingPathDelimiter(DupLogDir)) then
+    raise Bad('log_file must be a file in ' + DupLogDir);
   Result := TJSONObject.Create;
   Result.Add('log_file', lf);
   if not Confirmed(Args, 'undo_quarantine', lf, code) then
