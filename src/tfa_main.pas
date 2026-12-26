@@ -116,6 +116,7 @@ type
     OrgPanel: TOrgPanel;
     Tray: TTrayIcon;
     FQuitting, FTrayStart, FTrayTold: Boolean;
+    FRestartAfter: Boolean;   // cập nhật xong: mở lại app sau khi cửa sổ đã huỷ (xem Destroy)
     SecPanel: TSecPanel;
     VolPanel: TVolPanel;
     DiskPanel: TDiskPanel;
@@ -413,6 +414,8 @@ type
     function FindVNode(D: TDirNode): PVirtualNode;
     procedure RescanBranch(D: TDirNode);
     procedure RescanFinished;
+    function ModelLocked(Quiet: Boolean = False): Boolean;
+    procedure StartPendingTimer;
     procedure CheckTimerTick(Sender: TObject);
     procedure ReportFor(D: TDirNode);
     function UnitProfile: TReportProfile;
@@ -450,6 +453,7 @@ type
     procedure ChkShellChange(Sender: TObject);
     procedure CbPathKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure QuitAndRestart;
     procedure FormShowHandler(Sender: TObject);
     procedure DemoStep;
     procedure OpenAutoPage;
@@ -678,6 +682,8 @@ begin
 end;
 
 destructor TMainForm.Destroy;
+var
+  restart: Boolean;
 begin
   Timer.Enabled := False;
   CheckTimer.Enabled := False;
@@ -712,7 +718,25 @@ begin
   FHist.Free;
   FProfiles.Free;
   FSettings.Free;
+  restart := FRestartAfter;
   inherited Destroy;
+  // mở bản mới khi cửa sổ cũ đã huỷ – tránh lệnh mở bị chuyển sang cửa sổ cũ (tfa_single)
+  if restart then
+    RestartApp;
+end;
+
+{ thoát hẳn (kể cả khi đang thu xuống khay) rồi mở lại app }
+procedure TMainForm.QuitAndRestart;
+begin
+  FQuitting := True;
+  FRestartAfter := True;
+  Close;
+  if not Application.Terminated then
+  begin
+    // người dùng huỷ đóng (đang sao chép…) → không khởi động lại
+    FQuitting := False;
+    FRestartAfter := False;
+  end;
 end;
 
 procedure TMainForm.AddCol(T: TLazVirtualStringTree; const Cap: string; W: Integer; Right: Boolean);
@@ -1801,8 +1825,7 @@ begin
     if FUpdInfo.Version <> FSettings.VStr('upd.skip', '') then
       if ShowUpdateDialog(Self, FUpdInfo, FSettings) then   // Linux .deb (hỏi mật khẩu) / máy khác: mở trang tải
       begin
-        RestartApp;
-        Close;
+        QuitAndRestart;
       end;
     Exit;
   end;
@@ -1822,8 +1845,7 @@ begin
       FUpdInfo.DebUrl := '';
       if not busy and ShowUpdateDialog(Self, FUpdInfo, FSettings) then
       begin
-        RestartApp;
-        Close;
+        QuitAndRestart;
       end;
       Exit;
     end;
@@ -1836,8 +1858,7 @@ begin
     UpdTimer.Enabled := False;
     if ShowRestartCountdown(Self, FUpdInfo.Version, 10) then
     begin
-      RestartApp;
-      Close;
+      QuitAndRestart;
     end
     else
       LblStatus.Caption := Format(_('Bản %s đã cài – dùng từ lần mở app sau.'), [FUpdInfo.Version]);
@@ -1924,6 +1945,11 @@ end;
 
 procedure TMainForm.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
 begin
+  if ModelLocked then
+  begin
+    CanClose := False;   // RunDupAction đang chạy trên luồng giao diện – đóng lúc này sẽ giải phóng dữ liệu đang dùng
+    Exit;
+  end;
   // đang theo dõi thư mục → thu nhỏ xuống khay, không thoát (Thoát hẳn: menu khay)
   if (OrgPanel <> nil) and (OrgPanel.WatchCount > 0) and not FQuitting and (Tray <> nil) then
   begin
@@ -2058,7 +2084,16 @@ begin
     OwnerPanel.Reset;
   ClearLists;
   Tree.Clear;
+  if Tm <> nil then
+  begin
+    // bản đồ không được giữ con trỏ vào mô hình sắp giải phóng
+    Tm.Selected := nil;
+    Tm.Root := nil;
+    Tm.ModelChanged;
+  end;
   FreeAndNil(FRoot);
+  if (Tm <> nil) and not (csDestroying in ComponentState) then
+    TmSetRoot(nil);   // FRoot = nil → nhãn & nút về trạng thái trống
   FTypes := nil;
   FCats := nil;
   FAges := nil;
@@ -2076,7 +2111,7 @@ var
   setsL: TStringList;
   ss: TSourceSet;
 begin
-  if (FJob <> nil) or (FRescanJob <> nil) then
+  if (FJob <> nil) or (FRescanJob <> nil) or ModelLocked then
     Exit;
   if not RemoteGate(APath) then
     Exit;
@@ -2192,6 +2227,8 @@ begin
   end;
   if j.Done then
   begin
+    if (j = FRescanJob) and ModelLocked(True) then
+      Exit;   // chờ xử lý trùng lặp xong rồi mới thay nhánh (timer vẫn chạy)
     Timer.Enabled := False;
     if j = FJob then
       ScanFinished
@@ -2253,16 +2290,7 @@ begin
   if (FAutoPage <> '') and not FInfo.Partial then
     OpenAutoPage;
   // lệnh từ Explorer chờ lần quét này dừng / xong
-  if FPendingPath <> '' then
-  begin
-    if FPendTimer = nil then
-    begin
-      FPendTimer := TTimer.Create(Self);
-      FPendTimer.Interval := 300;
-      FPendTimer.OnTimer := @PendingTimerTick;
-    end;
-    FPendTimer.Enabled := True;
-  end;
+  StartPendingTimer;
   if FInfo.Partial then
     LblStatus.Caption := Format(_('Đã dừng sau %s – số liệu chưa đầy đủ.'), [FmtDuration(FInfo.ScanMs)])
   else
@@ -2688,7 +2716,8 @@ begin
   NavPerm.SetBadge(TsDenied, FmtInt(FDenied.Count), FDenied.Count > 0);
   // còn thư mục không đọc được → báo ngay trên thẻ nhóm để không bị bỏ sót
   if FDenied.Count > 0 then
-    TsGrpClass.Caption := Format(_('Phân loại file (%s ⚠)'), [FmtInt(FDenied.Count)])
+    // bỏ ⚠ (Exo 2 không có → ô vuông), giữ chuỗi dịch sẵn
+    TsGrpClass.Caption := Format(_('Phân loại file (%s)'), [FmtInt(FDenied.Count)])
   else
     TsGrpClass.Caption := _('Phân loại file');
   RefreshUnits;
@@ -6469,7 +6498,7 @@ var
   paths: TStringList;
   net: Boolean;
 begin
-  if (Length(Items) = 0) or (FJob <> nil) or (FRescanJob <> nil) then
+  if (Length(Items) = 0) or (FJob <> nil) or (FRescanJob <> nil) or ModelLocked then
     Exit;
   total := 0;
   nf := 0;
@@ -6650,6 +6679,8 @@ var
   d: TDirNode;
 begin
   Result := 0;
+  if ModelLocked(True) then
+    Exit;   // đang xử lý trùng lặp – không giải phóng nút giữa chừng
   ClearLists; // danh sách giữ tham chiếu tới file/thư mục – xoá trước khi giải phóng
   Tree.BeginUpdate;
   try
@@ -6674,6 +6705,8 @@ begin
           TypePanel.Reset;
         if SecPanel <> nil then
           SecPanel.Reset;
+        if OwnerPanel <> nil then
+          OwnerPanel.Reset;   // luồng đọc chủ sở hữu đang duyệt cây → huỷ & chờ
         TmDetach(d, False);
         d.Parent.RemoveChildDir(d);
         Inc(Result);
@@ -6698,7 +6731,7 @@ var
   i, n: Integer;
   cur, msg: string;
 begin
-  if (Length(Items) = 0) or (FJob <> nil) or (FRescanJob <> nil) then
+  if (Length(Items) = 0) or (FJob <> nil) or (FRescanJob <> nil) or ModelLocked then
     Exit;
   paths := TStringList.Create;
   names := TStringList.Create;
@@ -6779,6 +6812,8 @@ var
   i: Integer;
   missing: Boolean;
 begin
+  if ModelLocked(True) then
+    Exit;   // đang xử lý trùng lặp → kiểm tra ở nhịp sau
   Inc(FCheckRounds);
   missing := False;
   for i := 0 to FPendingCheck.Count - 1 do
@@ -6799,7 +6834,7 @@ procedure TMainForm.RescanBranch(D: TDirNode);
 var
   opt: TScanOptions;
 begin
-  if (FJob <> nil) or (FRescanJob <> nil) or (D = nil) then
+  if (FJob <> nil) or (FRescanJob <> nil) or (D = nil) or ModelLocked then
     Exit;
   if D.Parent = nil then
   begin
@@ -6823,6 +6858,16 @@ var
   src: TDirNode;
   cnt: Cardinal;
 begin
+  if FRescanJob.Cancelled then
+  begin
+    // đã dừng giữa chừng → giữ số liệu cũ của nhánh, không thay bằng dữ liệu dở
+    LblStatus.Caption := Format(_('Đã dừng quét lại %s – giữ số liệu cũ.'), [FRescanTarget.FullPath]);
+    FreeAndNil(FRescanJob);
+    FRescanTarget := nil;
+    SetBusy(False);
+    StartPendingTimer;
+    Exit;
+  end;
   ClearLists;
   vn := FindVNode(FRescanTarget);
   if vn <> nil then
@@ -6834,6 +6879,8 @@ begin
     TypePanel.Reset;
   if SecPanel <> nil then
     SecPanel.Reset;
+  if OwnerPanel <> nil then
+    OwnerPanel.Reset;   // luồng đọc chủ sở hữu đang duyệt cây → huỷ & chờ
   TmDetach(FRescanTarget, True);
   FRescanTarget.TakeContentFrom(src);
   Tm.ModelChanged;
@@ -6854,6 +6901,28 @@ begin
   Tree.Invalidate;
   LblStatus.Caption := _('Đã quét lại ') + FRescanTarget.FullPath + ' – ' + FmtSize(FRescanTarget.TotalSize);
   FRescanTarget := nil;
+  StartPendingTimer;   // lệnh từ Explorer chờ lần quét lại này xong
+end;
+
+{ đang dời / xoá file ở thẻ Trùng lặp (chạy trên luồng giao diện) → không đổi cấu trúc mô hình }
+function TMainForm.ModelLocked(Quiet: Boolean): Boolean;
+begin
+  Result := (DupPanel <> nil) and DupPanel.Acting;
+  if Result and not Quiet then
+    LblStatus.Caption := _('Đang xử lý file trùng lặp – chờ xong rồi thử lại.');
+end;
+
+procedure TMainForm.StartPendingTimer;
+begin
+  if FPendingPath = '' then
+    Exit;
+  if FPendTimer = nil then
+  begin
+    FPendTimer := TTimer.Create(Self);
+    FPendTimer.Interval := 300;
+    FPendTimer.OnTimer := @PendingTimerTick;
+  end;
+  FPendTimer.Enabled := True;
 end;
 
 { ---------------- báo cáo ---------------- }
@@ -7729,6 +7798,8 @@ procedure TMainForm.PendingTimerTick(Sender: TObject);
 var
   p, pg: string;
 begin
+  if ModelLocked(True) then
+    Exit;   // đang xử lý trùng lặp → thử lại ở nhịp sau (timer vẫn bật)
   FPendTimer.Enabled := False;
   if (FJob <> nil) or (FRescanJob <> nil) or (FPendingPath = '') then
     Exit;
@@ -8150,7 +8221,7 @@ begin
     begin
       T.RootPath := FRoot.FullPath;
       T.Notes.Add(_('Thư mục: ') + FRoot.FullPath + ' · ' + _('quét lúc ') +
-        FormatDateTime('dd/mm/yyyy hh:nn', FInfo.ScanEnd));
+        FmtDate(FInfo.ScanEnd));
     end;
     if (C = LvFind) and (FindBar <> nil) then
       T.Notes.Add(_('Điều kiện: ') + FFindText);
@@ -8335,8 +8406,7 @@ begin
   begin
     if ShowRestartCountdown(Self, FUpdInfo.Version, 10) then
     begin
-      RestartApp;
-      Close;
+      QuitAndRestart;
     end;
     Exit;
   end;
@@ -8353,8 +8423,7 @@ begin
       begin
         if ShowUpdateDialog(Self, FUpdInfo, FSettings) then
         begin
-          RestartApp;
-          Close;
+          QuitAndRestart;
         end;
       end
       else

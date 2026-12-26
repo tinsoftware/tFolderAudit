@@ -131,11 +131,14 @@ end;
 
 function PermProtectedPath(const P: string; Tree: Boolean): string;
 var
-  x, e: string;
+  x, e{$IFDEF WINDOWS}, u{$ENDIF}: string;
 begin
   Result := '';
   x := IncludeTrailingPathDelimiter(ExpandFileName(P));
   {$IFDEF WINDOWS}
+  if Copy(x, 1, 4) = '\\?\' then
+    x := Copy(x, 5, MaxInt);
+  x := IncludeTrailingPathDelimiter(ExcludeTrailingPathDelimiter(x));
   for e in ['SystemRoot', 'ProgramFiles', 'ProgramFiles(x86)', 'ProgramData'] do
     if (SysUtils.GetEnvironmentVariable(e) <> '') and
       SameText(Copy(x, 1, Length(IncludeTrailingPathDelimiter(SysUtils.GetEnvironmentVariable(e)))),
@@ -143,6 +146,15 @@ begin
       Exit(Format(_('%s là thư mục hệ thống – tFolderAudit không sửa quyền ở đây'), [P]));
   if Tree and (Length(ExcludeTrailingPathDelimiter(x)) <= 2) then
     Exit(Format(_('%s là gốc ổ – chọn một thư mục bên trong để sửa cả cây'), [P]));
+  // thư mục hồ sơ người dùng: đặt lại cả cây ở C:\Users hay C:\Users\<tên> làm mọi người đọc được hồ sơ của nhau
+  u := SysUtils.GetEnvironmentVariable('SystemDrive');
+  if u <> '' then
+  begin
+    u := IncludeTrailingPathDelimiter(u) + 'Users\';
+    if Tree and (SameText(x, u) or (SameText(Copy(x, 1, Length(u)), u) and
+      (Pos('\', Copy(x, Length(u) + 1, Length(x) - Length(u) - 1)) = 0))) then
+      Exit(Format(_('%s là thư mục hồ sơ người dùng – không sửa quyền cả cây ở đây'), [P]));
+  end;
   {$ELSE}
   for e in ['/bin', '/boot', '/dev', '/etc', '/lib', '/proc', '/sys', '/usr', '/var/lib'] do
     if (Copy(x, 1, Length(e) + 1) = e + '/') then
@@ -459,7 +471,7 @@ var
   s, e, base: string;
   {$IFDEF WINDOWS}
   info: DWORD;
-  w: TFileStream;
+  ms: TMemoryStream;
   u: UnicodeString;
   {$ELSE}
   code: Integer;
@@ -518,7 +530,8 @@ begin
     outl.Add('#root ' + ExcludeTrailingPathDelimiter(ExpandFileName(Root)));
     outl.Add('#machine ' + MachineName + ' · ' + FormatDateTime('yyyy-mm-dd hh:nn', Now));
     // tệp icacls: tên tương đối so với thư mục cha của gốc, rồi dòng SDDL (chỉ DACL) – UTF-16LE
-    u := '';
+    ms := TMemoryStream.Create;
+    try
     base := ExtractFileName(ExcludeTrailingPathDelimiter(Root));
     for i := 0 to l.Count - 1 do
     begin
@@ -531,17 +544,16 @@ begin
         Continue;
       end;
       outl.Add(l[i] + #9 + s);
-      u := u + UnicodeString(IfThen(l[i] = '', base, base + '\' + l[i])) + #13#10 +
+      // ghi thẳng vào luồng (không cộng dồn chuỗi – cây hàng trăm nghìn mục)
+      u := UnicodeString(IfThen(l[i] = '', base, base + '\' + l[i])) + #13#10 +
         UnicodeString(SddlPart(s, 'D')) + #13#10;
+      ms.WriteBuffer(u[1], Length(u) * 2);
       Inc(Count);
     end;
     outl.SaveToFile(OutFile);
-    w := TFileStream.Create(ChangeFileExt(OutFile, '.icacls'), fmCreate);
-    try
-      if u <> '' then
-        w.WriteBuffer(u[1], Length(u) * 2);
+    ms.SaveToFile(ChangeFileExt(OutFile, '.icacls'));
     finally
-      w.Free;
+      ms.Free;
     end;
     Result := Count > 0;
   finally
@@ -694,6 +706,8 @@ begin
   end;
   want := TStringList.Create;
   try
+    want.Sorted := True;   // IndexOf tìm nhị phân – cây lớn không bị O(n²)
+    want.Duplicates := dupIgnore;
     for k := 0 to High(ch) do
       want.Add(LowerCase(ch[k].Path));
     for i := 0 to High(ent) do

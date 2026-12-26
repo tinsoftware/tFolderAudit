@@ -79,7 +79,17 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  StrUtils, Math, DateUtils, fpjson, tfa_mkdir, tfa_scan, tfa_fmt, tfa_i18n;
+  tfa_sys, StrUtils, Math, DateUtils, fpjson, tfa_mkdir, tfa_scan, tfa_fmt, tfa_i18n;
+
+{ mẫu tìm "<thư mục>\*" – Windows dùng dạng \\?\ để không bỏ sót đường dẫn dài hơn MAX_PATH }
+function LongPat(const Dir: string): string;
+begin
+  {$IFDEF WINDOWS}
+  Result := string(LongPath(IncludeTrailingPathDelimiter(Dir))) + '*';
+  {$ELSE}
+  Result := IncludeTrailingPathDelimiter(Dir) + '*';
+  {$ENDIF}
+end;
 
 function QfFold(const S: string): string;
 var
@@ -164,7 +174,7 @@ procedure TQuickIndex.BuildWalk;
   begin
     if Cancel or (Depth > 64) then
       Exit;
-    if SysUtils.FindFirst(D + '*', faAnyFile, sr) <> 0 then
+    if SysUtils.FindFirst(LongPat(D), faAnyFile, sr) <> 0 then
       Exit;
     try
       repeat
@@ -406,14 +416,102 @@ var
   p: PByte;
   rec: PUsnRecord;
   nm: UnicodeString;
-  i, k: Integer;
+  k: Integer;
   frn, par: QWord;
+  pF: array of QWord;     // FRN mới trong lần làm mới này (đã sắp xếp) – gộp vào FFrnMap một lần
+  pI: array of Integer;
+  np: Integer;
+
+  { gộp các FRN mới vào bảng tra (trộn từ cuối, O(n + m)) }
+  procedure MergePend;
+  var
+    a, b, w: Integer;
+  begin
+    if np = 0 then
+      Exit;
+    a := High(FFrnMap);
+    b := np - 1;
+    SetLength(FFrnMap, Length(FFrnMap) + np);
+    w := High(FFrnMap);
+    while b >= 0 do
+    begin
+      if (a >= 0) and (FFrnMap[a].F > pF[b]) then
+      begin
+        FFrnMap[w] := FFrnMap[a];
+        Dec(a);
+      end
+      else
+      begin
+        FFrnMap[w].F := pF[b];
+        FFrnMap[w].I := pI[b];
+        Dec(b);
+      end;
+      Dec(w);
+    end;
+    np := 0;
+  end;
+
+  function PendPos(F: QWord): Integer;   // vị trí chèn trong danh sách chờ
+  var
+    lo, hi, m: Integer;
+  begin
+    lo := 0;
+    hi := np;
+    while lo < hi do
+    begin
+      m := (lo + hi) shr 1;
+      if pF[m] < F then
+        lo := m + 1
+      else
+        hi := m;
+    end;
+    Result := lo;
+  end;
+
+  function Look(F: QWord): Integer;
+  var
+    j: Integer;
+  begin
+    Result := IndexOfFrn(F);
+    if (Result < 0) and (np > 0) then
+    begin
+      j := PendPos(F);
+      if (j < np) and (pF[j] = F) then
+        Result := pI[j];
+    end;
+  end;
+
+  procedure AddPend(F: QWord; Idx: Integer);
+  var
+    j: Integer;
+  begin
+    if np >= 1024 then
+      MergePend;   // danh sách chờ không quá dài – chèn vẫn rẻ
+    if np = Length(pF) then
+    begin
+      SetLength(pF, np * 2 + 64);
+      SetLength(pI, np * 2 + 64);
+    end;
+    j := PendPos(F);
+    if j < np then
+    begin
+      Move(pF[j], pF[j + 1], (np - j) * SizeOf(QWord));
+      Move(pI[j], pI[j + 1], (np - j) * SizeOf(Integer));
+    end;
+    pF[j] := F;
+    pI[j] := Idx;
+    Inc(np);
+  end;
+
 {$ENDIF}
 begin
   Result := -1;
   {$IFDEF WINDOWS}
   if (Source <> 'usn') or (FUsnHandle = THandle(-1)) then
     Exit;
+  pF := nil;
+  pI := nil;
+  np := 0;
   SetLength(buf, 256 * 1024);
   Result := 0;
   repeat
@@ -422,7 +520,10 @@ begin
     rd.ReasonMask := USN_REASON_FILE_CREATE or USN_REASON_FILE_DELETE or USN_REASON_RENAME_NEW_NAME or USN_REASON_RENAME_OLD_NAME;
     rd.UsnJournalID := FJournalId;
     if not DeviceIoControl(FUsnHandle, FSCTL_READ_USN_JOURNAL, @rd, SizeOf(rd), @buf[0], Length(buf), got, nil) then
+    begin
+      MergePend;
       Exit(-1);   // nhật ký bị xoá / quay vòng → lập lại
+    end;
     if got <= 8 then
       Break;
     FNextUsn := PInt64(@buf[0])^;
@@ -439,7 +540,7 @@ begin
         SetLength(nm, rec^.FileNameLength div 2);
         if Length(nm) > 0 then
           Move((p + rec^.FileNameOffset)^, nm[1], rec^.FileNameLength);
-        k := IndexOfFrn(frn);
+        k := Look(frn);
         if (rec^.Reason and USN_REASON_FILE_DELETE) <> 0 then
         begin
           if k >= 0 then
@@ -455,16 +556,8 @@ begin
             if Count > Length(FRefs) then
               SetLength(FRefs, Length(Entries));
             FRefs[k] := frn;
-            // chèn vào bảng tra FRN (giữ thứ tự cho tìm nhị phân)
-            SetLength(FFrnMap, Length(FFrnMap) + 1);
-            i := High(FFrnMap);
-            while (i > 0) and (FFrnMap[i - 1].F > frn) do
-            begin
-              FFrnMap[i] := FFrnMap[i - 1];
-              Dec(i);
-            end;
-            FFrnMap[i].F := frn;
-            FFrnMap[i].I := k;
+            // thêm vào danh sách chờ, cuối lần làm mới gộp một lần vào bảng tra FRN
+            AddPend(frn, k);
           end
           else
           begin
@@ -475,7 +568,7 @@ begin
             Entries[k].Parent := -1
           else
           begin
-            Entries[k].Parent := IndexOfFrn(par);
+            Entries[k].Parent := Look(par);
             if Entries[k].Parent < 0 then
               Entries[k].Parent := -2;
           end;
@@ -485,6 +578,7 @@ begin
       Inc(p, rec^.RecordLength);
     end;
   until got <= 8;
+  MergePend;
   SetLength(Entries, Count);
   Built := Now;
   {$ENDIF}

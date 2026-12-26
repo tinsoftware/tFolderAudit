@@ -78,6 +78,27 @@ begin
 end;
 
 
+{$IFDEF WINDOWS}
+{ RtlGenRandom – bộ sinh số ngẫu nhiên mật mã của Windows (XP / Server 2003 trở lên) }
+function RtlGenRandom(RandomBuffer: Pointer; RandomBufferLength: LongWord): ByteBool; stdcall;
+  external 'advapi32.dll' name 'SystemFunction036';
+{$ENDIF}
+
+{ so sánh chuỗi bí mật trong thời gian không đổi (không lộ độ dài khớp qua thời gian trả lời) }
+function CtEq(const A, B: string): Boolean;
+var
+  i: Integer;
+  d: Byte;
+begin
+  Result := False;
+  if (A = '') or (Length(A) <> Length(B)) then
+    Exit;
+  d := 0;
+  for i := 1 to Length(A) do
+    d := d or (Byte(A[i]) xor Byte(B[i]));
+  Result := d = 0;
+end;
+
 function RandomHex(Bytes: Integer): string;
 var
   f: TFileStream;
@@ -97,6 +118,10 @@ begin
       f.Free;
     end;
   end
+  else
+  {$ENDIF}
+  {$IFDEF WINDOWS}
+  if RtlGenRandom(@b[0], Bytes) then
   else
   {$ENDIF}
   begin
@@ -994,7 +1019,7 @@ var
 
   function PostOk: Boolean;
   begin
-    Result := (m = 'POST') and (F('csrf') = csrf);
+    Result := (m = 'POST') and CtEq(F('csrf'), csrf);
   end;
 
   procedure LoginPage(const Err: string);
@@ -1035,7 +1060,7 @@ var
     tok := '';
     if SameText(Copy(auth, 1, 7), 'Bearer ') then
       tok := Trim(Copy(auth, 8, MaxInt));
-    okAuth := (tok <> '') and (((envTok <> '') and (tok = envTok)) or ((McpTokHash <> '') and (Sha256String(tok) = McpTokHash)));
+    okAuth := (tok <> '') and (((envTok <> '') and CtEq(tok, envTok)) or ((McpTokHash <> '') and CtEq(Sha256String(tok), McpTokHash)));
     if not okAuth then
     begin
       Sleep(500);

@@ -271,9 +271,17 @@ begin
   {$ENDIF}
 end;
 
+{ thư mục đích của nguồn thứ I }
+function CopyTargetOf(const J: TCopyJob; I: Integer): string;
+begin
+  Result := ExcludeTrailingPathDelimiter(J.Dest);
+  if J.SubPerSource then
+    Result := IncludeTrailingPathDelimiter(Result) + ExtractFileName(ExcludeTrailingPathDelimiter(J.Sources[I]));
+end;
+
 function CopyJobProblem(const J: TCopyJob): string;
 var
-  i: Integer;
+  i, k: Integer;
   e: string;
 begin
   Result := '';
@@ -289,9 +297,19 @@ begin
       Exit(_('Nguồn và đích là cùng một thư mục: ') + J.Sources[i]);
     if IsUnder(J.Dest, J.Sources[i]) then
       Exit(_('Thư mục đích nằm trong thư mục nguồn – sẽ chép lặp vô hạn: ') + J.Sources[i]);
-    if (J.Mode = cmMove) and IsUnder(J.Sources[i], J.Dest) then
+    if (J.Mode in [cmMove, cmMirror]) and IsUnder(J.Sources[i], J.Dest) then
       Exit(_('Thư mục nguồn nằm trong thư mục đích: ') + J.Sources[i]);
   end;
+  // nhiều nguồn chép vào cùng một thư mục đích → file trùng tên ghi đè nhau (di chuyển thì mất file)
+  for i := 0 to High(J.Sources) do
+    for k := i + 1 to High(J.Sources) do
+      if SamePath(CopyTargetOf(J, i), CopyTargetOf(J, k)) or IsUnder(CopyTargetOf(J, i), CopyTargetOf(J, k)) or
+        IsUnder(CopyTargetOf(J, k), CopyTargetOf(J, i)) then
+        Exit(Format(_('Hai nguồn chép vào cùng một thư mục đích (%s) – bật "mỗi nguồn một thư mục con" hoặc đổi tên thư mục nguồn.'),
+          [CopyTargetOf(J, i)]));
+  // ổ mạng không có Thùng rác: Windows hỏi "xoá vĩnh viễn?" (lịch chạy nền không thấy hộp thoại)
+  if (J.Mode = cmMirror) and (J.Extras = ceRecycle) and IsNetworkPath(J.Dest) then
+    Exit(_('Thư mục đích là ổ mạng – không có Thùng rác. Chọn "Cách ly" cho file thừa.'));
   if Trim(J.Filter) <> '' then
   begin
     ParseFindQuery(J.Filter, e);
@@ -500,6 +518,10 @@ var
   var
     k: Integer;
   begin
+    // thư mục hệ thống / thư mục cách ly của tFolderAudit ở đích không bao giờ là "file thừa"
+    if SameText(DT.Name, 'tFolderAudit-CachLy') or SameText(DT.Name, '$RECYCLE.BIN') or
+      SameText(DT.Name, 'System Volume Information') or SameText(DT.Name, '#recycle') then
+      Exit;
     if not hasQ and (sel = nil) then
     begin
       ExtraDir(DT, DstDir, Rel);
@@ -997,6 +1019,9 @@ begin
   end;
   try
     off := 0;
+    // file nguồn sửa sau lần chép dở → phần đã chép là bản cũ: chép lại từ đầu (không ghép cũ + mới)
+    if FileExists(part) and (FileAge(part) < FileAge(Src)) then
+      SysUtils.DeleteFile(part);
     if FileExists(part) then
     begin
       hd := FileOpen(part, fmOpenReadWrite);
@@ -1279,6 +1304,13 @@ var
   begin
     moved := False;
     act := IfThen(P.Job.Mode = cmMove, 'move', 'copy');
+    // lúc lập kế hoạch đích chưa có – nay đã có (bị tạo giữa chừng): không ghi đè
+    if (It.Kind in [ckNew, ckRename]) and PathExists(It.Dst) then
+    begin
+      Fail(It, _('đích vừa xuất hiện file cùng tên – bỏ qua, không ghi đè'));
+      Log(act, It.Src, It.Dst, It.Size, It.SrcTime, '', 'ERR', It.Note);
+      Exit;
+    end;
     if It.Kind = ckOverwrite then
       if not DoBackup(It) then
       begin
@@ -1351,6 +1383,7 @@ var
     lt: QWord;
     v: Int64;
     parts: TStringArray;
+    badPair: array of Boolean;
 
     procedure Feed(const S: string);
     var
@@ -1369,14 +1402,30 @@ var
 
   begin
     // cất bản sẽ bị ghi đè + tạo sẵn thư mục rỗng trước
+    SetLength(badPair, Length(P.Pairs));
     for pi := 0 to P.Count - 1 do
       if P.Items[pi].Kind = ckOverwrite then
         if not DoBackup(P.Items[pi]) then
+        begin
           Fail(P.Items[pi], P.Items[pi].Note);
+          // robocopy chép cả cặp – sẽ ghi đè file chưa cất được: bỏ cả cặp này
+          for n := 0 to High(P.Pairs) do
+            if IsUnder(P.Items[pi].Dst, P.Pairs[n].Dst) then
+              badPair[n] := True;
+        end;
     for pi := 0 to High(P.Pairs) do
     begin
       if cancel then
         Break;
+      if badPair[pi] then
+      begin
+        Log('robocopy', P.Pairs[pi].Src, P.Pairs[pi].Dst, 0, 0, '', 'ERR',
+          _('không cất được bản cũ của file sẽ bị ghi đè – không chép cặp này'));
+        for n := 0 to P.Count - 1 do
+          if (P.Items[n].State = csPending) and IsUnder(P.Items[n].Dst, P.Pairs[pi].Dst) then
+            Fail(P.Items[n], _('không chép – có file trong cặp này không cất được bản cũ'));
+        Continue;
+      end;
       a := TStringList.Create;
       pr := TProcess.Create(nil);
       try
@@ -1484,11 +1533,12 @@ var
     begin
       empty := True;
       if FindFirst(IncludeTrailingPathDelimiter(D) + '*', faAnyFile or faDirectory, sr) = 0 then
-      begin
+      try
         repeat
           if (sr.Name = '.') or (sr.Name = '..') then
             Continue;
-          if (sr.Attr and faDirectory) <> 0 then
+          // junction / liên kết thư mục: không đi theo (tránh xoá thư mục rỗng ngoài cây nguồn), coi như còn dữ liệu
+          if ((sr.Attr and faDirectory) <> 0) and ((sr.Attr and faSymLink) = 0) then
           begin
             if not Clean(IncludeTrailingPathDelimiter(D) + sr.Name, False) then
               empty := False;
@@ -1496,6 +1546,7 @@ var
           else
             empty := False;
         until FindNext(sr) <> 0;
+      finally
         SysUtils.FindClose(sr);
       end;
       Result := empty and not IsRoot and RemoveDir(D);
@@ -1612,6 +1663,16 @@ end;
 
 { ---------- hoàn tác ---------- }
 
+{ 'yyyy-mm-dd hh:nn:ss' → TDateTime; lỗi = ngày rất xa (coi như khác) }
+function ScanDateTimeDef(const S: string): TDateTime;
+begin
+  try
+    Result := ScanDateTime('yyyy-mm-dd hh:nn:ss', S);
+  except
+    Result := 0;
+  end;
+end;
+
 function UndoCopyRun(const LogFile: string; Errors: TStrings; out Restored: Integer): Boolean;
 var
   sl, outLog: TStringList;
@@ -1648,7 +1709,9 @@ begin
         // bỏ bản đã chép – chỉ khi chưa bị sửa (cùng dung lượng)
         if not PathExists(f[3]) then
           Continue;
-        if FileSizeOf(f[3]) <> sz then
+        // cùng dung lượng chưa đủ (sửa tại chỗ giữ nguyên cỡ): so cả ngày sửa (bộ chép giữ ngày sửa của nguồn)
+        if (FileSizeOf(f[3]) <> sz) or ((f[5] <> '') and (FileAge(f[3]) <> -1) and
+          (Abs(FileDateToDateTime(FileAge(f[3])) - ScanDateTimeDef(f[5])) > 3 / 86400)) then
         begin
           Errors.Add(f[3] + ' – ' + _('đã bị sửa sau khi chép, giữ nguyên'));
           Continue;

@@ -1037,7 +1037,10 @@ begin
     fn := IncludeTrailingPathDelimiter(ReportDir) + 'tFolderAudit_' + base + '_' + FormatDateTime('yyyy-mm-dd_hhnn', Now) + '.' + fmt
   else if not McpOpt.AllowWrite then
     // không bật ghi: chỉ ghi báo cáo vào thư mục báo cáo MCP
-    fn := IncludeTrailingPathDelimiter(ReportDir) + ExtractFileName(fn);
+    fn := IncludeTrailingPathDelimiter(ReportDir) + ExtractFileName(fn)
+  else
+    // bật ghi: thư mục đích vẫn phải nằm trong thư mục gốc cho phép
+    fn := IncludeTrailingPathDelimiter(CheckPath(ExtractFileDir(fn))) + ExtractFileName(fn);
   ForceDirectories(ExtractFileDir(fn));
   job := Default(TExportJob);
   case fmt of
@@ -1574,7 +1577,9 @@ begin
   if (s.Dup = nil) or (s.Dup.Opt.Mode <> DM_CONTENT) then
     raise Bad('run the duplicates tool with mode=content on this path first (only byte-identical duplicates can be quarantined)');
   qdir := JStr(Args, 'quarantine_folder');
-  if qdir = '' then
+  if qdir <> '' then
+    qdir := CheckPath(qdir)
+  else
     // cạnh thư mục đang quét (cùng ổ – dời nhanh; gốc ổ thường không ghi được trên Linux / NAS)
     qdir := IncludeTrailingPathDelimiter(ExtractFileDir(ExcludeTrailingPathDelimiter(s.Path))) + 'tFolderAudit-CachLy';
   // chọn mọi bản thừa (không phải bản giữ lại)
@@ -1599,7 +1604,7 @@ begin
   Result.Add('files', n);
   SizeObj(Result, 'size', bytes);
   Result.Add('quarantine_folder', qdir);
-  if not Confirmed(Args, 'quarantine_duplicates', s.Path, code) then
+  if not Confirmed(Args, 'quarantine_duplicates', s.Path + '|' + LowerCase(qdir), code) then
   begin
     Result.Add('plan', Format('Move %d extra copies (%s) into the quarantine folder. The kept copy of each group stays. ' +
       'Files are re-hashed right before moving; changed or locked files are skipped. Can be undone with undo_quarantine.',
@@ -1618,6 +1623,17 @@ begin
   Result.Add('quarantine_folder_used', st.QuarDir);
   Result.Add('log_file', st.LogFile);
   Result.Add('undo', 'call undo_quarantine with log_file="' + st.LogFile + '"');
+end;
+
+{ đường dẫn trong nhật ký cách ly phải nằm trong thư mục gốc cho phép (nhật ký có thể bị sửa) }
+function McpPathOk(const P: string): Boolean;
+begin
+  try
+    CheckPath(ExtractFileDir(P));
+    Result := True;
+  except
+    Result := False;
+  end;
 end;
 
 function ToolUndoQuarantine(Args: TJSONObject): TJSONObject;
@@ -1642,7 +1658,7 @@ begin
   end;
   errs := TStringList.Create;
   try
-    UndoQuarantine(lf, errs, n);
+    UndoQuarantine(lf, errs, n, @McpPathOk);
     Result.Add('restored', n);
     if errs.Count > 0 then
       Result.Add('errors', errs.Text);
