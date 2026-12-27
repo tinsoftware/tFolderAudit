@@ -1651,6 +1651,152 @@ export const ARTICLES = [
       cta: 'Settings › Email & alerts › Microsoft 365 – send via Microsoft Graph.',
     },
   },
+  /* ───── Đợt 10 (27/12/2026) – SEO / AIO: câu hỏi "là gì / khác nhau thế nào / làm sao" ───── */
+  {
+    id: 'perm-codes', topic: 'phan-quyen', icon: 'lock-keyhole', web: false, date: '2026-12-27', rel: ['perm-audit', 'access-denied', 'inherit'],
+    vi: {
+      slug: 'full-control-modify-read-execute-khac-nhau-the-nao', name: 'Full Control, Modify, Read & Execute khác nhau',
+      title: 'Full Control, Modify, Read & Execute khác nhau thế nào? Mã quyền NTFS F, M, RX, R, W',
+      desc: 'Quyền NTFS Full Control, Modify, Read & Execute, Read, Write khác nhau ở đâu, nên cấp quyền nào cho người dùng? Bảng so sánh ngắn và cách đọc mã icacls F, M, RX, R, W.',
+      lead: 'Khác biệt chính: Modify (M) cho đọc, sửa, tạo và xoá file; Full Control (F) làm được mọi thứ của Modify cộng thêm đổi quyền và nhận quyền sở hữu. Read & Execute (RX) chỉ đọc và chạy chương trình, Read (R) chỉ đọc, Write (W) chỉ tạo / ghi mà không xoá. Người dùng thường chỉ nên có Modify, không cần Full Control.',
+      s: [
+        ['Bảng so sánh nhanh', ['F – Full Control (Toàn quyền): mọi quyền, gồm đổi quyền (Change permissions) và nhận sở hữu (Take ownership).', 'M – Modify (Sửa): đọc, ghi, tạo, xoá file và thư mục con – không đổi được quyền.', 'RX – Read & Execute (Đọc & thực thi): xem, mở, chạy chương trình, duyệt thư mục.', 'R – Read (Đọc): xem nội dung và thuộc tính, không chạy được chương trình.', 'W – Write (Ghi): tạo file / thư mục, ghi dữ liệu – thường đi kèm R (ghi dạng RX,W).']],
+        ['Nên cấp quyền nào?', ['Người dùng phòng ban: Modify trên thư mục của phòng – đủ để làm việc.', 'Người chỉ xem (kiểm toán, phòng khác): Read & Execute.', 'Full Control chỉ cho quản trị (Administrators, nhóm IT) – người dùng có Full Control có thể tự cấp quyền cho người khác.', 'Luôn cấp cho nhóm (AD group) thay vì từng người – dễ rà soát, dễ thu hồi khi nghỉ việc.']],
+        ['Đọc mã quyền trong ma trận tFolderAudit', { ol: ['Phân quyền › Ma trận quyền: mỗi ô là mã icacls của tài khoản × thư mục (F, M, RX, R, W, ghép RX,W).', 'Dấu * = có quyền đặc biệt hoặc Deny một phần – bấm ô xem chi tiết từng mục quyền.', '✕ = bị từ chối (Deny). Màu ô cho biết quyền được đặt ở cấp nào (tường minh hay kế thừa).', 'Chế độ Ngoại lệ & rủi ro tự đánh dấu Full Control của tài khoản thường, nhóm chung có quyền ghi.'] }],
+      ],
+      faq: [['Modify có xoá được file không?', 'Có. Modify gồm quyền xoá file và thư mục con. Muốn cho tạo / sửa mà không xoá phải dùng quyền đặc biệt (bỏ Delete).'], ['Vì sao người dùng có Full Control là rủi ro?', 'Họ đổi được quyền: tự cấp cho người khác, gỡ quyền của IT, hoặc chặn kế thừa – phá vỡ cấu trúc phân quyền.'], ['Quyền chia sẻ (share) có giống quyền NTFS không?', 'Không. Quyền chia sẻ chỉ có Read, Change, Full Control và áp khi vào qua mạng; quyền hiệu lực là phần chặt hơn của hai lớp.']],
+      cta: 'Phân quyền › Ma trận quyền – mã F, M, RX, R, W; Ngoại lệ & rủi ro.',
+    },
+    en: {
+      slug: 'full-control-vs-modify-vs-read-execute', name: 'Full Control vs Modify vs Read & Execute',
+      title: 'Full Control vs Modify vs Read & Execute: NTFS permission codes F, M, RX, R, W explained',
+      desc: 'How do NTFS Full Control, Modify, Read & Execute, Read and Write differ, and which should users get? A short comparison and how to read the icacls codes F, M, RX, R, W.',
+      lead: 'The key difference: Modify (M) lets users read, change, create and delete files; Full Control (F) adds changing permissions and taking ownership. Read & Execute (RX) only reads and runs programs, Read (R) only reads, Write (W) creates / writes without deleting. Regular users should usually get Modify, not Full Control.',
+      s: [
+        ['Quick comparison', ['F – Full Control: everything, including Change permissions and Take ownership.', 'M – Modify: read, write, create, delete files and subfolders – cannot change permissions.', 'RX – Read & Execute: view, open, run programs, traverse folders.', 'R – Read: view contents and attributes, cannot run programs.', 'W – Write: create files / folders, write data – usually combined with R (shown as RX,W).']],
+        ['Which permission to grant?', ['Department users: Modify on their department folder – enough to work.', 'View-only people (auditors, other departments): Read & Execute.', 'Full Control only for admins (Administrators, IT group) – a user with Full Control can grant access to others.', 'Always grant to groups (AD groups) rather than individuals – easier to review and revoke when people leave.']],
+        ['Reading codes in the tFolderAudit matrix', { ol: ['Permissions › Permission matrix: each cell is the icacls code for account × folder (F, M, RX, R, W, combined RX,W).', '* = special permissions or partial Deny – click the cell to see each entry.', '✕ = denied. The cell color shows the level where the right is set (explicit or inherited).', 'The Exceptions & risks view flags Full Control for regular accounts and broad groups with write access.'] }],
+      ],
+      faq: [['Can Modify delete files?', 'Yes. Modify includes deleting files and subfolders. To allow create / change without delete, use special permissions (remove Delete).'], ['Why is Full Control for users risky?', 'They can change permissions: grant others access, remove IT\'s rights, or block inheritance – breaking the permission structure.'], ['Are share permissions the same as NTFS permissions?', 'No. Share permissions only have Read, Change and Full Control and apply over the network; effective access is the stricter of the two layers.']],
+      cta: 'Permissions › Permission matrix – codes F, M, RX, R, W; Exceptions & risks.',
+    },
+  },
+  {
+    id: 'broad-groups', topic: 'bao-mat', icon: 'shield-check', web: false, date: '2026-12-27', rel: ['share-perm', 'perm-audit', 'canary'],
+    vi: {
+      slug: 'everyone-authenticated-users-domain-users-khac-nhau', name: 'Everyone, Authenticated Users, Domain Users',
+      title: 'Everyone, Authenticated Users, Domain Users khác nhau? Nhóm nào nguy hiểm khi có quyền ghi',
+      desc: 'Ba nhóm "ai cũng có" trên Windows khác nhau ở đâu, vì sao để chúng có quyền ghi thư mục là rủi ro mã độc tống tiền, và cách tìm hết các thư mục đang mở quyền như vậy.',
+      lead: 'Everyone gồm mọi tài khoản kể cả Guest / ẩn danh (tuỳ cấu hình); Authenticated Users gồm mọi tài khoản đã đăng nhập – người dùng và cả tài khoản máy tính, kể cả domain tin cậy; Domain Users gồm mọi người dùng của domain. Cả ba đều quá rộng để có quyền ghi trên dữ liệu: một máy nhiễm mã độc tống tiền là mã hoá được toàn bộ thư mục.',
+      s: [
+        ['Khác nhau thế nào', ['Everyone: mọi tài khoản, tuỳ cấu hình gồm cả Guest và phiên ẩn danh – rộng nhất.', 'Authenticated Users: mọi tài khoản đã xác thực (người dùng, tài khoản máy, domain tin cậy) – không gồm Guest.', 'Domain Users: mọi tài khoản người dùng của domain (nhóm chính mặc định) – không gồm tài khoản máy.', 'Users (cục bộ): nhóm người dùng của máy, mặc định chứa Domain Users khi máy vào domain.']],
+        ['Vì sao quyền ghi cho nhóm chung là rủi ro', ['Mã độc tống tiền chạy bằng quyền của người dùng: người dùng ghi được đâu, nó mã hoá được đó.', 'Không truy được ai cần quyền – không ai dám thu hồi, quyền rộng tồn tại mãi.', 'Kiểm toán (ISO 27001) yêu cầu quyền tối thiểu – nhóm chung có quyền ghi là điểm bị ghi nhận.', 'Quyền đọc cho nhóm chung ở thư mục chia sẻ toàn công ty có thể chấp nhận; quyền ghi thì không.']],
+        ['Tìm và thu hẹp bằng tFolderAudit', { ol: ['Phân quyền › Ma trận quyền ở thư mục dữ liệu, chế độ Ngoại lệ & rủi ro.', 'Mục "nhóm chung có quyền ghi" liệt kê thư mục mà Everyone / Authenticated Users / Domain Users có quyền Sửa trở lên.', 'Thay bằng nhóm phòng ban (Modify) – sao lưu quyền trước ở Sao lưu & sửa quyền.', 'Đặt Bẫy mã độc tống tiền ở các chia sẻ còn phải mở rộng để phát hiện sớm.'] }],
+      ],
+      faq: [['Có nên xoá Authenticated Users khỏi thư mục gốc ổ?', 'Không nên sửa ở gốc ổ hệ thống. Hãy thu hẹp ở thư mục dữ liệu (VD D:\\Data) và cấp lại cho nhóm phòng ban.'], ['Quyền chia sẻ Everyone – Full Control có sao không?', 'Chấp nhận được nếu quyền NTFS bên dưới đã chặt – quyền hiệu lực là phần chặt hơn của hai lớp.'], ['Ma trận có mở nhóm lồng nhau không?', 'Có, khi bật Tra Active Directory: nhóm được mở thành thành viên, kể cả nhóm lồng nhau.']],
+      cta: 'Phân quyền › Ma trận quyền › Ngoại lệ & rủi ro.',
+    },
+    en: {
+      slug: 'everyone-vs-authenticated-users-vs-domain-users', name: 'Everyone vs Authenticated Users vs Domain Users',
+      title: 'Everyone vs Authenticated Users vs Domain Users: which is dangerous with write access?',
+      desc: 'How the three "everybody" groups on Windows differ, why giving them write access is a ransomware risk, and how to find every folder that grants it.',
+      lead: 'Everyone includes every account, and depending on configuration Guest / anonymous; Authenticated Users includes every signed-in account – users and computer accounts, trusted domains too; Domain Users includes all user accounts of the domain. All three are far too broad for write access on data: one ransomware-infected PC can encrypt the whole folder.',
+      s: [
+        ['How they differ', ['Everyone: every account, depending on configuration including Guest and anonymous sessions – the widest.', 'Authenticated Users: every authenticated account (users, computer accounts, trusted domains) – excludes Guest.', 'Domain Users: every user account in the domain (the default primary group) – excludes computer accounts.', 'Users (local): the machine\'s users group, which contains Domain Users once the machine joins a domain.']],
+        ['Why write access for broad groups is risky', ['Ransomware runs with the user\'s rights: wherever a user can write, it can encrypt.', 'Nobody knows who needs the access – nobody dares to revoke it, so it stays forever.', 'Audits (ISO 27001) require least privilege – broad groups with write access get flagged.', 'Read access for broad groups on a company-wide share may be fine; write access is not.']],
+        ['Find and narrow it with tFolderAudit', { ol: ['Permissions › Permission matrix on the data folder, Exceptions & risks view.', 'The "broad group with write access" item lists folders where Everyone / Authenticated Users / Domain Users have Modify or more.', 'Replace with department groups (Modify) – back up permissions first in Back up & repair.', 'Place Ransomware canary files on shares that must stay wide open, to detect attacks early.'] }],
+      ],
+      faq: [['Should I remove Authenticated Users from the drive root?', 'Do not change system drive roots. Narrow access on data folders (e.g. D:\\Data) and grant department groups instead.'], ['Is share permission Everyone – Full Control a problem?', 'It is acceptable when the NTFS permissions below are strict – effective access is the stricter of the two layers.'], ['Does the matrix expand nested groups?', 'Yes, with Query Active Directory on: groups are expanded to members, nested groups included.']],
+      cta: 'Permissions › Permission matrix › Exceptions & risks.',
+    },
+  },
+  {
+    id: 'dup-how', topic: 'file-trung', icon: 'search', web: true, date: '2026-12-27', rel: ['dups', 'dup-names', 'keep-dups'],
+    vi: {
+      slug: 'cach-tim-file-trung-du-da-doi-ten', name: 'Tìm file trùng dù đã đổi tên',
+      title: 'Làm sao tìm file trùng dù đã đổi tên? Cách so nội dung (mã băm) hoạt động',
+      desc: 'Hai file khác tên, khác thư mục nhưng giống hệt nội dung – tìm sao cho nhanh mà không đọc hết ổ? So dung lượng, băm từng phần, băm toàn bộ và vì sao kết quả đáng tin.',
+      lead: 'Để tìm file trùng dù đã đổi tên, công cụ phải so nội dung chứ không so tên: trước hết gom các file cùng dung lượng, rồi băm thử vài đoạn nhỏ, cuối cùng mới băm toàn bộ những file vẫn còn giống. Nhờ vậy chỉ một phần nhỏ dữ liệu phải đọc hết, và hai file có cùng mã băm toàn bộ là giống nhau từng byte.',
+      s: [
+        ['Ba bước lọc của tFolderAudit', { ol: ['Cùng dung lượng: file khác dung lượng chắc chắn khác nhau – loại ngay, không đọc đĩa.', 'Băm phần đầu / giữa / cuối (vài chục KB): loại tiếp phần lớn file chỉ trùng dung lượng.', 'Băm toàn bộ (xxHash64): chỉ những file vẫn giống ở bước 2 mới bị đọc hết.', 'Có bộ nhớ đệm: lần tìm sau chỉ băm lại file đã đổi.'] }],
+        ['Vì sao kết quả đáng tin', ['Mã băm 64-bit của toàn bộ nội dung + cùng dung lượng: xác suất hai file khác nhau trùng mã là cực nhỏ.', 'Khi xử lý (cách ly, xoá), app băm lại ngay trước – file đã đổi được bỏ qua.', 'Không tính nhầm hard link (cùng một file, nhiều tên) và file chỉ có trên mây.', 'So sánh thư mục còn so từng byte để xác minh tuyệt đối.']],
+        ['Khi tên gần giống mà nội dung khác', ['File đã sửa ("Báo cáo – bản cuối.docx" và "Báo cáo.docx") không trùng nội dung.', 'Dùng kiểu tìm Tên gần giống (PRO) để thấy các phiên bản của cùng một tài liệu.', 'Chuỗi bản sao lưu theo ngày: kiểu tìm Chuỗi bản sao lưu với chính sách giữ N bản / GFS.', 'Bản web tìm trùng nội dung ngay trên trình duyệt – không gửi file lên máy chủ.']],
+      ],
+      faq: [['Tìm file trùng có làm chậm máy chủ không?', 'Ít: phần lớn file bị loại ở bước so dung lượng và băm từng phần. Chỉ file nghi trùng mới được đọc hết; nên chạy ngoài giờ với ổ mạng lớn.'], ['MD5, SHA-256 hay xxHash – loại nào để tìm trùng?', 'xxHash64 nhanh hơn nhiều và đủ tin cậy cho tìm trùng; SHA-256 dùng cho danh mục kiểm tra toàn vẹn lâu dài.'], ['File nhỏ có được tìm không?', 'Mặc định bỏ file dưới 500 KB cho gọn; hạ ngưỡng nếu muốn tìm cả file nhỏ.']],
+      cta: 'Tìm file › Trùng lặp (Trùng nội dung · Tên gần giống · Chuỗi bản sao lưu).',
+    },
+    en: {
+      slug: 'find-duplicate-files-even-if-renamed', name: 'Find duplicates even if renamed',
+      title: 'How do you find duplicate files even if they were renamed? How content hashing works',
+      desc: 'Different names and folders, identical contents – how to find such files fast without reading the whole drive? Size grouping, partial and full hashing, why it's reliable.',
+      lead: 'To find duplicates even after renaming, a tool must compare contents, not names: first group files of equal size, then hash a few small chunks, and only fully hash the files that still match. That way only a small part of the data is read completely, and two files with the same full hash are identical byte for byte.',
+      s: [
+        ['tFolderAudit\'s three filters', { ol: ['Same size: files of different sizes are certainly different – dropped without reading the disk.', 'Hash start / middle / end (a few dozen KB): drops most files that only share a size.', 'Full hash (xxHash64): only files still matching after step 2 are read completely.', 'With a cache: next time only changed files are hashed again.'] }],
+        ['Why the result is reliable', ['A 64-bit hash of the whole content + equal size: the chance of two different files colliding is vanishingly small.', 'Before processing (quarantine, delete) files are re-hashed – changed files are skipped.', 'Hard links (one file, several names) and cloud-only files are not miscounted.', 'Compare folders goes further and compares byte for byte for absolute verification.']],
+        ['When names are similar but contents differ', ['Edited files ("Report – final.docx" vs "Report.docx") are not content duplicates.', 'Use the Similar names search type (PRO) to see versions of the same document.', 'Dated backup chains: the Backup chain search type with keep-N / GFS policies.', 'The web version finds content duplicates right in the browser – no files are uploaded.']],
+      ],
+      faq: [['Does duplicate search slow down the file server?', 'Little: most files are dropped by size and partial hashing. Only suspected duplicates are read fully; run it after hours on large network drives.'], ['MD5, SHA-256 or xxHash – which for duplicates?', 'xxHash64 is much faster and reliable enough for finding duplicates; SHA-256 is for long-term integrity manifests.'], ['Are small files included?', 'By default files under 500 KB are skipped to keep results tidy; lower the threshold to include them.']],
+      cta: 'Find files › Duplicates (Same content · Similar names · Backup chains).',
+    },
+  },
+  {
+    id: 'unit-quota', topic: 'dung-luong', icon: 'triangle-alert', web: false, date: '2026-12-27', rel: ['dept-report', 'disk-alert', 'growth'],
+    vi: {
+      slug: 'han-muc-dung-luong-thu-muc-cho-tung-phong-ban', name: 'Hạn mức dung lượng cho từng phòng ban',
+      title: 'Đặt hạn mức dung lượng thư mục cho từng phòng ban: FSRM cứng hay cảnh báo mềm?',
+      desc: 'Phòng nào cũng đòi thêm chỗ, ổ máy chủ đầy dần? So sánh hạn mức cứng (FSRM, quota NTFS) với cảnh báo mềm theo nhóm dữ liệu, và cách báo trưởng phòng khi sắp chạm hạn mức.',
+      lead: 'Có hai cách giới hạn dung lượng phòng ban: hạn mức cứng (FSRM / quota NTFS) chặn ghi khi vượt, và hạn mức mềm chỉ cảnh báo để trưởng phòng tự dọn. Đa số doanh nghiệp nên bắt đầu bằng hạn mức mềm kèm báo cáo theo phòng – ít gián đoạn công việc – rồi mới đặt hạn mức cứng cho thư mục hay vượt.',
+      s: [
+        ['Hạn mức cứng và mềm', ['FSRM (File Server Resource Manager): hạn mức theo thư mục trên Windows Server – cứng (chặn ghi) hoặc mềm (chỉ báo).', 'Quota NTFS: theo người dùng trên cả ổ – không phù hợp thư mục phòng ban.', 'Hạn mức cứng làm người dùng bị lỗi "không đủ dung lượng" giữa lúc làm việc – cần báo trước.', 'Hạn mức mềm theo nhóm dữ liệu: không chặn ai, chỉ báo đúng người phụ trách.']],
+        ['Đặt cảnh báo hạn mức trong tFolderAudit', { ol: ['Đặt các thư mục phòng ban làm Nhóm dữ liệu (chuột phải › Đặt các thư mục con làm nhóm dữ liệu).', 'Cài đặt › Email & cảnh báo (PRO): khai hạn mức dạng "Kế toán = 500 GB; Du an\\2026 = 2 TB", báo khi chạm X%.', 'Người nhận theo nhóm dữ liệu: mỗi trưởng phòng nhận báo cáo và cảnh báo của phòng mình.', 'Lịch quét hằng tuần: cảnh báo chỉ gửi khi mới / nặng hơn, không làm phiền.'] }],
+        ['Kết hợp với FSRM', ['Thẻ Ổ đĩa hiện hạn mức NTFS và FSRM đang đặt; tài liệu bàn giao ghi lại hạn mức FSRM.', 'Xu hướng dung lượng theo nhóm dữ liệu cho biết phòng nào tăng nhanh – căn cứ để nâng hạn mức hay yêu cầu dọn.', 'Chi phí lưu trữ mỗi năm theo phòng giúp trưởng phòng thấy "giá" của dữ liệu.']],
+      ],
+      faq: [['Nên dùng hạn mức cứng hay mềm?', 'Bắt đầu bằng mềm (cảnh báo) để không làm gián đoạn công việc; dùng cứng cho thư mục hay vượt sau khi đã báo trước.'], ['NAS có đặt hạn mức theo thư mục được không?', 'Tuỳ NAS (VD Synology có hạn mức thư mục chia sẻ). Cảnh báo theo nhóm dữ liệu của tFolderAudit chạy được trên mọi nguồn quét.'], ['Hạn mức tính theo dung lượng hay dung lượng trên đĩa?', 'Cảnh báo dùng dung lượng của nhóm dữ liệu trong lần quét; FSRM tính theo dung lượng trên đĩa của thư mục.']],
+      cta: 'Nhóm dữ liệu + Cài đặt › Email & cảnh báo (hạn mức, người nhận theo nhóm).',
+    },
+    en: {
+      slug: 'folder-storage-quota-per-department', name: 'Storage quotas per department',
+      title: 'Folder storage quotas per department: hard FSRM limits or soft alerts?',
+      desc: 'Every department wants more space? Hard quotas (FSRM, NTFS quota) vs soft alerts per data group, and how to warn department heads before they hit the limit.',
+      lead: 'There are two ways to limit department storage: hard quotas (FSRM / NTFS quota) block writes when exceeded, and soft quotas only warn so the department cleans up itself. Most businesses should start with soft quotas plus per-department reports – less disruption – and add hard quotas only for folders that keep overflowing.',
+      s: [
+        ['Hard vs soft quotas', ['FSRM (File Server Resource Manager): per-folder quotas on Windows Server – hard (block writes) or soft (notify only).', 'NTFS quota: per user across a whole volume – not suited to department folders.', 'Hard quotas give users "not enough space" errors mid-work – warn them first.', 'Soft quotas per data group: nobody is blocked, the right owner is notified.']],
+        ['Set quota alerts in tFolderAudit', { ol: ['Make department folders Data groups (right-click › Set subfolders as data groups).', 'Settings › Email & alerts (PRO): define quotas like "Finance = 500 GB; Projects\\2026 = 2 TB" and warn at X%.', 'Recipients by data group: each department head gets their own report and alerts.', 'Weekly scan schedule: alerts are sent only when new / worse, no spam.'] }],
+        ['Combine with FSRM', ['The Drives tab shows configured NTFS and FSRM quotas; the handover document records FSRM quotas.', 'Storage trends per data group show which department grows fastest – grounds for raising a quota or asking for cleanup.', 'Yearly storage cost per department shows heads the "price" of their data.']],
+      ],
+      faq: [['Hard or soft quotas?', 'Start soft (alerts) to avoid disrupting work; use hard quotas for folders that keep overflowing after warnings.'], ['Can a NAS set per-folder quotas?', 'Depends on the NAS (e.g. Synology has shared folder quotas). tFolderAudit data group alerts work on every scan source.'], ['Is the quota based on size or size on disk?', 'Alerts use the data group size from the scan; FSRM counts the folder\'s size on disk.']],
+      cta: 'Data groups + Settings › Email & alerts (quotas, recipients per group).',
+    },
+  },
+  {
+    id: 'server-core', topic: 'may-chu-file', icon: 'server', web: false, date: '2026-12-27', rel: ['nas', 'mcp', 'dept-report'],
+    vi: {
+      slug: 'kiem-tra-dung-luong-phan-quyen-windows-server-core', name: 'Kiểm tra dung lượng trên Windows Server Core',
+      title: 'Kiểm tra dung lượng và phân quyền thư mục trên Windows Server Core (không có giao diện)',
+      desc: 'Máy chủ file chạy Windows Server Core không có Explorer? Cách xem thư mục lớn, phân quyền NTFS và lên lịch báo cáo bằng một file dòng lệnh portable.',
+      lead: 'Trên Windows Server Core, cách gọn nhất để kiểm tra dung lượng và phân quyền thư mục là chạy một công cụ dòng lệnh portable ngay trên máy chủ và xuất báo cáo HTML / Excel để mở ở máy khác. tFolderAudit-cli.exe chỉ là một file, không cần cài đặt hay runtime, chạy được cả qua PowerShell Remoting.',
+      s: [
+        ['Chép và chạy', { ol: ['Giải nén gói portable, chép tFolderAudit-cli.exe sang máy chủ (VD C:\\Tools).', 'Dung lượng: tFolderAudit-cli.exe --scan D:\\Data --html C:\\BaoCao\\dungluong.html', 'Phân quyền: tFolderAudit-cli.exe --perm D:\\Data --depth 3 --xlsx C:\\BaoCao\\quyen.xlsx', 'Mở báo cáo từ máy quản trị qua \\\\maychu\\C$\\BaoCao – hoặc gửi email.'] }],
+        ['Chạy định kỳ', ['Tạo lịch trên máy có giao diện (Cài đặt › Lịch & tác vụ) rồi dùng --job <tên> trong Task Scheduler của Server Core.', 'Hoặc gọi thẳng trong schtasks với tham số --scan … --html "C:\\BaoCao\\{name}_{date}.html".', 'Email & cảnh báo (PRO): gửi báo cáo, cảnh báo ổ đầy / vượt hạn mức khi chạy theo lịch.', 'Mã thoát khác 0 khi có cảnh báo – tích hợp được với hệ thống giám sát.']],
+        ['Muốn có giao diện mà không cài gì', ['Bản máy chủ --serve mở giao diện web: tFolderAudit-cli.exe --serve --port 8080 --data D:\\Shares --reports C:\\BaoCao.', 'Truy cập từ trình duyệt máy quản trị, đặt mật khẩu ở lần đầu, chỉ mở cổng trong mạng nội bộ.', 'Trợ lý AI (MCP) có thể hỏi dung lượng, phân quyền qua bản máy chủ khi bật token.']],
+      ],
+      faq: [['Có cần quyền quản trị không?', 'Nên chạy bằng tài khoản quản trị để bật quyền sao lưu (đọc cả thư mục bị chặn) và đọc đủ ACL, Shadow Copy, FSRM.'], ['Chạy qua PowerShell Remoting được không?', 'Được – công cụ dòng lệnh không cần giao diện; dùng Enter-PSSession rồi chạy như trên máy.'], ['Có để lại gì trên máy chủ không?', 'Chỉ tệp cấu hình và lịch sử quét trong thư mục cạnh exe (portable) – xoá thư mục là gỡ sạch.']],
+      cta: 'tFolderAudit-cli.exe: --scan, --perm, --job, --serve.',
+    },
+    en: {
+      slug: 'check-folder-size-permissions-windows-server-core', name: 'Folder size on Windows Server Core',
+      title: 'Check folder sizes and permissions on Windows Server Core (no GUI)',
+      desc: 'File server on Windows Server Core with no Explorer? See big folders and NTFS permissions and schedule reports with a single portable command-line file.',
+      lead: 'On Windows Server Core, the simplest way to check folder sizes and permissions is to run a portable command-line tool on the server itself and export HTML / Excel reports to open elsewhere. tFolderAudit-cli.exe is a single file with no installer or runtime, and it also works over PowerShell Remoting.',
+      s: [
+        ['Copy and run', { ol: ['Extract the portable package and copy tFolderAudit-cli.exe to the server (e.g. C:\\Tools).', 'Sizes: tFolderAudit-cli.exe --scan D:\\Data --html C:\\Reports\\size.html', 'Permissions: tFolderAudit-cli.exe --perm D:\\Data --depth 3 --xlsx C:\\Reports\\perm.xlsx', 'Open the reports from an admin PC via \\\\server\\C$\\Reports – or email them.'] }],
+        ['Run on a schedule', ['Create a schedule on a machine with the GUI (Settings › Scheduled jobs) and use --job <name> in Server Core\'s Task Scheduler.', 'Or call it directly from schtasks with --scan … --html "C:\\Reports\\{name}_{date}.html".', 'Email & alerts (PRO): send reports, disk-full / quota alerts from scheduled runs.', 'A non-zero exit code when there are alerts – easy to plug into monitoring.']],
+        ['A GUI without installing anything', ['The --serve server edition opens a web UI: tFolderAudit-cli.exe --serve --port 8080 --data D:\\Shares --reports C:\\Reports.', 'Open it from the admin PC\'s browser, set the password on first use, keep the port inside the LAN.', 'AI assistants (MCP) can query sizes and permissions through the server edition once a token is enabled.']],
+      ],
+      faq: [['Are admin rights needed?', 'Run as an administrator to enable backup privilege (read denied folders) and read full ACLs, Shadow Copies and FSRM.'], ['Does it work over PowerShell Remoting?', 'Yes – the command-line tool needs no GUI; use Enter-PSSession and run it as on the server.'], ['Does it leave anything on the server?', 'Only configuration and scan history in the folder next to the exe (portable) – delete the folder to remove it completely.']],
+      cta: 'tFolderAudit-cli.exe: --scan, --perm, --job, --serve.',
+    },
+  },
 ];
 
 const BY_ID = new Map(ARTICLES.map((a) => [a.id, a]));
