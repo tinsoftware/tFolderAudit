@@ -667,7 +667,7 @@ begin
     finally
       keys.Free;
     end;
-    ini.UpdateFile;
+    IniSaveAtomic(ini);
   finally
     ini.Free;
   end;
@@ -708,7 +708,7 @@ begin
     for i := 0 to L.Count - 1 do
       if (Trim(L.Names[i]) <> '') and (Trim(L.ValueFromIndex[i]) <> '') then
         ini.WriteString('unit-mail', Trim(L.Names[i]), Trim(L.ValueFromIndex[i]));
-    ini.UpdateFile;
+    IniSaveAtomic(ini);
   finally
     ini.Free;
   end;

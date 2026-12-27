@@ -29,7 +29,7 @@ function PermProfileNameOk(const Name: string): Boolean;
 implementation
 
 uses
-  tfa_profiles, tfa_rephead, tfa_i18n;
+  tfa_profiles, tfa_rephead, tfa_i18n, tfa_fmt;
 
 const
   SEC_PREFIX = 'p:';
@@ -175,7 +175,7 @@ begin
         ini.WriteInteger(s, 'DateFmt', DateFmt);
         ini.WriteBool(s, 'HideTech', HideTech);
       end;
-      ini.UpdateFile;
+      IniSaveAtomic(ini);
     finally
       ini.Free;
     end;
@@ -192,7 +192,7 @@ begin
     ini := TMemIniFile.Create(PermProfileFile);
     try
       ini.EraseSection(SEC_PREFIX + Name);
-      ini.UpdateFile;
+      IniSaveAtomic(ini);
     finally
       ini.Free;
     end;
@@ -235,7 +235,7 @@ begin
     ini := TMemIniFile.Create(PermProfileFile);
     try
       ini.WriteString(SEC_APP, 'Active', Name);
-      ini.UpdateFile;
+      IniSaveAtomic(ini);
     finally
       ini.Free;
     end;

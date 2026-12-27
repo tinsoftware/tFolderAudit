@@ -119,7 +119,7 @@ function StartJobDetached(const J: TJobDef; out Err: string): Boolean;
 implementation
 
 uses
-  IniFiles, DateUtils, StrUtils, Math, Process, tfa_profiles, tfa_i18n, tfa_sys, tfa_copy, tfa_mail;
+  IniFiles, DateUtils, StrUtils, Math, Process, tfa_profiles, tfa_i18n, tfa_fmt, tfa_sys, tfa_copy, tfa_mail;
 
 const
   KIND_KEYS: array[TJobKind] of string = ('scan', 'perm', 'scanperm', 'verify', 'copy', 'organize', 'backup', 'disk', 'recycle', 'permbackup', 'tempaccess', 'growth', 'review', 'canary');
@@ -374,7 +374,7 @@ begin
         ini.WriteString(sn, 'Extra', Extra);
         ini.WriteFloat(sn, 'Created', Created);
       end;
-    ini.UpdateFile;
+    IniSaveAtomic(ini);
   finally
     l.Free;
     ini.Free;
@@ -893,12 +893,18 @@ var
   p: string;
 begin
   p := IncludeTrailingPathDelimiter(Dir);
-  if FindFirst(p + '*', faAnyFile, sr) = 0 then
+  // faSymLink: Unix đọc lstat; liên kết / junction chỉ xoá chính nó, KHÔNG đi vào thư mục đích
+  if FindFirst(p + '*', faAnyFile or faSymLink, sr) = 0 then
   try
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
         Continue;
-      if (sr.Attr and faDirectory) <> 0 then
+      if (sr.Attr and faSymLink) <> 0 then
+      begin
+        if not DeleteFile(p + sr.Name) then
+          RemoveDir(p + sr.Name);
+      end
+      else if (sr.Attr and faDirectory) <> 0 then
         DeleteTree(p + sr.Name)
       else
         DeleteFile(p + sr.Name);
