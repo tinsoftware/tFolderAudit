@@ -93,6 +93,7 @@ Gọi sớm lúc khởi động, ở **cả bản giao diện lẫn bản dòng 
 | tMediaKit | `detect` | (dòng lệnh) `--detect <file…>` | chế độ hợp với từng file: `tvid` dựng video · `tkar` karaoke · `taud` audio · `tpix` ảnh |
 | tMediaKit | `kar-convert`, `kar-project`, `kar-render` | (dòng lệnh) `--kar-convert <lời> <kết quả.ass\|lrc>` · `--kar-project <lời> <nhạc> <p.tmkk>` · `--kar-render <p.tmkk> <kết quả.mp4\|mp3>` | đổi lời karaoke · tạo project · dựng video karaoke / xuất beat |
 | tMediaKit | `vid-import`, `vid-render`, `vid-args` | (dòng lệnh) `--vid-import <project> <p.tmkv>` · `--vid-render <project> <kết quả.mp4\|gif\|mp3>` · `--vid-args <project> <kết quả.mp4>` | nhập project Premiere / DaVinci / Final Cut / OTIO / EDL / CapCut · dựng · in lệnh ffmpeg |
+| tMediaKit | `privacy-clean` | (dòng lệnh) `--privacy-scan <file>` · `--privacy-clean <file> [kết quả]` · lệnh nhanh `tMediaKit --quick clean "<file>"` | xóa dữ liệu riêng tư (GPS, ngày giờ, đời máy, tác giả) của ảnh / video / audio – ghi bản sạch cạnh file gốc, JPEG / PNG không nén lại, video / audio chép nguyên luồng; MCP `privacy_clean` |
 | tMediaKit | – | `tMediaKit "<file>"` | mở file bằng giao diện, app tự chọn chế độ (`ModeOfFile`) |
 | tMediaKit | `mode` | `"<file>" --mode tvid\|tkar\|taud\|tpix` | mở file thẳng vào chế độ đó (đang chạy → chuyển sang cửa sổ đang mở) |
 | tMediaKit | `mcp` | (dòng lệnh) `--mcp [--mcp-roots <ds>]` | máy chủ MCP cho trợ lý AI – công cụ media chỉ tạo file mới, không ghi đè, không xoá |
