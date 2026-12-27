@@ -7706,7 +7706,7 @@ msgstr "Use %s"
 msgid "Cài thẳng vào đây"
 msgstr "Install right here"
 
-#: src/tfa_kitlink.pas:235 src/tkit_link.pas:683 src/tkit_link.pas:1117
+#: src/tfa_kitlink.pas:235 src/tkit_link.pas:683 src/tkit_link.pas:1122
 msgid "%s chưa có trên máy này."
 msgstr "%s is not on this machine."
 
@@ -16942,7 +16942,7 @@ msgstr "Install manually: sudo apt install %s"
 msgid "Không tạo được thư mục tạm: %s"
 msgstr "Could not create the temporary folder: %s"
 
-#: src/tfa_update.pas:844 src/tfa_update.pas:861 src/tkit_link.pas:1396
+#: src/tfa_update.pas:844 src/tfa_update.pas:861 src/tkit_link.pas:1401
 msgid "Giải nén: "
 msgstr "Unzip: "
 
@@ -17886,11 +17886,11 @@ msgstr "could not delete "
 msgid "Không thấy trình duyệt nào hỗ trợ (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
 msgstr "No supported browser found (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
 
-#: src/tkit_browser.pas:692
+#: src/tkit_browser.pas:695
 msgid "Không thấy app trên máy này."
 msgstr "App not found on this computer."
 
-#: src/tkit_browser.pas:701
+#: src/tkit_browser.pas:704
 msgid "Không mở được app."
 msgstr "Could not open the app."
 
@@ -18046,71 +18046,71 @@ msgstr "Download & reinstall"
 msgid "Không chép được %s: %s"
 msgstr "Could not copy %s: %s"
 
-#: src/tkit_link.pas:971 src/tkit_link.pas:1417
+#: src/tkit_link.pas:971 src/tkit_link.pas:1422
 msgid "Không tạo được thư mục %s (cần quyền quản trị?)"
 msgstr "Could not create folder %s (administrator rights needed?)"
 
-#: src/tkit_link.pas:1123 src/tkit_link.pas:1181
+#: src/tkit_link.pas:1128 src/tkit_link.pas:1186
 msgid "Thư mục mới trùng hoặc nằm trong thư mục đang cài."
 msgstr "The new folder is the same as, or inside, the current install folder."
 
-#: src/tkit_link.pas:1128 src/tkit_link.pas:1186
+#: src/tkit_link.pas:1133 src/tkit_link.pas:1191
 msgid "Thư mục %s không trống – chọn thư mục trống hoặc chưa có."
 msgstr "Folder %s is not empty – choose an empty or new folder."
 
-#: src/tkit_link.pas:1133
+#: src/tkit_link.pas:1138
 msgid "%s đang chạy – đóng app rồi thử lại."
 msgstr "%s is running – close it and try again."
 
-#: src/tkit_link.pas:1136 src/tkit_link.pas:1190
+#: src/tkit_link.pas:1141 src/tkit_link.pas:1195
 msgid "Đang chép %s → %s…"
 msgstr "Copying %s → %s…"
 
-#: src/tkit_link.pas:1147 src/tkit_link.pas:1198
+#: src/tkit_link.pas:1152 src/tkit_link.pas:1203
 msgid "Bản chép không đủ tệp – giữ nguyên chỗ cũ."
 msgstr "The copy is incomplete – the old location is kept."
 
-#: src/tkit_link.pas:1151
+#: src/tkit_link.pas:1156
 msgid "Đang xoá thư mục cũ…"
 msgstr "Deleting the old folder…"
 
-#: src/tkit_link.pas:1153
+#: src/tkit_link.pas:1158
 msgid "Đã chuyển nhưng còn sót tệp ở %s – xoá tay giúp."
 msgstr "Moved, but some files remain in %s – please delete them by hand."
 
-#: src/tkit_link.pas:1290
+#: src/tkit_link.pas:1295
 msgid "Linux: cài bằng gói .deb / .tar.gz ở trang tải (%s)"
 msgstr "Linux: install the .deb / .tar.gz package from the download page (%s)"
 
-#: src/tkit_link.pas:1294
+#: src/tkit_link.pas:1299
 msgid "Đang hỏi bản phát hành mới nhất…"
 msgstr "Checking the latest release…"
 
-#: src/tkit_link.pas:1340
+#: src/tkit_link.pas:1345
 msgid "Bản phát hành %s không có %s"
 msgstr "Release %s has no %s"
 
-#: src/tkit_link.pas:1363
+#: src/tkit_link.pas:1368
 msgid "Bản phát hành %s không có mã SHA-256 – không cài"
 msgstr "Release %s has no SHA-256 checksum – not installing"
 
-#: src/tkit_link.pas:1369
+#: src/tkit_link.pas:1374
 msgid "Đang tải %s %s…"
 msgstr "Downloading %s %s…"
 
-#: src/tkit_link.pas:1379
+#: src/tkit_link.pas:1384
 msgid "SHA-256 không khớp – gói tải về bị hỏng hoặc bị sửa, đã huỷ"
 msgstr "SHA-256 mismatch – the download is corrupted or tampered with, cancelled"
 
-#: src/tkit_link.pas:1384
+#: src/tkit_link.pas:1389
 msgid "Đang giải nén vào %s…"
 msgstr "Extracting to %s…"
 
-#: src/tkit_link.pas:1434
+#: src/tkit_link.pas:1439
 msgid "Gói %s không có %s"
 msgstr "Package %s does not contain %s"
 
-#: src/tkit_link.pas:1466
+#: src/tkit_link.pas:1471
 msgid "Ứng dụng khác của tinsoftware – đã có trên máy thì bấm để mở, chưa có thì mở trang giới thiệu"
 msgstr "Another tinsoftware app – click to open it if installed, otherwise its web page"
 
