@@ -1728,7 +1728,7 @@ export const ARTICLES = [
     en: {
       slug: 'find-duplicate-files-even-if-renamed', name: 'Find duplicates even if renamed',
       title: 'How do you find duplicate files even if they were renamed? How content hashing works',
-      desc: 'Different names and folders, identical contents – how to find such files fast without reading the whole drive? Size grouping, partial and full hashing, why it's reliable.',
+      desc: 'Different names and folders, identical contents – how to find such files fast without reading the whole drive? Size grouping, partial and full hashing, reliability.',
       lead: 'To find duplicates even after renaming, a tool must compare contents, not names: first group files of equal size, then hash a few small chunks, and only fully hash the files that still match. That way only a small part of the data is read completely, and two files with the same full hash are identical byte for byte.',
       s: [
         ['tFolderAudit\'s three filters', { ol: ['Same size: files of different sizes are certainly different – dropped without reading the disk.', 'Hash start / middle / end (a few dozen KB): drops most files that only share a size.', 'Full hash (xxHash64): only files still matching after step 2 are read completely.', 'With a cache: next time only changed files are hashed again.'] }],
