@@ -315,15 +315,16 @@ const
     'ước đó (khớp / đã sửa / thiếu / mới).</p>' + #10 +
     '<ul><li>Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.</li><li><b>Kết luận</b> ngay dưới dòng thông tin: <b>ĐÃ ĐỦ</b> (nền xanh – mọi file của A đều có ' +
     'ở B; ghi rõ khớp nội dung từng byte hay mới khớp tên + dung lượng + ngày sửa) hoặc <b>CHƯA ĐỦ</b> (nền vàng – còn bao nhiêu file chỉ có ở A, khác nhau, lỗi đ' +
-    'ọc). File chỉ có ở B không ảnh hưởng kết luận. Báo cáo HTML ghi kèm kết luận – dùng làm <i>biên bản đối chiếu</i> trước khi xoá bản gốc.</li><li><b>Tìm ở' +
-    ' bất kỳ đâu trong B</b> (PRO): file chỉ có ở A / khác nhau được tìm bản trùng từng byte ở mọi thư mục của B – dùng khi ở B đã sắp xếp lại (VD <code class="s' +
-    '">Ảnh\2024</code> → <code class="s">Lưu trữ\Ảnh</code>). Trạng thái <b>Có ở B (chỗ khác)</b>, cột <i>Khác biệt</i> ghi đường dẫn ở B. Luôn so nội dung.</li><li><b>Ch' +
-    'ép phần thiếu…</b> mở <i>Sao chép &amp; di chuyển</i> với đúng các mục chỉ có ở A.</li><li><b>Xoá ở A các file đã có ở B…</b> (PRO) – giải phóng A sau khi đã ' +
-    'lưu sang B: chỉ xử lý file <b>đã xác minh trùng từng byte</b> với bản ở B (cần <i>So nội dung</i> hoặc <i>Tìm ở bất kỳ đâu trong B</i>). Chọn <b>Dời vào thư mụ' +
-    'c cách ly</b> (hoàn tác được) · <b>Thùng rác</b> (chỉ ổ trên máy) · <b>Xoá vĩnh viễn</b>; hộp cảnh báo nghiêm trọng phải tích xác nhận (xoá vĩnh viễn: gõ số f' +
-    'ile). Ngay trước khi xử lý đọc lại và so từng byte cả hai bên – file vừa sửa, đang khoá, bản ở B không còn, file hệ thống được bỏ qua; <b>B không bao giờ b' +
-    'ị đụng tới</b>. Kết luận CHƯA ĐỦ thì hỏi lại (chỉ xử lý phần đã xác minh, phần còn lại giữ nguyên). Từ chối khi A và B lồng nhau. Xong thì dọn thư mụ' +
-    'c rỗng trên đường dẫn đã xử lý; nhật ký ở <code class="s">cmp-log\</code>. <b>Hoàn tác một lần cách ly…</b> ở cùng nút.</li></ul>' + #10 +
+    'ọc). File chỉ có ở B không ảnh hưởng kết luận. Báo cáo HTML ghi kèm kết luận – dùng làm <i>biên bản đối chiếu</i> trước khi xoá bản gốc.</li><li>Khi so nộ' +
+    'i dung, file <b>cùng nội dung chỉ khác ngày sửa</b> (bản chép không giữ ngày sửa) được tính là Giống nhau.</li><li><b>Tìm ở bất kỳ đâu trong B</b> (PRO): file chỉ ' +
+    'có ở A / khác nhau được tìm bản trùng từng byte ở mọi thư mục của B – dùng khi ở B đã sắp xếp lại (VD <code class="s">Ảnh\2024</code> → <code class="s">Lưu tr' +
+    'ữ\Ảnh</code>). Trạng thái <b>Có ở B (chỗ khác)</b>, cột <i>Khác biệt</i> ghi đường dẫn ở B. Luôn so nội dung.</li><li><b>Chép phần thiếu…</b> mở <i>Sao chép &amp' +
+    '; di chuyển</i> với đúng các mục chỉ có ở A.</li><li><b>Xoá ở A các file đã có ở B…</b> (PRO) – giải phóng A sau khi đã lưu sang B: chỉ xử lý file <b>đã xác mi' +
+    'nh trùng từng byte</b> với bản ở B (cần <i>So nội dung</i> hoặc <i>Tìm ở bất kỳ đâu trong B</i>). Chọn <b>Dời vào thư mục cách ly</b> (hoàn tác được) · <b>Thùn' +
+    'g rác</b> (chỉ ổ trên máy) · <b>Xoá vĩnh viễn</b>; hộp cảnh báo nghiêm trọng phải tích xác nhận (xoá vĩnh viễn: gõ số file). Ngay trước khi xử lý đọc lại v' +
+    'à so từng byte cả hai bên – file vừa sửa, đang khoá, bản ở B không còn, file hệ thống được bỏ qua; <b>B không bao giờ bị đụng tới</b>. Kết luận CHƯA ĐỦ ' +
+    'thì hỏi lại (chỉ xử lý phần đã xác minh, phần còn lại giữ nguyên). Từ chối khi A và B lồng nhau. Xong thì dọn thư mục rỗng trên đường dẫn đã xử lý; nh' +
+    'ật ký ở <code class="s">cmp-log\</code>. <b>Hoàn tác một lần cách ly…</b> ở cùng nút.</li></ul>' + #10 +
     '<h3 id="migrate">Chuyển máy chủ file</h3>' + #10 +
     '<figure><img src="{IMG}migrate.png" alt="Chuyển máy chủ file" onerror="this.parentNode.remove()"><figcaption>Chuyển máy chủ file</figcaption></figure>' + #10 +
     '<p>Chuyển dữ liệu sang máy chủ / NAS mới theo <b>7 bước</b> – chọn bước rồi bấm <b>Chạy bước đã chọn</b> (hoặc bấm đúp); trạng thái được lưu, làm tiế' +
@@ -761,6 +762,7 @@ const
     'LI	**Kết luận** ngay dưới dòng thông tin: **ĐÃ ĐỦ** (nền xanh – mọi file của A đều có ở B; ghi rõ khớp nội dung từng byte hay mới khớp tên + dung lượng + ng' +
     'ày sửa) hoặc **CHƯA ĐỦ** (nền vàng – còn bao nhiêu file chỉ có ở A, khác nhau, lỗi đọc). File chỉ có ở B không ảnh hưởng kết luận. Báo cáo HTML ghi kèm k' +
     'ết luận – dùng làm *biên bản đối chiếu* trước khi xoá bản gốc.' + #10 +
+    'LI	Khi so nội dung, file **cùng nội dung chỉ khác ngày sửa** (bản chép không giữ ngày sửa) được tính là Giống nhau.' + #10 +
     'LI	**Tìm ở bất kỳ đâu trong B** (PRO): file chỉ có ở A / khác nhau được tìm bản trùng từng byte ở mọi thư mục của B – dùng khi ở B đã sắp xếp lại (VD `' +
     'Ảnh\2024` → `Lưu trữ\Ảnh`). Trạng thái **Có ở B (chỗ khác)**, cột *Khác biệt* ghi đường dẫn ở B. Luôn so nội dung.' + #10 +
     'LI	**Chép phần thiếu…** mở *Sao chép & di chuyển* với đúng các mục chỉ có ở A.' + #10 +
@@ -1208,14 +1210,14 @@ const
     'missing / new).</p>' + #10 +
     '<ul><li>Filter by status, sort by column, export HTML / CSV.</li><li><b>Verdict</b> right below the info line: <b>COMPLETE</b> (green – every file of A is in B; states whether contents match byte fo' +
     'r byte or only name + size + modified date) or <b>INCOMPLETE</b> (amber – how many files are only in A, different, read errors). Files only in B do not affect the verdict. The HTML report includes t' +
-    'he verdict – use it as <i>reconciliation evidence</i> before deleting the originals.</li><li><b>Search anywhere in B</b> (PRO): files only in A / different are matched byte for byte against every fo' +
-    'lder of B – for when B was reorganized (e.g. <code class="s">Photos\2024</code> → <code class="s">Archive\Photos</code>). Status <b>In B (elsewhere)</b>, the <i>Differences</i> column shows the pa' +
-    'th in B. Always compares contents.</li><li><b>Copy missing…</b> opens <i>Copy &amp; move</i> with exactly the items found only in A.</li><li><b>Delete from A files already in B…</b> (PRO) – free' +
-    ' up A after saving it to B: only files <b>verified byte for byte</b> against the copy in B are processed (needs <i>Compare contents</i> or <i>Search anywhere in B</i>). Choose <b>Move to quarantine</b' +
-    '> (undoable) · <b>Recycle Bin</b> (local drives only) · <b>Delete permanently</b>; the critical warning dialog needs a confirmation tick (permanent delete: type the file count). Right before each fi' +
-    'le, both sides are re-read and compared – files just changed, locked, missing from B or system files are skipped; <b>B is never touched</b>. With an INCOMPLETE verdict you are asked again (only veri' +
-    'fied files are processed, the rest stays). Refused when A and B are nested. Empty folders on processed paths are removed; log in <code class="s">cmp-log\</code>. <b>Undo a quarantine run…</b> is on ' +
-    'the same button.</li></ul>' + #10 +
+    'he verdict – use it as <i>reconciliation evidence</i> before deleting the originals.</li><li>When comparing contents, files with <b>identical contents and only a different modified date</b> (copies ' +
+    'that did not keep the date) count as Same.</li><li><b>Search anywhere in B</b> (PRO): files only in A / different are matched byte for byte against every folder of B – for when B was reorganized (e.' +
+    'g. <code class="s">Photos\2024</code> → <code class="s">Archive\Photos</code>). Status <b>In B (elsewhere)</b>, the <i>Differences</i> column shows the path in B. Always compares contents.</li><li><' +
+    'b>Copy missing…</b> opens <i>Copy &amp; move</i> with exactly the items found only in A.</li><li><b>Delete from A files already in B…</b> (PRO) – free up A after saving it to B: only files <b>ve' +
+    'rified byte for byte</b> against the copy in B are processed (needs <i>Compare contents</i> or <i>Search anywhere in B</i>). Choose <b>Move to quarantine</b> (undoable) · <b>Recycle Bin</b> (local dr' +
+    'ives only) · <b>Delete permanently</b>; the critical warning dialog needs a confirmation tick (permanent delete: type the file count). Right before each file, both sides are re-read and compared – ' +
+    'files just changed, locked, missing from B or system files are skipped; <b>B is never touched</b>. With an INCOMPLETE verdict you are asked again (only verified files are processed, the rest stays). R' +
+    'efused when A and B are nested. Empty folders on processed paths are removed; log in <code class="s">cmp-log\</code>. <b>Undo a quarantine run…</b> is on the same button.</li></ul>' + #10 +
     '<h3 id="migrate">File server migration</h3>' + #10 +
     '<figure><img src="{IMG}migrate.png" alt="File server migration" onerror="this.parentNode.remove()"><figcaption>File server migration</figcaption></figure>' + #10 +
     '<p>Move data to a new server / NAS in <b>7 steps</b> – select a step and click <b>Run selected step</b> (or double-click); progress is saved, so you can continue the next day:</p>' + #10 +
@@ -1616,6 +1618,7 @@ const
     'LI	**Verdict** right below the info line: **COMPLETE** (green – every file of A is in B; states whether contents match byte for byte or only name + size + modified date) or **INCOMPLETE** (amber –' +
     ' how many files are only in A, different, read errors). Files only in B do not affect the verdict. The HTML report includes the verdict – use it as *reconciliation evidence* before deleting the orig' +
     'inals.' + #10 +
+    'LI	When comparing contents, files with **identical contents and only a different modified date** (copies that did not keep the date) count as Same.' + #10 +
     'LI	**Search anywhere in B** (PRO): files only in A / different are matched byte for byte against every folder of B – for when B was reorganized (e.g. `Photos\2024` → `Archive\Photos`). Status **In' +
     ' B (elsewhere)**, the *Differences* column shows the path in B. Always compares contents.' + #10 +
     'LI	**Copy missing…** opens *Copy & move* with exactly the items found only in A.' + #10 +

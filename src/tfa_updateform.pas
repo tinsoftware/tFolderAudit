@@ -12,6 +12,13 @@ uses
   tfa_update, tfa_profiles;
 
 type
+  TQuitRestartProc = procedure of object;
+
+var
+  { cửa sổ chính gán: đóng hẳn rồi mới chạy bản mới (tránh bản mới chuyển tham số sang cửa sổ cũ đang đóng rồi tự thoát) }
+  UpdQuitAndRestart: TQuitRestartProc = nil;
+
+type
   { kiểm tra bản mới ở luồng nền }
   TUpdCheckThread = class(TThread)
   protected
@@ -544,8 +551,13 @@ begin
     begin
       if ShowUpdateDialog(AOwner, t.Info, Settings) then
       begin
-        RestartApp;
-        Application.Terminate;
+        if Assigned(UpdQuitAndRestart) then
+          UpdQuitAndRestart
+        else
+        begin
+          RestartApp;
+          Application.Terminate;
+        end;
       end;
     end
     else if t.Info.Ok or t.Info.NoRelease then

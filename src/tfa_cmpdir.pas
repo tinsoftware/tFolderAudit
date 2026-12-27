@@ -185,7 +185,7 @@ var
   ha, hb: THandle;
   ida, idb: string;
   ba, bb: array of Byte;
-  na, nb: Integer;
+  na, nb, bs: Integer;
   done: Int64;
   stop: Boolean;
   lastTick: QWord;
@@ -203,15 +203,20 @@ begin
         Err := False;
         Exit(True);   // cùng một file (liên kết cứng / cùng đường dẫn)
       end;
-      SetLength(ba, CHUNK);
-      SetLength(bb, CHUNK);
+      // bộ đệm vừa đủ cỡ file (≤ 1 MB): hàng trăm nghìn file nhỏ không phải cấp phát + xoá trắng 2 MB mỗi file
+      bs := FileSeek(ha, Int64(0), fsFromEnd);
+      if (bs < 0) or (FileSeek(ha, Int64(0), fsFromBeginning) <> 0) then
+        Exit;
+      bs := Min(Int64(CHUNK), bs + 1);
+      SetLength(ba, bs);
+      SetLength(bb, bs);
       done := 0;
       lastTick := GetTickCount64;
       repeat
         if (Cancel <> nil) and Cancel^ then
           Exit;
-        na := ReadBlock(ha, ba[0], CHUNK);
-        nb := ReadBlock(hb, bb[0], CHUNK);
+        na := ReadBlock(ha, ba[0], bs);
+        nb := ReadBlock(hb, bb[0], bs);
         if (na < 0) or (nb < 0) then
           Exit;
         if na <> nb then
@@ -233,7 +238,7 @@ begin
           if stop and (Cancel <> nil) then
             Cancel^ := True;
         end;
-      until na < CHUNK;
+      until na < bs;
       Err := False;
       Result := True;
     finally
@@ -463,6 +468,13 @@ var
     j: Integer;
     r: TCmpRow;
   begin
+    if dfDenied in D.Flags then
+    begin
+      r := Row(IfThen(Rel = '', '.', Rel), True, csError);
+      r.Note := _('A: không đọc được thư mục');
+      Inc(Result.NError);
+      Result.Add(r);
+    end;
     for j := 0 to D.FileCount - 1 do
       if not D.Files[j].Deleted then
       begin
@@ -478,6 +490,23 @@ var
       ExpandOnlyA(D.Dirs[j], JoinRel(Rel, D.Dirs[j].Name));
   end;
 
+  { thư mục chỉ có ở A mà có nhánh không đọc được → dòng lỗi (kết luận không được báo ĐÃ ĐỦ) }
+  procedure DeniedInA(D: TDirNode; const Rel: string);
+  var
+    j: Integer;
+    r: TCmpRow;
+  begin
+    if dfDenied in D.Flags then
+    begin
+      r := Row(IfThen(Rel = '', '.', Rel), True, csError);
+      r.Note := _('A: không đọc được thư mục');
+      Inc(Result.NError);
+      Result.Add(r);
+    end;
+    for j := 0 to D.DirCount - 1 do
+      DeniedInA(D.Dirs[j], JoinRel(Rel, D.Dirs[j].Name));
+  end;
+
   procedure OneSideDir(D: TDirNode; const Rel: string; SideA: Boolean);
   var
     r: TCmpRow;
@@ -487,6 +516,8 @@ var
       ExpandOnlyA(D, Rel);
       Exit;
     end;
+    if SideA then
+      DeniedInA(D, Rel);
     if SideA then
       r := Row(Rel, True, csOnlyA)
     else
@@ -638,13 +669,17 @@ var
 
   { file chỉ có ở A / khác nhau → tìm bản trùng từng byte ở bất kỳ đâu trong B (cùng dung lượng trước, rồi so nội dung) }
   procedure FindElsewhere;
-  const
-    MAX_CAND = 50;   // tối đa số file cùng dung lượng thử cho mỗi file
   var
     bn: array of TDirNode;
     bi: array of Integer;
     bsz: array of Int64;
-    nb, lo, hi, mid, c, tries, k: Integer;
+    bh: array of QWord;          // mã băm nội dung file B – mỗi file chỉ đọc một lần
+    bst: array of ShortInt;      // 0 chưa băm · 1 đã băm · -1 lỗi đọc
+    ha: QWord;
+    haSt: ShortInt;
+    ident, idA: string;
+    nb, lo, hi, mid, c, k, zi: Integer;
+    zl: TStringList;             // tên các file rỗng của B → chỉ số (file rỗng ghép theo tên)
     tot, dn: Int64;
     fp, pb2, rootB: string;
 
@@ -705,7 +740,16 @@ var
     if nb = 0 then
       Exit;
     SortBySize(0, nb - 1);
+    SetLength(bh, nb);
+    SetLength(bst, nb);
     rootB := IncludeTrailingPathDelimiter(Result.RootB);
+    zl := NewList;
+    try
+    for c := 0 to nb - 1 do
+      if bsz[c] = 0 then
+        zl.AddObject(bn[c].Files[bi[c]].Name, TObject(PtrInt(c)))
+      else
+        Break;   // đã sắp theo dung lượng – file rỗng đứng đầu
     tot := 0;
     for k := 0 to Result.Count - 1 do
       with Result.Rows[k] do
@@ -721,6 +765,41 @@ var
         if IsDir or not (Status in [csOnlyA, csChanged]) or (cdAcl in Diffs) then
           Continue;
         pa := IncludeTrailingPathDelimiter(Result.RootA) + Rel;
+        // file rỗng: tra theo tên (không duyệt hết mọi file rỗng của B)
+        if SizeA = 0 then
+        begin
+          idA := '';
+          if zl.Find(ExtractFileName(pa), zi) then
+            while (zi < zl.Count) and
+              {$IFDEF WINDOWS}SameText(zl[zi], ExtractFileName(pa)){$ELSE}(zl[zi] = ExtractFileName(pa)){$ENDIF} do
+            begin
+              c := PtrInt(zl.Objects[zi]);
+              Inc(zi);
+              pb2 := IncludeTrailingPathDelimiter(bn[c].FullPath) + bn[c].Files[bi[c]].Name;
+              {$IFDEF WINDOWS}
+              if SameText(pb2, rootB + Rel) or SameText(pb2, pa) then
+              {$ELSE}
+              if (pb2 = rootB + Rel) or (pb2 = pa) then
+              {$ENDIF}
+                Continue;
+              if idA = '' then
+                idA := FileIdentity(pa) + '#';   // '#': đã đọc (kể cả khi không có mã)
+              if (idA <> '#') and (idA = FileIdentity(pb2) + '#') then
+                Continue;
+              fp := Copy(pb2, Length(rootB) + 1, MaxInt);
+              if Status = csOnlyA then
+                Dec(Result.NOnlyA);
+              Status := csElsewhere;
+              Diffs := [];
+              AltRel := fp;
+              SizeB := 0;
+              TimeB := bn[c].Files[bi[c]].MTime;
+              Inc(Result.ContentChecked);
+              Result.AddVerified(Rel, fp, 0);
+              Break;
+            end;
+          Continue;
+        end;
         // tìm nhị phân vị trí đầu tiên có cùng dung lượng
         lo := 0;
         hi := nb;
@@ -733,8 +812,8 @@ var
             hi := mid;
         end;
         c := lo;
-        tries := 0;
-        while (c < nb) and (bsz[c] = SizeA) and (tries < MAX_CAND) and not cancel do
+        haSt := 0;
+        while (c < nb) and (bsz[c] = SizeA) and not cancel do
         begin
           pb2 := IncludeTrailingPathDelimiter(bn[c].FullPath) + bn[c].Files[bi[c]].Name;
           Inc(c);
@@ -745,8 +824,37 @@ var
           if (pb2 = rootB + Rel) or (pb2 = pa) then
           {$ENDIF}
             Continue;
-          Inc(tries);
-          same := SameContent(pa, pb2, err, @cancel, Progress, dn, tot);
+          if SizeA > 0 then
+          begin
+            // so mã băm trước (A băm một lần, mỗi file B băm một lần cho cả lần so) – trùng mã mới so từng byte
+            if haSt = 0 then
+              haSt := IfThen(HashWholeFile(pa, ha, idA, @cancel), 1, -1);
+            if haSt < 0 then
+              Break;
+            if bst[c - 1] = 0 then
+              if HashWholeFile(pb2, bh[c - 1], ident, @cancel) then
+                bst[c - 1] := 1
+              else
+                bst[c - 1] := -1;
+            if (bst[c - 1] < 0) or (bh[c - 1] <> ha) then
+              Continue;
+            // cùng MỘT file thật (hard link, đường dẫn khác tới cùng chỗ) – không tính là "đã lưu ở B"
+            if (idA <> '') and (FileIdentity(pb2) = idA) then
+              Continue;
+            same := SameContent(pa, pb2, err, @cancel, Progress, dn, tot);
+          end
+          else
+          begin
+            // file rỗng (.gitkeep, cờ đánh dấu…): chỉ tính khi cùng tên – không ghép với file rỗng bất kỳ
+            {$IFDEF WINDOWS}
+            same := SameText(ExtractFileName(pb2), ExtractFileName(pa));
+            {$ELSE}
+            same := ExtractFileName(pb2) = ExtractFileName(pa);
+            {$ENDIF}
+            if same and (FileIdentity(pa) <> '') and (FileIdentity(pa) = FileIdentity(pb2)) then
+              same := False;
+            err := False;
+          end;
           if cancel then
             Break;
           if err or not same then
@@ -771,6 +879,9 @@ var
           Progress(pa, dn, tot, cancel);
       end;
     end;
+    finally
+      zl.Free;
+    end;
   end;
 
 begin
@@ -791,7 +902,7 @@ begin
     total := 0;
     for i := 0 to Result.Count - 1 do
       with Result.Rows[i] do
-        if not IsDir and (Status = csSame) then
+        if not IsDir and ((Status = csSame) or ((Status = csChanged) and (Diffs = [cdTime]))) then
           Inc(total, SizeA);
     done := 0;
     for i := 0 to Result.Count - 1 do
@@ -799,7 +910,8 @@ begin
       if cancel then
         Break;
       with Result.Rows[i] do
-        if not IsDir and (Status = csSame) then
+        // so cả file cùng dung lượng chỉ khác ngày sửa (bản chép không giữ ngày sửa) – nội dung là căn cứ
+        if not IsDir and ((Status = csSame) or ((Status = csChanged) and (Diffs = [cdTime]))) then
         begin
           pa := IncludeTrailingPathDelimiter(Result.RootA) + Rel;
           pb := IncludeTrailingPathDelimiter(Result.RootB) + Rel;
@@ -820,7 +932,15 @@ begin
               Include(Diffs, cdContent);
             end
             else
+            begin
+              if Diffs = [cdTime] then
+              begin
+                Status := csSame;
+                Diffs := [];
+                Note := _('cùng nội dung – chỉ khác ngày sửa');
+              end;
               Result.AddVerified(Rel, Rel, SizeA);
+            end;
           end;
           Inc(done, SizeA);
           if Assigned(Progress) then

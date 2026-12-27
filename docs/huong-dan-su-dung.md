@@ -415,6 +415,7 @@ hoặc kiểm tra theo **danh mục SHA-256** đã xuất trước đó (khớp 
 - **Kết luận** ngay dưới dòng thông tin: **ĐÃ ĐỦ** (nền xanh – mọi file của A đều có ở B; ghi rõ khớp nội dung từng byte hay mới
   khớp tên + dung lượng + ngày sửa) hoặc **CHƯA ĐỦ** (nền vàng – còn bao nhiêu file chỉ có ở A, khác nhau, lỗi đọc). File chỉ có ở B
   không ảnh hưởng kết luận. Báo cáo HTML ghi kèm kết luận – dùng làm *biên bản đối chiếu* trước khi xoá bản gốc.
+- Khi so nội dung, file **cùng nội dung chỉ khác ngày sửa** (bản chép không giữ ngày sửa) được tính là Giống nhau.
 - **Tìm ở bất kỳ đâu trong B** (PRO): file chỉ có ở A / khác nhau được tìm bản trùng từng byte ở mọi thư mục của B – dùng khi ở B
   đã sắp xếp lại (VD `Ảnh\2024` → `Lưu trữ\Ảnh`). Trạng thái **Có ở B (chỗ khác)**, cột *Khác biệt* ghi đường dẫn ở B. Luôn so nội dung.
 - **Chép phần thiếu…** mở *Sao chép & di chuyển* với đúng các mục chỉ có ở A.

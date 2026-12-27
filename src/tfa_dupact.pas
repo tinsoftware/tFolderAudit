@@ -508,7 +508,8 @@ begin
       f := SplitCsv(sl[i]);
       if (Length(f) < 8) or (f[1] <> 'quarantine') or (f[7] <> 'OK') or (f[6] = '') then
         Continue;
-      if Assigned(PathOk) and not (PathOk(f[2]) and PathOk(f[6])) then
+      // nhật ký đã là nhật ký tin cậy (dup-log): chỉ cần chỗ trả về nằm trong phạm vi cho phép
+      if Assigned(PathOk) and not PathOk(f[2]) then
       begin
         Errors.Add(f[2] + ' – ' + _('nằm ngoài phạm vi cho phép, bỏ qua'));
         Continue;

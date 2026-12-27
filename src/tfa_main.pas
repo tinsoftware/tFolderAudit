@@ -524,6 +524,7 @@ var
   srcFile, srcName: string;
 begin
   inherited CreateNew(TheOwner, 1);
+  UpdQuitAndRestart := @QuitAndRestart;   // Kiểm tra cập nhật › Cập nhật ngay: đóng hẳn rồi mới chạy bản mới
   FSettings := TAppSettings.Create;
   FSettings.Load;
   UiZoom := FSettings.UiZoom;
@@ -1948,6 +1949,12 @@ begin
   if ModelLocked then
   begin
     CanClose := False;   // RunDupAction đang chạy trên luồng giao diện – đóng lúc này sẽ giải phóng dữ liệu đang dùng
+    Exit;
+  end;
+  if (CmpPanel <> nil) and CmpPanel.Deleting then
+  begin
+    CanClose := False;   // đang "Xoá ở A các file đã có ở B" – bấm Dừng trước
+    LblStatus.Caption := _('Đang xoá ở A các file đã có ở B – bấm Dừng ở thẻ So sánh thư mục trước khi thoát.');
     Exit;
   end;
   // đang theo dõi thư mục → thu nhỏ xuống khay, không thoát (Thoát hẳn: menu khay)

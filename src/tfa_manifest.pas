@@ -300,7 +300,8 @@ begin
     L.Add(_('Đường dẫn (tương đối)') + Sep + _('Dung lượng (byte)') + Sep + _('Sửa lần cuối') + Sep + 'SHA-256');
     for i := 0 to M.Count - 1 do
       with M.Entries[i] do
-        L.Add(CsvField(Rel, Sep) + Sep + IntToStr(Size) + Sep + FormatDateTime('yyyy"-"mm"-"dd hh":"nn":"ss', MTime) + Sep +
+        // đường dẫn ghi nguyên văn (không thêm ' chống công thức): bản cũ / công cụ khác đọc danh mục vẫn khớp (@eaDir, -backup…)
+        L.Add(CsvFieldRaw(Rel, Sep) + Sep + IntToStr(Size) + Sep + FormatDateTime('yyyy"-"mm"-"dd hh":"nn":"ss', MTime) + Sep +
           IfThen(Hash <> '', Hash, _('(không đọc được)')));
     L.WriteBOM := True;
     L.TextLineBreakStyle := tlbsCRLF;

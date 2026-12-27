@@ -1044,7 +1044,10 @@ begin
     fn := IncludeTrailingPathDelimiter(ReportDir) + ExtractFileName(fn)
   else
     // bật ghi: thư mục đích vẫn phải nằm trong thư mục gốc cho phép
-    fn := IncludeTrailingPathDelimiter(CheckPath(ExtractFileDir(fn))) + ExtractFileName(fn);
+    if ExtractFileDir(fn) = '' then
+      fn := IncludeTrailingPathDelimiter(ReportDir) + fn   // chỉ tên file → thư mục báo cáo MCP
+    else
+      fn := IncludeTrailingPathDelimiter(CheckPath(ExtractFileDir(fn))) + ExtractFileName(fn);
   ForceDirectories(ExtractFileDir(fn));
   job := Default(TExportJob);
   case fmt of

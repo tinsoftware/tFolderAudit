@@ -110,6 +110,7 @@ type
     procedure Activated;
     procedure StopAndWait;
     function Busy: Boolean;
+    function Deleting: Boolean;
     procedure DemoCopyMissing;
   public
     OnCopyMissing: TCopyMissingEvent;   // Chép phần thiếu → Sao chép & di chuyển
@@ -688,6 +689,11 @@ begin
   EdB.Text := B;
   CbMode.ItemIndex := IfThen(FileExists(B) and not DirectoryExists(B), 1, 0);
   ModeChange(nil);
+end;
+
+function TCmpPanel.Deleting: Boolean;
+begin
+  Result := FDeleting;
 end;
 
 function TCmpPanel.Busy: Boolean;
@@ -1318,7 +1324,7 @@ begin
       Format(_('Chỉ %s file đã xác minh có ở B được xử lý – các file còn lại giữ nguyên ở A. Tiếp tục?'),
       [FmtInt(FR.VerCount)]), mtWarning, [mbYes, mbNo], 0) <> mrYes then
       Exit;
-  quar := IncludeTrailingPathDelimiter(DupDefaultQuarDir(FR.RootA));
+  quar := IncludeTrailingPathDelimiter(CmpDefaultQuarDir(FR.RootA));
   if not ConfirmDupAction(Self, Act, FR.VerCount, FR.VerBytes, quar, FR.RootA, True) then
     Exit;
   FDeleting := True;
@@ -1399,10 +1405,10 @@ begin
   try
     d.Title := _('Chọn nhật ký cách ly để hoàn tác');
     d.Filter := QUAR_LOG + '|' + QUAR_LOG + '|CSV|*.csv';
-    if (FR <> nil) and DirectoryExists(DupDefaultQuarDir(FR.RootA)) then
-      d.InitialDir := DupDefaultQuarDir(FR.RootA)
-    else if DirectoryExists(DupDefaultQuarDir(Trim(EdA.Text))) then
-      d.InitialDir := DupDefaultQuarDir(Trim(EdA.Text));
+    if (FR <> nil) and DirectoryExists(CmpDefaultQuarDir(FR.RootA)) then
+      d.InitialDir := CmpDefaultQuarDir(FR.RootA)
+    else if DirectoryExists(CmpDefaultQuarDir(Trim(EdA.Text))) then
+      d.InitialDir := CmpDefaultQuarDir(Trim(EdA.Text));
     if not d.Execute then
       Exit;
     if MessageDlg(AppName, _('Đưa các file trong lần cách ly này về lại vị trí cũ?') + LineEnding +

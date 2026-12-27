@@ -247,7 +247,7 @@ function TempGrant(const Path, Account: string; Level: TGrantLevel; Expires: TDa
   out G: TTempGrant; out Err: string): Boolean;
 var
   a: TTempGrantArray;
-  e: string;
+  e, e2: string;
   i: Integer;
 begin
   G := Default(TTempGrant);
@@ -303,8 +303,10 @@ begin
     on E: Exception do
     begin
       // không ghi được vào danh sách → gỡ ngay quyền vừa cấp (không để quyền "tạm thời" thành vĩnh viễn)
-      RevokeOne(G, Err);
-      Err := E.Message;
+      if RevokeOne(G, e2) then
+        Err := E.Message
+      else
+        Err := E.Message + ' – ' + _('CHƯA gỡ được quyền vừa cấp, hãy gỡ tay: ') + e2;
       Exit(False);
     end;
   end;

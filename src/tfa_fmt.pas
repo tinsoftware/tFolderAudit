@@ -32,6 +32,8 @@ function FmtDateOnly(D: TDateTime): string;
 function FmtDuration(Ms: Int64): string;
 function HtmlEsc(const S: string): string;
 function CsvField(const S: string; Sep: Char): string;
+{ như CsvField nhưng KHÔNG thêm ' chống công thức – cho dữ liệu máy đọc lại (đường dẫn trong danh mục SHA-256…) }
+function CsvFieldRaw(const S: string; Sep: Char): string;
 { chống chèn công thức (CSV injection): ô bắt đầu bằng = + - @ TAB CR mà không phải số thường → thêm ' ở đầu }
 function CsvNoFormula(const S: string): string;
 { ngược lại CsvNoFormula – dùng khi đọc lại CSV do app ghi (VD đường dẫn trong danh mục SHA-256) }
@@ -274,6 +276,14 @@ begin
     Result := '"' + StringReplace(v, '"', '""', [rfReplaceAll]) + '"'
   else
     Result := v;
+end;
+
+function CsvFieldRaw(const S: string; Sep: Char): string;
+begin
+  if (Pos(Sep, S) > 0) or (Pos('"', S) > 0) or (Pos(#10, S) > 0) or (Pos(#13, S) > 0) then
+    Result := '"' + StringReplace(S, '"', '""', [rfReplaceAll]) + '"'
+  else
+    Result := S;
 end;
 
 function NormDir(const P: string): string;

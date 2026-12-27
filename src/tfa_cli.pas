@@ -114,7 +114,9 @@ begin
   Result := StringReplace(Result, '{name}', SafeFileName(nm), [rfReplaceAll, rfIgnoreCase]);
   Result := StringReplace(Result, '{date}', FormatDateTime('yyyy-mm-dd', Now), [rfReplaceAll, rfIgnoreCase]);
   Result := StringReplace(Result, '{time}', FormatDateTime('hhnn', Now), [rfReplaceAll, rfIgnoreCase]);
-  Result := StringReplace(Result, '{host}', SafeFileName(MachineName), [rfReplaceAll, rfIgnoreCase]);
+  Result := StringReplace(Result, '{host}', SafeFileName(MachineName), [rfReplaceAll, rfIgnoreCase]);  // đường dẫn đầy đủ: tên trần "f.csv" → thư mục hiện tại (ForceDirectories('') văng lỗi)
+  if Result <> '' then
+    Result := ExpandFileName(Result);
 end;
 
 type
@@ -2613,7 +2615,7 @@ begin
           begin
             Say(Format(_('Đã xử lý %s file (%s), bỏ qua %s, dọn %s thư mục rỗng.'), [FmtInt(st.Done), FmtSize(st.Freed),
               FmtInt(st.Skipped), FmtInt(st.Dirs)]));
-            if st.QuarDir <> '' then
+            if (st.QuarDir <> '') and (st.Done > 0) then
               Say(_('Cách ly: ') + st.QuarDir + '  (' + _('hoàn tác') + ': --undo-quarantine "' + st.QuarDir + QUAR_LOG + '")');
             if st.LogFile <> '' then
               Say('Log: ' + st.LogFile);

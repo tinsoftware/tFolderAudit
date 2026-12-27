@@ -300,7 +300,9 @@ begin
     if (J.Mode in [cmMove, cmMirror]) and IsUnder(J.Sources[i], J.Dest) then
       Exit(_('Thư mục nguồn nằm trong thư mục đích: ') + J.Sources[i]);
   end;
-  // nhiều nguồn chép vào cùng một thư mục đích → file trùng tên ghi đè nhau (di chuyển thì mất file)
+  // nhiều nguồn vào cùng một thư mục đích → file trùng tên ghi đè nhau: di chuyển / đồng bộ một chiều thì mất file
+  // (chép thường: bản bị ghi đè đã được cất – giữ như cũ để các công việc gộp nhiều nguồn vẫn chạy)
+  if J.Mode in [cmMove, cmMirror] then
   for i := 0 to High(J.Sources) do
     for k := i + 1 to High(J.Sources) do
       if SamePath(CopyTargetOf(J, i), CopyTargetOf(J, k)) or IsUnder(CopyTargetOf(J, i), CopyTargetOf(J, k)) or

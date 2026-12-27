@@ -1238,6 +1238,10 @@ jobs:
           mkdir -p $CT/A/Bk; cp $CT/A/Docs/hd.txt $CT/A/Bk/
           o=$(./bin/tfacli --compare-dirs $CT/A --against $CT/A/Bk --anywhere --delete-verified --partial --yes 2>&1 || true)
           echo "$o" | grep -q 'A và B lồng nhau' && test -f $CT/A/Bk/hd.txt || { echo 'phải từ chối A/B lồng nhau'; echo "$o"; exit 1; }
+          # bản chép không giữ ngày sửa (cp không -p): so nội dung vẫn kết luận ĐÃ ĐỦ; file rỗng không ghép với file rỗng khác tên
+          rm -rf $CT/A/Bk; mkdir -p $CT/C; sleep 1; cp -r $CT/A/. $CT/C/; : > $CT/A/.giu-cho; : > $CT/C/khac-ten.txt
+          o=$(./bin/tfacli --compare-dirs $CT/A --against $CT/C --anywhere 2>&1 || true); echo "$o" | tail -1
+          echo "$o" | grep -q 'CHƯA ĐỦ – 1 file chỉ có ở A' || { echo 'file rỗng / khác ngày sửa sai'; exit 1; }
 
       - name: Gói Synology (SPK) & ảnh Docker
         run: |

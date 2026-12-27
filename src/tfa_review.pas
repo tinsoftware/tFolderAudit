@@ -691,7 +691,7 @@ begin
             Inc(Count);
           end;
           if (cNote < Length(f)) and (Trim(f[cNote]) <> '') then
-            C.Items[k].Note := Trim(f[cNote]);
+            C.Items[k].Note := CsvUnFormula(Trim(f[cNote]));   // bỏ ' chống công thức do app thêm khi xuất
           Break;
         end;
     end;

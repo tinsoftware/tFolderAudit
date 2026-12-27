@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9377] of string = (
+  EMB_EN: array[0..9387] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -1672,6 +1672,10 @@ const
     'A is a network drive – it has no Recycle Bin. Choose Quarantine or Delete permanently.',
     'A mới hơn',
     'A is newer',
+    'A và B là cùng một chỗ (truy cập qua hai đường dẫn khác nhau – VD ổ ánh xạ và \\máy\chia sẻ) – không xoá để tránh mất bản duy nhất.',
+    'A and B are the same location (reached through two different paths – e.g. a mapped drive and \\server\share) – nothing deleted, to avoid losing the only copy.',
+    'A và B là cùng một file (đường dẫn khác) – không xoá',
+    'A and B are the same file (different path) – not deleted',
     'A và B là cùng một thư mục.',
     'A and B are the same folder.',
     'A và B lồng nhau (thư mục này nằm trong thư mục kia) – không xoá để tránh mất bản lưu.',
@@ -2076,6 +2080,8 @@ const
     'Saved rule set (Tools › Organize by rules)',
     'Bộ điều kiện',
     'Saved search',
+    'CHƯA gỡ được quyền vừa cấp, hãy gỡ tay: ',
+    'the permission just granted was NOT removed, remove it manually: ',
     'CHƯA ĐỦ – ',
     'INCOMPLETE – ',
     'CSV (*.csv;*.txt)|*.csv;*.txt|Tất cả|*.*',
@@ -7516,6 +7522,8 @@ const
     'installed, not added yet',
     'công việc quét',
     'scan jobs',
+    'cùng nội dung – chỉ khác ngày sửa',
+    'same contents – only the modified date differs',
     'cũ hơn (ngày)',
     'older than (days)',
     'cũ nhất',
@@ -8478,6 +8486,8 @@ const
     'Downloading and verifying the update…',
     'Đang xoá thư mục cũ…',
     'Deleting the old folder…',
+    'Đang xoá ở A các file đã có ở B – bấm Dừng ở thẻ So sánh thư mục trước khi thoát.',
+    'Deleting from A files already in B – click Stop on the Compare folders tab before exiting.',
     'Đang xử lý %d / %d: %s',
     'Processing %d / %d: %s',
     'Đang xử lý %s / %s: %s',

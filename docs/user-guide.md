@@ -425,6 +425,7 @@ or verifies against a previously exported **SHA-256 manifest** (match / modified
   for byte or only name + size + modified date) or **INCOMPLETE** (amber – how many files are only in A, different, read errors).
   Files only in B do not affect the verdict. The HTML report includes the verdict – use it as *reconciliation evidence* before
   deleting the originals.
+- When comparing contents, files with **identical contents and only a different modified date** (copies that did not keep the date) count as Same.
 - **Search anywhere in B** (PRO): files only in A / different are matched byte for byte against every folder of B – for when B
   was reorganized (e.g. `Photos\2024` → `Archive\Photos`). Status **In B (elsewhere)**, the *Differences* column shows the path in B.
   Always compares contents.

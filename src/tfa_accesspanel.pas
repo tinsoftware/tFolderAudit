@@ -560,7 +560,11 @@ begin
   // mở thẻ: thu hồi luôn các mục đã quá hạn (phòng khi lịch chưa chạy)
   log := TStringList.Create;
   try
-    TempRevokeDue(log, soon);
+    try
+      TempRevokeDue(log, soon);
+    except
+      // tệp đang bị lịch chạy giữ – lần mở sau / lịch mỗi giờ sẽ thu hồi; vẫn hiện danh sách
+    end;
   finally
     log.Free;
   end;
@@ -686,8 +690,13 @@ begin
   end;
   if MessageDlg(_('Thu hồi quyền'), _('Thu hồi quyền tạm thời này ngay bây giờ?'), mtConfirmation, [mbYes, mbCancel], 0, mbYes) <> mrYes then
     Exit;
-  if not TempRevoke(id, err) then
-    MessageDlg(AppName, err, mtError, [mbOK], 0);
+  try
+    if not TempRevoke(id, err) then
+      MessageDlg(AppName, err, mtError, [mbOK], 0);
+  except
+    on E: Exception do
+      MessageDlg(AppName, E.Message, mtError, [mbOK], 0);
+  end;
   Reload;
 end;
 
@@ -695,7 +704,12 @@ procedure TTempPanel.ExtendClick(Sender: TObject);
 begin
   if SelId = '' then
     Exit;
-  TempExtend(SelId, 7);
+  try
+    TempExtend(SelId, 7);
+  except
+    on E: Exception do
+      MessageDlg(AppName, E.Message, mtError, [mbOK], 0);
+  end;
   Reload;
 end;
 

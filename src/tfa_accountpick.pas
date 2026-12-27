@@ -64,7 +64,8 @@ const
 
 var
   LocalCache: TStringList = nil;   // máy chủ → danh sách (dòng TAB)
-  AclCache: TStringList = nil;     // thư mục → dòng "có quyền ở thư mục này" (đọc ACL + tra SID chậm); Objects = lúc đọc
+  AclCache: TStringList = nil;     // khoá = thư mục (chữ thường); Objects = lúc đọc – đọc ACL + tra SID chậm
+  AclCacheV: TStringList = nil;    // cùng chỉ số: các dòng "có quyền ở thư mục này" (tách bằng #1) – không dùng Name=Value vì đường dẫn có thể chứa '='
 
 function AccountOfLine(const S: string): string;
 var
@@ -227,11 +228,15 @@ begin
     begin
       // nhớ đệm theo thư mục 2 phút – mở danh sách lần sau không phải đọc ACL / tra SID lại
       if AclCache = nil then
+      begin
         AclCache := TStringList.Create;
-      i := AclCache.IndexOfName(LowerCase(p) + '?');
+        AclCacheV := TStringList.Create;
+      end;
+      i := AclCache.IndexOf(LowerCase(p));
       if (i >= 0) and (GetTickCount64 - QWord(PtrUInt(AclCache.Objects[i])) > 120000) then
       begin
         AclCache.Delete(i);
+        AclCacheV.Delete(i);
         i := -1;
       end;
       if i < 0 then
@@ -245,10 +250,10 @@ begin
               rec.Add(inf.Account + #9 + IfThen(inf.Display <> '', inf.Display + ' · ', '') + _('có quyền ở thư mục này') + #9 +
                 IfThen(inf.Kind = pkUser, 'u', 'g') + #9 + inf.Dept);
           end;
-        i := AclCache.AddObject(LowerCase(p) + '?=' + StringReplace(rec.Text, LineEnding, #1, [rfReplaceAll]),
-          TObject(PtrUInt(GetTickCount64)));
+        i := AclCache.AddObject(LowerCase(p), TObject(PtrUInt(GetTickCount64)));
+        AclCacheV.Add(StringReplace(rec.Text, LineEnding, #1, [rfReplaceAll]));
       end;
-      for x in AclCache.ValueFromIndex[i].Split([#1]) do
+      for x in AclCacheV[i].Split([#1]) do
         if x <> '' then
           AddLine(items, seen, x);
     end;
@@ -379,4 +384,5 @@ end;
 finalization
   LocalCache.Free;
   AclCache.Free;
+  AclCacheV.Free;
 end.

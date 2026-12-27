@@ -406,11 +406,11 @@ end;
 { đường dẫn thật của exe đang chạy (Linux: /proc/self/exe – mở qua symlink /usr/bin/tfolderaudit vẫn ra /opt/…) }
 function SelfExePath: string;
 begin
-  Result := ExpandFileName(ParamStr(0));
+  Result := ExpandFileName(ArgStr(0));
   {$IFDEF LINUX}
   Result := fpReadLink('/proc/self/exe');
   if Result = '' then
-    Result := ExpandFileName(ParamStr(0));
+    Result := ExpandFileName(ArgStr(0));
   // sau khi thay file: "/…/tFolderAudit (deleted)" hoặc "/…/tFolderAudit.old"
   if Copy(Result, Length(Result) - 9, 10) = ' (deleted)' then
     SetLength(Result, Length(Result) - 10);
@@ -917,8 +917,9 @@ end;
 function RestartApp: Boolean;
 begin
   {$IFDEF WINDOWS}
-  Result := ShellExecuteW(0, 'open', PWideChar(UnicodeString(ParamStr(0))), nil,
-    PWideChar(UnicodeString(ExtractFilePath(ParamStr(0)))), SW_SHOWNORMAL) > 32;
+  // ArgStr(0): ParamStr của FPC làm hỏng đường dẫn có dấu tiếng Việt
+  Result := ShellExecuteW(0, 'open', PWideChar(UnicodeString(ArgStr(0))), nil,
+    PWideChar(UnicodeString(ExtractFilePath(ArgStr(0)))), SW_SHOWNORMAL) > 32;
   {$ELSE}
   Result := RelaunchSelf;   // tfa_sys: qua tFolderAudit.sh nếu có, bỏ đuôi " (deleted)" / ".old" của exe cũ
   {$ENDIF}

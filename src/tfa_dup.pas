@@ -401,7 +401,7 @@ function HashWholeFile(const Path: string; out H: QWord; out Ident: string; Canc
 var
   fh: THandle;
   buf: array of Byte;
-  n: Integer;
+  n, bs: Integer;
   x: TXXH64;
 begin
   H := 0;
@@ -409,19 +409,24 @@ begin
   if not Result then
     Exit;
   try
-    SetLength(buf, CHUNK);
+    // bộ đệm vừa đủ cỡ file (≤ 1 MB) – nhiều file nhỏ không tốn cấp phát 1 MB mỗi file
+    bs := FileSeek(fh, Int64(0), fsFromEnd);
+    if bs < 0 then
+      Exit(False);
+    bs := Min(Int64(CHUNK), bs + 1);
+    SetLength(buf, bs);
     x.Init(0);
     if FileSeek(fh, Int64(0), fsFromBeginning) <> 0 then
       Exit(False);
     repeat
       if (Cancel <> nil) and Cancel^ then
         Exit(False);
-      n := FileRead(fh, buf[0], CHUNK);
+      n := FileRead(fh, buf[0], bs);
       if n < 0 then
         Exit(False);
       if n > 0 then
         x.Update(buf[0], n);
-    until n < CHUNK;
+    until n < bs;
     H := x.Digest;
   finally
     CloseFile_(fh);
