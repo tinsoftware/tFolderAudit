@@ -20,7 +20,7 @@ type
   end;
 
 const
-  SISTER_APPS: array[0..3] of TSisterApp = (
+  SISTER_APPS: array[0..5] of TSisterApp = (
     (Key: 'TVIDEOAUTO'; Name: 'tVideoAuto';
      TagVi: 'Tải video HD & tự ghi livestream';
      TagEn: 'HD video downloader & auto livestream recorder';
@@ -36,7 +36,15 @@ const
     (Key: 'TMEDIAKIT'; Name: 'tMediaKit';
      TagVi: 'Dựng video, karaoke, audio & ảnh';
      TagEn: 'Video editing, karaoke, audio & photo';
-     Url: 'https://tinsoftware.net/app/tmediakit')
+     Url: 'https://tinsoftware.net/app/tmediakit'),
+    (Key: 'TDESKIT'; Name: 'tDesKit';
+     TagVi: 'Điều khiển từ xa & quay màn hình';
+     TagEn: 'Remote desktop & screen recording';
+     Url: 'https://tinsoftware.net/app/tdeskit'),
+    (Key: 'TCAMKIT'; Name: 'tCamKit';
+     TagVi: 'Xem camera mọi hãng trên một màn hình';
+     TagEn: 'View cameras of any brand on one screen';
+     Url: 'https://tinsoftware.net/app/tcamkit')
   );
 
 type
