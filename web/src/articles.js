@@ -1505,6 +1505,152 @@ export const ARTICLES = [
       cta: 'Export report › Executive summary profile.',
     },
   },
+  /* ───── Đợt 9 (27/12/2026) – chuẩn SEO / AIO: trả lời ngay câu đầu, định nghĩa ngắn, bước đánh số, hỏi đáp gọn ───── */
+  {
+    id: 'verify-delete', topic: 'may-chu-file', icon: 'shield-check', web: false, date: '2026-12-27', rel: ['compare', 'migrate', 'dup-multi'],
+    vi: {
+      slug: 'kiem-tra-da-luu-du-truoc-khi-xoa-thu-muc-goc', name: 'Kiểm tra đã lưu đủ trước khi xoá thư mục gốc',
+      title: 'Làm sao biết đã sao lưu / chép đủ trước khi xoá thư mục gốc? Đối chiếu từng byte rồi mới xoá',
+      desc: 'Đã chép dữ liệu sang NAS hay ổ lưu trữ, giờ muốn xoá bản gốc cho trống ổ? Cách đối chiếu hai thư mục, có kết luận ĐÃ ĐỦ / CHƯA ĐỦ, rồi chỉ xoá file đã xác minh.',
+      lead: 'Muốn chắc đã lưu đủ trước khi xoá bản gốc, hãy so thư mục gốc (A) với nơi lưu (B) theo nội dung từng byte – không chỉ theo tên và dung lượng – và chỉ xoá những file đã xác minh có bản giống hệt ở B. tFolderAudit làm cả hai việc này và đưa ra một kết luận rõ ràng: ĐÃ ĐỦ hoặc CHƯA ĐỦ.',
+      s: [
+        ['Vì sao không nên chỉ nhìn số file và dung lượng?', ['Số file bằng nhau vẫn có thể thiếu: một file mất, một file thừa ở B bù vào.', 'Cùng dung lượng chưa chắc cùng nội dung: file chép lỗi giữa chừng, file bị sửa sau khi chép.', 'Bản chép bằng FTP, công cụ đồng bộ hay lệnh không giữ ngày sửa làm mọi file "khác ngày" dù nội dung y hệt.', 'Ở B thường đã sắp xếp lại thư mục, nên so theo đường dẫn sẽ báo thiếu oan.']],
+        ['Các bước đối chiếu', { ol: ['Công cụ › So sánh thư mục: A = thư mục gốc, B = nơi đã lưu (NAS, ổ lưu trữ, máy chủ mới).', 'Bật So nội dung (PRO) – so từng byte file cùng tên; file cùng nội dung chỉ khác ngày sửa vẫn tính là giống.', 'B đã sắp xếp lại thì bật thêm Tìm ở bất kỳ đâu trong B: file được tìm theo nội dung ở mọi thư mục của B.', 'Đọc dòng kết luận: ĐÃ ĐỦ (xanh) hoặc CHƯA ĐỦ (vàng, kèm số file còn thiếu / khác / lỗi đọc).', 'Thiếu thì bấm Chép phần thiếu…, so lại tới khi ĐÃ ĐỦ. Xuất báo cáo HTML làm biên bản đối chiếu.'] }],
+        ['Xoá an toàn sau khi đủ', ['Nút Xoá ở A các file đã có ở B… (PRO) chỉ xử lý file đã xác minh trùng từng byte.', 'Ngay trước khi xoá đọc lại cả hai bên; file vừa sửa, đang mở, bản ở B đã mất đều được bỏ qua.', 'Không bao giờ xoá khi A và B là cùng một chỗ qua đường dẫn khác (ổ ánh xạ và \\\\máy\\chia sẻ) hoặc lồng nhau.', 'Chọn Cách ly (hoàn tác được), Thùng rác hoặc Xoá vĩnh viễn; B không bao giờ bị đụng tới.', 'Dòng lệnh: --compare-dirs A --against B --anywhere --delete-verified --dry-run rồi --yes.']],
+      ],
+      faq: [['So theo SHA-256 hay so từng byte thì chắc hơn?', 'So từng byte là chắc nhất – không phụ thuộc thuật toán băm. tFolderAudit so từng byte khi so hai thư mục; mã băm chỉ dùng để lọc nhanh ứng viên.'], ['Chép bằng FTP thì ngày sửa đổi hết, có so được không?', 'Có. Khi bật So nội dung, file cùng nội dung chỉ khác ngày sửa được tính là giống, kết luận vẫn ĐÃ ĐỦ.'], ['File chỉ có ở B có làm kết luận CHƯA ĐỦ không?', 'Không. Câu hỏi là A đã lưu đủ ở B chưa; B có thêm file khác không ảnh hưởng.']],
+      cta: 'Công cụ › So sánh thư mục: So nội dung, Tìm ở bất kỳ đâu trong B, Xoá ở A các file đã có ở B.',
+    },
+    en: {
+      slug: 'verify-backup-complete-before-deleting-originals', name: 'Verify a copy is complete before deleting',
+      title: 'Is your backup complete before deleting the originals? Verify byte by byte first',
+      desc: 'Copied data to a NAS or archive drive and want to delete the originals? Compare both folders, get a COMPLETE / INCOMPLETE verdict, delete only verified files.',
+      lead: 'To be sure everything is saved before deleting the originals, compare the source folder (A) with the destination (B) by content, byte for byte – not just by name and size – and delete only files verified to have an identical copy in B. tFolderAudit does both and gives a clear verdict: COMPLETE or INCOMPLETE.',
+      s: [
+        ['Why file counts and sizes are not enough', ['Equal file counts can still hide a missing file offset by an extra one in B.', 'Same size does not mean same content: an interrupted copy, a file edited after copying.', 'Copies made with FTP, sync tools or commands that do not keep dates make every file "different" even when contents are identical.', 'B is often reorganized, so a path-based compare reports false gaps.']],
+        ['Steps to verify', { ol: ['Tools › Compare folders: A = original folder, B = where it was saved (NAS, archive drive, new server).', 'Turn on Compare content (PRO) – same-name files are compared byte for byte; identical contents with a different modified date still count as Same.', 'If B was reorganized, also turn on Search anywhere in B: files are matched by content in every folder of B.', 'Read the verdict: COMPLETE (green) or INCOMPLETE (amber, with counts of missing / different / unreadable files).', 'If something is missing click Copy missing…, compare again until COMPLETE. Export the HTML report as reconciliation evidence.'] }],
+        ['Delete safely once complete', ['Delete from A files already in B… (PRO) processes only files verified byte for byte.', 'Both sides are re-read right before deleting; files just changed, open, or missing from B are skipped.', 'Nothing is deleted when A and B are the same location reached through different paths (mapped drive vs \\\\server\\share) or nested.', 'Choose Quarantine (undoable), Recycle Bin or Delete permanently; B is never touched.', 'Command line: --compare-dirs A --against B --anywhere --delete-verified --dry-run, then --yes.']],
+      ],
+      faq: [['Is SHA-256 or byte-by-byte comparison safer?', 'Byte by byte is the most certain – it does not depend on a hash algorithm. tFolderAudit compares bytes between two folders; hashes are only used to pre-filter candidates.'], ['Files copied over FTP all have new dates – can they still be verified?', 'Yes. With Compare content on, files with identical contents and only a different modified date count as Same and the verdict can be COMPLETE.'], ['Do files only in B make the verdict INCOMPLETE?', 'No. The question is whether A is fully saved in B; extra files in B do not matter.']],
+      cta: 'Tools › Compare folders: Compare content, Search anywhere in B, Delete from A files already in B.',
+    },
+  },
+  {
+    id: 'size-on-disk', topic: 'dung-luong', icon: 'hard-drive', web: false, date: '2026-12-27', rel: ['big-folders', 'hardlink', 'c-full'],
+    vi: {
+      slug: 'vi-sao-tong-dung-luong-thu-muc-khac-dung-luong-o', name: 'Vì sao tổng dung lượng thư mục khác dung lượng ổ',
+      title: 'Vì sao tổng dung lượng các thư mục khác dung lượng ổ đã dùng? Dung lượng và Dung lượng trên đĩa',
+      desc: 'Cộng các thư mục được 900 GB mà ổ báo đã dùng 1,1 TB (hoặc ngược lại)? Giải thích Size vs Size on disk, cụm NTFS, hard link, file thưa, file chỉ trên mây, Shadow Copy.',
+      lead: 'Tổng dung lượng các thư mục thường không bằng dung lượng ổ đã dùng vì "dung lượng" là kích thước dữ liệu của file, còn ổ tính theo dung lượng thật chiếm trên đĩa – cộng thêm những phần Explorer không hiện như Shadow Copy, Thùng rác, thư mục bị chặn quyền. tFolderAudit hiện cả hai cột Dung lượng và Trên đĩa để bạn thấy chênh lệch nằm ở đâu.',
+      s: [
+        ['Dung lượng và Dung lượng trên đĩa', ['Dung lượng (Size): số byte dữ liệu của file.', 'Trên đĩa (Size on disk): số byte thật bị chiếm, làm tròn lên theo cụm (cluster, thường 4 KB) – file 1 KB vẫn chiếm 4 KB.', 'Rất nhiều file nhỏ → Trên đĩa lớn hơn nhiều so với Dung lượng.', 'File nén NTFS, file thưa (sparse – VD ổ đĩa máy ảo): Trên đĩa nhỏ hơn Dung lượng.']],
+        ['Vì sao ổ báo dùng nhiều hơn tổng thư mục', ['Shadow Copy (Previous Versions) và điểm khôi phục chiếm chỗ nhưng không nằm trong thư mục nào.', 'Thùng rác của mọi người dùng, thư mục hệ thống (System Volume Information, pagefile).', 'Thư mục bị từ chối khi quét – chạy bằng Quyền quản trị để đọc đủ.', 'Kiểm tra: thẻ Ổ đĩa (Shadow Copy, hạn mức), thẻ Thùng rác, Phân quyền › Bị từ chối khi quét.']],
+        ['Vì sao tổng thư mục có thể lớn hơn ổ', ['Hard link: một file có nhiều tên – Explorer cộng nhiều lần, tFolderAudit chỉ tính một lần.', 'File chỉ có trên mây (OneDrive chưa tải về): có dung lượng nhưng không chiếm đĩa.', 'Khử trùng lặp dữ liệu (Data Deduplication) của Windows Server: nhiều file dùng chung khối dữ liệu.', 'Đổi cột % sang tính theo Trên đĩa để xem nhánh nào thật sự chiếm ổ.']],
+      ],
+      faq: [['Nên xem Dung lượng hay Trên đĩa khi dọn ổ?', 'Xem Trên đĩa – đó là dung lượng thật sẽ được giải phóng khi xoá. Dung lượng phù hợp khi ước lượng thời gian sao lưu, chép qua mạng.'], ['Vì sao một thư mục toàn file nhỏ lại chiếm nhiều chỗ?', 'Mỗi file chiếm ít nhất một cụm (thường 4 KB). Một triệu file 100 byte vẫn chiếm khoảng 4 GB trên đĩa.'], ['tFolderAudit có tính trùng hard link không?', 'Không. Các tên hard link của cùng một file chỉ được tính dung lượng một lần.']],
+      cta: 'Cây thư mục: cột Dung lượng / Trên đĩa, thẻ Ổ đĩa, Thùng rác.',
+    },
+    en: {
+      slug: 'why-folder-sizes-differ-from-used-disk-space', name: 'Why folder sizes differ from used disk space',
+      title: 'Why don\'t folder sizes add up to used disk space? Size vs Size on disk explained',
+      desc: 'Folders add up to 900 GB but the drive shows 1.1 TB used (or the reverse)? Size vs Size on disk, NTFS clusters, hard links, sparse and cloud-only files, Shadow Copies.',
+      lead: 'Folder sizes rarely match used disk space because "size" is the amount of data in files, while the drive counts the space actually allocated – plus things Explorer does not show, such as Shadow Copies, Recycle Bins and folders you cannot read. tFolderAudit shows both Size and On disk columns so you can see where the difference is.',
+      s: [
+        ['Size and Size on disk', ['Size: the number of data bytes in the file.', 'On disk: the bytes actually allocated, rounded up to whole clusters (usually 4 KB) – a 1 KB file still uses 4 KB.', 'Many small files → On disk is much larger than Size.', 'NTFS-compressed and sparse files (e.g. virtual machine disks): On disk is smaller than Size.']],
+        ['Why the drive shows more than the folders', ['Shadow Copies (Previous Versions) and restore points use space outside any folder.', 'Every user\'s Recycle Bin, system folders (System Volume Information, pagefile).', 'Folders denied during the scan – run as administrator to read everything.', 'Check: the Drives tab (Shadow Copies, quotas), the Recycle Bin tab, Permissions › Denied during scan.']],
+        ['Why folders can add up to more than the drive', ['Hard links: one file with several names – Explorer counts it several times, tFolderAudit counts it once.', 'Cloud-only files (OneDrive not downloaded): they have a size but use no disk space.', 'Windows Server Data Deduplication: many files share the same data chunks.', 'Switch the % column to On disk to see which branch really uses the drive.']],
+      ],
+      faq: [['Should I look at Size or On disk when cleaning up?', 'On disk – that is the space actually freed when deleting. Size is useful for estimating backup or network copy times.'], ['Why does a folder of tiny files use so much space?', 'Each file uses at least one cluster (usually 4 KB). A million 100-byte files still use about 4 GB on disk.'], ['Does tFolderAudit count hard links twice?', 'No. Hard-linked names of the same file are counted once.']],
+      cta: 'Folder tree: Size / On disk columns, Drives tab, Recycle Bin.',
+    },
+  },
+  {
+    id: 'keep-dups', topic: 'file-trung', icon: 'files', web: true, date: '2026-12-27', rel: ['dups', 'hardlink', 'backups'],
+    vi: {
+      slug: 'file-trung-co-nen-xoa-khong', name: 'File trùng có nên xoá không?',
+      title: 'File trùng lặp có nên xoá không? Khi nào nên giữ, khi nào nên dọn',
+      desc: 'Không phải file trùng nào cũng nên xoá: bản sao lưu, bản của phòng ban khác, file mẫu dùng chung… Cách phân loại và chọn xử lý an toàn: cách ly, hard link hay xoá.',
+      lead: 'Không nên xoá mọi file trùng: chỉ dọn bản thừa thật sự (bản chép "cho chắc", tải lại nhiều lần) và giữ những bản có lý do tồn tại như bản sao lưu, bản thuộc quyền của phòng ban khác hay file mẫu nhiều nơi cần. Quy tắc an toàn là xem trước, cách ly trước khi xoá, và không bao giờ xoá bản duy nhất của một phòng ban.',
+      s: [
+        ['Nên giữ', ['Bản sao lưu có chủ đích (thư mục Backup, ổ lưu trữ) – xoá là mất lớp bảo vệ.', 'Bản thuộc phòng ban khác với quyền riêng: xoá bản của họ, họ không còn truy cập được.', 'File mẫu, bộ cài phần mềm cần ở nhiều thư mục – nên thay bằng hard link thay vì xoá.', 'File trùng tên nhưng khác nội dung – đó không phải trùng.']],
+        ['Nên dọn', ['Bản chép "cho chắc" trong thư mục cá nhân, Desktop đồng bộ.', 'Tệp tải về nhiều lần: Báo cáo (1).xlsx, (2)…', 'Ảnh, video sự kiện mỗi người lưu một bản.', 'Chuỗi bản sao lưu cũ quá chính sách giữ (GFS, N bản mới nhất).']],
+        ['Xử lý an toàn', { ol: ['Tìm file › Trùng lặp: trùng nội dung (giống từng byte) – bản web dùng được ngay trên trình duyệt.', 'Chọn bản giữ lại theo thư mục ưu tiên (bản chính thức).', 'Bản máy tính: Cách ly trước (hoàn tác được), kiểm tra vài ngày rồi mới xoá thư mục cách ly.', 'File cần ở nhiều nơi trên cùng ổ NTFS: thay bằng hard link – không mất đường dẫn.'] }],
+      ],
+      faq: [['Xoá file trùng có làm hỏng phần mềm không?', 'Có thể, nếu xoá file trong thư mục hệ thống hay thư mục cài phần mềm. tFolderAudit bỏ qua thư mục Windows, Program Files và file hệ thống khi xử lý.'], ['Trùng tên có phải là file trùng?', 'Không chắc. Chỉ trùng nội dung (giống từng byte) mới chắc là file trùng; trùng tên chỉ nên cách ly sau khi tự kiểm tra.'], ['Nên xoá hay cách ly?', 'Cách ly trước: dời vào thư mục riêng, có nhật ký để hoàn tác. Sau vài ngày không ai cần mới xoá hẳn.']],
+      cta: 'Tìm file › Trùng lặp – chọn bản giữ lại, Cách ly, hard link.',
+    },
+    en: {
+      slug: 'should-you-delete-duplicate-files', name: 'Should you delete duplicate files?',
+      title: 'Should you delete duplicate files? When to keep them and when to clean up',
+      desc: 'Not every duplicate should go. Backups, another department\'s copy, shared templates… How to classify duplicates and pick a safe action: quarantine, hard link or delete.',
+      lead: 'You should not delete every duplicate: clean up real extras (copies made "just in case", repeated downloads) and keep copies that exist for a reason, such as backups, another department\'s permission-protected copy or templates many folders need. The safe rule is preview first, quarantine before deleting, and never delete a department\'s only copy.',
+      s: [
+        ['Keep', ['Intentional backups (Backup folders, archive drives) – deleting removes a layer of protection.', 'Copies owned by another department with their own permissions: delete theirs and they lose access.', 'Templates and installers needed in several folders – replace them with hard links instead of deleting.', 'Files with the same name but different content – those are not duplicates.']],
+        ['Clean up', ['"Just in case" copies in personal folders and synced desktops.', 'Repeated downloads: Report (1).xlsx, (2)…', 'Event photos and videos everyone saved separately.', 'Old backup chains beyond the retention policy (GFS, keep N newest).']],
+        ['Handle safely', { ol: ['Find files › Duplicates: same content (byte-identical) – the web version works right in the browser.', 'Choose the copy to keep by preferred folder (the official copy).', 'Desktop app: Quarantine first (undoable), check for a few days, then delete the quarantine folder.', 'Files needed in several places on the same NTFS volume: replace with hard links – no path is lost.'] }],
+      ],
+      faq: [['Can deleting duplicates break software?', 'It can, if files are deleted in system or program folders. tFolderAudit skips Windows, Program Files and system files when processing.'], ['Is the same name a duplicate?', 'Not necessarily. Only identical content (byte for byte) is a sure duplicate; same-name files should only be quarantined after checking.'], ['Delete or quarantine?', 'Quarantine first: files move to a separate folder with a log to undo. Delete for good after a few days if nobody needs them.']],
+      cta: 'Find files › Duplicates – keep rule, Quarantine, hard links.',
+    },
+  },
+  {
+    id: 'cmp-acl', topic: 'phan-quyen', icon: 'git-compare', web: false, date: '2026-12-27', rel: ['migrate', 'perm-backup', 'inherit'],
+    vi: {
+      slug: 'so-sanh-quyen-ntfs-giua-hai-thu-muc', name: 'So sánh quyền NTFS giữa hai thư mục',
+      title: 'So sánh quyền NTFS giữa hai thư mục: chép sang máy chủ mới đã giữ đủ quyền chưa?',
+      desc: 'Chép dữ liệu sang máy chủ mới xong, file đủ nhưng quyền có đủ không? Cách so quyền tường minh và trạng thái chặn kế thừa của từng thư mục giữa bản cũ và bản mới.',
+      lead: 'Để biết quyền NTFS đã chép đủ sang chỗ mới chưa, hãy so quyền tường minh (không tính quyền kế thừa) và trạng thái chặn kế thừa của từng thư mục có ở cả hai bên. tFolderAudit làm việc này trong So sánh thư mục với tuỳ chọn So quyền NTFS, liệt kê thư mục khác quyền và khác ở đâu.',
+      s: [
+        ['Vì sao quyền hay bị mất khi chép', ['Explorer và nhiều công cụ chép không giữ ACL: file mới nhận quyền của thư mục đích.', 'Chép khác ổ / khác máy: tài khoản cục bộ của máy cũ không tồn tại ở máy mới.', 'Thư mục chặn kế thừa ở bản cũ trở thành kế thừa ở bản mới – quyền rộng hơn.', 'Robocopy cần đúng tham số (/COPY:DATSO hoặc /SEC) mới giữ quyền.']],
+        ['Cách so', { ol: ['Công cụ › So sánh thư mục: A = thư mục cũ, B = thư mục mới.', 'Tích So quyền NTFS (PRO), bấm So sánh.', 'Dòng Khác nhau có ghi "quyền khác": cột Khác biệt nêu mục quyền chỉ có ở A / chỉ có ở B và trạng thái kế thừa.', 'Xuất HTML / CSV làm biên bản kiểm tra sau chuyển dữ liệu.'] }],
+        ['Sửa cho khớp', ['Sao lưu quyền ở bản cũ (Phân quyền › Sao lưu & sửa quyền) rồi Khôi phục vào thư mục mới.', 'Hoặc chép lại bằng Sao chép & di chuyển với tuỳ chọn giữ quyền NTFS.', 'So lại tới khi không còn thư mục khác quyền.', 'Trợ lý Chuyển máy chủ file làm trọn quy trình: sao lưu quyền, chép, khôi phục, đối chiếu, biên bản.']],
+      ],
+      faq: [['So quyền có tính quyền kế thừa không?', 'Không. Chỉ so quyền tường minh và trạng thái chặn kế thừa – quyền kế thừa tự đúng khi thư mục cha đúng.'], ['Tài khoản khác domain thì sao?', 'Quyền được so theo tài khoản; tài khoản cục bộ của máy cũ sẽ hiện là chỉ có ở A – cần cấp lại bằng nhóm tương ứng ở máy mới.'], ['Có so được trên NAS không?', 'So quyền NTFS chỉ có trên Windows. Với NAS, dùng ma trận phân quyền ở cả hai bên rồi so ảnh chụp quyền.']],
+      cta: 'So sánh thư mục › So quyền NTFS; Sao lưu & sửa quyền; Chuyển máy chủ file.',
+    },
+    en: {
+      slug: 'compare-ntfs-permissions-between-two-folders', name: 'Compare NTFS permissions between folders',
+      title: 'Compare NTFS permissions between two folders: did the migration keep every permission?',
+      desc: 'All files reached the new server – but did the permissions? Compare explicit permissions and inheritance state of every folder between the old and new copy.',
+      lead: 'To know whether NTFS permissions made it to the new location, compare the explicit permissions (not inherited ones) and the inheritance state of every folder present on both sides. tFolderAudit does this in Compare folders with the Compare NTFS permissions option, listing which folders differ and how.',
+      s: [
+        ['Why permissions get lost when copying', ['Explorer and many copy tools do not keep ACLs: new files take the destination folder\'s permissions.', 'Across drives or servers: local accounts of the old machine do not exist on the new one.', 'Folders with blocked inheritance become inheriting on the new copy – wider access.', 'Robocopy needs the right switches (/COPY:DATSO or /SEC) to keep permissions.']],
+        ['How to compare', { ol: ['Tools › Compare folders: A = old folder, B = new folder.', 'Tick Compare NTFS permissions (PRO) and click Compare.', 'Rows marked "permissions differ": the Differences column lists entries only in A / only in B and the inheritance state.', 'Export HTML / CSV as the post-migration check record.'] }],
+        ['Make them match', ['Back up permissions on the old copy (Permissions › Back up & repair) and Restore them into the new folder.', 'Or copy again with Copy & move keeping NTFS permissions.', 'Compare again until no folder differs.', 'The File server migration assistant runs the whole process: back up permissions, copy, restore, verify, report.']],
+      ],
+      faq: [['Are inherited permissions compared?', 'No. Only explicit permissions and the inheritance state – inherited rights are right when the parent is right.'], ['What about accounts from another domain?', 'Permissions are compared per account; local accounts of the old machine show as only in A – grant the matching group on the new machine.'], ['Does it work on a NAS?', 'NTFS permission compare is Windows-only. For a NAS, build the permission matrix on both sides and compare permission snapshots.']],
+      cta: 'Compare folders › Compare NTFS permissions; Back up & repair; File server migration.',
+    },
+  },
+  {
+    id: 'm365-graph', topic: 'bao-mat', icon: 'lock-keyhole', web: false, date: '2026-12-27', rel: ['disk-alert', 'canary', 'dept-report'],
+    vi: {
+      slug: 'gui-email-canh-bao-microsoft-365-khong-can-mat-khau-smtp', name: 'Email cảnh báo qua Microsoft 365 không cần mật khẩu SMTP',
+      title: 'Email cảnh báo qua Microsoft 365 khi SMTP AUTH bị tắt: dùng Microsoft Graph, không lưu mật khẩu',
+      desc: 'Microsoft 365 tắt SMTP AUTH nên công cụ giám sát không gửi được email? Gửi cảnh báo, báo cáo qua Microsoft Graph bằng mã thiết bị, không lưu mật khẩu SMTP.',
+      lead: 'Khi tổ chức tắt SMTP AUTH trên Microsoft 365, cách an toàn để công cụ giám sát vẫn gửi email là dùng Microsoft Graph với đăng nhập bằng mã thiết bị: không cần lưu mật khẩu SMTP, quyền gửi do quản trị Microsoft Entra ID kiểm soát. tFolderAudit hỗ trợ cách gửi này (thử nghiệm) cho mọi cảnh báo và báo cáo theo lịch.',
+      s: [
+        ['Vì sao nên bỏ mật khẩu SMTP', ['SMTP AUTH dùng tên + mật khẩu (Basic Auth): lộ tệp cấu hình là lộ hộp thư.', 'Microsoft khuyến cáo tắt SMTP AUTH ở mức tổ chức; nhiều nơi đã tắt sẵn.', 'Mật khẩu ứng dụng không dùng được khi tài khoản bật bảo mật mặc định / truy cập có điều kiện.', 'Graph dùng mã truy cập có thời hạn, thu hồi được, phạm vi quyền rõ ràng.']],
+        ['Cài đặt trong tFolderAudit', { ol: ['Quản trị Microsoft 365 đăng ký một ứng dụng trong Microsoft Entra ID (lấy Client ID, quyền gửi thư).', 'Cài đặt › Email & cảnh báo: chọn Microsoft 365 – gửi qua Microsoft Graph, nhập Client ID, Lưu.', 'Trang đăng nhập Microsoft mở ra: nhập mã hiện trên màn hình, đăng nhập tài khoản gửi.', 'Bấm Lưu & gửi thư thử; từ đó cảnh báo ổ đầy, mã độc tống tiền, báo cáo theo lịch đều đi qua Graph.'] }],
+        ['Giữ an toàn', ['Dùng hộp thư dịch vụ riêng (VD canhbao@congty.vn) thay vì hộp thư cá nhân.', 'Giới hạn ứng dụng chỉ được gửi từ hộp thư đó (chính sách truy cập ứng dụng của Exchange Online).', 'Không có Graph: vẫn dùng SMTP với Authenticated SMTP bật riêng cho hộp thư dịch vụ.', 'Chống làm phiền: cùng một cảnh báo chỉ gửi khi mới, nặng hơn hoặc tới hạn nhắc lại.']],
+      ],
+      faq: [['Có cần lưu mật khẩu trong tFolderAudit không?', 'Không. Gửi qua Graph đăng nhập bằng mã thiết bị; app giữ mã truy cập có thời hạn, không giữ mật khẩu.'], ['Gmail / Google Workspace thì sao?', 'Dùng Mật khẩu ứng dụng 16 ký tự (bật Xác minh 2 bước), không dùng mật khẩu Google.'], ['Tính năng này có ổn định chưa?', 'Gửi qua Microsoft Graph đang ở mức thử nghiệm; gửi SMTP vẫn là cách mặc định đã ổn định.']],
+      cta: 'Cài đặt › Email & cảnh báo › Microsoft 365 – gửi qua Microsoft Graph.',
+    },
+    en: {
+      slug: 'send-alert-email-microsoft-365-without-smtp-password', name: 'Alert email via Microsoft 365 without SMTP password',
+      title: 'Microsoft 365 alert emails when SMTP AUTH is disabled: Microsoft Graph, no stored password',
+      desc: 'SMTP AUTH disabled in Microsoft 365 and your monitoring tool can no longer email? Send alerts via Microsoft Graph with device-code sign-in – no stored SMTP password.',
+      lead: 'When your organization disables SMTP AUTH in Microsoft 365, the safe way for a monitoring tool to keep sending email is Microsoft Graph with device-code sign-in: no SMTP password is stored and the sending permission is controlled by your Microsoft Entra ID admin. tFolderAudit supports this (experimental) for every alert and scheduled report.',
+      s: [
+        ['Why drop the SMTP password', ['SMTP AUTH uses a name + password (Basic Auth): a leaked config file is a leaked mailbox.', 'Microsoft recommends disabling SMTP AUTH organization-wide; many tenants already have.', 'App passwords do not work with security defaults / conditional access.', 'Graph uses expiring, revocable tokens with a clear permission scope.']],
+        ['Setup in tFolderAudit', { ol: ['A Microsoft 365 admin registers an application in Microsoft Entra ID (Client ID, mail send permission).', 'Settings › Email & alerts: choose Microsoft 365 – send via Microsoft Graph, enter the Client ID, Save.', 'The Microsoft sign-in page opens: enter the code shown on screen and sign in with the sending account.', 'Click Save & send test email; from then on disk-full, ransomware alerts and scheduled reports go through Graph.'] }],
+        ['Stay safe', ['Use a dedicated service mailbox (e.g. alerts@company.com) instead of a personal one.', 'Restrict the application to send only from that mailbox (Exchange Online application access policy).', 'No Graph available: keep SMTP with Authenticated SMTP enabled only for the service mailbox.', 'No spam: the same alert is sent only when new, worse or due for a reminder.']],
+      ],
+      faq: [['Do I have to store a password in tFolderAudit?', 'No. Graph sending signs in with a device code; the app keeps an expiring access token, not a password.'], ['What about Gmail / Google Workspace?', 'Use a 16-character App password (with 2-Step Verification), not the Google password.'], ['Is this stable?', 'Sending through Microsoft Graph is experimental; SMTP sending remains the stable default.']],
+      cta: 'Settings › Email & alerts › Microsoft 365 – send via Microsoft Graph.',
+    },
+  },
 ];
 
 const BY_ID = new Map(ARTICLES.map((a) => [a.id, a]));
