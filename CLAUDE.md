@@ -53,6 +53,13 @@
   danh sách `SISTER_APPS`: khoá logo, tên thật, câu giới thiệu VI/EN, link). Logo `assets/brand/apps/<khoá>.svg` → tài nguyên
   `APP_<KHOÁ>_<cỡ>` (`scripts/build-assets.sh`). Không tự giới thiệu chính mình; nhiều app thì xoay vòng 30 giây;
   chuột phải thanh trạng thái ẩn / hiện (`[app] ShowPromo`). Chỉ mở link khi bấm – không gửi dữ liệu.
+- **So sánh thư mục – đối chiếu trước khi xoá bản gốc** (Công cụ › So sánh thư mục, `tfa_cmpdir` + `tfa_cmppanel`): kết luận
+  `CmpVerdict` ĐÃ ĐỦ / CHƯA ĐỦ (A đã lưu đủ ở B chưa – file chỉ có ở B không tính), `Opt.Anywhere` (PRO) tìm bản trùng từng byte ở
+  bất kỳ đâu trong B (trạng thái `csElsewhere`, `AltRel`), `TCmpResult.Verified` = file A đã xác minh nội dung. **Xoá ở A các file đã
+  có ở B** (PRO `pfCmpDelete`, `tfa_cmpdel`): chỉ file trong `Verified`, đọc lại + so từng byte ngay trước khi xoá, cách ly (nhật ký
+  `QUAR_LOG` – hoàn tác chung với Tìm trùng) / Thùng rác / xoá vĩnh viễn qua `ConfirmDupAction(…, ForCmp)`, từ chối A/B lồng nhau,
+  dọn thư mục rỗng chỉ trên đường dẫn đã xử lý, nhật ký `cmp-log\`. Dòng lệnh `--anywhere`, `--delete-verified [quarantine|recycle|delete]`
+  (chỉ khi ĐÃ ĐỦ, `--partial`, `--dry-run`, `--yes`), `--undo-quarantine`. B không bao giờ bị đụng tới – giữ nguyên tắc này.
 - **TrungLap – file trùng lặp** (thẻ Trùng lặp): lõi `tfa_dup` (CHỈ ĐỌC – `DupCollect` ở luồng giao diện lấy ứng viên từ mô hình,
   `DupFind` ở luồng nền: cùng cỡ → băm 64 KB đầu/giữa/cuối → xxHash64 toàn bộ; File ID để bỏ hard link; bỏ file offline/recall
   (chỉ trên mây) & file hệ thống; bộ nhớ đệm `dupcache.tsv`), báo cáo `tfa_dupreport` (HTML/CSV), thẻ `tfa_duppanel`.

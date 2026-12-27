@@ -12,12 +12,12 @@ uses
 
 { QuarDir: thư mục cách ly (chỉ với bậc 2 – người dùng đổi được). Trả True nếu xác nhận. }
 function ConfirmDupAction(AOwner: TComponent; Action, Count: Integer; Bytes: Int64; var QuarDir: string;
-  const Root: string): Boolean;
+  const Root: string; ForCmp: Boolean = False): Boolean;
 
 implementation
 
 uses
-  Math, tfa_ui, tfa_brand, tfa_i18n, tfa_fmt, tfa_dupact, tfa_sys, tfa_profiles;
+  Math, tfa_ui, tfa_brand, tfa_i18n, tfa_fmt, tfa_dupact, tfa_sys, tfa_profiles, tfa_cmpdel;
 
 type
   TDupWarnForm = class(TForm)
@@ -34,8 +34,37 @@ type
     procedure CancelClick(Sender: TObject);
     procedure QuarClick(Sender: TObject);
   public
-    constructor CreateDlg(AOwner: TComponent; AAct, Count: Integer; Bytes: Int64; const QuarDir, Root: string);
+    constructor CreateDlg(AOwner: TComponent; AAct, Count: Integer; Bytes: Int64; const QuarDir, Root: string; ForCmp: Boolean);
   end;
+
+{ So sánh thư mục › Xoá ở A các file đã có ở B }
+function CmpConsequences(Action: Integer): string;
+var
+  b: string;
+begin
+  b := '•  ';
+  case Action of
+    DA_QUAR:
+      Result :=
+        b + _('Các file ở A đã XÁC MINH có bản trùng ở B sẽ bị DỜI sang thư mục cách ly (giữ nguyên cấu trúc thư mục).') + LineEnding +
+        b + _('Người dùng, phím tắt, liên kết đang trỏ tới đường dẫn ở A sẽ KHÔNG tìm thấy file – từ nay dùng bản ở B.') + LineEnding +
+        b + _('Thư mục cách ly khác ổ đĩa: file được chép rồi xoá (chậm hơn, nhận quyền của thư mục cách ly).') + LineEnding +
+        b + _('Hoàn tác được (Xoá ở A… › Hoàn tác một lần cách ly) bằng nhật ký trong thư mục cách ly – miễn là chưa xoá thư mục đó.') + LineEnding +
+        b + _('Cách ly cùng ổ chưa giải phóng dung lượng – kiểm tra xong thì xoá thư mục cách ly.');
+    DA_RECYCLE:
+      Result :=
+        b + _('Các file ở A đã XÁC MINH có bản trùng ở B sẽ chuyển vào Thùng rác của máy này.') + LineEnding +
+        b + _('Thùng rác có giới hạn dung lượng: file quá lớn Windows có thể hỏi xoá vĩnh viễn; Thùng rác đầy sẽ tự xoá file cũ.') + LineEnding +
+        b + _('Người dùng / phần mềm đang dùng đường dẫn ở A sẽ không tìm thấy file.');
+  else
+    Result :=
+      b + _('Các file ở A đã XÁC MINH có bản trùng ở B sẽ bị XOÁ HẲN – không qua Thùng rác, KHÔNG KHÔI PHỤC ĐƯỢC. Bản còn lại duy nhất là ở B.') + LineEnding +
+      b + _('Chỉ nên làm khi B là nơi lưu trữ tin cậy (có sao lưu) và đã báo cho người dùng liên quan.');
+  end;
+  Result := Result + LineEnding + LineEnding +
+    _('Ngay trước khi xử lý, tFolderAudit đọc lại và so từng byte file ở A với bản ở B: file vừa sửa, đang khoá, bản ở B không còn, file hệ thống sẽ được bỏ qua. B không bao giờ bị đụng tới. File chưa xác minh giữ nguyên ở A.') +
+    LineEnding + _('Mọi thao tác được ghi nhật ký: ') + CmpLogDir;
+end;
 
 function Consequences(Action: Integer; const Root: string): string;
 var
@@ -73,7 +102,7 @@ begin
     LineEnding + _('Mọi thao tác được ghi nhật ký: ') + DupLogDir;
 end;
 
-constructor TDupWarnForm.CreateDlg(AOwner: TComponent; AAct, Count: Integer; Bytes: Int64; const QuarDir, Root: string);
+constructor TDupWarnForm.CreateDlg(AOwner: TComponent; AAct, Count: Integer; Bytes: Int64; const QuarDir, Root: string; ForCmp: Boolean);
 var
   x, y, w: Integer;
   l: TLabel;
@@ -119,7 +148,10 @@ begin
   m.BorderStyle := bsNone;
   m.Color := HexToColor('#FEF2F2');
   m.Font.Color := HexToColor('#7F1D1D');
-  m.Text := Consequences(AAct, Root);
+  if ForCmp then
+    m.Text := CmpConsequences(AAct)
+  else
+    m.Text := Consequences(AAct, Root);
   m.SetBounds(x, y, w - 2 * x, S(IfThen(AAct = DA_LINK, 230, 200)));
   Inc(y, m.Height + S(12));
 
@@ -255,11 +287,11 @@ begin
 end;
 
 function ConfirmDupAction(AOwner: TComponent; Action, Count: Integer; Bytes: Int64; var QuarDir: string;
-  const Root: string): Boolean;
+  const Root: string; ForCmp: Boolean): Boolean;
 var
   f: TDupWarnForm;
 begin
-  f := TDupWarnForm.CreateDlg(AOwner, Action, Count, Bytes, QuarDir, Root);
+  f := TDupWarnForm.CreateDlg(AOwner, Action, Count, Bytes, QuarDir, Root, ForCmp);
   try
     Result := f.ShowModal = mrOk;
     if Result and (f.EdQuar <> nil) then

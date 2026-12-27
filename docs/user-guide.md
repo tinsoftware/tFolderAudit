@@ -421,7 +421,21 @@ Compares **A ↔ B** (read-only) by name + size + modified date; by byte content
 or verifies against a previously exported **SHA-256 manifest** (match / modified / missing / new).
 
 - Filter by status, sort by column, export HTML / CSV.
+- **Verdict** right below the info line: **COMPLETE** (green – every file of A is in B; states whether contents match byte
+  for byte or only name + size + modified date) or **INCOMPLETE** (amber – how many files are only in A, different, read errors).
+  Files only in B do not affect the verdict. The HTML report includes the verdict – use it as *reconciliation evidence* before
+  deleting the originals.
+- **Search anywhere in B** (PRO): files only in A / different are matched byte for byte against every folder of B – for when B
+  was reorganized (e.g. `Photos\2024` → `Archive\Photos`). Status **In B (elsewhere)**, the *Differences* column shows the path in B.
+  Always compares contents.
 - **Copy missing…** opens *Copy & move* with exactly the items found only in A.
+- **Delete from A files already in B…** (PRO) – free up A after saving it to B: only files **verified byte for byte** against
+  the copy in B are processed (needs *Compare contents* or *Search anywhere in B*). Choose **Move to quarantine** (undoable) ·
+  **Recycle Bin** (local drives only) · **Delete permanently**; the critical warning dialog needs a confirmation tick
+  (permanent delete: type the file count). Right before each file, both sides are re-read and compared – files just changed,
+  locked, missing from B or system files are skipped; **B is never touched**. With an INCOMPLETE verdict you are asked again
+  (only verified files are processed, the rest stays). Refused when A and B are nested. Empty folders on processed paths are
+  removed; log in `cmp-log\`. **Undo a quarantine run…** is on the same button.
 
 ### File server migration {#migrate}
 

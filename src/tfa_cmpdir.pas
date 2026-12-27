@@ -14,7 +14,8 @@ uses
   Classes, SysUtils, tfa_model, tfa_manifest;
 
 type
-  TCmpStatus = (csSame, csChanged, csOnlyA, csOnlyB, csError);
+  { csElsewhere: file của A có ở B nhưng ở đường dẫn khác (tìm theo nội dung – tuỳ chọn Anywhere) }
+  TCmpStatus = (csSame, csChanged, csOnlyA, csOnlyB, csError, csElsewhere);
   TCmpDiff = (cdSize, cdTime, cdContent, cdAcl);
   TCmpDiffs = set of TCmpDiff;
 
@@ -27,6 +28,7 @@ type
     TimeA, TimeB: TDateTime;
     Files: Int64;          // thư mục chỉ có một bên: số file trong nhánh
     Note: string;          // chi tiết khác quyền / lỗi đọc
+    AltRel: string;        // csElsewhere: đường dẫn tương đối của bản trùng nội dung ở B
   end;
   TCmpRowArray = array of TCmpRow;
 
@@ -35,6 +37,13 @@ type
     Acl: Boolean;          // Pro: so quyền NTFS tường minh của thư mục
     ListSame: Boolean;     // liệt kê cả file giống nhau
     TimeTolSec: Integer;   // sai lệch giờ cho phép (mặc định 2 giây – FAT / NAS)
+    Anywhere: Boolean;     // Pro: file chỉ có ở A / khác nhau → tìm bản trùng nội dung ở bất kỳ đâu trong B (bao hàm Content)
+  end;
+
+  { file của A đã xác minh có bản trùng nội dung ở B (dùng cho "Xoá ở A các file đã có ở B") }
+  TCmpVerified = record
+    RelA, RelB: string;
+    Size: Int64;
   end;
 
   { Stage: chữ mô tả bước; Done/Total: số byte (bước so nội dung) hoặc 0 }
@@ -55,7 +64,12 @@ type
     BytesChanged, BytesOnlyA, BytesOnlyB: Int64;
     NDirAcl: Int64;           // số thư mục khác quyền
     ContentChecked: Int64;    // số file đã so nội dung
+    NElsewhere, BytesElsewhere: Int64;   // có ở B nhưng chỗ khác
+    Verified: array of TCmpVerified;     // chỉ khi so nội dung: file A ↔ bản trùng từng byte ở B
+    VerCount: Integer;
+    VerBytes: Int64;
     procedure Add(const R: TCmpRow);
+    procedure AddVerified(const RelA, RelB: string; Size: Int64);
     function Identical: Boolean;
   end;
 
@@ -72,6 +86,8 @@ function SameContent(const PathA, PathB: string; out Err: Boolean; Cancel: PBool
 function CmpStatusName(S: TCmpStatus; ManifestMode: Boolean): string;
 function CmpDiffText(const R: TCmpRow; ManifestMode: Boolean = False): string;
 function CmpSideName(Side: Integer; ManifestMode: Boolean): string;   // 0 = A, 1 = B
+{ kết luận "A đã lưu đủ ở B chưa" (rỗng khi so với danh mục); Ok = đủ }
+function CmpVerdict(R: TCmpResult; out Ok: Boolean): string;
 
 procedure WriteCmpCsv(R: TCmpResult; const FileName: string; Sep: Char = ';');
 procedure WriteCmpHtml(R: TCmpResult; const FileName: string; MaxRows: Integer = 20000);
@@ -100,9 +116,21 @@ begin
   Inc(Count);
 end;
 
+procedure TCmpResult.AddVerified(const RelA, RelB: string; Size: Int64);
+begin
+  if VerCount = Length(Verified) then
+    SetLength(Verified, Max(256, VerCount * 2));
+  Verified[VerCount].RelA := RelA;
+  Verified[VerCount].RelB := RelB;
+  Verified[VerCount].Size := Size;
+  Inc(VerCount);
+  Inc(VerBytes, Size);
+end;
+
 function TCmpResult.Identical: Boolean;
 begin
-  Result := (NChanged = 0) and (NOnlyA = 0) and (NOnlyB = 0) and (NError = 0) and (NDirAcl = 0) and not Cancelled;
+  Result := (NChanged = 0) and (NOnlyA = 0) and (NOnlyB = 0) and (NError = 0) and (NDirAcl = 0) and (NElsewhere = 0) and
+    not Cancelled;
 end;
 
 { ---------- tiện ích ---------- }
@@ -305,8 +333,9 @@ begin
     csOnlyA: Result := 1;
     csOnlyB: Result := 2;
     csError: Result := 3;
+    csElsewhere: Result := 4;
   else
-    Result := 4;
+    Result := 5;
   end;
 end;
 
@@ -376,7 +405,13 @@ begin
               Inc(R.BytesChanged, Max(SizeA, SizeB));
             end;
           csError: Inc(R.NError);
+          csElsewhere:
+            begin
+              Inc(R.NElsewhere);
+              Inc(R.BytesElsewhere, SizeA);
+            end;
         end;
+  SetLength(R.Verified, R.VerCount);
   if not R.Opt.ListSame then
   begin
     i := 0;
@@ -422,10 +457,36 @@ var
     Result.Status := St;
   end;
 
+  { tìm ở bất kỳ đâu trong B: thư mục chỉ có ở A tách thành từng file để tìm bản trùng }
+  procedure ExpandOnlyA(D: TDirNode; const Rel: string);
+  var
+    j: Integer;
+    r: TCmpRow;
+  begin
+    for j := 0 to D.FileCount - 1 do
+      if not D.Files[j].Deleted then
+      begin
+        r := Row(JoinRel(Rel, D.Files[j].Name), False, csOnlyA);
+        r.SizeA := D.Files[j].Size;
+        r.TimeA := D.Files[j].MTime;
+        r.Files := 1;
+        Inc(Result.NOnlyA);
+        Inc(Result.BytesOnlyA, r.SizeA);
+        Result.Add(r);
+      end;
+    for j := 0 to D.DirCount - 1 do
+      ExpandOnlyA(D.Dirs[j], JoinRel(Rel, D.Dirs[j].Name));
+  end;
+
   procedure OneSideDir(D: TDirNode; const Rel: string; SideA: Boolean);
   var
     r: TCmpRow;
   begin
+    if SideA and Opt.Anywhere then
+    begin
+      ExpandOnlyA(D, Rel);
+      Exit;
+    end;
     if SideA then
       r := Row(Rel, True, csOnlyA)
     else
@@ -575,6 +636,143 @@ var
     end;
   end;
 
+  { file chỉ có ở A / khác nhau → tìm bản trùng từng byte ở bất kỳ đâu trong B (cùng dung lượng trước, rồi so nội dung) }
+  procedure FindElsewhere;
+  const
+    MAX_CAND = 50;   // tối đa số file cùng dung lượng thử cho mỗi file
+  var
+    bn: array of TDirNode;
+    bi: array of Integer;
+    bsz: array of Int64;
+    nb, lo, hi, mid, c, tries, k: Integer;
+    tot, dn: Int64;
+    fp, pb2, rootB: string;
+
+    procedure Collect(D: TDirNode);
+    var
+      j: Integer;
+    begin
+      for j := 0 to D.FileCount - 1 do
+        if not D.Files[j].Deleted then
+        begin
+          if nb = Length(bn) then
+          begin
+            SetLength(bn, Max(1024, nb * 2));
+            SetLength(bi, Length(bn));
+            SetLength(bsz, Length(bn));
+          end;
+          bn[nb] := D;
+          bi[nb] := j;
+          bsz[nb] := D.Files[j].Size;
+          Inc(nb);
+        end;
+      for j := 0 to D.DirCount - 1 do
+        Collect(D.Dirs[j]);
+    end;
+
+    procedure SortBySize(L, H: Integer);
+    var
+      x, y: Integer;
+      p, ts: Int64;
+      tn: TDirNode;
+      ti: Integer;
+    begin
+      repeat
+        x := L;
+        y := H;
+        p := bsz[(L + H) div 2];
+        repeat
+          while bsz[x] < p do Inc(x);
+          while bsz[y] > p do Dec(y);
+          if x <= y then
+          begin
+            ts := bsz[x]; bsz[x] := bsz[y]; bsz[y] := ts;
+            tn := bn[x]; bn[x] := bn[y]; bn[y] := tn;
+            ti := bi[x]; bi[x] := bi[y]; bi[y] := ti;
+            Inc(x);
+            Dec(y);
+          end;
+        until x > y;
+        if L < y then
+          SortBySize(L, y);
+        L := x;
+      until x >= H;
+    end;
+
+  begin
+    nb := 0;
+    Collect(B);
+    if nb = 0 then
+      Exit;
+    SortBySize(0, nb - 1);
+    rootB := IncludeTrailingPathDelimiter(Result.RootB);
+    tot := 0;
+    for k := 0 to Result.Count - 1 do
+      with Result.Rows[k] do
+        if not IsDir and (Status in [csOnlyA, csChanged]) and not (cdAcl in Diffs) then
+          Inc(tot, SizeA);
+    dn := 0;
+    for k := 0 to Result.Count - 1 do
+    begin
+      if cancel then
+        Break;
+      with Result.Rows[k] do
+      begin
+        if IsDir or not (Status in [csOnlyA, csChanged]) or (cdAcl in Diffs) then
+          Continue;
+        pa := IncludeTrailingPathDelimiter(Result.RootA) + Rel;
+        // tìm nhị phân vị trí đầu tiên có cùng dung lượng
+        lo := 0;
+        hi := nb;
+        while lo < hi do
+        begin
+          mid := (lo + hi) div 2;
+          if bsz[mid] < SizeA then
+            lo := mid + 1
+          else
+            hi := mid;
+        end;
+        c := lo;
+        tries := 0;
+        while (c < nb) and (bsz[c] = SizeA) and (tries < MAX_CAND) and not cancel do
+        begin
+          pb2 := IncludeTrailingPathDelimiter(bn[c].FullPath) + bn[c].Files[bi[c]].Name;
+          Inc(c);
+          // bỏ chính đường dẫn cùng tên (đã biết là khác) và chính file A (hai thư mục lồng nhau)
+          {$IFDEF WINDOWS}
+          if SameText(pb2, rootB + Rel) or SameText(pb2, pa) then
+          {$ELSE}
+          if (pb2 = rootB + Rel) or (pb2 = pa) then
+          {$ENDIF}
+            Continue;
+          Inc(tries);
+          same := SameContent(pa, pb2, err, @cancel, Progress, dn, tot);
+          if cancel then
+            Break;
+          if err or not same then
+            Continue;
+          fp := Copy(pb2, Length(rootB) + 1, MaxInt);
+          if Status = csOnlyA then
+          begin
+            Dec(Result.NOnlyA);
+            Dec(Result.BytesOnlyA, SizeA);
+          end;
+          Status := csElsewhere;
+          Diffs := [];
+          AltRel := fp;
+          SizeB := bn[c - 1].Files[bi[c - 1]].Size;
+          TimeB := bn[c - 1].Files[bi[c - 1]].MTime;
+          Inc(Result.ContentChecked);
+          Result.AddVerified(Rel, fp, SizeA);
+          Break;
+        end;
+        Inc(dn, SizeA);
+        if Assigned(Progress) then
+          Progress(pa, dn, tot, cancel);
+      end;
+    end;
+  end;
+
 begin
   Result := TCmpResult.Create;
   Result.Opt := Opt;
@@ -587,8 +785,8 @@ begin
   Result.RootA := A.FullPath;
   Result.RootB := B.FullPath;
   Walk(A, B, '');
-  // so nội dung các file cùng dung lượng
-  if Opt.Content and not cancel then
+  // so nội dung các file cùng dung lượng (tìm ở bất kỳ đâu trong B luôn so nội dung)
+  if (Opt.Content or Opt.Anywhere) and not cancel then
   begin
     total := 0;
     for i := 0 to Result.Count - 1 do
@@ -620,7 +818,9 @@ begin
             begin
               Status := csChanged;
               Include(Diffs, cdContent);
-            end;
+            end
+            else
+              Result.AddVerified(Rel, Rel, SizeA);
           end;
           Inc(done, SizeA);
           if Assigned(Progress) then
@@ -628,6 +828,8 @@ begin
         end;
     end;
   end;
+  if Opt.Anywhere and not cancel then
+    FindElsewhere;
   FinishCounts(Result, cancel);
   Result.ElapsedMs := GetTickCount64 - t0;
 end;
@@ -823,6 +1025,54 @@ begin
     Result := IfThen(ManifestMode, _('Danh mục'), 'B');
 end;
 
+function CmpVerdict(R: TCmpResult; out Ok: Boolean): string;
+var
+  bad, tot: Int64;
+  parts: string;
+
+  procedure Part(N: Int64; const Fmt: string);
+  begin
+    if N <= 0 then
+      Exit;
+    if parts <> '' then
+      parts := parts + ' · ';
+    parts := parts + Format(Fmt, [FmtInt(N)]);
+  end;
+
+begin
+  Ok := False;
+  Result := '';
+  if (R = nil) or R.ManifestMode then
+    Exit;
+  if R.Cancelled then
+    Exit(_('Chưa so xong – chưa kết luận được A đã lưu đủ ở B chưa.'));
+  bad := R.NOnlyA + R.NChanged + R.NError;
+  tot := R.NSame + R.NElsewhere + R.NOnlyA + R.NChanged;
+  if bad = 0 then
+  begin
+    Ok := True;
+    if tot = 0 then
+      Exit(_('A không có file nào.'));
+    Result := Format(_('ĐÃ ĐỦ – %s file của A đều có ở B'), [FmtInt(tot)]);
+    if R.NElsewhere > 0 then
+      Result := Result + Format(_(' (%s file ở chỗ khác trong B)'), [FmtInt(R.NElsewhere)]);
+    if R.Opt.Content or R.Opt.Anywhere then
+      Result := Result + _(', khớp nội dung từng byte.')
+    else
+      Result := Result + _(' – mới khớp tên, dung lượng, ngày sửa: bật "So nội dung" để chắc chắn trước khi xoá A.');
+  end
+  else
+  begin
+    parts := '';
+    Part(R.NOnlyA, _('%s file chỉ có ở A'));
+    Part(R.NChanged, _('%s file khác nhau'));
+    Part(R.NError, _('%s lỗi đọc'));
+    Result := _('CHƯA ĐỦ – ') + parts + _(' – chép phần thiếu / kiểm tra trước khi xoá A.');
+    if not R.Opt.Anywhere and (R.NOnlyA > 0) then
+      Result := Result + ' ' + _('Nếu ở B đã sắp xếp lại thư mục, bật "Tìm ở bất kỳ đâu trong B".');
+  end;
+end;
+
 function CmpStatusName(S: TCmpStatus; ManifestMode: Boolean): string;
 begin
   if ManifestMode then
@@ -840,6 +1090,7 @@ begin
       csChanged: Result := _('Khác nhau');
       csOnlyA: Result := _('Chỉ có ở A');
       csOnlyB: Result := _('Chỉ có ở B');
+      csElsewhere: Result := _('Có ở B (chỗ khác)');
     else
       Result := _('Lỗi đọc');
     end;
@@ -876,6 +1127,8 @@ begin
     Add(_('nội dung khác'));
   if cdAcl in R.Diffs then
     Add(_('quyền khác'));
+  if R.AltRel <> '' then
+    Add(Format(_('ở B: %s'), [R.AltRel]));
   if R.Note <> '' then
     Add(R.Note);
   if R.IsDir and (R.Status in [csOnlyA, csOnlyB]) then
@@ -929,7 +1182,8 @@ procedure WriteCmpHtml(R: TCmpResult; const FileName: string; MaxRows: Integer);
 var
   h: TStringList;
   i, n: Integer;
-  s, cls: string;
+  s, cls, vd: string;
+  vok: Boolean;
 
   procedure A(const S: string);
   begin
@@ -948,6 +1202,8 @@ var
       Result := Result + IfThen(R.ManifestMode, _(' + SHA-256'), _(' + nội dung từng byte'));
     if R.Opt.Acl then
       Result := Result + _(' + quyền NTFS');
+    if R.Opt.Anywhere then
+      Result := Result + _(' + tìm ở bất kỳ đâu trong B');
   end;
 
 begin
@@ -963,7 +1219,7 @@ begin
     A('<style>' + ReportCss +
       '.st{display:inline-block;font-size:11px;padding:0 6px;border-radius:8px;white-space:nowrap}' +
       '.s0{background:#D1FAE5;color:#065F46}.s1{background:#FEF3C7;color:#92400E}.s2{background:#DBEAFE;color:#1E40AF}' +
-      '.s3{background:#FCE7F3;color:#9D174D}.s4{background:#FEE2E2;color:#B91C1C}.ok{color:#15803D}.dn{color:#DC2626}' +
+      '.s3{background:#FCE7F3;color:#9D174D}.s4{background:#FEE2E2;color:#B91C1C}.s5{background:#CCFBF1;color:#115E59}.ok{color:#15803D}.dn{color:#DC2626}' +
       '.warn{background:#FFFBEB;border-color:#FCD34D}</style></head><body><div class="page">');
     A('<header class="hd">' + LogoSvg + '<div><div class="nm"><b>t</b><span>' + AppNameRest +
       '</span></div><div class="tg">' + _(AppTagline) + '</div></div></header>');
@@ -977,6 +1233,11 @@ begin
     A(s);
     if R.Cancelled then
       A(_('<section class="card warn"><b>Kết quả chưa đầy đủ</b> – đã dừng giữa chừng.</section>'));
+    // kết luận "A đã lưu đủ ở B chưa" – biên bản đối chiếu trước khi xoá bản gốc
+    vd := CmpVerdict(R, vok);
+    if vd <> '' then
+      A('<section class="card' + IfThen(vok, '', ' warn') + '"><b class="' + IfThen(vok, 'ok', 'dn') + '">' + HtmlEsc(vd) +
+        '</b></section>');
     if R.Identical then
       A('<section class="card"><b class="ok">' + IfThen(R.ManifestMode, _('Thư mục khớp hoàn toàn với danh mục.'),
         _('Hai thư mục giống nhau.')) + '</b> ' + Format(_('%s file đã so.'), [FmtInt(R.NSame)]) + '</section>');
@@ -985,6 +1246,7 @@ begin
       Kpi(FmtInt(R.NChanged), CmpStatusName(csChanged, R.ManifestMode) + ' · ' + FmtSize(R.BytesChanged), IfThen(R.NChanged > 0, 'dn', '')) +
       Kpi(FmtInt(R.NOnlyA), CmpStatusName(csOnlyA, R.ManifestMode) + ' · ' + FmtSize(R.BytesOnlyA), '') +
       Kpi(FmtInt(R.NOnlyB), CmpStatusName(csOnlyB, R.ManifestMode) + ' · ' + FmtSize(R.BytesOnlyB), IfThen(R.ManifestMode and (R.NOnlyB > 0), 'dn', '')) +
+      IfThen(R.Opt.Anywhere, Kpi(FmtInt(R.NElsewhere), CmpStatusName(csElsewhere, False) + ' · ' + FmtSize(R.BytesElsewhere), 'ok'), '') +
       IfThen(R.Opt.Acl, Kpi(FmtInt(R.NDirAcl), _('Thư mục khác quyền'), IfThen(R.NDirAcl > 0, 'dn', '')), '') +
       IfThen(R.NError > 0, Kpi(FmtInt(R.NError), _('Lỗi đọc'), 'dn'), '') + '</div>');
     A('<section class="card"><h2>' + _('Chi tiết') + '</h2>');

@@ -49,6 +49,8 @@ function DupLogDir: string;
 { dời / xoá một file (đường dẫn dài Windows) – dùng chung với Sao chép hàng loạt }
 function MoveOne(const Src, Dst: string; out Err: string): Boolean;
 function DeleteOne(const Path: string; out Err: string): Boolean;
+{ chuyển một file vào Thùng rác (chỉ ổ trên máy) }
+function RecycleOne(const Path: string; OwnerWnd: THandle; out Err: string): Boolean;
 
 const
   QUAR_LOG = '_tFolderAudit-cach-ly.csv';

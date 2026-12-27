@@ -23,7 +23,7 @@ implementation
 
 uses
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_handover, tfa_migrate, tfa_cost, tfa_review, tfa_canary, tkit_license, tfa_xmenu, tkit_browser, IniFiles, StrUtils;
+  Classes, SysUtils, tfa_brand, tfa_fmt, tfa_model, tfa_scan, tfa_profiles, tfa_report, tfa_html, tfa_pdf, tfa_sys, tfa_perm, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_snapshot, tfa_rephead, tfa_permview, tfa_permprof, tfa_style, tfa_split, Math, tfa_i18n, tfa_dup, tfa_dupname, tfa_dupreport, tfa_combo, tfa_mkdir, tfa_sec, tfa_vol, tfa_server, tfa_update, tfa_permcode, tfa_treetxt, tfa_find, tfa_manifest, tfa_cmpdir, tfa_cmpdel, tfa_dupact, tfa_copy, tfa_organize, tfa_pro, tfa_sources, tfa_alerts, tfa_mail, tfa_remote, tfa_cliguide, tfa_userguide, tfa_license, tfa_jobs, tfa_ftype, tfa_mcp, tfa_kitlink, tkit_link, tkit_smart, tfa_diskhealth, tfa_mcpclients, tfa_recycle, tfa_usbfix, tfa_permfix, tfa_quickfind, tfa_access, tfa_tempaccess, tfa_growth, tfa_handover, tfa_migrate, tfa_cost, tfa_review, tfa_canary, tkit_license, tfa_xmenu, tkit_browser, IniFiles, StrUtils;
 
 var
   HasConsole: Boolean = False;
@@ -100,7 +100,7 @@ function IsCliMode: Boolean;
 var
   v: string;
 begin
-  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasOpt('--browser-status') or HasOpt('--browser-install') or HasOpt('--browser-uninstall') or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or ArgValue('--access-check', v) or ArgValue('--grant', v) or HasOpt('--temp-access-list') or ArgValue('--temp-access-revoke', v) or HasOpt('--temp-access-due') or ArgValue('--recent-growth', v) or ArgValue('--handover', v) or HasOpt('--migrate-check') or HasOpt('--migrate-verify') or HasOpt('--cost-set') or HasOpt('--access-review') or HasOpt('--access-review-list') or HasOpt('--access-review-import') or HasOpt('--access-review-apply') or HasOpt('--access-review-minutes') or HasOpt('--canary-place') or HasOpt('--canary-remove') or HasOpt('--canary-check') or HasOpt('--canary-watch') or HasOpt('--canary-list') or HasOpt('--canary-rearm') or HasOpt('--explorer-menu') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
+  Result := ArgValue('--scan', v) or ArgValue('--perm', v) or ArgValue('--mkdirs', v) or ArgValue('--compare-dirs', v) or ArgValue('--verify', v) or ArgValue('--copy', v) or ArgValue('--copy-job', v) or ArgValue('--undo-copy', v) or ArgValue('--undo-quarantine', v) or ArgValue('--organize', v) or ArgValue('--organize-folder', v) or ArgValue('--organize-watch', v) or ArgValue('--undo-organize', v) or ArgValue('--sources', v) or ArgValue('--import-sources', v) or HasFlag('--list-sources') or ArgValue('--job', v) or HasFlag('--list-jobs') or HasFlag('--mail-test') or HasFlag('--mail-login') or ArgValue('--mail-via', v) or HasFlag('--guide') or HasFlag('--user-guide') or HasFlag('--license') or HasFlag('--machine-id') or ArgValue('--activate', v) or HasFlag('--deactivate') or HasFlag('--remote-list') or ArgValue('--remote-save', v) or ArgValue('--remote-delete', v) or ArgValue('--remote-test', v) or HasFlag('--serve') or HasFlag('--mcp') or HasFlag('--mcp-config') or HasFlag('--mcp-clients') or ArgValue('--mcp-install', v) or ArgValue('--mcp-uninstall', v) or HasFlag('--capabilities') or ArgValue('--find-app', v) or HasOpt('--browser-status') or HasOpt('--browser-install') or HasOpt('--browser-uninstall') or HasFlag('--disk-health') or HasFlag('--recycle-bin') or HasFlag('--empty-recycle-bin') or ArgValue('--usb-check', v) or ArgValue('--usb-fix', v) or ArgValue('--usb-undo', v) or ArgValue('--perm-backup', v) or ArgValue('--perm-restore', v) or ArgValue('--perm-fix', v) or ArgValue('--quick-find', v) or ArgValue('--access-check', v) or ArgValue('--grant', v) or HasOpt('--temp-access-list') or ArgValue('--temp-access-revoke', v) or HasOpt('--temp-access-due') or ArgValue('--recent-growth', v) or ArgValue('--handover', v) or HasOpt('--migrate-check') or HasOpt('--migrate-verify') or HasOpt('--cost-set') or HasOpt('--access-review') or HasOpt('--access-review-list') or HasOpt('--access-review-import') or HasOpt('--access-review-apply') or HasOpt('--access-review-minutes') or HasOpt('--canary-place') or HasOpt('--canary-remove') or HasOpt('--canary-check') or HasOpt('--canary-watch') or HasOpt('--canary-list') or HasOpt('--canary-rearm') or HasOpt('--explorer-menu') or HasFlag('--help') or HasFlag('-h') or HasFlag('/?') or HasFlag('--version') or HasFlag('--check-update') or HasFlag('--update');
 end;
 
 function ExpandOutName(const Pattern, ScanPath: string): string;
@@ -548,6 +548,10 @@ begin
   Say(_('  --compare-dirs <A> --against <B>  so sánh hai thư mục (tên + dung lượng + ngày sửa) – chỉ đọc; kèm --content'));
   Say(_('                      (so nội dung từng byte · PRO), --acl (so quyền NTFS · PRO), --list-same, --cmp-csv <file>,'));
   Say(_('                      --cmp-html <file>. --against là file danh mục (.csv / .sha256) = kiểm tra theo danh mục'));
+  Say(_('                      --anywhere: tìm bản trùng nội dung ở bất kỳ đâu trong B (PRO). In kết luận ĐÃ ĐỦ / CHƯA ĐỦ'));
+  Say(_('                      --delete-verified [quarantine|recycle|delete]: xoá ở A các file đã xác minh có ở B (PRO)'));
+  Say(_('                      – chỉ khi ĐÃ ĐỦ (thêm --partial để xoá phần đã xác minh), --dry-run chạy thử, --yes chạy thật,'));
+  Say(_('                      --quarantine-dir <thư mục>. Hoàn tác cách ly: --undo-quarantine <nhật ký | thư mục cách ly>'));
   Say(_('  --verify <danh mục> [--root <thư mục>]  kiểm tra thư mục theo danh mục SHA-256 (mặc định: thư mục chứa danh mục;'));
   Say(_('                      --quick = chỉ so dung lượng + ngày sửa) · PRO. Mã thoát: 0 giống / khớp, 3 có khác biệt'));
   Say(_('  --copy <nguồn>[|<nguồn 2>] --dest <đích>  sao chép hàng loạt: --move (di chuyển) · --mirror (đồng bộ một chiều · PRO;'));
@@ -2384,9 +2388,40 @@ begin
   end;
 end;
 
+{ --undo-quarantine <nhật ký cách ly> – trả file về chỗ cũ (cách ly của Tìm trùng / So sánh thư mục) }
+function RunUndoQuarantine(const LogFile: string): Integer;
+var
+  errs: TStringList;
+  n, i: Integer;
+  f: string;
+begin
+  f := LogFile;
+  if DirectoryExists(f) then
+    f := IncludeTrailingPathDelimiter(f) + QUAR_LOG;
+  if not FileExists(f) then
+  begin
+    Say(_('Lỗi: không thấy nhật ký cách ly ') + f);
+    Exit(2);
+  end;
+  errs := TStringList.Create;
+  try
+    UndoQuarantine(f, errs, n);
+    Say(Format(_('Đã trả %s file về chỗ cũ.'), [FmtInt(n)]));
+    for i := 0 to Min(errs.Count, 50) - 1 do
+      Say('  ' + errs[i]);
+    Result := IfThen(errs.Count > 0, 3, 0);
+  finally
+    errs.Free;
+  end;
+end;
+
 function RunCompare: Integer;
 var
-  a, b, mf, outCsv, outHtml, e: string;
+  a, b, mf, outCsv, outHtml, e, how, vd, qdir: string;
+  vok: Boolean;
+  act, k: Integer;
+  st: TCmpDelStats;
+  skips: TStringList;
   ta, tb: TDirNode;
   m: TManifest;
   opt: TCmpOptions;
@@ -2436,10 +2471,39 @@ begin
   opt.Content := HasFlag('--content') or (mf <> '');
   opt.Acl := HasFlag('--acl');
   opt.ListSame := HasFlag('--list-same');
+  // tìm ở bất kỳ đâu trong B theo nội dung (B đã sắp xếp lại thư mục) – bao hàm so nội dung
+  opt.Anywhere := (mf = '') and HasFlag('--anywhere');
+  if opt.Anywhere then
+    opt.Content := True;
+  // xoá ở A các file đã có ở B: luôn cần so nội dung để xác minh từng file
+  how := '';
+  if (mf = '') and HasOpt('--delete-verified') then
+  begin
+    if not ArgValue('--delete-verified', how) or (Copy(how, 1, 2) = '--') then
+      how := 'quarantine';
+    how := LowerCase(how);
+    case how of
+      'quarantine', 'cach-ly': act := DA_QUAR;
+      'recycle', 'thung-rac': act := DA_RECYCLE;
+      'delete', 'xoa': act := DA_DELETE;
+    else
+      begin
+        Say(_('Lỗi: --delete-verified quarantine | recycle | delete'));
+        Exit(2);
+      end;
+    end;
+    if not ProAllowed(pfCmpDelete) then
+    begin
+      Say(ProLockedMsg(pfCmpDelete));
+      Exit(2);
+    end;
+    opt.Content := True;
+  end;
   if (mf = '') and opt.Content and not ProAllowed(pfCmpContent) then
   begin
     Say(ProLockedMsg(pfCmpContent) + ' ' + _('Bỏ qua.'));
     opt.Content := False;
+    opt.Anywhere := False;
   end;
   if HasFlag('--quick') then
     opt.Content := False;
@@ -2485,7 +2549,11 @@ begin
         CmpStatusName(csOnlyA, r.ManifestMode) + ': ' + FmtInt(r.NOnlyA) + ' · ' +
         CmpStatusName(csOnlyB, r.ManifestMode) + ': ' + FmtInt(r.NOnlyB) +
         IfThen(opt.Acl, ' · ' + _('Thư mục khác quyền') + ': ' + FmtInt(r.NDirAcl), '') +
+        IfThen(opt.Anywhere, ' · ' + CmpStatusName(csElsewhere, False) + ': ' + FmtInt(r.NElsewhere), '') +
         IfThen(r.NError > 0, ' · ' + _('Lỗi đọc') + ': ' + FmtInt(r.NError), ''));
+      vd := CmpVerdict(r, vok);
+      if vd <> '' then
+        Say(vd);
       if outCsv <> '' then
       begin
         WriteCmpCsv(r, outCsv, ';');
@@ -2505,6 +2573,56 @@ begin
         Result := 3;
       if mf <> '' then
         VerifyMail(r, a, mf, [outHtml, outCsv], Result);
+      // ---- xoá ở A các file đã xác minh có ở B ----
+      if how <> '' then
+      begin
+        e := CmpDeleteProblem(r, act);
+        if e = '' then
+          if not vok and not HasFlag('--partial') then
+            e := _('A chưa lưu đủ ở B – không xoá. Thêm --partial để chỉ xoá các file đã xác minh.');
+        if e <> '' then
+        begin
+          Say(_('Không xoá: ') + e);
+          Exit(3);
+        end;
+        Say(Format(_('Sẽ xử lý %s file đã xác minh có ở B (%s) – %s.'), [FmtInt(r.VerCount), FmtSize(r.VerBytes),
+          DupActionName(act)]));
+        if not HasFlag('--dry-run') and not HasFlag('--yes') then
+        begin
+          Say(_('Chạy thử bằng --dry-run, chạy thật thêm --yes.'));
+          Exit(2);
+        end;
+        qdir := '';
+        ArgValue('--quarantine-dir', qdir);
+        skips := TStringList.Create;
+        try
+          st := CmpDeleteVerified(r, act, qdir, 0, HasFlag('--dry-run'), nil, nil, skips);
+          if st.Error <> '' then
+          begin
+            Say(_('Không xoá: ') + st.Error);
+            Exit(3);
+          end;
+          for k := 0 to Min(skips.Count, 50) - 1 do
+            Say('  ' + _('bỏ qua') + ': ' + skips[k]);
+          if skips.Count > 50 then
+            Say(Format(_('  … và %s file khác'), [FmtInt(skips.Count - 50)]));
+          if HasFlag('--dry-run') then
+            Say(Format(_('Chạy thử – sẽ xử lý %s file (%s), bỏ qua %s. Chưa thay đổi gì.'), [FmtInt(st.Done),
+              FmtSize(st.Freed), FmtInt(st.Skipped)]))
+          else
+          begin
+            Say(Format(_('Đã xử lý %s file (%s), bỏ qua %s, dọn %s thư mục rỗng.'), [FmtInt(st.Done), FmtSize(st.Freed),
+              FmtInt(st.Skipped), FmtInt(st.Dirs)]));
+            if st.QuarDir <> '' then
+              Say(_('Cách ly: ') + st.QuarDir + '  (' + _('hoàn tác') + ': --undo-quarantine "' + st.QuarDir + QUAR_LOG + '")');
+            if st.LogFile <> '' then
+              Say('Log: ' + st.LogFile);
+          end;
+          Result := IfThen(st.Skipped > 0, 3, 0);
+        finally
+          skips.Free;
+        end;
+      end;
     except
       on E: Exception do
       begin
@@ -3517,6 +3635,8 @@ begin
       Exit(RunMkdirs(path));
     if (ArgValue('--compare-dirs', path) or ArgValue('--verify', path)) and not HasFlag('--help') then
       Exit(RunCompare);
+    if ArgValue('--undo-quarantine', path) and not HasFlag('--help') then
+      Exit(RunUndoQuarantine(path));
     if (ArgValue('--copy', path) or ArgValue('--copy-job', path) or ArgValue('--undo-copy', path)) and not HasFlag('--help') then
       Exit(RunCopy);
     if (ArgValue('--organize', path) or ArgValue('--organize-folder', path) or ArgValue('--organize-watch', path) or

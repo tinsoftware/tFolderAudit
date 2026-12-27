@@ -1221,6 +1221,23 @@ jobs:
           curl -s -o /dev/null -b $C --data-urlencode "csrf=$CS" "$B/settings/remotedel?name=SF9"
           ! grep -q '^\[conn:SF9\]' $T/cfg/remote.ini || { echo '/settings/remotedel sai'; exit 1; }
           kill $SRV
+          # So sánh thư mục: kết luận ĐÃ ĐỦ / CHƯA ĐỦ, tìm ở bất kỳ đâu trong B, xoá ở A file đã có ở B (cách ly + hoàn tác)
+          CT=$T/cmpdel; mkdir -p $CT/A/Anh/2024 $CT/A/Docs $CT/B/LuuTru $CT/B/Docs
+          head -c 5000 /dev/urandom > $CT/A/Anh/2024/a.jpg; echo hd > $CT/A/Docs/hd.txt; echo moi > $CT/A/Docs/moi.txt
+          cp $CT/A/Anh/2024/a.jpg $CT/B/LuuTru/; cp -p $CT/A/Docs/hd.txt $CT/B/Docs/
+          o=$(./bin/tfacli --compare-dirs $CT/A --against $CT/B --anywhere 2>&1 || true); echo "$o" | tail -2
+          echo "$o" | grep -q 'CHƯA ĐỦ – 1 file chỉ có ở A' || { echo 'kết luận CHƯA ĐỦ sai'; exit 1; }
+          o=$(./bin/tfacli --compare-dirs $CT/A --against $CT/B --anywhere --delete-verified --yes 2>&1 || true)
+          echo "$o" | grep -q 'A chưa lưu đủ ở B – không xoá' && test -f $CT/A/Docs/hd.txt || { echo 'không được xoá khi CHƯA ĐỦ'; echo "$o"; exit 1; }
+          cp -p $CT/A/Docs/moi.txt $CT/B/Docs/
+          o=$(./bin/tfacli --compare-dirs $CT/A --against $CT/B --anywhere --delete-verified --quarantine-dir $CT/Q --yes 2>&1); echo "$o" | tail -3
+          echo "$o" | grep -q 'ĐÃ ĐỦ – 3 file của A đều có ở B (1 file ở chỗ khác trong B)' || { echo 'kết luận ĐÃ ĐỦ sai'; exit 1; }
+          test ! -e $CT/A/Docs/hd.txt && test ! -e $CT/A/Anh && test -f $CT/B/LuuTru/a.jpg || { echo 'xoá ở A sai'; find $CT; exit 1; }
+          ./bin/tfacli --undo-quarantine "$(ls -d $CT/Q/*/ | head -1)"
+          test -f $CT/A/Anh/2024/a.jpg && test -f $CT/A/Docs/moi.txt || { echo '--undo-quarantine sai'; exit 1; }
+          mkdir -p $CT/A/Bk; cp $CT/A/Docs/hd.txt $CT/A/Bk/
+          o=$(./bin/tfacli --compare-dirs $CT/A --against $CT/A/Bk --anywhere --delete-verified --partial --yes 2>&1 || true)
+          echo "$o" | grep -q 'A và B lồng nhau' && test -f $CT/A/Bk/hd.txt || { echo 'phải từ chối A/B lồng nhau'; echo "$o"; exit 1; }
 
       - name: Gói Synology (SPK) & ảnh Docker
         run: |

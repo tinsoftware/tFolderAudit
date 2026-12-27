@@ -509,6 +509,19 @@ tFolderAudit-cli.exe --verify "E:\Archive\manifest_sha256.csv"
 
 `--content` compare contents (PRO) · `--acl` compare NTFS permissions (PRO) · `--list-same` · `--against <.csv/.sha256 manifest>` =
 check against a manifest · `--verify <manifest> [--root <folder>] [--quick]` (PRO). Exit code **3** = differences found.
+Always prints a **verdict** `COMPLETE` / `INCOMPLETE` (is A fully saved in B). `--anywhere` (PRO): find content matches anywhere in B.
+
+**Delete from A files already in B** (PRO – only files verified byte for byte, both sides re-read right before deleting, B is never touched):
+
+```bat
+tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Archive\Data" --anywhere --delete-verified --dry-run
+tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Archive\Data" --anywhere --delete-verified quarantine --yes
+tFolderAudit-cli.exe --undo-quarantine "D:\tFolderAudit-CachLy\20261227-090000"
+```
+
+`--delete-verified quarantine|recycle|delete` (default `quarantine`) · runs only with a **COMPLETE** verdict – add `--partial` to
+process just the verified files · `--dry-run` preview · `--yes` run for real · `--quarantine-dir <folder>` · refused when A and B
+are nested. `--undo-quarantine <log | quarantine folder>` moves files back (also for duplicate quarantine). Exit code **3** = files skipped.
 
 ## 11. Scheduling
 
@@ -559,7 +572,7 @@ separated by `;`), `TFA_REPORTS`, `TFA_CONFIG`, `TFA_PASSWORD` (initial admin pa
 ## 12. Activating Pro
 
 **PRO** features (email & alerts, multi-source scan, SHA-256 manifest, OneDrive / SharePoint, scheduled / mirror /
-verified copy, folder watching, compare by content / permissions) come with a **30-day trial** from the first run. After
+verified copy, folder watching, compare by content / permissions / anywhere in B, delete from A files already in B) come with a **30-day trial** from the first run. After
 that an activation key is required; the free features keep working. When a PRO feature is locked the command returns exit code **2**.
 
 ```bat

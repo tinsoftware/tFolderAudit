@@ -499,6 +499,19 @@ tFolderAudit-cli.exe --verify "E:\Archive\danhmuc_sha256.csv"
 
 `--content` so nội dung (PRO) · `--acl` so quyền NTFS (PRO) · `--list-same` · `--against <danh mục .csv/.sha256>` =
 kiểm tra theo danh mục · `--verify <danh mục> [--root <thư mục>] [--quick]` (PRO). Mã thoát **3** = có khác biệt.
+Luôn in **kết luận** `ĐÃ ĐỦ` / `CHƯA ĐỦ` (A đã lưu đủ ở B chưa). `--anywhere` (PRO): tìm bản trùng nội dung ở bất kỳ đâu trong B.
+
+**Xoá ở A các file đã có ở B** (PRO – chỉ file đã xác minh trùng từng byte, đọc lại cả hai bên ngay trước khi xoá, B không bị đụng tới):
+
+```bat
+tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\LuuTru\Data" --anywhere --delete-verified --dry-run
+tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\LuuTru\Data" --anywhere --delete-verified quarantine --yes
+tFolderAudit-cli.exe --undo-quarantine "D:\tFolderAudit-CachLy\20261227-090000"
+```
+
+`--delete-verified quarantine|recycle|delete` (mặc định `quarantine`) · chỉ chạy khi kết luận **ĐÃ ĐỦ** – thêm `--partial` để chỉ
+xử lý phần đã xác minh · `--dry-run` chạy thử · `--yes` chạy thật · `--quarantine-dir <thư mục>` · từ chối khi A và B lồng nhau.
+`--undo-quarantine <nhật ký | thư mục cách ly>` trả file về chỗ cũ (dùng cả cho cách ly của Tìm trùng). Mã thoát **3** = có file bỏ qua.
 
 ## 11. Chạy theo lịch
 
@@ -547,7 +560,7 @@ tFolderAudit-cli.exe --serve --port 8080 --data "D:\Shares" --reports "E:\BaoCao
 ## 12. Kích hoạt Pro
 
 Các tính năng **PRO** (email & cảnh báo, quét nhiều nguồn, danh mục SHA-256, OneDrive / SharePoint, lập lịch / đồng bộ /
-xác minh khi sao chép, theo dõi thư mục, so sánh theo nội dung / quyền) được **dùng thử 30 ngày** từ lần chạy đầu. Sau đó
+xác minh khi sao chép, theo dõi thư mục, so sánh theo nội dung / quyền / tìm ở bất kỳ đâu trong B, xoá ở A các file đã có ở B) được **dùng thử 30 ngày** từ lần chạy đầu. Sau đó
 cần mã kích hoạt; phần miễn phí vẫn dùng bình thường. Khi tính năng PRO đang khoá, lệnh trả mã thoát **2**.
 
 ```bat

@@ -31,7 +31,8 @@ type
     pfGrowth,         // tăng trưởng gần đây: cảnh báo / email / lịch / báo cáo (xem thì miễn phí)
     pfMigrate,        // chuyển máy chủ file (trợ lý từng bước, biên bản)
     pfAccessReview,   // rà soát quyền định kỳ: gửi người phụ trách, thu hồi hàng loạt, lịch
-    pfCanary          // bẫy mã độc tống tiền: theo dõi liên tục / lịch, email, ngắt phiên SMB
+    pfCanary,         // bẫy mã độc tống tiền: theo dõi liên tục / lịch, email, ngắt phiên SMB
+    pfCmpDelete       // so sánh thư mục: xoá ở A các file đã có ở B (đã xác minh nội dung)
   );
 
 { Được dùng tính năng F không (đã kích hoạt, hoặc còn dùng thử). }
@@ -112,6 +113,7 @@ begin
     pfMigrate: Result := _('Trợ lý chuyển máy chủ file');
     pfAccessReview: Result := _('Rà soát quyền định kỳ: gửi người phụ trách, thu hồi hàng loạt, lịch');
     pfCanary: Result := _('Bẫy mã độc tống tiền: theo dõi, cảnh báo email, ngắt phiên SMB');
+    pfCmpDelete: Result := _('Xoá ở thư mục gốc các file đã lưu đủ ở nơi khác (đã xác minh nội dung)');
   else
     Result := '';
   end;

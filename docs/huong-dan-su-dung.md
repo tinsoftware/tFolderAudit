@@ -412,7 +412,18 @@ So **A ↔ B** (chỉ đọc) theo tên + dung lượng + ngày sửa; theo nộ
 hoặc kiểm tra theo **danh mục SHA-256** đã xuất trước đó (khớp / đã sửa / thiếu / mới).
 
 - Lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.
+- **Kết luận** ngay dưới dòng thông tin: **ĐÃ ĐỦ** (nền xanh – mọi file của A đều có ở B; ghi rõ khớp nội dung từng byte hay mới
+  khớp tên + dung lượng + ngày sửa) hoặc **CHƯA ĐỦ** (nền vàng – còn bao nhiêu file chỉ có ở A, khác nhau, lỗi đọc). File chỉ có ở B
+  không ảnh hưởng kết luận. Báo cáo HTML ghi kèm kết luận – dùng làm *biên bản đối chiếu* trước khi xoá bản gốc.
+- **Tìm ở bất kỳ đâu trong B** (PRO): file chỉ có ở A / khác nhau được tìm bản trùng từng byte ở mọi thư mục của B – dùng khi ở B
+  đã sắp xếp lại (VD `Ảnh\2024` → `Lưu trữ\Ảnh`). Trạng thái **Có ở B (chỗ khác)**, cột *Khác biệt* ghi đường dẫn ở B. Luôn so nội dung.
 - **Chép phần thiếu…** mở *Sao chép & di chuyển* với đúng các mục chỉ có ở A.
+- **Xoá ở A các file đã có ở B…** (PRO) – giải phóng A sau khi đã lưu sang B: chỉ xử lý file **đã xác minh trùng từng byte** với
+  bản ở B (cần *So nội dung* hoặc *Tìm ở bất kỳ đâu trong B*). Chọn **Dời vào thư mục cách ly** (hoàn tác được) · **Thùng rác** (chỉ
+  ổ trên máy) · **Xoá vĩnh viễn**; hộp cảnh báo nghiêm trọng phải tích xác nhận (xoá vĩnh viễn: gõ số file). Ngay trước khi xử lý
+  đọc lại và so từng byte cả hai bên – file vừa sửa, đang khoá, bản ở B không còn, file hệ thống được bỏ qua; **B không bao giờ bị
+  đụng tới**. Kết luận CHƯA ĐỦ thì hỏi lại (chỉ xử lý phần đã xác minh, phần còn lại giữ nguyên). Từ chối khi A và B lồng nhau.
+  Xong thì dọn thư mục rỗng trên đường dẫn đã xử lý; nhật ký ở `cmp-log\`. **Hoàn tác một lần cách ly…** ở cùng nút.
 
 ### Chuyển máy chủ file {#migrate}
 

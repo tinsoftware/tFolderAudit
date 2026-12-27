@@ -362,7 +362,17 @@ const
     'tFolderAudit-cli.exe --compare-dirs &quot;D:\Data&quot; --against &quot;\\nas01\Backup\Data&quot; --content --cmp-csv D:\BaoCao\khac.csv' + #10 +
     'tFolderAudit-cli.exe --verify &quot;E:\Archive\danhmuc_sha256.csv&quot;</code></pre>' + #10 +
     '<p><code class="s">--content</code> so nội dung (PRO) · <code class="s">--acl</code> so quyền NTFS (PRO) · <code class="s">--list-same</code> · <code class="s">--against &lt;danh mục .csv/.sh' +
-    'a256&gt;</code> = kiểm tra theo danh mục · <code>--verify &lt;danh mục&gt; [--root &lt;thư mục&gt;] [--quick]</code> (PRO). Mã thoát <b>3</b> = có khác biệt.</p>' + #10 +
+    'a256&gt;</code> = kiểm tra theo danh mục · <code>--verify &lt;danh mục&gt; [--root &lt;thư mục&gt;] [--quick]</code> (PRO). Mã thoát <b>3</b> = có khác biệt. Luôn in <b>kết luận</' +
+    'b> <code class="s">ĐÃ ĐỦ</code> / <code class="s">CHƯA ĐỦ</code> (A đã lưu đủ ở B chưa). <code class="s">--anywhere</code> (PRO): tìm bản trùng nội dung ở bất kỳ đâu tr' +
+    'ong B.</p>' + #10 +
+    '<p><b>Xoá ở A các file đã có ở B</b> (PRO – chỉ file đã xác minh trùng từng byte, đọc lại cả hai bên ngay trước khi xoá, B không bị đụng tới):</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --compare-dirs &quot;D:\Data&quot; --against &quot;\\nas01\LuuTru\Data&quot; --anywhere --delete-verified --dry-run' + #10 +
+    'tFolderAudit-cli.exe --compare-dirs &quot;D:\Data&quot; --against &quot;\\nas01\LuuTru\Data&quot; --anywhere --delete-verified quarantine --yes' + #10 +
+    'tFolderAudit-cli.exe --undo-quarantine &quot;D:\tFolderAudit-CachLy\20261227-090000&quot;</code></pre>' + #10 +
+    '<p><code>--delete-verified quarantine|recycle|delete</code> (mặc định <code class="s">quarantine</code>) · chỉ chạy khi kết luận <b>ĐÃ ĐỦ</b> – thêm <code class="s">--partial</co' +
+    'de> để chỉ xử lý phần đã xác minh · <code class="s">--dry-run</code> chạy thử · <code class="s">--yes</code> chạy thật · <code class="s">--quarantine-dir &lt;thư mục&gt;</co' +
+    'de> · từ chối khi A và B lồng nhau. <code>--undo-quarantine &lt;nhật ký | thư mục cách ly&gt;</code> trả file về chỗ cũ (dùng cả cho cách ly của Tìm trùng). Mã thoát <b' +
+    '>3</b> = có file bỏ qua.</p>' + #10 +
     '<h2 id="m11">11. Chạy theo lịch</h2>' + #10 +
     '<h3>Lịch &amp; tác vụ (khuyên dùng)</h3>' + #10 +
     '<p>Tạo lịch trong giao diện: <b>Cài đặt › Lịch &amp; tác vụ › Lịch mới</b> – quét dung lượng, kiểm tra quyền, dung lượng + phân quyền, kiểm tra SHA-256, sao ch' +
@@ -388,8 +398,8 @@ const
     '/p>' + #10 +
     '<h2 id="m12">12. Kích hoạt Pro</h2>' + #10 +
     '<p>Các tính năng <b>PRO</b> (email &amp; cảnh báo, quét nhiều nguồn, danh mục SHA-256, OneDrive / SharePoint, lập lịch / đồng bộ / xác minh khi sao chép, theo dõi thư mục, ' +
-    'so sánh theo nội dung / quyền) được <b>dùng thử 30 ngày</b> từ lần chạy đầu. Sau đó cần mã kích hoạt; phần miễn phí vẫn dùng bình thường. Khi tính năng PRO ' +
-    'đang khoá, lệnh trả mã thoát <b>2</b>.</p>' + #10 +
+    'so sánh theo nội dung / quyền / tìm ở bất kỳ đâu trong B, xoá ở A các file đã có ở B) được <b>dùng thử 30 ngày</b> từ lần chạy đầu. Sau đó cần mã kích ho' +
+    'ạt; phần miễn phí vẫn dùng bình thường. Khi tính năng PRO đang khoá, lệnh trả mã thoát <b>2</b>.</p>' + #10 +
     '<pre><code>rem xem tình trạng + mã máy (mã thoát 0 = Pro đang mở, 2 = đang khoá)' + #10 +
     'tFolderAudit-cli.exe --license' + #10 +
     '' + #10 +
@@ -898,7 +908,16 @@ const
     'C	tFolderAudit-cli.exe --verify "E:\Archive\danhmuc_sha256.csv"' + #10 +
     '/C' + #10 +
     'P	`--content` so nội dung (PRO) · `--acl` so quyền NTFS (PRO) · `--list-same` · `--against <danh mục .csv/.sha256>` = kiểm tra theo danh mục · `--verify <danh mục> [--root <thư mục>' +
-    '] [--quick]` (PRO). Mã thoát **3** = có khác biệt.' + #10 +
+    '] [--quick]` (PRO). Mã thoát **3** = có khác biệt. Luôn in **kết luận** `ĐÃ ĐỦ` / `CHƯA ĐỦ` (A đã lưu đủ ở B chưa). `--anywhere` (PRO): tìm bản trùng nội dung ở b' +
+    'ất kỳ đâu trong B.' + #10 +
+    'P	**Xoá ở A các file đã có ở B** (PRO – chỉ file đã xác minh trùng từng byte, đọc lại cả hai bên ngay trước khi xoá, B không bị đụng tới):' + #10 +
+    'C	tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\LuuTru\Data" --anywhere --delete-verified --dry-run' + #10 +
+    'C	tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\LuuTru\Data" --anywhere --delete-verified quarantine --yes' + #10 +
+    'C	tFolderAudit-cli.exe --undo-quarantine "D:\tFolderAudit-CachLy\20261227-090000"' + #10 +
+    '/C' + #10 +
+    'P	`--delete-verified quarantine|recycle|delete` (mặc định `quarantine`) · chỉ chạy khi kết luận **ĐÃ ĐỦ** – thêm `--partial` để chỉ xử lý phần đã xác minh · `--dry-' +
+    'run` chạy thử · `--yes` chạy thật · `--quarantine-dir <thư mục>` · từ chối khi A và B lồng nhau. `--undo-quarantine <nhật ký | thư mục cách ly>` trả file về chỗ cũ (' +
+    'dùng cả cho cách ly của Tìm trùng). Mã thoát **3** = có file bỏ qua.' + #10 +
     'H2	m11	11. Chạy theo lịch' + #10 +
     'H3		Lịch & tác vụ (khuyên dùng)' + #10 +
     'P	Tạo lịch trong giao diện: **Cài đặt › Lịch & tác vụ › Lịch mới** – quét dung lượng, kiểm tra quyền, dung lượng + phân quyền, kiểm tra SHA-256, sao chép, s' +
@@ -926,8 +945,8 @@ const
     'n trị ban đầu). Chi tiết: `docs/gd6-nas.md`.' + #10 +
     'H2	m12	12. Kích hoạt Pro' + #10 +
     'P	Các tính năng **PRO** (email & cảnh báo, quét nhiều nguồn, danh mục SHA-256, OneDrive / SharePoint, lập lịch / đồng bộ / xác minh khi sao chép, theo dõi thư mục, so sánh' +
-    ' theo nội dung / quyền) được **dùng thử 30 ngày** từ lần chạy đầu. Sau đó cần mã kích hoạt; phần miễn phí vẫn dùng bình thường. Khi tính năng PRO đang khoá' +
-    ', lệnh trả mã thoát **2**.' + #10 +
+    ' theo nội dung / quyền / tìm ở bất kỳ đâu trong B, xoá ở A các file đã có ở B) được **dùng thử 30 ngày** từ lần chạy đầu. Sau đó cần mã kích hoạt; phần' +
+    ' miễn phí vẫn dùng bình thường. Khi tính năng PRO đang khoá, lệnh trả mã thoát **2**.' + #10 +
     'C	rem xem tình trạng + mã máy (mã thoát 0 = Pro đang mở, 2 = đang khoá)' + #10 +
     'C	tFolderAudit-cli.exe --license' + #10 +
     'C	' + #10 +
@@ -1442,7 +1461,15 @@ const
     'tFolderAudit-cli.exe --compare-dirs &quot;D:\Data&quot; --against &quot;\\nas01\Backup\Data&quot; --content --cmp-csv D:\Reports\diff.csv' + #10 +
     'tFolderAudit-cli.exe --verify &quot;E:\Archive\manifest_sha256.csv&quot;</code></pre>' + #10 +
     '<p><code class="s">--content</code> compare contents (PRO) · <code class="s">--acl</code> compare NTFS permissions (PRO) · <code class="s">--list-same</code> · <code class="s">--against &lt;.csv/.s' +
-    'ha256 manifest&gt;</code> = check against a manifest · <code>--verify &lt;manifest&gt; [--root &lt;folder&gt;] [--quick]</code> (PRO). Exit code <b>3</b> = differences found.</p>' + #10 +
+    'ha256 manifest&gt;</code> = check against a manifest · <code>--verify &lt;manifest&gt; [--root &lt;folder&gt;] [--quick]</code> (PRO). Exit code <b>3</b> = differences found. Always prints a <b>verdi' +
+    'ct</b> <code class="s">COMPLETE</code> / <code class="s">INCOMPLETE</code> (is A fully saved in B). <code class="s">--anywhere</code> (PRO): find content matches anywhere in B.</p>' + #10 +
+    '<p><b>Delete from A files already in B</b> (PRO – only files verified byte for byte, both sides re-read right before deleting, B is never touched):</p>' + #10 +
+    '<pre><code>tFolderAudit-cli.exe --compare-dirs &quot;D:\Data&quot; --against &quot;\\nas01\Archive\Data&quot; --anywhere --delete-verified --dry-run' + #10 +
+    'tFolderAudit-cli.exe --compare-dirs &quot;D:\Data&quot; --against &quot;\\nas01\Archive\Data&quot; --anywhere --delete-verified quarantine --yes' + #10 +
+    'tFolderAudit-cli.exe --undo-quarantine &quot;D:\tFolderAudit-CachLy\20261227-090000&quot;</code></pre>' + #10 +
+    '<p><code>--delete-verified quarantine|recycle|delete</code> (default <code class="s">quarantine</code>) · runs only with a <b>COMPLETE</b> verdict – add <code class="s">--partial</code> to process ' +
+    'just the verified files · <code class="s">--dry-run</code> preview · <code class="s">--yes</code> run for real · <code class="s">--quarantine-dir &lt;folder&gt;</code> · refused when A and B are n' +
+    'ested. <code>--undo-quarantine &lt;log | quarantine folder&gt;</code> moves files back (also for duplicate quarantine). Exit code <b>3</b> = files skipped.</p>' + #10 +
     '<h2 id="m11">11. Scheduling</h2>' + #10 +
     '<h3>Schedules &amp; tasks (recommended)</h3>' + #10 +
     '<p>Create schedules in the GUI: <b>Settings › Schedules &amp; tasks › New schedule</b> – storage scan, permission audit, storage + permissions, SHA-256 verification, copy, organize. Schedules ar' +
@@ -1466,8 +1493,9 @@ const
     '<p>Schedule jobs, pick folders and configure email in the browser. Environment variables: <code class="s">TFA_PORT</code>, <code class="s">TFA_DATA</code> (several areas separated by <code class="s">;' +
     '</code>), <code class="s">TFA_REPORTS</code>, <code class="s">TFA_CONFIG</code>, <code class="s">TFA_PASSWORD</code> (initial admin password). Details: <code class="s">docs/gd6-nas.md</code>.</p>' + #10 +
     '<h2 id="m12">12. Activating Pro</h2>' + #10 +
-    '<p><b>PRO</b> features (email &amp; alerts, multi-source scan, SHA-256 manifest, OneDrive / SharePoint, scheduled / mirror / verified copy, folder watching, compare by content / permissions) come with' +
-    ' a <b>30-day trial</b> from the first run. After that an activation key is required; the free features keep working. When a PRO feature is locked the command returns exit code <b>2</b>.</p>' + #10 +
+    '<p><b>PRO</b> features (email &amp; alerts, multi-source scan, SHA-256 manifest, OneDrive / SharePoint, scheduled / mirror / verified copy, folder watching, compare by content / permissions / anywhere' +
+    ' in B, delete from A files already in B) come with a <b>30-day trial</b> from the first run. After that an activation key is required; the free features keep working. When a PRO feature is locked the ' +
+    'command returns exit code <b>2</b>.</p>' + #10 +
     '<pre><code>rem status + machine ID (exit code 0 = Pro available, 2 = locked)' + #10 +
     'tFolderAudit-cli.exe --license' + #10 +
     '' + #10 +
@@ -1955,7 +1983,15 @@ const
     'C	tFolderAudit-cli.exe --verify "E:\Archive\manifest_sha256.csv"' + #10 +
     '/C' + #10 +
     'P	`--content` compare contents (PRO) · `--acl` compare NTFS permissions (PRO) · `--list-same` · `--against <.csv/.sha256 manifest>` = check against a manifest · `--verify <manifest> [--root <folde' +
-    'r>] [--quick]` (PRO). Exit code **3** = differences found.' + #10 +
+    'r>] [--quick]` (PRO). Exit code **3** = differences found. Always prints a **verdict** `COMPLETE` / `INCOMPLETE` (is A fully saved in B). `--anywhere` (PRO): find content matches anywhere in B.' + #10 +
+    'P	**Delete from A files already in B** (PRO – only files verified byte for byte, both sides re-read right before deleting, B is never touched):' + #10 +
+    'C	tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Archive\Data" --anywhere --delete-verified --dry-run' + #10 +
+    'C	tFolderAudit-cli.exe --compare-dirs "D:\Data" --against "\\nas01\Archive\Data" --anywhere --delete-verified quarantine --yes' + #10 +
+    'C	tFolderAudit-cli.exe --undo-quarantine "D:\tFolderAudit-CachLy\20261227-090000"' + #10 +
+    '/C' + #10 +
+    'P	`--delete-verified quarantine|recycle|delete` (default `quarantine`) · runs only with a **COMPLETE** verdict – add `--partial` to process just the verified files · `--dry-run` preview · `--yes`' +
+    ' run for real · `--quarantine-dir <folder>` · refused when A and B are nested. `--undo-quarantine <log | quarantine folder>` moves files back (also for duplicate quarantine). Exit code **3** = files' +
+    ' skipped.' + #10 +
     'H2	m11	11. Scheduling' + #10 +
     'H3		Schedules & tasks (recommended)' + #10 +
     'P	Create schedules in the GUI: **Settings › Schedules & tasks › New schedule** – storage scan, permission audit, storage + permissions, SHA-256 verification, copy, organize. Schedules are stored' +
@@ -1982,8 +2018,9 @@ const
     'P	Schedule jobs, pick folders and configure email in the browser. Environment variables: `TFA_PORT`, `TFA_DATA` (several areas separated by `;`), `TFA_REPORTS`, `TFA_CONFIG`, `TFA_PASSWORD` (initial a' +
     'dmin password). Details: `docs/gd6-nas.md`.' + #10 +
     'H2	m12	12. Activating Pro' + #10 +
-    'P	**PRO** features (email & alerts, multi-source scan, SHA-256 manifest, OneDrive / SharePoint, scheduled / mirror / verified copy, folder watching, compare by content / permissions) come with a **30-' +
-    'day trial** from the first run. After that an activation key is required; the free features keep working. When a PRO feature is locked the command returns exit code **2**.' + #10 +
+    'P	**PRO** features (email & alerts, multi-source scan, SHA-256 manifest, OneDrive / SharePoint, scheduled / mirror / verified copy, folder watching, compare by content / permissions / anywhere in B, d' +
+    'elete from A files already in B) come with a **30-day trial** from the first run. After that an activation key is required; the free features keep working. When a PRO feature is locked the command ret' +
+    'urns exit code **2**.' + #10 +
     'C	rem status + machine ID (exit code 0 = Pro available, 2 = locked)' + #10 +
     'C	tFolderAudit-cli.exe --license' + #10 +
     'C	' + #10 +

@@ -1,6 +1,8 @@
 { tFolderAudit – Công cụ › So sánh thư mục: so thư mục A với thư mục B, hoặc kiểm tra thư mục theo danh mục SHA-256.
   Chạy nền (quét A, quét B rồi so), lọc theo trạng thái, sắp xếp theo cột, xuất HTML / CSV.
-  Chỉ ĐỌC – không chép, không xoá, không sửa gì ở cả hai bên. }
+  Dòng kết luận "A đã lưu đủ ở B chưa" (CmpVerdict) + tuỳ chọn tìm ở bất kỳ đâu trong B theo nội dung.
+  So sánh chỉ ĐỌC. Thay đổi chỉ khi người dùng bấm: Chép phần thiếu… (Sao chép & di chuyển) ·
+  Xoá ở A các file đã có ở B… (PRO – tfa_cmpdel: chỉ file đã xác minh nội dung, cảnh báo nghiêm trọng, nhật ký, hoàn tác cách ly). }
 unit tfa_cmppanel;
 
 {$mode objfpc}{$H+}
@@ -42,7 +44,12 @@ type
     FIdx: array of Integer;     // dòng đang hiện (sau lọc, đã sắp xếp)
     FSortCol: Integer;
     FSortDesc: Boolean;
-    Bar1, InfoBar, FilterBar, Note: TPanel;
+    Bar1, InfoBar, VerdictBar, FilterBar, Note: TPanel;
+    LblVerdict: TLabel;
+    ChkAny: TCheckBox;
+    BtnDel: TTfaButton;
+    PopDel: TPopupMenu;
+    FDeleting, FDelCancel: Boolean;
     LblA: TLabel;
     EdA, EdB: TEdit;
     CbMode: TComboBox;
@@ -70,6 +77,14 @@ type
     procedure ExportHtmlClick(Sender: TObject);
     procedure ExportCsvClick(Sender: TObject);
     procedure CopyMissingClick(Sender: TObject);
+    procedure LayoutVerdict(Sender: TObject);
+    procedure DelBtnClick(Sender: TObject);
+    procedure DelQuarClick(Sender: TObject);
+    procedure DelRecycleClick(Sender: TObject);
+    procedure DelDeleteClick(Sender: TObject);
+    procedure UndoQuarClick(Sender: TObject);
+    procedure DoDelete(Act: Integer);
+    procedure DelProgress(Done, Total: Integer; const Path: string);
     procedure SaveOpts;
     procedure ApplyFilter;
     procedure UpdateInfo;
@@ -105,7 +120,8 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_scan, tfa_manifest, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n;
+  Math, StrUtils, tfa_scan, tfa_manifest, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n, tfa_brand, tfa_dupact,
+  tfa_dupwarn, tfa_cmpdel;
 
 const
   COL_STATUS = 0;
@@ -123,6 +139,7 @@ begin
     csChanged: Result := HexToColor('#B45309');
     csOnlyA: Result := HexToColor('#1D4ED8');
     csOnlyB: Result := HexToColor('#BE185D');
+    csElsewhere: Result := HexToColor('#0F766E');
   else
     Result := HexToColor('#DC2626');
   end;
@@ -347,17 +364,46 @@ begin
   BtnB := MkBtn(Bar1, bkLight, '', 'folder-open', @BrowseB);
   BtnB.IconOnly := True;
   ChkContent := MkChk(Bar1, _('So nội dung') + ProSuffix, FSettings.VBool('cmp.content', False), nil);
+  ChkAny := MkChk(Bar1, _('Tìm ở bất kỳ đâu trong B') + ProSuffix, FSettings.VBool('cmp.anywhere', False), nil);
+  ChkAny.Hint := _('File chỉ có ở A (hoặc khác nhau) → tìm bản trùng từng byte ở bất kỳ thư mục nào trong B.') + LineEnding +
+    _('Dùng khi ở B đã sắp xếp lại thư mục (VD Ảnh\2024 → Lưu trữ\Ảnh). Luôn so nội dung – chậm hơn.');
   ChkAcl := MkChk(Bar1, _('So quyền NTFS') + ProSuffix, FSettings.VBool('cmp.acl', False), nil);
   ChkAcl.Hint := _('So quyền tường minh (không tính quyền kế thừa) và trạng thái chặn kế thừa của từng thư mục có ở cả hai bên.') +
     LineEnding + _('Hữu ích khi chuyển dữ liệu sang máy chủ mới: kiểm tra quyền đã chép đủ chưa.');
-  ChkSame := MkChk(Bar1, _('Liệt kê cả file giống nhau'), FSettings.VBool('cmp.same', False), nil);
+  ChkSame := MkChk(Bar1, _('Liệt kê cả file giống nhau'), FSettings.VBool('cmp.same', False), nil);   // đặt ở thanh lọc (bên phải)
   ChkSame.Hint := _('Mặc định chỉ liệt kê khác biệt (gọn, nhanh với thư mục lớn).');
   BtnRun := MkBtn(Bar1, bkPrimary, _('So sánh'), 'git-compare', @RunClick);
   BtnRun.Hint := _('Quét A và B (hoặc đọc danh mục) rồi so – chỉ đọc, không thay đổi gì');
   BtnStop := MkBtn(Bar1, bkLight, _('Dừng'), 'square', @StopClick);
   BtnExport := MkBtn(Bar1, bkLight, _('Xuất kết quả'), 'file-down', @ExportBtnClick);
-  BtnCopy := MkBtn(Bar1, bkLight, _('Chép phần thiếu…'), 'copy-plus', @CopyMissingClick);
+
+  // ---- dòng kết luận "A đã lưu đủ ở B chưa" + thao tác theo kết quả ----
+  VerdictBar := TPanel.Create(Self);
+  VerdictBar.Parent := Self;
+  VerdictBar.Align := alTop;
+  VerdictBar.Height := S(40);
+  VerdictBar.BevelOuter := bvNone;
+  VerdictBar.Visible := False;
+  VerdictBar.OnResize := @LayoutVerdict;
+  LblVerdict := TLabel.Create(Self);
+  LblVerdict.Parent := VerdictBar;
+  LblVerdict.ShowAccelChar := False;
+  LblVerdict.AutoSize := False;
+  LblVerdict.Layout := tlCenter;
+  LblVerdict.WordWrap := True;
+  LblVerdict.Font.Style := [fsBold];
+  BtnCopy := MkBtn(VerdictBar, bkLight, _('Chép phần thiếu…'), 'copy-plus', @CopyMissingClick);
   BtnCopy.Hint := _('Chép các mục chỉ có ở A sang B bằng công cụ Sao chép & di chuyển (chạy thử, xác nhận, nhật ký, hoàn tác)');
+  BtnDel := MkBtn(VerdictBar, bkWarn, _('Xoá ở A các file đã có ở B…') + ProSuffix, 'trash-2', @DelBtnClick);
+  BtnDel.Hint := _('Giải phóng A sau khi đã lưu sang B: chỉ xử lý file đã xác minh trùng từng byte với bản ở B.') + LineEnding +
+    _('Cách ly (hoàn tác được) · Thùng rác · Xoá vĩnh viễn – đọc lại cả hai bên ngay trước khi xoá.');
+  PopDel := TPopupMenu.Create(Self);
+  PopDel.Images := MakeImageList(Self, S(16));
+  NewMi(PopDel, _('Dời vào thư mục cách ly (hoàn tác được)…'), 'folder-lock', @DelQuarClick);
+  NewMi(PopDel, _('Chuyển vào Thùng rác…'), 'trash-2', @DelRecycleClick);
+  NewMi(PopDel, _('Xoá vĩnh viễn…'), 'octagon-alert', @DelDeleteClick);
+  NewMi(PopDel, '-', '', nil);
+  NewMi(PopDel, _('Hoàn tác một lần cách ly…'), 'refresh-cw', @UndoQuarClick);
 
   PopExport := TPopupMenu.Create(Self);
   PopExport.Images := MakeImageList(Self, S(16));
@@ -388,7 +434,8 @@ begin
   FilterBar := TPanel.Create(Self);
   FilterBar.Parent := Self;
   FilterBar.Align := alTop;
-  FilterBar.Top := InfoBar.Top + InfoBar.Height;
+  VerdictBar.Top := InfoBar.Top + InfoBar.Height;
+  FilterBar.Top := VerdictBar.Top + VerdictBar.Height;
   FilterBar.Height := S(30);
   FilterBar.BevelOuter := bvNone;
   FilterBar.Color := clWhite;
@@ -398,6 +445,7 @@ begin
     ChkF[st] := MkChk(FilterBar, '', st <> csSame, @FilterChange);
     ChkF[st].Font.Color := StatusColor(st);
   end;
+  ChkSame.Parent := FilterBar;
 
   Note := TPanel.Create(Self);
   Note.Parent := Self;
@@ -407,7 +455,7 @@ begin
   Note.Color := HexToColor('#F0F9FF');
   Note.Font.Color := HexToColor('#075985');
   Note.Alignment := taLeftJustify;
-  Note.Caption := '   ' + _('Chỉ đọc: so sánh không chép, không xoá, không sửa gì ở cả hai bên. Ngày sửa lệch ≤ 2 giây coi như bằng (ổ FAT / NAS).');
+  Note.Caption := '   ' + _('So sánh chỉ đọc – chỉ thay đổi khi bấm Chép phần thiếu… / Xoá ở A… · Ngày sửa lệch ≤ 2 giây coi như bằng (ổ FAT / NAS).');
 
   // ---- danh sách ----
   Tree := TLazVirtualStringTree.Create(Self);
@@ -480,16 +528,32 @@ begin
   y := S(44);
   x := S(10);
   Place(ChkContent, TextW(ChkContent.Caption) + S(28));
+  if ChkAny.Visible then
+    Place(ChkAny, TextW(ChkAny.Caption) + S(28));
   if ChkAcl.Visible then
     Place(ChkAcl, TextW(ChkAcl.Caption) + S(28));
-  Place(ChkSame, TextW(ChkSame.Caption) + S(28));
-  x := Max(x + S(8), w - S(10) - BtnRun.Width - BtnStop.Width - BtnExport.Width - 2 * S(8) -
-    IfThen(BtnCopy.Visible, BtnCopy.Width + S(8), 0));
+  x := Max(x + S(8), w - S(10) - BtnRun.Width - BtnStop.Width - BtnExport.Width - 2 * S(8));
   Place(BtnRun, BtnRun.Width);
   Place(BtnStop, BtnStop.Width);
   Place(BtnExport, BtnExport.Width);
-  if BtnCopy.Visible then
-    Place(BtnCopy, BtnCopy.Width);
+end;
+
+procedure TCmpPanel.LayoutVerdict(Sender: TObject);
+var
+  x, h: Integer;
+begin
+  h := S(28);
+  // đo lại chữ khi thanh đã hiện (lúc tạo thanh còn ẩn – đo sai, chữ bị cắt)
+  if VerdictBar.HandleAllocated then
+  begin
+    BtnDel.FitWidth;
+    BtnCopy.FitWidth;
+  end;
+  x := VerdictBar.ClientWidth - S(10);
+  BtnDel.SetBounds(x - BtnDel.Width, (VerdictBar.ClientHeight - h) div 2, BtnDel.Width, h);
+  x := BtnDel.Left - S(8);
+  BtnCopy.SetBounds(x - BtnCopy.Width, (VerdictBar.ClientHeight - h) div 2, BtnCopy.Width, h);
+  LblVerdict.SetBounds(S(10), 0, Max(S(60), BtnCopy.Left - S(20)), VerdictBar.ClientHeight);
 end;
 
 procedure TCmpPanel.LayoutInfo(Sender: TObject);
@@ -510,12 +574,15 @@ begin
   x := S(10);
   for st := Low(TCmpStatus) to High(TCmpStatus) do
   begin
-    ChkF[st].Visible := (st <> csError) or ((FR <> nil) and (FR.NError > 0));
+    ChkF[st].Visible := ((st <> csError) or ((FR <> nil) and (FR.NError > 0))) and
+      ((st <> csElsewhere) or ((FR <> nil) and FR.Opt.Anywhere));
     if not ChkF[st].Visible then
       Continue;
     ChkF[st].SetBounds(x, S(4), TextW(ChkF[st].Caption) + S(28), S(22));
     x := x + ChkF[st].Width + S(14);
   end;
+  ChkSame.SetBounds(Max(x, FilterBar.ClientWidth - S(10) - TextW(ChkSame.Caption) - S(28)), S(4),
+    TextW(ChkSame.Caption) + S(28), S(22));
 end;
 
 procedure TCmpPanel.ModeChange(Sender: TObject);
@@ -528,7 +595,7 @@ begin
   BtnB.Icon := IfThen(mf, 'file-search', 'folder-open');
   BtnB.Hint := IfThen(mf, _('Chọn file danh mục'), _('Chọn thư mục B'));
   ChkAcl.Visible := not mf;
-  BtnCopy.Visible := not mf;
+  ChkAny.Visible := not mf;
   if mf then
   begin
     ChkContent.Caption := _('Đọc lại SHA-256') + ProSuffix;
@@ -602,6 +669,7 @@ begin
   FSettings.SetV('cmp.b', EdB.Text);
   FSettings.SetV('cmp.mode', IntToStr(CbMode.ItemIndex));
   FSettings.SetVBool('cmp.content', ChkContent.Checked);
+  FSettings.SetVBool('cmp.anywhere', ChkAny.Checked);
   FSettings.SetVBool('cmp.acl', ChkAcl.Checked);
   FSettings.SetVBool('cmp.same', ChkSame.Checked);
 end;
@@ -624,7 +692,7 @@ end;
 
 function TCmpPanel.Busy: Boolean;
 begin
-  Result := FThread <> nil;
+  Result := (FThread <> nil) or FDeleting;
 end;
 
 procedure TCmpPanel.StopAndWait;
@@ -694,6 +762,8 @@ begin
   else
     FThread.Opt.Content := ChkContent.Checked and ProAllowed(pfCmpContent);
   FThread.Opt.Acl := ChkAcl.Checked and not mf and ProAllowed(pfCmpAcl);
+  // tìm ở bất kỳ đâu trong B: so nội dung (PRO) – bao hàm "So nội dung"
+  FThread.Opt.Anywhere := ChkAny.Checked and not mf and ProAllowed(pfCmpContent);
   FThread.Opt.ListSame := ChkSame.Checked;
   ChkF[csSame].Checked := ChkSame.Checked;
   FThread.OnTerminate := @ThreadDone;
@@ -710,6 +780,8 @@ procedure TCmpPanel.StopClick(Sender: TObject);
 begin
   if FThread <> nil then
     FThread.Cancel := True;
+  if FDeleting then
+    FDelCancel := True;
 end;
 
 procedure TCmpPanel.TimerTick(Sender: TObject);
@@ -764,7 +836,19 @@ procedure TCmpPanel.UpdateInfo;
 var
   st: TCmpStatus;
   n: Int64;
+  vok: Boolean;
 begin
+  // kết luận "A đã lưu đủ ở B chưa"
+  VerdictBar.Visible := (FR <> nil) and not FR.ManifestMode;
+  if VerdictBar.Visible then
+  begin
+    LblVerdict.Caption := CmpVerdict(FR, vok);
+    VerdictBar.Color := IfThen(vok, HexToColor('#ECFDF5'), HexToColor('#FFFBEB'));
+    LblVerdict.Font.Color := IfThen(vok, HexToColor('#065F46'), HexToColor('#92400E'));
+    LblVerdict.Hint := LblVerdict.Caption;
+    LblVerdict.ShowHint := True;
+    LayoutVerdict(nil);
+  end;
   if FR = nil then
   begin
     if not Busy then
@@ -781,6 +865,7 @@ begin
       csChanged: n := FR.NChanged + FR.NDirAcl;
       csOnlyA: n := FR.NOnlyA;
       csOnlyB: n := FR.NOnlyB;
+      csElsewhere: n := FR.NElsewhere;
     else
       n := FR.NError;
     end;
@@ -825,6 +910,7 @@ begin
   BtnStop.Enabled := Busy;
   BtnExport.Enabled := not Busy and (FR <> nil);
   BtnCopy.Enabled := not Busy and (FR <> nil) and not FR.ManifestMode and (FR.NOnlyA > 0);
+  BtnDel.Enabled := not Busy and (FR <> nil) and not FR.ManifestMode;
 end;
 
 procedure TCmpPanel.FilterChange(Sender: TObject);
@@ -926,7 +1012,9 @@ begin
     Exit
   else
     Result := IncludeTrailingPathDelimiter(FR.RootB);
-  if FR.Rows[Row].Rel <> '.' then
+  if (Side = 1) and (FR.Rows[Row].AltRel <> '') then
+    Result := Result + FR.Rows[Row].AltRel
+  else if FR.Rows[Row].Rel <> '.' then
     Result := Result + FR.Rows[Row].Rel
   else
     Result := ExcludeTrailingPathDelimiter(Result);
@@ -1160,6 +1248,175 @@ begin
   if n = 0 then
     Exit;
   OnCopyMissing(FR.RootA, FR.RootB, rels);
+end;
+
+{ ---------- Xoá ở A các file đã có ở B (PRO) ---------- }
+
+procedure TCmpPanel.DelBtnClick(Sender: TObject);
+var
+  p: TPoint;
+begin
+  if not ProAllowed(pfCmpDelete) then
+  begin
+    ProLockedDlg(pfCmpDelete);
+    Exit;
+  end;
+  p := BtnDel.ClientToScreen(Point(0, BtnDel.Height));
+  PopDel.PopUp(p.X, p.Y);
+end;
+
+procedure TCmpPanel.DelQuarClick(Sender: TObject);
+begin
+  DoDelete(DA_QUAR);
+end;
+
+procedure TCmpPanel.DelRecycleClick(Sender: TObject);
+begin
+  DoDelete(DA_RECYCLE);
+end;
+
+procedure TCmpPanel.DelDeleteClick(Sender: TObject);
+begin
+  DoDelete(DA_DELETE);
+end;
+
+procedure TCmpPanel.DelProgress(Done, Total: Integer; const Path: string);
+begin
+  if Total > 0 then
+  begin
+    Prog.Style := pbstNormal;
+    Prog.Position := Round(Done / Total * 1000);
+  end;
+  LblInfo.Caption := Format(_('Đang xử lý %s / %s: %s'), [FmtInt(Done + 1), FmtInt(Total), Path]);
+  Application.ProcessMessages;
+end;
+
+procedure TCmpPanel.DoDelete(Act: Integer);
+var
+  e, quar, msg, vd: string;
+  vok: Boolean;
+  n: Integer;
+  st: TCmpDelStats;
+  skips: TStringList;
+begin
+  if Busy or (FR = nil) then
+    Exit;
+  if not ProAllowed(pfCmpDelete) then
+  begin
+    ProLockedDlg(pfCmpDelete);
+    Exit;
+  end;
+  e := CmpDeleteProblem(FR, Act);
+  if e <> '' then
+  begin
+    MessageDlg(_('Xoá ở A các file đã có ở B'), e, mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  vd := CmpVerdict(FR, vok);
+  if not vok then
+    if MessageDlg(_('Xoá ở A các file đã có ở B'), vd + LineEnding + LineEnding +
+      Format(_('Chỉ %s file đã xác minh có ở B được xử lý – các file còn lại giữ nguyên ở A. Tiếp tục?'),
+      [FmtInt(FR.VerCount)]), mtWarning, [mbYes, mbNo], 0) <> mrYes then
+      Exit;
+  quar := IncludeTrailingPathDelimiter(DupDefaultQuarDir(FR.RootA));
+  if not ConfirmDupAction(Self, Act, FR.VerCount, FR.VerBytes, quar, FR.RootA, True) then
+    Exit;
+  FDeleting := True;
+  FDelCancel := False;
+  UpdateButtons;
+  Prog.Position := 0;
+  Prog.Visible := True;
+  LayoutInfo(nil);
+  skips := TStringList.Create;
+  try
+    try
+      st := CmpDeleteVerified(FR, Act, quar, Handle, False, @DelProgress, @FDelCancel, skips);
+    except
+      on Ex: Exception do
+      begin
+        st := Default(TCmpDelStats);
+        st.Error := Ex.Message;
+      end;
+    end;
+  finally
+    FDeleting := False;
+    Prog.Visible := False;
+    LayoutInfo(nil);
+  end;
+  try
+    if st.Error <> '' then
+      msg := _('Không xoá: ') + st.Error
+    else
+    begin
+      msg := Format(_('%s: xong %s file (%s), bỏ qua %s, dọn %s thư mục rỗng.'), [DupActionName(Act), FmtInt(st.Done),
+        FmtSize(st.Freed), FmtInt(st.Skipped), FmtInt(st.Dirs)]);
+      if FDelCancel then
+        msg := msg + ' ' + _('(đã dừng giữa chừng)');
+      if (Act = DA_QUAR) and (st.Done > 0) then
+        msg := msg + LineEnding + LineEnding + _('Thư mục cách ly: ') + st.QuarDir + LineEnding +
+          _('Hoàn tác: Xoá ở A… › Hoàn tác một lần cách ly – chọn file ') + QUAR_LOG + _(' trong thư mục trên.');
+      if skips.Count > 0 then
+      begin
+        n := skips.Count;
+        while skips.Count > 10 do
+          skips.Delete(skips.Count - 1);
+        msg := msg + LineEnding + LineEnding + Format(_('Bỏ qua %s file:'), [FmtInt(n)]) + LineEnding + '• ' +
+          StringReplace(Trim(skips.Text), LineEnding, LineEnding + '• ', [rfReplaceAll]) + IfThen(n > 10, LineEnding + '…', '');
+      end;
+      if st.LogFile <> '' then
+        msg := msg + LineEnding + LineEnding + _('Nhật ký: ') + st.LogFile;
+    end;
+    if st.Error <> '' then
+      MessageDlg(AppName, msg, mtWarning, [mbOK], 0)
+    else
+      MessageDlg(AppName, msg, mtInformation, [mbOK], 0);
+    if st.Done > 0 then
+    begin
+      // A đã đổi – kết quả cũ không còn đúng: xoá kết quả, mời so lại
+      FreeAndNil(FR);
+      ApplyFilter;
+      UpdateInfo;
+      LblInfo.Caption := StringReplace(Copy(msg, 1, Pos(LineEnding, msg + LineEnding) - 1), LineEnding, ' ', [rfReplaceAll]) +
+        ' ' + _('Bấm So sánh để cập nhật.');
+    end
+    else
+      UpdateInfo;
+  finally
+    skips.Free;
+    UpdateButtons;
+  end;
+end;
+
+procedure TCmpPanel.UndoQuarClick(Sender: TObject);
+var
+  d: TOpenDialog;
+  errs: TStringList;
+  n: Integer;
+  s: string;
+begin
+  d := TOpenDialog.Create(Self);
+  errs := TStringList.Create;
+  try
+    d.Title := _('Chọn nhật ký cách ly để hoàn tác');
+    d.Filter := QUAR_LOG + '|' + QUAR_LOG + '|CSV|*.csv';
+    if (FR <> nil) and DirectoryExists(DupDefaultQuarDir(FR.RootA)) then
+      d.InitialDir := DupDefaultQuarDir(FR.RootA)
+    else if DirectoryExists(DupDefaultQuarDir(Trim(EdA.Text))) then
+      d.InitialDir := DupDefaultQuarDir(Trim(EdA.Text));
+    if not d.Execute then
+      Exit;
+    if MessageDlg(AppName, _('Đưa các file trong lần cách ly này về lại vị trí cũ?') + LineEnding +
+      _('File nào ở vị trí cũ đã có file khác sẽ được giữ nguyên (không ghi đè).'), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+      Exit;
+    UndoQuarantine(d.FileName, errs, n);
+    s := Format(_('Đã trả %s file về chỗ cũ.'), [FmtInt(n)]);
+    if errs.Count > 0 then
+      s := s + LineEnding + LineEnding + Trim(errs.Text);
+    MessageDlg(AppName, s, mtInformation, [mbOK], 0);
+  finally
+    errs.Free;
+    d.Free;
+  end;
 end;
 
 end.
