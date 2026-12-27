@@ -1280,7 +1280,7 @@ begin
             Esc(Conds[k].Value);
         ini.WriteString(sec, v + 'conds', c);
       end;
-    ini.UpdateFile;
+    IniSaveAtomic(ini);
   finally
     ini.Free;
   end;
@@ -1295,7 +1295,7 @@ begin
   ini := TMemIniFile.Create(OrgSetsFile);
   try
     ini.EraseSection('set:' + Name);
-    ini.UpdateFile;
+    IniSaveAtomic(ini);
   finally
     ini.Free;
   end;
@@ -1310,7 +1310,7 @@ begin
     if ini.SectionExists('set:' + Name) then
     begin
       ini.WriteBool('set:' + Name, 'watch', On);
-      ini.UpdateFile;
+      IniSaveAtomic(ini);
     end;
   finally
     ini.Free;

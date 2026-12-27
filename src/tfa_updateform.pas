@@ -68,7 +68,11 @@ end;
 
 procedure TUpdCheckThread.Execute;
 begin
-  Info := FetchLatest;
+  try
+    Info := FetchLatest;
+  except
+    Info := Default(TUpdInfo);   // lỗi bất ngờ = chưa kiểm tra được (Ok = False)
+  end;
 end;
 
 constructor TInstallThread.Create(const AInfo: TUpdInfo);
@@ -80,7 +84,13 @@ end;
 
 procedure TInstallThread.Execute;
 begin
-  Res := DownloadAndInstall(Info);
+  // Res = '' nghĩa là cài xong → ngoại lệ không bắt trước đây bị hiểu là "đã cập nhật" rồi khởi động lại bản cũ
+  try
+    Res := DownloadAndInstall(Info);
+  except
+    on E: Exception do
+      Res := E.ClassName + ': ' + E.Message;
+  end;
 end;
 
 type

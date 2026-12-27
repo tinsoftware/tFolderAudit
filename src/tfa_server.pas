@@ -52,6 +52,7 @@ type
 
 var
   Lock: TCriticalSection;
+  McpLock: TCriticalSection;   // máy chủ web chạy đa luồng – McpOpt / trạng thái tfa_mcp là biến chung → mỗi lần một yêu cầu MCP
   Jobs: TJobArray;
   CfgFile, StateFile, ReportsDir: string;
   DataRoots: TStringList;
@@ -300,7 +301,7 @@ begin
         ini.WriteInteger(sec, 'Mail', Mail);
         ini.WriteFloat(sec, 'Created', Created);
       end;
-    ini.UpdateFile;
+    IniSaveAtomic(ini);
   finally
     ini.Free;
   end;
@@ -322,7 +323,7 @@ begin
         ini.WriteInteger(Id, 'LastCode', LastCode);
         ini.WriteString(Id, 'LastDir', LastDir);
       end;
-    ini.UpdateFile;
+    IniSaveAtomic(ini);
   finally
     ini.Free;
   end;
@@ -450,12 +451,18 @@ begin
   // chỉ xoá trong thư mục báo cáo của chính tFolderAudit
   if not UnderDir(Dir, ReportsDir) or (NormDir(Dir) = NormDir(ReportsDir)) then
     Exit;
-  if FindFirst(IncludeTrailingPathDelimiter(Dir) + '*', faAnyFile, sr) = 0 then
+  // faSymLink: Unix đọc lstat; liên kết / junction chỉ xoá chính nó, KHÔNG đi vào thư mục đích (có thể ở ngoài thư mục báo cáo)
+  if FindFirst(IncludeTrailingPathDelimiter(Dir) + '*', faAnyFile or faSymLink, sr) = 0 then
   try
     repeat
       if (sr.Name = '.') or (sr.Name = '..') then
         Continue;
-      if (sr.Attr and faDirectory) <> 0 then
+      if (sr.Attr and faSymLink) <> 0 then
+      begin
+        if not DeleteFile(IncludeTrailingPathDelimiter(Dir) + sr.Name) then
+          RemoveDir(IncludeTrailingPathDelimiter(Dir) + sr.Name);
+      end
+      else if (sr.Attr and faDirectory) <> 0 then
         DeleteTree(IncludeTrailingPathDelimiter(Dir) + sr.Name)
       else
         DeleteFile(IncludeTrailingPathDelimiter(Dir) + sr.Name);
@@ -499,6 +506,11 @@ begin
     Exit;
   l := ListRuns(J);
   try
+    // chỉ thư mục lần chạy do máy chủ tạo (yyyy-mm-dd_hhnnss + run.log) – không xoá thư mục khác người dùng đặt vào
+    for i := l.Count - 1 downto 0 do
+      if (Length(l[i]) <> 17) or (l[i][5] <> '-') or (l[i][11] <> '_') or (StrToIntDef(Copy(l[i], 1, 4), 0) < 2000) or
+        not FileExists(IncludeTrailingPathDelimiter(JobDir(J)) + l[i] + PathDelim + 'run.log') then
+        l.Delete(i);
     for i := 0 to l.Count - 1 - J.Keep do
       DeleteTree(IncludeTrailingPathDelimiter(JobDir(J)) + l[i]);
   finally
@@ -756,7 +768,26 @@ begin
       Lock.Release;
     end;
     if id <> '' then
-      RunJob(id)
+    begin
+      // lỗi một lần chạy (VD không tạo được thư mục / run.log – ổ đầy, mất quyền) không được làm chết luồng lịch
+      try
+        RunJob(id);
+      except
+        on E: Exception do
+        begin
+          SrvLog(FormatDateTime('yyyy-mm-dd hh:nn:ss', Now) + ' ' + _('Lỗi: ') + E.Message);
+          Lock.Acquire;
+          try
+            RunningId := '';
+            RunLine := '';
+            RunDir := '';
+          finally
+            Lock.Release;
+          end;
+          Sleep(1000);
+        end;
+      end;
+    end
     else
       Sleep(1000);
   end;
@@ -765,10 +796,16 @@ end;
 { ---------- phiên đăng nhập ---------- }
 
 function NewSession: string;
+var
+  i: Integer;
 begin
   Result := RandomHex(24);
   Lock.Acquire;
   try
+    // dọn phiên đã hết hạn (phiên không quay lại thì trước đây ở mãi trong bộ nhớ)
+    for i := Sessions.Count - 1 downto 0 do
+      if StrToFloatDef(Sessions.ValueFromIndex[i], 0) <= Now then
+        Sessions.Delete(i);
     Sessions.Values[Result] := FloatToStr(Now + 12 / 24);
   finally
     Lock.Release;
@@ -1076,11 +1113,16 @@ var
       AResponse.Content := '{"error":"only POST is supported (no SSE stream)"}';
       Exit;
     end;
-    McpOpt.Transport := 'http';
-    McpOpt.AllowWrite := McpWrite;
-    McpOpt.Roots := StringReplace(Trim(DataRoots.Text), LineEnding, ';', [rfReplaceAll]);
-    McpNotify := nil;
-    resp := McpHandle(ARequest.Content);
+    McpLock.Acquire;
+    try
+      McpOpt.Transport := 'http';
+      McpOpt.AllowWrite := McpWrite;
+      McpOpt.Roots := StringReplace(Trim(DataRoots.Text), LineEnding, ';', [rfReplaceAll]);
+      McpNotify := nil;
+      resp := McpHandle(ARequest.Content);
+    finally
+      McpLock.Release;
+    end;
     if resp = '' then
     begin
       AResponse.Code := 202;
@@ -2278,6 +2320,7 @@ begin
   Randomize;
   StartedAt := Now;
   Lock := TCriticalSection.Create;
+  McpLock := TCriticalSection.Create;
   DataRoots := TStringList.Create;
   Sessions := TStringList.Create;
   RunQueue := TStringList.Create;

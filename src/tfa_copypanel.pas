@@ -21,6 +21,7 @@ type
     RunMode: Boolean;
     Stats: array of TCopyRunStats;
     Cancel: Boolean;
+    Err: string;                    // ngoại lệ trong luồng (trước đây mất im lặng – giao diện báo "Xong")
     Cur: Integer;
     PDoneB, PTotalB: Int64;
     PDoneN, PTotalN: Integer;
@@ -153,28 +154,33 @@ procedure TCopyThread.Execute;
 var
   i: Integer;
 begin
-  if RunMode then
-  begin
-    SetLength(Stats, Length(Plans));
-    for i := 0 to High(Plans) do
+  try
+    if RunMode then
     begin
-      if Cancel then
-        Break;
-      Cur := i;
-      Stats[i] := RunCopyPlan(Plans[i], @Prog);
-    end;
-  end
-  else
-  begin
-    SetLength(Plans, Length(Jobs));
-    for i := 0 to High(Jobs) do
+      SetLength(Stats, Length(Plans));
+      for i := 0 to High(Plans) do
+      begin
+        if Cancel then
+          Break;
+        Cur := i;
+        Stats[i] := RunCopyPlan(Plans[i], @Prog);
+      end;
+    end
+    else
     begin
-      Cur := i;
-      if Cancel then
-        Plans[i] := nil
-      else
-        Plans[i] := BuildCopyPlan(Jobs[i], @Prog);
+      SetLength(Plans, Length(Jobs));
+      for i := 0 to High(Jobs) do
+      begin
+        Cur := i;
+        if Cancel then
+          Plans[i] := nil
+        else
+          Plans[i] := BuildCopyPlan(Jobs[i], @Prog);
+      end;
     end;
+  except
+    on E: Exception do
+      Err := E.Message;
   end;
 end;
 
@@ -1164,8 +1170,12 @@ begin
   if t = nil then
     Exit;
   FOld := t;
+  if t.Err <> '' then
+    MessageDlg(_('Sao chép & di chuyển'), _('Lỗi: ') + t.Err, mtError, [mbOK], 0);
   if not t.RunMode then
   begin
+    if t.Err <> '' then
+      FPendingRun := False;   // chạy thử lỗi giữa chừng → kế hoạch thiếu, không chạy thật
     SetLength(FPlans, 0);
     for i := 0 to High(t.Plans) do
       if t.Plans[i] <> nil then
