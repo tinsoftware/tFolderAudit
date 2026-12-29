@@ -3,13 +3,13 @@
 // Chữ giao diện lấy từ <script id="cfg"> (page.js › T[lang].app). Lõi tính toán: dirscan.js.
 import {
   fmtNum, fmtSize, buildTree, findNode, dirSizes, byCat, byExt, byAge, AGES, CATS, catInfo, catOf, extOf,
-  topFiles, findFiles, sameSize, dupGroups, nameGroups, sortGroups, compareSnaps, treemap, toCsv, isoMin,
+  topFiles, findFiles, sameSize, dupGroups, nameGroupsAsync, sortGroups, compareSnaps, treemap, toCsv, isoMin,
 } from './dirscan.js';
 import { ic } from './icons.js';
 
 const C = JSON.parse(document.getElementById('cfg').textContent);
 const L = C.lang === 'en' ? 'en' : 'vi';
-const SNAP_KEY = 'tfa-web.snaps', MAX_SNAPS = 20, FULL_HASH_MAX = 512 * 1024 * 1024;
+const SNAP_KEY = 'tfa-web.snaps', MAX_SNAPS = 20, FULL_HASH_MAX = 64 * 1024 * 1024; // lớn hơn → 16 đoạn mẫu (đọc cả file một lần tốn RAM gấp đôi cỡ file)
 const PALETTE = ['#2b6cb0', '#2f855a', '#c05621', '#805ad5', '#b83280', '#0987a0', '#d69e2e', '#c53030', '#4a5568', '#38a169', '#975a16', '#2c7a7b'];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -19,7 +19,17 @@ const pct = (a, b) => (b ? N((a / b) * 100, 1) + '%' : '–');
 const catName = (id) => catInfo(id)[L];
 const picker = () => window.showDirectoryPicker;
 const loadSnaps = () => { try { const v = JSON.parse(localStorage.getItem(SNAP_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const saveSnaps = (s) => { try { localStorage.setItem(SNAP_KEY, JSON.stringify(s.slice(-MAX_SNAPS))); } catch { /* đầy */ } };
+// đầy bộ nhớ → bỏ dần bản cũ nhất rồi ghi lại; vẫn không vừa thì thôi (trả false)
+const isQuota = (e) => e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+const saveSnaps = (s) => {
+  const a = s.slice(-MAX_SNAPS);
+  for (;;) {
+    try { localStorage.setItem(SNAP_KEY, JSON.stringify(a)); return true; } catch (e) {
+      if (!isQuota(e) || a.length <= 1) return false;
+      a.shift();
+    }
+  }
+};
 const fileOf = async (s) => (s instanceof File ? s : s.getFile());
 const dl = (name, data, type = 'text/csv;charset=utf-8') => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name;
@@ -33,13 +43,14 @@ th.onclick = () => { const d = document.documentElement, n = d.dataset.theme ===
 
 const root = $('#app');
 let dupOpt = { mode: 'content', min: 1048576, sim: 85, keep: 7, sort: 'waste' };
-let scan = null, tab = 'tong', busy = false, stop = false, mapPath = '', dups = null, findRes = null, lastDir = null, cmpA = '', cmpB = '';
+// gen: tăng mỗi lần quét mới – kết quả tìm trùng (async) của lần quét cũ bị bỏ
+let gen = 0, scan = null, tab = 'tong', busy = false, stop = false, mapPath = '', dups = null, findRes = null, lastDir = null, cmpA = '', cmpB = '';
 const open = new Set();
 
 const head = () => `<div class="row"><button type="button" class="btn pri" id="pick">${ic('folder-open')}<span>${h(C.pick)}</span></button>
   <input type="file" id="inp" webkitdirectory multiple hidden>${scan ? `<button type="button" class="btn" id="rescan">${ic('rotate-ccw')}<span>${h(C.rescan)}</span></button>` : ''}</div>
   ${picker() ? '' : `<p class="note">${h(C.noPicker)}</p>`}`;
-const progress = (n, size, cur) => `<div class="prog">${ic('loader-circle', 'ic spin')}<div><b>${h(C.scanning)} ${N(n)} ${h(C.files)} · ${S(size)}</b><small>${h(cur)}</small></div>
+const progress = (n, size, cur) => `<div class="prog" role="status" aria-live="polite">${ic('loader-circle', 'ic spin')}<div><b>${h(C.scanning)} ${N(n)} ${h(C.files)} · ${S(size)}</b><small>${h(cur)}</small></div>
   <button type="button" class="btn sm" id="stop">${ic('square')}<span>${h(C.stop)}</span></button></div>`;
 const TABS = ['tong', 'cay', 'map', 'lon', 'loai', 'tim', 'trung', 'so'];
 
@@ -85,7 +96,7 @@ function treeView() {
     const shown = d.kids.slice(0, 300), pad = 6 + dep * 16;
     for (const k of shown) {
       const has = k.kids.length > 0, on = open.has(k.path);
-      rows.push(`<tr data-p="${h(k.path)}" class="${has ? 'has' : ''}"><td class="nm" style="padding-left:${pad}px"><span class="tg">${has ? (on ? '▾' : '▸') : '·'}</span>${ic('folder')}${h(k.name)}</td>
+      rows.push(`<tr data-p="${h(k.path)}" class="${has ? 'has' : ''}"${has ? ` tabindex="0" role="button" aria-expanded="${on}"` : ''}><td class="nm" style="padding-left:${pad}px"><span class="tg">${has ? (on ? '▾' : '▸') : '·'}</span>${ic('folder')}${h(k.name)}</td>
         <td class="r">${S(k.size)}</td><td class="pc"><span class="bt"><i style="width:${parent ? (k.size / parent) * 100 : 0}%"></i></span>${pct(k.size, parent)}</td>
         <td class="r">${N(k.files)}</td><td class="dt">${isoMin(k.newest)}</td></tr>`);
       if (has && on) walk(k, dep + 1, k.size);
@@ -100,15 +111,16 @@ function treeView() {
 }
 
 // ── Bản đồ dung lượng ──
+const fullPath = (d) => (d.path ? scan.root + '/' + d.path : scan.root);
 function mapView() {
   const cur = findNode(scan.tree, mapPath) || scan.tree; mapPath = cur.path;
   const items = [...cur.kids.slice(0, 120).map((k) => ({ n: k.name, v: k.size, p: k.path, dir: k.kids.length > 0 })), ...(cur.own ? [{ n: C.looseFiles, v: cur.own, p: '', dir: false }] : [])];
   const W = 1000, H = 640, rects = treemap(items.map((i) => i.v), 0, 0, W, H);
   const crumbs = ['', ...(mapPath ? mapPath.split('/').map((_, i, a) => a.slice(0, i + 1).join('/')) : [])];
   return `<div class="crumb">${crumbs.map((p, i) => `<button type="button" data-map="${h(p)}">${h(i ? p.slice(p.lastIndexOf('/') + 1) : scan.root)}</button>`).join(' › ')} <span class="muted">· ${S(cur.size)}</span></div>
-    <svg class="map" viewBox="0 0 ${W} ${H}" role="img">${rects.map((r, j) => {
+    <svg class="map" viewBox="0 0 ${W} ${H}" role="group" aria-label="${h(tr('mapAria', { d: fullPath(cur), s: S(cur.size) }))}">${rects.map((r, j) => {
       const it = items[r.i], c = it.p ? PALETTE[j % PALETTE.length] : '#a0aec0', big = r.w > 110 && r.h > 56, maxc = Math.max(3, Math.floor(r.w / 14) - 1);
-      return `<g${it.dir ? ` data-map="${h(it.p)}" class="go"` : ''}><title>${h(it.n)} – ${S(it.v)} (${pct(it.v, cur.size)})</title><rect x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${Math.max(0, r.w - 2).toFixed(1)}" height="${Math.max(0, r.h - 2).toFixed(1)}" rx="4" fill="${c}"/>${big ? `<text x="${(r.x + 10).toFixed(1)}" y="${(r.y + 30).toFixed(1)}">${h(it.n.length > maxc ? it.n.slice(0, maxc) + '…' : it.n)}</text><text class="s" x="${(r.x + 10).toFixed(1)}" y="${(r.y + 54).toFixed(1)}">${S(it.v)}</text>` : ''}</g>`;
+      return `<g${it.dir ? ` data-map="${h(it.p)}" class="go" tabindex="0" role="button" aria-label="${h(it.n)} – ${S(it.v)}"` : ''}><title>${h(it.n)} – ${S(it.v)} (${pct(it.v, cur.size)})</title><rect x="${r.x.toFixed(1)}" y="${r.y.toFixed(1)}" width="${Math.max(0, r.w - 2).toFixed(1)}" height="${Math.max(0, r.h - 2).toFixed(1)}" rx="4" fill="${c}"/>${big ? `<text x="${(r.x + 10).toFixed(1)}" y="${(r.y + 30).toFixed(1)}">${h(it.n.length > maxc ? it.n.slice(0, maxc) + '…' : it.n)}</text><text class="s" x="${(r.x + 10).toFixed(1)}" y="${(r.y + 54).toFixed(1)}">${S(it.v)}</text>` : ''}</g>`;
     }).join('')}</svg><p class="note">${h(C.mapHint)}</p>`;
 }
 
@@ -142,7 +154,7 @@ function findView() {
       <label>${h(C.fMax)}<input name="max" inputmode="decimal" value="${v('max')}"></label>
       <label>${h(C.fBefore)}<input name="before" type="date" value="${v('before')}"></label>
       <div class="row full"><button type="submit" class="btn pri sm">${ic('search')}<span>${h(C.find)}</span></button>${findRes ? csvBtn('find') : ''}</div></form>
-    ${findRes ? `<p class="muted">${h(tr('found', { n: N(findRes.length), s: S(findRes.reduce((t, f) => t + f.s, 0)) }))}${findRes.length >= 2000 ? h(C.max2000) : ''}</p>${fileTable(findRes.slice(0, 500))}` : ''}`;
+    ${findRes ? `<p class="muted">${h(tr('found', { n: N(findRes.total ?? findRes.length), s: S(findRes.totalSize ?? findRes.reduce((t, f) => t + f.s, 0)) }))}${(findRes.total ?? 0) > findRes.length ? h(C.max2000) : ''}</p>${fileTable(findRes.slice(0, 500))}` : ''}`;
 }
 
 // ── File trùng ──
@@ -158,6 +170,9 @@ function groupWhy(g) {
   if (g.kind === 'similar') return tr('whySim', { n: g.score }) + (g.sameSize ? C.whySameSize : '');
   return g.health.length ? g.health.map(healthText).join(' · ') : C.whySeriesOk;
 }
+const GROUP_MAX = 50; // mỗi nhóm hiện tối đa 50 file (CSV đủ)
+// băm lấy mẫu (file > FULL_HASH_MAX) – khoá nội bộ có tiền tố "s:", không phải SHA-256 cả file
+const sampled = (g) => String(g.hash || '').startsWith('s:');
 function dupView() {
   const o = dupOpt, m = o.mode;
   const form = `<div class="row">
@@ -174,7 +189,8 @@ function dupView() {
     ${m === 'series' ? `<p class="note">${h(C.serNote)}</p>` : ''}
     ${list.slice(0, 300).map((g) => `<details class="dg"${g.health && g.health.length ? ' open' : ''}><summary>${g.kind ? `<b>${h(g.key)}</b> ${h(tr(g.kind === 'series' ? 'serRow' : 'dupRow', { n: g.files.length, s: S(g.waste) }))}${g.health && g.health.length ? ` <span class="warn">${ic('triangle-alert')}</span>` : ''} <span class="muted">${h(groupWhy(g))}</span>`
       : `<b>${S(g.size)}</b> ${h(tr('dupRow', { n: g.files.length, s: S(g.waste) }))} <span class="muted">${h(g.files[0].p.slice(g.files[0].p.lastIndexOf('/') + 1))}</span>`}</summary>
-      <ul>${g.files.map((f) => `<li${g.kind && !f.keep ? ' class="x"' : ''}><span class="fp">${h(f.p)}</span> <small class="muted">${S(f.s)} · ${isoMin(f.st || f.m)}${f.st ? ' ' + h(C.inName) : ''}${g.kind ? ' · ' + h(f.keep ? C.keepTag : g.kind === 'series' ? C.outTag : C.copyTag) : ''}</small></li>`).join('')}</ul>${g.hash ? `<small class="muted">SHA-256 ${h(g.hash.slice(0, 16))}…</small>` : ''}</details>`).join('')}`;
+      <ul>${g.files.slice(0, GROUP_MAX).map((f) => `<li${g.kind && !f.keep ? ' class="x"' : ''}><span class="fp">${h(f.p)}</span> <small class="muted">${S(f.s)} · ${isoMin(f.st || f.m)}${f.st ? ' ' + h(C.inName) : ''}${g.kind ? ' · ' + h(f.keep ? C.keepTag : g.kind === 'series' ? C.outTag : C.copyTag) : ''}</small></li>`).join('')}${g.files.length > GROUP_MAX ? `<li class="muted">${h(tr('moreFiles', { n: N(g.files.length - GROUP_MAX) }))}</li>` : ''}</ul>${g.hash ? (sampled(g)
+      ? `<small class="warn">${ic('triangle-alert')} ${h(C.hashSampled)}</small>` : `<small class="muted">SHA-256 ${h(g.hash.slice(0, 16))}…</small>`) : ''}</details>`).join('')}`;
 }
 async function digest(buf) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 async function hashPart(f, full) {
@@ -184,16 +200,25 @@ async function hashPart(f, full) {
   for (let i = 0; i < 16; i++) { const at = Math.floor(((f.size - MB) * i) / 15); parts.push(new Uint8Array(await f.slice(at, at + MB).arrayBuffer())); }
   const all = new Uint8Array(parts.reduce((t, b) => t + b.length, 0)); let o = 0;
   for (const b of parts) { all.set(b, o); o += b.length; }
-  return 'mau-' + (await digest(all.buffer));
+  return 's:' + (await digest(all.buffer));
 }
 async function runDups() {
+  if (busy) return;
+  const my = gen, b = $('#body', root);
+  const progBox = (phase, done, total, sub) => { b.innerHTML = `<div class="prog" role="status" aria-live="polite">${ic('loader-circle', 'ic spin')}<div><b>${h(phase)}: ${N(done)} / ${N(total)}</b><small>${h(sub)}</small></div><button type="button" class="btn sm" id="stop">${ic('square')}<span>${h(C.stop)}</span></button></div>`; bindStop(); };
   if (dupOpt.mode !== 'content') {
-    dups = nameGroups(scan.files, dupOpt.mode, { sim: dupOpt.sim, keep: dupOpt.keep });
-    const b = $('#body', root); b.innerHTML = dupView(); bindBody(); return;
+    busy = true; stop = false;
+    const n = scan.files.length, pc = (d, t) => Math.min(n, Math.round((d / (t || 1)) * n));
+    progBox(C.dupNameRun, 0, n, '');
+    const res = await nameGroupsAsync(scan.files, dupOpt.mode, { sim: dupOpt.sim, keep: dupOpt.keep },
+      { onProgress: (d, t) => progBox(C.dupNameRun, pc(d, t), n, ''), stop: () => stop || my !== gen });
+    if (my !== gen) return; // đã quét thư mục khác
+    busy = false; stop = false; dups = res;
+    b.innerHTML = dupView(); bindBody(); return;
   }
-  const s = scan, min = dupOpt.min, groups = sameSize(s.files, min), b = $('#body', root);
+  const s = scan, min = dupOpt.min, groups = sameSize(s.files, min);
   const total = groups.reduce((t, g) => t + g.length, 0); let done = 0, last = 0; busy = true; stop = false;
-  const show = (phase) => { b.innerHTML = `<div class="prog">${ic('loader-circle', 'ic spin')}<div><b>${h(phase)}: ${N(done)} / ${N(total)}</b><small>${h(C.dupRead)}</small></div><button type="button" class="btn sm" id="stop">${ic('square')}<span>${h(C.stop)}</span></button></div>`; bindStop(); };
+  const show = (phase) => progBox(phase, done, total, C.dupRead);
   show(C.dupHead);
   const head1 = new Map();
   for (const g of groups) for (const f of g) {
@@ -208,21 +233,24 @@ async function runDups() {
     else { try { full.set(f.p, await hashPart(await fileOf(s.src.get(f.p)), true)); } catch { /* bỏ */ } }
     done++; if (performance.now() - last > 200) { last = performance.now(); show(C.dupFull); }
   }
+  if (my !== gen) return; // đã quét thư mục khác
   busy = false; stop = false; dups = dupGroups(cand, full);
   b.innerHTML = dupView(); bindBody();
 }
 
 // ── So sánh ──
-const curSnap = () => ({ id: 'now', root: scan.root, t: scan.t, size: scan.tree.size, files: scan.tree.files, dirs: dirSizes(scan.tree) });
+const curSnap = () => ({ id: 'now', root: scan.root, t: scan.t, size: scan.tree.size, files: scan.tree.files, dirs: dirSizes(scan.tree, 4, 5000) });
 function cmpView() {
   const snaps = loadSnaps().filter((x) => x.root === scan.root).sort((a, b) => b.t - a.t);
-  const all = [curSnap(), ...snaps.filter((x) => x.t !== scan.t)];
-  if (all.length < 2) return `<div class="card muted">${h(tr('cmpNone', { r: scan.root }))}</div>`;
+  // lần quét dừng giữa chừng không đưa vào so sánh (thiếu dữ liệu → "giảm" giả)
+  const all = [...(scan.stopped ? [] : [curSnap()]), ...snaps.filter((x) => x.t !== scan.t)];
+  const part = scan.stopped ? `<p class="note">${h(C.cmpPartial)}</p>` : '';
+  if (all.length < 2) return `<div class="card muted">${h(tr('cmpNone', { r: scan.root }))}</div>${part}`;
   if (!all.some((x) => x.id === cmpA)) cmpA = all[1].id;
   if (!all.some((x) => x.id === cmpB)) cmpB = all[0].id;
   const opt = (sel) => all.map((x) => `<option value="${x.id}"${x.id === sel ? ' selected' : ''}>${x.id === 'now' ? h(C.cmpNow) : isoMin(x.t)} – ${S(x.size)}</option>`).join('');
   return `<div class="form card"><label>${h(C.cmpOld)}<select id="ca">${opt(cmpA)}</select></label><label>${h(C.cmpNew)}<select id="cb">${opt(cmpB)}</select></label>
-      <div class="row full"><button type="button" class="btn pri sm" id="cmp">${ic('git-compare')}<span>${h(C.cmpGo)}</span></button><button type="button" class="btn sm" id="cdel">${ic('trash-2')}<span>${h(C.cmpDel)}</span></button></div></div><div id="cout"></div>`;
+      <div class="row full"><button type="button" class="btn pri sm" id="cmp">${ic('git-compare')}<span>${h(C.cmpGo)}</span></button><button type="button" class="btn sm" id="cdel">${ic('trash-2')}<span>${h(C.cmpDel)}</span></button></div></div>${part}<div id="cout"></div>`;
 }
 function runCompare() {
   const snaps = loadSnaps(), cur = curSnap(), get = (id) => (id === 'now' ? cur : snaps.find((x) => x.id === id));
@@ -237,7 +265,7 @@ function runCompare() {
 // ── Quét ──
 async function scanHandle(dir) {
   const files = [], empty = [], src = new Map(); let errs = 0, size = 0, last = 0;
-  const t0 = performance.now(); busy = true; stop = false;
+  const t0 = performance.now(); busy = true; stop = false; gen++;
   root.innerHTML = head() + progress(0, 0, dir.name); bindStop();
   const stack = [[dir, '']];
   while (stack.length && !stop) {
@@ -270,8 +298,8 @@ function scanInput(list) {
   finish(rootName || C.stFolder, files, [], src, 0, performance.now() - t0);
 }
 function finish(name, files, emptyDirs, src, errs, ms) {
-  busy = false; const stopped = stop; stop = false;
-  scan = { root: name, t: Date.now(), files, src, errs, ms, tree: buildTree(name, files, emptyDirs) };
+  busy = false; const stopped = stop; stop = false; gen++;
+  scan = { root: name, t: Date.now(), files, src, errs, ms, stopped, tree: buildTree(name, files, emptyDirs) };
   dups = null; findRes = null; findForm = {}; mapPath = ''; open.clear(); tab = 'tong';
   if (!stopped && files.length) { const s = loadSnaps(); s.push({ ...curSnap(), id: String(scan.t) }); saveSnaps(s); }
   render();
@@ -304,7 +332,9 @@ function csv(kind) {
     dl(`${en ? 'duplicates' : 'file-trung'}-${dupOpt.mode}-${stamp}.csv`, toCsv(en ? ['Group', 'Mode', 'Common name / series', 'Reason / warnings', 'File', 'Bytes', 'Modified', 'Timestamp in name', 'Role'] : ['Nhóm', 'Kiểu tìm', 'Tên chung / gốc chuỗi', 'Lý do / cảnh báo', 'File', 'Byte', 'Ngày sửa', 'Mốc trong tên', 'Vai trò'],
       list.flatMap((g, i) => g.files.map((f) => [i + 1, C['dm_' + g.kind], g.key, groupWhy(g), f.p, f.s, isoMin(f.m), f.st ? isoMin(f.st) : '', f.keep ? C.keepTag : g.kind === 'series' ? C.outTag : C.copyTag]))));
   } else if (kind === 'dup' && dups) {
-    dl(`${en ? 'duplicates' : 'file-trung'}-${stamp}.csv`, toCsv(en ? ['Group', 'SHA-256', 'Bytes', 'File', 'Modified'] : ['Nhóm', 'SHA-256', 'Byte', 'File', 'Ngày sửa'], dups.flatMap((g, i) => g.files.map((f) => [i + 1, g.hash, g.size, f.p, isoMin(f.m)]))));
+    // match: full = SHA-256 cả file · sampled = chỉ 16 đoạn mẫu (cột SHA-256 để trống)
+    dl(`${en ? 'duplicates' : 'file-trung'}-${stamp}.csv`, toCsv(en ? ['Group', 'Match', 'SHA-256', 'Bytes', 'File', 'Modified'] : ['Nhóm', 'Khớp', 'SHA-256', 'Byte', 'File', 'Ngày sửa'],
+      dups.flatMap((g, i) => g.files.map((f) => [i + 1, sampled(g) ? 'sampled' : 'full', sampled(g) ? '' : g.hash, g.size, f.p, isoMin(f.m)]))));
   }
 }
 function report() {
@@ -337,7 +367,7 @@ ${dups && dups.length ? `<h2>${dupOpt.mode !== 'content' ? h(C['dm_' + dupOpt.mo
 // ── Sự kiện ──
 function bind() {
   $('#pick', root).onclick = () => void pick();
-  const rs = $('#rescan', root); if (rs) rs.onclick = () => { if (lastDir) void scanHandle(lastDir); else void pick(); };
+  const rs = $('#rescan', root); if (rs) rs.onclick = () => { if (busy) return; if (lastDir) void scanHandle(lastDir); else void pick(); };
   $('#inp', root).onchange = (e) => { const l = e.target.files; if (l && l.length) scanInput(l); };
   $$('[data-tab]', root).forEach((b) => { b.onclick = () => { if (busy) return; tab = b.dataset.tab; $$('[data-tab]', root).forEach((x) => x.classList.toggle('on', x === b)); $('#body', root).innerHTML = body(); bindBody(); }; });
   bindBody();
@@ -351,13 +381,26 @@ function bindBody() {
   const ex = $('#exp', b); if (ex) ex.onclick = () => { for (const k of scan.tree.kids) open.add(k.path); re(); };
   const co = $('#col', b); if (co) co.onclick = () => { open.clear(); re(); };
   $$('[data-map]', b).forEach((x) => { x.onclick = () => { mapPath = x.getAttribute('data-map') || ''; re(); }; });
+  // dòng cây / ô bản đồ: Enter hoặc Space = bấm; giữ tiêu điểm sau khi vẽ lại
+  $$('[role="button"][tabindex]', b).forEach((x) => {
+    x.onkeydown = (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      const key = x.dataset.p != null ? `[data-p="${CSS.escape(x.dataset.p)}"]` : '';
+      x.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      const nb = $('#body', root), el = (key && $(key, nb)) || $('[role="button"][tabindex]', nb);
+      if (el) el.focus();
+    };
+  });
   const fm = $('#find', b);
   if (fm) fm.onsubmit = (e) => {
     e.preventDefault();
     findForm = Object.fromEntries(new FormData(fm).entries());
     const g = (k) => String(findForm[k] || '').trim();
+    // yyyy-mm-dd → 0 giờ theo giờ máy (new Date('yyyy-mm-dd') là giờ UTC)
+    const localDay = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() : undefined; };
     const mb = (k) => { const v = Number(g(k).replace(',', '.')); return g(k) && Number.isFinite(v) ? v * 1048576 : undefined; };
-    findRes = findFiles(scan.files, { name: g('name'), ext: g('ext'), cat: g('cat') || undefined, min: mb('min'), max: mb('max'), before: g('before') ? new Date(g('before')).getTime() : undefined });
+    findRes = findFiles(scan.files, { name: g('name'), ext: g('ext'), cat: g('cat') || undefined, min: mb('min'), max: mb('max'), before: localDay(g('before')) });
     re();
   };
   const du = $('#dup', b); if (du) du.onclick = () => void runDups();

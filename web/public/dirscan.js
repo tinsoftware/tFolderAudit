@@ -62,11 +62,13 @@ export function findNode(root, path) {
 }
 
 /** Thư mục (trừ gốc) tới độ sâu tối đa → cỡ (lưu lần quét để so sánh) */
-export function dirSizes(root, maxDepth = 4) {
-  const out = {};
-  const walk = (d, dep) => { for (const k of d.kids) { out[k.path] = k.size; if (dep < maxDepth) walk(k, dep + 1); } };
+export function dirSizes(root, maxDepth = 4, max = 5000) {
+  const all = [];
+  const walk = (d, dep) => { for (const k of d.kids) { all.push([k.path, k.size]); if (dep < maxDepth) walk(k, dep + 1); } };
   walk(root, 1);
-  return out;
+  // giữ tối đa `max` thư mục lớn nhất (bản lưu để so sánh không phình localStorage)
+  if (all.length > max) all.sort((a, b) => b[1] - a[1]).length = max;
+  return Object.fromEntries(all);
 }
 
 export const extOf = (p) => {
@@ -158,9 +160,12 @@ export function findFiles(files, q, limit = 2000) {
     if (q.cat && catOf(f.p) !== q.cat) continue;
     if (re && !re.test(f.p.slice(f.p.lastIndexOf('/') + 1))) continue;
     out.push(f);
-    if (out.length >= limit) break;
   }
-  return out.sort((a, b) => b.s - a.s);
+  // lấy đủ kết quả rồi mới sắp lớn → nhỏ và cắt; total / totalSize = toàn bộ trước khi cắt
+  out.sort((a, b) => b.s - a.s);
+  const total = out.length, totalSize = out.reduce((t, f) => t + f.s, 0);
+  if (out.length > limit) out.length = limit;
+  return Object.assign(out, { total, totalSize });
 }
 
 /** Nhóm file cùng cỡ (≥ minSize, ≥ 2 file) – ứng viên trùng */
@@ -270,12 +275,38 @@ const fTime = (f) => f.st || f.m;
  * Trả nhóm { kind, key, size, sameSize, score, files: [{...f, st, ver, keep}], waste, health }
  */
 export function nameGroups(files, mode, opt = {}) {
+  const it = nameGroupsGen(files, mode, opt); let r;
+  while (!(r = it.next()).done);
+  return r.value;
+}
+const now_ = () => (globalThis.performance || Date).now();
+/**
+ * Như nameGroups nhưng chia nhỏ: nhường trình duyệt mỗi ~ctl.slice ms (mặc định 20).
+ * ctl: { slice, onProgress(done, total), stop() → true để dừng (trả null) }
+ */
+export async function nameGroupsAsync(files, mode, opt = {}, ctl = {}) {
+  const it = nameGroupsGen(files, mode, opt), slice = ctl.slice || 20;
+  let r, t = now_();
+  while (!(r = it.next()).done) {
+    if (now_() - t < slice) continue;
+    if (ctl.stop && ctl.stop()) return null;
+    if (ctl.onProgress) ctl.onProgress(r.value[0], r.value[1]);
+    await new Promise((ok) => setTimeout(ok));
+    t = now_();
+  }
+  return ctl.stop && ctl.stop() ? null : r.value;
+}
+// lõi nhóm theo tên – yield [đã làm, tổng] thỉnh thoảng để bản async nhường luồng
+function* nameGroupsGen(files, mode, opt) {
   const sim = Math.min(100, Math.max(50, opt.sim || 85)), keep = Math.max(1, opt.keep || 7), now = opt.now || Date.now();
   const items = files.map((f) => ({ ...f, st: 0, ver: -1 })), keyOf = new Map(), out = [];
+  let done = 0, total = items.length * 2;
+  const step = function* () { if ((++done & 255) === 0) yield [done, total]; };
   const add = (k, f) => { const g = keyOf.get(k); if (g) g.push(f); else keyOf.set(k, [f]); };
-  if (mode === 'name') for (const f of items) { const n = fileName(f.p); add(normName(noExt(n)) + '|' + extLow(n), f); }
+  if (mode === 'name') for (const f of items) { const n = fileName(f.p); add(normName(noExt(n)) + '|' + extLow(n), f); yield* step(); }
   else if (mode === 'series') {
     for (const f of items) {
+      yield* step();
       const { nx, ext, bver } = splitNameExt(fileName(f.p)), s = splitStamp(nx);
       let base = '';
       if (s) { base = s.base; if (s.stamp) f.st = s.stamp; f.ver = s.ver; } else if (bver >= 0) { base = normName(nx); f.ver = bver; }
@@ -285,19 +316,26 @@ export function nameGroups(files, mode, opt = {}) {
     // tên gần giống: khoá đã bỏ dấu / đuôi bản sao, rồi độ giống trong cùng đuôi + 2 ký tự đầu
     const par = items.map((_, i) => i), score = items.map(() => 100);
     const find = (x) => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
-    const norm = items.map((f) => stripCopyMarks(noExt(fileName(f.p))));
-    const sk = items.map((f) => { const s = splitStamp(noExt(fileName(f.p))); return s ? s.stamp + '/' + s.ver : ''; });
-    const ex = items.map((f) => extLow(fileName(f.p))), exact = new Map(), coarse = new Map();
-    items.forEach((_, i) => {
+    const norm = [], sk = [], ex = [], exact = new Map(), coarse = new Map();
+    for (let i = 0; i < items.length; i++) {
+      const n = noExt(fileName(items[i].p)), s = splitStamp(n);
+      norm.push(stripCopyMarks(n)); sk.push(s ? s.stamp + '/' + s.ver : ''); ex.push(extLow(fileName(items[i].p)));
       const k = ex[i] + '|' + norm[i], j = exact.get(k);
       if (j === undefined) exact.set(k, i); else par[find(i)] = find(j);
       const c = ex[i] + '|' + norm[i].slice(0, 2), b = coarse.get(c); if (b) b.push(i); else coarse.set(c, [i]);
-    });
+      yield* step();
+    }
+    // tổng việc = mỗi file 1 lượt + số cặp có thể so (ước, để thanh tiến độ không đứng)
+    let pairs = 0;
+    if (sim < 100) for (const b of coarse.values()) if (b.length >= 2 && b.length <= 1500) pairs += (b.length * (b.length - 1)) / 2;
+    done = items.length; total = items.length * 2 + pairs;
     if (sim < 100) for (const b of coarse.values()) {
       if (b.length < 2 || b.length > 1500) continue;
       b.sort((x, y) => norm[x].length - norm[y].length);
       for (let a = 0; a < b.length; a++) {
-        const na = norm[b[a]]; if (na.length < 4) continue;
+        const na = norm[b[a]];
+        done += b.length - a - 1; yield [done, total];
+        if (na.length < 4) continue;
         for (let c = a + 1; c < b.length; c++) {
           const nb = norm[b[c]];
           if ((nb.length - na.length) * 100 > (100 - sim) * Math.max(na.length, nb.length)) break;
@@ -309,15 +347,17 @@ export function nameGroups(files, mode, opt = {}) {
       }
     }
     items.forEach((f, i) => { f._n = norm[i]; f._sc = score[i]; add(String(find(i)), f); });
+    done = total - items.length;
   }
   for (const [k, g] of keyOf) {
+    done += g.length; yield [done, total];
     if (g.length < 2) continue;
     if (mode === 'name' && new Set(g.map((f) => dirOf(f.p))).size < 2) continue;
     // chuỗi phải có ≥ 2 mốc / số phiên bản khác nhau ("Quý 3" ở hai thư mục không phải chuỗi sao lưu)
     if (mode === 'series' && new Set(g.map((f) => f.st + '/' + f.ver)).size < 2) continue;
     const grp = { kind: mode, size: g[0].s, sameSize: g.every((f) => f.s === g[0].s), score: 100, files: g, waste: 0, health: [] };
     if (mode === 'name') grp.key = fileName(g[0].p);
-    else if (mode === 'similar') { grp.key = g[0]._n; grp.score = Math.min(...g.map((f) => f._sc)); }
+    else if (mode === 'similar') { grp.key = g[0]._n; grp.score = g.reduce((m, f) => Math.min(m, f._sc), 100); }
     else { const p = k.split('|'); grp.key = p[p.length - 2] + '.' + p[p.length - 1]; }
     if (mode === 'series') {
       g.sort((a, b) => ((a.st || b.st) && a.st !== b.st ? b.st - a.st : a.ver !== b.ver ? b.ver - a.ver : b.m - a.m || (a.p < b.p ? 1 : -1)));
@@ -351,7 +391,7 @@ export function seriesHealth(g, now = Date.now()) {
 }
 /** Sắp nhóm: waste | name | size | date | count */
 export function sortGroups(groups, by = 'waste') {
-  const name = (g) => (g.key || '').toLowerCase(), newest = (g) => Math.max(...g.files.map((f) => f.st || f.m));
+  const name = (g) => (g.key || '').toLowerCase(), newest = (g) => g.files.reduce((m, f) => Math.max(m, f.st || f.m), 0);
   const cmp = { name: (a, b) => name(a).localeCompare(name(b)), size: (a, b) => b.size - a.size, date: (a, b) => newest(b) - newest(a),
     count: (a, b) => b.files.length - a.files.length, waste: (a, b) => b.waste - a.waste }[by] || ((a, b) => b.waste - a.waste);
   return [...groups].sort(cmp);
@@ -375,7 +415,7 @@ export function treemap(values, x, y, w, h) {
   const scale = (w * h) / total;
   let rest = items.map((o) => ({ ...o, a: o.v * scale }));
   const worst = (row, side) => {
-    const s = row.reduce((t, r) => t + r.a, 0), mx = Math.max(...row.map((r) => r.a)), mn = Math.min(...row.map((r) => r.a));
+    const s = row.reduce((t, r) => t + r.a, 0), mx = row.reduce((m, r) => Math.max(m, r.a), 0), mn = row.reduce((m, r) => Math.min(m, r.a), Infinity);
     return Math.max((side * side * mx) / (s * s), (s * s) / (side * side * mn));
   };
   while (rest.length) {
@@ -397,7 +437,11 @@ export function treemap(values, x, y, w, h) {
   return out;
 }
 
-const cell = (v) => { const s = String(v == null ? '' : v); return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+// ô chữ bắt đầu = + - @ TAB CR → thêm ' (chặn công thức khi mở bằng Excel); ô số / chuỗi số thuần (-5) giữ nguyên
+const cell = (v) => {
+  let s = String(v == null ? '' : v);
+  if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+([.,]\d+)?$/.test(s)) s = "'" + s;
+  return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 /** CSV có BOM (Excel đọc đúng tiếng Việt); số byte là số nguyên */
 export const toCsv = (head, rows) => '﻿' + [head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 /** yyyy-mm-dd hh:mm theo giờ máy */

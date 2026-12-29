@@ -6,7 +6,7 @@ import { T, CSP } from '../src/page.js';
 import { ARTICLES, TOPICS, artPath, topicPath, articleById } from '../src/articles.js';
 import {
   buildTree, findNode, dirSizes, fmtSize, fmtNum, catOf, byCat, byAge, topFiles, findFiles, sameSize, dupGroups, compareSnaps, treemap, toCsv,
-  nameGroups, sortGroups, normName, stripCopyMarks, splitStamp, splitNameExt, nameSimilarity,
+  nameGroups, nameGroupsAsync, sortGroups, normName, stripCopyMarks, splitStamp, splitNameExt, nameSimilarity,
 } from '../public/dirscan.js';
 
 const BASE = { basic: {}, zones: null };
@@ -68,7 +68,13 @@ test('đường dẫn khác: status, chính sách, /en/… , 404 API', async () 
   const pr = await get('/privacy');
   assert.equal(pr.status, 302);
   assert.equal(pr.headers.get('location'), 'https://tinsoftware.net/app/tfolderaudit/privacy');
-  assert.equal((await get('/en/abc')).headers.get('location'), 'https://tfolderaudit.tinsoftware.net/en');
+  assert.equal((await get('/en/abc')).status, 404);
+  // "/" cuối → 301 về bản không "/", giữ tham số; "/" gốc giữ nguyên
+  for (const [u, to] of [['/en/', '/en'], ['/blog/', '/blog'], ['/en/blog/?a=1', '/en/blog?a=1'], ['/blog/abc/', '/blog/abc']]) {
+    const r = await get(u); assert.equal(r.status, 301, u); assert.equal(r.headers.get('location'), 'https://tfolderaudit.tinsoftware.net' + to);
+  }
+  assert.equal((await get('/')).status, 200);
+  assert.equal((await get('/api/v1/status/')).status, 200);
   assert.equal((await get('/', { method: 'POST' })).status, 405);
 });
 
@@ -151,6 +157,25 @@ test('tìm trùng theo tên: trùng tên · tên gần giống · chuỗi sao l�
   assert.equal(two.length, 2);
   assert.equal(nameGroups([...files, { p: 'bk2/ketoan_2026-11-01.bak', s: 5, m: 1 }], 'series', { now, across: true }).length, 1);
   assert.deepEqual(sortGroups([{ key: 'b', waste: 1, size: 9, files: [{ m: 1 }] }, { key: 'a', waste: 5, size: 1, files: [{ m: 2 }, { m: 3 }] }], 'name').map((g) => g.key), ['a', 'b']);
+});
+
+test('CSV chặn công thức, tìm file lấy đủ rồi cắt, dirSizes giới hạn, nhóm tên chạy async', async () => {
+  assert.equal(toCsv(['a'], [['=SUM(A1)'], ['+1+2'], ['-x'], ['@cmd'], ['\tx'], [-5], ['-5'], ['+3,5'], ['ok']]),
+    "﻿a\r\n'=SUM(A1)\r\n'+1+2\r\n'-x\r\n'@cmd\r\n'\tx\r\n-5\r\n-5\r\n\"+3,5\"\r\nok\r\n");
+  // file lớn nằm sau giới hạn vẫn được tìm thấy (sắp trước rồi mới cắt)
+  const many = Array.from({ length: 30 }, (_, i) => ({ p: 'd/f' + i + '.txt', s: i, m: 1 }));
+  const r = findFiles(many, {}, 5);
+  assert.deepEqual(r.map((f) => f.s), [29, 28, 27, 26, 25]); assert.equal(r.total, 30); assert.equal(r.totalSize, 435);
+  const t = buildTree('R', Array.from({ length: 10 }, (_, i) => ({ p: 'd' + i + '/x', s: i + 1, m: 1 })));
+  assert.deepEqual(Object.keys(dirSizes(t, 4, 3)).sort(), ['d7', 'd8', 'd9']);
+  const files = [{ p: 'A/Báo cáo.docx', s: 1, m: 1 }, { p: 'B/Bao cao - Copy.docx', s: 1, m: 2 }, { p: 'B/Bao cao (1).docx', s: 1, m: 3 }];
+  for (let i = 0; i < 3000; i++) files.push({ p: `x/tep so ${i}.txt`, s: i, m: i });
+  for (const mode of ['name', 'similar', 'series']) {
+    const prog = [], a = await nameGroupsAsync(files, mode, {}, { slice: 0.01, onProgress: (d, n) => prog.push([d, n]) });
+    assert.deepEqual(a.map((g) => g.files.map((f) => f.p)), nameGroups(files, mode).map((g) => g.files.map((f) => f.p)), mode);
+    assert.ok(prog.length > 0 && prog.every(([d, n]) => d <= n), mode + ' tiến độ');
+  }
+  assert.equal(await nameGroupsAsync(files, 'similar', {}, { slice: 0.01, stop: () => true }), null);
 });
 
 test('bài viết: đủ trường, slug không trùng, rel hợp lệ, độ dài tiêu đề / mô tả', () => {

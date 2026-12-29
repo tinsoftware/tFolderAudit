@@ -22,6 +22,7 @@ const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
   status,
   headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SEC },
 });
+const nf = () => new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SEC } });
 const text = (body, type, extra = {}) => new Response(body, { headers: { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'public, max-age=300', ...SEC, ...extra } });
 
 /** Cấu hình quản trị { basic, zones } – env.TVIET (service binding, tuỳ chọn) hoặc fetch; env.TFA_BASIC (kiểm thử) = đối tượng sẵn */
@@ -45,6 +46,8 @@ export default {
   async fetch(req, env = {}) {
     const url = new URL(req.url);
     const p = url.pathname.replace(/\/+$/, '') || '/';
+    // đường dẫn có "/" cuối (/en/, /blog/, /blog/<slug>/) → 301 về bản không "/" (tránh trang trùng); giữ tham số
+    if (p !== url.pathname && p !== '/' && !p.startsWith('/api/')) return Response.redirect(url.origin + p + url.search, 301);
     if (p === '/api/v1/status') { const a = await admin(env); return json({ ok: true, version: VERSION, index: !a.basic.noindex }); }
     if (p.startsWith('/api/')) return json({ ok: false, code: 'notfound' }, 404);
     // chính sách & điều khoản: dùng chung trang của tFolderAudit trên tinsoftware.net
@@ -62,7 +65,6 @@ export default {
     if (p === '/' || p === '/en' || bm) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
       const lang = p === '/en' || p.startsWith('/en/') ? 'en' : 'vi', oth = lang === 'en' ? 'vi' : 'en';
-      const nf = () => new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', ...SEC } });
       let art = null, tp = null;
       if (bm && bm[2]) {
         if (!bm[3]) return Response.redirect(url.origin + artPath(lang), 301);
@@ -79,7 +81,7 @@ export default {
       if (basic.noindex) h['X-Robots-Tag'] = 'noindex, nofollow';
       return new Response(page, { headers: h });
     }
-    if (p.startsWith('/en/')) return Response.redirect(url.origin + '/en', 301);
+    if (p.startsWith('/en/')) return nf(); // trang tiếng Anh không có → 404 thật (không 301 về /en)
     if (env.ASSETS) return env.ASSETS.fetch(req);
     return new Response('Not found', { status: 404 });
   },
