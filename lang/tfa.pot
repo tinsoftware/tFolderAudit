@@ -2042,7 +2042,7 @@ msgstr ""
 msgid "Chưa cấu hình email: "
 msgstr ""
 
-#: src/tfa_cli.pas:1390 src/tkit_browser.pas:460
+#: src/tfa_cli.pas:1390 src/tkit_browser.pas:494
 msgid "đã kết nối"
 msgstr ""
 
@@ -2054,7 +2054,7 @@ msgstr ""
 msgid "chưa kết nối"
 msgstr ""
 
-#: src/tfa_cli.pas:1419 src/tkit_browser.pas:463
+#: src/tfa_cli.pas:1419 src/tkit_browser.pas:497
 msgid "Không thấy trình duyệt hỗ trợ trên máy này."
 msgstr ""
 
@@ -2074,7 +2074,7 @@ msgstr ""
 msgid "có trên máy – chưa thêm"
 msgstr ""
 
-#: src/tfa_cli.pas:1481 src/tkit_browser.pas:415
+#: src/tfa_cli.pas:1481 src/tkit_browser.pas:427
 msgid "đã gỡ"
 msgstr ""
 
@@ -15228,7 +15228,7 @@ msgstr ""
 msgid "Thực hiện"
 msgstr ""
 
-#: src/tfa_review.pas:826 src/tkit_browser.pas:460
+#: src/tfa_review.pas:826 src/tkit_browser.pas:494
 msgid "chưa"
 msgstr ""
 
@@ -18172,27 +18172,27 @@ msgstr ""
 msgid "Cốc Cốc"
 msgstr ""
 
-#: src/tkit_browser.pas:363
+#: src/tkit_browser.pas:375
 msgid "Không thấy bản dòng lệnh của app: %s"
 msgstr ""
 
-#: src/tkit_browser.pas:381
+#: src/tkit_browser.pas:393
 msgid "không ghi được registry"
 msgstr ""
 
-#: src/tkit_browser.pas:415
+#: src/tkit_browser.pas:427
 msgid "không xóa được "
 msgstr ""
 
-#: src/tkit_browser.pas:434
+#: src/tkit_browser.pas:446
 msgid "Không thấy trình duyệt nào hỗ trợ (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
 msgstr ""
 
-#: src/tkit_browser.pas:695
+#: src/tkit_browser.pas:734
 msgid "Không thấy app trên máy này."
 msgstr ""
 
-#: src/tkit_browser.pas:704
+#: src/tkit_browser.pas:743
 msgid "Không mở được app."
 msgstr ""
 

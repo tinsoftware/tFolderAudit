@@ -2042,7 +2042,7 @@ msgstr "Disk health: good"
 msgid "Chưa cấu hình email: "
 msgstr "Email not configured: "
 
-#: src/tfa_cli.pas:1390 src/tkit_browser.pas:460
+#: src/tfa_cli.pas:1390 src/tkit_browser.pas:494
 msgid "đã kết nối"
 msgstr "connected"
 
@@ -2054,7 +2054,7 @@ msgstr "not found on this computer"
 msgid "chưa kết nối"
 msgstr "not connected"
 
-#: src/tfa_cli.pas:1419 src/tkit_browser.pas:463
+#: src/tfa_cli.pas:1419 src/tkit_browser.pas:497
 msgid "Không thấy trình duyệt hỗ trợ trên máy này."
 msgstr "No supported browser found on this computer."
 
@@ -2074,7 +2074,7 @@ msgstr "added"
 msgid "có trên máy – chưa thêm"
 msgstr "installed – not added yet"
 
-#: src/tfa_cli.pas:1481 src/tkit_browser.pas:415
+#: src/tfa_cli.pas:1481 src/tkit_browser.pas:427
 msgid "đã gỡ"
 msgstr "removed"
 
@@ -15230,7 +15230,7 @@ msgstr "Decided by"
 msgid "Thực hiện"
 msgstr "Result"
 
-#: src/tfa_review.pas:826 src/tkit_browser.pas:460
+#: src/tfa_review.pas:826 src/tkit_browser.pas:494
 msgid "chưa"
 msgstr "not yet"
 
@@ -18174,27 +18174,27 @@ msgstr "SHA-256 is for files – for folders use Compare folders / SHA-256 manif
 msgid "Cốc Cốc"
 msgstr "Cốc Cốc"
 
-#: src/tkit_browser.pas:363
+#: src/tkit_browser.pas:375
 msgid "Không thấy bản dòng lệnh của app: %s"
 msgstr "Command-line version of the app not found: %s"
 
-#: src/tkit_browser.pas:381
+#: src/tkit_browser.pas:393
 msgid "không ghi được registry"
 msgstr "could not write the registry"
 
-#: src/tkit_browser.pas:415
+#: src/tkit_browser.pas:427
 msgid "không xóa được "
 msgstr "could not delete "
 
-#: src/tkit_browser.pas:434
+#: src/tkit_browser.pas:446
 msgid "Không thấy trình duyệt nào hỗ trợ (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
 msgstr "No supported browser found (Chrome, Edge, Chromium, Brave, Cốc Cốc, Firefox)."
 
-#: src/tkit_browser.pas:695
+#: src/tkit_browser.pas:734
 msgid "Không thấy app trên máy này."
 msgstr "App not found on this computer."
 
-#: src/tkit_browser.pas:704
+#: src/tkit_browser.pas:743
 msgid "Không mở được app."
 msgstr "Could not open the app."
 
