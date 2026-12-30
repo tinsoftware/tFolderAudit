@@ -100,5 +100,13 @@ check('tfa.downloads (en): "Opened in tFolderAudit"', r.get(9, {}).get('result',
 a = wait_launch(launched)
 check('tfa.downloads: thư mục Tải về theo XDG_DOWNLOAD_DIR, --page files', a == [dl, '--page', 'files'], a)
 
+# tin sai kiểu (tkit_browser): không làm sập chương trình nhận, lệnh sau vẫn được trả lời
+r = run([{'id': 10, 'method': 'tkit.status', 'params': 'x', 'lang': 5},
+         {'id': 11, 'method': {'a': 1}, 'params': [1]},
+         {'id': 12, 'method': 'tkit.status', 'params': None}], env)
+check('params là chuỗi / lang là số → vẫn trả lời', isinstance(r.get(10, {}).get('result', {}).get('lines'), list), r.get(10))
+check('method không phải chuỗi → unknown_method', err(11) == 'unknown_method', r.get(11))
+check('params null → vẫn trả lời', isinstance(r.get(12, {}).get('result', {}).get('lines'), list), r.get(12))
+
 print('== TẤT CẢ ĐẠT' if fails == 0 else '== CÓ %d LỖI' % fails)
 sys.exit(1 if fails else 0)
