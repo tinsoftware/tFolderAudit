@@ -841,7 +841,10 @@ jobs:
             $prev = ''
             if ($last) { $prev = git log --format=%H -S ("'" + $last.TrimStart('v') + "'") -- src/tfa_brand.pas | Select-Object -Last 1 }
             if (-not $prev) { $prev = git log -n 2 --format=%H -G "AppVersion *=" -- src/tfa_brand.pas | Select-Object -Last 1 }
-            $subs = @(git -c i18n.logOutputEncoding=UTF-8 log --no-merges --format="- %s" "$prev..HEAD" | Where-Object { $_ -notmatch '^- (Merge|Sửa lỗi biên dịch)' })
+            # chỉ commit chạm mã app, qua bộ lọc chung tKit: bỏ dòng hạ tầng (CI, bản dịch, tài nguyên, CLAUDE.md…), tên tệp mã nguồn,
+            # thông tin cá nhân – nhật ký thay đổi chỉ nói về tính năng (tGKIT mục 11). bash ghi thẳng tệp – giữ nguyên UTF-8
+            bash -c "git -c i18n.logOutputEncoding=UTF-8 log --no-merges --format=%s '$prev..HEAD' -- src lang '*.lpr' '*.lpi' | grep -viE '^(merge|gộp |revert )' | bash scripts/tkit-notes-filter.sh 40 > subs.txt"
+            $subs = @(Get-Content -Encoding utf8 subs.txt | Where-Object { $_ } | ForEach-Object { "- $_" })
             if ($subs.Count -gt 0) { $notes = "tFolderAudit $tag`n`nCó gì mới`n" + ($subs -join "`n") + "`n`n" + $notes }
           }
           gh release create $tag tFolderAudit-win64.zip tFolderAudit-win64.zip.sha256 --repo $repo --title "tFolderAudit $tag" --notes $notes --latest
