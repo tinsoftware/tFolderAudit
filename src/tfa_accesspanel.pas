@@ -41,6 +41,7 @@ type
     procedure CheckClick(Sender: TObject);
     procedure BrowseClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure GrantClick(Sender: TObject);
     procedure TempClick(Sender: TObject);
     procedure KeyDownEd(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -87,7 +88,17 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_brand, tfa_pro, tfa_proform, tfa_perm, tfa_acl;
+  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_brand, tfa_pro, tfa_proform, tfa_perm, tfa_acl, tfa_services;
+
+type
+  { giữ lần kiểm tra truy cập đang chạy + kết quả đang xem khi dựng lại cửa sổ chính (đổi ngôn ngữ / cỡ chữ) – tfa_services }
+  TAccessPark = class(TSvcThreadPark)
+    R: TAccessResult;
+  end;
+
+const
+  PARK_ACCESSPANEL = 'accesspanel';  {noi18n}
+
 
 procedure TAccessThread.Execute;
 begin
@@ -180,10 +191,47 @@ begin
   FSettings := ASettings;
   BuildUI;
   ShowResult;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận việc đang chạy / kết quả đang xem }
+procedure TAccessPanel.TakeParked;
+var
+  pk: TAccessPark;
+  done: Boolean;
+begin
+  pk := TAccessPark(SvcTake(PARK_ACCESSPANEL));
+  if pk = nil then
+    Exit;
+  try
+    FR := pk.R;
+    FThread := TAccessThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  ShowResult;
+  if FThread <> nil then
+  begin
+    BtnCheck.Enabled := False;
+    LblVerdict.Caption := _('Đang kiểm tra (đọc nhóm của tài khoản, quyền chia sẻ, quyền NTFS)…');
+    Screen.Cursor := crAppStart;
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TAccessPanel.Destroy;
+var
+  pk: TAccessPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TAccessPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.R := FR;
+    SvcPark(PARK_ACCESSPANEL, pk);
+  end;
   StopAndWait;
   FOld.Free;
   inherited Destroy;

@@ -59,6 +59,7 @@ type
     procedure MarkNone(Sender: TObject);
     procedure Mark(D: TReviewDecision);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure ShowResult;
     procedure SaveCur;
     procedure LvDraw(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState;
@@ -75,7 +76,17 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_access, tfa_diskpanel;
+  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_access, tfa_diskpanel, tfa_services;
+
+type
+  { giữ lần lập đợt rà soát đang chạy (đọc quyền) + đợt đang xem khi dựng lại cửa sổ chính – tfa_services }
+  TReviewPark = class(TSvcThreadPark)
+    CurId: string;
+  end;
+
+const
+  PARK_REVIEW = 'reviewpanel';  {noi18n}
+
 
 procedure TReviewThread.Execute;
 begin
@@ -116,10 +127,46 @@ begin
   FGetTargets := AGetTargets;
   BuildUI;
   LoadCampaigns('');
+  TakeParked;
+end;
+
+procedure TReviewPanel.TakeParked;
+var
+  pk: TReviewPark;
+  done: Boolean;
+begin
+  pk := TReviewPark(SvcTake(PARK_REVIEW));
+  if pk = nil then
+    Exit;
+  try
+    if pk.CurId <> '' then
+      LoadCampaigns(pk.CurId);
+    FThread := TReviewThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  if FThread <> nil then
+  begin
+    LblInfo.Caption := Format(_('Đang đọc quyền của %d thư mục…'), [Length(FThread.T)]);
+    ShowResult;
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TReviewPanel.Destroy;
+var
+  pk: TReviewPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TReviewPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    if FHas then
+      pk.CurId := FC.Id;
+    SvcPark(PARK_REVIEW, pk);
+  end;
   StopAndWait;
   FOld.Free;
   inherited Destroy;

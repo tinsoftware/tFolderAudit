@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9387] of string = (
+  EMB_EN: array[0..9391] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -794,8 +794,6 @@ const
     '% of parent (files)',
     '% cha (trên đĩa)',
     '% of parent (on disk)',
-    '% sẽ áp dụng khi mở lại tFolderAudit.',
-    '% takes effect when tFolderAudit restarts.',
     '% thư mục cha',
     '% of parent',
     '% thư mục cha tính theo',
@@ -2978,8 +2976,6 @@ const
     'Columns = folders · rows = accounts',
     'Cột này = quyền tại chính thư mục này (các cột bên phải là thư mục con)',
     'This column = permissions on this folder itself (the columns to the right are its subfolders)',
-    'Cỡ chữ ',
-    'Font size ',
     'Cỡ chữ (',
     'Font size (',
     'Cỡ chữ (pt)',
@@ -4131,6 +4127,8 @@ const
     'Not deleted: ',
     'Không xác định được tài khoản %s (máy chủ domain / máy chủ file không trả lời) – đã dừng, không xoá gì.',
     'Could not resolve account %s (domain controller / file server not responding) – stopped, nothing removed.',
+    'Không áp dụng ngay được ngôn ngữ / cỡ chữ mới: ',
+    'Could not apply the new language / font size right away: ',
     'Không đọc / không nhận diện được',
     'Unread / not identified',
     'Không đọc được',
@@ -5310,12 +5308,14 @@ const
     'Language',
     'Ngôn ngữ & cỡ chữ',
     'Language & text size',
+    'Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi mở lại tFolderAudit.',
+    'The new language / font size will apply when tFolderAudit is reopened.',
+    'Ngôn ngữ / cỡ chữ mới sẽ áp dụng ngay khi xử lý xong việc đang chạy.',
+    'The new language / font size will apply as soon as the running task finishes.',
     'Ngôn ngữ giao diện & báo cáo',
     'Interface & report language',
     'Ngôn ngữ hướng dẫn',
     'Guide language',
-    'Ngôn ngữ mới sẽ áp dụng khi mở lại tFolderAudit.',
-    'The new language takes effect when tFolderAudit restarts.',
     'Ngôn ngữ: --lang vi|en|auto (mặc định: theo cài đặt, rồi theo ngôn ngữ Windows; biến môi trường TFA_LANG)',
     'Language: --lang vi|en|auto (default: settings, then the Windows display language; environment variable TFA_LANG)',
     'Ngăn cách ; – dùng được * ?. Áp dụng từ lần quét sau (F5).',
@@ -8054,6 +8054,8 @@ const
     'and the version number. Email is only sent when you turn it on, through your own SMTP server or Microsoft 365.',
     'tFolderAudit quét thư mục rồi mở thẳng trang này – thư mục đã quét thì chỉ chuyển tới, không quét lại. Mọi thao tác xoá / dọn làm trong cửa sổ tFolderAudit.',
     'tFolderAudit scans the folder and opens this page – an already scanned folder is just revealed, not rescanned. Any deleting / cleaning is done in the tFolderAudit window.',
+    'tFolderAudit sẽ mở lại để áp dụng.',
+    'tFolderAudit will reopen to apply it.',
     'tFolderAudit tính quyền THỰC TẾ: quyền chia sẻ (khi vào qua \\máy\chia sẻ) và quyền NTFS, lấy phần chung; gồm mọi nhóm của người đó (kể cả nhóm lồng nhau), quyền Từ chối (Deny), kế thừa từ thư mục cha' +
     ' – rồi chỉ ra đúng chỗ đang chặn.',
     'tFolderAudit computes EFFECTIVE access: share permissions (when accessed through \\server\share) and NTFS permissions, taking the overlap; including all of the user''s groups (nested too), Deny entries' +
@@ -8846,6 +8848,8 @@ const
     'Processed %s files (%s), skipped %s, removed %s empty folders.',
     'Đã áp dụng cho %s mục',
     'Applied to %s items',
+    'Đã áp dụng ngôn ngữ và cỡ chữ mới.',
+    'New language and font size applied.',
     'Đã đăng nhập',
     'Signed in',
     'Đã đăng nhập Microsoft 365 – gửi thư từ: ',

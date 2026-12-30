@@ -41,6 +41,7 @@ type
     function SelFolder: string;
   public
     constructor CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings);
+    destructor Destroy; override;
     procedure Activated;
     procedure SetPath(const P: string);
     property LastHits: TCanaryHitArray read FLastHits;
@@ -51,7 +52,17 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform;
+  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_services;
+
+type
+  { giữ lần phát hiện gần nhất (để ngắt phiên SMB người nghi ngờ) khi dựng lại cửa sổ chính – tfa_services }
+  TCanaryPark = class
+    Hits: TCanaryHitArray;
+  end;
+
+const
+  PARK_CANARY = 'canarypanel';  {noi18n}
+
 
 function MkBtn(AParent: TWinControl; AKind: TBtnKind; const Cap, AIcon: string; AClick: TNotifyEvent): TTfaButton;
 begin
@@ -67,6 +78,8 @@ begin
 end;
 
 constructor TCanaryPanel.CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings);
+var
+  pk: TCanaryPark;
 begin
   inherited Create(AOwner);
   Parent := AParent;
@@ -81,6 +94,25 @@ begin
   BuildUI;
   ShowList;
   ShowLog;
+  pk := TCanaryPark(SvcTake(PARK_CANARY));
+  if pk <> nil then
+  begin
+    FLastHits := pk.Hits;
+    pk.Free;
+  end;
+end;
+
+destructor TCanaryPanel.Destroy;
+var
+  pk: TCanaryPark;
+begin
+  if SvcRebuilding and (Length(FLastHits) > 0) then
+  begin
+    pk := TCanaryPark.Create;
+    pk.Hits := FLastHits;
+    SvcPark(PARK_CANARY, pk);
+  end;
+  inherited Destroy;
 end;
 
 procedure TCanaryPanel.BuildUI;

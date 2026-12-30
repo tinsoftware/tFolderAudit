@@ -59,6 +59,7 @@ type
     procedure ShowSteps;
     procedure LvDbl(Sender: TObject);
     function CurStep: TMigStep;
+    procedure TakeParked;
   public
     constructor CreatePanel(AOwner: TComponent; AParent: TWinControl; ASettings: TAppSettings);
     destructor Destroy; override;
@@ -69,7 +70,32 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLIntf, Clipbrd, tfa_i18n, tfa_fmt, tfa_brand, tfa_pro, tfa_proform;
+  Math, StrUtils, LCLIntf, Clipbrd, tfa_i18n, tfa_fmt, tfa_brand, tfa_pro, tfa_proform, tfa_services;
+
+type
+  { giữ bước đang chạy (chép / chép bù / xác minh…) + nhật ký đang hiện khi dựng lại cửa sổ chính – tfa_services }
+  TMigPark = class(TSvcThreadPark)
+    M: TMigState;
+    Log: string;
+    Shown, Step: Integer;
+    procedure StopThread; override;
+    destructor Destroy; override;
+  end;
+
+const
+  PARK_MIG = 'migratepanel';  {noi18n}
+
+procedure TMigPark.StopThread;
+begin
+  TMigThread(Th).Cancel := True;
+end;
+
+destructor TMigPark.Destroy;
+begin
+  inherited Destroy;
+  M.Diffs.Free;
+end;
+
 
 constructor TSafeLines.Create;
 begin
@@ -180,10 +206,57 @@ begin
     EdDst.Text := FM.Dst;
   end;
   ShowSteps;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận bước đang chạy + nhật ký }
+procedure TMigratePanel.TakeParked;
+var
+  pk: TMigPark;
+  done: Boolean;
+begin
+  pk := TMigPark(SvcTake(PARK_MIG));
+  if pk = nil then
+    Exit;
+  try
+    FM.Diffs.Free;
+    FM := pk.M;
+    pk.M.Diffs := nil;
+    Memo.Lines.Text := pk.Log;
+    FShown := pk.Shown;
+    FThread := TMigThread(pk.Release(@ThreadDone, done));
+    ShowSteps;
+    if (pk.Step >= 0) and (pk.Step < Lv.Items.Count) then
+      Lv.ItemIndex := pk.Step;
+  finally
+    pk.Free;
+  end;
+  if FThread <> nil then
+  begin
+    BtnRun.Enabled := False;
+    BtnStop.Enabled := True;
+    Tmr.Enabled := True;
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TMigratePanel.Destroy;
+var
+  pk: TMigPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TMigPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.M := FM;
+    FM.Diffs := nil;
+    pk.Log := Memo.Lines.Text;
+    pk.Shown := FShown;
+    pk.Step := Lv.ItemIndex;
+    SvcPark(PARK_MIG, pk);
+  end;
   StopAndWait;
   FOld.Free;
   FM.Diffs.Free;

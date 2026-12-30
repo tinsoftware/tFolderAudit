@@ -39,6 +39,7 @@ type
     procedure SchedClick(Sender: TObject);
     procedure ExportClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure ShowResult;
     procedure FilesDbl(Sender: TObject);
     function Hours: Integer;
@@ -56,7 +57,23 @@ function GrowthDemo: TGrowthResult;
 implementation
 
 uses
-  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_brand, tfa_pro, tfa_proform, tfa_quickfind, tfa_cost;
+  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_brand, tfa_pro, tfa_proform, tfa_quickfind, tfa_cost, tfa_services;
+
+type
+  { giữ lần đọc thay đổi gần đây đang chạy + kết quả đang xem khi dựng lại cửa sổ chính (đổi ngôn ngữ / cỡ chữ) – tfa_services }
+  TGrowthPark = class(TSvcThreadPark)
+    R: TGrowthResult;
+    procedure StopThread; override;
+  end;
+
+const
+  PARK_GROWTHPANEL = 'growthpanel';  {noi18n}
+
+procedure TGrowthPark.StopThread;
+begin
+  TGrowthThread(Th).Cancel := True;
+end;
+
 
 function GrowthDemo: TGrowthResult;
   procedure F(const P, O: string; Sz: Int64; N: Boolean);
@@ -154,10 +171,46 @@ begin
   FSettings := ASettings;
   BuildUI;
   ShowResult;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận việc đang chạy / kết quả đang xem }
+procedure TGrowthPanel.TakeParked;
+var
+  pk: TGrowthPark;
+  done: Boolean;
+begin
+  pk := TGrowthPark(SvcTake(PARK_GROWTHPANEL));
+  if pk = nil then
+    Exit;
+  try
+    FR := pk.R;
+    FThread := TGrowthThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  ShowResult;
+  if FThread <> nil then
+  begin
+    BtnRun.Enabled := False;
+    LblInfo.Caption := _('Đang đọc thay đổi gần đây…');
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TGrowthPanel.Destroy;
+var
+  pk: TGrowthPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TGrowthPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.R := FR;
+    SvcPark(PARK_GROWTHPANEL, pk);
+  end;
   StopAndWait;
   FOld.Free;
   inherited Destroy;

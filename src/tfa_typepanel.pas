@@ -56,6 +56,7 @@ type
     procedure RunClick(Sender: TObject);
     procedure StopClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure TimerTick(Sender: TObject);
     procedure RealChange(Sender: TObject);
     procedure ShowChange(Sender: TObject);
@@ -99,7 +100,25 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_dup, tfa_dupact, tfa_pro, tfa_proform;
+  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_dup, tfa_dupact, tfa_pro, tfa_proform, tfa_services;
+
+type
+  { giữ lần nhận diện loại thật đang chạy + kết quả đang xem khi dựng lại cửa sổ chính – tfa_services }
+  TTypePark = class(TSvcThreadPark)
+    Items: TFtItemArray;
+    HasResult, RealDone: Boolean;
+    Show: Integer;
+    procedure StopThread; override;
+  end;
+
+const
+  PARK_TYPE = 'typepanel';  {noi18n}
+
+procedure TTypePark.StopThread;
+begin
+  TFtThread(Th).Cancel := True;
+end;
+
 
 const
   MIN_SIZES: array[0..5] of string = ('0 B', '100 KB', '1 MB', '10 MB', '100 MB', '1 GB');
@@ -162,10 +181,67 @@ begin
   BuildUI;
   UpdateInfo;
   UpdateButtons;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận lần đọc đang chạy / kết quả đang xem }
+procedure TTypePanel.TakeParked;
+var
+  pk: TTypePark;
+  done: Boolean;
+  sh: Integer;
+begin
+  pk := TTypePark(SvcTake(PARK_TYPE));
+  if pk = nil then
+    Exit;
+  try
+    FItems := pk.Items;
+    FHasResult := pk.HasResult;
+    FRealDone := pk.RealDone;
+    sh := pk.Show;
+    FThread := TFtThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  if FThread <> nil then
+  begin
+    Prog.Position := 0;
+    Prog.Visible := True;
+    LayoutInfo(nil);
+    UpdateButtons;
+    Timer.Enabled := True;
+    TimerTick(nil);
+    if done then
+      ThreadDone(FThread);
+  end
+  else if FHasResult then
+  begin
+    FillShow;
+    if (sh >= 0) and (sh < CbShow.Items.Count) then
+      CbShow.ItemIndex := sh;
+    BuildView;
+  end;
 end;
 
 destructor TTypePanel.Destroy;
+var
+  pk: TTypePark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TTypePark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    if Tree <> nil then
+      Tree.Clear;
+    pk.Items := FItems;
+    FItems := nil;
+    FView := nil;
+    pk.HasResult := FHasResult;
+    pk.RealDone := FRealDone;
+    pk.Show := CbShow.ItemIndex;
+    SvcPark(PARK_TYPE, pk);
+  end;
   StopAndWait;
   if Tree <> nil then
     Tree.Clear;

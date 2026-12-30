@@ -41,6 +41,7 @@ type
     procedure CsvClick(Sender: TObject);
     procedure FixClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure ShowResult;
     procedure LvDraw(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState;
       var DefaultDraw: Boolean);
@@ -57,7 +58,24 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_cost, tfa_diskpanel, tfa_sys;
+  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_cost, tfa_diskpanel, tfa_sys, tfa_services;
+
+type
+  { giữ lần đọc chủ sở hữu đang chạy + kết quả đang xem khi dựng lại cửa sổ chính – tfa_services }
+  TOwnerPark = class(TSvcThreadPark)
+    R: TOwnerStats;
+    Root: TDirNode;
+    procedure StopThread; override;
+  end;
+
+const
+  PARK_OWNER = 'ownerpanel';  {noi18n}
+
+procedure TOwnerPark.StopThread;
+begin
+  TOwnerThread(Th).Cancel := True;
+end;
+
 
 procedure TOwnerThread.Execute;
 begin
@@ -91,11 +109,42 @@ begin
   FSettings := ASettings;
   FGetRoot := AGetRoot;
   BuildUI;
+  TakeParked;
   ShowResult;
 end;
 
-destructor TOwnerPanel.Destroy;
+procedure TOwnerPanel.TakeParked;
+var
+  pk: TOwnerPark;
+  done: Boolean;
 begin
+  pk := TOwnerPark(SvcTake(PARK_OWNER));
+  if pk = nil then
+    Exit;
+  try
+    FR := pk.R;
+    FRoot := pk.Root;
+    FThread := TOwnerThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  if (FThread <> nil) and done then
+    ThreadDone(FThread);
+end;
+
+destructor TOwnerPanel.Destroy;
+var
+  pk: TOwnerPark;
+begin
+  if SvcRebuilding then
+  begin
+    pk := TOwnerPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.R := FR;
+    pk.Root := FRoot;
+    SvcPark(PARK_OWNER, pk);
+  end;
   StopAndWait;
   FOld.Free;
   inherited Destroy;

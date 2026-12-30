@@ -135,6 +135,7 @@ type
     procedure ToggleCol(const Key: string);
     procedure AttachSizes;
     procedure UpdateHeadHeights;
+    procedure TakeParked;
   public
     procedure SizesChanged;
     property OnGetSizeTree: TGetSizeTreeFunc read FGetTree write FGetTree;
@@ -149,7 +150,46 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLType, tfa_combo, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform, tfa_permcodeform, tfa_i18n, tfa_pro, tfa_proform;
+  Math, StrUtils, LCLType, tfa_combo, tfa_permhtml, tfa_permxlsx, tfa_permrisk, tfa_permsnap, tfa_acl, tfa_sys, tfa_fmt, tfa_scan, tfa_rephead, tfa_headform, tfa_permcodeform, tfa_i18n, tfa_pro, tfa_proform, tfa_services;
+
+type
+  { giữ lần đọc quyền đang chạy + ma trận đang xem + họ tên sửa tại chỗ chưa lưu khi dựng lại cửa sổ chính
+    (đổi ngôn ngữ / cỡ chữ) – tfa_services }
+  TPermPark = class(TSvcThreadPark)
+    Full: TPermMatrix;
+    Edits: TStringList;
+    Opt: TPermOptions;
+    Profile, SkipDirs, SkipUsers: string;
+    View: Integer;
+    procedure StopThread; override;
+    destructor Destroy; override;
+  end;
+
+const
+  PARK_PERM = 'permpanel';  {noi18n}
+
+procedure TPermPark.StopThread;
+begin
+  // không dừng giữa chừng được (gọi hệ thống) – chờ luồng xong, bỏ kết quả
+  TPermThread(Th).OnMsg := nil;
+end;
+
+destructor TPermPark.Destroy;
+var
+  m: TPermMatrix;
+begin
+  m := nil;
+  if Th <> nil then
+  begin
+    StopThread;
+    Th.WaitFor;
+    m := TPermThread(Th).Matrix;
+  end;
+  inherited Destroy;   // giải phóng luồng
+  m.Free;
+  Full.Free;
+  Edits.Free;
+end;
 
 const
   FIXEDCOLS = 3;
@@ -288,10 +328,77 @@ begin
   Color := clWhite;
   BuildUI;
   LoadProfile(FProfile);
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận lần đọc quyền đang chạy / ma trận đang xem từ tfa_services }
+procedure TPermPanel.TakeParked;
+var
+  pk: TPermPark;
+  done: Boolean;
+begin
+  pk := TPermPark(SvcTake(PARK_PERM));
+  if pk = nil then
+    Exit;
+  try
+    if pk.Profile <> FProfile then
+      LoadProfile(pk.Profile);
+    FOpt := pk.Opt;
+    FSkipDirs := pk.SkipDirs;
+    FSkipUsers := pk.SkipUsers;
+    FView := pk.View;
+    if pk.Edits <> nil then
+      FEdits.Assign(pk.Edits);
+    FFull := pk.Full;
+    pk.Full := nil;
+    FThread := TPermThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  UpdateScopeButton;
+  RootChanged;
+  if FFull <> nil then
+  begin
+    AttachSizes;
+    RebuildView;
+  end;
+  if FThread <> nil then
+  begin
+    FThread.OnMsg := @ThreadMsg;
+    LblStatus.Caption := _('Đang đọc danh sách quyền…');
+    BtnRun.Enabled := False;
+    BtnExport.Enabled := False;
+    Screen.Cursor := crAppStart;
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TPermPanel.Destroy;
+var
+  pk: TPermPark;
 begin
+  if SvcRebuilding then
+  begin
+    EndEdit(True);
+    pk := TPermPark.Create;
+    if FThread <> nil then
+      FThread.OnMsg := nil;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.Full := FFull;
+    FFull := nil;
+    pk.Edits := FEdits;
+    FEdits := nil;
+    pk.Opt := FOpt;
+    pk.Profile := FProfile;
+    pk.SkipDirs := FSkipDirs;
+    pk.SkipUsers := FSkipUsers;
+    pk.View := FView;
+    SvcPark(PARK_PERM, pk);
+    if Screen.Cursor = crAppStart then
+      Screen.Cursor := crDefault;
+  end;
   StopAndWait;
   FreeAndNil(FMatrix);
   FreeAndNil(FFull);

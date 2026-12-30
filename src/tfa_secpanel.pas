@@ -65,6 +65,7 @@ type
     procedure DeepClick(Sender: TObject);
     procedure StopClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure TimerTick(Sender: TObject);
     procedure ExportBtnClick(Sender: TObject);
     procedure ExportHtmlClick(Sender: TObject);
@@ -131,6 +132,7 @@ type
     procedure LayoutBar(Sender: TObject);
     procedure RunClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure TimerTick(Sender: TObject);
     procedure ExportBtnClick(Sender: TObject);
     procedure ExportHtmlClick(Sender: TObject);
@@ -157,7 +159,54 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_brand;
+  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_brand, tfa_services;
+
+type
+  { giữ khi dựng lại cửa sổ chính (tfa_services): lần kiểm tra sâu đang chạy + kết quả đang xem (Dấu hiệu bất thường) }
+  TSecPark = class(TSvcThreadPark)
+    R: TSecResult;
+    Cat: Integer;
+    procedure StopThread; override;
+    destructor Destroy; override;
+  end;
+
+  { … và lần kiểm tra ổ đĩa / chia sẻ (WMI) đang chạy + kết quả (Tổng quan ổ đĩa, Thư mục chia sẻ dùng chung) }
+  TVolPark = class(TSvcThreadPark)
+    R: TVolResult;
+    VolDone: Boolean;
+    destructor Destroy; override;
+  end;
+
+const
+  PARK_SEC = 'secpanel';  {noi18n}
+  PARK_VOL = 'volpanel';  {noi18n}
+
+procedure TSecPark.StopThread;
+begin
+  TSecThread(Th).Cancel := True;
+end;
+
+destructor TSecPark.Destroy;
+begin
+  inherited Destroy;   // luồng dùng chung R – dừng trước rồi mới giải phóng R
+  R.Free;
+end;
+
+destructor TVolPark.Destroy;
+var
+  tr: TVolResult;
+begin
+  tr := nil;
+  if Th <> nil then
+  begin
+    Th.WaitFor;   // WMI không huỷ giữa chừng được
+    tr := TVolThread(Th).R;
+  end;
+  inherited Destroy;
+  tr.Free;
+  R.Free;
+end;
+
 
 { ---------- luồng ---------- }
 
@@ -307,10 +356,59 @@ begin
   BuildUI;
   UpdateInfo;
   UpdateButtons;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận lần kiểm tra đang chạy / kết quả đang xem }
+procedure TSecPanel.TakeParked;
+var
+  pk: TSecPark;
+  done: Boolean;
+begin
+  pk := TSecPark(SvcTake(PARK_SEC));
+  if pk = nil then
+    Exit;
+  try
+    FR := pk.R;
+    pk.R := nil;
+    FCat := pk.Cat;
+    FThread := TSecThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  if FThread <> nil then
+  begin
+    Prog.Visible := True;
+    LayoutInfo(nil);
+    Timer.Enabled := True;
+    UpdateButtons;
+    if done then
+      ThreadDone(FThread);
+  end
+  else if FR <> nil then
+  begin
+    ShowResult;
+    UpdateButtons;
+  end;
 end;
 
 destructor TSecPanel.Destroy;
+var
+  pk: TSecPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TSecPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    if Tree <> nil then
+      Tree.Clear;
+    FRows := nil;
+    pk.R := FR;
+    FR := nil;
+    pk.Cat := FCat;
+    SvcPark(PARK_SEC, pk);
+  end;
   StopAndWait;
   if Tree <> nil then
     Tree.Clear;
@@ -973,10 +1071,55 @@ begin
   BevelOuter := bvNone;
   Color := clWhite;
   BuildUI;
+  if FMaster = nil then
+    TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận lần kiểm tra đang chạy / kết quả (chỉ panel chính – Thư mục chia sẻ đọc qua FMaster) }
+procedure TVolPanel.TakeParked;
+var
+  pk: TVolPark;
+  done: Boolean;
+begin
+  pk := TVolPark(SvcTake(PARK_VOL));
+  if pk = nil then
+    Exit;
+  try
+    FR := pk.R;
+    pk.R := nil;
+    FDone := pk.VolDone;
+    FThread := TVolThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  ShowResult;
+  if FThread <> nil then
+  begin
+    BtnRun.Enabled := False;
+    BtnExport.Enabled := False;
+    LblInfo.Caption := _('Đang kiểm tra…');
+    Timer.Enabled := True;
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TVolPanel.Destroy;
+var
+  pk: TVolPark;
 begin
+  if SvcRebuilding and (FMaster = nil) then
+  begin
+    pk := TVolPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.R := FR;
+    FR := nil;
+    pk.VolDone := FDone;
+    SvcPark(PARK_VOL, pk);
+    if FSlave <> nil then
+      FSlave.FMaster := nil;
+  end;
   if (FMaster <> nil) and (FMaster.FSlave = Self) then
     FMaster.FSlave := nil;
   StopAndWait;
