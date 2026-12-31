@@ -43,6 +43,7 @@ type
     procedure ExportHtmlClick(Sender: TObject);
     procedure ExportCsvClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure DiskSelect(Sender: TObject; Item: TListItem; Selected: Boolean);
     procedure DisksDraw(Sender: TCustomListView; Item: TListItem; SubItem: Integer; State: TCustomDrawState;
       var DefaultDraw: Boolean);
@@ -65,7 +66,19 @@ function AskSave(AOwner: TComponent; S: TAppSettings; const Title, Filter, Ext, 
 implementation
 
 uses
-  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_diskhealth;
+  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_diskhealth, tfa_services;
+
+type
+  { giữ lần đọc S.M.A.R.T. đang chạy + kết quả đang xem khi dựng lại cửa sổ chính (đổi ngôn ngữ / cỡ chữ) – tfa_services }
+  TDiskPark = class(TSvcThreadPark)
+    A: TDiskHealthArray;
+    Err: string;
+    WasDone: Boolean;
+  end;
+
+const
+  PARK_DISKPANEL = 'diskpanel';  {noi18n}
+
 
 procedure TDiskThread.Execute;
 begin
@@ -145,10 +158,50 @@ begin
   DiskHealthInit;
   BuildUI;
   ShowList;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận việc đang chạy / kết quả đang xem }
+procedure TDiskPanel.TakeParked;
+var
+  pk: TDiskPark;
+  done: Boolean;
+begin
+  pk := TDiskPark(SvcTake(PARK_DISKPANEL));
+  if pk = nil then
+    Exit;
+  try
+    FA := pk.A;
+    FErr := pk.Err;
+    FDone := pk.WasDone;
+    FThread := TDiskThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  ShowList;
+  if FThread <> nil then
+  begin
+    BtnRun.Enabled := False;
+    LblInfo.Caption := _('Đang đọc S.M.A.R.T.…');
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TDiskPanel.Destroy;
+var
+  pk: TDiskPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TDiskPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.A := FA;
+    pk.Err := FErr;
+    pk.WasDone := FDone;
+    SvcPark(PARK_DISKPANEL, pk);
+  end;
   StopAndWait;
   FOld.Free;
   inherited Destroy;

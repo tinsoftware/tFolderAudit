@@ -50,6 +50,7 @@ type
     procedure HelpClick(Sender: TObject);
     procedure ScopeChange(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure LvData(Sender: TObject; Item: TListItem);
     procedure LvDbl(Sender: TObject);
     procedure QKey(Sender: TObject; var Key: Word; Shift: TShiftState);
@@ -75,7 +76,29 @@ type
 implementation
 
 uses
-  Math, StrUtils, Clipbrd, LCLType, tfa_i18n, tfa_fmt, tfa_sys, tfa_brand;
+  Math, StrUtils, Clipbrd, LCLType, tfa_i18n, tfa_fmt, tfa_sys, tfa_brand, tfa_services;
+
+type
+  { giữ lần lập chỉ mục đang chạy + chỉ mục đã có (tìm tiếp không cần lập lại) khi dựng lại cửa sổ chính (đổi ngôn ngữ / cỡ chữ) – tfa_services }
+  TQuickPark = class(TSvcThreadPark)
+    Idx: array of TQuickIndex;
+    Hits: TQfHitArray;
+    Total: Integer;
+    destructor Destroy; override;
+  end;
+
+const
+  PARK_QUICKPANEL = 'quickpanel';  {noi18n}
+
+destructor TQuickPark.Destroy;
+var
+  i: Integer;
+begin
+  inherited Destroy;   // chờ lần lập chỉ mục (nếu có) xong – luồng tự giải phóng chỉ mục của nó
+  for i := 0 to High(Idx) do
+    Idx[i].Free;
+end;
+
 
 procedure TQfThread.Execute;
 var
@@ -119,10 +142,54 @@ begin
   Color := clWhite;
   FSettings := ASettings;
   BuildUI;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận việc đang chạy / kết quả đang xem }
+procedure TQuickPanel.TakeParked;
+var
+  pk: TQuickPark;
+  done: Boolean;
+begin
+  pk := TQuickPark(SvcTake(PARK_QUICKPANEL));
+  if pk = nil then
+    Exit;
+  try
+    FIdx := pk.Idx;
+    FHits := pk.Hits;
+    FTotal := pk.Total;
+    FThread := TQfThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  LblInfo.Caption := IdxInfo;
+  if Trim(EdQ.Text) <> '' then
+    DoSearch;
+  if FThread <> nil then
+  begin
+    BtnIndex.Enabled := False;
+    LblInfo.Caption := _('Đang lập chỉ mục…');
+    TmrBusy.Enabled := True;
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TQuickPanel.Destroy;
+var
+  pk: TQuickPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TQuickPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.Idx := FIdx;
+    pk.Hits := FHits;
+    pk.Total := FTotal;
+    FIdx := nil;
+    SvcPark(PARK_QUICKPANEL, pk);
+  end;
   StopAndWait;
   FOld.Free;
   FreeIdx;

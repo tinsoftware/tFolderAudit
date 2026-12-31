@@ -71,6 +71,7 @@ type
     procedure RunClick(Sender: TObject);
     procedure StopClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure TimerTick(Sender: TObject);
     procedure FilterChange(Sender: TObject);
     procedure ExportBtnClick(Sender: TObject);
@@ -122,7 +123,42 @@ implementation
 
 uses
   Math, StrUtils, tfa_scan, tfa_manifest, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n, tfa_brand, tfa_dupact,
-  tfa_dupwarn, tfa_cmpdel;
+  tfa_dupwarn, tfa_cmpdel, tfa_services;
+
+type
+  { giữ lần so sánh đang chạy + kết quả đang xem khi dựng lại cửa sổ chính – tfa_services }
+  TCmpPark = class(TSvcThreadPark)
+    R: TCmpResult;
+    SortCol: Integer;
+    SortDesc: Boolean;
+    procedure StopThread; override;
+    destructor Destroy; override;
+  end;
+
+const
+  PARK_CMP = 'cmppanel';  {noi18n}
+
+procedure TCmpPark.StopThread;
+begin
+  TCmpThread(Th).Cancel := True;
+end;
+
+destructor TCmpPark.Destroy;
+var
+  tr: TCmpResult;
+begin
+  tr := nil;
+  if Th <> nil then
+  begin
+    StopThread;
+    Th.WaitFor;
+    tr := TCmpThread(Th).R;
+  end;
+  inherited Destroy;
+  tr.Free;
+  R.Free;
+end;
+
 
 const
   COL_STATUS = 0;
@@ -296,10 +332,63 @@ begin
   Timer.OnTimer := @TimerTick;
   UpdateInfo;
   UpdateButtons;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận lần so sánh đang chạy / kết quả đang xem (đường dẫn A, B do TUiSnap giữ) }
+procedure TCmpPanel.TakeParked;
+var
+  pk: TCmpPark;
+  done: Boolean;
+begin
+  pk := TCmpPark(SvcTake(PARK_CMP));
+  if pk = nil then
+    Exit;
+  try
+    FR := pk.R;
+    pk.R := nil;
+    FSortCol := pk.SortCol;
+    FSortDesc := pk.SortDesc;
+    FThread := TCmpThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  if FThread <> nil then
+  begin
+    Prog.Visible := True;
+    LayoutInfo(nil);
+    Timer.Enabled := True;
+    TimerTick(nil);
+    UpdateButtons;
+    if done then
+      ThreadDone(FThread);
+  end
+  else
+  begin
+    ApplyFilter;
+    UpdateInfo;
+    UpdateButtons;
+  end;
 end;
 
 destructor TCmpPanel.Destroy;
+var
+  pk: TCmpPark;
 begin
+  if SvcRebuilding and not FDeleting then
+  begin
+    pk := TCmpPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    if Tree <> nil then
+      Tree.Clear;
+    FIdx := nil;
+    pk.R := FR;
+    FR := nil;
+    pk.SortCol := FSortCol;
+    pk.SortDesc := FSortDesc;
+    SvcPark(PARK_CMP, pk);
+  end;
   StopAndWait;
   FOld.Free;
   FR.Free;

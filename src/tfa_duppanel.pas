@@ -84,6 +84,7 @@ type
     procedure LogDirClick(Sender: TObject);
     procedure ActProgress(Done, Total: Integer; const Path: string);
     procedure ShowResult;
+    procedure TakeParked;
     procedure FillStats;
     procedure UpdateInfo;
     procedure UpdateButtons;
@@ -131,7 +132,40 @@ type
 implementation
 
 uses
-  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_dupreport, tfa_dupact, tfa_dupwarn, tfa_brand, tfa_pro, tfa_proform, tfa_cost;
+  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_sys, tfa_dupreport, tfa_dupact, tfa_dupwarn, tfa_brand, tfa_pro, tfa_proform, tfa_cost, tfa_services;
+
+type
+  { giữ lần tìm trùng đang chạy + kết quả đang xem (cả bản đã đánh dấu) khi dựng lại cửa sổ chính – tfa_services }
+  TDupPark = class(TSvcThreadPark)
+    R: TDupResult;
+    procedure StopThread; override;
+    destructor Destroy; override;
+  end;
+
+const
+  PARK_DUP = 'duppanel';  {noi18n}
+
+procedure TDupPark.StopThread;
+begin
+  TDupThread(Th).Cancel := True;
+end;
+
+destructor TDupPark.Destroy;
+var
+  tr: TDupResult;
+begin
+  tr := nil;
+  if Th <> nil then
+  begin
+    StopThread;
+    Th.WaitFor;
+    tr := TDupThread(Th).R;
+  end;
+  inherited Destroy;
+  tr.Free;
+  R.Free;
+end;
+
 
 const
   MIN_SIZES: array[0..6] of string = ('0 B', '100 KB', '500 KB', '1 MB', '10 MB', '100 MB', '1 GB');
@@ -179,10 +213,65 @@ begin
   BuildUI;
   UpdateInfo;
   UpdateButtons;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận lần tìm đang chạy / kết quả đang xem }
+procedure TDupPanel.TakeParked;
+var
+  pk: TDupPark;
+  done: Boolean;
+  g: Integer;
+  e: string;
+begin
+  pk := TDupPark(SvcTake(PARK_DUP));
+  if pk = nil then
+    Exit;
+  try
+    FR := pk.R;
+    pk.R := nil;
+    FThread := TDupThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  if FR <> nil then   // tên loại file của nhóm ghi bằng ngôn ngữ lúc tìm – đổi theo ngôn ngữ mới
+    for g := 0 to High(FR.Groups) do
+      if Length(FR.Groups[g].Files) > 0 then
+      begin
+        e := ExtractFileExt(FR.Groups[g].Files[0].Path);
+        Delete(e, 1, 1);
+        FR.Groups[g].Cat := FileCategory(e);
+      end;
+  if FThread <> nil then
+  begin
+    Prog.Position := 0;
+    Prog.Visible := True;
+    LayoutInfo(nil);
+    UpdateButtons;
+    Timer.Enabled := True;
+    TimerTick(nil);
+    if done then
+      ThreadDone(FThread);
+  end
+  else if FR <> nil then
+    ShowResult;
 end;
 
 destructor TDupPanel.Destroy;
+var
+  pk: TDupPark;
 begin
+  if SvcRebuilding and not FActing then
+  begin
+    pk := TDupPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    if Tree <> nil then
+      Tree.Clear;
+    pk.R := FR;
+    FR := nil;
+    SvcPark(PARK_DUP, pk);
+  end;
   StopAndWait;
   if Tree <> nil then
     Tree.Clear;

@@ -39,6 +39,7 @@ type
     procedure LayoutBar(Sender: TObject);
     procedure RunClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure EmptyClick(Sender: TObject);
     procedure RestoreClick(Sender: TObject);
     procedure DeleteClick(Sender: TObject);
@@ -62,7 +63,18 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_brand, tfa_kitlink;
+  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_brand, tfa_kitlink, tfa_services;
+
+type
+  { giữ lần đọc Thùng rác đang chạy + kết quả đang xem khi dựng lại cửa sổ chính (đổi ngôn ngữ / cỡ chữ) – tfa_services }
+  TRecyclePark = class(TSvcThreadPark)
+    R: TRecycleResult;
+    WasDone: Boolean;
+  end;
+
+const
+  PARK_RECYCLEPANEL = 'recyclepanel';  {noi18n}
+
 
 procedure TRecycleThread.Execute;
 begin
@@ -121,10 +133,49 @@ begin
   FSettings := ASettings;
   BuildUI;
   ShowBins;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận việc đang chạy / kết quả đang xem }
+procedure TRecyclePanel.TakeParked;
+var
+  pk: TRecyclePark;
+  done: Boolean;
+begin
+  pk := TRecyclePark(SvcTake(PARK_RECYCLEPANEL));
+  if pk = nil then
+    Exit;
+  try
+    FR := pk.R;
+    FDone := pk.WasDone;
+    FThread := TRecycleThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  ShowBins;
+  if FThread <> nil then
+  begin
+    BtnRun.Enabled := False;
+    BtnEmpty.Enabled := False;
+    LblInfo.Caption := _('Đang đọc Thùng rác…');
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TRecyclePanel.Destroy;
+var
+  pk: TRecyclePark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TRecyclePark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.R := FR;
+    pk.WasDone := FDone;
+    SvcPark(PARK_RECYCLEPANEL, pk);
+  end;
   StopAndWait;
   FOld.Free;
   inherited Destroy;

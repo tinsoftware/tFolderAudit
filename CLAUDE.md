@@ -231,6 +231,28 @@
   ManualPath) + `--browser-install` vào HOME giả. Thêm lệnh `tfa.*` → `Hello` (`KitAction`) + `Handler` + test + skill mục 5 + hướng dẫn.
 - Đề xuất sau: thư mục rỗng. Đã có: i18n Tiếng Việt / English.
 
+- **Đổi ngôn ngữ / cỡ chữ áp dụng ngay, không mở lại app** (quy tắc chung tGKIT mục 10 – bản gốc ở đây; mẫu tNetKit #61):
+  `LangItemClick` / `ZoomItemClick` → `QueueRelive` → `ReliveAsync` (`I18nInit` dựng bảng mới rồi thay, giữ bảng cũ một lượt) →
+  `RebuildUI` trong CÙNG cửa sổ: chụp trạng thái (`tfa_uistate.TUiSnap` – thẻ, thẻ con, ô chọn / nhập / số / đánh dấu, danh sách;
+  nhánh đang mở & dòng đang chọn trong cây) → `DestroyUi` (huỷ mọi component trừ đồng hồ giữ việc `Timer`, `CheckTimer`, `UpdTimer`,
+  `MovedTimer`, `FBatchTimer`, `FPendTimer`, `FOrgStartTmr`, `FReliveTimer` và khay + menu khay) → `BuildUI` (không đặt lại vị trí khi
+  `FBuilt`) → nạp lại từ trường của form (`FRoot`, `FJob` / `FRescanJob` đang quét, `RestoreDerived` dùng lại file lớn nhất / loại /
+  tuổi, không duyệt lại mô hình) → khôi phục. **Trường giao diện của `TMainForm` CHỈ khai báo giữa `FUiFirst` … `FUiLast`** và chỉ kiểu
+  component (mảng tĩnh được); mảng động component (`FSetChk`, `LblLink`, `LblMcpCli`…) để ngoài khối và thêm vào chỗ xoá trong
+  `RebuildUI`; đối tượng không phải component tạo trong `BuildUI` phải `if X = nil then` (VD `FHist`, `FFilterHits`). Sự kiện form chạy
+  lúc huỷ thoát sớm khi `SvcRebuilding`. **Panel có luồng / dữ liệu chỉ trong bộ nhớ** cất qua `tfa_services` (`TSvcThreadPark`:
+  `Hold` / `Release`, `SvcPark` / `SvcTake` / `SvcDropAll`): destructor `if SvcRebuilding` gói lại, constructor gọi `TakeParked` –
+  Phân quyền (luồng đọc quyền, ma trận, họ tên sửa tại chỗ, cách xem), Trùng lặp, Theo định dạng, So sánh, Sao chép & di chuyển (kế hoạch,
+  lần chạy, chạy thật đang chờ hỏi), Sắp xếp (kế hoạch, bộ quy tắc đang soạn, **luồng theo dõi thư mục**), Chuyển máy chủ file, Dấu hiệu bất
+  thường, Ổ đĩa / Thư mục chia sẻ (panel chính), Rà soát quyền, Sao lưu & sửa quyền, Chủ sở hữu, Tăng trưởng, Tìm nhanh (chỉ mục),
+  Kiểm tra truy cập, S.M.A.R.T., Thùng rác, USB, Bẫy mã độc (lần phát hiện), Tạo thư mục (mẫu đang soạn). **Panel mới có luồng → làm
+  y như vậy.** Máy chủ web / MCP / lịch quét chạy ở tiến trình khác (`--serve`, `--mcp`, lịch hệ điều hành) – không liên quan. Dự phòng:
+  đang xử lý bản trùng / xoá ở A (vòng `ProcessMessages`) → hoãn, thanh trạng thái báo, tự áp dụng khi xong; hộp thoại modal đang mở →
+  `AskRelaunch` (hỏi mở lại như cũ); lỗi giữa chừng → mở lại app.
+  Chạy thử: `TFA_RELANG=en,vi,…` · `TFA_REZOOM=125,110,…` · `TFA_RELIVE_EVERY=<ms>` (mặc định 2000) · `TFA_RELIVE_LOG=<tệp>` (mỗi lượt:
+  ms, RSS, `busy=` việc đang chạy, `watch=` số thư mục đang theo dõi, `parked`, `comps`, `uifields=ok`) · `TFA_RELIVE_QUIT=<ms>`;
+  kèm `TFA_DEMO=dup|perm|copy|cmp…`, `TFA_COPY_RUN=1` (Sao chép demo: chạy thật ngay sau chạy thử, không hỏi).
+
 ## Quy ước mã
 
 - Giao diện dựng bằng code (không .lfm); DPI: `S()`; màu / phông / biểu tượng: `src/tfa_ui.pas`, hằng thương hiệu `src/tfa_brand.pas`.
@@ -264,7 +286,7 @@
 - **Bản Linux**: giao diện GTK2 (Ubuntu 24.04+ không có sẵn → `scripts/linux/tFolderAudit.sh` kiểm tra & báo lệnh cài; `.deb`
   `Depends: libgtk2.0-0t64 | libgtk2.0-0`; `install.sh` cài cho người dùng). Đóng gói `scripts/linux/build.sh`. HTTPS: FPC 3.2.2 không biết
   `libssl.so.3` → `tfa_ssl3` chèn ".3" vào `DLLVersions` (dùng trước `opensslsockets`). Quét bỏ hệ thống file ảo (`/proc`, `/sys`…) và
-  file không thường (socket, FIFO, thiết bị). `RelaunchSelf` (đổi ngôn ngữ / cỡ chữ) lấy đường dẫn thật `/proc/self/exe`, `setsid` + chờ 1 giây.
+  file không thường (socket, FIFO, thiết bị). `RelaunchSelf` (dự phòng khi không đổi ngôn ngữ / cỡ chữ ngay được) lấy đường dẫn thật `/proc/self/exe`, `setsid` + chờ 1 giây.
 - **Ghi chú phát hành**: thay đổi người dùng thấy được mà chưa phát hành → ghi dồn vào `docs/release-notes/next.md` ngay khi làm; mỗi lần đổi AppVersion đổi tên / gộp next.md thành `docs/release-notes/v<phiên bản>.md` (Có gì mới VI + EN, mục Tải về) – **GỘP mọi thay đổi kể từ
   bản đã PHÁT HÀNH gần nhất** (đổi phiên bản nhiều lần mà chưa build thì gộp hết; người dùng nhảy nhiều bản thấy đủ) – bước phát hành dùng làm ghi chú Release (hiện trong hộp thoại cập nhật của app); quên thì CI tự
   soạn: next.md → tiêu đề commit chạm mã app kể từ bản đã phát hành gần nhất (tra danh sách Release), qua bộ lọc chung `scripts/tkit-notes-filter.sh` (**bản gốc ở đây**, chép y nguyên sang mọi app tKit). **Chỉ ghi tính năng / sửa lỗi** – không CI, bản dịch, tài nguyên, CLAUDE.md, tên unit / tệp, thông tin cá nhân (tGKIT mục 11). Sửa ghi chú bản đã phát hành: Actions › *Release notes* (token `TFA_GH_TOKEN` –

@@ -35,6 +35,7 @@ type
     PopMore: TPopupMenu;
     Timer: TTimer;
     procedure BuildUI;
+    procedure TakeParked;
     procedure LayoutBar1(Sender: TObject);
     procedure LayoutBar2(Sender: TObject);
     procedure LayoutOpt(Sender: TObject);
@@ -80,7 +81,17 @@ type
 implementation
 
 uses
-  StrUtils, Math, tfa_i18n, tfa_sys, tfa_profiles, tfa_fmt;
+  StrUtils, Math, tfa_i18n, tfa_sys, tfa_profiles, tfa_fmt, tfa_services;
+
+type
+  { giữ mẫu cấu trúc / danh sách đang soạn khi dựng lại cửa sổ chính (đổi ngôn ngữ / cỡ chữ) – tfa_services }
+  TMkPark = class
+    Tpl, Data, CurName: string;
+  end;
+
+const
+  PARK_MK = 'mkpanel';  {noi18n}
+
 
 const
   IMG_NEW = 0;
@@ -150,10 +161,42 @@ begin
   BuildUI;
   MkEnsureSamples;
   LoadCurrent;
+  TakeParked;
+end;
+
+procedure TMkPanel.TakeParked;
+var
+  pk: TMkPark;
+begin
+  pk := TMkPark(SvcTake(PARK_MK));
+  if pk = nil then
+    Exit;
+  FLoading := True;
+  try
+    MemoTpl.Text := pk.Tpl;
+    MemoData.Text := pk.Data;
+    FCurName := pk.CurName;
+    FillTemplates(FCurName);
+  finally
+    FLoading := False;
+    pk.Free;
+  end;
+  Timer.Enabled := False;
+  Timer.Enabled := True;   // xem trước lại
 end;
 
 destructor TMkPanel.Destroy;
+var
+  pk: TMkPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TMkPark.Create;
+    pk.Tpl := MemoTpl.Text;
+    pk.Data := MemoData.Text;
+    pk.CurName := FCurName;
+    SvcPark(PARK_MK, pk);
+  end;
   if Tree <> nil then
     Tree.Clear;
   inherited Destroy;

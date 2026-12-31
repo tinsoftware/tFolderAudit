@@ -59,6 +59,7 @@ type
     procedure BuildUI;
     procedure Start(T: TPermThread);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure ShowChanges(LV: TListView; const C: TPermChangeArray);
     procedure FillBackups;
     procedure BRootClick(Sender: TObject);
@@ -94,7 +95,24 @@ type
 implementation
 
 uses
-  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_pro, tfa_proform, tfa_brand;
+  Math, StrUtils, tfa_i18n, tfa_fmt, tfa_pro, tfa_proform, tfa_brand, tfa_services;
+
+type
+  { giữ việc sao lưu / so sánh / khôi phục / sửa quyền đang chạy + kết quả lần gần nhất khi dựng lại cửa sổ chính }
+  TPermFixPark = class(TSvcThreadPark)
+    Old: TThread;   // lần đã xong – hiện lại kết quả (danh sách thay đổi, dòng trạng thái)
+    destructor Destroy; override;
+  end;
+
+const
+  PARK_PERMFIX = 'permfixpanel';  {noi18n}
+
+destructor TPermFixPark.Destroy;
+begin
+  inherited Destroy;   // sửa quyền không dừng giữa chừng – chờ xong
+  Old.Free;
+end;
+
 
 procedure TPermThread.Execute;
 begin
@@ -175,10 +193,52 @@ begin
   Color := clWhite;
   FSettings := ASettings;
   BuildUI;
+  TakeParked;
+end;
+
+procedure TPermFixPanel.TakeParked;
+var
+  pk: TPermFixPark;
+  done: Boolean;
+begin
+  pk := TPermFixPark(SvcTake(PARK_PERMFIX));
+  if pk = nil then
+    Exit;
+  try
+    FThread := TPermThread(pk.Old);   // hiện lại kết quả lần đã xong theo ngôn ngữ mới
+    pk.Old := nil;
+    if FThread <> nil then
+    begin
+      FThread.OnTerminate := nil;
+      ThreadDone(FThread);
+    end;
+    FThread := TPermThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  if FThread <> nil then
+  begin
+    SetBusy(True);
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TPermFixPanel.Destroy;
+var
+  pk: TPermFixPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TPermFixPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.Old := FOld;
+    FOld := nil;
+    SvcPark(PARK_PERMFIX, pk);
+    if Screen.Cursor = crAppStart then
+      Screen.Cursor := crDefault;
+  end;
   StopAndWait;
   FOld.Free;
   inherited Destroy;

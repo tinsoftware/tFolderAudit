@@ -33,6 +33,100 @@ type
 
   TMainForm = class(TForm)
   private
+    { ===== TRƯỜNG GIAO DIỆN: mọi trường trỏ tới component do BuildUI tạo – CHỈ khai báo ở giữa FUiFirst và FUiLast,
+      và CHỈ kiểu lớp TComponent (hoặc mảng tĩnh của chúng). Không string / mảng động / số / record / đối tượng không phải
+      component ở đây (mảng động component như FSetChk, LblLink… để ngoài khối, RebuildUI tự xoá). DestroyUi (đổi ngôn ngữ /
+      cỡ chữ áp dụng ngay) chỉ quét từ @FUiFirst tới @FUiLast và gán nil ô nào trỏ vào component vừa huỷ; CheckUiFields
+      (chạy thử TFA_RELIVE_LOG) kiểm tra mọi ô là nil hoặc component còn sống của form. ===== }
+    FUiFirst: Pointer;
+    FMenuSource: TBaseVirtualTree;
+    Header: TTfaHeader;
+    BtnAdmin, BtnProfiles, BtnExport, BtnGuide, BtnAbout, BtnZoom, BtnLang, BtnSettings: TTfaButton;
+    BtnVer: TTfaButton;       // nút phiên bản cố định (tGKIT mục 5): xanh mới nhất · cam có bản mới / chờ khởi động lại · đỏ đã cũ
+    ExportMenu: TPopupMenu;
+    ZoomMenu, LangMenu: TPopupMenu;
+    Tool: TPanel;
+    LblPath: TLabel;
+    CbPath: TComboBox;
+    BtnDrives, BtnBrowse, BtnScan, BtnStop: TTfaButton;
+    InfoBar: TPanel;
+    LblSum, LblSum2: TLabel;
+    Usage: TTfaUsageBar;
+    Pages: TPageControl;
+    TsTree, TsUnits, TsPerm, TsSec, TsVol, TsShare: TTabSheet;
+    TsGrpClass, TsGrpFind, TsTools: TTabSheet;
+    NavClass, NavFind, NavTools, NavSet, NavVol, NavPerm, NavSec: TTfaSubNav;
+    MailPages: TPageControl;
+    TsSet: TTabSheet;
+    PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetCost, PgSetMenu, PgSetAi, PgSetLink, PgSetLic: TPanel;
+    EdCostPer, EdCostCopies: TEdit;
+    CbCostCur: TComboBox;
+    LblInstDir: TLabel;          // Cài đặt › Bản quyền & cập nhật › Thư mục cài
+    LblBrowser: TLabel;                // Cài đặt › Ứng dụng liên kết › Trình duyệt (extension tKit tinsoftware – tkit_browser)
+    FMcpMemo: array[0..3] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
+    JobsPane: TJobsPane;
+    FMailPane, FUnitPane: TWinControl;
+    LblSetPro, LblSetApplies: TLabel;
+    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk, TsRecycle, TsUsbFix, TsPermFix, TsQuick, TsPermMx, TsAccess, TsTemp, TsGrowth, TsMigrate, TsOwners, TsReview, TsSecMain, TsCanary: TPanel;
+    FindBar: TFindBar;
+    PermPanel: TPermPanel;
+    DupPanel: TDupPanel;
+    TypePanel: TTypePanel;
+    MkPanel: TMkPanel;
+    CmpPanel: TCmpPanel;
+    CopyPanel: TCopyPanel;
+    OrgPanel: TOrgPanel;
+    SecPanel: TSecPanel;
+    VolPanel: TVolPanel;
+    DiskPanel: TDiskPanel;
+    RecyclePanel: TRecyclePanel;
+    UsbFixPanel: TUsbFixPanel;
+    PermFixPanel: TPermFixPanel;
+    QuickPanel: TQuickPanel;
+    AccessPanel: TAccessPanel;
+    TempPanel: TTempPanel;
+    GrowthPanel: TGrowthPanel;
+    SharePanel: TVolPanel;
+    OwnerPanel: TOwnerPanel;
+    ReviewPanel: TReviewPanel;
+    CanaryPanel: TCanaryPanel;
+    MigratePanel: TMigratePanel;
+    UnitsBar: TPanel;
+    TrendView: TTrendView;
+    CbUnitProf: TComboBox;
+    LblUnits: TLabel;
+    BtnUnitEdit: TTfaButton;
+    ChkUnitsNet: TCheckBox;   // hiện khi có nhóm dữ liệu nằm trong nhóm dữ liệu khác
+    LvUnits: TLazVirtualStringTree;
+    TreeBar: TPanel;
+    ChkFiles, ChkShell: TCheckBox;
+    LblHint: TLabel;
+    BtnBack, BtnFwd, BtnParent, BtnExpand, BtnView, BtnFilter: TTfaButton;
+    FilterMenu: TPopupMenu;
+    Crumbs: TTfaCrumbs;
+    EdFind: TEdit;
+    LblFind: TLabel;
+    ExpandMenu, ViewMenu: TPopupMenu;
+    FindTimer: TTimer;
+    Tree, LvFiles, LvFind, LvTypes, LvAges, LvDenied: TLazVirtualStringTree;
+    StatusBar: TPanel;
+    LblStatus, LblExcl: TLabel;
+    Promo: TPromoSlot;
+    Prog: TProgressBar;
+    TreeImages, TabImages: TImageList;
+    DrivesMenu: TPopupMenu;
+    TmPanel, TmBar: TPanel;
+    TmSplit: TSplitter;
+    FmPanel: array[0..3] of TPanel;
+    FmSplit: array[0..3] of TSplitter;
+    FmView: array[0..3] of TFlatMapView;
+    FmList: array[0..3] of TLazVirtualStringTree;
+    Tm: TTreemapView;
+    BtnTmUp, BtnTmHome, BtnTmPos, BtnTmClose, BtnMap: TTfaButton;
+    CbTmDepth, CbTmColor: TComboBox;
+    LblTm: TLabel;
+    FUiLast: Pointer;
+    // ===== hết khối trường giao diện – dưới đây là trạng thái (giữ nguyên khi dựng lại giao diện) =====
     FSettings: TAppSettings;
     FProfiles: TProfileList;
     FRoot: TDirNode;
@@ -56,48 +150,18 @@ type
     FUpdInfo: TUpdInfo;
     FUpdReady: Boolean;       // đã cài xong, chờ lúc rảnh để khởi động lại
     UpdTimer: TTimer;
-    FMenuSource: TBaseVirtualTree;
     FMenuItems: TSelItems;
     FShown: Boolean;
-    Header: TTfaHeader;
-    BtnAdmin, BtnProfiles, BtnExport, BtnGuide, BtnAbout, BtnZoom, BtnLang, BtnSettings: TTfaButton;
     FVerFull, FVerShort: string;   // chữ nút phiên bản: đầy đủ / màn hình hẹp
     FVerCompact, FInLayout: Boolean;
-    BtnVer: TTfaButton;       // nút phiên bản cố định (tGKIT mục 5): xanh mới nhất · cam có bản mới / chờ khởi động lại · đỏ đã cũ
-    ExportMenu: TPopupMenu;
     FSetSync: Boolean;
     FSetChk: array of TCheckBox;
     FSetCmb: array of TComboBox;
-    ZoomMenu, LangMenu: TPopupMenu;
     FLangCodes: TStringArray;
-    Tool: TPanel;
-    LblPath: TLabel;
-    CbPath: TComboBox;
-    BtnDrives, BtnBrowse, BtnScan, BtnStop: TTfaButton;
-    InfoBar: TPanel;
-    LblSum, LblSum2: TLabel;
-    Usage: TTfaUsageBar;
-    Pages: TPageControl;
-    TsTree, TsUnits, TsPerm, TsSec, TsVol, TsShare: TTabSheet;
-    // thẻ nhóm: Phân loại file · Tìm file · Công cụ (thẻ con là TPanel trong TTfaSubNav)
-    TsGrpClass, TsGrpFind, TsTools: TTabSheet;
-    NavClass, NavFind, NavTools, NavSet, NavVol, NavPerm, NavSec: TTfaSubNav;
-    MailPages: TPageControl;
-    // thẻ Cài đặt (cuối) – cột trái theo nhóm
-    TsSet: TTabSheet;
-    PgSetView, PgSetScan, PgSetMail, PgSetJobs, PgSetUnits, PgSetCost, PgSetMenu, PgSetAi, PgSetLink, PgSetLic: TPanel;
-    EdCostPer, EdCostCopies: TEdit;
-    CbCostCur: TComboBox;
     LblLink: array of TLabel;
     LnkMove, LnkAbout: array of TTfaButton;   // nút Di chuyển… (chỉ khi app đã có) & Giới thiệu dời sang trái khi ẩn
-    LblInstDir: TLabel;          // Cài đặt › Bản quyền & cập nhật › Thư mục cài
     MovedTimer: TTimer;
-    LblBrowser: TLabel;                // Cài đặt › Ứng dụng liên kết › Trình duyệt (extension tKit tinsoftware – tkit_browser)
     LblMcpCli: array of TLabel;        // Cài đặt › Trợ lý AI: trạng thái từng trợ lý AI (Claude Desktop, Cursor…)          // Cài đặt › Ứng dụng liên kết: trạng thái từng app
-    FMcpMemo: array[0..3] of TMemo;   // Cài đặt › Trợ lý AI: đoạn cấu hình Claude Desktop / Claude Code / VS Code
-    JobsPane: TJobsPane;
-    FMailPane, FUnitPane: TWinControl;
-    LblSetPro, LblSetApplies: TLabel;
     FBatch: TStringList;          // thư mục chọn nhiều trong Explorer → gom quét chung
     FBatchPage: string;
     FBatchTimer: TTimer;
@@ -105,60 +169,18 @@ type
     FInitScanAt: TDateTime;
     FPendingPath, FPendingPage: string;   // quét sau khi dừng lần quét đang chạy
     FPendTimer: TTimer;
-    TsTypes, TsAges, TsDenied, TsFind, TsType, TsFiles, TsDup, TsMk, TsCmp, TsCopy, TsOrg, TsVolMain, TsDisk, TsRecycle, TsUsbFix, TsPermFix, TsQuick, TsPermMx, TsAccess, TsTemp, TsGrowth, TsMigrate, TsOwners, TsReview, TsSecMain, TsCanary: TPanel;
-    FindBar: TFindBar;
-    PermPanel: TPermPanel;
-    DupPanel: TDupPanel;
-    TypePanel: TTypePanel;
-    MkPanel: TMkPanel;
-    CmpPanel: TCmpPanel;
-    CopyPanel: TCopyPanel;
-    OrgPanel: TOrgPanel;
     Tray: TTrayIcon;
     FQuitting, FTrayStart, FTrayTold: Boolean;
     FRestartAfter: Boolean;   // cập nhật xong: mở lại app sau khi cửa sổ đã huỷ (xem Destroy)
-    SecPanel: TSecPanel;
-    VolPanel: TVolPanel;
-    DiskPanel: TDiskPanel;
-    RecyclePanel: TRecyclePanel;
-    UsbFixPanel: TUsbFixPanel;
-    PermFixPanel: TPermFixPanel;
-    QuickPanel: TQuickPanel;
-    AccessPanel: TAccessPanel;
-    TempPanel: TTempPanel;
-    GrowthPanel: TGrowthPanel;
-    SharePanel: TVolPanel;
-    OwnerPanel: TOwnerPanel;
-    ReviewPanel: TReviewPanel;
-    CanaryPanel: TCanaryPanel;
-    MigratePanel: TMigratePanel;
     FScanSet: string;       // quét nhiều nguồn: tên bộ nguồn ('' = một nguồn)
     FScanSetPending: string; // tên bộ nguồn chọn từ menu / hộp thoại cho lần quét sắp chạy
     FPrevSnap: string;      // lần quét trước của cùng thư mục (lịch sử trên máy) – để so sánh
-    UnitsBar: TPanel;
-    TrendView: TTrendView;
-    CbUnitProf: TComboBox;
-    LblUnits: TLabel;
-    BtnUnitEdit: TTfaButton;
-    ChkUnitsNet: TCheckBox;   // hiện khi có nhóm dữ liệu nằm trong nhóm dữ liệu khác
-    LvUnits: TLazVirtualStringTree;
     FUnits: TUnitRowArray;
-    TreeBar: TPanel;
-    ChkFiles, ChkShell: TCheckBox;
-    LblHint: TLabel;
-    // điều hướng cây: lùi / tiến / cha, đường dẫn, mở rộng theo cấp, tìm (Ctrl+F)
-    BtnBack, BtnFwd, BtnParent, BtnExpand, BtnView, BtnFilter: TTfaButton;
-    FilterMenu: TPopupMenu;
     FHideEmpty: Boolean;
     FFilterPat: string;           // mẫu lọc file (VD *.mp4;*.mkv) – rỗng = không lọc
     FFilterMasks: TStringArray;
     FFilterHits: TFPList;         // thư mục có file khớp mẫu (đã sắp xếp theo con trỏ)
     FFilterFiles, FFilterSize: Int64;
-    Crumbs: TTfaCrumbs;
-    EdFind: TEdit;
-    LblFind: TLabel;
-    ExpandMenu, ViewMenu: TPopupMenu;
-    FindTimer: TTimer;
     FHist: TStringList;
     FHistPos: Integer;
     FNavLock: Boolean;
@@ -166,6 +188,26 @@ type
     FFind: array of TSelItem;
     FFindPos: Integer;
     FFindQ: string;
+    FOrgStartTmr: TTimer;         // bật lại theo dõi thư mục ~300 ms sau khi mở (giữ khi dựng lại)
+    // đổi ngôn ngữ / cỡ chữ áp dụng ngay: dựng lại giao diện trong cùng cửa sổ (RebuildUI), việc dài chạy tiếp
+    FBuilt: Boolean;              // đã dựng giao diện lần đầu (BuildUI lần sau không đặt lại vị trí / kích thước cửa sổ)
+    FRebuilding, FReliveQueued: Boolean;
+    FReliveTestTmr: TTimer;       // chạy thử TFA_RELANG / TFA_REZOOM
+    FReliveTimer: TTimer;         // đang có việc trên luồng giao diện (xử lý trùng lặp, xoá ở A…) → thử lại sau
+    FReliveSteps: TStringList;    // chạy thử: TFA_RELANG / TFA_REZOOM – mỗi dòng "ngôn ngữ|cỡ chữ"
+    FReliveAt: QWord;
+    FReliveLog: string;
+    procedure QueueRelive;
+    procedure ReliveAsync(Data: PtrInt);
+    procedure ReliveRetry(Sender: TObject);
+    function CanRebuild(out Later: Boolean): Boolean;
+    function RebuildUI: Integer;
+    procedure DestroyUi;
+    function CheckUiFields: string;
+    procedure SetTrayCaptions;
+    procedure ReliveTestTick;
+    procedure ReliveRepaint(Data: PtrInt);
+    procedure AskRelaunch;
     procedure BuildTreeBar;
     procedure NavRecord(D: TDirNode);
     procedure NavGo(Delta: Integer);
@@ -277,31 +319,14 @@ type
     procedure FindReset;
     function RevealFile(D: TDirNode; Idx: Integer): PVirtualNode;
   private
-    Tree, LvFiles, LvFind, LvTypes, LvAges, LvDenied: TLazVirtualStringTree;
-    StatusBar: TPanel;
-    LblStatus, LblExcl: TLabel;
-    // tuỳ chọn hiển thị (nút Hiển thị)
     FBoldBig, FNameBar, FSizeFirst, FAttrColor: Boolean;
     FCompactMenu: Boolean;   // menu chuột phải gọn: 1 mục "t F o l d e r A u d i t ▸" chứa mọi lệnh
     FExclCount: Integer;
-    Promo: TPromoSlot;
-    Prog: TProgressBar;
     Timer, CheckTimer: TTimer;
-    TreeImages, TabImages: TImageList;
-    DrivesMenu: TPopupMenu;
-    // bản đồ dung lượng (treemap) cạnh cây
-    TmPanel, TmBar: TPanel;
-    TmSplit: TSplitter;
-    // bản đồ phẳng cạnh các danh sách: 0 nhóm dữ liệu · 1 loại file · 2 tuổi file · 3 file lớn nhất
-    FmPanel: array[0..3] of TPanel;
-    FmSplit: array[0..3] of TSplitter;
-    FmView: array[0..3] of TFlatMapView;
-    FmList: array[0..3] of TLazVirtualStringTree;
-    Tm: TTreemapView;
-    BtnTmUp, BtnTmHome, BtnTmPos, BtnTmClose, BtnMap: TTfaButton;
-    CbTmDepth, CbTmColor: TComboBox;
-    LblTm: TLabel;
     FTmLock: Boolean;
+    // tuỳ chọn hiển thị (nút Hiển thị)
+    // bản đồ dung lượng (treemap) cạnh cây
+    // bản đồ phẳng cạnh các danh sách: 0 nhóm dữ liệu · 1 loại file · 2 tuổi file · 3 file lớn nhất
     procedure BuildTreemap;
     procedure TmPlace;
     procedure TmSaveState;
@@ -362,6 +387,7 @@ type
     procedure ClearResults;
     procedure FillResults;
     procedure RefreshDerived;
+    procedure RestoreDerived(const ATop: TFileRefArray; const ATypes, ACats, AAges: TStatRowArray);
     procedure ClearLists;
     procedure UpdateSummary;
     procedure UpdateDrive(const APath: string);
@@ -476,7 +502,8 @@ var
 implementation
 
 uses
-  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link, tfa_mcpclients, tfa_recycle, tkit_browser, tfa_nativehost;
+  Math, StrUtils, tfa_mkdir, tfa_brand, tfa_fmt, tfa_sys, tfa_exportform, tfa_profileform, tfa_aboutform, tfa_folderpick, tfa_rephead, tfa_headform, tfa_i18n, tfa_styleform, tfa_dupwarn, tfa_skin, tfa_tmlayout, tfa_viewexp, tfa_pdf, tfa_treetxtform, tfa_trend, tfa_pro, tfa_sources, tfa_mailform, tfa_alerts, tfa_mail, tfa_remote, tfa_remoteform, tfa_proform, tfa_guideform, tfa_license, tfa_permprof, tfa_permsnap, tfa_mcp, tfa_kitlink, tkit_link, tfa_mcpclients, tfa_recycle, tkit_browser, tfa_nativehost,
+  tfa_services, tfa_uistate;
 
 procedure TfaAfterMove(const OldDir, NewDir: string); forward;
 function TfaCliExePath: string; forward;
@@ -585,12 +612,11 @@ begin
   for i := 1 to ArgCount do
     if SameText(ArgStr(i), '--tray') then
       FTrayStart := True;
-  with TTimer.Create(Self) do
-  begin
-    Interval := 300;
-    OnTimer := @OrgStartTimer;
-    Enabled := True;
-  end;
+  FOrgStartTmr := TTimer.Create(Self);
+  FOrgStartTmr.Interval := 300;
+  FOrgStartTmr.OnTimer := @OrgStartTimer;
+  FOrgStartTmr.Enabled := True;
+  FBuilt := True;
 end;
 
 procedure TMainForm.OrgStartTimer(Sender: TObject);
@@ -625,6 +651,8 @@ var
   end;
 
 begin
+  if SvcRebuilding or (OrgPanel = nil) then
+    Exit;   // đang huỷ giao diện cũ – theo dõi thư mục vẫn chạy (cất trong tfa_services)
   if OrgPanel.WatchCount > 0 then
   begin
     if Tray = nil then
@@ -632,15 +660,15 @@ begin
       Tray := TTrayIcon.Create(Self);
       Tray.Icon.Assign(Application.Icon);
       m := TPopupMenu.Create(Self);
-      Add(_('Mở tFolderAudit'), @TrayRestore);
-      Add(_('Dừng theo dõi tất cả'), @TrayStopAll);
+      Add('', @TrayRestore);   // chữ: SetTrayCaptions (đổi theo ngôn ngữ khi dựng lại giao diện, khay giữ nguyên)
+      Add('', @TrayStopAll);
       Add('-', nil);
-      Add(_('Thoát'), @TrayQuit);
+      Add('', @TrayQuit);
       Tray.PopUpMenu := m;
       Tray.OnClick := @TrayRestore;
       Tray.OnDblClick := @TrayRestore;
     end;
-    Tray.Hint := AppName + ' – ' + _('đang theo dõi: ') + OrgPanel.WatchSummary;
+    SetTrayCaptions;
     Tray.Visible := True;
   end
   else if Tray <> nil then
@@ -649,6 +677,18 @@ begin
     if not Visible and not FQuitting then
       TrayRestore(nil);
   end;
+end;
+
+{ chữ menu khay & gợi ý theo ngôn ngữ hiện tại – khay giữ nguyên khi dựng lại cửa sổ (không chớp biểu tượng) }
+procedure TMainForm.SetTrayCaptions;
+begin
+  if (Tray = nil) or (Tray.PopUpMenu = nil) or (Tray.PopUpMenu.Items.Count < 4) then
+    Exit;
+  Tray.PopUpMenu.Items[0].Caption := _('Mở tFolderAudit');
+  Tray.PopUpMenu.Items[1].Caption := _('Dừng theo dõi tất cả');
+  Tray.PopUpMenu.Items[3].Caption := _('Thoát');
+  if OrgPanel <> nil then
+    Tray.Hint := AppName + ' – ' + _('đang theo dõi: ') + OrgPanel.WatchSummary;
 end;
 
 procedure TMainForm.OrgWatchBatch(const ASetName: string; const Stats: TOrgRunStats; NActions: Integer);
@@ -717,6 +757,8 @@ begin
   FDenied.Free;
   FPendingCheck.Free;
   FHist.Free;
+  FFilterHits.Free;
+  FReliveSteps.Free;
   FProfiles.Free;
   FSettings.Free;
   restart := FRestartAfter;
@@ -798,19 +840,22 @@ begin
   Font.Name := UIFontBody;
   Font.Size := FS(9);
   Color := ClrBg;
-  Position := poScreenCenter;
-  Width := S(FSettings.WinWidth);
-  Height := S(FSettings.WinHeight);
-  if (FSettings.WinLeft >= 0) and (FSettings.WinTop >= 0) then
+  if not FBuilt then   // dựng lại (đổi ngôn ngữ / cỡ chữ): giữ vị trí, kích thước, trạng thái cửa sổ
   begin
-    Position := poDesigned;
-    Left := FSettings.WinLeft;
-    Top := FSettings.WinTop;
-    Width := FSettings.WinWidth;
-    Height := FSettings.WinHeight;
+    Position := poScreenCenter;
+    Width := S(FSettings.WinWidth);
+    Height := S(FSettings.WinHeight);
+    if (FSettings.WinLeft >= 0) and (FSettings.WinTop >= 0) then
+    begin
+      Position := poDesigned;
+      Left := FSettings.WinLeft;
+      Top := FSettings.WinTop;
+      Width := FSettings.WinWidth;
+      Height := FSettings.WinHeight;
+    end;
+    if FSettings.WinMax then
+      WindowState := wsMaximized;
   end;
-  if FSettings.WinMax then
-    WindowState := wsMaximized;
   Constraints.MinWidth := S(760);
   Constraints.MinHeight := S(480);
   SnapKeep := EnsureRange(FSettings.VInt('hist.keep', SnapKeepDefault), 2, 1000);
@@ -1500,14 +1545,17 @@ begin
 
   ShowPage(TsTree);
 
-  Timer := TTimer.Create(Self);
-  Timer.Interval := 150;
-  Timer.Enabled := False;
-  Timer.OnTimer := @TimerTick;
-  CheckTimer := TTimer.Create(Self);
-  CheckTimer.Interval := 1200;
-  CheckTimer.Enabled := False;
-  CheckTimer.OnTimer := @CheckTimerTick;
+  if Timer = nil then   // đồng hồ quét / kiểm tra giữ nguyên khi dựng lại giao diện (đang quét thì vẫn chạy)
+  begin
+    Timer := TTimer.Create(Self);
+    Timer.Interval := 150;
+    Timer.Enabled := False;
+    Timer.OnTimer := @TimerTick;
+    CheckTimer := TTimer.Create(Self);
+    CheckTimer.Interval := 1200;
+    CheckTimer.Enabled := False;
+    CheckTimer.OnTimer := @CheckTimerTick;
+  end;
 
   UpdateDrive(CbPath.Text);
 end;
@@ -1777,6 +1825,14 @@ begin
     UpdTimer.Enabled := True;
   end;
   RefreshVerBtn;
+  // chạy thử đổi ngôn ngữ / cỡ chữ áp dụng ngay (TFA_RELANG / TFA_REZOOM – CLAUDE.md › Kiểm tra)
+  if (GetEnvironmentVariable('TFA_RELANG') <> '') or (GetEnvironmentVariable('TFA_REZOOM') <> '') then
+  begin
+    FReliveTestTmr := TTimer.Create(Self);
+    FReliveTestTmr.Interval := 200;
+    FReliveTestTmr.OnTimer := @ReliveRetry;
+    FReliveTestTmr.Enabled := True;
+  end;
 end;
 
 { tự cập nhật: kiểm tra → (Windows portable) tự tải, kiểm tra SHA-256, thay file ở nền → chờ lúc không quét
@@ -2698,6 +2754,34 @@ begin
   UpdateSummary;
 end;
 
+{ dựng lại giao diện (đổi ngôn ngữ / cỡ chữ): như RefreshDerived nhưng dùng lại số liệu đã tính (không duyệt lại mô hình) }
+procedure TMainForm.RestoreDerived(const ATop: TFileRefArray; const ATypes, ACats, AAges: TStatRowArray);
+begin
+  FilterApply;
+  FTopRefs := ATop;
+  FTypes := ATypes;
+  FCats := ACats;
+  FAges := AAges;
+  LvFiles.RootNodeCount := Length(FTopRefs);
+  LvTypes.RootNodeCount := Length(FTypes);
+  LvAges.RootNodeCount := Length(FAges);
+  LvDenied.RootNodeCount := FDenied.Count;
+  UpdateSideMap(1);
+  UpdateSideMap(2);
+  UpdateSideMap(3);
+  NavFind.SetBadge(TsFiles, FmtInt(Length(FTopRefs)), False);
+  if FFindActive then
+    FindRun(False);
+  NavPerm.SetBadge(TsDenied, FmtInt(FDenied.Count), FDenied.Count > 0);
+  if FDenied.Count > 0 then
+    TsGrpClass.Caption := Format(_('Phân loại file (%s)'), [FmtInt(FDenied.Count)])
+  else
+    TsGrpClass.Caption := _('Phân loại file');
+  RefreshUnits;
+  if Tree.FocusedNode <> nil then
+    TreeFocusChanged(Tree, Tree.FocusedNode, 0);
+end;
+
 procedure TMainForm.RefreshDerived;
 begin
   FilterRecompute;
@@ -2926,6 +3010,8 @@ end;
 
 procedure TMainForm.PagesChange(Sender: TObject);
 begin
+  if SvcRebuilding then
+    Exit;   // đang huỷ giao diện cũ (đổi ngôn ngữ / cỡ chữ)
   if (MkPanel <> nil) and IsShown(TsMk) then
     MkPanel.Activated;
   if (CmpPanel <> nil) and IsShown(TsCmp) then
@@ -2968,6 +3054,8 @@ end;
 
 procedure TMainForm.DupModelChanged(Sender: TObject);
 begin
+  if SvcRebuilding then
+    Exit;   // đang huỷ giao diện cũ (đổi ngôn ngữ / cỡ chữ)
   // thẻ Trùng lặp vừa dời / xoá file → dựng lại cây & số liệu
   FillResults;
 end;
@@ -3485,8 +3573,11 @@ var
   i: Integer;
   mi: TMenuItem;
 begin
-  FHist := TStringList.Create;
-  FHistPos := -1;
+  if FHist = nil then   // lịch sử lùi / tiến giữ khi dựng lại giao diện
+  begin
+    FHist := TStringList.Create;
+    FHistPos := -1;
+  end;
   BtnBack := NewBtn('arrow-left', '', _('Lùi (Alt+←)'), @BtnBackClick, True);
   BtnFwd := NewBtn('arrow-right', '', _('Tiến (Alt+→)'), @BtnFwdClick, True);
   BtnParent := NewBtn('arrow-up-from-line', '', _('Lên thư mục cha (Alt+↑ / Backspace)'), @BtnParentClick, True);
@@ -3494,7 +3585,8 @@ begin
   BtnView := NewBtn('sliders-horizontal', _('Hiển thị'), _('Tuỳ chọn hiển thị cây'), @BtnViewClick, False);
   BtnFilter := NewBtn('funnel', _('Lọc'), _('Ẩn thư mục rỗng, lọc file theo mẫu (VD *.mp4;*.mkv)'), @BtnFilterClick, False);
   FilterMenu := TPopupMenu.Create(Self);
-  FFilterHits := TFPList.Create;
+  if FFilterHits = nil then
+    FFilterHits := TFPList.Create;
 
   Crumbs := TTfaCrumbs.Create(Self);
   Crumbs.Parent := TreeBar;
@@ -5743,7 +5835,7 @@ procedure TMainForm.TreeFocusChanged(Sender: TBaseVirtualTree; Node: PVirtualNod
 var
   pd: PNodeData;
 begin
-  if Node = nil then
+  if (Node = nil) or SvcRebuilding then
     Exit;
   pd := Tree.GetNodeData(Node);
   if (pd = nil) or (pd^.Dir = nil) then
@@ -8473,7 +8565,6 @@ end;
 procedure TMainForm.LangItemClick(Sender: TObject);
 var
   code: string;
-  i: Integer;
 begin
   if TMenuItem(Sender).Tag < 0 then
     code := 'auto'
@@ -8483,29 +8574,589 @@ begin
     Exit;
   FSettings.Lang := code;
   FSettings.Save;
-  for i := 0 to LangMenu.Items.Count - 1 do
-    LangMenu.Items[i].Checked := LangMenu.Items[i] = TMenuItem(Sender);
-  if MessageDlg(_('Ngôn ngữ mới sẽ áp dụng khi mở lại tFolderAudit.') + LineEnding +
-    _('Mở lại ngay? (kết quả quét đang xem sẽ đóng)'), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
-    if RelaunchSelf then
-      Close;
+  QueueRelive;   // áp dụng ngay – dựng lại giao diện sau khi menu đóng
 end;
 
 procedure TMainForm.ZoomItemClick(Sender: TObject);
 var
-  z, i: Integer;
+  z: Integer;
 begin
   z := TMenuItem(Sender).Tag;
   if z = FSettings.UiZoom then
     Exit;
   FSettings.UiZoom := z;
   FSettings.Save;
-  for i := 0 to ZoomMenu.Items.Count - 1 do
-    ZoomMenu.Items[i].Checked := ZoomMenu.Items[i].Tag = z;
-  if MessageDlg(_('Cỡ chữ ') + IntToStr(z) + _('% sẽ áp dụng khi mở lại tFolderAudit.') + LineEnding +
+  QueueRelive;
+end;
+
+{ cách cũ – chỉ khi không dựng lại ngay được (đang mở hộp thoại modal): hỏi mở lại app }
+procedure TMainForm.AskRelaunch;
+begin
+  if MessageDlg(_('Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi mở lại tFolderAudit.') + LineEnding +
     _('Mở lại ngay? (kết quả quét đang xem sẽ đóng)'), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
     if RelaunchSelf then
       Close;
+end;
+
+{ ---------- đổi ngôn ngữ / cỡ chữ áp dụng ngay (dựng lại giao diện, không mở lại app) ----------
+  Giao diện dựng bằng mã một lần theo ngôn ngữ (_()) và cỡ chữ (S() / FS()) → đổi thì dựng lại TOÀN BỘ giao diện trong
+  CÙNG cửa sổ (giữ vị trí, kích thước, phóng to, khay hệ thống, Application.MainForm, khoá một cửa sổ tfa_single):
+    1. chụp trạng thái người dùng chọn / gõ (TUiSnap – thẻ, thẻ con, ô nhập, ô chọn) + nhánh đang mở / đang chọn trong cây;
+    2. huỷ mọi component của form trừ các đồng hồ giữ việc (quét, cập nhật, gom lệnh Explorer…) và khay, với
+       SvcRebuilding = True – panel nào sở hữu việc dài (đọc quyền, tìm trùng, sao chép, sắp xếp, so sánh, chuyển máy chủ…),
+       theo dõi thư mục hay kết quả chỉ có trong bộ nhớ cất vào tfa_services thay vì dừng;
+    3. xoá con trỏ cũ (chỉ quét khối trường giao diện FUiFirst … FUiLast), BuildUI lại – panel mới nhận lại (SvcTake);
+    4. nạp lại dữ liệu từ các trường của form (mô hình quét FRoot, lần quét / quét lại nhánh đang chạy FJob / FRescanJob,
+       kiểm tra / tải bản mới FUpdThread / FInstThread… vẫn nằm nguyên trong form) rồi khôi phục trạng thái.
+  Việc thoát app (dừng việc, lưu cài đặt, cài bản mới, khởi động lại) ở FormCloseQuery / Destroy – không chạy. }
+
+{$IFDEF WINDOWS}
+const
+  WM_SETREDRAW_ = $000B;   // WM_SETREDRAW (không dùng unit Windows ở đây – trùng tên DeleteFile / CopyFile…)
+{$ENDIF}
+
+procedure TMainForm.QueueRelive;
+begin
+  if FReliveQueued then
+    Exit;
+  FReliveQueued := True;
+  // chạy sau khi menu / nút gọi đã xong – huỷ chính menu đang bấm trong lúc xử lý sự kiện của nó là lỗi
+  Application.QueueAsyncCall(@ReliveAsync, 0);
+end;
+
+{ hộp thoại modal đang mở (Xuất báo cáo, Hồ sơ, chọn thư mục…) – không thể huỷ chủ của nó → dùng cách cũ.
+  Việc chạy trên luồng giao diện có vòng ProcessMessages (xử lý bản trùng, xoá ở A các file đã có ở B) → Later: thử lại sau }
+function TMainForm.CanRebuild(out Later: Boolean): Boolean;
+var
+  i: Integer;
+begin
+  Later := False;
+  Result := not FRebuilding;
+  if not Result then
+    Exit;
+  if ModelLocked(True) or ((CmpPanel <> nil) and CmpPanel.Deleting) then
+  begin
+    Later := True;
+    Exit(False);
+  end;
+  for i := 0 to Screen.FormCount - 1 do
+    if (Screen.Forms[i] <> Self) and (fsModal in Screen.Forms[i].FormState) then
+      Exit(False);
+  if Screen.ActiveForm <> nil then
+    if (Screen.ActiveForm <> Self) and (fsModal in Screen.ActiveForm.FormState) then
+      Exit(False);
+end;
+
+procedure TMainForm.ReliveRetry(Sender: TObject);
+begin
+  if Sender = FReliveTestTmr then
+  begin
+    ReliveTestTick;
+    Exit;
+  end;
+  FReliveTimer.Enabled := False;
+  QueueRelive;
+end;
+
+procedure TMainForm.ReliveAsync(Data: PtrInt);
+var
+  phase: Integer;
+  later: Boolean;
+begin
+  FReliveQueued := False;
+  if Application.Terminated or FQuitting then
+    Exit;
+  if not CanRebuild(later) then
+  begin
+    if later then
+    begin
+      // chờ việc trên luồng giao diện xong rồi dựng lại (không hỏi)
+      if FReliveTimer = nil then
+      begin
+        FReliveTimer := TTimer.Create(Self);
+        FReliveTimer.Interval := 500;
+        FReliveTimer.OnTimer := @ReliveRetry;
+      end;
+      FReliveTimer.Enabled := True;
+      if LblStatus <> nil then
+        LblStatus.Caption := _('Ngôn ngữ / cỡ chữ mới sẽ áp dụng ngay khi xử lý xong việc đang chạy.');
+    end
+    else if not FRebuilding then
+      AskRelaunch;   // cách cũ: hỏi mở lại
+    Exit;
+  end;
+  phase := 0;
+  try
+    I18nInit(FSettings.Lang);
+    UiZoom := FSettings.UiZoom;
+    phase := RebuildUI;   // 2 = đã huỷ giao diện cũ
+  except
+    on E: Exception do
+    begin
+      if phase < 2 then
+        phase := 2;   // RebuildUI ném lỗi thì không biết đã huỷ tới đâu – coi như giao diện hỏng
+      MessageDlg(AppName, _('Không áp dụng ngay được ngôn ngữ / cỡ chữ mới: ') + E.Message + LineEnding + LineEnding +
+        _('tFolderAudit sẽ mở lại để áp dụng.'), mtWarning, [mbOK], 0);
+      FQuitting := True;
+      if RelaunchSelf then
+        Close
+      else
+        Application.Terminate;
+    end;
+  end;
+end;
+
+{ mục menu tạo bằng NewItem (Owner = nil) không nằm trong cây sở hữu – chỉ nằm trong cây Items của menu }
+procedure AddMenuItems(L: TFPList; M: TMenuItem);
+var
+  j: Integer;
+begin
+  for j := 0 to M.Count - 1 do
+  begin
+    if L.IndexOf(M.Items[j]) < 0 then
+      L.Add(M.Items[j]);
+    AddMenuItems(L, M.Items[j]);
+  end;
+end;
+
+{ huỷ mọi component của form trừ các đồng hồ giữ việc & khay; xong thì gán nil mọi trường giao diện còn trỏ vào cái đã huỷ }
+procedure TMainForm.DestroyUi;
+var
+  freed: TFPList;
+  keep: TFPList;
+
+  procedure Collect(C: TComponent);
+  var
+    j: Integer;
+  begin
+    freed.Add(C);
+    for j := 0 to C.ComponentCount - 1 do
+      Collect(C.Components[j]);
+    if C is TMenu then
+      AddMenuItems(freed, TMenu(C).Items);
+    if C is TWinControl then
+      for j := 0 to TWinControl(C).ControlCount - 1 do
+        if freed.IndexOf(TWinControl(C).Controls[j]) < 0 then
+          Collect(TWinControl(C).Controls[j]);
+  end;
+
+  function Kept(C: TComponent): Boolean;
+  begin
+    Result := keep.IndexOf(C) >= 0;
+  end;
+
+  procedure KeepIt(C: TComponent);
+  var
+    j: Integer;
+  begin
+    if C = nil then
+      Exit;
+    keep.Add(C);
+    for j := 0 to C.ComponentCount - 1 do
+      KeepIt(C.Components[j]);
+  end;
+
+var
+  i: Integer;
+  p: PPointer;
+  c: TComponent;
+begin
+  freed := TFPList.Create;
+  keep := TFPList.Create;
+  try
+    // đồng hồ giữ việc: quét / kiểm tra file vừa đổi / cập nhật / Di chuyển… / gom lệnh Explorer / quét chờ / bật theo dõi
+    KeepIt(Timer);
+    KeepIt(CheckTimer);
+    KeepIt(UpdTimer);
+    KeepIt(MovedTimer);
+    KeepIt(FBatchTimer);
+    KeepIt(FPendTimer);
+    KeepIt(FOrgStartTmr);
+    KeepIt(FReliveTimer);
+    KeepIt(FReliveTestTmr);
+    if Tray <> nil then
+    begin
+      KeepIt(Tray);
+      KeepIt(Tray.PopUpMenu);   // mục menu khay thuộc menu (Owner) → giữ cả
+    end;
+    for i := 0 to ComponentCount - 1 do
+      if not Kept(Components[i]) then
+        Collect(Components[i]);
+    // huỷ từ cuối – component huỷ thì tự rời danh sách của chủ (và có thể kéo theo con), nên tìm lại mỗi lượt
+    repeat
+      c := nil;
+      for i := ComponentCount - 1 downto 0 do
+        if not Kept(Components[i]) then
+        begin
+          c := Components[i];
+          Break;
+        end;
+      if c <> nil then
+        c.Free;
+    until c = nil;
+    // control còn gắn vào form mà không thuộc form (hiếm) cũng huỷ
+    for i := ControlCount - 1 downto 0 do
+      if not Kept(Controls[i]) then
+        Controls[i].Free;
+    { xoá con trỏ cũ: trường giao diện (khối FUiFirst…FUiLast – chỉ trường kiểu component) còn trỏ vào component vừa
+      huỷ thì gán nil – BuildUI gán lại cái nó tạo; cái tạo có điều kiện thành nil thay vì trỏ vào vùng nhớ đã giải
+      phóng. Không quét ngoài khối: trường số / chuỗi / mảng động không bao giờ bị ghi đè }
+    p := PPointer(@FUiFirst);
+    Inc(p);
+    while PtrUInt(p) < PtrUInt(@FUiLast) do
+    begin
+      if (p^ <> nil) and (freed.IndexOf(p^) >= 0) then
+        p^ := nil;
+      Inc(p);
+    end;
+  finally
+    keep.Free;
+    freed.Free;
+  end;
+end;
+
+{ kiểm tra khối trường giao diện (chạy thử – TFA_RELIVE_LOG): mọi ô giữa FUiFirst và FUiLast là nil hoặc trỏ tới một
+  component còn sống thuộc form (Owner nằm trong cây sở hữu của form) – phát hiện trường không phải component lọt vào
+  khối, hoặc con trỏ treo (mục menu tính theo cây Items). Trả về '' nếu ổn, không thì mô tả ô sai đầu tiên }
+function TMainForm.CheckUiFields: string;
+var
+  live: TFPList;
+  p: PPointer;
+  n: Integer;
+
+  procedure Collect(C: TComponent);
+  var
+    j: Integer;
+  begin
+    live.Add(C);
+    for j := 0 to C.ComponentCount - 1 do
+      Collect(C.Components[j]);
+    if C is TMenu then
+      AddMenuItems(live, TMenu(C).Items);
+  end;
+
+begin
+  Result := '';
+  if PtrUInt(@FUiLast) <= PtrUInt(@FUiFirst) then
+    Exit('FUiLast <= FUiFirst');  {noi18n}
+  live := TFPList.Create;
+  try
+    Collect(Self);
+    p := PPointer(@FUiFirst);
+    Inc(p);
+    n := 0;
+    while PtrUInt(p) < PtrUInt(@FUiLast) do
+    begin
+      if (p^ <> nil) and (live.IndexOf(p^) < 0) then
+        Exit(Format('slot %d (offset %d): %p is not a live component of the form', [n,  {noi18n}
+          PtrUInt(p) - PtrUInt(Self), p^]));
+      Inc(p);
+      Inc(n);
+    end;
+  finally
+    live.Free;
+  end;
+end;
+
+{ dựng lại giao diện theo ngôn ngữ / cỡ chữ hiện tại; trả về 2 khi xong }
+function TMainForm.RebuildUI: Integer;
+var
+  snap: TUiSnap;
+  ws: TWindowState;
+  scanning, wasUpd: Boolean;
+  focusDir: TDirNode;
+  expanded: array of TDirNode;
+  topRefs: TFileRefArray;
+  types, cats, ages: TStatRowArray;
+  n: PVirtualNode;
+  pd: PNodeData;
+  i, dropped: Integer;
+begin
+  Result := 0;
+  FRebuilding := True;
+  snap := TUiSnap.Create;
+  try
+    // 1. chụp trạng thái
+    snap.Capture(Self);
+    ws := WindowState;
+    scanning := (FJob <> nil) or (FRescanJob <> nil);
+    wasUpd := (UpdTimer <> nil) and UpdTimer.Enabled;
+    focusDir := nil;
+    expanded := nil;
+    if (Tree <> nil) and (FRoot <> nil) then
+    begin
+      n := Tree.FocusedNode;
+      if n <> nil then
+      begin
+        pd := Tree.GetNodeData(n);
+        if pd <> nil then
+          focusDir := pd^.Dir;
+      end;
+      // nhánh đang mở (cha trước con – thứ tự duyệt cây)
+      n := Tree.GetFirstNoInit;
+      while n <> nil do
+      begin
+        if (vsInitialized in n^.States) and (vsExpanded in n^.States) then
+        begin
+          pd := Tree.GetNodeData(n);
+          if (pd <> nil) and (pd^.Kind = nkDir) and (pd^.Dir <> nil) then
+          begin
+            SetLength(expanded, Length(expanded) + 1);
+            expanded[High(expanded)] := pd^.Dir;
+          end;
+        end;
+        n := Tree.GetNextNoInit(n);
+      end;
+    end;
+    Result := 1;
+
+    // 2. huỷ giao diện cũ (việc dài / dữ liệu của panel → tfa_services)
+    DisableAutoSizing;
+    {$IFDEF WINDOWS}
+    SendMessage(Handle, WM_SETREDRAW_, 0, 0);   // Windows: không vẽ dở dang trong lúc huỷ / dựng (đỡ nháy)
+    {$ENDIF}
+    try
+      Result := 2;
+      // số liệu suy ra từ mô hình (file lớn nhất, loại, tuổi) – giữ lại, không tính lại trên cây lớn
+      topRefs := FTopRefs;
+      types := FTypes;
+      cats := FCats;
+      ages := FAges;
+      SvcRebuilding := True;
+      try
+        // như lúc đóng cửa sổ: bảng / bản đồ không còn giữ con trỏ vào mô hình (mô hình FRoot giữ nguyên)
+        ClearLists;
+        Tree.Clear;
+        if Tm <> nil then
+        begin
+          Tm.Selected := nil;
+          Tm.Root := nil;
+        end;
+        DestroyUi;
+      finally
+        SvcRebuilding := False;
+      end;
+      // mảng động component (ngoài khối trường giao diện) – BuildUI tạo lại
+      FSetChk := nil;
+      FSetCmb := nil;
+      LblLink := nil;
+      LnkMove := nil;
+      LnkAbout := nil;
+      LblMcpCli := nil;
+      FCrumbDirs := nil;
+
+      // 3. dựng lại
+      BuildUI;
+      LayoutHeader(nil);
+      LayoutTool(nil);
+      LayoutInfo(nil);
+      LayoutStatus(nil);
+      SetTrayCaptions;
+    finally
+      EnableAutoSizing;
+      {$IFDEF WINDOWS}
+      SendMessage(Handle, WM_SETREDRAW_, 1, 0);
+      RedrawWindow(Handle, nil, 0, RDW_ERASE or RDW_FRAME or RDW_INVALIDATE or RDW_ALLCHILDREN);
+      {$ENDIF}
+    end;
+    dropped := SvcDropAll;   // việc không có panel nào nhận (không nên có) – dừng đúng cách
+
+    // 4. nạp lại dữ liệu & khôi phục trạng thái
+    snap.Restore(Self);
+    FNavLock := True;
+    try
+      if FRoot <> nil then
+      begin
+        FilterRecompute;
+        UpdateExclLabel;
+        Tree.BeginUpdate;
+        try
+          Tree.Clear;
+          Tree.RootNodeCount := 1;
+        finally
+          Tree.EndUpdate;
+        end;
+        Tm.Selected := nil;
+        TmSetRoot(FRoot);
+        Tm.ModelChanged;
+        for i := 0 to High(expanded) do
+        begin
+          n := RevealDir(expanded[i], False);
+          if n <> nil then
+            Tree.Expanded[n] := True;
+        end;
+        if focusDir <> nil then
+          RevealDir(focusDir, True)
+        else if Tree.GetFirst <> nil then
+        begin
+          Tree.FocusedNode := Tree.GetFirst;
+          Tree.Selected[Tree.GetFirst] := True;
+        end;
+        RestoreDerived(topRefs, types, cats, ages);
+        UpdateSummary;
+        RefreshTrend;
+      end;
+    finally
+      FNavLock := False;
+    end;
+    NavUpdateButtons;
+    if scanning then
+    begin
+      SetBusy(True);
+      if FJob <> nil then
+      begin
+        LblSum.Caption := _('Đang quét…');
+        if FScanSet <> '' then
+          LblSum2.Caption := FScanSet
+        else
+          LblSum2.Caption := FJob.Path;
+      end;
+      Timer.Enabled := True;
+      TimerTick(nil);   // thanh trạng thái: tiến độ quét ngay
+    end
+    else
+    begin
+      if FUpdReady then
+        LblStatus.Caption := Format(_('Đã tải bản mới %s – sẽ khởi động lại khi quét xong.'), [FUpdInfo.Version])
+      else if (FInstThread <> nil) and wasUpd then
+        LblStatus.Caption := Format(_('Đang tải bản mới %s ở nền…'), [FUpdInfo.Version])
+      else
+        LblStatus.Caption := _('Đã áp dụng ngôn ngữ và cỡ chữ mới.');
+    end;
+    PagesChange(nil);
+    RefreshVerBtn;
+    if (OrgPanel <> nil) and (OrgPanel.WatchCount > 0) then
+      OrgWatchChange(nil);   // biểu tượng khay: gợi ý theo ngôn ngữ mới
+    if WindowState <> ws then
+      WindowState := ws;
+    if dropped > 0 then
+      LblStatus.Caption := LblStatus.Caption + Format(' (%d)', [dropped]);  {noi18n}
+    Application.QueueAsyncCall(@ReliveRepaint, 0);
+    Result := 2;
+  finally
+    snap.Free;
+    FRebuilding := False;
+  end;
+end;
+
+{ sau khi bố cục đã xong: GTK2 có thể để control tạo trong lúc cửa sổ đang hiện ở cỡ mặc định – sắp xếp lại các thanh }
+procedure TMainForm.ReliveRepaint(Data: PtrInt);
+begin
+  if FRebuilding or (Header = nil) then
+    Exit;
+  LayoutHeader(nil);
+  LayoutTool(nil);
+  LayoutInfo(nil);
+  LayoutStatus(nil);
+  Invalidate;
+end;
+
+{ chạy thử (chỉ khi đặt biến môi trường): TFA_RELANG=en,vi,en · TFA_REZOOM=125,100 · TFA_RELIVE_EVERY=<ms> (mặc định
+  2000) · TFA_RELIVE_LOG=<tệp> ghi mỗi lượt: thời gian dựng, RSS, số việc đang cất, đang quét, kiểm tra khối trường giao
+  diện · TFA_RELIVE_QUIT=<ms> đóng app sau lượt cuối (đo rò bộ nhớ bằng bản -gh) }
+procedure TMainForm.ReliveTestTick;
+var
+  ln, lg, zm, rss: string;
+  p, k: Integer;
+  t0: QWord;
+  sl: TStringList;
+  f: TextFile;
+begin
+  if FReliveSteps = nil then
+  begin
+    lg := GetEnvironmentVariable('TFA_RELANG');
+    zm := GetEnvironmentVariable('TFA_REZOOM');
+    FReliveSteps := TStringList.Create;
+    if (lg = '') and (zm = '') then
+      Exit;
+    sl := TStringList.Create;
+    try
+      sl.CommaText := lg;
+      for k := 0 to sl.Count - 1 do
+        FReliveSteps.Add(sl[k] + '|');
+      sl.CommaText := zm;
+      for k := 0 to sl.Count - 1 do
+        if k < FReliveSteps.Count then
+          FReliveSteps[k] := FReliveSteps[k] + sl[k]
+        else
+          FReliveSteps.Add('|' + sl[k]);
+    finally
+      sl.Free;
+    end;
+    FReliveLog := GetEnvironmentVariable('TFA_RELIVE_LOG');
+    if FReliveLog <> '' then   // khối trường giao diện sau BuildUI lần đầu
+      with TStringList.Create do
+        try
+          Add(Format('start win=%dx%d tool=%d uifields=', [Width, Height, Tool.Width]) + IfThen(CheckUiFields = '', 'ok', CheckUiFields));  {noi18n}
+          SaveToFile(FReliveLog);
+        finally
+          Free;
+        end;
+    FReliveAt := GetTickCount64 + QWord(StrToIntDef(GetEnvironmentVariable('TFA_RELIVE_EVERY'), 2000)) + 3000;
+    Exit;
+  end;
+  if (FReliveSteps.Count = 0) or (GetTickCount64 < FReliveAt) then
+  begin
+    if (FReliveSteps.Count = 0) and (FReliveAt > 0) and (GetEnvironmentVariable('TFA_RELIVE_QUIT') <> '') and
+      (GetTickCount64 > FReliveAt + QWord(StrToIntDef(GetEnvironmentVariable('TFA_RELIVE_QUIT'), 3000))) then
+    begin
+      FReliveAt := 0;
+      FQuitting := True;
+      Close;
+    end;
+    Exit;
+  end;
+  ln := FReliveSteps[0];
+  FReliveSteps.Delete(0);
+  p := Pos('|', ln);
+  lg := Copy(ln, 1, p - 1);
+  zm := Copy(ln, p + 1, MaxInt);
+  if lg <> '' then
+    FSettings.Lang := lg;
+  if zm <> '' then
+    FSettings.UiZoom := StrToIntDef(zm, FSettings.UiZoom);
+  t0 := GetTickCount64;
+  ReliveAsync(0);
+  rss := '';
+  {$IFDEF LINUX}
+  sl := TStringList.Create;
+  try
+    try
+      sl.LoadFromFile('/proc/self/status');  {noi18n}
+      for k := 0 to sl.Count - 1 do
+        if Copy(sl[k], 1, 6) = 'VmRSS:' then  {noi18n}
+          rss := Trim(Copy(sl[k], 7, MaxInt));
+    except
+    end;
+  finally
+    sl.Free;
+  end;
+  {$ENDIF}
+  if FReliveLog <> '' then
+  begin
+    AssignFile(f, FReliveLog);
+    try
+      if FileExists(FReliveLog) then
+        Append(f)
+      else
+        Rewrite(f);
+      ln := '';   // việc dài đang chạy sau lượt dựng lại
+      if PermPanel.Busy then ln := ln + 'perm,';  {noi18n}
+      if DupPanel.Busy then ln := ln + 'dup,';  {noi18n}
+      if TypePanel.Busy then ln := ln + 'type,';  {noi18n}
+      if CmpPanel.Busy then ln := ln + 'cmp,';  {noi18n}
+      if CopyPanel.Busy then ln := ln + 'copy,';  {noi18n}
+      if OrgPanel.Busy then ln := ln + 'org,';  {noi18n}
+      if SecPanel.Busy then ln := ln + 'sec,';  {noi18n}
+      if OwnerPanel.Busy then ln := ln + 'owner,';  {noi18n}
+      WriteLn(f, Format('step lang=%s zoom=%d ms=%d rss=%s win=%dx%d tool=%d scanning=%s busy=%s watch=%d parked=%d comps=%d uifields=%s',  {noi18n}
+        [CurLang, UiZoom, GetTickCount64 - t0, rss, Width, Height, Tool.Width, BoolToStr((FJob <> nil) or (FRescanJob <> nil), True), ln,
+        OrgPanel.WatchCount, SvcParkedCount, ComponentCount, IfThen(CheckUiFields = '', 'ok', CheckUiFields)]));
+      CloseFile(f);
+    except
+    end;
+  end;
+  FReliveAt := GetTickCount64 + QWord(StrToIntDef(GetEnvironmentVariable('TFA_RELIVE_EVERY'), 2000));
 end;
 
 procedure TMainForm.ChkFilesChange(Sender: TObject);

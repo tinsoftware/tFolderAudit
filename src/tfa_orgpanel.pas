@@ -92,6 +92,8 @@ type
     procedure ThreadDone(Sender: TObject);
     procedure TimerTick(Sender: TObject);
     procedure FillRows;
+    procedure TakeParked;
+    procedure PendingRunAsync(Data: PtrInt);
     procedure UpdateInfo;
     procedure UpdateButtons;
     procedure UpdateWatchUI;
@@ -134,7 +136,57 @@ implementation
 
 uses tfa_jobs, tfa_jobsform,
   Math, StrUtils, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n, tfa_copy, tfa_report
-  {$IFDEF WINDOWS}, Registry{$ENDIF};
+  {$IFDEF WINDOWS}, Registry{$ENDIF}, tfa_services;
+
+type
+  { giữ khi dựng lại cửa sổ chính (tfa_services): lần chạy thử / chạy thật đang chạy, kế hoạch đang xem, bộ quy tắc đang
+    soạn (chưa lưu) và các thư mục đang theo dõi (luồng TOrgWatcher chạy tiếp, không bỏ lỡ file mới) }
+  TOrgPark = class(TSvcThreadPark)
+    Plan: TOrgPlan;
+    PlanSig, LastLog: string;
+    PendingRun: Boolean;
+    Cur: TOrgSet;
+    Watchers: TList;
+    procedure StopThread; override;
+    destructor Destroy; override;
+  end;
+
+const
+  PARK_ORG = 'orgpanel';  {noi18n}
+
+procedure TOrgPark.StopThread;
+begin
+  TOrgThread(Th).Cancel := True;
+end;
+
+destructor TOrgPark.Destroy;
+var
+  i: Integer;
+  w: TOrgWatcher;
+begin
+  if Th <> nil then
+  begin
+    StopThread;
+    Th.WaitFor;
+    if not TOrgThread(Th).RunMode then
+      TOrgThread(Th).Plan.Free;
+  end;
+  inherited Destroy;
+  Plan.Free;
+  if Watchers <> nil then
+  begin
+    // không panel nào nhận (lỗi giữa chừng) – dừng theo dõi, giữ đánh dấu để lần mở sau tự theo dõi lại
+    for i := Watchers.Count - 1 downto 0 do
+    begin
+      w := TOrgWatcher(Watchers[i]);
+      w.Terminate;
+      w.WaitFor;
+      w.Free;
+    end;
+    Watchers.Free;
+  end;
+end;
+
 
 const
   COL_RULE = 0;
@@ -724,10 +776,95 @@ begin
   ShowSet(DefaultOrgSet);
   UpdateInfo;
   UpdateButtons;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận lần chạy / kế hoạch / bộ quy tắc đang soạn / thư mục đang theo dõi }
+procedure TOrgPanel.TakeParked;
+var
+  pk: TOrgPark;
+  done: Boolean;
+  i: Integer;
+begin
+  pk := TOrgPark(SvcTake(PARK_ORG));
+  if pk = nil then
+    Exit;
+  try
+    if pk.Watchers <> nil then
+    begin
+      for i := 0 to pk.Watchers.Count - 1 do
+      begin
+        TOrgWatcher(pk.Watchers[i]).OnBatch := @WatchBatch;
+        FWatchers.Add(pk.Watchers[i]);
+      end;
+      FreeAndNil(pk.Watchers);
+    end;
+    FPlan := pk.Plan;
+    pk.Plan := nil;
+    FPlanSig := pk.PlanSig;
+    FLastLog := pk.LastLog;
+    FPendingRun := pk.PendingRun;
+    ShowSet(pk.Cur);
+    FThread := TOrgThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  RefreshSets;
+  FillRows;
+  UpdateInfo;
+  if FThread <> nil then
+  begin
+    Prog.Visible := True;
+    LayoutInfo(nil);
+    Timer.Enabled := True;
+    TimerTick(nil);
+    if done then
+      ThreadDone(FThread);
+  end;
+  UpdateButtons;
+  UpdateWatchUI;  if FPendingRun and (FThread = nil) then
+    Application.QueueAsyncCall(@PendingRunAsync, 0);
+end;
+
+{ chạy thử xong (bấm Chạy khi chưa có kế hoạch) → hỏi rồi chạy thật }
+procedure TOrgPanel.PendingRunAsync(Data: PtrInt);
+begin
+  if not FPendingRun or Busy then
+    Exit;
+  FPendingRun := False;
+  if ConfirmRun then
+    StartThread(True);
 end;
 
 destructor TOrgPanel.Destroy;
+var
+  pk: TOrgPark;
+  i: Integer;
 begin
+  Application.RemoveAsyncCalls(Self);
+  if SvcRebuilding then
+  begin
+    pk := TOrgPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    if Tree <> nil then
+      Tree.Clear;
+    pk.Plan := FPlan;
+    FPlan := nil;
+    FRows := nil;
+    pk.PlanSig := FPlanSig;
+    pk.LastLog := FLastLog;
+    pk.PendingRun := FPendingRun;
+    pk.Cur := ReadSet;
+    pk.Watchers := TList.Create;
+    for i := 0 to FWatchers.Count - 1 do
+    begin
+      TOrgWatcher(FWatchers[i]).OnBatch := nil;   // DoBatch (luồng giao diện) kiểm tra Assigned
+      pk.Watchers.Add(FWatchers[i]);
+    end;
+    FWatchers.Clear;
+    SvcPark(PARK_ORG, pk);
+  end;
   StopAndWait;
   StopAllWatchers(False);
   FWatchers.Free;
@@ -1809,11 +1946,9 @@ begin
       LblInfo.Caption := _('Đã dừng chạy thử.');
     end
     else if FPendingRun then
-    begin
-      FPendingRun := False;
-      if ConfirmRun then
-        StartThread(True);
-    end;
+      // hỏi & chạy thật sau khi OnTerminate xong – StartThread giải phóng FOld (chính luồng đang gọi OnTerminate)
+      // ngay trong OnTerminate thì WaitFor chờ chính nó mãi
+      Application.QueueAsyncCall(@PendingRunAsync, 0);
     Exit;
   end;
   t.Plan := nil;

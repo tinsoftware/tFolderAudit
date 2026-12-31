@@ -86,6 +86,8 @@ type
     procedure TimerTick(Sender: TObject);
     procedure FreePlans;
     procedure FillRows;
+    procedure TakeParked;
+    procedure PendingRunAsync(Data: PtrInt);
     procedure UpdateInfo;
     procedure UpdateButtons;
     function SelectedJobs(out Jobs: TStringArray): Boolean;
@@ -115,7 +117,44 @@ type
 implementation
 
 uses tfa_jobs, tfa_jobsform,
-  Math, StrUtils, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n;
+  Math, StrUtils, tfa_fmt, tfa_sys, tfa_pro, tfa_proform, tfa_i18n, tfa_services;
+
+type
+  { giữ lần chạy thử / chạy thật đang chạy + kế hoạch đang xem khi dựng lại cửa sổ chính – tfa_services }
+  TCopyPark = class(TSvcThreadPark)
+    Plans: array of TCopyPlan;
+    PlanSig, LastLog: string;
+    Files: TStringArray;
+    PendingRun: Boolean;
+    procedure StopThread; override;
+    destructor Destroy; override;
+  end;
+
+const
+  PARK_COPY = 'copypanel';  {noi18n}
+
+procedure TCopyPark.StopThread;
+begin
+  TCopyThread(Th).Cancel := True;
+end;
+
+destructor TCopyPark.Destroy;
+var
+  i: Integer;
+begin
+  if Th <> nil then
+  begin
+    StopThread;
+    Th.WaitFor;
+    if not TCopyThread(Th).RunMode then
+      for i := 0 to High(TCopyThread(Th).Plans) do
+        TCopyThread(Th).Plans[i].Free;
+  end;
+  inherited Destroy;
+  for i := 0 to High(Plans) do
+    Plans[i].Free;
+end;
+
 
 const
   COL_ACT = 0;
@@ -282,10 +321,81 @@ begin
   ShowJob(j);
   UpdateInfo;
   UpdateButtons;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận lần chạy đang chạy / kế hoạch đang xem (ô tác vụ đang soạn do TUiSnap giữ) }
+procedure TCopyPanel.TakeParked;
+var
+  pk: TCopyPark;
+  done: Boolean;
+  i: Integer;
+begin
+  pk := TCopyPark(SvcTake(PARK_COPY));
+  if pk = nil then
+    Exit;
+  try
+    SetLength(FPlans, Length(pk.Plans));
+    for i := 0 to High(pk.Plans) do
+      FPlans[i] := pk.Plans[i];
+    pk.Plans := nil;
+    FPlanSig := pk.PlanSig;
+    FLastLog := pk.LastLog;
+    FFiles := pk.Files;
+    FPendingRun := pk.PendingRun;
+    FThread := TCopyThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  FillRows;
+  UpdateInfo;
+  if FThread <> nil then
+  begin
+    Prog.Visible := True;
+    LayoutInfo(nil);
+    Timer.Enabled := True;
+    TimerTick(nil);
+    if done then
+      ThreadDone(FThread);
+  end;
+  UpdateButtons;  if FPendingRun and (FThread = nil) then
+    Application.QueueAsyncCall(@PendingRunAsync, 0);
+end;
+
+{ chạy thử xong (bấm Chạy khi chưa có kế hoạch) → hỏi rồi chạy thật }
+procedure TCopyPanel.PendingRunAsync(Data: PtrInt);
+begin
+  if not FPendingRun or Busy then
+    Exit;
+  FPendingRun := False;
+  if ConfirmRun then
+    StartThread([], True);
 end;
 
 destructor TCopyPanel.Destroy;
+var
+  pk: TCopyPark;
+  i: Integer;
 begin
+  Application.RemoveAsyncCalls(Self);
+  if SvcRebuilding then
+  begin
+    pk := TCopyPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    if Tree <> nil then
+      Tree.Clear;
+    SetLength(pk.Plans, Length(FPlans));
+    for i := 0 to High(FPlans) do
+      pk.Plans[i] := FPlans[i];
+    FPlans := nil;
+    FRows := nil;
+    pk.PlanSig := FPlanSig;
+    pk.LastLog := FLastLog;
+    pk.Files := FFiles;
+    pk.PendingRun := FPendingRun;
+    SvcPark(PARK_COPY, pk);
+  end;
   StopAndWait;
   FOld.Free;
   FreePlans;
@@ -1070,6 +1180,8 @@ begin
   be := 0;
   mirror := False;
   ex := '';
+  if GetEnvironmentVariable('TFA_COPY_RUN') <> '' then
+    Exit(True);   // chạy thử tự động (DemoPlan): chạy thật ngay sau chạy thử, không hỏi
   for i := 0 to High(FPlans) do
   begin
     Inc(nf, FPlans[i].NFiles);
@@ -1195,11 +1307,9 @@ begin
       LblInfo.Caption := _('Đã dừng chạy thử.');
     end
     else if FPendingRun then
-    begin
-      FPendingRun := False;
-      if ConfirmRun then
-        StartThread([], True);
-    end;
+      // hỏi & chạy thật sau khi OnTerminate xong – StartThread giải phóng FOld (chính luồng đang gọi OnTerminate)
+      // ngay trong OnTerminate thì WaitFor chờ chính nó mãi
+      Application.QueueAsyncCall(@PendingRunAsync, 0);
     Exit;
   end;
   // chạy xong
@@ -1387,6 +1497,7 @@ begin
   j.Mode := TCopyMode(EnsureRange(AMode, 0, 2));
   ShowJob(j);
   PlanClick(nil);
+  FPendingRun := GetEnvironmentVariable('TFA_COPY_RUN') <> '';   // TFA_COPY_RUN: chạy thật luôn sau chạy thử
 end;
 
 procedure TCopyPanel.UndoClick(Sender: TObject);

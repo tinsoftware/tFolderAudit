@@ -37,6 +37,7 @@ type
     procedure CheckClick(Sender: TObject);
     procedure BrowseClick(Sender: TObject);
     procedure ThreadDone(Sender: TObject);
+    procedure TakeParked;
     procedure UnhideClick(Sender: TObject);
     procedure QuarClick(Sender: TObject);
     procedure UndoClick(Sender: TObject);
@@ -59,7 +60,17 @@ function UsbDemo: TUsbResult;
 implementation
 
 uses
-  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_brand;
+  Math, StrUtils, LCLIntf, tfa_i18n, tfa_fmt, tfa_brand, tfa_services;
+
+type
+  { giữ lần kiểm tra USB đang chạy + kết quả đang xem khi dựng lại cửa sổ chính (đổi ngôn ngữ / cỡ chữ) – tfa_services }
+  TUsbFixPark = class(TSvcThreadPark)
+    R: TUsbResult;
+  end;
+
+const
+  PARK_USBFIXPANEL = 'usbfixpanel';  {noi18n}
+
 
 function UsbDemo: TUsbResult;
   procedure A(K: TUsbKind; const P, D: string; Sz: Int64; Sel: Boolean);
@@ -133,10 +144,45 @@ begin
   FSettings := ASettings;
   BuildUI;
   ShowResult;
+  TakeParked;
+end;
+
+{ dựng lại cửa sổ chính: nhận việc đang chạy / kết quả đang xem }
+procedure TUsbFixPanel.TakeParked;
+var
+  pk: TUsbFixPark;
+  done: Boolean;
+begin
+  pk := TUsbFixPark(SvcTake(PARK_USBFIXPANEL));
+  if pk = nil then
+    Exit;
+  try
+    FR := pk.R;
+    FThread := TUsbThread(pk.Release(@ThreadDone, done));
+  finally
+    pk.Free;
+  end;
+  ShowResult;
+  if FThread <> nil then
+  begin
+    BtnCheck.Enabled := False;
+    if done then
+      ThreadDone(FThread);
+  end;
 end;
 
 destructor TUsbFixPanel.Destroy;
+var
+  pk: TUsbFixPark;
 begin
+  if SvcRebuilding then
+  begin
+    pk := TUsbFixPark.Create;
+    pk.Hold(FThread);
+    FThread := nil;
+    pk.R := FR;
+    SvcPark(PARK_USBFIXPANEL, pk);
+  end;
   StopAndWait;
   FOld.Free;
   inherited Destroy;
