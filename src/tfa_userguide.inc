@@ -53,9 +53,9 @@ const
     ' = có bản mới (<i>Có bản 1.0.25</i>), đang tải, hoặc đã tải xong chờ khởi động lại · <b>đỏ</b> = bản đang dùng <b>đã cũ</b> (bản mới hơn đã ra từ 30 ngày' +
     ', hoặc cách từ 2 bản) · tối = chưa kiểm tra. Bấm vào tuỳ tình huống: xem Giới thiệu, mở bảng cập nhật (có gì mới + Cập nhật ngay), khởi động lại để d' +
     'ùng bản mới, hoặc kiểm tra ngay.</li><li>Thanh đầu còn có: ngôn ngữ, cỡ chữ <b>Aa</b> (đổi ngôn ngữ / cỡ chữ <b>áp dụng ngay</b>, không cần mở lại app – kế' +
-    't quả quét, thẻ đang xem, việc đang chạy như quét, sao chép, theo dõi thư mục vẫn giữ nguyên), <b>Hướng dẫn</b> (F1 – mở đúng mục của thẻ đang xem), <b>ⓘ</b>' +
-    ' Giới thiệu &amp; kích hoạt Pro, <b>Cài đặt</b> (Ctrl+, – ngoài cùng bên phải, mở thẻ <b>Cài đặt</b> cuối dãy thẻ).</li><li>Mỗi lần quét lưu một bản tóm tắt' +
-    ' nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).</li></ul>' + #10 +
+    't quả quét, thẻ đang xem, việc đang chạy như quét, sao chép, theo dõi thư mục vẫn giữ nguyên; đang mở hộp thoại thì tự áp dụng khi hộp đóng), <b>Hướng dẫn<' +
+    '/b> (F1 – mở đúng mục của thẻ đang xem), <b>ⓘ</b> Giới thiệu &amp; kích hoạt Pro, <b>Cài đặt</b> (Ctrl+, – ngoài cùng bên phải, mở thẻ <b>Cài đặt</b> cuối d' +
+    'ãy thẻ).</li><li>Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).</li></ul>' + #10 +
     '<h2 id="tree">Cây thư mục</h2>' + #10 +
     '<p>Cây dung lượng: mỗi dòng một thư mục (tuỳ chọn hiện cả file), thanh % so với thư mục cha, số file / thư mục, ngày sửa.</p>' + #10 +
     '<ul><li>Bấm tiêu đề cột để sắp xếp; chuột phải tiêu đề cột để chọn cột hiện / ẩn.</li><li>Nút mở rộng theo cấp (1, 2, 3 cấp / <i>Mở rộng hết</i>), l' +
@@ -488,8 +488,8 @@ const
     'ang tải, hoặc đã tải xong chờ khởi động lại · **đỏ** = bản đang dùng **đã cũ** (bản mới hơn đã ra từ 30 ngày, hoặc cách từ 2 bản) · tối = chưa kiểm t' +
     'ra. Bấm vào tuỳ tình huống: xem Giới thiệu, mở bảng cập nhật (có gì mới + Cập nhật ngay), khởi động lại để dùng bản mới, hoặc kiểm tra ngay.' + #10 +
     'LI	Thanh đầu còn có: ngôn ngữ, cỡ chữ **Aa** (đổi ngôn ngữ / cỡ chữ **áp dụng ngay**, không cần mở lại app – kết quả quét, thẻ đang xem, việc đang chạy n' +
-    'hư quét, sao chép, theo dõi thư mục vẫn giữ nguyên), **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+,' +
-    ' – ngoài cùng bên phải, mở thẻ **Cài đặt** cuối dãy thẻ).' + #10 +
+    'hư quét, sao chép, theo dõi thư mục vẫn giữ nguyên; đang mở hộp thoại thì tự áp dụng khi hộp đóng), **Hướng dẫn** (F1 – mở đúng mục của thẻ đang xem), **' +
+    'ⓘ** Giới thiệu & kích hoạt Pro, **Cài đặt** (Ctrl+, – ngoài cùng bên phải, mở thẻ **Cài đặt** cuối dãy thẻ).' + #10 +
     'LI	Mỗi lần quét lưu một bản tóm tắt nhỏ trên máy để so sánh lần sau (xu hướng, tăng / giảm).' + #10 +
     'H2	tree	Cây thư mục' + #10 +
     'P	Cây dung lượng: mỗi dòng một thư mục (tuỳ chọn hiện cả file), thanh % so với thư mục cha, số file / thư mục, ngày sửa.' + #10 +
@@ -973,8 +973,8 @@ const
     'ator): <b>green</b> = latest version · <b>orange</b> = an update is available (<i>1.0.25 available</i>), downloading, or downloaded and waiting for a restart · <b>red</b> = the version in use is <b>' +
     'outdated</b> (a newer one has been out for 30 days, or it is 2+ releases behind) · dark = not checked yet. Clicking does the right thing: About, the update window (what&#x27;s new + Update now), rest' +
     'art into the new version, or check now.</li><li>The top bar also has the language button, font size <b>Aa</b> (language / font size changes <b>apply instantly</b>, no restart – scan results, the ope' +
-    'n tab and running tasks such as scans, copies and folder watching are kept), <b>Guide</b> (F1 – opens the section for the current tab), <b>ⓘ</b> About &amp; Pro activation and <b>Settings</b> (Ctr' +
-    'l+, – far right).</li><li>Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).</li></ul>' + #10 +
+    'n tab and running tasks such as scans, copies and folder watching are kept; if a dialog is open, it applies as soon as the dialog closes), <b>Guide</b> (F1 – opens the section for the current tab), ' +
+    '<b>ⓘ</b> About &amp; Pro activation and <b>Settings</b> (Ctrl+, – far right).</li><li>Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).</li></ul>' + #10 +
     '<h2 id="tree">Folder tree</h2>' + #10 +
     '<p>The size tree: one row per folder (optionally files too), a % bar relative to the parent folder, file / folder counts, modified date.</p>' + #10 +
     '<ul><li>Click a column header to sort; right-click a header to show / hide columns.</li><li>Expand-level button (1, 2, 3 levels / <i>Expand all</i>), back / forward / parent folder (Alt+← / Alt+→ ' +
@@ -1367,7 +1367,8 @@ const
     ' downloaded and waiting for a restart · **red** = the version in use is **outdated** (a newer one has been out for 30 days, or it is 2+ releases behind) · dark = not checked yet. Clicking does the r' +
     'ight thing: About, the update window (what''s new + Update now), restart into the new version, or check now.' + #10 +
     'LI	The top bar also has the language button, font size **Aa** (language / font size changes **apply instantly**, no restart – scan results, the open tab and running tasks such as scans, copies and f' +
-    'older watching are kept), **Guide** (F1 – opens the section for the current tab), **ⓘ** About & Pro activation and **Settings** (Ctrl+, – far right).' + #10 +
+    'older watching are kept; if a dialog is open, it applies as soon as the dialog closes), **Guide** (F1 – opens the section for the current tab), **ⓘ** About & Pro activation and **Settings** (Ctrl+' +
+    ', – far right).' + #10 +
     'LI	Each scan saves a small summary on this computer for later comparison (trend, growth / shrink).' + #10 +
     'H2	tree	Folder tree' + #10 +
     'P	The size tree: one row per folder (optionally files too), a % bar relative to the parent folder, file / folder counts, modified date.' + #10 +

@@ -3,7 +3,7 @@
 const
   EMB_LANGS = 'en';
 
-  EMB_EN: array[0..9391] of string = (
+  EMB_EN: array[0..9389] of string = (
     #10'Người dùng',
     #10'Users',
     '                      (--split none = chỉ báo cáo tổng)',
@@ -5136,8 +5136,6 @@ const
     'Open file',
     'Mở file .lic…',
     'Open .lic file…',
-    'Mở lại ngay? (kết quả quét đang xem sẽ đóng)',
-    'Restart now? (the scan results shown will be closed)',
     'Mở lại với quyền quản trị (Admin, qua UAC) để đọc cả thư mục hệ thống / bị chặn quyền',
     'Restart as administrator (UAC) to read system folders / folders with restricted permissions',
     'Mở nhật ký MCP',
@@ -5308,8 +5306,6 @@ const
     'Language',
     'Ngôn ngữ & cỡ chữ',
     'Language & text size',
-    'Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi mở lại tFolderAudit.',
-    'The new language / font size will apply when tFolderAudit is reopened.',
     'Ngôn ngữ / cỡ chữ mới sẽ áp dụng ngay khi xử lý xong việc đang chạy.',
     'The new language / font size will apply as soon as the running task finishes.',
     'Ngôn ngữ giao diện & báo cáo',
@@ -8736,6 +8732,8 @@ const
     'Saved.',
     'Đã lưu. 1 TB ≈ %s/năm.',
     'Saved. 1 TB ≈ %s/year.',
+    'Đã lưu. Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi đóng hộp thoại đang mở.',
+    'Saved. The new language / font size will apply when the open dialog closes.',
     'Đã lưu. Áp dụng từ lần quét sau (F5).',
     'Saved. Applies from the next scan (F5).',
     'Đã lưu: ',

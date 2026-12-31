@@ -247,10 +247,13 @@
   thường, Ổ đĩa / Thư mục chia sẻ (panel chính), Rà soát quyền, Sao lưu & sửa quyền, Chủ sở hữu, Tăng trưởng, Tìm nhanh (chỉ mục),
   Kiểm tra truy cập, S.M.A.R.T., Thùng rác, USB, Bẫy mã độc (lần phát hiện), Tạo thư mục (mẫu đang soạn). **Panel mới có luồng → làm
   y như vậy.** Máy chủ web / MCP / lịch quét chạy ở tiến trình khác (`--serve`, `--mcp`, lịch hệ điều hành) – không liên quan. Dự phòng:
-  đang xử lý bản trùng / xoá ở A (vòng `ProcessMessages`) → hoãn, thanh trạng thái báo, tự áp dụng khi xong; hộp thoại modal đang mở →
-  `AskRelaunch` (hỏi mở lại như cũ); lỗi giữa chừng → mở lại app.
+  đang xử lý bản trùng / xoá ở A (vòng `ProcessMessages`) hoặc đang mở hộp thoại modal (Xuất báo cáo, Hồ sơ, chọn thư mục, hỏi xác nhận…)
+  → hoãn (`FRelivePending`, `FReliveTimer` 500 ms thử lại), thanh trạng thái báo lý do, tự áp dụng khi hết vướng – không hỏi mở lại app
+  (Cài đặt là thẻ, không phải hộp modal – đổi ở đó áp dụng ngay); lỗi giữa chừng → báo rồi mở lại app.
   Chạy thử: `TFA_RELANG=en,vi,…` · `TFA_REZOOM=125,110,…` · `TFA_RELIVE_EVERY=<ms>` (mặc định 2000) · `TFA_RELIVE_LOG=<tệp>` (mỗi lượt:
-  ms, RSS, `busy=` việc đang chạy, `watch=` số thư mục đang theo dõi, `parked`, `comps`, `uifields=ok`) · `TFA_RELIVE_QUIT=<ms>`;
+  ms, RSS, `busy=` việc đang chạy, `watch=` số thư mục đang theo dõi, `parked`, `comps`, `uifields=ok`; hoãn → `pending … reason=modal|busy`,
+  áp dụng sau đó → `applied-after-pending`) · `TFA_RELIVE_QUIT=<ms>` · `TFA_RELIVE_DLG=<ms>` (mở hộp thoại modal thử ngay trước lượt đầu,
+  tự đóng sau <ms>);
   kèm `TFA_DEMO=dup|perm|copy|cmp…`, `TFA_COPY_RUN=1` (Sao chép demo: chạy thật ngay sau chạy thử, không hỏi).
 
 ## Quy ước mã

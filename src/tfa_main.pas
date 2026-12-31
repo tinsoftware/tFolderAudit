@@ -193,7 +193,9 @@ type
     FBuilt: Boolean;              // đã dựng giao diện lần đầu (BuildUI lần sau không đặt lại vị trí / kích thước cửa sổ)
     FRebuilding, FReliveQueued: Boolean;
     FReliveTestTmr: TTimer;       // chạy thử TFA_RELANG / TFA_REZOOM
-    FReliveTimer: TTimer;         // đang có việc trên luồng giao diện (xử lý trùng lặp, xoá ở A…) → thử lại sau
+    FReliveTimer: TTimer;         // đang vướng (việc trên luồng giao diện / hộp thoại modal) → thử lại sau, tự áp dụng
+    FRelivePending: Boolean;      // đã hoãn ít nhất một lượt (ghi log chạy thử khi áp dụng)
+    FReliveDlgAt: QWord;          // chạy thử TFA_RELIVE_DLG: lúc mở hộp thoại modal thử
     FReliveSteps: TStringList;    // chạy thử: TFA_RELANG / TFA_REZOOM – mỗi dòng "ngôn ngữ|cỡ chữ"
     FReliveAt: QWord;
     FReliveLog: string;
@@ -207,7 +209,9 @@ type
     procedure SetTrayCaptions;
     procedure ReliveTestTick;
     procedure ReliveRepaint(Data: PtrInt);
-    procedure AskRelaunch;
+    procedure ReliveLogLine(const S: string);
+    procedure ReliveDlgShow(Data: PtrInt);
+    procedure ReliveDlgClose(Sender: TObject);
     procedure BuildTreeBar;
     procedure NavRecord(D: TDirNode);
     procedure NavGo(Delta: Integer);
@@ -8589,15 +8593,6 @@ begin
   QueueRelive;
 end;
 
-{ cách cũ – chỉ khi không dựng lại ngay được (đang mở hộp thoại modal): hỏi mở lại app }
-procedure TMainForm.AskRelaunch;
-begin
-  if MessageDlg(_('Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi mở lại tFolderAudit.') + LineEnding +
-    _('Mở lại ngay? (kết quả quét đang xem sẽ đóng)'), mtConfirmation, [mbYes, mbNo], 0) = mrYes then
-    if RelaunchSelf then
-      Close;
-end;
-
 { ---------- đổi ngôn ngữ / cỡ chữ áp dụng ngay (dựng lại giao diện, không mở lại app) ----------
   Giao diện dựng bằng mã một lần theo ngôn ngữ (_()) và cỡ chữ (S() / FS()) → đổi thì dựng lại TOÀN BỘ giao diện trong
   CÙNG cửa sổ (giữ vị trí, kích thước, phóng to, khay hệ thống, Application.MainForm, khoá một cửa sổ tfa_single):
@@ -8624,8 +8619,8 @@ begin
   Application.QueueAsyncCall(@ReliveAsync, 0);
 end;
 
-{ hộp thoại modal đang mở (Xuất báo cáo, Hồ sơ, chọn thư mục…) – không thể huỷ chủ của nó → dùng cách cũ.
-  Việc chạy trên luồng giao diện có vòng ProcessMessages (xử lý bản trùng, xoá ở A các file đã có ở B) → Later: thử lại sau }
+{ hộp thoại modal đang mở (Xuất báo cáo, Hồ sơ, chọn thư mục, hỏi xác nhận…) – không thể huỷ chủ của nó → hoãn tới khi
+  đóng (FReliveTimer thử lại, tự áp dụng – không hỏi mở lại). Việc chạy trên luồng giao diện có vòng ProcessMessages (xử lý bản trùng, xoá ở A các file đã có ở B) → Later: thử lại sau }
 function TMainForm.CanRebuild(out Later: Boolean): Boolean;
 var
   i: Integer;
@@ -8668,21 +8663,26 @@ begin
     Exit;
   if not CanRebuild(later) then
   begin
-    if later then
+    if FRebuilding then
+      Exit;
+    // hoãn: việc trên luồng giao diện đang chạy hoặc hộp thoại modal đang mở → FReliveTimer thử lại, hết vướng thì tự
+    // dựng lại (không hỏi mở lại app, không ngắt việc đang chạy)
+    if FReliveTimer = nil then
     begin
-      // chờ việc trên luồng giao diện xong rồi dựng lại (không hỏi)
-      if FReliveTimer = nil then
-      begin
-        FReliveTimer := TTimer.Create(Self);
-        FReliveTimer.Interval := 500;
-        FReliveTimer.OnTimer := @ReliveRetry;
-      end;
-      FReliveTimer.Enabled := True;
-      if LblStatus <> nil then
-        LblStatus.Caption := _('Ngôn ngữ / cỡ chữ mới sẽ áp dụng ngay khi xử lý xong việc đang chạy.');
-    end
-    else if not FRebuilding then
-      AskRelaunch;   // cách cũ: hỏi mở lại
+      FReliveTimer := TTimer.Create(Self);
+      FReliveTimer.Interval := 500;
+      FReliveTimer.OnTimer := @ReliveRetry;
+    end;
+    FReliveTimer.Enabled := True;
+    if not FRelivePending then
+      ReliveLogLine(Format('pending lang=%s zoom=%d reason=%s', [FSettings.Lang, FSettings.UiZoom,  {noi18n}
+        IfThen(later, 'busy', 'modal')]));  {noi18n}
+    FRelivePending := True;
+    if LblStatus <> nil then
+      if later then
+        LblStatus.Caption := _('Ngôn ngữ / cỡ chữ mới sẽ áp dụng ngay khi xử lý xong việc đang chạy.')
+      else
+        LblStatus.Caption := _('Đã lưu. Ngôn ngữ / cỡ chữ mới sẽ áp dụng khi đóng hộp thoại đang mở.');
     Exit;
   end;
   phase := 0;
@@ -8690,6 +8690,12 @@ begin
     I18nInit(FSettings.Lang);
     UiZoom := FSettings.UiZoom;
     phase := RebuildUI;   // 2 = đã huỷ giao diện cũ
+    if FRelivePending then
+    begin
+      FRelivePending := False;
+      ReliveLogLine(Format('applied-after-pending lang=%s zoom=%d uifields=%s', [CurLang, UiZoom,  {noi18n}
+        IfThen(CheckUiFields = '', 'ok', CheckUiFields)]));  {noi18n}
+    end;
   except
     on E: Exception do
     begin
@@ -9054,6 +9060,60 @@ end;
 { chạy thử (chỉ khi đặt biến môi trường): TFA_RELANG=en,vi,en · TFA_REZOOM=125,100 · TFA_RELIVE_EVERY=<ms> (mặc định
   2000) · TFA_RELIVE_LOG=<tệp> ghi mỗi lượt: thời gian dựng, RSS, số việc đang cất, đang quét, kiểm tra khối trường giao
   diện · TFA_RELIVE_QUIT=<ms> đóng app sau lượt cuối (đo rò bộ nhớ bằng bản -gh) }
+procedure TMainForm.ReliveLogLine(const S: string);
+var
+  f: TextFile;
+begin
+  if FReliveLog = '' then
+    Exit;
+  AssignFile(f, FReliveLog);
+  try
+    if FileExists(FReliveLog) then
+      Append(f)
+    else
+      Rewrite(f);
+    WriteLn(f, S);
+    CloseFile(f);
+  except
+  end;
+end;
+
+{ chạy thử TFA_RELIVE_DLG=<ms>: mở một hộp thoại modal (ngay trước lượt đổi đầu tiên), tự đóng sau <ms> – đổi ngôn ngữ / cỡ chữ
+  lúc hộp đang mở phải hoãn (log "pending … reason=modal") rồi tự áp dụng khi hộp đóng ("applied-after-pending") }
+procedure TMainForm.ReliveDlgShow(Data: PtrInt);
+var
+  d: TForm;
+  t: TTimer;
+  l: TLabel;
+begin
+  d := TForm.CreateNew(nil);
+  try
+    d.Caption := 'TFA_RELIVE_DLG';  {noi18n}
+    d.Position := poMainFormCenter;
+    d.Width := 360;
+    d.Height := 120;
+    l := TLabel.Create(d);
+    l.Parent := d;
+    l.Left := 16;
+    l.Top := 16;
+    l.Caption := 'Modal test dialog (auto close)';  {noi18n}
+    t := TTimer.Create(d);
+    t.Interval := StrToIntDef(GetEnvironmentVariable('TFA_RELIVE_DLG'), 4000);
+    t.OnTimer := @ReliveDlgClose;
+    ReliveLogLine('dialog open');  {noi18n}
+    d.ShowModal;
+    ReliveLogLine('dialog closed');  {noi18n}
+  finally
+    d.Free;
+  end;
+end;
+
+procedure TMainForm.ReliveDlgClose(Sender: TObject);
+begin
+  TTimer(Sender).Enabled := False;
+  TForm(TTimer(Sender).Owner).ModalResult := mrCancel;
+end;
+
 procedure TMainForm.ReliveTestTick;
 var
   ln, lg, zm, rss: string;
@@ -9093,7 +9153,14 @@ begin
           Free;
         end;
     FReliveAt := GetTickCount64 + QWord(StrToIntDef(GetEnvironmentVariable('TFA_RELIVE_EVERY'), 2000)) + 3000;
+    if GetEnvironmentVariable('TFA_RELIVE_DLG') <> '' then
+      FReliveDlgAt := FReliveAt - 1000;
     Exit;
+  end;
+  if (FReliveDlgAt > 0) and (GetTickCount64 >= FReliveDlgAt) then
+  begin
+    FReliveDlgAt := 0;
+    Application.QueueAsyncCall(@ReliveDlgShow, 0);
   end;
   if (FReliveSteps.Count = 0) or (GetTickCount64 < FReliveAt) then
   begin
@@ -9117,6 +9184,11 @@ begin
     FSettings.UiZoom := StrToIntDef(zm, FSettings.UiZoom);
   t0 := GetTickCount64;
   ReliveAsync(0);
+  if FRelivePending then
+  begin
+    FReliveAt := GetTickCount64 + QWord(StrToIntDef(GetEnvironmentVariable('TFA_RELIVE_EVERY'), 2000));
+    Exit;   // hoãn – dòng "pending" đã ghi; lượt áp dụng ghi "applied-after-pending"
+  end;
   rss := '';
   {$IFDEF LINUX}
   sl := TStringList.Create;
